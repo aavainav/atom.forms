@@ -52,21 +52,21 @@ the previously loaded form on screen.
 | [src/services/notification.ts](src/services/notification.ts) | `INotificationService.showNotification` — event only; the UI listens. A notification may name a `duration` (ms; `0` keeps it up until closed), otherwise its type's default applies. |
 | [src/services/theme.ts](src/services/theme.ts) | `IThemeService`: `theme`, `setTheme`, `toggleTheme`, `onThemeChanged`. Holds the current theme rather than only raising an event, since the option button renders a different icon per theme. |
 | [src/services/review.ts](src/services/review.ts) | `IReviewService.togglePanel` — event only, same shape as validation; `ReviewManager` listens. |
-| [src/services/validation.ts](src/services/validation.ts) | `IValidationService`: `showIssues` (event only, same shape as notification; `ValidationManager` listens) and `validate(controllers)`, which runs the rules, shows what they found, marks the failing fields on the form and answers with the `RuleIssueCollection`. The Validate button and the workflow option both go through it. |
+| [src/services/validation.ts](src/services/validation.ts) | `IValidationService`: `showIssues` (event only, same shape as notification; `PanelManager` listens) and `validate(controllers)`, which runs the rules, shows what they found, marks the failing fields on the form and answers with the `RuleIssueCollection`. The Validate button and the workflow option both go through it. |
 | [src/components/report-viewer.tsx](src/components/report-viewer.tsx) | `ReportViewer` and `IReportViewerSettings`. Also the one `import "@forms/core/theme/_main.scss"` in the graph. |
 | [src/components/report-viewer-form.tsx](src/components/report-viewer-form.tsx) | Owns the `ControllerManager`, wires `useFormController`, applies the form's mode, sets the delete-page confirmation, builds the `onError` the plugin components report through, calls `useAuditRecorder`, and renders `WorkflowActions` above the form. |
 | [src/components/report-viewer-options.tsx](src/components/report-viewer-options.tsx) + [options/](src/components/options/) | The floating bottom-left column: it renders whatever `getOptions` answers with, stacked vertically, under a suspense boundary. `options/` holds this package's own six. |
 | [src/components/workflow/workflow-actions.tsx](src/components/workflow/workflow-actions.tsx) | `WorkflowActions` — **not** an options-bar entry; see *Workflow* below. |
 | [src/components/options/report-data-option.tsx](src/components/options/report-data-option.tsx) + [report-data-dialog.tsx](src/components/options/report-data-dialog.tsx) | The `#report-data-button`, and the modal showing the bundle on tabs -- Report data, Audit history, Comments, Workflow (the record's `workflow` stamp, only when the form has one), and All data (the whole bundle, as `writeBundle` receives it) -- as formatted JSON, with a Copy action that copies the tab showing. Opening the dialog, moving to a tab and copying one are each recorded by the audit (`report-data-viewed`, `report-data-copied`), naming the tab and never its contents; a copy the browser refuses is not. The dialog is the **body** only — the chrome belongs to `IModalService`. |
 | [src/hooks/use-audit-writer.ts](src/hooks/use-audit-writer.ts) | `useAuditWriter`: hands the audit controller's session records to the data manager's `writeAudit`, only the ones it has not yet handed over. |
-| [src/components/modal/manager.tsx](src/components/modal/manager.tsx) · [notification/manager.tsx](src/components/notification/manager.tsx) · [validation/manager.tsx](src/components/validation/manager.tsx) | Subscribe to their service's events and render `FModal` / `FNotification` / the validation off-canvas. |
+| [src/components/modal/manager.tsx](src/components/modal/manager.tsx) · [notification/manager.tsx](src/components/notification/manager.tsx) | Subscribe to their service's events and render `FModal` / `FNotification`. |
 | [src/components/notification/notification-items.ts](src/components/notification/notification-items.ts) | What `NotificationManager` shows and how: `addNotification` merges a raised notification into the list. Owns `maxNotifications` (3) and `defaultDurations` (danger 10s, warning 8s, info/success 5s). |
-| [src/components/panel/manager.tsx](src/components/panel/manager.tsx) | Mounts the violations panel, for a form that declares a `violationListId`, and the presets panel, for an editable form whose host has `readPresets`, alongside the other managers. |
-| [src/components/panel/presets-panel.tsx](src/components/panel/presets-panel.tsx) + [preset-list.tsx](src/components/panel/preset-list.tsx) · [preset-preview.tsx](src/components/panel/preset-preview.tsx) · [preset-save-form.tsx](src/components/panel/preset-save-form.tsx) | The presets panel, an off canvas on the end edge, and its three parts: the searchable list, the preview of what applying the chosen preset would do, and the step a preset is saved from -- a controlled form whose state the panel holds, so that Save can sit in the panel's footer. See *Presets* below. |
+| [src/components/panel/manager.tsx](src/components/panel/manager.tsx) | The report viewer's **one side panel**: a single `FOffCanvas` on the end edge, the id of the panel open, and only that panel's contents. See *The panel seam* below. |
+| [src/components/panel/presets-contents.tsx](src/components/panel/presets-contents.tsx) + [preset-list.tsx](src/components/panel/preset-list.tsx) · [preset-preview.tsx](src/components/panel/preset-preview.tsx) · [preset-save-form.tsx](src/components/panel/preset-save-form.tsx) | `PresetsContents`, what the presets panel shows (its header, body and footers), and its three parts: the searchable list, the preview of what applying the chosen preset would do, and the step a preset is saved from -- a controlled form whose state the panel holds, so that Save can sit in the panel's footer. See *Presets* below. |
 | [src/services/preset.ts](src/services/preset.ts) · [preset-selector.ts](src/services/preset-selector.ts) | `IPresetService` -- the logic the presets panel is built on: `plan` (what applying a preset comes to), `getSavableGroups` / `getPageLists` / `toPresetData` (what a preset could be saved from, and building one from what was ticked), and the two rules they share, `isAnswered` and `humanize` -- and `IPresetSelectorService`, the event that opens the panel. Two services, two files: one is stateless logic and the other holds a listener. |
 | [src/components/options/new-form-option.tsx](src/components/options/new-form-option.tsx) + [template-picker.tsx](src/components/options/template-picker.tsx) | The `#new-form-button`. A host that offers templates (`readTemplates`) has the user pick one first, in a modal: `TemplatePicker` is the **body** only, listing the form's own default as "Blank" (unless the host flags a default of its own, which replaces it) and then the host's templates, under their `group` headings. Only one thing to start from means no question asked, and cancelling the picker leaves the form as it is, without asking about its unsaved changes. See *Templates* below. |
 | [src/components/review/manager.tsx](src/components/review/manager.tsx) · [options/review-option.tsx](src/components/options/review-option.tsx) | `ReviewManager` mounts `@forms/review`'s markers and panel and writes the comments back through the data manager; `ReviewOption` is the button that toggles the panel. See *Review* below. |
-| [src/components/validation/](src/components/validation/) | Off-canvas list of `IRuleIssue`s; `ValidationManager` owns the open/closed state, `Validation` is the plain presentational off-canvas. Issues are grouped under one `FListGroupHeading` per page and section, with a count (a repeating page is numbered, "Front Page 2 · Violation Section"), under a summary line ("2 errors · 1 warning"). Each entry is an `FListGroupItem`: the severity is said by its icon alone, the label bold (the field name spelled out when it has none) and the full rule message muted beneath it, each kept to one line (`FGrid.Column truncate`). Clicking one takes the form to its field and **leaves the panel open**, so the next issue is a click away. |
+| [src/components/validation/](src/components/validation/) | `ValidationContents`, what the validation panel shows: the list of `IRuleIssue`s the panel manager last heard. Issues are grouped under one `FListGroupHeading` per page and section, with a count (a repeating page is numbered, "Front Page 2 · Violation Section"), under a summary line ("2 errors · 1 warning"). Each entry is an `FListGroupItem`: the severity is said by its icon alone, the label bold (the field name spelled out when it has none) and the full rule message muted beneath it, each kept to one line (`FGrid.Column truncate`). Clicking one takes the form to its field and **leaves the panel open**, so the next issue is a click away. |
 
 ## `IReportViewerDataManager` — the host's side of the data
 
@@ -411,14 +411,29 @@ title once.
 
 ## The panel seam — where an off canvas goes
 
-`PanelManager` mounts the violations panel at the report viewer's root, beside `ModalManager`,
-`NotificationManager` and `ValidationManager`, on the same `violationListId` gate the option uses.
+`PanelManager` mounts the report viewer's **one** side panel at its root, beside `ModalManager` and `NotificationManager`:
+a single `FOffCanvas` on the end edge, the id of the panel open (`presets`, `review`, `validation` or `violations`), and
+only that panel's contents. Each package declares what its panel shows -- `PresetsContents` and `ValidationContents`
+here, `ReviewContents` in `@forms/review`, `ViolationsContents` in `@forms/violations` -- as the off-canvas's header,
+body and optional footer, closing through the `onClose` it is given. So:
+
+- **Opening a panel replaces the one showing**, instantly: there is one id, so two can never be open.
+- **A panel starts afresh each time it opens.** The others are unmounted, so a closed or replaced panel's half-made
+  selection or save step goes with it, with no clean-up code anywhere.
+- **The option buttons are unchanged.** They raise the services they always did (`IPresetSelectorService`,
+  `IReviewService.togglePanel`, `IViolationSelectorService`, `IValidationService.showIssues`), and the panel manager
+  turns each into the panel to show. A request for a panel the form does not offer opens nothing: presets to an editable
+  form whose host has `readPresets`, review where `canReview`, violations to a form with a `violationListId`.
+- **The violations and presets contents are lazy**, loaded the first time their panel opens; the panel's `Suspense`
+  shows `FLoadingIndicator` ("Loading violations...", "Loading presets...") meanwhile. Each then shows the same spinner
+  under its header while its list loads: `ViolationsContents` through `FAsyncLoader` (its load catches a failure, reports
+  it, and answers an empty list), `PresetsContents` through a first-load flag, since it re-reads after a save or delete
+  and `FAsyncLoader`'s `reload` would unmount what it holds.
 
 **A panel cannot be rendered from the option that opens it.** The options bar is `position-fixed` and therefore a
 stacking context, which ranks anything fixed inside it only against the bar's own contents however high its
-z-index — the same trap that put the print dialog behind `IModalService`. A panel is mounted for as long as the form
-is and decides for itself whether it is showing, which is what lets the option be a plain button raising an event on
-a service.
+z-index — the same trap that put the print dialog behind `IModalService`. The panel manager is mounted for as long as
+the form is, which is what lets each option be a plain button raising an event on a service.
 
 ## Review
 

@@ -21,7 +21,6 @@ import { NotificationManager } from "./notification";
 import { PanelManager } from "./panel";
 import { ReportViewerOptions } from "./report-viewer-options";
 import { ReviewManager } from "./review";
-import { ValidationManager } from "./validation";
 import { WorkflowActions } from "./workflow";
 import { useAuditWriter } from "../hooks";
 import { IInitialForm, ILocalStorageService, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService } from "../services";
@@ -182,7 +181,6 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
         <>
             <ModalManager />
             <NotificationManager />
-            <ValidationManager controllers={formControllers} />
             <PanelManager catalogItem={initialForm.catalogItem} controllers={formControllers} dataManager={dataManager} onError={onError} />
             {reportViewerService.canReview(initialState, dataManager) && (
                 <ReviewManager controllers={formControllers} dataManager={dataManager} onError={onError} />

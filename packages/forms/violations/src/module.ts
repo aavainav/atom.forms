@@ -20,7 +20,7 @@ export interface IViolationsConfiguration {
 /**
  * Owns the registry of violations a citation can be written for, and the selector (an option plus the panel it
  * opens) that puts a chosen one onto a form. Which forms get the selector isn't decided here -- a catalog item
- * declares its `violationListId`, and whoever renders the form mounts `ViolationsOption`/`ViolationsPanel`
+ * declares its `violationListId`, and whoever renders the form mounts `ViolationsOption`, and `ViolationsContents` inside a panel of its own,
  * accordingly, keeping this package below the renderer rather than reaching up into it.
  */
 export class ViolationsModule implements IModule {

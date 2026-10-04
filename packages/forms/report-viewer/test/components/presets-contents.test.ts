@@ -1,12 +1,12 @@
-import { act, createElement } from "react";
+import { act, createElement, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ServicesContext } from "@common/react";
 import { getAuditController } from "@forms/audit";
-import { ControllerManager, FormModel } from "@forms/core";
+import { ControllerManager, FOffCanvas, FormModel } from "@forms/core";
 import { IServiceCollection } from "@shrub/core";
 
-import { PresetsPanel } from "../../src/components/panel/presets-panel";
+import { PresetsContents } from "../../src/components/panel/presets-contents";
 import { IModalService } from "../../src/services/modal";
 import { IPresetService, PresetService } from "../../src/services/preset";
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
@@ -29,7 +29,27 @@ interface IMountOptions {
 
 const mounted: Array<() => void> = [];
 
-/** Mounts the real panel over a stub form, against the real selector service and audit. */
+interface IShellProps {
+    readonly controllers: ControllerManager;
+    readonly dataManager: IReportViewerDataManager<any>;
+    readonly selector: PresetSelectorService;
+
+    onError: (message: string) => void;
+}
+
+/** Stands in for the panel manager: opens on the selector's request, mounts the contents only while open, and closes when they ask. */
+function Shell({ controllers, dataManager, selector, onError }: IShellProps) {
+    const [isOpen, setIsOpen] = useState(false);
+
+    useEffect(() => {
+        const listener = selector.onOpenSelector(() => setIsOpen(true));
+        return () => listener.remove();
+    }, [selector]);
+
+    return createElement(FOffCanvas, { id: "presets", isOpen, placement: "end" }, isOpen && createElement(PresetsContents, { controllers, dataManager, onClose: () => setIsOpen(false), onError }));
+}
+
+/** Mounts the real contents, as the panel manager does, over a stub form, against the real selector service and audit. */
 function mount({ answers, dataManager, form = stubForm(answers), presets = [columbia, twoPersons, twoUnits, mine] }: IMountOptions = {}) {
     const controllers = new ControllerManager();
     controllers.loadForm(form);
@@ -45,7 +65,7 @@ function mount({ answers, dataManager, form = stubForm(answers), presets = [colu
     document.body.append(container);
     const root = createRoot(container);
 
-    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(PresetsPanel, { controllers, dataManager: manager, onError }))));
+    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(Shell, { controllers, dataManager: manager, selector, onError }))));
     mounted.push(() => { act(() => root.unmount()); container.remove(); });
 
     const $ = <T extends HTMLElement>(selectors: string): T | null => container.querySelector<T>(selectors);
@@ -76,7 +96,7 @@ afterEach(() => {
     populated.mockClear();
 });
 
-describe("PresetsPanel", () => {
+describe("PresetsContents", () => {
     describe("opening", () => {
         it("is closed until it is asked to open, and reads no presets before then", () => {
             const { $, readPresets } = mount();
@@ -111,6 +131,56 @@ describe("PresetsPanel", () => {
             act(() => $<HTMLElement>(".btn-close")!.click());
 
             expect($("#presets__offcanvas")!.classList.contains("show")).toBe(false);
+        });
+
+        it("shows a spinner under its title, with no footer, until the presets are read", async () => {
+            let answer!: () => void;
+            const readPresets = vi.fn(() => new Promise<ReadonlyArray<IReportPreset<any>>>(resolve => { answer = () => resolve([columbia]); }));
+            const { $, open, settle } = mount({ dataManager: { readPresets } });
+
+            await open();
+
+            expect($("h5")!.textContent).toBe("Presets");
+            expect($(".spinner-border")).not.toBeNull();
+            expect($("h5")!.parentElement!.parentElement!.textContent).toContain("Loading presets...");
+            expect($("#presets-apply-button")).toBeNull();
+
+            await act(async () => { answer(); });
+            await settle();
+
+            expect($(".spinner-border")).toBeNull();
+            expect($("#preset-list")).not.toBeNull();
+            expect($("#presets-apply-button")).not.toBeNull();
+        });
+
+        it("stops spinning when the presets cannot be read", async () => {
+            const { $, open, settle } = mount({ dataManager: { readPresets: async () => { throw new Error("offline"); } } });
+
+            await open();
+            await settle();
+
+            expect($(".spinner-border")).toBeNull();
+        });
+
+        /** The list is read again after a save, and is kept on screen meanwhile rather than flashing a spinner. */
+        it("keeps the list showing while it is read again after a save", async () => {
+            let answerAgain!: () => void;
+            const readPresets = vi.fn()
+                .mockResolvedValueOnce([columbia])
+                .mockImplementationOnce(() => new Promise(resolve => { answerAgain = () => resolve([columbia]); }));
+            const { $, byId, open } = mount({ answers: { agencyCity: "Columbia" }, dataManager: { readPresets } });
+            await open();
+            act(() => $<HTMLElement>("#presets-save-button")!.click());
+            type($<HTMLInputElement>("#preset-title")!, "My stop");
+            act(() => byId("preset-field-agencyCity")!.click());
+
+            act(() => $<HTMLElement>("#preset-save-button")!.click());
+            await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+
+            expect(readPresets).toHaveBeenCalledTimes(2);
+            expect($(".spinner-border")).toBeNull();
+            expect($("#preset-list")).not.toBeNull();
+            await act(async () => { answerAgain(); });
         });
 
         it("lists the presets the host gave, the user's own first", async () => {

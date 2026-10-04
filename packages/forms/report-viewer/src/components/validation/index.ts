@@ -1,3 +1,2 @@
-export { default as Validation } from "./validation";
-export { default as ValidationManager } from "./manager";
+export { ValidationContents } from "./validation-contents";
 export { ValidationErrorEntry } from "./validation-entry";

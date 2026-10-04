@@ -1,17 +1,19 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useService } from "@common/react";
-import { useForm, FormModel, IControllerManager, FButton, FListGroup, FListGroupCheckbox, FOffCanvas } from "@forms/core";
+import { useForm, FormModel, IControllerManager, FButton, FListGroup, FListGroupCheckbox, FLoadingIndicator, FOffCanvas } from "@forms/core";
 
 import { PresetList } from "./preset-list";
 import { PresetPreview } from "./preset-preview";
 import { emptySaveRequest, getSaveBlocker, PresetSaveForm } from "./preset-save-form";
-import { IModalService, IPresetSelectorService, IPresetService, IReportPreset, IReportViewerDataManager, ISaveRequest } from "../../services";
+import { IModalService, IPresetService, IReportPreset, IReportViewerDataManager, ISaveRequest } from "../../services";
 
-interface IPresetsPanelProps {
+interface IPresetsContentsProps {
     /** The controllers belonging to the form the panel acts on. */
     readonly controllers: IControllerManager;
     /** Where the presets come from, and where a saved one goes. */
     readonly dataManager: IReportViewerDataManager<any>;
+    /** Closes the panel the contents are in. */
+    readonly onClose: () => void;
     /** Invoked when the presets cannot be loaded, or one cannot be applied, saved or deleted. */
     readonly onError: (message: string) => void;
 }
@@ -24,15 +26,19 @@ function describeVariants(preset: IReportPreset<any>, form: FormModel<any>): str
     return `For the ${titles.join(" or ")} form`;
 }
 
-/** Defines the panel a preset is chosen and applied from, beside the form so that it fills in as presets are applied. */
-export function PresetsPanel({ controllers, dataManager, onError }: IPresetsPanelProps): React.JSX.Element {
+/**
+ * What the presets panel shows: the presets to choose from and what one would do, and the step saving one. Beside the
+ * form, so that it fills in as presets are applied. Whoever mounts it supplies the off-canvas around it, and mounts it
+ * only while the panel is open, so it starts afresh each time.
+ */
+export function PresetsContents({ controllers, dataManager, onClose, onError }: IPresetsContentsProps): React.JSX.Element {
     const modalService = useService<IModalService>(IModalService);
-    const presetSelectorService = useService<IPresetSelectorService>(IPresetSelectorService);
     const presetService = useService<IPresetService>(IPresetService);
 
     const [draft, setDraft] = useState<ISaveRequest>(emptySaveRequest);
     const [isApplying, setIsApplying] = useState(false);
-    const [isOpen, setIsOpen] = useState(false);
+    // true only until the first read is answered; a read after saving or deleting keeps the list on screen
+    const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [overwrite, setOverwrite] = useState(false);
     const [presets, setPresets] = useState<ReadonlyArray<IReportPreset<any>>>([]);
@@ -48,19 +54,15 @@ export function PresetsPanel({ controllers, dataManager, onError }: IPresetsPane
         catch {
             onError("The presets could not be loaded.");
         }
+        finally {
+            setIsLoading(false);
+        }
     }, [dataManager, onError]);
-
-    useEffect(() => {
-        const listener = presetSelectorService.onOpenSelector(() => setIsOpen(true));
-        return () => listener.remove();
-    }, [presetSelectorService]);
 
     // read each time the panel opens, not when the form loads, so a list the host keeps changing is not stale
     useEffect(() => {
-        if (isOpen) {
-            void loadPresets();
-        }
-    }, [isOpen, loadPresets]);
+        void loadPresets();
+    }, [loadPresets]);
 
     // what the report holds, read once for each form it is, since the save step lists all of it and is rendered for every keystroke of a name
     const current = useMemo(() => form.extractData(), [form]);
@@ -75,12 +77,6 @@ export function PresetsPanel({ controllers, dataManager, onError }: IPresetsPane
         .map(entry => [entry.id, describeVariants(entry, form)])), [presets, presetService, form]);
     const blocker = getSaveBlocker(draft);
     const canApply = !!plan && (plan.fields.length > 0 || plan.pages.length > 0) && !isApplying;
-
-    const close = useCallback(() => {
-        setIsOpen(false);
-        setIsSaving(false);
-        setSelected(undefined);
-    }, []);
 
     const apply = async (): Promise<void> => {
         if (!preset) {
@@ -144,19 +140,21 @@ export function PresetsPanel({ controllers, dataManager, onError }: IPresetsPane
     };
 
     return (
-        <FOffCanvas id="presets" isOpen={isOpen} placement="end">
-            <FOffCanvas.Header borderVisibility="visible" onClose={close}><h5>{isSaving ? "Save as preset" : "Presets"}</h5></FOffCanvas.Header>
+        <>
+            <FOffCanvas.Header borderVisibility="visible" onClose={onClose}><h5>{isSaving ? "Save as preset" : "Presets"}</h5></FOffCanvas.Header>
             <FOffCanvas.Body>
-                {isSaving
-                    ? <PresetSaveForm groups={groups} lists={lists} value={draft} onChange={setDraft} />
-                    : (
-                        <>
-                            <PresetList presets={presets} selected={selected} unavailable={unavailable} onSelect={setSelected} />
-                            {plan && <PresetPreview plan={plan} />}
-                        </>
-                    )}
+                {isLoading
+                    ? <FLoadingIndicator message="Loading presets..." />
+                    : isSaving
+                        ? <PresetSaveForm groups={groups} lists={lists} value={draft} onChange={setDraft} />
+                        : (
+                            <>
+                                <PresetList presets={presets} selected={selected} unavailable={unavailable} onSelect={setSelected} />
+                                {plan && <PresetPreview plan={plan} />}
+                            </>
+                        )}
             </FOffCanvas.Body>
-            {!isSaving && (
+            {!isLoading && !isSaving && (
                 <FOffCanvas.Footer borderVisibility="visible" direction="vertical">
                     <FListGroup borderless>
                         <FListGroupCheckbox id="presets-overwrite" checked={overwrite} label="Overwrite what is already answered" onChange={setOverwrite} />
@@ -180,6 +178,6 @@ export function PresetsPanel({ controllers, dataManager, onError }: IPresetsPane
                     </div>
                 </FOffCanvas.Footer>
             )}
-        </FOffCanvas>
+        </>
     );
 }

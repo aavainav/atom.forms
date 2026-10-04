@@ -1,9 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { useService } from "@common/react";
 import { IControllerManager } from "@forms/core";
-import { getReviewController, ReviewLayer, ReviewPanel } from "@forms/review";
+import { getReviewController, ReviewLayer } from "@forms/review";
 
-import { IModalService, IReportViewerDataManager, IReviewService } from "../../services";
+import { IModalService, IReportViewerDataManager } from "../../services";
 
 interface IReviewManagerProps {
     /** The controllers belonging to the form being reviewed. */
@@ -16,15 +16,13 @@ interface IReviewManagerProps {
 }
 
 /**
- * Mounts the review markers and panel at the report viewer's root, and writes the comments back through the host's
- * data manager after every change. The comments themselves were loaded with the form.
+ * Mounts the review markers at the report viewer's root, and writes the comments back through the host's data manager
+ * after every change. The comments themselves were loaded with the form; the panel listing them is the panel manager's.
  */
 export default function ReviewManager({ controllers, dataManager, onError }: IReviewManagerProps): React.JSX.Element {
     const modalService = useService<IModalService>(IModalService);
-    const reviewService = useService<IReviewService>(IReviewService);
 
     const review = getReviewController(controllers);
-    const [isOpen, setIsOpen] = useState(false);
 
     // read through a ref, so a data manager the host rebuilds on every render does not restart the writer
     const dataManagerRef = useRef(dataManager);
@@ -60,15 +58,5 @@ export default function ReviewManager({ controllers, dataManager, onError }: IRe
         return () => listener.remove();
     }, [review, onError]);
 
-    useEffect(() => {
-        const listener = reviewService.onTogglePanel(() => setIsOpen(open => !open));
-        return () => listener.remove();
-    }, [reviewService]);
-
-    return (
-        <>
-            <ReviewLayer controllers={controllers} showModal={options => modalService.showModal(options)} />
-            <ReviewPanel controllers={controllers} isOpen={isOpen} showModal={options => modalService.showModal(options)} onClose={() => setIsOpen(false)} />
-        </>
-    );
+    return <ReviewLayer controllers={controllers} showModal={options => modalService.showModal(options)} />;
 }

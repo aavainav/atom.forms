@@ -4,13 +4,12 @@ import { FListGroup, FListGroupHeading, FOffCanvas, FormModel, IControllerManage
 
 import { ValidationErrorEntry } from "./validation-entry";
 
-interface IValidationProps {
-    /** The controllers belonging to the form this validation panel is for, so an entry can navigate to its field. */
+interface IValidationContentsProps {
+    /** The controllers belonging to the form the issues are on, so an entry can navigate to its field. */
     readonly controllers: IControllerManager;
+    /** The issues the last validation found. */
     readonly issues: ReadonlyArray<IRuleIssue>;
-    /** Whether the off canvas is currently shown. */
-    readonly isOpen: boolean;
-    /** Invoked when the off canvas is closed. */
+    /** Closes the panel the contents are in. */
     readonly onClose: () => void;
 }
 
@@ -49,12 +48,12 @@ function describeCounts(issues: ReadonlyArray<IRuleIssue>): string {
     return [errors > 0 ? count(errors, "error") : "", warnings > 0 ? count(warnings, "warning") : ""].filter(Boolean).join(" · ");
 }
 
-/** Defines the validation panel: an off canvas listing the form's issues, grouped by the page and section they are in. */
-export default function Validation({ controllers, issues, isOpen, onClose }: IValidationProps): React.JSX.Element {
+/** What the validation panel shows: the form's issues, grouped by the page and section they are in. Whoever mounts it supplies the off-canvas around it. */
+export function ValidationContents({ controllers, issues, onClose }: IValidationContentsProps): React.JSX.Element {
     const form = controllers.getFormController().form;
 
     return (
-        <FOffCanvas id="validation-errors" isOpen={isOpen}>
+        <>
             <FOffCanvas.Header borderVisibility="visible" onClose={onClose}><h5>Validation</h5></FOffCanvas.Header>
             <FOffCanvas.Body>
                 {issues.length === 0
@@ -75,6 +74,6 @@ export default function Validation({ controllers, issues, isOpen, onClose }: IVa
                         </>
                     )}
             </FOffCanvas.Body>
-        </FOffCanvas>
+        </>
     );
 }

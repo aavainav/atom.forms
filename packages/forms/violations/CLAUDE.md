@@ -24,7 +24,7 @@ form is a change to that form's catalog item, not to this package.
 | [src/models/violation-list-definition.ts](src/models/violation-list-definition.ts) | `IViolationListDefinition`: `{ id, load() }`. |
 | [src/models/violation-binding.ts](src/models/violation-binding.ts) | `IViolationBinding` — the per-form seam — and `isViolationsClosed(form, binding)`. |
 | [src/components/violations-option.tsx](src/components/violations-option.tsx) | The `#violations-button` for an options bar, plus `IViolationsOptionProps` (`catalogItem`, `controllers`, `title`). Raises the event, and is disabled while the form has closed its violations. |
-| [src/components/violations-panel.tsx](src/components/violations-panel.tsx) | The manager — owns `isOpen` and the newly ticked set, reads the applied set off the form, loads the list, calls the form's `apply`. Takes `IViolationsPanelProps` (`catalogItem`, `controllers`, `onError?`). |
+| [src/components/violations-contents.tsx](src/components/violations-contents.tsx) | `ViolationsContents`, what the selector panel shows -- owns the newly ticked set, reads the applied set off the form, loads the list when mounted, calls the form's `apply`, then `onClose`. Takes `IViolationsContentsProps` (`catalogItem`, `controllers`, `onClose`, `onError?`). It renders the off-canvas header, body and footer; whoever mounts it holds the off-canvas and mounts it only while the panel is open. |
 | [src/components/violation-selection-list.tsx](src/components/violation-selection-list.tsx) | The list: category filter, search box, tickable and draggable rows. |
 | [src/violations.ts](src/violations.ts) | `ViolationListId` and `standardViolationLists`. **Both empty, deliberately** — see below. |
 | [scripts/generate-violation-lists.mjs](scripts/generate-violation-lists.mjs) | The generator, also exposed to form packages as the `generate-violation-lists` bin. |
@@ -70,8 +70,8 @@ binding names (`binding.pageName`, since a violation lands as a page). Three pla
 
 - `ViolationsOption` reads the form through `useForm` and disables the button, so it closes *as the form does* -- on
   being issued, with no remount.
-- `ViolationsPanel.add` checks again and reports through `onError` instead of applying, because the panel is mounted for
-  the life of the form and may already have been open when the form closed.
+- `ViolationsContents.add` checks again and reports through `onError` instead of applying, because the panel may already
+  have been open when the form closed.
 - `FDropzone` asks the form's section lock itself, for the drag route the panel does not cover.
 
 A form that declares no binding has nothing to close, so the option is left enabled rather than disabled for a reason
@@ -87,13 +87,12 @@ below the report viewer, so it could not reach that one anyway.
 ## Why an off canvas and not a modal
 
 A modal's backdrop covers the form, and a violation has to be draggable out of the selector and onto the citation
-behind it. The panel is therefore an `FOffCanvas` with `placement="end"` — the validation panel holds the start
-edge, and both can be open at once.
+behind it. The panel is therefore an off-canvas: the report viewer's one side panel, on the end edge, which holds
+`ViolationsContents` while the selector is open and replaces it when another panel opens.
 
 It has to be mounted somewhere that is **not** the options bar, and never rendered from the option itself: the bar
 is `position-fixed` and so a stacking context, and anything fixed inside it is ranked only against the bar's own
-contents however high its z-index. The report viewer mounts it at its own root instead, beside `ModalManager` and
-`ValidationManager`. This is the same trap `@forms/printing` documents for its modal.
+contents however high its z-index. The report viewer mounts its panel at its own root instead, beside `ModalManager`. This is the same trap `@forms/printing` documents for its modal.
 
 ## Loading and caching
 

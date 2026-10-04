@@ -155,34 +155,7 @@ describe("ReviewManager", () => {
         });
     });
 
-    describe("the panel", () => {
-        it("opens and closes each time it is toggled", () => {
-            const { container, reviewService } = mount();
-
-            expect(container.querySelector(".offcanvas")!.classList.contains("show")).toBe(false);
-
-            act(() => reviewService.togglePanel());
-            expect(container.querySelector(".offcanvas")!.classList.contains("show")).toBe(true);
-
-            act(() => reviewService.togglePanel());
-            expect(container.querySelector(".offcanvas")!.classList.contains("show")).toBe(false);
-        });
-
-        it("closes from its header", () => {
-            const { container, reviewService } = mount();
-
-            act(() => reviewService.togglePanel());
-            act(() => container.querySelector<HTMLElement>(".btn-close")!.click());
-
-            expect(container.querySelector(".offcanvas")!.classList.contains("show")).toBe(false);
-        });
-
-        it("opens the thread for the whole report through the modal service", () => {
-            const { container, showModal } = mount();
-
-            act(() => Array.from(container.querySelectorAll("button")).find(button => button.textContent === "Comment on the report")!.click());
-
-            expect(showModal).toHaveBeenCalledWith(expect.objectContaining({ title: "Report" }));
-        });
+    it("mounts no panel of its own, which is the panel manager's", () => {
+        expect(mount().container.querySelector(".offcanvas")).toBeNull();
     });
 });

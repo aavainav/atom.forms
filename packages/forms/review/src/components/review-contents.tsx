@@ -6,19 +6,20 @@ import { useCanComment, useReviewComments } from "../hooks";
 import { ReviewEntry } from "./review-entry";
 import { getThreadModal } from "./thread-modal";
 
-interface IReviewPanelProps {
+interface IReviewContentsProps {
     /** The controllers belonging to the form being reviewed. */
     readonly controllers: IControllerManager;
-    /** Whether the off canvas is currently shown. */
-    readonly isOpen: boolean;
     /** Opens a modal at the root of whatever is hosting the report, for commenting on the report as a whole. */
     readonly showModal: (options: IModalOptions) => void;
-    /** Invoked when the off canvas is closed. */
+    /** Closes the panel the contents are in: the header's close button, and after going to what a comment is about. */
     readonly onClose: () => void;
 }
 
-/** Defines the review panel, an off canvas listing every comment on the report, open ones first, from which the reviewer can comment on the report as a whole. */
-export const ReviewPanel = ({ controllers, isOpen, showModal, onClose }: IReviewPanelProps): React.JSX.Element => {
+/**
+ * What the review panel shows: every comment on the report, open ones first, and a way to comment on the report as a
+ * whole. Whoever mounts it supplies the off-canvas around it.
+ */
+export const ReviewContents = ({ controllers, showModal, onClose }: IReviewContentsProps): React.JSX.Element => {
     const review = getReviewController(controllers);
     const comments = useReviewComments(review);
     const canComment = useCanComment(controllers);
@@ -27,8 +28,7 @@ export const ReviewPanel = ({ controllers, isOpen, showModal, onClose }: IReview
     const ordered = [...comments].sort((a, b) => Number(a.isResolved) - Number(b.isResolved));
 
     return (
-        // on the end edge, since the validation panel holds the start edge; the violations panel holds the end edge too, so a host offering both must not open both
-        <FOffCanvas id="review-comments" isOpen={isOpen} placement="end">
+        <>
             <FOffCanvas.Header borderVisibility="visible" onClose={onClose}><h5>Review</h5></FOffCanvas.Header>
             <FOffCanvas.Body>
                 {canComment && (
@@ -48,6 +48,6 @@ export const ReviewPanel = ({ controllers, isOpen, showModal, onClose }: IReview
                         </div>
                     )}
             </FOffCanvas.Body>
-        </FOffCanvas>
+        </>
     );
 }

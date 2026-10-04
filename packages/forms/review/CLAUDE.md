@@ -25,7 +25,7 @@ contract and never in a field's value.
 | [src/hooks/use-can-comment.ts](src/hooks/use-can-comment.ts) | `useCanComment(controllers)`: whether a comment can be added, as a `useSyncExternalStore` snapshot over the form, so a change of status redraws what offers one. Not exported. |
 | [src/components/review-layer.tsx](src/components/review-layer.tsx) | `ReviewLayer`: a `FCommentMarker` portaled into the control of each field on the page showing. |
 | [src/components/review-thread.tsx](src/components/review-thread.tsx) · [thread-modal.ts](src/components/thread-modal.ts) | `ReviewThread`, the body of the modal for one target, and `getThreadModal(controllers, target)`, which builds the `IModalOptions` to open it. |
-| [src/components/review-panel.tsx](src/components/review-panel.tsx) · [review-entry.tsx](src/components/review-entry.tsx) | `ReviewPanel`, an off canvas listing every comment, and its `ReviewEntry`. |
+| [src/components/review-contents.tsx](src/components/review-contents.tsx) · [review-entry.tsx](src/components/review-entry.tsx) | `ReviewContents`, what the review panel shows (every comment, as an off-canvas header and body for the host's panel to hold), and its `ReviewEntry`. |
 
 ## How it works
 
@@ -82,11 +82,11 @@ controller (and, for the layer, the navigation and print controllers) through it
   the form is printing, so markers can never reach paper. An officer reading a report sees a marker only where a
   comment is; a reviewer sees one on every field, an invitation until it holds a comment.
 - **The modal is opened by the host.** Like the print option, nothing here renders a modal: `ReviewLayer` and
-  `ReviewPanel` take a `showModal(options)` and call it with `getThreadModal(controllers, target)`, so the modal
+  `ReviewContents` take a `showModal(options)` and call it with `getThreadModal(controllers, target)`, so the modal
   lands at the host's root rather than inside the report. The thread inside it (`ReviewThread`) subscribes to the
   controller itself, so a comment added or resolved there shows at once, though the modal's options were fixed when it
   opened. It owns its own "Comment" button for the same reason -- a modal's actions cannot re-render with its state.
-- **The panel is the whole-report view.** `ReviewPanel` lists every comment, open first and each group in the order
+- **The panel is the whole-report view.** `ReviewContents` lists every comment, open first and each group in the order
   made; the location above a comment navigates to it and closes the panel, the same way a validation entry does. It
   is where a reviewer comments on the report as a whole, since a form-level target has no control to carry a marker.
 
@@ -105,8 +105,8 @@ controller (and, for the layer, the navigation and print controllers) through it
 - **A marker is placed when the layer renders.** It looks its control up in the document then, so a field that
   appears without a comment change, a page change or a print ending -- a conditionally shown section -- is not marked
   until the layer next renders.
-- **The panel shares an edge.** `ReviewPanel` is on the end edge, the validation panel holds the start edge, and
-  the violations panel holds the end edge too. A host that can offer both of those must not have them open together.
+- **The host holds the panel.** `ReviewContents` is only what the panel shows; the report viewer's one side panel holds
+  it, and opening another panel replaces it.
 - **Mount the layer only where markers belong.** It draws whatever the controller says, in any mode; the host decides
   it does not belong on a `"viewable"` form.
 

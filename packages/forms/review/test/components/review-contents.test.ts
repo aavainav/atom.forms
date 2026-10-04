@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FormModel } from "@forms/core";
 
-import { ReviewPanel } from "../../src/components/review-panel";
+import { ReviewContents } from "../../src/components/review-contents";
 import { ReviewThread } from "../../src/components/review-thread";
 import type { IReviewComment } from "../../src/models/review-comment";
 import { firstName, osei, report, review } from "../fixtures/review-form";
@@ -13,23 +13,22 @@ afterEach(unmountAll);
 
 const held: IReviewComment = { at: 1_700_000_000_000, author: osei, id: "held-1", isResolved: false, target: firstName, text: "Wrong date." };
 
-/** Mounts the panel open, with the comments already held. */
-function panel(options: IReviewOptions = {}, comments: ReadonlyArray<IReviewComment> = [], isOpen = true) {
+/** Mounts the contents, as the panel does when it opens, with the comments already held. */
+function panel(options: IReviewOptions = {}, comments: ReadonlyArray<IReviewComment> = []) {
     const reviewed = review(options);
     const onClose = vi.fn();
     const showModal = vi.fn();
     reviewed.controller.load(comments);
 
-    return { ...reviewed, container: mount(createElement(ReviewPanel, { controllers: reviewed.controllers, isOpen, onClose, showModal })), onClose, showModal };
+    return { ...reviewed, container: mount(createElement(ReviewContents, { controllers: reviewed.controllers, onClose, showModal })), onClose, showModal };
 }
 
-describe("ReviewPanel", () => {
-    it("shows the panel only while it is open", () => {
-        expect(panel({}, [], true).container.querySelector(".offcanvas")!.classList.contains("show")).toBe(true);
+describe("ReviewContents", () => {
+    it("titles the panel, and leaves the off-canvas around it to whoever mounts it", () => {
+        const { container } = panel();
 
-        unmountAll();
-
-        expect(panel({}, [], false).container.querySelector(".offcanvas")!.classList.contains("show")).toBe(false);
+        expect(container.querySelector("h5")!.textContent).toBe("Review");
+        expect(container.querySelector(".offcanvas")).toBeNull();
     });
 
     it("says so when there are no comments yet", () => {

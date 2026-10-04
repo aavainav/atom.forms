@@ -7,10 +7,9 @@ import { ControllerManager } from "@forms/core";
 import type { FormModel } from "@forms/core";
 import type { IServiceCollection } from "@shrub/core";
 
-import { ViolationsPanel } from "../../src/components/violations-panel";
+import { ViolationsContents } from "../../src/components/violations-contents";
 import type { IViolation } from "../../src/models/violation";
-import { ViolationSelectorService } from "../../src/services/violation-selector";
-import { IViolationSelectorService, IViolationService } from "../../src/services";
+import { IViolationService } from "../../src/services";
 import { createBinding, createStubForm } from "../fixtures/stub-form";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -22,39 +21,99 @@ const violations: ReadonlyArray<IViolation> = [
 
 const mounted: Array<() => void> = [];
 
-/** Mounts the panel and opens it, with the list loaded and the first violation ticked. */
-async function mountWithATick(form: FormModel<any>, controllers: ControllerManager = new ControllerManager()) {
+/** Mounts the contents, as a panel does when it opens, with the list request held until the test answers it. */
+function mountLoading(form: FormModel<any>, controllers: ControllerManager = new ControllerManager(), hasBinding = true) {
     controllers.loadForm(form);
 
     // the list is loaded when the panel opens, so the request is held until the test resolves it inside an act
     let release!: () => void;
+    let fail!: () => void;
     const apply = vi.fn((..._: Array<unknown>) => Promise.resolve());
+    const onClose = vi.fn();
     const onError = vi.fn();
-    const selector = new ViolationSelectorService();
+    const getViolations = vi.fn(() => new Promise<ReadonlyArray<IViolation>>((resolve, reject) => {
+        release = () => resolve(violations);
+        fail = () => reject(new Error("offline"));
+    }));
     const registry = new Map<unknown, unknown>([
-        [IViolationSelectorService, selector],
-        [IViolationService, { getBinding: () => createBinding(apply), getViolations: () => new Promise<ReadonlyArray<IViolation>>(resolve => { release = () => resolve(violations); }) }]
+        [IViolationService, { getBinding: () => hasBinding ? createBinding(apply) : undefined, getViolations }]
     ]);
     const services = { get: (service: unknown) => registry.get(service) } as IServiceCollection;
     const container = document.createElement("div");
     document.body.append(container);
     const root = createRoot(container);
 
-    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(ViolationsPanel, { catalogItem: {} as never, controllers, onError }))));
+    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(ViolationsContents, { catalogItem: {} as never, controllers, onClose, onError }))));
     mounted.push(() => { act(() => root.unmount()); container.remove(); });
 
-    act(() => { selector.openSelector(); });
-    await act(async () => { release(); await Promise.resolve(); });
-    act(() => container.querySelector<HTMLElement>("#violation-speeding")!.click());
+    const settle = async (answer: () => void): Promise<void> => { await act(async () => { answer(); await Promise.resolve(); await Promise.resolve(); }); };
 
-    return { add: () => container.querySelector<HTMLButtonElement>("#violations-add-button")!, apply, container, controllers, onError };
+    return {
+        add: () => container.querySelector<HTMLButtonElement>("#violations-add-button")!,
+        apply,
+        container,
+        controllers,
+        getViolations,
+        onClose,
+        onError,
+        fail: () => settle(fail),
+        release: () => settle(release),
+        settle: () => settle(() => undefined)
+    };
+}
+
+/** Mounts the contents, as a panel does when it opens, with the list loaded and the first violation ticked. */
+async function mountWithATick(form: FormModel<any>, controllers: ControllerManager = new ControllerManager()) {
+    const mounted = mountLoading(form, controllers);
+
+    await mounted.release();
+    act(() => mounted.container.querySelector<HTMLElement>("#violation-speeding")!.click());
+
+    return mounted;
 }
 
 afterEach(() => {
     mounted.splice(0).forEach(unmount => unmount());
 });
 
-describe("ViolationsPanel", () => {
+describe("ViolationsContents", () => {
+    describe("while its list loads", () => {
+        it("shows a spinner under its title, with no list and no Add, until the list arrives", async () => {
+            const { add, container, release } = mountLoading(createStubForm());
+
+            expect(container.querySelector("h5")!.textContent).toBe("Violations");
+            expect(container.querySelector(".btn-close")).not.toBeNull();
+            expect(container.querySelector(".spinner-border")).not.toBeNull();
+            expect(container.textContent).toContain("Loading violations...");
+            expect(add()).toBeNull();
+
+            await release();
+
+            expect(container.querySelector(".spinner-border")).toBeNull();
+            expect(container.querySelector("#violation-speeding")).not.toBeNull();
+            expect(add()).not.toBeNull();
+        });
+
+        it("stops spinning and says so when the list cannot be loaded, leaving it empty", async () => {
+            const { add, container, fail, onError } = mountLoading(createStubForm());
+
+            await fail();
+
+            expect(container.querySelector(".spinner-border")).toBeNull();
+            expect(onError).toHaveBeenCalledWith("The violations could not be loaded.");
+            expect(add()).not.toBeNull();
+        });
+
+        it("asks for nothing on a form with no violation binding", async () => {
+            const { container, getViolations, settle } = mountLoading(createStubForm(), new ControllerManager(), false);
+
+            await settle();
+
+            expect(getViolations).not.toHaveBeenCalled();
+            expect(container.querySelector(".spinner-border")).toBeNull();
+        });
+    });
+
     it("hands the ticked violations to the binding when Add is clicked, while the form is open", async () => {
         const { add, apply, onError } = await mountWithATick(createStubForm());
 
@@ -63,6 +122,30 @@ describe("ViolationsPanel", () => {
         expect(apply).toHaveBeenCalledTimes(1);
         expect(apply.mock.calls[0][1]).toEqual([violations[0]]);
         expect(onError).not.toHaveBeenCalled();
+    });
+
+    it("closes its panel once the ticked violations are added", async () => {
+        const { add, onClose } = await mountWithATick(createStubForm());
+
+        await act(async () => add().click());
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("closes its panel from its own close button", async () => {
+        const { container, onClose } = await mountWithATick(createStubForm());
+
+        act(() => container.querySelector<HTMLElement>(".btn-close")!.click());
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves its panel open when adding fails", async () => {
+        const { add, onClose } = await mountWithATick(createStubForm({ mode: "viewable" }));
+
+        await act(async () => add().click());
+
+        expect(onClose).not.toHaveBeenCalled();
     });
 
     it("refuses to add once the form has closed its violations while the panel was open, and says so", async () => {

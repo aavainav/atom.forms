@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { IRuleIssue, RuleIssueSeverity } from "@forms/core";
 
-import Validation from "../../src/components/validation/validation";
+import { ValidationContents } from "../../src/components/validation/validation-contents";
 import { controllersFor, issue, IStubPage } from "../fixtures/validation-issues";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -23,7 +23,7 @@ function mount(issues: ReadonlyArray<IRuleIssue>, pages: ReadonlyArray<IStubPage
     document.body.append(container);
     const root = createRoot(container);
 
-    act(() => root.render(createElement(Validation, { controllers: controllersFor(pages), issues, isOpen: true, onClose })));
+    act(() => root.render(createElement(ValidationContents, { controllers: controllersFor(pages), issues, onClose })));
     mounted.push(() => { act(() => root.unmount()); container.remove(); });
 
     return container;
@@ -38,7 +38,7 @@ afterEach(() => {
     mounted.splice(0).forEach(unmount => unmount());
 });
 
-describe("Validation", () => {
+describe("ValidationContents", () => {
     it("is titled Validation, since it lists warnings as well as errors", () => {
         expect(mount([firstName]).querySelector("h5")!.textContent).toBe("Validation");
     });

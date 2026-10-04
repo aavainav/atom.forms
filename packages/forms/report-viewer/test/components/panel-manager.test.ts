@@ -3,18 +3,31 @@ import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, FormMode, FormModel } from "@forms/core";
+import { IViolationSelectorService, IViolationService, ViolationSelectorService } from "@forms/violations";
+import { WorkflowService } from "@forms/workflow";
 import { IServiceCollection } from "@shrub/core";
 
 import PanelManager from "../../src/components/panel/manager";
 import { IModalService } from "../../src/services/modal";
 import { IPresetService, PresetService } from "../../src/services/preset";
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
-import { IReportViewerDataManager } from "../../src/services/report-viewer";
+import { IReportViewerDataManager, IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
+import { IReviewService, ReviewService } from "../../src/services/review";
+import { IValidationService, ValidationService } from "../../src/services/validation";
+import { issue, IStubPage } from "../fixtures/validation-issues";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-/** A form on the real form's prototype, so it is a form without a cast: the panels read only its mode and what extracting it gives. */
-function stubForm(mode: FormMode): FormModel<any> {
+const record: IStubPage = { ids: ["record-1"], title: "Record Page" };
+const firstName = issue({ field: { id: "f1", label: "First Name", name: "first-name" }, message: "First Name is required", page: record, pageId: "record-1", section: "Person Section" });
+
+interface IStubFormOptions {
+    readonly mode?: FormMode;
+    readonly violationListId?: string;
+}
+
+/** A form on the real form's prototype, so it is a form without a cast: the panels read its mode, its violation list, what extracting it gives, and where an issue is. */
+function stubForm({ mode = "editable", violationListId }: IStubFormOptions = {}): FormModel<any> {
     return Object.assign(Object.create(FormModel.prototype), {
         history: [],
         id: "form-1",
@@ -23,50 +36,68 @@ function stubForm(mode: FormMode): FormModel<any> {
         status: "draft",
         type: "none",
         version: "1.0",
+        violationListId,
         extractData: () => ({ name: "Stub Form", status: "draft", type: "none", version: "1.0" }),
         getIsDirty: () => false,
+        getPageIdForIssue: () => "record-1",
+        getPagesFor: () => [{ id: "record-1" }],
         mapper: undefined
     });
 }
 
 const mounted: Array<() => void> = [];
 
-/** Mounts the manager over a form and a host, and lets the panels it loads lazily arrive. */
-async function mount(mode: FormMode, dataManager?: Partial<IReportViewerDataManager<any>>): Promise<HTMLElement> {
-    const controllers = new ControllerManager();
-    controllers.loadForm(stubForm(mode));
+interface IMountOptions extends IStubFormOptions {
+    readonly dataManager?: Partial<IReportViewerDataManager<any>>;
+}
 
-    const registry = new Map<unknown, unknown>([[IModalService, { showConfirmModal: vi.fn() }], [IPresetSelectorService, new PresetSelectorService()], [IPresetService, new PresetService()]]);
+/** The host every test gets unless it says otherwise: one with presets, and one that keeps comments. */
+const host: Partial<IReportViewerDataManager<any>> = { read: async () => undefined, readPresets: async () => [], writeComments: async () => undefined };
+
+/** Mounts the manager over a form and a host, against the real services the option buttons raise. */
+function mount({ dataManager = host, ...form }: IMountOptions = {}) {
+    const controllers = new ControllerManager();
+    controllers.loadForm(stubForm(form));
+
+    const presetSelector = new PresetSelectorService();
+    const reviewService = new ReviewService();
+    const validationService = new ValidationService();
+    const violationSelector = new ViolationSelectorService();
+    const readPresets = vi.fn(async () => []);
+    const registry = new Map<unknown, unknown>([
+        [IModalService, { showConfirmModal: vi.fn(), showModal: vi.fn() }],
+        [IPresetSelectorService, presetSelector],
+        [IPresetService, new PresetService()],
+        [IReportViewerService, new ReportViewerService({} as never, new WorkflowService())],
+        [IReviewService, reviewService],
+        [IValidationService, validationService],
+        [IViolationSelectorService, violationSelector],
+        [IViolationService, { getBinding: () => undefined, getViolations: async () => [] }]
+    ]);
     const services = { get: (service: unknown) => registry.get(service) } as IServiceCollection;
     const container = document.createElement("div");
     document.body.append(container);
     const root = createRoot(container);
+    const manager = dataManager && { ...dataManager, readPresets: dataManager.readPresets && readPresets } as IReportViewerDataManager<any>;
 
-    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(PanelManager, { catalogItem: {} as never, controllers, dataManager: dataManager as IReportViewerDataManager<any>, onError: vi.fn() }))));
+    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(PanelManager, { catalogItem: {} as never, controllers, dataManager: manager, onError: vi.fn() }))));
     mounted.push(() => { act(() => root.unmount()); container.remove(); });
 
-    // the panel is a lazy import, which takes real time to arrive; a panel that must not be mounted is given as long
-    for (let turn = 0; turn < 10; turn++) {
-        await act(async () => { await new Promise(resolve => setTimeout(resolve, 30)); });
-    }
+    const panels = (): NodeListOf<HTMLElement> => container.querySelectorAll<HTMLElement>(".offcanvas");
+    const panel = (): HTMLElement => panels()[0];
+    /** The heading of the panel showing, or undefined while none is. */
+    const showing = (): string | undefined => panel().classList.contains("show") ? panel().querySelector("h5")?.textContent ?? undefined : undefined;
+    /** Lets a panel loaded lazily arrive, polling until its heading shows or the budget runs out. */
+    const settle = async (heading?: string): Promise<void> => {
+        const deadline = Date.now() + 3000;
 
-    return container;
+        do {
+            await act(async () => { await new Promise(resolve => setTimeout(resolve, 30)); });
+        } while (heading && showing() !== heading && Date.now() < deadline);
+    };
+
+    return { container, panel, panels, presetSelector, readPresets, reviewService, settle, showing, validationService, violationSelector };
 }
-
-/** Polls the container, giving pending microtasks a chance each time, until the selector appears or the budget runs out -- so a slow lazy import needs only as long as it actually takes, up to a generous ceiling, rather than a flat wait that a loaded machine can outrun. */
-async function waitForElement(container: HTMLElement, selector: string, timeoutMs = 3000, intervalMs = 30): Promise<Element | null> {
-    const deadline = Date.now() + timeoutMs;
-    let element = container.querySelector(selector);
-
-    while (!element && Date.now() < deadline) {
-        await act(async () => { await new Promise(resolve => setTimeout(resolve, intervalMs)); });
-        element = container.querySelector(selector);
-    }
-
-    return element;
-}
-
-const host = { read: async () => undefined, readPresets: async () => [] };
 
 afterEach(() => {
     mounted.splice(0).forEach(unmount => unmount());
@@ -74,27 +105,116 @@ afterEach(() => {
 });
 
 describe("PanelManager", () => {
-    describe("the presets panel", () => {
-        it("is mounted for an editable report when the host has presets to give", async () => {
-            const container = await mount("editable", host);
+    it("has one panel, on the right, closed until something asks for one", () => {
+        const { panel, panels, showing } = mount();
 
-            expect(await waitForElement(container, "#presets__offcanvas")).not.toBeNull();
-        });
-
-        it("is not mounted when the host has no way to read presets", async () => {
-            expect((await mount("editable", { read: async () => undefined })).querySelector("#presets__offcanvas")).toBeNull();
-        });
-
-        it("is not mounted when there is no host at all", async () => {
-            expect((await mount("editable")).querySelector("#presets__offcanvas")).toBeNull();
-        });
-
-        it.each<FormMode>(["reviewable", "viewable"])("is not mounted for a %s report, which cannot be edited", async mode => {
-            expect((await mount(mode, host)).querySelector("#presets__offcanvas")).toBeNull();
-        });
+        expect(panels()).toHaveLength(1);
+        expect(panel().classList).toContain("offcanvas-end");
+        expect(showing()).toBeUndefined();
     });
 
-    it("mounts no violations panel for a form that declares no violation list", async () => {
-        expect((await mount("editable", host)).querySelector("#violations__offcanvas")).toBeNull();
+    it("opens the presets panel when its option asks", async () => {
+        const { presetSelector, settle, showing } = mount();
+
+        act(() => presetSelector.openSelector());
+        await settle("Presets");
+
+        expect(showing()).toBe("Presets");
+    });
+
+    it("opens the violations panel when its option asks, for a form with a violation list", async () => {
+        const { settle, showing, violationSelector } = mount({ violationListId: "list" });
+
+        act(() => violationSelector.openSelector());
+        await settle("Violations");
+
+        expect(showing()).toBe("Violations");
+    });
+
+    it("opens the validation panel when issues are found, and not for a clean validation", () => {
+        const clean = mount();
+        act(() => clean.validationService.showIssues([]));
+        expect(clean.showing()).toBeUndefined();
+
+        const { showing, validationService } = mount();
+        act(() => validationService.showIssues([firstName]));
+        expect(showing()).toBe("Validation");
+    });
+
+    it("toggles the review panel each time its option asks", () => {
+        const { reviewService, showing } = mount();
+
+        act(() => reviewService.togglePanel());
+        expect(showing()).toBe("Review");
+
+        act(() => reviewService.togglePanel());
+        expect(showing()).toBeUndefined();
+    });
+
+    it("replaces the panel showing with the one asked for, so only one is ever open", async () => {
+        const { panels, presetSelector, reviewService, settle, showing, validationService } = mount();
+
+        act(() => reviewService.togglePanel());
+        act(() => validationService.showIssues([firstName]));
+        expect(showing()).toBe("Validation");
+
+        act(() => presetSelector.openSelector());
+        await settle("Presets");
+        expect(showing()).toBe("Presets");
+        expect(panels()).toHaveLength(1);
+        expect(panels()[0].querySelectorAll("h5")).toHaveLength(1);
+    });
+
+    it("closes from the header of the panel showing", () => {
+        const { panel, reviewService, showing } = mount();
+
+        act(() => reviewService.togglePanel());
+        act(() => panel().querySelector<HTMLElement>(".btn-close")!.click());
+
+        expect(showing()).toBeUndefined();
+    });
+
+    /** Only the open panel's contents are mounted, so one closed or replaced starts afresh, reading its list again. */
+    it("mounts a panel's contents afresh each time it opens", async () => {
+        const { presetSelector, readPresets, reviewService, settle } = mount();
+
+        act(() => presetSelector.openSelector());
+        await settle("Presets");
+        act(() => reviewService.togglePanel());
+        act(() => presetSelector.openSelector());
+        await settle("Presets");
+
+        expect(readPresets).toHaveBeenCalledTimes(2);
+    });
+
+    describe("a panel the form does not offer", () => {
+        it.each<[string, IMountOptions]>([
+            ["presets, to a host that has none", { dataManager: { read: async () => undefined } }],
+            ["presets, to a form that cannot be edited", { mode: "viewable" }]
+        ])("opens nothing for %s", async (_, options) => {
+            const { presetSelector, settle, showing } = mount(options);
+
+            act(() => presetSelector.openSelector());
+            await settle();
+
+            expect(showing()).toBeUndefined();
+        });
+
+        it("opens nothing for violations, to a form with no violation list", async () => {
+            const { settle, showing, violationSelector } = mount();
+
+            act(() => violationSelector.openSelector());
+            await settle();
+
+            expect(showing()).toBeUndefined();
+        });
+
+        it("opens nothing for review, where the form cannot be reviewed", () => {
+            const { reviewService, showing } = mount({ dataManager: { read: async () => undefined } });
+
+            act(() => reviewService.togglePanel());
+
+            expect(showing()).toBeUndefined();
+        });
     });
 });

@@ -1,4 +1,4 @@
-export { ReviewLayer, ReviewPanel, ReviewThread, getThreadModal } from "./components";
+export { ReviewContents, ReviewLayer, ReviewThread, getThreadModal } from "./components";
 
 // importing the controller is what registers it with core
 export { ReviewController, getReviewController } from "./controllers";

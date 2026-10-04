@@ -8,6 +8,7 @@ import { ControllerManager } from "@forms/core";
 import type { IActor, FormMode, FormModel, FormStatus, IUserPreferences } from "@forms/core";
 import { getReviewController } from "@forms/review";
 import type { IReviewComment } from "@forms/review";
+import { IViolationSelectorService, ViolationSelectorService } from "@forms/violations";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 import type { IServiceCollection } from "@shrub/core";
 
@@ -16,6 +17,7 @@ import type { IReportViewerComponent } from "../../src/components/report-viewer-
 import { ILocalStorageService, LocalStorageService } from "../../src/services/local-storage";
 import { IModalService, ModalService } from "../../src/services/modal";
 import { INotificationService, NotificationService } from "../../src/services/notification";
+import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
 import { IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
 import type { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionProps } from "../../src/services/report-viewer";
 import { IReviewService, ReviewService } from "../../src/services/review";
@@ -78,14 +80,17 @@ function mount(options: IMountOptions = {}) {
         reportViewerService.registerOption(options.option);
     }
 
+    const reviewService = new ReviewService();
     const registry = new Map<unknown, unknown>([
         [IAuditService, new AuditService()],
         [ILocalStorageService, new LocalStorageService()],
         [IModalService, new ModalService()],
         [INotificationService, new NotificationService()],
+        [IPresetSelectorService, new PresetSelectorService()],
         [IReportViewerService, reportViewerService],
-        [IReviewService, new ReviewService()],
+        [IReviewService, reviewService],
         [IValidationService, new ValidationService()],
+        [IViolationSelectorService, new ViolationSelectorService()],
         [IWorkflowService, new WorkflowService()]
     ]);
     const services = { get: (service: unknown) => registry.get(service) } as IServiceCollection;
@@ -123,7 +128,7 @@ function mount(options: IMountOptions = {}) {
     render(initialForm());
     mounted.push(() => { act(() => root.unmount()); container.remove(); });
 
-    return { audit: getAuditController(controllers), container, controllers, ref, render, review: getReviewController(controllers), initialForm };
+    return { audit: getAuditController(controllers), container, controllers, ref, render, review: getReviewController(controllers), reviewService, initialForm };
 }
 
 /** Lets what the form's effects started run to completion. */
@@ -457,19 +462,27 @@ describe("ReportViewerForm", () => {
     });
 
     describe("the review panel", () => {
-        const panel = (container: HTMLElement): Element | null => container.querySelector("#review-comments__offcanvas");
+        /** Asks for the review panel, as its option does, and answers whether it opened. */
+        const opens = (options: IMountOptions = {}): boolean => {
+            const { container, reviewService } = mount(options);
 
-        it("is mounted for a reviewable form", () => {
-            expect(panel(mount({ mode: "reviewable" }).container)).not.toBeNull();
+            act(() => reviewService.togglePanel());
+
+            // the panel first, then its heading: a test mounting twice puts two panels with this id in the document
+            return container.querySelector("#report-viewer-panel__offcanvas")?.querySelector("h5")?.textContent === "Review";
+        };
+
+        it("opens for a reviewable form", () => {
+            expect(opens({ mode: "reviewable" })).toBe(true);
         });
 
-        it("is mounted for an editable form only when the host can keep comments", () => {
-            expect(panel(mount().container)).toBeNull();
-            expect(panel(mount({ dataManager: { writeComments: async () => undefined } }).container)).not.toBeNull();
+        it("opens for an editable form only when the host can keep comments", () => {
+            expect(opens()).toBe(false);
+            expect(opens({ dataManager: { writeComments: async () => undefined } })).toBe(true);
         });
 
-        it("is never mounted for a viewable form", () => {
-            expect(panel(mount({ dataManager: { writeComments: async () => undefined }, mode: "viewable" }).container)).toBeNull();
+        it("never opens for a viewable form", () => {
+            expect(opens({ dataManager: { writeComments: async () => undefined }, mode: "viewable" })).toBe(false);
         });
     });
 
