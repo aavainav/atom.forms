@@ -49,13 +49,7 @@ export abstract class Rule implements IRule {
         return this.evaluate(context);
     }
 
-    /**
-     * Whether the rule reads only shared sections, whose values are the same on every page instance.
-     *
-     * A rule that does is evaluated against the first page alone -- otherwise the same issue reports once per
-     * page, e.g. three copies of "First name is required" on a citation with three violations. A rule that can't
-     * say returns false and is evaluated per page.
-     */
+    /** Whether the rule reads only shared sections, so it is evaluated against the first page alone. */
     public isShared(): boolean {
         return false;
     }

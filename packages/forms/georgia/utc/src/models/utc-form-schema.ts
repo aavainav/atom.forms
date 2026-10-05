@@ -284,12 +284,7 @@ export interface IGAUTCFormSchema extends ISchema {
     readonly ruleCollection: RuleCollection;
 }
 
-/**
- * Schema for the Georgia uniform traffic citation, summons, and accusation. The citation page carries the five
- * sections the paper numbers I through V, split further where a printed section holds more than one block of
- * boxes: Section I becomes violator/vehicle/status, Section II becomes violation/DUI/offense/conditions. The
- * court page is the reverse of the court's copy.
- */
+/** Schema for the GA UTC: the citation page's sections I to V, split by block, and the court page. */
 export class GAUTCFormSchema extends Schema implements IGAUTCFormSchema {
     readonly formDefinition: FormDefinition<GAUTCFormModel> = DefinitionFactory.form<GAUTCFormModel>("ga-utc-form", GAUTCFormModel, this);
 

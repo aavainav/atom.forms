@@ -52,11 +52,7 @@ export function getAuditController(controllers: IControllerManager): IAuditContr
     return controllers.getController<IAuditController>(AuditController.key);
 }
 
-/**
- * Watches the form, rules and print controllers and records what they report, and whatever other controllers report
- * through the manager. Eager, so it misses nothing.
- * Edits are found by diffing the mapper's extract, so a form with no mapper goes unrecorded.
- */
+/** Records what the form, rules and print controllers report, and any other controller's activity; edits are found by diffing the mapper's extract. */
 @RegisterController("audit", { eager: true })
 export class AuditController extends Controller implements IAuditController {
     private _history: ReadonlyArray<AuditRecord> = [];
@@ -339,7 +335,7 @@ export class AuditController extends Controller implements IAuditController {
             return;
         }
 
-        const record: AuditRecord = { ...detail, at: Date.now(), by: this.manager.user, form: this.watched.identity, id: crypto.randomUUID() };
+        const record: AuditRecord = { ...detail, at: Date.now(), by: this.manager.user, form: this.watched.identity, id: crypto.randomUUID(), role: this.manager.role };
 
         this._session = [...this._session, record];
         this.refresh();

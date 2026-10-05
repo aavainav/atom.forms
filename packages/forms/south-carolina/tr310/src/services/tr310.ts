@@ -8,12 +8,7 @@ import { TR310ValueListId } from "../value-lists";
 
 export const ITR310Service = createService<ITR310Service>("forms-tr310-service");
 
-/**
- * Backs the TR-310 traffic collision report. Every value list its option fields draw on is reached through here
- * rather than imported by the component that renders it, so components speak the report's language -- light
- * conditions, unit types, restraint devices -- while a host can serve any list from elsewhere by registering over
- * its id. There are many, since the TR-310 prints a code legend beside nearly every box.
- */
+/** Backs the TR-310, reaching every value list its option fields draw on by id. */
 export interface ITR310Service {
     /** Returns a new unit page with the dropped person data applied to the unit's registered owner. */
     applyOwnerDropzone(page: UnitPageModel, dropzone: Dropzone): UnitPageModel;
@@ -430,10 +425,7 @@ export class TR310Service implements ITR310Service {
         const makeField = fields[VehicleDropzoneFields.make];
         const modelField = fields[VehicleDropzoneFields.model];
 
-        // the dropzone carries the names the drop arrived with and no codes; a name the lists do not recognize is
-        // cleared rather than carried onto the form, since a make the report cannot resolve is worse than one the
-        // user picks themselves. The make is resolved first because a model's name only identifies a model
-        // underneath a make - there are more models than there are distinct model names.
+        // unrecognized names are cleared; the make is resolved first, since a model name is unique only under a make
         const make = makeField && await this.valueListService.findByDescription(
             ValueListId.vehicleMake,
             (<IOptionValue>makeField.getValue()).description);

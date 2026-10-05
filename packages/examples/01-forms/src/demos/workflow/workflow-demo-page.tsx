@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
-import { FormMode, FormStatus, IWorkflowEntry } from "@forms/core";
+import { describeRole, IWorkflowEntry, FormMode, FormStatus, ReportRole } from "@forms/core";
 import { AuditRecord, IActor, IReportViewerDataManager, IReviewComment, ReportViewer } from "@forms/report-viewer";
 
 import { fry, hermes, whitey } from "../../example-actors";
@@ -58,24 +58,27 @@ const forms: Record<DemoForm, IDemoForm> = {
 };
 
 /** Who opens the report in each role, the mode the report viewer shows it in, and what that lets them do. */
-const roles: Record<DemoRole, { readonly actor: IActor; readonly description: string; readonly label: string; readonly mode: FormMode }> = {
+const roles: Record<DemoRole, { readonly actor: IActor; readonly description: string; readonly label: string; readonly mode: FormMode; readonly role: ReportRole }> = {
     officer: {
         actor: fry,
         description: "Editable: the officer writes the report and makes the moves an author makes -- submitting a report, issuing a citation.",
         label: "Officer",
-        mode: "editable"
+        mode: "editable",
+        role: "author"
     },
     reviewer: {
         actor: hermes,
         description: "Reviewable: the reviewer comments, and makes the moves a reviewer makes -- approving, or rejecting once there is a comment to fix.",
         label: "Reviewer",
-        mode: "reviewable"
+        mode: "reviewable",
+        role: "reviewer"
     },
     viewer: {
         actor: whitey,
         description: "Viewable: the report as a printed copy shows it, with nothing to change.",
         label: "Viewer",
-        mode: "viewable"
+        mode: "viewable",
+        role: "viewer"
     }
 };
 
@@ -90,11 +93,7 @@ function toWords(status: string): string {
     return status.replace(/([A-Z])/g, " $1").toLowerCase();
 }
 
-/**
- * Demonstrates a report's workflow. A report reaches the report viewer in one status and leaves it in another, moved
- * once, so a report that takes several people to finish is opened again for each of them -- the host keeps it between
- * times, as its database would, and the page shows what it holds.
- */
+/** Demonstrates a report's workflow: opened again for each person, with the host keeping it between times. */
 export default function WorkflowDemoPage(): React.JSX.Element {
     const [formKey, setFormKey] = useState<DemoForm>("crash");
     const [arrival, setArrival] = useState<FormStatus>("draft");
@@ -206,13 +205,14 @@ export default function WorkflowDemoPage(): React.JSX.Element {
                 {held && held.history.length > 0 && (
                     <table className="table table-sm mt-2 mb-0">
                         <thead>
-                            <tr><th>Moved</th><th>By</th><th>When</th></tr>
+                            <tr><th>Moved</th><th>By</th><th>As</th><th>When</th></tr>
                         </thead>
                         <tbody>
                             {held.history.map((entry) => (
                                 <tr key={`${entry.at}:${entry.transition}`}>
                                     <td>{entry.transition}: {toWords(entry.from)} → {toWords(entry.to)}</td>
                                     <td>{entry.by.name}{entry.by.rank ? `, ${entry.by.rank}` : ""}</td>
+                                    <td>{describeRole(entry.role)}</td>
                                     <td>{new Date(entry.at).toLocaleTimeString()}</td>
                                 </tr>
                             ))}
@@ -225,6 +225,7 @@ export default function WorkflowDemoPage(): React.JSX.Element {
                 key={`${formKey}:${role}:${session}`}
                 identity={demoForm.identity}
                 dataManager={dataManager}
+                role={roles[role].role}
                 settings={{ mode: roles[role].mode, showOptions: true, user: roles[role].actor }}
             />
         </div>

@@ -3,6 +3,7 @@ import { AuditModule } from "@forms/audit";
 import { FormCatalogModule } from "@forms/catalog";
 import { PrintingModule } from "@forms/printing";
 import { ValueListsModule } from "@forms/value-lists";
+import { getReviewController } from "@forms/review";
 import { ViolationsModule } from "@forms/violations";
 import { WorkflowModule } from "@forms/workflow";
 import { IModule, IModuleConfigurator, IServiceRegistration, SingletonServiceFactory } from "@shrub/core";
@@ -29,15 +30,7 @@ import {
     ValidationService,
 } from "./services";
 
-/**
- * The report viewer module -- the top of this stack, and the only part a host app renders.
- *
- * It depends on every package whose capability it offers, rather than letting them register into it: the catalog,
- * value lists, violations and printing all exist without a viewer, while a viewer is not much without them.
- *
- * The options bar is the one thing left to configure, and even that is this module registering into its own
- * service -- `@forms/violations`/`@forms/printing` stay unaware a report viewer exists at all.
- */
+/** The report viewer module: the top of the stack, depending on every package whose capability it offers. */
 export class ReportViewerModule implements IModule {
     readonly name = "report-viewer";
     readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, WorkflowModule];
@@ -49,8 +42,7 @@ export class ReportViewerModule implements IModule {
         registration.register<IPresetSelectorService, PresetSelectorService>(IPresetSelectorService, PresetSelectorService);
         registration.register<IPresetService, PresetService>(IPresetService, PresetService);
 
-        // one instance behind two interfaces, since the options bar's read side (getOptions) and its write side
-        // (registerOption) are the same registry
+        // one instance behind both interfaces, since reading and registering options share one registry
         const reportViewerServiceFactory = new SingletonServiceFactory(ReportViewerService);
         registration.registerSingleton<IReportViewerService, ReportViewerService>(IReportViewerService, reportViewerServiceFactory);
         registration.registerSingleton<IReportViewerOptionRegistrationService, ReportViewerService>(IReportViewerOptionRegistrationService, reportViewerServiceFactory);
@@ -61,49 +53,57 @@ export class ReportViewerModule implements IModule {
     }
 
     async configure({ services, next }: IModuleConfigurator): Promise<void> {
-        // registered here, in order, rather than as a bare array: this is the seam a host's own option would go
-        // through too, so the report viewer's own built-ins go through it rather than being special-cased.
-        //
-        // violations/printing sit *below* this module, so their option is imported directly rather than handed up
-        // -- registering them here keeps that direction one-way. Each loads via `lazy`, so a host only downloads
-        // the selector or print dialog once a form that offers one is opened.
+        // the built-ins go through the same seam a host's option does, each lazy so its chunk loads only when offered
         const options = services.get<IReportViewerOptionRegistrationService>(IReportViewerOptionRegistrationService);
         const reportViewerService = services.get<IReportViewerService>(IReportViewerService);
 
-        options.registerOption({ id: "validate", title: "Validate", Component: lazy(() => import("./components/options").then(m => ({ default: m.ValidateOption }))) });
+        options.registerOption({
+            id: "validate",
+            title: "Validate",
+            Component: lazy(() => import("./components/options").then(m => ({ default: m.ValidateOption }))),
+            rules: { statuses: ["draft"] }
+        });
 
         options.registerOption({
             id: "review",
             title: "Review comments",
             Component: lazy(() => import("./components/options").then(module => ({ default: module.ReviewOption }))),
-            canShow: (form, dataManager) => reportViewerService.canReview(form, dataManager)
+            rules: { formTypes: ["crash"], roles: ["author", "reviewer"] },
+            // a reviewer is offered it wherever review can be done, to make the first comment; an author only once there is one to read
+            canShow: ({ controllers, dataManager, form, role }) => reportViewerService.canReview(form, dataManager)
+                && (role === "reviewer" || getReviewController(controllers).comments.length > 0)
         });
 
         options.registerOption({
             id: "violations",
             title: "Violations",
             Component: lazy(() => import("@forms/violations").then(module => ({ default: module.ViolationsOption }))),
-            canShow: form => !!form.violationListId
+            rules: { formTypes: ["citation"], statuses: ["draft"] },
+            canShow: ({ form }) => !!form.violationListId
         });
 
         options.registerOption({
             id: "presets",
             title: "Apply a preset",
             Component: lazy(() => import("./components/options").then(module => ({ default: module.PresetsOption }))),
-            canShow: (form, dataManager) => form.mode === "editable" && !!dataManager?.readPresets
+            rules: { roles: ["author"], statuses: ["draft"] },
+            canShow: ({ dataManager, form }) => form.mode === "editable" && !!dataManager?.readPresets
         });
 
         options.registerOption({
             id: "new-form",
             title: "Start a new form",
-            Component: lazy(() => import("./components/options").then(module => ({ default: module.NewFormOption })))
+            Component: lazy(() => import("./components/options").then(module => ({ default: module.NewFormOption }))),
+            rules: { roles: ["author"] }
         });
 
         options.registerOption({
             id: "report-data",
             title: "View report data",
             Component: lazy(() => import("./components/options").then(module => ({ default: module.ReportDataOption }))),
-            canShow: form => reportViewerService.canExtractData(form)
+            // off unless a host turns it on, for its developers and administrators
+            rules: { enabled: false },
+            canShow: ({ form }) => reportViewerService.canExtractData(form)
         });
 
         options.registerOption({ id: "print", title: "Print", Component: lazy(() => import("@forms/printing").then(m => ({ default: m.PrintOption }))) });

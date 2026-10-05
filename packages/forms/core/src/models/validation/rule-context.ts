@@ -5,12 +5,7 @@ import type { PageDefinition } from "../page-definition";
 import type { PageModel } from "../page";
 import type { SectionModel } from "../section";
 
-/**
- * Defines the scope a rule is validated against, resolving field definitions to the field instances within that scope.
- *
- * A context is bound to a single page instance, so a rule that reads more than one field always compares fields
- * belonging to the same page rather than fields from different copies of a repeatable page.
- */
+/** The scope a rule is validated against, bound to one page instance. */
 export interface IRuleContext {
     /** The form being validated. */
     readonly form: FormModel<any>;

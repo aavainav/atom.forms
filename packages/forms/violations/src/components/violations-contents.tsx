@@ -22,10 +22,7 @@ export interface IViolationsContentsProps {
     readonly onError?: (message: string) => void;
 }
 
-/**
- * What the violation selector panel shows: the searchable list, and the button adding the chosen ones. Whoever mounts
- * it supplies the off-canvas around it, and mounts it only while the panel is open, so it starts afresh each time.
- */
+/** What the violation selector panel shows: the searchable list and the button adding the chosen ones. */
 export function ViolationsContents({ catalogItem, controllers, onClose, onError }: IViolationsContentsProps): React.JSX.Element {
     const violationService = useService<IViolationService>(IViolationService);
 
@@ -34,22 +31,18 @@ export function ViolationsContents({ catalogItem, controllers, onClose, onError 
 
     const binding = violationService.getBinding(catalogItem);
 
-    // the form is read through the hook rather than off the controller, so deleting a page while the panel is open
-    // frees the violation that was on it here as well, rather than showing whatever the citation held when it opened
+    // read through the hook so a deleted page frees its violation here too
     const form = useForm(controllers.getFormController());
 
     /** The violations the citation already carries, by id: ticked and locked in the list, and counted against the cap. Read afresh each render, so a deleted page frees its violation. */
     const getApplied = (violations: ReadonlyArray<IViolation>): ReadonlySet<string> =>
         new Set((binding && violations.length ? binding.getApplied(controllers, violations) : []).map(violation => violation.id));
 
-    // `controllers.preferences` is a plain property, not something a re-render follows on its own, so the favorited
-    // codes are tracked here and updated directly by `toggleFavorite` rather than read fresh off the controllers
-    // on every render
+    // the favorites are tracked here, since controllers.preferences is a plain property
     const [favorites, setFavorites] = useState<ReadonlySet<string>>(
         () => new Set(binding ? controllers.preferences?.violationFavorites[binding.listId] ?? [] : []));
 
-    // the list is loaded when the panel opens rather than when the form does, so the chunk carrying a jurisdiction's
-    // code list is not fetched by an officer who never opens the selector; a list that fails is said so, and left empty
+    // loaded when the panel opens, so the code list chunk is fetched only if needed; a failure is reported and left empty
     const loadViolations = useCallback(async (): Promise<ReadonlyArray<IViolation>> => {
         if (!binding) {
             return [];
@@ -107,10 +100,7 @@ export function ViolationsContents({ catalogItem, controllers, onClose, onError 
             return;
         }
 
-        // only the newly ticked ones are handed over: the rest are already on the citation, and applying them a
-        // second time would write a second page for a charge it already carries. they are handed over in the order
-        // the list offers them rather than the order they were ticked in, so the pages come out in the order an
-        // officer reading the panel would expect
+        // only the newly ticked, in list order, so a charge already carried is not written twice
         const chosen = violations.filter(violation => selected.has(violation.id) && !applied.has(violation.id));
         if (!chosen.length) {
             return;

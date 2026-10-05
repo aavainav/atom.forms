@@ -1,8 +1,7 @@
 export * from "./module";
 export * from "./services";
 
-// there is no bootstrapper here any more: @forms/report-viewer depends on this module and renders the print
-// option itself, so a host gets printing by rendering a report rather than by naming it at startup.
+// no bootstrapper: the report viewer renders the print option itself
 export { PrintDialog, PrintOption } from "./components";
 export type { IPrintOptionProps } from "./components";
 

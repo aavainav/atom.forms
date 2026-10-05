@@ -52,10 +52,7 @@ interface ICodeBoxProps {
     onChange: (value: IOptionValue) => void;
 }
 
-/**
- * One of the report's code boxes. The box shows the code alone, as the printed form does, while the menu it
- * opens shows each code with its description so the officer need not read the legend to choose.
- */
+/** A code box showing the code alone, its menu listing each code with its description. */
 export const CodeBox = ({ disabled, field, load, label, showLabel = true, borderEdges, width = codeBoxWidth, onChange }: ICodeBoxProps): React.JSX.Element => (
     <FFieldControl width={width} label={showLabel ? label : undefined} labelFor={field.id} borderEdges={borderEdges}>
         <FFieldSelect
@@ -78,11 +75,7 @@ interface ICodeLegendProps {
     readonly columns?: number;
 }
 
-/**
- * The list of codes printed beside a code box, laid out in columns the way the paper form lays them out. A long
- * description wraps rather than widening the block: the page is a fixed 1024px, and the longest list runs to
- * fifty-seven codes, so a legend that refused to wrap would run off the page.
- */
+/** The code legend beside a box, in columns; long descriptions wrap to stay on the fixed-width page. */
 export const CodeLegend = ({ options, columns = 2 }: ICodeLegendProps): React.JSX.Element => (
     <div className="f-code-legend flex-fill px-2 py-1" style={{ columnCount: columns, columnGap: "1rem", minWidth: 0 }}>
         {options.map(option => (

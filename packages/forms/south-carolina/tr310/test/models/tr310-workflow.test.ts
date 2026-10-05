@@ -17,24 +17,24 @@ describe("the TR-310 workflow", () => {
     });
 
     it("lets an officer submit the report, which closes it to them", async () => {
-        const submitted = service.transition(await createForm(), "submit", officer, { issues });
+        const submitted = service.transition(await createForm(), "submit", officer, { issues, role: "author" });
 
         expect(submitted.status).toBe("inReview");
         expect(submitted.mode).toBe("viewable");
     });
 
     it("lets a reviewer approve it, or reject it with a comment", async () => {
-        const inReview = service.transition(await createForm(), "submit", officer, { issues }).setMode("reviewable");
+        const inReview = service.transition(await createForm(), "submit", officer, { issues, role: "author" }).setMode("reviewable");
 
         expect(service.getTransitions(inReview).map(available => available.id)).toEqual(["approve", "reject"]);
-        expect(() => service.transition(inReview, "reject", reviewer, { issues })).toThrowError("needs at least one open comment");
-        expect(service.transition(inReview, "reject", reviewer, { issues, openComments: 1 }).status).toBe("rejected");
-        expect(service.transition(inReview, "approve", reviewer, { issues }).status).toBe("approved");
+        expect(() => service.transition(inReview, "reject", reviewer, { issues, role: "reviewer" })).toThrowError("needs at least one open comment");
+        expect(service.transition(inReview, "reject", reviewer, { issues, openComments: 1, role: "reviewer" }).status).toBe("rejected");
+        expect(service.transition(inReview, "approve", reviewer, { issues, role: "reviewer" }).status).toBe("approved");
     });
 
     it("carries every step in the record, under the workflow it was made by", async () => {
-        const submitted = service.transition(await createForm(), "submit", officer, { at: 1, issues });
-        const approved = service.transition(submitted.setMode("reviewable"), "approve", reviewer, { at: 2, issues });
+        const submitted = service.transition(await createForm(), "submit", officer, { at: 1, issues, role: "author" });
+        const approved = service.transition(submitted.setMode("reviewable"), "approve", reviewer, { at: 2, issues, role: "reviewer" });
         const { workflow } = approved.extractData();
 
         expect(workflow?.id).toBe("crash");
@@ -42,7 +42,7 @@ describe("the TR-310 workflow", () => {
     });
 
     it("loads a report that is in review closed, as it was submitted", async () => {
-        const record = service.transition(await createForm(), "submit", officer, { issues }).extractData();
+        const record = service.transition(await createForm(), "submit", officer, { issues, role: "author" }).extractData();
 
         const populated = await (await createForm()).populate({ data: record }) as TR310FormModel;
         const loaded = service.restoreWorkflow(populated, record.status, record.workflow);

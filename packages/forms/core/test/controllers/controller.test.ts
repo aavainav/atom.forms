@@ -9,10 +9,7 @@ import { ControllerRegistry, RegisterController } from "../../src/controllers/co
 import type { IFormController } from "../../src/controllers/form-controller";
 import { createTestForm } from "../fixtures/citation-form";
 
-/**
- * The registry is static, so every fixture controller here takes a key of its own and the suite never registers a
- * key twice. What a manager does to them is recorded in order, since the manager is what creates them.
- */
+/** Each fixture controller has its own key, since the registry is static; the manager's calls are logged in order. */
 const log: Array<string> = [];
 
 declare module "../../src/controllers/controller-activity" {
@@ -280,6 +277,20 @@ describe("ControllerManager", () => {
             expect(second).not.toBe(first);
             expect(manager.getRulesController()).not.toBe(rules);
             expect(manager.getController("test-eager")).toBe(eager);
+        });
+    });
+
+    describe("role", () => {
+        it("is a viewer until the host says otherwise, the least a user can be", () => {
+            expect(new ControllerManager().role).toBe("viewer");
+        });
+
+        it("is what the host set", () => {
+            const manager = new ControllerManager();
+
+            manager.setRole("reviewer");
+
+            expect(manager.role).toBe("reviewer");
         });
     });
 

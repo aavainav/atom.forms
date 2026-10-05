@@ -24,7 +24,7 @@ async function mount(template?: string) {
     const services = { get: (service: unknown) => registry.get(service) } as IServiceCollection;
     const root = createRoot(document.createElement("div"));
 
-    await act(async () => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(ReportViewer, { dataManager, identity, template }))));
+    await act(async () => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(ReportViewer, { dataManager, identity, role: "author", template }))));
     mounted.push(() => act(() => root.unmount()));
 
     return { loadForm };

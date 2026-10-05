@@ -35,11 +35,7 @@ export function RegisterRule(name: string) {
     };
 }
 
-/**
- * Manages a form's validation rules and issues. The form model is immutable and replaced by a new instance on every
- * edit, so the form is read through the manager each time it is needed rather than held. The rules are the form's
- * own unless a collection has been set or added to, which then stands in for them.
- */
+/** Manages a form's rules and issues, reading the form through the manager each time. */
 @RegisterController(ControllerKey.rules)
 export class RulesController extends Controller implements IRulesController {
     public static readonly typeRegistry: Map<string, RuleConstructor<Rule>> = new Map<string, RuleConstructor<Rule>>();
@@ -89,10 +85,7 @@ export class RulesController extends Controller implements IRulesController {
         for (const rule of this.ruleCollection.getRules()) {
             const pages = form.getPagesFor(rule.getPageDefinition());
 
-            // a rule is evaluated once per page instance, so a rule reading several fields always compares
-            // fields from the same page rather than fields from different copies of a repeatable page. a rule
-            // reading only shared sections is the exception: every page holds the same values there, so evaluating
-            // it per page would report the same issue once for each of them.
+            // once per page so fields compare within one page; a shared rule runs once
             for (const page of rule.isShared() ? pages.slice(0, 1) : pages) {
                 for (const issue of rule.validate(new RuleContext(form, page))) {
                     issueCollection = issueCollection.addIssue(issue);

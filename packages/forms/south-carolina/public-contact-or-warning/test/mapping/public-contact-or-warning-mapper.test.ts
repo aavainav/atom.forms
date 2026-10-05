@@ -6,15 +6,7 @@ import { PublicContactOrWarningMapper } from "../../src/mapping/public-contact-o
 import { RecordPageModel } from "../../src/models/record-page/record-page";
 import { createForm } from "../fixtures/form";
 
-/**
- * A value for every field the contract publishes.
- *
- * Typed as `Required<...>` deliberately: a field added to `IPublicContactOrWarningData` and forgotten here fails
- * `yarn test-types`, which is what stops the round trip below quietly ceasing to cover the whole contract.
- *
- * A record with every box ticked at once is not a stop anyone would record, but this is a test of data fidelity
- * rather than of what the form means.
- */
+/** A value for every field; `Required<...>` makes a forgotten one fail `yarn test-types`. */
 const data: Required<IPublicContactOrWarningData> = {
     agencyCity: "Columbia",
     agencyCounty: { value: "40", description: "Richland" },
@@ -99,10 +91,7 @@ describe("PublicContactOrWarningMapper", () => {
     });
 
     describe("a round trip", () => {
-        /**
-         * The pair is what a mapper exists for: everything answered on the form has to survive being written out
-         * and read back. A field wired into one direction and missed in the other shows up here.
-         */
+        /** Everything answered has to survive a write and read back. */
         it("returns every field it was given", async () => {
             expect(mapper.extract(await mapper.populate(form, { data }))).toEqual(data);
         });
@@ -163,10 +152,7 @@ describe("PublicContactOrWarningMapper", () => {
             expect(mapper.extract(form).personFirstName).toBe("");
         });
 
-        /**
-         * Only the agency section's fields are wired up to honor `readOnlyFields` today - see
-         * `PublicContactOrWarningMapper.populateAgency`.
-         */
+        /** Only the agency section honors `readOnlyFields` today. */
         describe("readOnlyFields", () => {
             function agencySection(populated: PublicContactOrWarningFormModel) {
                 return populated.getRecordPageCollection().getFirstPage<RecordPageModel>().getAgencySection();

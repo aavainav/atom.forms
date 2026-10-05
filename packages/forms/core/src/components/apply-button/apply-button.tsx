@@ -18,10 +18,7 @@ interface IFApplyButtonProps {
     readonly disabled?: boolean;
 }
 
-/**
- * Applies a draggable item without dragging it, for the keyboard and for a touch screen: one zone on the page
- * showing that takes it is filled straight away, and several are offered in a list beneath the button.
- */
+/** Applies a draggable item without dragging: one matching zone on the page is filled straight away, several are listed. */
 export default function FApplyButton({ controllers, item, disabled = false }: IFApplyButtonProps): React.JSX.Element {
     const [isOpen, setIsOpen] = useState(false);
     const activePageId = useActivePageId(controllers.getNavigationController());

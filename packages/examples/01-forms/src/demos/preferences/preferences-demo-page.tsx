@@ -8,11 +8,7 @@ import { createExampleDataManager } from "../../example-data";
 const identity = { name: "S438 Citation Form", version: "1.0" };
 const officer: IActor = { agency: "Planet Express", badgeId: "2999", id: "fry", name: "Philip J. Fry", rank: "Delivery Boy" };
 
-/**
- * Demonstrates `IReportViewerComponent.onPreferencesChanged`: star a violation in the S438's violation selector, and
- * the value it raises appears in the log beside it. No `preferences` is given here, so favorites are also loaded
- * from and saved to this browser's own storage -- reloading the page keeps them.
- */
+/** Demonstrates `onPreferencesChanged`: star a violation and the new preferences appear in the log. */
 export default function PreferencesDemoPage(): React.JSX.Element {
     const [searchParams, setSearchParams] = useSearchParams();
     const [component, setComponent] = useState<IReportViewerComponent | null>(null);
@@ -26,6 +22,7 @@ export default function PreferencesDemoPage(): React.JSX.Element {
                     ref={setComponent}
                     identity={identity}
                     dataManager={dataManager}
+                    role="author"
                     settings={{ showOptions: true, user: officer }}
                 />
             </div>

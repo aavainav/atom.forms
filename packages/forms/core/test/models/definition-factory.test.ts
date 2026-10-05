@@ -7,10 +7,7 @@ import { PageModel } from "../../src/models/page";
 import { SectionModel } from "../../src/models/section";
 import { StringFieldModel } from "../../src/models/string-field";
 
-/**
- * This file declares its own model subclasses and builds its tree once, for the same reason the shared fixture
- * does: `Entity.definitionRegistry` is keyed by model constructor, so a constructor backs exactly one definition.
- */
+/** Its own subclasses, built once, since the definition registry is keyed by constructor. */
 class FactoryTestForm extends FormModel<any> { }
 class FactoryTestPage extends PageModel { }
 class FactoryTestSection extends SectionModel { }

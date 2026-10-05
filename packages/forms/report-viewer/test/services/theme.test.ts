@@ -27,10 +27,7 @@ describe("ThemeService", () => {
             expect(raised).toEqual(["dark"]);
         });
 
-        /**
-         * Bootstrap resolves its color mode from this attribute on the document root, so the host's own chrome
-         * follows the theme along with the viewer.
-         */
+        /** Stamped on the document root so the host's chrome follows the theme too. */
         it("stamps the theme onto the document root", () => {
             service.setTheme("dark");
 

@@ -1,17 +1,6 @@
 import { ITR310Data } from "@forms/tr310";
 
-/**
- * Mock records for exercising `TR310Mapper.populate()` and `extract()` through the report viewer's data reader.
- * Keyed by the `?record=` query param `createExampleDataManager` reads.
- *
- * `full` is a two-unit collision with three people -- two drivers and a pedestrian -- showing the mapper add a
- * person page and a unit page beyond the one of each a new form opens with, and a rule bound once reporting
- * against every page it applies to. `minimal` carries one person and one unit with only what's required, showing
- * a partial record leaving the rest alone.
- *
- * Dates: the form parses `YYYY-MM-DD` only, and a value it can't parse silently skips validation, so a host
- * mapping another order must convert before it gets here.
- */
+/** Mock TR-310 records, keyed by `?record=`: `full` is a two-unit collision with three people, `minimal` one of each; dates are `YYYY-MM-DD`. */
 export const mockTR310Records: Record<string, ITR310Data> = {
     full: {
         headerPageNumber: "1",

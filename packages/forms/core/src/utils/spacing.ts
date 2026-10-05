@@ -64,10 +64,7 @@ const displacedSides: Partial<Record<SpacingSide, Array<SpacingSide>>> = {
     y: ["bottom", "top"]
 };
 
-/**
- * Resolves a component's spacing defaults against what a caller asked for, building inline styles for the result.
- * A side the caller supplies clears any default it covers, rather than layering on top of it.
- */
+/** Builds inline spacing styles; a side the caller gives replaces the default for it. */
 function buildSpacingStyle(prefix: "margin" | "padding", defaults: SpacingValues | undefined, spacing: FMarginSize | SpacingValues | undefined): CSSProperties {
     if (!defaults && !spacing) {
         return {};

@@ -2,11 +2,7 @@ import type { ControllerConstructor } from "./controller";
 
 /** Options for registering a controller. */
 export interface IRegisterControllerOptions {
-    /**
-     * Whether a manager creates the controller when a form is loaded, rather than the first time it is asked for.
-     * For a controller that observes the others, which would otherwise miss everything that happened before it was
-     * first requested. The default is false.
-     */
+    /** Whether the controller is created when a form loads rather than on first ask, for one observing the others. */
     readonly eager?: boolean;
 }
 
@@ -20,10 +16,7 @@ export interface IControllerRegistration {
     readonly key: string;
 }
 
-/**
- * Registers a controller class under `key`, for a controller manager to create when the controller is asked for by that
- * key. The class must extend `Controller`, and its constructor is called with the manager and nothing else.
- */
+/** Registers a `Controller` class under `key`; the manager constructs it with itself alone. */
 export function RegisterController(key: string, options?: IRegisterControllerOptions) {
     return function <T extends ControllerConstructor>(target: T): void {
         ControllerRegistry.register(key, target, options);
@@ -51,8 +44,7 @@ export class ControllerRegistry {
     public static register(key: string, ctor: ControllerConstructor, options: IRegisterControllerOptions = {}): void {
         const existing = ControllerRegistry.registrations.get(key);
 
-        // a hot reload evaluates a controller's module a second time, handing over a new class of the same name for the
-        // key it already holds; only a controller of a different name is a genuine clash
+        // a hot reload re-registers a class of the same name; only a different name clashes
         if (existing && existing.ctor !== ctor && existing.ctor.name !== ctor.name) {
             throw new Error(`A controller is already registered under the key '${key}' (${existing.ctor.name}), so ${ctor.name} cannot be registered under it as well.`);
         }

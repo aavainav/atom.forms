@@ -6,11 +6,7 @@ import { OffenseSectionModel } from "../offense-section";
 export interface ICitationPageViolationDropzone extends IViolationDropzone {
 }
 
-/**
- * Dropzone for a violation onto the citation page's offense boxes. The charge lands on the **offense** section,
- * not the section this form calls "violation" (which holds speed detection equipment instead). No fine or points
- * here, and state law/local ordinance is an exclusive pair rather than a single box, so both are left to the service.
- */
+/** A violation dropped onto the offense section; the service writes the state law/ordinance pair. */
 export class CitationPageViolationDropzone extends ViolationDropzone implements ICitationPageViolationDropzone {
     constructor(page: CitationPageModel, schema: GAUTCFormSchema) {
         const section = page.get<OffenseSectionModel>(schema.offenseSection);

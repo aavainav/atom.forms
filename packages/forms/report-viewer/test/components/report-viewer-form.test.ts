@@ -5,7 +5,7 @@ import { ServicesContext } from "@common/react";
 import { AuditService, IAuditService, getAuditController } from "@forms/audit";
 import type { AuditRecord } from "@forms/audit";
 import { ControllerManager } from "@forms/core";
-import type { IActor, FormMode, FormModel, FormStatus, IUserPreferences } from "@forms/core";
+import type { IActor, FormMode, FormModel, FormStatus, IUserPreferences, ReportRole } from "@forms/core";
 import { getReviewController } from "@forms/review";
 import type { IReviewComment } from "@forms/review";
 import { IViolationSelectorService, ViolationSelectorService } from "@forms/violations";
@@ -14,11 +14,12 @@ import type { IServiceCollection } from "@shrub/core";
 
 import { ReportViewerForm } from "../../src/components/report-viewer-form";
 import type { IReportViewerComponent } from "../../src/components/report-viewer-form";
+import { ReportViewerModule } from "../../src/module";
 import { ILocalStorageService, LocalStorageService } from "../../src/services/local-storage";
 import { IModalService, ModalService } from "../../src/services/modal";
 import { INotificationService, NotificationService } from "../../src/services/notification";
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
-import { IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
+import { IReportViewerOptionRegistrationService, IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
 import type { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionProps } from "../../src/services/report-viewer";
 import { IReviewService, ReviewService } from "../../src/services/review";
 import { IValidationService, ValidationService } from "../../src/services/validation";
@@ -26,7 +27,7 @@ import { IValidationService, ValidationService } from "../../src/services/valida
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const rivera: IActor = { agency: "Riverside Police Department", badgeId: "4471", id: "4471", name: "Sgt. Rivera", rank: "Sergeant" };
-const loadedRecord: AuditRecord = { at: 1, form: { id: "form-0", name: "Stub Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved" };
+const loadedRecord: AuditRecord = { at: 1, form: { id: "form-0", name: "Stub Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };
 const heldComment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "held-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
 
 const mounted: Array<() => void> = [];
@@ -38,9 +39,10 @@ function stubForm(mode: FormMode = "editable", status: FormStatus = "draft"): Fo
         mode,
         name: "Stub Form",
         status,
+        type: "crash",
         version: "1.0",
         mapper: undefined,
-        extractData: () => ({ name: "Stub Form", status, type: "none", version: "1.0" }),
+        extractData: () => ({ name: "Stub Form", status, type: "crash", version: "1.0" }),
         getFieldPlacements: () => new Map(),
         getIsDirty: () => false,
         getPages: () => [],
@@ -58,9 +60,13 @@ interface IMountOptions {
     readonly dataManager?: Partial<IReportViewerDataManager<any>>;
     /** Whether the host had a record to give, which has the form arrive as loaded rather than started. */
     readonly hasRecord?: boolean;
+    /** Registers the report viewer's own options, whose rules decide which panels open. */
+    readonly hasBuiltInOptions?: boolean;
     /** Renders under `StrictMode`, which in development sets every effect up, cleans it up and sets it up again. */
     readonly isStrict?: boolean;
     readonly mode?: FormMode;
+    /** How the user stands to the report: an author unless said otherwise. */
+    readonly role?: ReportRole;
     /** An option to register, which is rendered when the options bar is shown. */
     readonly option?: IReportViewerOption;
     readonly preferences?: IUserPreferences;
@@ -87,6 +93,7 @@ function mount(options: IMountOptions = {}) {
         [IModalService, new ModalService()],
         [INotificationService, new NotificationService()],
         [IPresetSelectorService, new PresetSelectorService()],
+        [IReportViewerOptionRegistrationService, reportViewerService],
         [IReportViewerService, reportViewerService],
         [IReviewService, reviewService],
         [IValidationService, new ValidationService()],
@@ -94,6 +101,12 @@ function mount(options: IMountOptions = {}) {
         [IWorkflowService, new WorkflowService()]
     ]);
     const services = { get: (service: unknown) => registry.get(service) } as IServiceCollection;
+
+    if (options.hasBuiltInOptions) {
+        // the options register before configure awaits the host, so they are in place without waiting on it
+        void new ReportViewerModule().configure({ next: async () => { }, services } as never);
+    }
+
     const container = document.createElement("div");
     document.body.append(container);
     const root = createRoot(container);
@@ -117,6 +130,7 @@ function mount(options: IMountOptions = {}) {
             initialForm: form,
             mode,
             preferences: options.preferences,
+            role: options.role ?? "author",
             showOptions: options.showOptions,
             user: options.user
         }));
@@ -464,7 +478,7 @@ describe("ReportViewerForm", () => {
     describe("the review panel", () => {
         /** Asks for the review panel, as its option does, and answers whether it opened. */
         const opens = (options: IMountOptions = {}): boolean => {
-            const { container, reviewService } = mount(options);
+            const { container, reviewService } = mount({ hasBuiltInOptions: true, role: "reviewer", ...options });
 
             act(() => reviewService.togglePanel());
 
@@ -533,7 +547,7 @@ describe("ReportViewerForm", () => {
             const bundle = ref.current!.getBundle();
 
             expect(bundle.version).toBe(1);
-            expect(bundle.data).toEqual({ name: "Stub Form", status: "draft", type: "none", version: "1.0" });
+            expect(bundle.data).toEqual({ name: "Stub Form", status: "draft", type: "crash", version: "1.0" });
             expect(bundle.audit).toBe(audit.history);
             expect(bundle.comments).toBe(review.comments);
         });

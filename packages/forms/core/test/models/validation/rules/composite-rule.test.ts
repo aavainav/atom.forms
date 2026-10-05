@@ -130,10 +130,7 @@ describe("CompositeRule", () => {
         });
     });
 
-    /**
-     * Characterization, not specification. A group answers with its *first* rule's page definition, so a group
-     * spanning two page definitions is only ever evaluated against the pages of the first one.
-     */
+    /** Characterization: a group takes its first rule's page definition alone. */
     it("takes its page definition from its first rule alone", () => {
         const rule = CompositeRule.all(
             new RequiredFieldRule(violatorFields.firstName),

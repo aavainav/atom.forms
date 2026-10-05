@@ -54,9 +54,7 @@ export default function ComplaintPage({ controllers, binding }: IComplaintPagePr
                 binding={binding}
                 controller={dragAndDropController}
                 dropzone={complaintPage.getDropzone(ComplaintPageVehicleDropzone)}
-                // the dropped make and model arrive as names, and turning them into the codes the form stores means
-                // consulting value lists that have to be loaded, so the dropzone is resolved before it is applied
-                // rather than inside the update
+                // resolved before applying, since the names become codes through lists that have to load
                 onDrop={(dropzone) => {
                     return okTrafficService.resolveVehicleDropzone(dropzone)
                         .then((resolved) => binding.update({ update: (page) => okTrafficService.applyVehicleDropzone(page, resolved), reason: { kind: "dropped", type: dropzone.type } }));

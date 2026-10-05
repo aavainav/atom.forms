@@ -13,8 +13,7 @@ import { createForm } from "../fixtures/form";
 const schema = FormModel.getSchema<GAUTCFormSchema>(GAUTCFormModel);
 
 describe("GAUTCService", () => {
-    // applyViolations/getAppliedViolations touch neither the value list service nor the dropzone helpers, so a
-    // stub with no behavior is enough to construct the service
+    // neither method touches the value list service, so an empty stub will do
     const service = new GAUTCService({} as IValueListService);
     let controllers: ControllerManager;
 
@@ -28,11 +27,7 @@ describe("GAUTCService", () => {
     }
 
     describe("applyViolations", () => {
-        /**
-         * Both methods resolve the schema through `FormModel.getSchema`, which is keyed by the form model's own
-         * constructor rather than the schema's -- passing the wrong one throws "Definition for entity type ... is
-         * not registered" the instant either method runs. That is exactly the regression this guards.
-         */
+        /** Guards that the form model's constructor is wired, which `getSchema` is keyed by. */
         it("resolves the schema and writes the chosen violation onto the form's first page", async () => {
             const violation: IViolation = { id: "speeding", code: "40-6-181", description: "Speeding", statute: "40-6-181" };
 
@@ -93,12 +88,7 @@ describe("GAUTCService", () => {
     });
 
     describe("resolveVehicleDropzone", () => {
-        /**
-         * The dropzone's own onDrop stores the dropped name as an option value (`{ value: "", description }`),
-         * since make/model are value-list codes and a drop carries only a name. Reading a plain string instead --
-         * what the base `VehicleDropzone.onDrop` stores -- is exactly the regression that once cleared every
-         * dropped vehicle's make and model back to blank regardless of what was dropped.
-         */
+        /** The dropzone stores the name as an option value; reading a plain string once blanked every dropped make and model. */
         it("resolves the dropped make and model to their stored codes", async () => {
             const valueListService: IValueListService = {
                 findByDescription: vi.fn(async (_listId: string, description: string) =>

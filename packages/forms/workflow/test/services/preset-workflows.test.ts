@@ -27,27 +27,27 @@ describe("the citation workflow", () => {
     });
 
     it("stamps the date and time it was issued as it is issued", () => {
-        const issued = service.transition(new PresetCitationForm(), "issue", officer, { issues: noIssues });
+        const issued = service.transition(new PresetCitationForm(), "issue", officer, { issues: noIssues, role: "author" });
 
         expect(issued.stamped).toEqual(["date", "time"]);
         expect(issued.status).toBe("issued");
     });
 
     it("closes the whole form once it is issued, as a jurisdiction that lets nothing be changed after it needs", () => {
-        const issued = service.transition(new PresetCitationForm(), "issue", officer, { issues: noIssues });
+        const issued = service.transition(new PresetCitationForm(), "issue", officer, { issues: noIssues, role: "author" });
 
         expect(issued.mode).toBe("viewable");
         expect(service.getTransitions(issued)).toEqual([]);
     });
 
     it("cannot be issued while it has a validation error", () => {
-        expect(() => service.transition(new PresetCitationForm(), "issue", officer, { issues: withError })).toThrowError("validation errors");
+        expect(() => service.transition(new PresetCitationForm(), "issue", officer, { issues: withError, role: "author" })).toThrowError("validation errors");
     });
 
     it("cannot be issued twice", () => {
-        const issued = service.transition(new PresetCitationForm(), "issue", officer, { issues: noIssues });
+        const issued = service.transition(new PresetCitationForm(), "issue", officer, { issues: noIssues, role: "author" });
 
-        expect(() => service.transition(issued, "issue", officer, { issues: noIssues })).toThrow();
+        expect(() => service.transition(issued, "issue", officer, { issues: noIssues, role: "author" })).toThrow();
     });
 
     it("is what a jurisdiction changes with `with`, without changing it for the others", () => {
@@ -73,28 +73,28 @@ describe("the crash workflow", () => {
     });
 
     it("closes the report to its author once it is submitted", () => {
-        const submitted = service.transition(new PresetCrashForm(), "submit", officer, { issues: noIssues });
+        const submitted = service.transition(new PresetCrashForm(), "submit", officer, { issues: noIssues, role: "author" });
 
         expect(submitted.status).toBe("inReview");
         expect(submitted.mode).toBe("viewable");
     });
 
     it("offers a reviewer approving and rejecting, and nothing else", () => {
-        const inReview = service.transition(new PresetCrashForm(), "submit", officer, { issues: noIssues }).setMode("reviewable");
+        const inReview = service.transition(new PresetCrashForm(), "submit", officer, { issues: noIssues, role: "author" }).setMode("reviewable");
 
         expect(service.getTransitions(inReview).map(available => available.id)).toEqual(["approve", "reject"]);
     });
 
     it("cannot be rejected without an open comment, since a rejection is for fixing what the comments say", () => {
-        const inReview = service.transition(new PresetCrashForm(), "submit", officer, { issues: noIssues }).setMode("reviewable");
+        const inReview = service.transition(new PresetCrashForm(), "submit", officer, { issues: noIssues, role: "author" }).setMode("reviewable");
 
-        expect(() => service.transition(inReview, "reject", reviewer, { issues: noIssues })).toThrowError('"reject" needs at least one open comment.');
-        expect(service.transition(inReview, "reject", reviewer, { issues: noIssues, openComments: 1 }).status).toBe("rejected");
+        expect(() => service.transition(inReview, "reject", reviewer, { issues: noIssues, role: "reviewer" })).toThrowError('"reject" needs at least one open comment.');
+        expect(service.transition(inReview, "reject", reviewer, { issues: noIssues, openComments: 1, role: "reviewer" }).status).toBe("rejected");
     });
 
     it("can be approved without one, and is closed once it is", () => {
-        const inReview = service.transition(new PresetCrashForm(), "submit", officer, { issues: noIssues }).setMode("reviewable");
-        const approved = service.transition(inReview, "approve", reviewer, { issues: noIssues });
+        const inReview = service.transition(new PresetCrashForm(), "submit", officer, { issues: noIssues, role: "author" }).setMode("reviewable");
+        const approved = service.transition(inReview, "approve", reviewer, { issues: noIssues, role: "reviewer" });
 
         expect(approved.status).toBe("approved");
         expect(approved.mode).toBe("viewable");
@@ -102,26 +102,26 @@ describe("the crash workflow", () => {
     });
 
     it("cannot be approved while a comment is still open, since it has not been addressed", () => {
-        const inReview = service.transition(new PresetCrashForm(), "submit", officer, { issues: noIssues }).setMode("reviewable");
+        const inReview = service.transition(new PresetCrashForm(), "submit", officer, { issues: noIssues, role: "author" }).setMode("reviewable");
 
-        expect(() => service.transition(inReview, "approve", reviewer, { issues: noIssues, openComments: 1 })).toThrowError('"approve" cannot be made while a comment is open.');
-        expect(service.transition(inReview, "approve", reviewer, { issues: noIssues, openComments: 0 }).status).toBe("approved");
+        expect(() => service.transition(inReview, "approve", reviewer, { issues: noIssues, openComments: 1, role: "reviewer" })).toThrowError('"approve" cannot be made while a comment is open.');
+        expect(service.transition(inReview, "approve", reviewer, { issues: noIssues, openComments: 0, role: "reviewer" }).status).toBe("approved");
     });
 
     it("can be submitted again after it is rejected, and keeps the whole history", () => {
-        const submitted = service.transition(new PresetCrashForm(), "submit", officer, { at: 1, issues: noIssues });
-        const rejected = service.transition(submitted.setMode("reviewable"), "reject", reviewer, { at: 2, issues: noIssues, openComments: 1 });
-        const resubmitted = service.transition(rejected.setMode("editable"), "submit", officer, { at: 3, issues: noIssues });
+        const submitted = service.transition(new PresetCrashForm(), "submit", officer, { at: 1, issues: noIssues, role: "author" });
+        const rejected = service.transition(submitted.setMode("reviewable"), "reject", reviewer, { at: 2, issues: noIssues, openComments: 1, role: "reviewer" });
+        const resubmitted = service.transition(rejected.setMode("editable"), "submit", officer, { at: 3, issues: noIssues, role: "author" });
 
         expect(resubmitted.status).toBe("inReview");
         expect(resubmitted.history.map(entry => `${entry.transition}:${entry.by.id}`)).toEqual(["submit:officer-1", "reject:reviewer-1", "submit:officer-1"]);
     });
 
     it("cannot be submitted again while a comment is still open, since the officer must address it first", () => {
-        const submitted = service.transition(new PresetCrashForm(), "submit", officer, { issues: noIssues });
-        const rejected = service.transition(submitted.setMode("reviewable"), "reject", reviewer, { issues: noIssues, openComments: 1 }).setMode("editable");
+        const submitted = service.transition(new PresetCrashForm(), "submit", officer, { issues: noIssues, role: "author" });
+        const rejected = service.transition(submitted.setMode("reviewable"), "reject", reviewer, { issues: noIssues, openComments: 1, role: "reviewer" }).setMode("editable");
 
-        expect(() => service.transition(rejected, "submit", officer, { issues: noIssues, openComments: 1 })).toThrowError('"submit" cannot be made while a comment is open.');
-        expect(service.transition(rejected, "submit", officer, { issues: noIssues, openComments: 0 }).status).toBe("inReview");
+        expect(() => service.transition(rejected, "submit", officer, { issues: noIssues, openComments: 1, role: "author" })).toThrowError('"submit" cannot be made while a comment is open.');
+        expect(service.transition(rejected, "submit", officer, { issues: noIssues, openComments: 0, role: "author" }).status).toBe("inReview");
     });
 });

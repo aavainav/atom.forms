@@ -14,11 +14,7 @@ export interface IPrintState {
     readonly scale?: number;
 }
 
-/**
- * Defines the controller that puts a form into its print layout. It carries no notion of what is being printed or
- * why - the printing package decides which pages a copy contains and how it is arranged, and this only relays that
- * decision to the page collection rendering the form.
- */
+/** Puts a form into its print layout, relaying the printing package's choice of pages and arrangement. */
 export interface IPrintController extends IController {
     /** The state of the print in progress, or undefined when the form is not being printed. */
     readonly state: IPrintState | undefined;
@@ -38,8 +34,7 @@ export class PrintController extends Controller implements IPrintController {
     }
 
     public begin(state: IPrintState): void {
-        // the state is handed to useSyncExternalStore as its snapshot, so it is stored by reference and replaced
-        // only here; a state object rebuilt on each read would never compare equal and would re-render endlessly
+        // stored by reference, since it is useSyncExternalStore's snapshot
         this._state = state;
         this.emitChanged();
     }

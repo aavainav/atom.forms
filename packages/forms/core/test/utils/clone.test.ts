@@ -31,10 +31,7 @@ describe("withChanges", () => {
         expect(changed.getHasError()).toBe(true);
     });
 
-    /**
-     * A field's uuid is the DOM id of the input rendered for it, so it must survive an edit. It is across *pages*
-     * that a shared section's fields are required to differ, not across revisions of one field.
-     */
+    /** A field's uuid is its DOM id, so it survives an edit. */
     it("preserves the instance's id", () => {
         const field = new StringFieldModel(spec);
 

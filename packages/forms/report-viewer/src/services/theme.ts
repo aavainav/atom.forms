@@ -39,9 +39,7 @@ export class ThemeService implements IThemeService {
 
         this._theme = theme;
 
-        // bootstrap resolves its color mode from this attribute, and the whole app is rendered beneath the
-        // document root, so the host's own chrome follows the theme along with the report viewer. the viewer
-        // never owns the document, which is why this is stamped rather than rendered onto an element of its own.
+        // stamped on the document so the host's chrome follows the theme too
         document.documentElement.setAttribute("data-bs-theme", theme);
 
         this._themeChanged.emit(theme);

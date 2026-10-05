@@ -17,11 +17,7 @@ import {
 } from "../../fixtures/citation-form";
 
 describe("RegisterRule", () => {
-    /**
-     * The decorator expression references the class it decorates, which is only legal under legacy decorator
-     * semantics. If oxc ever transforms these as standard decorators this file fails to import at all, long
-     * before the assertion is reached -- which is the loud failure worth having.
-     */
+    /** The decorator references its own class, legal only under legacy decorators; otherwise this file fails to import. */
     it("registers a rule class under its own name when its module is imported", () => {
         expect(RulesController.typeRegistry.get("RequiredFieldRule")).toBe(RequiredFieldRule);
         expect(RulesController.typeRegistry.get("PatternFieldRule")).toBe(PatternFieldRule);
@@ -65,11 +61,7 @@ describe("RulesController", () => {
         expect(controller.getIssueCollection().getIssues()).toHaveLength(0);
     });
 
-    /**
-     * A rule reading only shared sections is evaluated against the first page alone, since every page holds the
-     * same values there -- without it a required violator name would be reported once per violation on a citation,
-     * all of them the same issue.
-     */
+    /** A shared rule runs once, or a required violator name would be reported once per violation. */
     it("evaluates a shared rule once for the form and a per-page rule once per page", async () => {
         const controller = rulesFor(
             await addCitationPage(form),

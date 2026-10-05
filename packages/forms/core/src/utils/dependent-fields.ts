@@ -4,14 +4,7 @@ import { FieldDefinition } from "../models/field-definition";
 import { OptionFieldModel } from "../models/option-field";
 import { SectionModel } from "../models/section";
 
-/**
- * Returns an onChange handler for an option field that also resets the fields hanging off it, for a select whose
- * value another select's options depend on.
- *
- * Both fields move in one update, so the form never briefly holds a value belonging to a parent it no longer has.
- * The change is computed from the callback's own section, not one captured during render that may already be
- * stale, and re-picking the same option leaves the dependents alone.
- */
+/** An onChange for an option field that also clears its dependent fields, in one update. */
 export function setOptionWithDependents<TSection extends SectionModel>(binding: ISectionBinding<TSection>, field: FieldDefinition<OptionFieldModel>, dependents: ReadonlyArray<FieldDefinition<FieldModel<TValueType>>>): (value: IOptionValue) => void {
     return value => binding.update({
         update: current => {

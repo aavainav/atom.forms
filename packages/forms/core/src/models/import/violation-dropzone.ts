@@ -24,11 +24,7 @@ export enum ViolationDropzoneFields {
 export interface IViolationDropzone extends IDropzone<IImportableViolation> {
 }
 
-/**
- * Dropzone for importable violation data. A citation names the charge differently on every form -- on the
- * Oklahoma forms, across two sections, one carrying the money -- so a form registers this with only the fields
- * it prints; a dropzone ignores a key it holds no field for.
- */
+/** Takes importable violation data; a form registers only the fields it prints. */
 export class ViolationDropzone extends Dropzone<IImportableViolation> implements IViolationDropzone {
     readonly type: DraggableItemType = "violation";
 

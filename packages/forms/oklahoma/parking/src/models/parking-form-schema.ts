@@ -135,12 +135,7 @@ export interface IOKParkingFormSchema extends ISchema {
     readonly ruleCollection: RuleCollection;
 }
 
-/**
- * Schema for the Oklahoma City parking violation form. Three pages follow the printed form: the citation left on
- * the vehicle, the complaint/warrant page the municipal counselor and clerk endorse, and the detail page with the
- * registered owner and rest of the vehicle's description -- each appearing once. Dates are `YYYY-MM-DD`, not the
- * printed `MM/DD/YYYY`, since that's the one order `DateRangeFieldRule` parses.
- */
+/** Schema for the OKC parking form: citation, complaint/warrant and detail pages, each once; dates are `YYYY-MM-DD`. */
 export class OKParkingFormSchema extends Schema implements IOKParkingFormSchema {
     readonly formDefinition: FormDefinition<OKParkingFormModel> = DefinitionFactory.form<OKParkingFormModel>("ok-parking-form", OKParkingFormModel, this);
 

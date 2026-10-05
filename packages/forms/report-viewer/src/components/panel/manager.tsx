@@ -6,12 +6,9 @@ import { ReviewContents } from "@forms/review";
 import { IViolationSelectorService } from "@forms/violations";
 
 import { ValidationContents } from "../validation";
-import { IModalService, IPresetSelectorService, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService } from "../../services";
+import { IModalService, IPresetSelectorService, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../../services";
 
-/**
- * The violations selector, loaded only once its panel is first opened -- and only then is the chunk carrying its list
- * rows fetched at all.
- */
+/** The violations selector, loaded the first time its panel opens. */
 const ViolationsContents = lazy(() => import("@forms/violations").then(module => ({ default: module.ViolationsContents })));
 
 /** The presets panel's contents, loaded only once its panel is first opened. */
@@ -35,19 +32,12 @@ interface IPanelManagerProps {
     readonly dataManager?: IReportViewerDataManager<any>;
     /** Reports a panel's failure through the report viewer's notifications. */
     readonly onError: (message: string) => void;
+    /** The host's changes to the report viewer's own rules for its options, which decide its panels too. */
+    readonly optionRules?: ReportViewerOptionRuleOverrides;
 }
 
-/**
- * Mounts the report viewer's one side panel, at its root rather than inside the options bar: the bar is
- * `position-fixed`, its own stacking context, which ranks anything fixed inside it only against its own contents
- * regardless of z-index -- `ModalManager` sits here for the same reason.
- *
- * It keeps which panel is open, so opening one replaces whichever was, and holds only that panel's contents: each
- * package declares what its panel shows, and the others are unmounted, so a panel starts afresh each time it opens.
- * The option buttons ask for a panel through the services they already raise; a request for a panel the form does
- * not offer opens nothing.
- */
-export default function PanelManager({ catalogItem, controllers, dataManager, onError }: IPanelManagerProps): React.JSX.Element {
+/** The report viewer's one side panel, holding only the open panel's contents; mounted at the root, outside the fixed options bar. */
+export default function PanelManager({ catalogItem, controllers, dataManager, onError, optionRules }: IPanelManagerProps): React.JSX.Element {
     const modalService = useService<IModalService>(IModalService);
     const presetSelectorService = useService<IPresetSelectorService>(IPresetSelectorService);
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
@@ -58,21 +48,9 @@ export default function PanelManager({ catalogItem, controllers, dataManager, on
     const [openPanel, setOpenPanel] = useState<PanelId>();
     const [issues, setIssues] = useState<ReadonlyArray<IRuleIssue>>([]);
 
-    /** Whether the form offers the panel: presets to an editable form whose host has some, review where it can be done, violations to a form with a list. */
-    const canOffer = (id: PanelId): boolean => {
-        const form = controllers.getFormController().form;
-
-        switch (id) {
-            case "presets":
-                return form.mode === "editable" && !!dataManager?.readPresets;
-            case "review":
-                return reportViewerService.canReview(form, dataManager);
-            case "violations":
-                return !!form.violationListId;
-            default:
-                return true;
-        }
-    };
+    // a panel is offered exactly where its option is; validation has none and opens only on issues
+    const canOffer = (id: PanelId): boolean =>
+        id === "validation" || reportViewerService.isOptionShown(id, reportViewerService.getOptionContext(controllers, dataManager), optionRules);
 
     // read through a ref, so the listeners below see the form and host as they are now without subscribing again
     const canOfferRef = useRef(canOffer);
@@ -91,8 +69,7 @@ export default function PanelManager({ catalogItem, controllers, dataManager, on
             violationSelectorService.onOpenSelector(() => open("violations")),
             validationService.onShowIssues(result => {
                 setIssues(result);
-                // only new issues force the panel open; re-validating a clean report updates an already-open
-                // panel's content without forcing it open, and a clean first validation never auto-opens it
+                // only new issues open the panel; a clean validation never does
                 if (result.length > 0) {
                     setOpenPanel("validation");
                 }

@@ -22,16 +22,17 @@ even the workbench.
 ## The whole API
 
 ```tsx
-<ReportViewer identity={{ name: "S438 Citation Form", version: "1.0" }} dataManager={…} settings={{ showOptions: true }} />
+<ReportViewer identity={{ name: "S438 Citation Form", version: "1.0" }} dataManager={…} role="author" settings={{ showOptions: true }} />
 ```
 
-Four props, nothing else:
+Five props, nothing else:
 
 | Prop | |
 | --- | --- |
 | `identity` | `IFormIdentity`. The catalog resolves it, answering with the latest version when none is named. |
 | `dataManager` | `IReportViewerDataManager` — where the record is read from and written back to. Optional: without one the form renders blank and unsaveable. |
-| `settings` | `IReportViewerSettings` — `mode?` (`FormMode`, defaults `"editable"`), `showOptions?` and `user?` (an `IActor`: who is using the report, which its audit records and review comments are attributed to). How the report renders, as opposed to which one. |
+| `role` | **Required.** `ReportRole` (`"author" | "reviewer" | "viewer"`): how the user stands to the report. It decides which options are offered, and every audit record and workflow entry carries it. A top-level prop rather than a setting, because `settings` is optional and the host must always say. |
+| `settings` | `IReportViewerSettings` — `mode?` (`FormMode`, defaults `"editable"`), `optionRules?` (see *The options bar*), `showOptions?` and `user?` (an `IActor`: who is using the report, which its audit records and review comments are attributed to). How the report renders, as opposed to which one. |
 | `template` | Optional. The id of one of the host's templates: the report starts **new** from it in place of opening one, so `read` is called with `"new"` and the id, and the audit says `form-started` with the template rather than `form-loaded`. It is how a host's own launcher starts a report from a template. |
 
 There is deliberately **no `controllers` prop**. A host needing shared controllers or a mutation of the loaded model
@@ -55,7 +56,7 @@ the previously loaded form on screen.
 | [src/services/validation.ts](src/services/validation.ts) | `IValidationService`: `showIssues` (event only, same shape as notification; `PanelManager` listens) and `validate(controllers)`, which runs the rules, shows what they found, marks the failing fields on the form and answers with the `RuleIssueCollection`. The Validate button and the workflow option both go through it. |
 | [src/components/report-viewer.tsx](src/components/report-viewer.tsx) | `ReportViewer` and `IReportViewerSettings`. Also the one `import "@forms/core/theme/_main.scss"` in the graph. |
 | [src/components/report-viewer-form.tsx](src/components/report-viewer-form.tsx) | Owns the `ControllerManager`, wires `useFormController`, applies the form's mode, sets the delete-page confirmation, builds the `onError` the plugin components report through, calls `useAuditRecorder`, and renders `WorkflowActions` above the form. |
-| [src/components/report-viewer-options.tsx](src/components/report-viewer-options.tsx) + [options/](src/components/options/) | The floating bottom-left column: it renders whatever `getOptions` answers with, stacked vertically, under a suspense boundary. `options/` holds this package's own six. |
+| [src/components/report-viewer-options.tsx](src/components/report-viewer-options.tsx) + [options/](src/components/options/) | The floating bottom-left column: it renders whatever `getOptions` answers with, stacked vertically, under a suspense boundary, and draws again whenever a controller changes (`useControllerChanges`), since a rule can turn on more than the form. `options/` holds this package's own. |
 | [src/components/workflow/workflow-actions.tsx](src/components/workflow/workflow-actions.tsx) | `WorkflowActions` — **not** an options-bar entry; see *Workflow* below. |
 | [src/components/options/report-data-option.tsx](src/components/options/report-data-option.tsx) + [report-data-dialog.tsx](src/components/options/report-data-dialog.tsx) | The `#report-data-button`, and the modal showing the bundle on tabs -- Report data, Audit history, Comments, Workflow (the record's `workflow` stamp, only when the form has one), and All data (the whole bundle, as `writeBundle` receives it) -- as formatted JSON, with a Copy action that copies the tab showing. Opening the dialog, moving to a tab and copying one are each recorded by the audit (`report-data-viewed`, `report-data-copied`), naming the tab and never its contents; a copy the browser refuses is not. The dialog is the **body** only — the chrome belongs to `IModalService`. |
 | [src/hooks/use-audit-writer.ts](src/hooks/use-audit-writer.ts) | `useAuditWriter`: hands the audit controller's session records to the data manager's `writeAudit`, only the ones it has not yet handed over. |
@@ -170,7 +171,7 @@ private step they share, so a caller cannot write a report and leave the audit b
   a revision on and clean, and only then records `saved`, so the record carries the revision it saved. It rejects
   without writing when the host cannot write (`canSaveForm`).
 - **`transition(controllers, id, by, issues, dataManager?)`** builds the candidate with `IWorkflowService.transition`
-  (reading the open comments off the review controller), saves it when the host can write, and only then replaces the
+  (reading the open comments off the review controller, and the role off `controllers.role` for the history entry), saves it when the host can write, and only then replaces the
   form with it and records `saved`. With nothing to write to it moves the report in memory and records no save.
 - **A write that fails records `save-failed`** and rejects; nothing else is recorded and the form is left alone.
 - **The two differ on what was typed while the write was under way.** `save` keeps the live form, so it is kept -- but
@@ -296,38 +297,52 @@ report's adds pages. The mapper adds them, from the array's length; it never rem
   cannot be locked page by page in a typed way today. `plan` and the save step understand a `true` on a whole
   list, and marks by position where a host builds them.
 
-## The options bar — a closed list, gated by the form instance
+## The options bar — rules, then the form instance
 
-`registerOption`/`registerPanel` are **gone**. The options are declared in one table in
-[src/module.ts](src/module.ts)'s `configure`, in the order the bar renders them:
+The options are registered through `IReportViewerOptionRegistrationService.registerOption` in
+[src/module.ts](src/module.ts)'s `configure`, in the order the bar renders them. A host adds its own through the same
+seam, after the built-ins (the sandbox's `load-test-data` is the example). Whether an option shows is decided in two
+steps:
 
-| id | offered when |
-| --- | --- |
-| `validate` | always |
-| `review` | `canReview`: a `"reviewable"` form; an `"editable"` one only when the data manager can keep comments (`writeComments` or `writeBundle`) |
-| `violations` | `!!form.violationListId` |
-| `presets` | an `"editable"` form, and a data manager with `readPresets` |
-| `report-data` | `!!form.mapper` |
-| `print` | always |
-| `day-night-mode` | always |
+1. **`rules`** (`IReportViewerOptionRules`), all optional, each narrowing who sees it: `enabled` (`false` keeps it
+   off until a host turns it on), `formTypes`, `roles` and `statuses`. A list left out allows everything.
+2. **`canShow(context)`**, asked only once the rules allow the option, for what a rule cannot say. The context
+   (`IReportViewerOptionContext`) is `{ controllers, dataManager?, form, role }`, built by `getOptionContext`.
 
-`getOptions(form, dataManager?)` **stays** as a read API: it answers with a complete, ordered, already filtered
-list, so **what a form offers can be asked for without rendering any of it** -- `ReportViewerOptions` calls it with
-`controllers.getFormController().form`, deciding per rendered instance rather than off anything static.
+| id | rules | `canShow` |
+| --- | --- | --- |
+| `validate` | draft | |
+| `review` | crash; author, reviewer | `canReview`, and then a reviewer always (to make the first comment) and an author only once there is a comment to read |
+| `violations` | citation; draft | `!!form.violationListId` |
+| `presets` | author; draft | an `"editable"` form, and a data manager with `readPresets` |
+| `new-form` | author | |
+| `report-data` | `enabled: false` | `!!form.mapper` |
+| `print` | | |
+| `day-night-mode` | | |
 
-Two of the seven components are imported from packages *below* this one (`ViolationsOption` from `@forms/violations`,
-`PrintOption` from `@forms/printing`) rather than being handed up through a registration seam. All seven go through
-`React.lazy`, so the bar renders under a `<Suspense fallback={null}>`; the report viewer's own five genuinely split
-into their own chunk. Every one of them is rendered with `IReportViewerOptionProps`, which is a **superset** of what
-any one option takes — a component declaring fewer props is assignable, so no adapters are needed.
+**A host overrides the rules per option** with `optionRules` (`ReportViewerOptionRuleOverrides`, on
+`IReportViewerSettings` and `ReportViewerForm`): each key it gives replaces the option's own, and the rest are
+kept, so `{ "report-data": { enabled: true } }` turns the data view on and `{ presets: { roles: ["author", "reviewer"] } }`
+widens presets while keeping them draft-only. `canShow` cannot be overridden.
+
+`getOptions(context, overrides?)` answers with the complete, ordered, filtered list, so **what a form offers can be
+asked without rendering any of it**. `isOptionShown(id, context, overrides?)` asks for one, and an id never
+registered is not shown. `PanelManager` uses it, so **a panel is offered exactly where its option is**; validation has
+no option and opens only when Validate finds something.
+
+The role is the host's: `ReportViewer`'s required `role` prop goes to `ReportViewerForm`, which calls
+`controllers.setRole` before the form loads. `ControllerManager.role` defaults to `"viewer"` for a manager no host
+has told.
+
+Two of the components are imported from packages *below* this one (`ViolationsOption` from `@forms/violations`,
+`PrintOption` from `@forms/printing`) rather than being handed up. All of them go through `React.lazy`, so the bar
+renders under a suspense boundary. Every one is rendered with `IReportViewerOptionProps`, which is a **superset** of
+what any one option takes — a component declaring fewer props is assignable, so no adapters are needed.
 
 **`showModal` and `onError` are props, not services.** The two components from below cannot resolve this package's
 services, so the bar hands down a `showModal` bound to `IModalService` and an `onError` bound to
 `INotificationService`. The modal in particular has to be opened at the viewer's root: the bar is `position-fixed`
 and therefore a stacking context, and a modal opened inside one is painted under the backdrop appended to the body.
-
-The trade-off this closes: **a third party can no longer add an option.** That was accepted deliberately in exchange
-for the dependency direction.
 
 ### Where a per-form gate should live
 

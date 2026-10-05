@@ -25,17 +25,9 @@ import { TrialViolationLocationSectionModel } from "../models/trial-page/violati
 import { TrialViolationSectionModel } from "../models/trial-page/violation-section";
 import { TrialViolatorSectionModel } from "../models/trial-page/violator-section";
 
-/**
- * Maps the SC S438 citation form to and from the data contract it publishes. Each section's read sits directly
- * above its write below, so a forgotten field shows up in the same diff. The header section carries no fields of
- * its own and so appears in neither direction.
- */
+/** Maps the S438 to and from its data contract, each section's read above its write. */
 export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
-    /**
-     * Returns the form's current values, emitting only the fields it owns: which copy the citation is on, and that
-     * copy's fields alone. Shared sections are read from the first page, since every page of a copy holds the same
-     * values there.
-     */
+    /** Returns the values of the copy the citation is on; shared sections come from the first page. */
     public extract(form: S438FormModel): IS438Data {
         const citationType = form.getCitationType();
         const data: FormValues<IS438Data> = { variant: citationType };
@@ -50,11 +42,7 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
         return data;
     }
 
-    /**
-     * Returns a new form with the data applied to whichever copy it is on, reshaped first when the data names the
-     * other. Async, since creating a page means awaiting its `initialize`. A field the data omits keeps its current
-     * value -- how the date and time of violation the form stamps on itself survive a partial record.
-     */
+    /** Returns a new form with the data applied to its copy, reshaped first if the data names the other; omitted fields keep their values. */
     public async populate(form: S438FormModel, { data, readOnlyFields }: IPopulateData<IS438Data>): Promise<S438FormModel> {
         // a record naming its copy reshapes the form first; one that doesn't keeps the copy it was started as
         const updated = data.variant ? await form.setCitationType(data.variant) : form;
@@ -102,11 +90,7 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
         }
     }
 
-    /**
-     * Returns a new form with the data applied to its front pages, creating a page per further violation. Pages
-     * beyond `additionalViolations` are left alone rather than removed, so a record naming fewer violations never
-     * silently discards a page an officer added.
-     */
+    /** Applies the data to the front pages, adding one per further violation; extra pages are left alone. */
     private async populateFrontPages(form: S438FormModel, data: IS438Data, readOnlyFields?: ReadOnlyFields<IS438Data>): Promise<S438FormModel> {
         const additional = data.additionalViolations ?? [];
 
@@ -120,8 +104,7 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
         let collection = updated.getFrontPageCollection();
 
         collection.getPages<FrontPageModel>().forEach((page, index) => {
-            // the shared sections are written onto every page rather than only the first: a page created here does
-            // not go through the form controller, which is what would otherwise have copied them across
+            // shared sections go onto every page, since a page made here skips the controller's copy
             let result = page.set(page.violatorSection, this.populateViolator(page.getViolatorSection(), data, readOnlyFields));
             result = result.set(result.vehicleSection, this.populateVehicle(result.getVehicleSection(), data, readOnlyFields));
             result = result.set(result.ownerSection, this.populateOwner(result.getOwnerSection(), data, readOnlyFields));
@@ -130,8 +113,7 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
             result = result.set(result.arrestingOfficerSection, this.populateArrestingOfficer(result.getArrestingOfficerSection(), data, readOnlyFields));
             result = result.set(result.footerSection, this.populateFooter(result.getFooterSection(), data, readOnlyFields));
 
-            // the violation is the one section that differs page to page; the first comes from the flat fields and
-            // the rest from the array, and a page the data does not reach keeps what it holds
+            // the first violation is flat, the rest from the array; an unreached page keeps its own
             const violation = index === 0 ? data : additional[index - 1];
             if (violation) {
                 result = result.set(result.violationSection, this.populateViolation(result.getViolationSection(), violation));
@@ -324,11 +306,7 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
         return violation;
     }
 
-    /**
-     * The court appearance yes/no pair is written independently, so data answering neither stays unanswered
-     * rather than reading as "no". Takes the violation half of the contract rather than the whole record, so the
-     * same pair of methods serves both the flat first violation and the rest in `additionalViolations`.
-     */
+    /** Writes the court appearance pair independently, so neither answered stays unanswered. */
     private populateViolation(section: ViolationSectionModel, data: IS438ViolationData): ViolationSectionModel {
         let updated = this.write(section, section.bloodAlcoholLevel, data, "violationBloodAlcoholLevel");
         updated = this.write(updated, section.courtAppearanceRequiredNo, data, "violationCourtAppearanceRequiredNo");

@@ -77,11 +77,7 @@ describe("FormCatalogService", () => {
                 .rejects.toThrowError("Form type with name s438 and version 9.9.9 not found in catalog.");
         });
 
-        /**
-         * Characterization worth pinning: versions are compared as strings, descending. That reads correctly for
-         * the single-digit versions in use, but "10.0.0" would sort below "9.0.0" -- so a tenth major version
-         * would stop being resolved as the latest.
-         */
+        /** Versions are compared as strings, so "10.0.0" would sort below "9.0.0". */
         it("compares versions as strings rather than numerically", async () => {
             const stringSorted = new FormCatalogService();
             stringSorted.registerCatalogItem(item("s438", "9.0.0"));

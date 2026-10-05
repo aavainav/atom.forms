@@ -14,8 +14,7 @@ interface IFDraggableItemProps {
 
 export default function FDraggableItem({ controller, itemData, disabled = false, children }: React.PropsWithChildren<IFDraggableItemProps>): React.JSX.Element {
     const handleDragStart = (event: React.DragEvent): void => {
-        // `draggable` already refuses the drag, so this is the belt to that brace: a browser that started one
-        // anyway would otherwise put the item on the dataTransfer and tell the controller a drag was under way
+        // belt and braces: refuse a drag a browser started despite `draggable`
         if (disabled) {
             event.preventDefault();
             return;

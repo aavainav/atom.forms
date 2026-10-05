@@ -1,16 +1,6 @@
 import type { ITR310Data, ITR310PassengerData, ITR310PersonData, ITR310UnitData, ITR310WitnessData } from "../../src/mapping/tr310-data";
 
-/**
- * A value for every field the TR-310 contract publishes -- 232 of them across the five interfaces.
- *
- * Generated from `src/mapping/tr310-data.ts` and then checked in, because this is the only form whose contract is
- * too large to keep by hand and still trust. Each value is derived from its own field name, so a mapper that
- * writes one field's value into another's box fails the round trip rather than passing it: the values are all
- * distinct, and an option field's code and description differ from one another so a swapped pair shows up too.
- *
- * Typed as `Required<...>` deliberately: a field added to the contract and forgotten here fails
- * `yarn test-types`, which is what stops the round trip quietly ceasing to cover the whole contract.
- */
+/** Generated values for every field, each distinct; `Required<...>` makes a forgotten one fail `yarn test-types`. */
 export const passenger: Required<ITR310PassengerData> = {
     airBagDeployment: { value: "airBagDeployment-v", description: "airBagDeployment-d" },
     dateOfBirth: "dateOfBirth",

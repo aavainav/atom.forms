@@ -1,10 +1,6 @@
 import { defineWorkflow, IFormMapper, IReportData, FormDefinition, FormModel } from "@forms/core";
 
-/**
- * A form with no pages and a small workflow: submit it, then approve it or reject it with a comment. `mapper` is read
- * off a static slot rather than passed to the constructor, since a form model's constructor takes no arguments; a test
- * that saves the form sets the slot first, and resets it after.
- */
+/** A form with no pages and a small workflow: submit, then approve or reject; `mapper` is read off a static slot. */
 export class WorkflowStubForm extends FormModel<any> {
     static mapper: IFormMapper<WorkflowStubForm, IReportData> | undefined = undefined;
     public readonly mapper: IFormMapper<WorkflowStubForm, IReportData> | undefined = WorkflowStubForm.mapper;

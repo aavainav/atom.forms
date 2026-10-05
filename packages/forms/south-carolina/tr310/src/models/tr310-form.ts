@@ -146,12 +146,7 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
         return this.getUnitPageCollection().getPages<UnitPageModel>();
     }
 
-    /**
-     * Returns the form unchanged.
-     *
-     * The SCDPS crash report number is assigned by the state rather than by the report, so it arrives with the
-     * data a host loads and there is nothing for the form to stamp on itself.
-     */
+    /** Returns the form unchanged, since the state assigns the crash number. */
     public setCrashNumber(): this {
         return this;
     }
@@ -197,8 +192,7 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
             vehicleMake: vehicle.getMake().getValue().description,
             vehicleModel: vehicle.getModel().getValue().description,
             vehicleYear: count(vehicle.getYear()),
-            // the common contract carries passengers per unit; the report records them per person page, and which
-            // unit a passenger rode in is not asked for beyond the unit number on their own row
+            // passengers are recorded per person page, not per unit
             passengers: []
         };
     }

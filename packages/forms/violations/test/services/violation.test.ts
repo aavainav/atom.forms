@@ -152,10 +152,7 @@ describe("ViolationService", () => {
             expect(service.getBinding({ name: "nothing", version: "1.0.0" })).toBeUndefined();
         });
 
-        /**
-         * Characterization worth pinning: a binding is keyed by name *and* version, so a lookup without a version
-         * never resolves one -- unlike the catalog, where a missing version means the latest.
-         */
+        /** A binding is keyed by name and version, so a lookup without a version never resolves one. */
         it("does not resolve a binding for an identity that names no version", () => {
             service.registerViolations({ name: "sc-s438", version: "1.0.0" }, binding());
 

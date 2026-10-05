@@ -13,11 +13,7 @@ export const schema = z.object({
 
 export type ImportableViolation = z.infer<typeof schema>;
 
-/**
- * A violation's data as it arrives from an import source. Everything but code and description is optional, since
- * no jurisdiction publishes all of it and a form takes only what it has a box for. Mirrors `IViolation` in
- * `@forms/violations`, where a selector's violations come from.
- */
+/** A violation as an import source sends it; only code and description are required. Mirrors `IViolation`. */
 export interface IImportableViolation {
     /** The agency's own code for the violation. */
     readonly code: string;

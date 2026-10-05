@@ -6,11 +6,7 @@ import { RegisteredOwnerSectionModel } from "../registered-owner-section";
 export interface IDetailPageOwnerDropzone extends IPersonDropzone {
 }
 
-/**
- * Dropzone for registered owner data onto the detail page. State is left out despite the section carrying one:
- * a dropped person's state arrives as a name with no code, while the section holds an option field from the
- * state value list. It stays picked rather than dropped until there's reason to resolve it, like the vehicle's make.
- */
+/** Owner data dropped onto the detail page; the state is left out, as it arrives as a name. */
 export class DetailPageOwnerDropzone extends PersonDropzone implements IDetailPageOwnerDropzone {
     constructor(page: DetailPageModel, schema: OKParkingFormSchema) {
         super(

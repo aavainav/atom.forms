@@ -133,10 +133,7 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     populate(input: IPopulateData<IReportData>): FormModel<TData> | Promise<FormModel<TData>>;
     /** Removes the page at the specified index from the page collection for the specified page definition. */
     removePage(index: number, pageDefinition: PageDefinition): this;
-    /**
-     * Sets the form's mode. Switching to any mode but "editable" disables every field; switching to "editable" only
-     * stamps the mode -- it does not re-enable fields disabled for another reason, such as a `readOnlyFields` lock.
-     */
+    /** Sets the mode; anything but "editable" disables every field, and "editable" re-enables nothing. */
     setMode(mode: FormMode): this;
     /** Returns a form with the given status, which determines the watermark stamped across its pages. */
     setStatus(status: FormStatus): this;
@@ -225,8 +222,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     public extractData(): IReportData {
         const values = this.mapper ? this.mapper.extract(this) : {};
 
-        // a form model declares the identity it is registered under and stamps it on itself, so the whole of
-        // IForm comes off the form; without it, saved data could not be resolved back to a form by loadForm.
+        // the form stamps its own identity, so saved data resolves back to it
         return {
             ...values,
             id: this.id,
@@ -331,11 +327,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return pages;
     }
 
-    /**
-     * Unlike `getFields`, this returns an empty array rather than throwing when the page collection is missing or
-     * empty, so that validating a rule bound to a page the form has no instances of skips the rule instead of
-     * aborting the whole run.
-     */
+    /** Answers an empty array for a missing page collection, so a rule on a page the form lacks is skipped. */
     public getPagesFor(pageDefinition: PageDefinition): Array<PageModel> {
         // `get` throws for an unregistered definition, so check ownership rather than letting that escape.
         if (!this.getChildDefinitions().includes(pageDefinition)) {

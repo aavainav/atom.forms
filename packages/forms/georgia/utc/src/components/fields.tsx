@@ -124,10 +124,7 @@ interface ICheckBoxProps {
     onChange: (checked: boolean) => void;
 }
 
-/**
- * One of the citation's independent checkboxes - a box that answers its own question and can be ticked or cleared
- * without touching any other. Use `OptionBox` for a box that belongs to a group answering one question.
- */
+/** An independent checkbox; use `OptionBox` for one of a group answering one question. */
 export const CheckBox = ({ field, label, onChange }: ICheckBoxProps): React.JSX.Element => (
     <FFieldCheckbox
         id={field.id}
@@ -149,12 +146,7 @@ interface IOptionBoxProps {
     onSelect: () => void;
 }
 
-/**
- * One box of a group answering a single question -- a YES/NO pair, the weather column, the plea options. Renders
- * as a radio so the group reads on screen as the printed row reads on paper; `onSelect` must go through the
- * section's `select*` method, which clears the rest of the group in the same update. Being a radio, it can't be
- * cleared by clicking again -- a group is left unanswered by never ticking it.
- */
+/** One box of a group answering one question, as a radio; `onSelect` must go through the section's `select*`. */
 export const OptionBox = ({ field, label, onSelect }: IOptionBoxProps): React.JSX.Element => (
     <FFieldCheckbox
         id={field.id}

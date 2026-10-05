@@ -27,8 +27,7 @@ export default function FListGroupItem({
             event.preventDefault();
         }
 
-        // the disabled class greys the row but nothing about an anchor or a div refuses a click on its own, so a
-        // disabled item would otherwise still act on being clicked while looking as though it could not be
+        // a disabled row still takes clicks, so refuse them here
         if (disabled) {
             return;
         }

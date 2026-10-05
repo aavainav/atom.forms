@@ -44,36 +44,16 @@ export interface IPopulateData<TData extends object> {
 export interface IFormMapper<TForm extends FormModel<any>, TData extends object> {
     /** Returns the form's current values as its data contract, emitting every field the form owns. */
     extract(form: TForm): TData;
-    /**
-     * Returns a new form with the given data applied; a key the data omits leaves that field as it was.
-     *
-     * A form whose pages repeat creates a page per record, which needs awaiting `initialize` -- hence the promise;
-     * a form of fixed pages has nothing to await and returns directly.
-     *
-     * `readOnlyFields` marks which fields come back disabled rather than editable, for a host-stamped default it
-     * considers settled. Only fields the mapper wires through `write` (see below) can actually lock.
-     */
+    /** Returns a new form with the data applied, leaving omitted keys alone; async for repeating pages, and `readOnlyFields` locks what `write` wires. */
     populate(form: TForm, input: IPopulateData<TData>): TForm | Promise<TForm>;
 }
 
-/**
- * Abstract base for a form's data mapper. A mapper is hand-written per form -- every field listed by name, in a
- * method per section -- so a forgotten field shows up as a visible gap. This base supplies the two field-level
- * primitives (`read`/`write`) every mapper needs.
- */
+/** Base for a form's hand-written mapper, supplying the `read`/`write` field primitives. */
 export abstract class FormMapper<TForm extends FormModel<any>, TData extends object> implements IFormMapper<TForm, TData> {
     abstract extract(form: TForm): TData;
     abstract populate(form: TForm, input: IPopulateData<TData>): TForm | Promise<TForm>;
 
-    /**
-     * Assigns the field's value to `key`, answered or not, so every named field comes back as a real entry.
-     *
-     * `field` must be the concrete `FieldModel` matching `key`'s value type -- a `string` key refuses a
-     * `BooleanFieldModel` at compile time, catching a field wired to the wrong key.
-     *
-     * The target is any object, not the mapper's own contract, so a nested per-page record fills through the same
-     * primitive as the flat part does.
-     */
+    /** Assigns the field's value to `key`, answered or not; the field type must match the key's value type. */
     protected read<TTarget extends object, TKey extends keyof TTarget>(
         data: FormValues<TTarget>,
         key: TKey,
@@ -82,18 +62,7 @@ export abstract class FormMapper<TForm extends FormModel<any>, TData extends obj
         data[key] = <TTarget[TKey]>(field.getValue());
     }
 
-    /**
-     * Returns a new section with the field set from `data[key]`, unchanged if that value is undefined -- a key the
-     * data omits leaves the field as it was. Mirrors `read`: the target comes first, the key named once.
-     *
-     * Every field written here is lockable: when `readOnlyFields` marks the key, the field also comes back
-     * disabled, for a host-stamped default it considers settled. A section method that threads `readOnlyFields`
-     * gets that for every field it writes; one that doesn't simply never locks.
-     *
-     * The source is any object, not the mapper's own contract, for the same nesting reason as `read`. `definition`
-     * must be a `FieldDefinition` of the concrete `FieldModel` matching `key`'s value type -- the same guard `read`
-     * applies in reverse.
-     */
+    /** Returns the section with the field set from `data[key]`, unchanged when undefined, and disabled when `readOnlyFields` marks the key. */
     protected write<TSection extends SectionModel, TSource extends object, TKey extends keyof TSource>(
         section: TSection,
         definition: FieldDefinition<FieldModelFor<NonNullable<TSource[TKey]>>>,

@@ -27,16 +27,13 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
     const loadMakeOptions = useCallback(() => gaUtcService.getVehicleMakeOptions(), [gaUtcService]);
     const loadStateOptions = useCallback(() => gaUtcService.getStateOptions(), [gaUtcService]);
 
-    // The model list is the one value list on this citation that hangs off another field, and the whole of that
-    // dependency is the `parentValue` handed to the model box below: the chosen make's code reaches the loader as
-    // its argument, so no field has to carry any notion of another field.
+    // the make's code is the model box's `parentValue`, the whole of that dependency
     const makeCode = make.getValue().value;
     const loadModelOptions = useCallback(
         (parentValue?: string) => gaUtcService.getVehicleModelOptions(parentValue ?? ""),
         [gaUtcService]);
 
-    // changing the make clears the model in the same update, so the citation is never momentarily holding a model
-    // belonging to a make it no longer has
+    // changing the make clears the model in the same update
     const setMake = setOptionWithDependents(binding, section.make, [section.model]);
 
     return (

@@ -78,13 +78,7 @@ export function ViolationSelectionList({ applied, controller, favorites, maxSele
 
     return (
         <>
-            {/* a list whose codes were never grouped has nothing to filter on, so the control is not offered at all
-                rather than opening onto a menu holding only "All categories".
-
-                this is a plain select rather than an `FFieldSelect`, which is built for a coded form field bound to
-                a value list: its menu always spells an option out as "value - description", and a category has no
-                code, so every row would read "Speed - Speed". A filter over a panel is not a field on the form, and
-                the print dialog reaches for plain bootstrap markup for the same reason. */}
+            {/* offered only for a list with categories; a plain select, since a category has no code for FFieldSelect */}
             {categories.length > 0 && (
                 <div className="mb-2">
                     <select
@@ -121,8 +115,7 @@ export function ViolationSelectionList({ applied, controller, favorites, maxSele
                 </div>
             )}
 
-            {/* the categories are derived from the rows themselves, so choosing one always leaves at least one
-                behind; an empty list is therefore always the search term's doing */}
+            {/* a chosen category always leaves a row, so an empty list is the search term's doing */}
             {matches.length === 0
                 ? <div className="text-muted fst-italic">No violations match that search.</div>
                 : (
@@ -156,8 +149,7 @@ export function ViolationSelectionList({ applied, controller, favorites, maxSele
                                         </div>
                                         <div className="small text-muted">{violation.description}</div>
                                         {isApplied && <div className="small fst-italic">On the citation</div>}
-                                        {/* the category is shown only while it is not what narrowed the list, since
-                                            repeating the chosen category on every row says nothing */}
+                                        {/* the category is shown only when it is not what narrowed the list */}
                                         {violation.category && !category && (
                                             <div className="small text-muted fst-italic">{violation.category}</div>
                                         )}

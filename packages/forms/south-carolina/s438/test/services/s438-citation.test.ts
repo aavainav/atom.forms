@@ -31,12 +31,7 @@ describe("S438CitationService", () => {
     }
 
     describe("applyViolations", () => {
-        /**
-         * Both methods resolve the schema through `FormModel.getSchema`, which is keyed by the form model's own
-         * constructor rather than the schema's -- passing the wrong one throws "Definition for entity type ... is
-         * not registered" the instant either method runs. That is exactly the regression this guards: every
-         * assertion below is unreachable if the wrong constructor is wired through from `module.ts`.
-         */
+        /** Guards that `module.ts` wires the form model's constructor, which `getSchema` is keyed by. */
         it("resolves the schema and writes the chosen violation onto the form's first page", async () => {
             const violation: IViolation = { id: "dui", code: "56-5-2930", description: "Failure to yield", statute: "56-5-2930", points: 4 };
 
@@ -96,11 +91,7 @@ describe("S438CitationService", () => {
             expect(service.getAppliedViolations(controllers, [applied, notApplied], S438FormModel)).toEqual([applied]);
         });
 
-        /**
-         * Some statutes repeat across offense-count variants that print the same code but a different description
-         * (1st/2nd/3rd offense). The statute alone can't tell them apart once one is on the form; the description,
-         * which is written right alongside it, is what does.
-         */
+        /** Offense variants share a statute, so the description tells them apart. */
         it("does not treat a different violation sharing the same statute as already applied", async () => {
             const firstOffense: IViolation = { id: "first-offense", code: "02-17-0030", description: "Failure to file; 1st offense", statute: "02-17-0030" };
             const secondOffense: IViolation = { id: "second-offense", code: "02-17-0030", description: "Failure to file; 2nd offense", statute: "02-17-0030" };

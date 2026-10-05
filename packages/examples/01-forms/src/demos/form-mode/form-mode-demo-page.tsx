@@ -57,11 +57,10 @@ function describeMode(status: FormStatus, mode: FormMode): string {
 
 /** Renders the loaded form with the demo's status applied, which is how a form arriving from a data source would carry one. */
 function FormModeDemoForm({ controllers, initialForm, mode, status }: IFormModeDemoFormProps): React.JSX.Element {
-    // memoized so the status is stamped onto the loaded form once rather than on every render, which would have the
-    // report viewer walk every field applying the mode again each time
+    // memoized so the status is stamped once, not on every render
     const form = useMemo(() => ({ ...initialForm, form: initialForm.form.setStatus(status) }), [initialForm, status]);
 
-    return <ReportViewerForm controllers={controllers} initialForm={form} mode={mode} showOptions />;
+    return <ReportViewerForm controllers={controllers} initialForm={form} mode={mode} role="author" showOptions />;
 }
 
 /** Demonstrates how a form's mode changes what's on screen: the watermark each status stamps, fields disabling, and empty selects losing their placeholder -- everything a printed copy would show too. */
@@ -109,11 +108,7 @@ export default function FormModeDemoPage(): React.JSX.Element {
                 </div>
                 <div className="text-muted mb-2">{describeMode(status, mode)}</div>
             </div>
-            {/*
-                both controls reseed the form rather than edit the one on screen: the report viewer applies the mode as
-                the form is loaded, and the controller manager only resets when the form's id changes, which neither
-                setStatus nor setMode does. keying the loader re-runs the load, which builds a form with a new id.
-            */}
+            {/* keyed to reload a form with a new id, since the mode applies only on load */}
             <FAsyncLoader<IInitialForm>
                 key={`${status}:${mode}`}
                 op={() => reportViewerService.loadForm(catalogIdentity, dataManager)}

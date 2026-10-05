@@ -15,11 +15,7 @@ describe("TR310Mapper", () => {
     });
 
     describe("a round trip", () => {
-        /**
-         * The pair is what a mapper exists for, and this is the form where it matters most: the largest contract
-         * in the repo, mapped by hand. A field wired into one direction and missed in the other shows up here, and
-         * so does one whose value is written into a neighbouring box -- every value in the fixture is distinct.
-         */
+        /** Everything answered survives a write and read back, each value distinct so a swapped box shows. */
         it("returns every field it was given", async () => {
             expect(mapper.extract(await mapper.populate(form, { data }))).toEqual(data);
         });
@@ -61,11 +57,7 @@ describe("TR310Mapper", () => {
             expect(extracted.collisionCityOrTown).toBe("");
         });
 
-        /**
-         * The person and unit arrays are always reported: a crash report starts with one of each page, and a page
-         * carries its position in the record rather than only its values -- so an untouched page is reported as an
-         * entry rather than dropped, which would renumber the ones after it.
-         */
+        /** Every page is reported, untouched ones too, so positions do not shift. */
         it("reports an entry per page, its fields at their default for a page nothing has been entered on", () => {
             const extracted = mapper.extract(form);
 

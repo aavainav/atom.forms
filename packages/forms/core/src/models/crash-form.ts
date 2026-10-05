@@ -15,11 +15,7 @@ export interface ICrashForm extends IForm {
     setTimeOfCrash(): this;
 }
 
-/**
- * The rules a crash report moves by: the officer submits it for review, and the reviewer approves it or sends it back
- * with comments to be fixed. Once submitted, and once approved, it is closed. A report cannot be approved, or
- * resubmitted after it is sent back, while any comment is still open -- they must be resolved first.
- */
+/** A crash report is submitted, then approved or sent back; it closes when submitted and approved, and needs every comment resolved to move on. */
 export const crashWorkflow: IWorkflow = defineWorkflow({
     id: "crash",
     locks: {
@@ -34,12 +30,7 @@ export const crashWorkflow: IWorkflow = defineWorkflow({
     version: "1"
 });
 
-/**
- * Represents an abstract base class for a crash form.
- *
- * The setters answer with a form rather than changing the one they are called on, because a form model is
- * immutable and every edit replaces it; a setter returning nothing here would have its work discarded.
- */
+/** Base class for a crash form; its setters return a new form. */
 export abstract class CrashForm<TData extends object> extends FormModel<TData> implements ICrashForm {
     readonly type: FormType = "crash";
 

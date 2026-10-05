@@ -1,10 +1,7 @@
 /** A callback to filter data. */
 export type Filter<TData> = (data: TData) => boolean;
 
-/** 
- * Defines an object that supports one or more filters. Each time apply is invoked, it is expected the provided
- * filter is added to any existing filters and will thus filter the data further.
- */
+/** An object that takes filters, each applied on top of the last. */
  export interface IFilterable<TData> {
      /** Applies a filter to the current object and returns a reference to the filter. */
     applyFilter(filter: Filter<TData>): IFilterRef<TData>;

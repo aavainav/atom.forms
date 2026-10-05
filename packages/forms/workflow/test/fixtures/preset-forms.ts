@@ -1,13 +1,7 @@
 import { citationWorkflow, crashWorkflow, withChanges, CitationForm, CrashForm, DefinitionFactory } from "@forms/core";
 import type { ICrash, IWorkflow } from "@forms/core";
 
-/**
- * The two abstract families a jurisdiction's form is built from, each made concrete over no pages at all, since what
- * is under test is the workflow the family brings and not anything a page holds. The setters a transition's effect
- * calls only note that they were called, so that a test can see the effect ran.
- *
- * As with every fixture, each form is its own class and its definition is built once, here, at module scope.
- */
+/** The citation and crash families made concrete over no pages; their effect setters only note they were called. */
 export class PresetCitationForm extends CitationForm<any> {
     public readonly workflow: IWorkflow = citationWorkflow;
     public readonly stamped: ReadonlyArray<string> = [];

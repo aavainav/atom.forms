@@ -11,22 +11,7 @@ import { PageModel } from "../../src/models/page";
 import { SectionModel } from "../../src/models/section";
 import { StringFieldModel } from "../../src/models/string-field";
 
-/**
- * The smallest form that exercises the shared-section machinery: one repeating page carrying a shared `violator`
- * section and a per-page `charge` section, which is the shape every citation form in the repo reduces to.
- *
- * Three things about this file are load-bearing, and a second fixture must repeat all three:
- *
- * - **The definition tree is built once, here, at module scope.** `Entity.set` validates a child definition by
- *   reference identity, so a tree rebuilt per test would mint new definitions and every entity still holding the
- *   old ones would throw. Only the form instance is per-test, through `createTestForm`.
- * - **Every node type is a subclass owned by this file.** `Entity.definitionRegistry` is keyed by model
- *   constructor, so a constructor backs exactly one definition and a shared `PageModel` would collide.
- * - **Nothing calls `FormModel.dispose()`.** It clears both registries process-wide rather than for one form.
- *
- * Imports are deep source paths rather than `src/index.ts`, whose barrel re-exports `src/utils` and with it a
- * value import of react.
- */
+/** The smallest shared-section form; like any fixture it is built once at module scope, owns its subclasses and never calls dispose(). */
 export class TestCitationForm extends FormModel<any> { }
 export class TestCitationPage extends PageModel { }
 export class TestChargeSection extends SectionModel { }
@@ -51,13 +36,7 @@ export const chargeFields = defineFields(chargeSection, {
     offenseDescription: { label: "Offense description", ctor: StringFieldModel }
 });
 
-/**
- * Builds a fresh form with its pages created.
- *
- * `initialize()` must be awaited -- it is what creates the pages, and a form that has only been constructed holds
- * empty page collections. Seed field values with `setValue` rather than through a field model's constructor; see
- * the characterization test in `test/models/field.test.ts` for why the constructor's value does not survive.
- */
+/** Builds a fresh form with its pages; await `initialize()`, and seed values with `setValue`. */
 export function createTestForm(): Promise<TestCitationForm> {
     return new TestCitationForm().initialize();
 }
@@ -67,12 +46,7 @@ export async function addCitationPage(form: TestCitationForm): Promise<TestCitat
     return form.addPage(await citationPage.createPage(form).initialize(), citationPage);
 }
 
-/**
- * Returns a form with one field on the page at the given index set to the given value.
- *
- * This walks the tree by hand rather than going through `FormController`, so that a test of the model layer does
- * not depend on the controller layer being correct. A test that is *about* the controller uses its bindings.
- */
+/** Sets one field on the page at `index`, walking the tree by hand rather than through `FormController`. */
 export function setFieldValue<TValue extends TValueType>(
     form: TestCitationForm,
     sectionDefinition: SectionDefinition<SectionModel>,

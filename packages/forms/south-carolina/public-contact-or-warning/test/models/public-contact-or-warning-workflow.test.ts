@@ -33,7 +33,7 @@ describe("the public contact or warning form", () => {
         let issued: PublicContactOrWarningFormModel;
 
         beforeEach(() => {
-            issued = service.transition(form, "issue", officer, { issues: noIssues });
+            issued = service.transition(form, "issue", officer, { issues: noIssues, role: "author" });
         });
 
         it("is in the issued status, and closed to further editing", () => {
@@ -50,7 +50,7 @@ describe("the public contact or warning form", () => {
 
             expect(workflow?.id).toBe("warning");
             expect(workflow?.history).toHaveLength(1);
-            expect(workflow?.history[0]).toMatchObject({ by: officer, from: "draft", to: "issued", transition: "issue" });
+            expect(workflow?.history[0]).toMatchObject({ by: officer, from: "draft", role: "author", to: "issued", transition: "issue" });
         });
     });
 });

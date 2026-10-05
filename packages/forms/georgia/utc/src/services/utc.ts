@@ -10,11 +10,7 @@ import { GAUTCValueListId } from "../value-lists";
 
 export const IGAUTCService = createService<IGAUTCService>("forms-ga-utc-service");
 
-/**
- * Backs the Georgia uniform traffic citation form. Every value list its option fields draw on is reached through
- * here rather than imported by the component that renders it, so components speak the form's language --
- * counties, states, makes, models -- while a host can serve any list from elsewhere by registering over its id.
- */
+/** Backs the GA UTC, reaching every value list its option fields draw on by id. */
 export interface IGAUTCService {
     /** Returns a new citation page with the dropped vehicle data applied to the vehicle boxes of Section I. */
     applyVehicleDropzone(page: CitationPageModel, dropzone: Dropzone): CitationPageModel;
@@ -36,11 +32,7 @@ export interface IGAUTCService {
     getVehicleMakeOptions(): Promise<Array<IOptionValue>>;
     /** Loads the models belonging to the given make code; a blank or unrecognized code has none. */
     getVehicleModelOptions(makeCode: string): Promise<Array<IOptionValue>>;
-    /**
-     * Returns the dropped vehicle with make/model turned from arrival names into stored codes, dropping either the
-     * value lists don't recognize. Await this before applying the dropzone, so a name with no code never reaches
-     * the citation.
-     */
+    /** Turns the dropped make and model names into codes, dropping what is unrecognized; await before applying. */
     resolveVehicleDropzone(dropzone: Dropzone): Promise<Dropzone>;
 }
 
@@ -93,8 +85,7 @@ export class GAUTCService implements IGAUTCService {
         const formSchema = FormModel.getSchema<GAUTCFormSchema>(formCtor);
         const pages = controllers.getFormController().form.get<PageCollection>(formSchema.citationPage).getPages<CitationPageModel>();
 
-        // the citation prints the statute as its offense code section, so that is what identifies a charge once it
-        // is on the form; a violation with no statute of its own was written under its code
+        // a charge is identified by its statute, or its code when it has none
         const carried = new Set(pages.map(page => page.getOffenseSection().getCodeSection().getValue()).filter(Boolean));
 
         return violations.filter(violation => carried.has(violation.statute ?? violation.code));
@@ -110,8 +101,7 @@ export class GAUTCService implements IGAUTCService {
 
         const pages = controller.form.get<PageCollection>(formSchema.citationPage).getPages<CitationPageModel>();
 
-        // the chosen violations go into the first page with no offence on it, and then onto pages after that, so
-        // picking again adds to the citation rather than rewriting it
+        // fills the first empty page, then adds pages, so picking again adds rather than rewrites
         const empty = pages.findIndex(page => page.getOffenseSection().getCodeSection().getIsEmpty() && page.getOffenseSection().getDescription().getIsEmpty());
         const start = empty < 0 ? pages.length : empty;
 
@@ -171,10 +161,7 @@ export class GAUTCService implements IGAUTCService {
         const makeField = fields[VehicleDropzoneFields.make];
         const modelField = fields[VehicleDropzoneFields.model];
 
-        // the dropzone carries the names the drop arrived with and no codes; a name the lists do not recognize is
-        // cleared rather than carried onto the citation, since a make the record cannot resolve is worse than one
-        // the user picks themselves. The make is resolved first because a model's name only identifies a model
-        // underneath a make - there are more models than there are distinct model names.
+        // unrecognized names are cleared; the make is resolved first, since a model name is unique only under a make
         const make = makeField && await this.valueListService.findByDescription(
             ValueListId.vehicleMake,
             (<IOptionValue>makeField.getValue()).description);
@@ -191,10 +178,7 @@ export class GAUTCService implements IGAUTCService {
         });
     }
 
-    /**
-     * Copies the registry's options before handing them out, so a select's list isn't the value list service's own
-     * cached one, and can't be mutated out from under the next form that asks for it.
-     */
+    /** Copies the options so a select never mutates the service's cached list. */
     private async getOptions(listId: string, parentValue?: string): Promise<Array<IOptionValue>> {
         return [...await this.valueListService.getOptions(listId, parentValue)];
     }

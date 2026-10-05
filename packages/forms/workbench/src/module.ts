@@ -17,14 +17,7 @@ export interface IWorkbenchConfiguration {
     registerRoute: (route: RouteObject) => void;
 }
 
-/**
- * Hosts a forms app as a standalone application, owning the React root, the router, and the two routes every app
- * has: the root layout and the catch-all for an unmatched path.
- *
- * Routes live here rather than with the report viewer since routing is the host's concern -- the viewer is just a
- * component a route renders. `@common/react-router` refuses an empty route map, so somewhere has to register the
- * root, and the package creating the router is the honest place for it.
- */
+/** Hosts a forms app standalone: the React root, the router, and the root and catch-all routes. */
 export class WorkbenchModule implements IModule {
     readonly name = "forms-workbench";
     readonly dependencies = [
@@ -41,8 +34,7 @@ export class WorkbenchModule implements IModule {
     async configure({ config, services, next }: IModuleConfigurator): Promise<void> {
         const routerService = services.get<IReactRouterService>(IReactRouterService);
 
-        // the root route goes in before next(), so a module configuring after this one has something to register
-        // its own routes against. nothing is registered as the index here -- the root belongs to the host.
+        // registered before next(), so later modules can add their routes under it
         routerService.addRoute({
             id: appRouteId,
             path: "/",
@@ -60,16 +52,10 @@ export class WorkbenchModule implements IModule {
         // allow any registered modules the ability to register their routes before attempting to render.
         await next();
 
-        // We want to create the router instance after modules have had time to register their routes.
-        // This is because when initializing the react router, the router expects a non-empty array of routes, so we can't
-        // just initialize a router object with an empty array and then patch them. We will just gather all the routes first
-        // and then set them during creation.
+        // created once every module has registered its routes, since the router needs a non-empty list
         routerService.createRouter();
 
-        // Programmatically wrap the app component with the following two elements:
-        // 1. <ServicesContext.Provider> - This context allows for the services to be injected into the app.
-        // 2. <RouterProvider> - The router needs to wrap the app, but also be a child of <ServicesContext.Provider>. It needs to be a child of
-        // <ServicesContext.Provider> so that services can be used with routing as well.
+        // the router sits inside the services provider, so routes can use services
         const router = createElement(RouterProvider, { router: routerService.router });
         const servicesProvider = createElement(ServicesContext.Provider, { value: services }, router);
         const app = createElement(StrictMode, undefined, servicesProvider);

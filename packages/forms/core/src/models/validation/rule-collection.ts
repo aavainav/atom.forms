@@ -9,11 +9,7 @@ export interface IRuleCollection {
     getRules: () => Array<Rule>;
 }
 
-/**
- * Represents a collection of validation rules that can be managed and validated as a group.
- * This class provides methods to add individual rules, combine rule collections,
- * retrieve the list of rules, and validate all rules in the collection.
- */
+/** A collection of validation rules, added, combined and validated as a group. */
 export class RuleCollection implements IRuleCollection {
     private rules: ReadonlyArray<Rule> = [];
 

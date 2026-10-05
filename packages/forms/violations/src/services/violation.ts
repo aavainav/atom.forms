@@ -62,8 +62,7 @@ export class ViolationService implements IViolationService, IViolationRegistrati
     }
 
     public registerList(definition: IViolationListDefinition): void {
-        // replacing rather than refusing is the point of the seam: an agency serves its own current code list by
-        // registering over the id the bundled one was registered under
+        // replacing is the point: an agency registers its own list over the bundled id
         this.definitions.set(definition.id, definition);
         this.lists.delete(definition.id);
     }
@@ -96,8 +95,7 @@ export class ViolationService implements IViolationService, IViolationRegistrati
         let pending = this.lists.get(definition.id);
 
         if (!pending) {
-            // the promise is cached rather than the resolved list, so a selector opened twice before the first load
-            // settles shares that one load; a rejected load is not left cached, so the next request can retry
+            // the promise is cached so concurrent opens share a load; a rejection is not cached
             pending = definition.load()
                 .then(violations => new ViolationList(definition, violations))
                 .catch(error => {

@@ -12,11 +12,7 @@ import type { WorkflowForm } from "../fixtures/workflow-form";
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };
 
-/**
- * `FormModel`'s own share of workflow behaviour: the generic lock primitives, and stamping a workflow's id, version
- * and history onto extracted data. Interpreting a workflow -- which transitions it offers now, and what making one
- * changes -- is `@forms/workflow`'s `WorkflowService`, tested there against this same shape of fixture.
- */
+/** `FormModel`'s share of workflow: the lock primitives and stamping the workflow onto extracted data. */
 describe("FormModel workflow", () => {
     let form: WorkflowForm;
 
@@ -107,7 +103,7 @@ describe("FormModel workflow", () => {
             const populated = form.populate({
                 data: {} as never,
                 status: "issued",
-                workflow: { history: [{ at: 1, by: officer, from: "draft", to: "issued", transition: "issue" }], id: "test-workflow", version: "2" }
+                workflow: { history: [{ at: 1, by: officer, from: "draft", role: "author", to: "issued", transition: "issue" }], id: "test-workflow", version: "2" }
             }) as WorkflowForm;
 
             expect(populated.status).toBe("draft");
@@ -174,7 +170,7 @@ describe("FormModel workflow", () => {
     });
 
     describe("extractData", () => {
-        const entry: IWorkflowEntry = { at: 1, by: officer, from: "draft", to: "inReview", transition: "submit" };
+        const entry: IWorkflowEntry = { at: 1, by: officer, from: "draft", role: "author", to: "inReview", transition: "submit" };
 
         it("stamps the workflow's id and version on the record, with the history so far", () => {
             expect(withChanges(form, { history: [entry] }).extractData().workflow).toEqual({ history: [entry], id: "test-workflow", version: "2" });

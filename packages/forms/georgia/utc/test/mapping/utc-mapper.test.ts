@@ -5,16 +5,7 @@ import { GAUTCFormModel } from "../../src/models/utc-form";
 import { GAUTCMapper } from "../../src/mapping/utc-mapper";
 import { createForm } from "../fixtures/form";
 
-/**
- * A value for every field the contract publishes.
- *
- * Typed as `Required<...>` deliberately: a field added to `IGAUTCData` and forgotten here fails
- * `yarn test-types`, which is what stops the round trip below quietly ceasing to cover the whole contract. This
- * form is the checkbox-heavy one, so that guard matters more here than anywhere else.
- *
- * A citation with every box ticked at once is not one anyone would write, but this is a test of data fidelity
- * rather than of what the form means.
- */
+/** A value for every field; `Required<...>` makes a forgotten one fail `yarn test-types`. */
 const violation: Required<IGAUTCViolationData> = {
     duiCharged: true,
     duiTestAdministeredBy: "R. Ellis",
@@ -209,10 +200,7 @@ describe("GAUTCMapper", () => {
     });
 
     describe("a round trip", () => {
-        /**
-         * The pair is what a mapper exists for: everything answered on the form has to survive being written out
-         * and read back. A field wired into one direction and missed in the other shows up here.
-         */
+        /** Everything answered has to survive a write and read back. */
         it("returns every field it was given", async () => {
             expect(mapper.extract(await mapper.populate(form, { data }))).toEqual(data);
         });
@@ -226,10 +214,7 @@ describe("GAUTCMapper", () => {
     });
 
     describe("extract", () => {
-        /**
-         * The clock is pinned, since which of the AM and PM boxes is ticked follows the time of day. The base class
-         * stamps the date and time, so a form that stopped inheriting the time would lose them here.
-         */
+        /** The clock is pinned, since the AM/PM box follows the time of day. */
         describe("the date and time of the offense a new form stamps on itself", () => {
             afterEach(() => { vi.useRealTimers(); });
 

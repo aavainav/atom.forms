@@ -6,11 +6,7 @@ import { ViolationSectionModel } from "../violation-section";
 export interface IFrontPageViolationDropzone extends IViolationDropzone {
 }
 
-/**
- * Dropzone for a violation onto the S438's front page. The S438 prints the statute as its violation section
- * number and carries no fine, so both are left out -- a dropzone ignores what it holds no field for. The
- * court-appearance answer is a Yes/No pair, not a single box, so the service applies it rather than this dropzone.
- */
+/** A violation dropped onto the front page; the service applies the court-appearance pair. */
 export class FrontPageViolationDropzone extends ViolationDropzone implements IFrontPageViolationDropzone {
     constructor(page: FrontPageModel, schema: S438FormSchema) {
         const section = page.get<ViolationSectionModel>(schema.violationSection);

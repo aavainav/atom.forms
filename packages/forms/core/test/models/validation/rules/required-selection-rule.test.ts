@@ -8,10 +8,7 @@ import { RequiredSelectionRule } from "../../../../src/models/validation/rules/r
 import { SectionModel } from "../../../../src/models/section";
 import { stubRuleContextFor } from "../../../fixtures/rule-context";
 
-/**
- * A checkbox group needs several boolean fields, and one of them per-page, so this file builds its own tree
- * rather than bending the shared fixture around it. Unique subclasses, built once -- see the fixture's header.
- */
+/** Its own tree, with several boolean fields, one per page; built once. */
 class SelectionTestForm extends FormModel<any> { }
 class SelectionTestPage extends PageModel { }
 class SelectionTestSharedSection extends SectionModel { }

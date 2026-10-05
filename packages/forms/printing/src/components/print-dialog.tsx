@@ -30,8 +30,7 @@ export const PrintDialog = ({ initial, profiles, onChange }: IPrintDialogProps):
     };
 
     const selectProfile = (profile: IPrintProfile): void => {
-        // each copy knows how it is meant to print, so picking one moves the layout with it; changing the layout
-        // afterwards overrides that for this print alone and is not remembered against the copy
+        // picking a copy takes its layout; changing the layout after applies to this print only
         const selected = profile.layout ?? "top-down";
 
         setProfileId(profile.id);

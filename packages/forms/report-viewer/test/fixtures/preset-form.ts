@@ -5,10 +5,7 @@ import { FormModel, IFormVariant } from "@forms/core";
 /** The identity every report stub carries. */
 export const identity = { name: "Stub Form", status: "draft", type: "none", version: "1.0" } as const;
 
-/**
- * Every field the stub form has, left blank. A real form reports each of its fields, answered or not, and the preset
- * service leaves out a field a report does not carry, as one the form does not have.
- */
+/** Every field the stub form has, left blank, since the preset service skips a field a report does not carry. */
 export const blankFields = { agencyCity: "", agencyName: "", agencyPhone: "", notes: "", vehicleMake: { description: "", value: "" }, vehicleYear: 0 } as const;
 
 /** The two shapes a variant stub comes in, Court the default, as S438's do. */
@@ -23,11 +20,7 @@ export interface IPopulateInput {
 /** What every populate is handed, so a test can say what a form was asked for. Clear it between tests. */
 export const populated = vi.fn<(input: IPopulateInput) => void>();
 
-/**
- * Stands in for a form that keeps what it is given: the panel, the preset service and the audit read only its
- * identity, its answers, its locks, and what populating it gives. It is made on the real form's prototype, so it is a
- * form without a cast. `populate` replaces what populating it does, as a test needs a slow or a failing one.
- */
+/** A form on the real prototype that keeps what it is given; `populate` can be swapped for a slow or failing one. */
 export function stubForm(answers: Record<string, unknown> = {}, readOnlyFields?: Record<string, unknown>, populate?: (input: IPopulateInput) => Promise<FormModel<any>>): FormModel<any> {
     return Object.assign(Object.create(FormModel.prototype), {
         ...identity,

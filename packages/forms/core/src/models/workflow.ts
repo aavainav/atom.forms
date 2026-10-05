@@ -1,4 +1,5 @@
 import type { IActor } from "./actor";
+import type { ReportRole } from "./report-role";
 import type { FormMode, FormModel, FormStatus } from "./form";
 import type { RuleIssueCollection } from "./validation/rule-issue-collection";
 
@@ -42,6 +43,8 @@ export interface ITransitionOptions {
     readonly note?: string;
     /** How many review comments are still open, for a transition whose guard checks it. None, when omitted. */
     readonly openComments?: number;
+    /** How the one making it stands to the report, kept on the history entry. */
+    readonly role: ReportRole;
 }
 
 /** What was done to move a report along its workflow. */
@@ -54,6 +57,8 @@ export interface IWorkflowEntry {
     readonly from: FormStatus;
     /** A note kept with it. */
     readonly note?: string;
+    /** How they stood to the report when they did it -- "rejected by Lt. Osei, reviewer". */
+    readonly role: ReportRole;
     /** The status the report was left in. */
     readonly to: FormStatus;
     /** The id of the transition that was made. */

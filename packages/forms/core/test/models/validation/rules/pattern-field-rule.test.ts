@@ -37,10 +37,7 @@ describe("PatternFieldRule", () => {
         expect(rule.validate(stubRuleContext(new StringFieldModel(spec)))).toHaveLength(0);
     });
 
-    /**
-     * A global pattern carries `lastIndex` between calls, and a rule instance is reused across every instance of
-     * its field -- so a global flag would make the same value pass and fail on alternate pages.
-     */
+    /** A global flag carries `lastIndex` between pages, so it is stripped. */
     it("strips a global flag from the pattern it was given", () => {
         const rule = new PatternFieldRule(violatorFields.driverLicenseNumber, /^[0-9]+$/g);
 

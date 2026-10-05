@@ -1,10 +1,6 @@
 import { IValueListDefinition, toOptions } from "@forms/value-lists";
 
-/**
- * The ids of the value lists this report owns, prefixed with the form since the registry is a single global
- * namespace and registering replaces whatever already held an id. An unqualified `county` would be claimed by
- * whichever form loaded last, silently showing the wrong counties.
- */
+/** The ids of this report's value lists, prefixed with the form so no other form claims them. */
 export const TR310ValueListId = {
     actionPriorToImpact: "sc-tr310:action-prior-to-impact",
     airBagDeployment: "sc-tr310:air-bag-deployment",
@@ -63,19 +59,7 @@ export const TR310ValueListId = {
     yesNoUnknown: "sc-tr310:yes-no-unknown"
 } as const;
 
-/**
- * The value lists this report registers with the value list service.
- *
- * These belong to this form rather than every form: the code sets the TR-310 prints beside its own boxes, plus
- * South Carolina's counties. States, vehicle makes and models come from `@forms/value-lists` instead.
- *
- * Every generated module must stay reached only through a dynamic `load()` -- a static import under ./generated,
- * even a type-only one a later edit turns into a value import, folds that data back into this module's own chunk
- * and silently breaks the split. A report with fifty-odd code sets has a lot to keep out of its entry chunk.
- *
- * Several boxes share a list where the form prints the same legend twice: worker-present and law-enforcement
- * both take `workZonePresence`; alcohol and drug test status both take `testStatus`.
- */
+/** The TR-310's own code sets and SC counties; generated modules stay behind a dynamic `load()`, and a repeated legend shares a list. */
 export const tr310ValueLists: ReadonlyArray<IValueListDefinition> = [
     {
         id: TR310ValueListId.actionPriorToImpact,

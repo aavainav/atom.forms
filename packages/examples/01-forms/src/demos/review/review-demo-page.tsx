@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { FormMode } from "@forms/core";
+import { FormMode, ReportRole } from "@forms/core";
 import { AuditRecord, IActor, IReportViewerDataManager, IReviewComment, ReportViewer } from "@forms/report-viewer";
 
 import { createExampleDataManager } from "../../example-data";
@@ -11,21 +11,24 @@ const catalogIdentity = { name: "SC Form 432 - Public Contact / Warning", versio
 type DemoRole = "officer" | "reviewer" | "viewer";
 
 /** What each role sees, and the mode the report viewer is given to show it. */
-const roles: Record<DemoRole, { readonly description: string; readonly label: string; readonly mode: FormMode }> = {
+const roles: Record<DemoRole, { readonly description: string; readonly label: string; readonly mode: FormMode; readonly role: ReportRole }> = {
     officer: {
         description: "Editable: comments show where a reviewer made them, and can be resolved and reopened as the officer deals with them.",
         label: "Officer",
-        mode: "editable"
+        mode: "editable",
+        role: "author"
     },
     reviewer: {
         description: "Reviewable: the fields are locked, and any of them can be commented on -- as can a page, or the report as a whole from the review panel.",
         label: "Reviewer",
-        mode: "reviewable"
+        mode: "reviewable",
+        role: "reviewer"
     },
     viewer: {
         description: "Viewable: what a printed copy shows, with no comments on it.",
         label: "Viewer",
-        mode: "viewable"
+        mode: "viewable",
+        role: "viewer"
     }
 };
 
@@ -73,8 +76,7 @@ export default function ReviewDemoPage(): React.JSX.Element {
 
         return {
             ...record,
-            // the comments and the audit history come back with the record, in the one object; the report is in review,
-            // which is the only status a reviewer can comment in
+            // the comments and audit come back with the record, which is in review so the reviewer can comment
             read: async reason => {
                 const result = await record?.read(reason);
 
@@ -129,6 +131,7 @@ export default function ReviewDemoPage(): React.JSX.Element {
                 key={role}
                 identity={catalogIdentity}
                 dataManager={dataManager}
+                role={roles[role].role}
                 settings={{ mode: roles[role].mode, showOptions: true, user: toActor(user) }}
             />
         </div>

@@ -5,12 +5,7 @@ export const GAUTCValueViolationListId = {
     violation: "ga-utc:violation"
 } as const;
 
-/**
- * The violations a Georgia UTC can be written for. Written inline, like this form's value lists, since Atlanta
- * publishes no machine-readable offence code list -- this is the handful of Title 40 sections most often written
- * under, worth checking against the current Code. An agency serving its own list registers over
- * `ga-utc:violation`, replacing this outright.
- */
+/** The GA UTC's violations, a handful of Title 40 sections written inline; an agency registers over `ga-utc:violation`. */
 export const gaUtcViolationLists: ReadonlyArray<IViolationListDefinition> = [
     {
         id: GAUTCValueViolationListId.violation,

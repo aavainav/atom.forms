@@ -8,21 +8,13 @@ import { standardViolationLists } from "./violations";
 
 export const IViolationsConfiguration = createConfig<IViolationsConfiguration>();
 export interface IViolationsConfiguration {
-    /**
-     * Registers a violation list. A list registered under an id already in use replaces it, which is how an agency
-     * serves its own current code list without this package knowing where it went.
-     */
+    /** Registers a violation list; one registered over an existing id replaces it. */
     registerList: (definition: IViolationListDefinition) => void;
     /** Registers how the identified form takes the violations chosen in the selector. */
     registerViolations: (identity: IFormIdentity, binding: IViolationBinding) => void;
 }
 
-/**
- * Owns the registry of violations a citation can be written for, and the selector (an option plus the panel it
- * opens) that puts a chosen one onto a form. Which forms get the selector isn't decided here -- a catalog item
- * declares its `violationListId`, and whoever renders the form mounts `ViolationsOption`, and `ViolationsContents` inside a panel of its own,
- * accordingly, keeping this package below the renderer rather than reaching up into it.
- */
+/** Owns the violation registry and the selector; which forms get it is the catalog item's `violationListId`. */
 export class ViolationsModule implements IModule {
     readonly name = "forms-violations";
     readonly dependencies = [FormCatalogModule];
@@ -43,8 +35,7 @@ export class ViolationsModule implements IModule {
     }
 
     configure({ services }: IModuleConfigurator): void {
-        // the bundled lists go in first so a module depending on this one, which configures later, can replace any
-        // of them by registering over its id
+        // bundled lists go in first, so a later module can register over them
         const registration = services.get<IViolationRegistrationService>(IViolationRegistrationService);
 
         for (const definition of standardViolationLists) {

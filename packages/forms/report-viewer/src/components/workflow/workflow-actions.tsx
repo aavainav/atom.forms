@@ -21,11 +21,7 @@ interface IWorkflowActionsProps {
     readonly user?: IActor;
 }
 
-/**
- * The action bar above the form itself: a header naming the form and its current status, a Save button for a form
- * that can be saved, and a button for each transition a form with a workflow can make now. Nothing is rendered for
- * a form that can do neither.
- */
+/** The action bar above the form: its name and status, Save, and a button per transition it can make now. */
 export const WorkflowActions = ({ controllers, dataManager, user }: IWorkflowActionsProps): React.JSX.Element | null => {
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);

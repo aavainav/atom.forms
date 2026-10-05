@@ -40,9 +40,7 @@ export default function UnitPage({ controllers, binding }: IUnitPageProps): Reac
                 binding={binding}
                 controller={dragAndDropController}
                 dropzone={page.getDropzone(UnitPageVehicleDropzone)}
-                // the dropped make and model arrive as names, and turning them into the codes the report stores
-                // means consulting value lists that have to be loaded, so the dropzone is resolved before it is
-                // applied rather than inside the update
+                // resolved before applying, since the names become codes through lists that have to load
                 onDrop={(dropzone) => {
                     return tr310Service.resolveVehicleDropzone(dropzone)
                         .then((resolved) => binding.update({ update: (current) => tr310Service.applyVehicleDropzone(current, resolved), reason: { kind: "dropped", type: dropzone.type } }));

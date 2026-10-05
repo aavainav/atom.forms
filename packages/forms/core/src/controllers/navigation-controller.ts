@@ -17,11 +17,7 @@ export interface IActivePage {
     readonly pageOrdinal: number;
 }
 
-/**
- * Defines the controller that carries a one-shot instruction to show a specific page and focus a specific field on
- * it, and remembers which page is showing. It carries no notion of why -- a validation entry decides that -- and only
- * relays the instruction to the page collection rendering the form.
- */
+/** Carries a one-shot instruction to show a page and focus a field, and remembers the page showing. */
 export interface INavigationController extends IController {
     /** The id of the page instance showing, as the page collection reports it, or undefined when none is. */
     readonly activePageId: string | undefined;

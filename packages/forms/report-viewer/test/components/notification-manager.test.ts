@@ -8,8 +8,7 @@ import NotificationManager from "../../src/components/notification/manager";
 import { maxNotifications } from "../../src/components/notification/notification-items";
 import { NotificationService } from "../../src/services/notification";
 
-// react-dom picks the event name it listens for when it loads, and without an AnimationEvent it takes jsdom for an
-// old browser and listens for the webkit-prefixed one instead
+// without AnimationEvent react-dom takes jsdom for an old browser and listens for the webkit-prefixed event
 vi.hoisted(() => { (globalThis as { AnimationEvent?: unknown }).AnimationEvent = class extends Event { }; });
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

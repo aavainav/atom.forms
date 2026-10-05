@@ -1,16 +1,6 @@
 import { IPublicContactOrWarningData } from "@forms/public-contact-or-warning";
 
-/**
- * Mock records for exercising `PublicContactOrWarningFormModel.populate()` and `extract()` through the report
- * viewer's data reader. Keyed by the `?record=` query param `createExampleDataManager` reads.
- *
- * `full` covers every section, showing the nature-of-contact, primary-reason and searches checkboxes populating.
- * `minimal` covers only what the form requires a value for, showing a partial record leaving the rest alone, and
- * an unanswered `vehicleYear` reporting as zero rather than being omitted.
- *
- * Dates: the form parses `YYYY-MM-DD` only, and a value it can't parse silently skips validation, so a host
- * mapping another order must convert before it gets here.
- */
+/** Mock SC 432 records, keyed by `?record=`: `full` covers every section, `minimal` only what is required; dates are `YYYY-MM-DD`. */
 export const mockPublicContactOrWarningRecords: Record<string, IPublicContactOrWarningData> = {
     full: {
         agencyCity: "Columbia",

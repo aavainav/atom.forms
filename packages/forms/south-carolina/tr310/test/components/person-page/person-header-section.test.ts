@@ -45,11 +45,7 @@ afterEach(() => {
 });
 
 describe("PersonHeaderSection", () => {
-    /**
-     * The section's model carries a fifth field, `personId`, that exists only so a person keeps its identity
-     * across a save and must never reach the officer. This is the guard for that: every rendered control is given
-     * its field's own id, so a stray binding for the hidden field would put an element under this id in the DOM.
-     */
+    /** Guards that the hidden `personId` is never rendered. */
     it("renders nothing under any of the section's hidden fields", async () => {
         const { container, section } = await mount();
 

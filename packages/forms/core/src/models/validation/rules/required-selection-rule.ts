@@ -16,10 +16,7 @@ export interface IRequiredSelectionRule extends IRule {
     readonly minimum: number;
 }
 
-/**
- * Represents a validation rule that requires a number of fields in a group of checkboxes to be selected -- at
- * least one, unless it says otherwise.
- */
+/** Requires a number of a group's checkboxes to be selected, at least one by default. */
 @RegisterRule(RequiredSelectionRule.name)
 export class RequiredSelectionRule extends Rule implements IRequiredSelectionRule {
     static readonly defaultMessage = "At least one option must be selected.";

@@ -48,12 +48,7 @@ import { AdditionalPassengersSectionModel } from "../models/narrative-page/addit
 import { NarrativeOfficerSectionModel } from "../models/narrative-page/narrative-officer-section";
 import { ITR310Data, ITR310PassengerData, ITR310PersonData, ITR310UnitData, ITR310WitnessData } from "./tr310-data";
 
-/**
- * Maps the SC TR-310 traffic collision report to and from the data contract it publishes. Each section's read
- * sits directly above its write below, so a forgotten field shows up in the same diff. Collision and narrative
- * pages appear once and map straight across; person and unit pages repeat, so populating creates a page per
- * record before writing one, hence the promise.
- */
+/** Maps the TR-310 to and from its data contract, each section's read above its write. */
 export class TR310Mapper extends FormMapper<TR310FormModel, ITR310Data> {
     /** Returns the form's current values as its data contract, emitting only the fields this report owns. */
     public extract(form: TR310FormModel): ITR310Data {
@@ -88,12 +83,7 @@ export class TR310Mapper extends FormMapper<TR310FormModel, ITR310Data> {
         return data;
     }
 
-    /**
-     * Returns a new form with the data applied. A field the data omits keeps its current value -- how the date
-     * the form stamps on itself survives a partial record. A page is added for every person and unit beyond the
-     * pages the form already holds; pages beyond either array are left alone rather than removed, so data
-     * mentioning fewer units never silently discards a page an officer added.
-     */
+    /** Returns a new form with the data applied, adding person and unit pages as needed; extra pages are left alone. */
     public async populate(form: TR310FormModel, { data, readOnlyFields }: IPopulateData<ITR310Data>): Promise<TR310FormModel> {
         let updated = this.populateCollisionPage(form, data, readOnlyFields);
         updated = this.populateNarrativePage(updated, data, readOnlyFields);

@@ -41,8 +41,7 @@ const eventProto: IEventProperties<any> = {
 
     get once(): IEventSubscription<any> {
         return callback => {
-            // Remove the listener before invoking the callback, since the
-            // callback may be async and we only want it to fire once.
+            // Removed before the callback runs, since an async callback must still fire only once.
             const listener = this.on(async (args: any) => {
                 listener.remove();
                 await invokeCallback(callback, args);

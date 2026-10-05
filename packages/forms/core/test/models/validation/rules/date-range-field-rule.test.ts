@@ -111,10 +111,7 @@ describe("DateRangeFieldRule", () => {
             expect(rule.validate(stubRuleContext(date("13/01/1999")))).toHaveLength(0);
         });
 
-        /**
-         * `Date.UTC` silently rolls an out-of-range day over, which would turn 2026-02-31 into 2026-03-03 and
-         * validate it. The parts are compared back against the parsed date so the value is treated as unparseable.
-         */
+        /** An out-of-range day is unparseable rather than rolled over by `Date.UTC`. */
         it("skips a date that does not exist rather than rolling it over", () => {
             expect(rule.validate(stubRuleContext(date("2026-02-31")))).toHaveLength(0);
             expect(rule.validate(stubRuleContext(date("2026-13-01")))).toHaveLength(0);

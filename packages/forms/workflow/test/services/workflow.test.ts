@@ -62,55 +62,55 @@ describe("WorkflowService", () => {
 
     describe("transition", () => {
         it("leaves the form in the status the transition names", () => {
-            expect(service.transition(form, "submit", officer, { issues: noIssues }).status).toBe("inReview");
+            expect(service.transition(form, "submit", officer, { issues: noIssues, role: "author" }).status).toBe("inReview");
         });
 
         it("keeps an entry for it in the history, saying who made it and when", () => {
-            const moved = service.transition(form, "submit", officer, { at: 1000, issues: noIssues, note: "Ready for you." });
+            const moved = service.transition(form, "submit", officer, { at: 1000, issues: noIssues, note: "Ready for you.", role: "author" });
 
-            expect(moved.history).toEqual([{ at: 1000, by: officer, from: "draft", note: "Ready for you.", to: "inReview", transition: "submit" }]);
+            expect(moved.history).toEqual([{ at: 1000, by: officer, from: "draft", note: "Ready for you.", role: "author", to: "inReview", transition: "submit" }]);
         });
 
         it("keeps no note in the entry when it is given none", () => {
-            const [entry] = service.transition(form, "submit", officer, { issues: noIssues, note: "" }).history;
+            const [entry] = service.transition(form, "submit", officer, { issues: noIssues, note: "", role: "author" }).history;
 
             expect(entry).not.toHaveProperty("note");
         });
 
         it("stamps the time it is made at when it is not given one", () => {
             const before = Date.now();
-            const [entry] = service.transition(form, "submit", officer, { issues: noIssues }).history;
+            const [entry] = service.transition(form, "submit", officer, { issues: noIssues, role: "author" }).history;
 
             expect(entry.at).toBeGreaterThanOrEqual(before);
             expect(entry.at).toBeLessThanOrEqual(Date.now());
         });
 
         it("adds to the history rather than replacing it, so a report that is rejected and resubmitted keeps both", () => {
-            const submitted = service.transition(form, "submit", officer, { at: 1, issues: noIssues });
-            const rejected = service.transition(submitted.setMode("reviewable"), "reject", reviewer, { at: 2, issues: noIssues, openComments: 1 });
-            const resubmitted = service.transition(rejected.setMode("editable"), "submit", officer, { at: 3, issues: noIssues });
+            const submitted = service.transition(form, "submit", officer, { at: 1, issues: noIssues, role: "author" });
+            const rejected = service.transition(submitted.setMode("reviewable"), "reject", reviewer, { at: 2, issues: noIssues, openComments: 1, role: "reviewer" });
+            const resubmitted = service.transition(rejected.setMode("editable"), "submit", officer, { at: 3, issues: noIssues, role: "author" });
 
             expect(resubmitted.history.map(entry => entry.transition)).toEqual(["submit", "reject", "submit"]);
             expect(resubmitted.history.map(entry => entry.by.id)).toEqual(["officer-1", "reviewer-1", "officer-1"]);
         });
 
         it("runs the transition's effect on the form before it moves", () => {
-            const issued = service.transition(form, "issue", officer, { issues: noIssues });
+            const issued = service.transition(form, "issue", officer, { issues: noIssues, role: "author" });
 
             expect(issued.wasStamped).toBe(true);
             expect(issued.status).toBe("issued");
         });
 
         it("applies the lock of the status it leaves the form in", () => {
-            expect(service.transition(form, "issue", officer, { issues: noIssues }).mode).toBe("viewable");
+            expect(service.transition(form, "issue", officer, { issues: noIssues, role: "author" }).mode).toBe("viewable");
         });
 
         it("applies no lock for a status that has none", () => {
-            expect(service.transition(form, "submit", officer, { issues: noIssues }).mode).toBe("editable");
+            expect(service.transition(form, "submit", officer, { issues: noIssues, role: "author" }).mode).toBe("editable");
         });
 
         it("leaves the form it is called on as it was", () => {
-            service.transition(form, "issue", officer, { issues: noIssues });
+            service.transition(form, "issue", officer, { issues: noIssues, role: "author" });
 
             expect(form.status).toBe("draft");
             expect(form.history).toEqual([]);
@@ -118,69 +118,69 @@ describe("WorkflowService", () => {
         });
 
         it("throws for a transition the form's workflow does not have", () => {
-            expect(() => service.transition(form, "nowhere", officer, { issues: noIssues })).toThrowError('The form has no transition called "nowhere".');
+            expect(() => service.transition(form, "nowhere", officer, { issues: noIssues, role: "author" })).toThrowError('The form has no transition called "nowhere".');
         });
 
         it("throws when the form is in a status the transition is not made from", () => {
-            expect(() => service.transition(form.setStatus("issued"), "issue", officer, { issues: noIssues })).toThrowError('"issue" cannot be made while the form is issued.');
+            expect(() => service.transition(form.setStatus("issued"), "issue", officer, { issues: noIssues, role: "author" })).toThrowError('"issue" cannot be made while the form is issued.');
         });
 
         it("throws when the form is not in the mode the transition is made in", () => {
-            expect(() => service.transition(form.setStatus("inReview"), "approve", reviewer, { issues: noIssues })).toThrowError('"approve" can only be made while the form is reviewable.');
+            expect(() => service.transition(form.setStatus("inReview"), "approve", reviewer, { issues: noIssues, role: "reviewer" })).toThrowError('"approve" can only be made while the form is reviewable.');
         });
 
         it("throws when the validation found an error, and leaves the form as it was", () => {
-            expect(() => service.transition(form, "submit", officer, { issues: withError })).toThrowError('"submit" cannot be made while the form has validation errors.');
+            expect(() => service.transition(form, "submit", officer, { issues: withError, role: "author" })).toThrowError('"submit" cannot be made while the form has validation errors.');
             expect(form.status).toBe("draft");
         });
 
         it("is not stopped by a warning", () => {
-            expect(service.transition(form, "submit", officer, { issues: withWarning }).status).toBe("inReview");
+            expect(service.transition(form, "submit", officer, { issues: withWarning, role: "author" }).status).toBe("inReview");
         });
 
         it("is stopped by an error for every transition, rejecting included", () => {
-            expect(() => service.transition(inReview(form), "reject", reviewer, { issues: withError, openComments: 2 })).toThrowError("validation errors");
-            expect(() => service.transition(inReview(form), "approve", reviewer, { issues: withError })).toThrowError("validation errors");
+            expect(() => service.transition(inReview(form), "reject", reviewer, { issues: withError, openComments: 2, role: "reviewer" })).toThrowError("validation errors");
+            expect(() => service.transition(inReview(form), "approve", reviewer, { issues: withError, role: "reviewer" })).toThrowError("validation errors");
         });
 
         it("throws for a transition that needs an open comment when there is none", () => {
-            expect(() => service.transition(inReview(form), "reject", reviewer, { issues: noIssues })).toThrowError('"reject" needs at least one open comment.');
-            expect(() => service.transition(inReview(form), "reject", reviewer, { issues: noIssues, openComments: 0 })).toThrowError("needs at least one open comment");
+            expect(() => service.transition(inReview(form), "reject", reviewer, { issues: noIssues, role: "reviewer" })).toThrowError('"reject" needs at least one open comment.');
+            expect(() => service.transition(inReview(form), "reject", reviewer, { issues: noIssues, openComments: 0, role: "reviewer" })).toThrowError("needs at least one open comment");
         });
 
         it("is made when there is an open comment", () => {
-            expect(service.transition(inReview(form), "reject", reviewer, { issues: noIssues, openComments: 1 }).status).toBe("rejected");
+            expect(service.transition(inReview(form), "reject", reviewer, { issues: noIssues, openComments: 1, role: "reviewer" }).status).toBe("rejected");
         });
 
         it("needs no comment for a transition that does not ask for one", () => {
-            expect(service.transition(inReview(form), "approve", reviewer, { issues: noIssues }).status).toBe("approved");
+            expect(service.transition(inReview(form), "approve", reviewer, { issues: noIssues, role: "reviewer" }).status).toBe("approved");
         });
 
         it("throws for a transition that needs no open comment when one is open", () => {
-            expect(() => service.transition(form, "submit", officer, { issues: noIssues, openComments: 1 })).toThrowError('"submit" cannot be made while a comment is open.');
+            expect(() => service.transition(form, "submit", officer, { issues: noIssues, openComments: 1, role: "author" })).toThrowError('"submit" cannot be made while a comment is open.');
         });
 
         it("is made when there is no open comment", () => {
-            expect(service.transition(form, "submit", officer, { issues: noIssues, openComments: 0 }).status).toBe("inReview");
-            expect(service.transition(form, "submit", officer, { issues: noIssues }).status).toBe("inReview");
+            expect(service.transition(form, "submit", officer, { issues: noIssues, openComments: 0, role: "author" }).status).toBe("inReview");
+            expect(service.transition(form, "submit", officer, { issues: noIssues, role: "author" }).status).toBe("inReview");
         });
 
         it("throws for approving while a comment is open", () => {
-            expect(() => service.transition(inReview(form), "approve", reviewer, { issues: noIssues, openComments: 1 })).toThrowError('"approve" cannot be made while a comment is open.');
+            expect(() => service.transition(inReview(form), "approve", reviewer, { issues: noIssues, openComments: 1, role: "reviewer" })).toThrowError('"approve" cannot be made while a comment is open.');
         });
 
         it("approves once no comment is open", () => {
-            expect(service.transition(inReview(form), "approve", reviewer, { issues: noIssues, openComments: 0 }).status).toBe("approved");
+            expect(service.transition(inReview(form), "approve", reviewer, { issues: noIssues, openComments: 0, role: "reviewer" }).status).toBe("approved");
         });
 
         it("closes the whole form when the workflow says the status does", () => {
-            expect(service.transition(inReview(form), "approve", reviewer, { issues: noIssues }).mode).toBe("viewable");
+            expect(service.transition(inReview(form), "approve", reviewer, { issues: noIssues, role: "reviewer" }).mode).toBe("viewable");
         });
     });
 
     describe("restoreWorkflow", () => {
         const stamp: IWorkflowStamp = {
-            history: [{ at: 5, by: officer, from: "draft", to: "issued", transition: "issue" }],
+            history: [{ at: 5, by: officer, from: "draft", role: "author", to: "issued", transition: "issue" }],
             id: "test-workflow",
             version: "2"
         };
@@ -226,7 +226,7 @@ describe("WorkflowService", () => {
 
     describe("populate, then restoreWorkflow -- the two-step load", () => {
         it("reproduces what extractData published: the mapper has nothing to do here, so populate is a no-op and restoreWorkflow does the rest", async () => {
-            const issued = service.transition(form, "issue", officer, { at: 7, issues: noIssues });
+            const issued = service.transition(form, "issue", officer, { at: 7, issues: noIssues, role: "author" });
             const record = issued.extractData();
 
             const populated = await (await createForm()).populate({ data: record });

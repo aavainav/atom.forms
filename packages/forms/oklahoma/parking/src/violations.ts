@@ -5,12 +5,7 @@ export const OKParkingViolationListId = {
     violation: "ok-parking:violation"
 } as const;
 
-/**
- * The parking violations an OKC citation can be written for. Written inline, since Oklahoma City publishes no
- * machine-readable parking code list -- these are the chapter 32 sections most often written under, worth
- * checking against the current municipal code. An agency serving its own list registers over
- * `ok-parking:violation`, replacing this outright.
- */
+/** OKC parking violations, chapter 32 sections written inline; an agency registers over `ok-parking:violation`. */
 export const okParkingViolationLists: ReadonlyArray<IViolationListDefinition> = [
     {
         id: OKParkingViolationListId.violation,

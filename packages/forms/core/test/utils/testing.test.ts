@@ -9,12 +9,7 @@ import { SectionModel } from "../../src/models/section";
 import { StringFieldModel } from "../../src/models/string-field";
 import { getRenderedHiddenFieldIds } from "../../src/utils/testing";
 
-/**
- * The smallest tree that exercises a hidden field: one section carrying one ordinary field beside one hidden one.
- * Built once, at module scope, for the same reason every fixture in this suite is -- `Entity.set` validates a
- * child definition by reference identity, so a tree rebuilt per test would mint new definitions this section's
- * own instances no longer match.
- */
+/** The smallest tree with a hidden field: one section with one ordinary and one hidden field, built once. */
 class TestForm extends FormModel<any> { }
 class TestPage extends PageModel { }
 class TestSection extends SectionModel { }

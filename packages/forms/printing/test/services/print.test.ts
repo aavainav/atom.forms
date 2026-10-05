@@ -5,10 +5,7 @@ import type { FormMode, FormModel, IControllerManager } from "@forms/core";
 import type { IPrintProfile } from "../../src/models/print-profile";
 import { allPagesProfileId, PrintService } from "../../src/services/print";
 
-/**
- * The service reads only `new ctor().getChildDefinitions()` off a catalog item, plus its name for error messages,
- * so a stub carrying those is enough to exercise profile resolution and validation.
- */
+/** The service reads only `getChildDefinitions()` and the name off a catalog item, so a stub with those will do. */
 function catalogItem(name: string, ...pageNames: Array<string>): IResolvedFormCatalogItem {
     const pageDefinitions = pageNames.map(pageName => ({ name: pageName } as never));
 
@@ -98,10 +95,7 @@ describe("PrintService", () => {
     });
 
     describe("registerProfiles", () => {
-        /**
-         * Copies are always looked up against a resolved catalog item, which names a concrete version, so a set
-         * registered without one could never be matched and would surface as a form that silently prints whole.
-         */
+        /** A set registered without a version could never match a resolved catalog item. */
         it("refuses an identity that names no version", () => {
             expect(() => service.registerProfiles({ name: "s438" }, [profile("violator", ["front-page"])]))
                 .toThrowError("Print profiles must be registered with the version of the form they belong to, but those for s438 named none.");

@@ -322,12 +322,7 @@ export interface ITR310WitnessData {
     readonly propertyDamageDescription?: string;
 }
 
-/**
- * Represents the data contract for the SC TR-310 traffic collision report.
- *
- * The collision and the narrative appear once and so are carried flat; the people and the units appear once
- * each per page the report holds, and are carried as arrays in page order.
- */
+/** The TR-310 data contract: collision and narrative flat, people and units as arrays in page order. */
 export interface ITR310Data {
     /** "Type of Intersection", from the barrier section of the collision page. */
     readonly barrierIntersectionType?: IOptionValue;

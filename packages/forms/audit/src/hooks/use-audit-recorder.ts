@@ -5,11 +5,7 @@ import { IControllerManager } from "@forms/core";
 import { getAuditController } from "../controllers";
 import { IAuditService } from "../services";
 
-/**
- * Forwards a form's records to the audit service for as long as the manager lives. The controller starts during render,
- * before this effect runs, so its early records are held for this subscription. It lets go when the manager closes, after
- * the controller has recorded the form closed, so that record is forwarded too.
- */
+/** Forwards a form's records to the audit service until the manager closes, the form-closed record included. */
 export function useAuditRecorder(controllers: IControllerManager): void {
     const auditService = useService<IAuditService>(IAuditService);
 

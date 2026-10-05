@@ -26,14 +26,7 @@ export interface IController {
 /** A controller class as a manager constructs it: with the manager itself and nothing else. */
 export type ControllerConstructor = new (manager: IControllerManager) => Controller;
 
-/**
- * The base of every controller a manager owns. A controller gets its key from `@RegisterController`, which is the
- * only way it gets one, and the manager constructs it with itself as the sole argument -- a controller that needs
- * another asks the manager for it rather than being handed it, so every controller has the same shape.
- *
- * A constructor should do no work that reads another controller, because the manager cannot yet be asked for it.
- * That belongs in `start`.
- */
+/** The base of every controller: keyed by `@RegisterController`, constructed with the manager alone; read other controllers in `start`, not the constructor. */
 export abstract class Controller implements IController {
     /** The key the class was registered under. Defined on the class itself by `RegisterController`, so a subclass never inherits its parent's. */
     declare static readonly key: string;
@@ -67,11 +60,7 @@ export abstract class Controller implements IController {
     public dispose(): void {
     }
 
-    /**
-     * Called once by the manager straight after it creates the controller, when every other controller can be
-     * reached through it. Override to begin observing them. An eager controller starts while a form is being loaded,
-     * which happens during render, so this should observe rather than raise changes of its own.
-     */
+    /** Called once after creation, when every other controller is reachable; observe here, raise nothing, as it can run during render. */
     public start(): void {
     }
 

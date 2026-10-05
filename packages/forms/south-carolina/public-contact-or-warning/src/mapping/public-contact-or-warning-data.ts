@@ -96,10 +96,7 @@ export interface IPublicContactOrWarningData {
     readonly routeNumberOrName?: string;
     /** The type of route the contact took place on, such as `US` or `SC`; required. */
     readonly routeType?: string;
-    /**
-     * The basis for the search when none of the listed bases applies; required once a search is recorded and no
-     * listed basis is checked, so a record without a search never owes one. At most 50 characters.
-     */
+    /** The search basis when none listed applies; required only once a search with no listed basis is recorded. At most 50 characters. */
     readonly searchesBasisOtherSpecify?: string;
     /** Checked when consent to search was refused. */
     readonly searchesConsentGivenNo?: boolean;

@@ -11,12 +11,7 @@ export interface ISectionCollection<TSection extends SectionModel = SectionModel
     replace(index: number, section: TSection): SectionCollection<TSection>;
 }
 
-/**
- * Represents an immutable, fixed-length collection of `SectionModel` objects -- a section that repeats a set number
- * of times within one page (a passenger table's rows, say), as opposed to `PageCollection`, which grows and shrinks
- * as pages are added and removed. A section collection's length is fixed at the definition, on purpose: going past
- * it is a matter of adding another page, not growing this one.
- */
+/** An immutable, fixed-length collection of a section repeating on one page; going past it means another page. */
 export class SectionCollection<TSection extends SectionModel = SectionModel> implements Iterable<TSection>, ISectionCollection<TSection> {
     readonly sections: ReadonlyArray<TSection>;
 

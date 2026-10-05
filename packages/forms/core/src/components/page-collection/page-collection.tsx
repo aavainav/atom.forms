@@ -52,9 +52,7 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
 
     const isEditable = form.mode === "editable";
 
-    // a viewable form is a record of something already settled, so its status is stamped across it; an editable one is
-    // still being written and a reviewable one is being worked on, so neither carries one. an explicitly supplied
-    // watermark wins over the status-derived one.
+    // only a viewable form is stamped with its status; a given watermark wins
     const pageWatermark = watermark ?? (form.mode === "viewable" ? getStatusWatermark(form.status) : undefined);
 
     const toEntries = (source: ReadonlyArray<IPageCollectionGroup<any>>): Array<IPageEntry> => source.flatMap((group) => {
@@ -70,8 +68,7 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
 
     const [activeId, setActiveId] = React.useState<string | undefined>(entries[0]?.page.id);
 
-    // a pending navigation names the page to show, overriding whichever tab was last clicked, until the effect
-    // below consumes it
+    // a pending navigation overrides the clicked tab until consumed
     const effectiveActiveId = navigationTarget?.pageId ?? activeId;
     const activeEntry = entries.find((entry) => entry.page.id === effectiveActiveId) ?? entries[0];
     const activePageId = activeEntry?.page.id;
@@ -99,8 +96,7 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
     }, [navigationTarget, navigationController]);
 
     if (printState) {
-        // the pages are rendered flat rather than as panes, since a print needs every page of the copy in the
-        // document at once; the add and delete affordances go with the tab strip, as neither belongs on paper
+        // rendered flat so a print has every page at once; add and delete stay with the tabs
         return (
             <div className={buildClasses("f-print", `f-print--${printState.layout}`)} style={getPrintStyle(printState.scale)}>
                 {toEntries(selectPrintGroups(groups, printState.pageNames)).map((entry) => (
@@ -112,8 +108,7 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
         );
     }
 
-    // the resolved active tab, not the raw activeId state, is what's handed down: if the active page was deleted,
-    // this falls back to the first entry without ever needing to correct the stored activeId itself
+    // the resolved tab falls back to the first when the active page was deleted
     const resolvedActiveTab = activeEntry?.page.id ?? "";
 
     return (
@@ -154,11 +149,7 @@ function getPrintStyle(scale?: number): React.CSSProperties | undefined {
     return scale === undefined ? undefined : ({ "--f-print-scale": scale } as React.CSSProperties);
 }
 
-/**
- * Narrows the groups to the pages a print is for, in the order it names them. Selection is by page definition
- * *name* rather than by the definition itself, so a printable copy can be declared as plain strings by a form
- * module; a name matching a repeating page type contributes every instance of it.
- */
+/** Narrows the groups to a print's pages by definition name, in its order; a repeating type contributes every instance. */
 function selectPrintGroups(groups: ReadonlyArray<IPageCollectionGroup<any>>, pageNames?: ReadonlyArray<string>): ReadonlyArray<IPageCollectionGroup<any>> {
     if (!pageNames) {
         return groups;

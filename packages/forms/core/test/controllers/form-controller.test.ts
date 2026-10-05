@@ -20,11 +20,7 @@ import {
     violatorSection
 } from "../fixtures/citation-form";
 
-/**
- * The smallest tree that exercises a section collection's binding: one page carrying three rows, each with a name
- * field of its own. A fixture of its own for the same reason `citation-form.ts` is -- its own subclasses, built
- * once at module scope.
- */
+/** The smallest tree with a section collection: one page of three rows, each with a name field. */
 class TestRowsForm extends FormModel<any> { }
 class TestRowsPage extends PageModel { }
 class TestRowSection extends SectionModel { }
@@ -78,10 +74,7 @@ describe("FormController", () => {
     }
 
     describe("a shared section's binding", () => {
-        /**
-         * The update is run per page rather than one section being written into all of them, because every field
-         * carries a uuid used as the DOM id of the input rendered for it and the pages print together.
-         */
+        /** Run per page so each page keeps its own field ids, which are DOM ids. */
         it("fans a write out to every page while leaving each page its own field identities", async () => {
             await controller.addPage(citationPage);
 
@@ -227,11 +220,7 @@ describe("FormController", () => {
             expect(controller.form.get<PageCollection>(citationPage).pages).toHaveLength(2);
         });
 
-        /**
-         * Characterization, not specification. The seeding copies `isEnabled` across, but only for the shared
-         * sections it copies at all -- so a page added to a read-only form arrives with its shared sections
-         * correctly disabled and its own sections enabled.
-         */
+        /** Characterization: a new page on a read-only form gets its shared sections disabled and its own enabled. */
         it("carries the read-only state onto a new page's shared sections but not its own", async () => {
             controller.setForm(controller.form.setMode("viewable"));
 

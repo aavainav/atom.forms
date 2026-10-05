@@ -93,10 +93,7 @@ describe("ViolationList", () => {
             expect(list().search("aeroplane")).toHaveLength(0);
         });
 
-        /**
-         * An officer typing a section number knows exactly which charge they are after, and should not have to
-         * scroll past every description that happens to mention it.
-         */
+        /** An officer typing a section number wants that charge first. */
         it("puts matches whose code starts with the term ahead of the rest", () => {
             const ranked = list([
                 { id: "mentions", code: "999", description: "Mentions 56-5 in the text" },
@@ -151,10 +148,7 @@ describe("toViolations", () => {
         }]);
     });
 
-    /**
-     * An absent field is left off rather than written as undefined, so a form asking whether a violation carries
-     * a fine gets the same answer from a generated row as from a hand-registered one.
-     */
+    /** An absent field is left off, so generated and hand-registered rows answer alike. */
     it("leaves an absent field off entirely rather than setting it undefined", () => {
         const [violation] = toViolations([["id-a", "A", "Speeding"]]);
 

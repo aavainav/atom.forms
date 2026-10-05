@@ -86,13 +86,7 @@ export class DateRangeFieldRule extends FieldRule implements IDateRangeFieldRule
         return this.range.inFuture === true && value.getTime() <= today;
     }
 
-    /**
-     * Parses a `YYYY-MM-DD` or `MM/DD/YYYY` value at UTC midnight, returning undefined when the value is not a real
-     * date. The two cannot be mistaken for each other, so a form storing either needs no setting to say which.
-     *
-     * The parts are compared back against the parsed date because `Date.UTC` silently rolls over out-of-range
-     * values, which would otherwise turn 2026-02-31 into 2026-03-03 and validate it.
-     */
+    /** Parses `YYYY-MM-DD` or `MM/DD/YYYY` at UTC midnight, undefined for a date that does not exist. */
     private parseDate(value: string): Date | undefined {
         const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
         const us = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);

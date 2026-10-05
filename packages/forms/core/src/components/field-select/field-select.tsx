@@ -67,12 +67,7 @@ interface IFFieldSelectProps {
     readonly options: IOptionValue[] | ((parentValue?: string) => Promise<IOptionValue[]>);
     /** The padding applied to the toggle button. A bare size applies to all four sides. */
     readonly padding?: FPaddingSize | IFPadding;
-    /**
-     * The value of the parent option this select's list hangs off, for a list that depends on another field.
-     *
-     * Passed straight to the loader, and included in the load effect's own dependencies -- a changed parent value
-     * is what makes this select reload, without the loader itself needing to be rebuilt.
-     */
+    /** The parent option's value a dependent list hangs off; a change reloads the list. */
     readonly parentValue?: string;
     /** Text shown when nothing is selected; default "Select...". */
     readonly placeholder?: string;
@@ -217,12 +212,10 @@ export default function FFieldSelect({
             option.value.toLowerCase().includes(query) || option.description.toLowerCase().includes(query));
     }, [loadedOptions, searchable, searchTerm]);
 
-    // a long list is trimmed rather than rendered whole: a value list can run to thousands of options, and the
-    // menu is meant to be narrowed by searching rather than scrolled end to end
+    // trimmed, since a value list can run to thousands; the menu is narrowed by searching
     const visibleOptions = useMemo(() => filteredOptions.slice(0, maxVisibleItems), [filteredOptions, maxVisibleItems]);
 
-    // the selection is read straight off `value` rather than looked up in the loaded list, so the toggle reads
-    // correctly before the list loads, and a code the list no longer carries still shows instead of reading as unset
+    // read off `value`, so the toggle shows before the list loads and for a code no longer listed
     const selectedOptions = useMemo(
         () => (value ? (Array.isArray(value) ? value : [value]) : []).filter(hasSelection),
         [value]);
@@ -290,9 +283,7 @@ export default function FFieldSelect({
                     ) : visibleOptions.length > 0 ? (
                         visibleOptions.map((option, index) => (
                             <a
-                                // the key carries the index since a caller's list may repeat a code; the items hold
-                                // no state of their own and the list is replaced wholesale on every filter change,
-                                // so there's nothing for an index key to tear
+                                // the index is in the key since a list may repeat a code; items hold no state
                                 key={`${index}-${option.value}`}
                                 href="#"
                                 className="f-field-select__dropdown-item dropdown-item d-flex align-items-center justify-content-between"

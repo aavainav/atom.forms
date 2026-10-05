@@ -29,11 +29,7 @@ export interface IModalResult {
     readonly result: boolean;
 }
 
-/**
- * Defines options for opening a modal. The shape lives here, beside the action and size types it is built from,
- * rather than with the service that shows one, so that a package rendering a modal through a function handed to it
- * can describe that function without depending on whoever owns the service.
- */
+/** Options for opening a modal; kept here so a package can type a handed-in showModal without the service. */
 export interface IModalOptions {
     /** An optional title for the modal. */
     readonly title?: string;

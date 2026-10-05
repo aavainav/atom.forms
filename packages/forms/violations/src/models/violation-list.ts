@@ -14,11 +14,7 @@ export class ViolationList {
     constructor(readonly definition: IViolationListDefinition, private readonly violations: ReadonlyArray<IViolation>) {
     }
 
-    /**
-     * The distinct categories the list files its violations under, alphabetically -- empty for a list with none,
-     * which is how a caller tells whether to offer a category filter. A violation with no category contributes
-     * nothing here; it's reachable only without a filter applied.
-     */
+    /** The list's distinct categories, alphabetically; empty when it has none. */
     public getCategories(): ReadonlyArray<string> {
         if (!this.categories) {
             const distinct = new Set<string>();
@@ -41,8 +37,7 @@ export class ViolationList {
             this.byCode = new Map<string, IViolation>();
 
             for (const violation of this.violations) {
-                // the first match wins, matching the linear search this replaces; a legacy code list carries
-                // genuine duplicates, and the earlier one is where a search would have stopped
+                // the first match wins, as legacy lists carry duplicates
                 if (!this.byCode.has(violation.code)) {
                     this.byCode.set(violation.code, violation);
                 }
@@ -57,15 +52,7 @@ export class ViolationList {
         return this.violations;
     }
 
-    /**
-     * Finds violations matching `term` across code, statute and description, narrowed to `category` when named.
-     *
-     * A code/statute match starting with the term ranks first -- an officer typing a section number knows exactly
-     * which charge they want and shouldn't scroll past every description that happens to mention it. An empty
-     * term with no category returns everything, the selector's initial state.
-     *
-     * Category narrows before term matching, so the term's ordering applies to what's actually returned.
-     */
+    /** Finds violations matching `term` in code, statute or description, within `category` if named; code and statute prefix matches first. */
     public search(term: string, category?: string): ReadonlyArray<IViolation> {
         const within = category
             ? this.violations.filter(violation => violation.category === category)

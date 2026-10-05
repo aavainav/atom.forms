@@ -7,12 +7,7 @@ import { SectionModel, SectionModelConstructor } from "./section";
 
 /** Defines the definition of a section within a form. */
 export interface ISectionDefinition extends IDefinition {
-    /**
-     * Whether the section holds the same values on every instance of its page.
-     *
-     * A shared section writes through to every instance, not just the one being edited, so a page repeating for
-     * one reason -- a citation with a page per violation -- still reads as one record for everything else.
-     */
+    /** Whether the section holds the same values on every instance of its page, writing through to all of them. */
     readonly isShared: boolean;
     /** The section's display title, shown wherever a human-readable name is needed. Falls back to a title-cased version of `name` when not given. */
     readonly title: string;

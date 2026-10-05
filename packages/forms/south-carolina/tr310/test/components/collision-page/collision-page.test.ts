@@ -9,8 +9,7 @@ import type { CollisionPageModel } from "../../../src/models/collision-page/coll
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-// each section is replaced with a marker carrying its own name, so the composition under test can be checked by
-// where those markers land in the tree rather than by rendering every section's own fields and options
+// sections are replaced with named markers to check the composition
 function marker(name: string) {
     return () => createElement("div", { "data-testid": name });
 }

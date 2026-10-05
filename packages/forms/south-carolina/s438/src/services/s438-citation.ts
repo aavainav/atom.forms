@@ -145,22 +145,16 @@ export class S438CitationService implements IS438CitationService {
 
         const pages = controller.form.get<PageCollection>(pageDefinition).getPages<ChargePage>();
 
-        // the chosen violations go into the first page with no charge on it, and then onto pages after that.
-        // picking again therefore adds to the citation rather than rewriting it, while the first pick still fills
-        // the page the form opened with instead of leaving it blank and starting a second one.
+        // fills the first empty page, then adds pages, so picking again adds rather than rewrites
         const empty = pages.findIndex(page => isChargeEmpty(page));
         const start = empty < 0 ? pages.length : empty;
 
-        // the pages are added before anything is written, and each one is awaited: initialize is what creates a
-        // page's sections, and writing into a page that has none would throw. addPage copies the shared sections
-        // across as it goes, so the violator, vehicle and officer details are already on the new page.
+        // pages are added and awaited before anything is written; addPage copies the shared sections
         for (let index = pages.length; index < start + violations.length; index++) {
             await controller.addPage(pageDefinition);
         }
 
-        // the date and time of the violation sit in the violation section alongside the charge, so they are not
-        // carried across by the shared-section copy; one stop produces one date and time however many charges come
-        // out of it, so they are taken from the first page rather than left for the officer to key in per page
+        // the date and time are copied from the first page, one stop giving one date and time
         const first = controller.form.get<PageCollection>(pageDefinition).getFirstPage<ChargePage>();
         const date = first.getViolationSection().getDateOfViolation().getValue();
         const time = first.getViolationSection().getTimeOfViolation().getValue();
@@ -176,9 +170,7 @@ export class S438CitationService implements IS438CitationService {
                 const section: SectionModel = charge;
                 const target: PageModel = page;
 
-                // the boxes the violation fills are disabled with it: the charge came from the code list and is
-                // taken off by deleting its page, not by typing over it. the date and time are not part of the
-                // charge and stay as they were.
+                // the charge's boxes are disabled; it is removed by deleting its page
                 const updated = section
                     .set(charge.sectionNumber, lock(charge.getSectionNumber().setValue(violation.statute ?? violation.code)))
                     .set(charge.description, lock(charge.getDescription().setValue(violation.description)))
@@ -199,9 +191,7 @@ export class S438CitationService implements IS438CitationService {
         const form = controllers.getFormController<S438FormModel>().form;
         const pages = form.get<PageCollection>(getChargePageDefinition(form, FormModel.getSchema<S438FormSchema>(formCtor))).getPages<ChargePage>();
 
-        // the statute alone can't tell two same-coded offense variants apart (1st/2nd/3rd offense print the same
-        // code), but the description is written onto the page right alongside it, so the pair together is what
-        // identifies which charge is actually carried
+        // statute and description together identify a charge, as offense variants share a code
         const carried = new Set(pages
             .map(page => `${page.getViolationSection().getSectionNumber().getValue()}::${page.getViolationSection().getDescription().getValue()}`)
             .filter(key => key !== "::"));

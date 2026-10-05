@@ -4,10 +4,7 @@ const load = vi.fn(() => Promise.resolve());
 const useSettings = vi.fn((_settings: unknown) => ({ load }));
 const useModules = vi.fn((_modules: ReadonlyArray<unknown>) => ({ useSettings }));
 
-/**
- * Only `ModuleLoader` is replaced; everything else `@shrub/core` publishes stays real, because `WorkbenchModule`
- * is built from it at import time and a wholesale mock would leave the module under test with nothing to load.
- */
+/** Only `ModuleLoader` is mocked: `WorkbenchModule` is built from the rest of `@shrub/core` at import time. */
 vi.mock("@shrub/core", async importOriginal => ({
     ...(await importOriginal<Record<string, unknown>>()),
     ModuleLoader: { useModules }
@@ -37,10 +34,7 @@ describe("WorkbenchBootstrapper.start", () => {
         expect(useModules.mock.calls[0][0][0]).toBe(WorkbenchModule);
     });
 
-    /**
-     * A bootstrapper answers with nothing when the form it belongs to is not part of this host, which is how a
-     * build drops a jurisdiction it does not serve. Pushing the undefined would fail the load instead.
-     */
+    /** A bootstrapper answers with nothing when its form is not part of this host. */
     it("skips a bootstrapper that answers with nothing", async () => {
         const present = () => () => Promise.resolve({} as never);
         const absent = () => undefined;

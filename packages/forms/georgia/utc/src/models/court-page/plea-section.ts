@@ -7,11 +7,7 @@ export interface IPleaSection extends ISection {
 export interface IPleaSectionModel extends IPleaSection {
 }
 
-/**
- * Model for the "Appearance, Plea of Guilty and Waiver" block. Min/max punishments are strings, not numbers -- the
- * paper prints each as a blank inside a sentence, and an unfilled one means unstated, not zero. The accused and
- * judge are `accusedName`/`judgeName`, not `name`, which `SectionModel` already declares.
- */
+/** The plea block; punishments are strings, as an unfilled one is unstated, not zero. */
 export class PleaSectionModel extends SectionModel implements IPleaSectionModel {
     private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(PleaSectionModel);
 

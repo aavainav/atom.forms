@@ -26,10 +26,7 @@ interface ITestCitationData {
     readonly offenseDescription?: string;
 }
 
-/**
- * A mapper over the fixture, written the way a form package writes its own: every field listed by name, with
- * `extract` and `populate` adjacent so a missed field shows in one diff.
- */
+/** A mapper over the fixture, written the way a form package writes one. */
 class TestCitationMapper extends FormMapper<TestCitationForm, ITestCitationData> {
     public extract(form: TestCitationForm): ITestCitationData {
         const data: ITestCitationData = {};
@@ -128,11 +125,7 @@ describe("FormMapper", () => {
             expect(getFieldValue(form, violatorSection, violatorFields.firstName).getValue()).toBe("");
         });
 
-        /**
-         * `write` is handed the key rather than the value, so every field written through it is lockable without
-         * the mapper opting each one in -- a host stamping a default it considers settled marks the key and the
-         * field comes back disabled.
-         */
+        /** Every field written through `write` is lockable by its key. */
         it("disables a field marked true in readOnlyFields", () => {
             const populated = mapper.populate(
                 form,
@@ -158,10 +151,7 @@ describe("FormMapper", () => {
     });
 
     describe("a round trip", () => {
-        /**
-         * The pair is what a mapper exists for: everything answered on the form has to survive being written out
-         * and read back.
-         */
+        /** Everything answered has to survive a write and read back. */
         it("returns everything it was given", () => {
             const data: ITestCitationData = {
                 firstName: "Dana",

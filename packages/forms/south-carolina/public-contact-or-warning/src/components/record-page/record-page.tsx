@@ -56,9 +56,7 @@ export default function RecordPage({ controllers, binding }: IRecordPageProps): 
                 binding={binding}
                 controller={dragAndDropController}
                 dropzone={recordPage.getDropzone(RecordPageVehicleDropzone)}
-                // the dropped make and model arrive as names, and turning them into the codes the record stores
-                // means consulting value lists that have to be loaded, so the dropzone is resolved before it is
-                // applied rather than inside the update
+                // resolved before applying, since the names become codes through lists that have to load
                 onDrop={(dropzone) => {
                     return publicContactOrWarningService.resolveVehicleDropzone(dropzone)
                         .then((resolved) => binding.update({ update: (page) => publicContactOrWarningService.applyVehicleDropzone(page, resolved), reason: { kind: "dropped", type: dropzone.type } }));

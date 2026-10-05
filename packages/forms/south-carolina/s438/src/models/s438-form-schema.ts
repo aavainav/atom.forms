@@ -399,8 +399,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         footerTicketNumber: { label: "Ticket Number", ctor: StringFieldModel }
     });
 
-    // the court's copy of the ticket, written in place of the front pages on a trial citation: one page per charge,
-    // as the front pages are, holding its own copy of everything the front page prints, plus the court's disposition
+    // the trial copy, written in place of the front pages: one page per charge, plus the disposition
     readonly trialPage: PageDefinition<TrialPageModel> = DefinitionFactory.page<TrialPageModel>("trial-page", this.formDefinition, TrialPageModel);
 
     readonly trialHeaderSection: SectionDefinition<TrialHeaderSectionModel> = DefinitionFactory.section<TrialHeaderSectionModel>("trial-header-section", this.trialPage, TrialHeaderSectionModel, { isShared: true });

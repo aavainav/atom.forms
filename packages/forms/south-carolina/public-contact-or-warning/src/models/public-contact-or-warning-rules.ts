@@ -81,8 +81,7 @@ export function createRuleCollection(schema: PublicContactOrWarningFormSchema): 
         new MaxLengthFieldRule(person.personMiddleInitial, 0, 1, "Middle Initial cannot be more than 1 character"),
         new RequiredFieldRule(person.personLastName, "Person Last Name is required"),
         new MaxLengthFieldRule(person.personLastName, 0, 30, "Last Name can not be more than 30 characters"),
-        // the licensed state is chosen from the state list, so its code is as long as that list says it is and
-        // there is no length left to check; a max length rule here would read the pair as a string and never fire
+        // no max length, since the state is a code from the state list
         new RequiredFieldRule(person.personLicensedState, "Driver License State is required"),
         new RequiredFieldRule(person.personDriverLicenseNumber, "DL Number is required"),
         new MaxLengthFieldRule(person.personDriverLicenseNumber, 0, 25, "License Number can not be more than 25 characters"),
@@ -129,18 +128,14 @@ export function createRuleCollection(schema: PublicContactOrWarningFormSchema): 
             .when(new FieldValueCondition(nature.natureOther, ComparisonOperator.equals, true)),
         new MaxLengthFieldRule(nature.natureOtherSpecify, 0, 50, "Other cannot be more than 50 characters"),
 
-        // primary reason for contact
-        // the section has no "other" checkbox, so the free-text field stands in for one: either a listed reason
-        // is picked or an explanation is given, and each rule stands down once the other has been satisfied.
+        // primary reason: a listed reason or an explanation, each rule standing down once the other is met
         new RequiredSelectionRule(primaryReason.primaryReasonTrafficCollision, primaryReasonOptions, "At least one option should be selected")
             .when(new FieldValueCondition(primaryReason.primaryReasonOtherSpecify, ComparisonOperator.isEmpty)),
         new RequiredFieldRule(primaryReason.primaryReasonOtherSpecify, "Please provide explanation")
             .when(CompositeCondition.all(...primaryReasonOptions.map(option => new FieldValueCondition(option, ComparisonOperator.equals, false)))),
         new MaxLengthFieldRule(primaryReason.primaryReasonOtherSpecify, 0, 50, "Other cannot be more than 50 characters"),
 
-        // searches
-        // an explanation is owed only when a search actually took place and none of the listed bases was given,
-        // otherwise every record without a search would demand one.
+        // searches: an explanation is owed only for a search with no listed basis
         new RequiredFieldRule(searches.searchesBasisOtherSpecify, "Please provide explanation")
             .when(CompositeCondition.all(
                 CompositeCondition.any(

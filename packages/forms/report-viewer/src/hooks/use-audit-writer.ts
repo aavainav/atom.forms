@@ -4,12 +4,7 @@ import { IControllerManager } from "@forms/core";
 
 import { IReportViewerDataManager } from "../services";
 
-/**
- * Hands the audit records the form raises to the data manager's `writeAudit`, after each settled batch of them.
- * Only the records it has not yet handed over are sent, one write at a time, so the host is appended to and never
- * given a record twice; a failed write leaves them for the next attempt. It lets go when the manager closes, after the
- * form's close is recorded, so that record is handed over too.
- */
+/** Hands the audit records not yet sent to `writeAudit`, one write at a time, the form-closed record included. */
 export function useAuditWriter(controllers: IControllerManager, dataManager: IReportViewerDataManager<any> | undefined, onError: (message: string) => void): void {
     // read through refs, so a data manager or handler the host rebuilds on every render does not restart the writer
     const dataManagerRef = useRef(dataManager);

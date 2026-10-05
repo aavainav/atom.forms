@@ -8,15 +8,7 @@ export interface IFormRoute {
     readonly path: string;
 }
 
-/**
- * Every catalog form this app routes to.
- *
- * Routing belongs to the host now -- a form package registers nothing but its catalog item -- so this table is the
- * one place the app decides where a form lives. It is read twice: once to register the routes, and once by the home
- * page to build its menu. A form registered with the catalog but missing from here is still listed on the home
- * page, marked as having no route, so a form added without a route shows as a visible gap rather than vanishing --
- * unless it's listed in `disabledForms` below, which marks the gap as deliberate.
- */
+/** Every catalog form this app routes to, read for both the routes and the home page menu. */
 export const formRoutes: ReadonlyArray<IFormRoute> = [
     { identity: { name: "SC Form 432 - Public Contact / Warning", version: "1.0" }, path: "sc/432" },
     { identity: { name: "S438 Citation Form", version: "1.0" }, path: "sc/s438" },

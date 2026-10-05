@@ -7,12 +7,7 @@ export interface IStatusSection extends ISection {
 export interface IStatusSectionModel extends IStatusSection {
 }
 
-/**
- * Model for the status flags of the supplement page. It repeats an ethnicity box alongside the complaint page's
- * defendant-description one; both are kept, since the form asks for both and neither is authoritative. Jailed
- * status, release type, direction of travel and assignment are free text, since Oklahoma City publishes no code
- * sets for them.
- */
+/** The supplement page's status flags; its ethnicity box is kept beside the complaint page's. */
 export class StatusSectionModel extends SectionModel implements IStatusSectionModel {
     private schema: OKTrafficFormSchema = FormModel.getSchema<OKTrafficFormSchema>(StatusSectionModel);
 

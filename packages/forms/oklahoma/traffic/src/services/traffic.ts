@@ -10,11 +10,7 @@ import { OKTrafficValueListId } from "../value-lists";
 
 export const IOKTrafficService = createService<IOKTrafficService>("forms-ok-traffic-service");
 
-/**
- * Backs the Oklahoma City traffic citation form. Every value list its option fields draw on is reached through
- * here rather than imported by the component that renders it, so components speak the form's language -- counties,
- * states, makes, models -- while a host can serve any list from elsewhere by registering over its id.
- */
+/** Backs the OKC traffic form, reaching every value list its option fields draw on by id. */
 export interface IOKTrafficService {
     /** Returns a new complaint page with the dropped person data applied to the defendant section. */
     applyDefendantDropzone(page: ComplaintPageModel, dropzone: Dropzone): ComplaintPageModel;
@@ -107,8 +103,7 @@ export class OKTrafficService implements IOKTrafficService {
 
         const pages = controller.form.get<PageCollection>(formSchema.complaintPage).getPages<ComplaintPageModel>();
 
-        // the chosen violations go into the first page with no code on it, and then onto pages after that, so
-        // picking again adds to the citation rather than rewriting it
+        // fills the first empty page, then adds pages, so picking again adds rather than rewrites
         const empty = pages.findIndex(page => page.getViolationSection().getMunicipalCode().getIsEmpty() && page.getViolationSection().getOffenseCode().getIsEmpty());
         const start = empty < 0 ? pages.length : empty;
 
@@ -117,9 +112,7 @@ export class OKTrafficService implements IOKTrafficService {
             await controller.addPage(formSchema.complaintPage);
         }
 
-        // the date, time, county and location sit in the violation section alongside the codes, so they are not
-        // carried across by the shared-section copy; one stop produces one of each however many charges come out
-        // of it, so they are taken from the first page
+        // the date, time, county and location are copied from the first page, one stop giving one of each
         const first = controller.form.get<PageCollection>(formSchema.complaintPage).pages[0] as ComplaintPageModel;
         const source = first.getViolationSection();
         const date = source.getDate().getValue();
@@ -145,8 +138,7 @@ export class OKTrafficService implements IOKTrafficService {
 
                 let result = page.set(page.violationSection, updated);
 
-                // the citation has no box for the charge in words, so the description goes into the offense notes
-                // beneath it, which is the only place on the paper it can be read
+                // the description goes into the offense notes, the only place the paper has for it
                 const offense = result.getOffenseSection();
                 let offenseUpdated = offense.set(offense.notes, lock(offense.getNotes().setValue(violation.description)));
 
@@ -190,10 +182,7 @@ export class OKTrafficService implements IOKTrafficService {
         const makeField = fields[VehicleDropzoneFields.make];
         const modelField = fields[VehicleDropzoneFields.model];
 
-        // the dropzone carries the names the drop arrived with and no codes; a name the lists do not recognize is
-        // cleared rather than carried onto the form, since a make the record cannot resolve is worse than one the
-        // user picks themselves. The make is resolved first because a model's name only identifies a model
-        // underneath a make - there are more models than there are distinct model names.
+        // unrecognized names are cleared; the make is resolved first, since a model name is unique only under a make
         const make = makeField && await this.valueListService.findByDescription(
             ValueListId.vehicleMake,
             (<IOptionValue>makeField.getValue()).description);

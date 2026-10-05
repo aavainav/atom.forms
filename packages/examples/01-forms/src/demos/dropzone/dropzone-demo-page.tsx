@@ -24,15 +24,7 @@ function describeItem(item: IDraggableItem<IImportablePerson | IImportableVehicl
     return `${vehicle.year} ${vehicle.make} ${vehicle.model}`;
 }
 
-/**
- * Demonstrates putting mock person, vehicle and violation records onto the S438 citation's dropzones, by dragging
- * them or with each one's apply button -- the route for the keyboard and for a touch screen. A person can go onto the
- * violator or the owner, so its button offers both.
- *
- * It takes the long way round -- `loadForm` and `ReportViewerForm` rather than `<ReportViewer />` -- because the
- * draggable items are rendered outside the form and have to share its `DragAndDropController`, which means the page
- * has to own the controllers. That is the one thing `ReportViewer`'s three props deliberately do not expose.
- */
+/** Demonstrates dropping mock records onto the S438's dropzones, by drag or apply button; the page owns the controllers to share them. */
 export default function DropzoneDemoPage(): React.JSX.Element {
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
     const [searchParams, setSearchParams] = useSearchParams();
@@ -64,6 +56,7 @@ export default function DropzoneDemoPage(): React.JSX.Element {
                             initialForm={initialForm}
                             dataManager={dataManager}
                             mode="editable"
+                            role="author"
                             showOptions
                         />
                     )}

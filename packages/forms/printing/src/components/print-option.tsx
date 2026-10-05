@@ -34,17 +34,13 @@ export const PrintOption = ({ catalogItem, controllers, title, showModal, onErro
     };
 
     const showDialog = (): void => {
-        // the copies are read when the dialog opens rather than held here, since the service is the registry and a
-        // form's copies are registered before any of this renders
+        // read when the dialog opens, since the service is the registry
         const profiles = printService.getProfiles(catalogItem);
 
-        // the modal's actions are handed over when it opens, so they cannot re-render with the dialog's state; the
-        // dialog reports each choice back into this instead, and the print action reads whatever it last held
+        // the modal's actions are fixed when it opens, so the dialog reports each choice back here
         let request: IPrintRequest = { profileId: profiles[0]?.id ?? "", layout: profiles[0]?.layout ?? "top-down" };
 
-        // the dialog is shown through the handed-in showModal rather than rendered here, so that it lands at the
-        // root of the report viewer instead of inside the options bar. the bar is fixed positioned, which makes it
-        // a stacking context, and a modal rendered inside one is painted under the backdrop appended to the body.
+        // shown through showModal so it opens at the viewer's root, not under the fixed options bar's backdrop
         showModal({
             title: "Print report",
             content: PrintDialog,
@@ -60,8 +56,7 @@ export const PrintOption = ({ catalogItem, controllers, title, showModal, onErro
                     title: "Print",
                     primary: true,
                     invoke: async () => {
-                        // the print is not awaited here: the modal closes on the result, and printing has to wait
-                        // for the dialog to leave the page before the browser is handed the sheets
+                        // not awaited: printing waits for the dialog to leave the page
                         void print(request);
                         return { result: true };
                     }

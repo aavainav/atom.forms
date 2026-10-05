@@ -8,8 +8,7 @@ export function useCanComment(controllers: IControllerManager): boolean {
     const review = getReviewController(controllers);
     const formController = controllers.getFormController();
 
-    // the subscribe function must be stable or react resubscribes on every render; the form controller is cached by its
-    // manager, so keying on it is enough. every edit raises a change, but only a different answer renders again
+    // stable subscribe, keyed on the cached form controller; only a different answer re-renders
     const subscribe = useCallback((onStoreChange: () => void) => {
         const listener = formController.onChanged(onStoreChange);
         return () => listener.remove();

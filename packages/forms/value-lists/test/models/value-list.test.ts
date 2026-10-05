@@ -74,10 +74,7 @@ describe("ValueList", () => {
             expect(list.getOptions("HOND")).toHaveLength(0);
         });
 
-        /**
-         * Descriptions are only unique underneath a single parent, so a lookup without one finds nothing rather
-         * than guessing which make's model was meant.
-         */
+        /** Descriptions are unique only under one parent, so no parent finds nothing. */
         it("finds nothing without the parent's value", () => {
             expect(list.findByDescription("Camry")).toBeUndefined();
             expect(list.findByValue("CAM")).toBeUndefined();
@@ -104,10 +101,7 @@ describe("ValueList", () => {
         });
     });
 
-    /**
-     * A legacy code list carries genuine duplicates -- two race codes both reading ASIAN OR PACIFIC ISLANDER --
-     * and the earlier one is the one the linear search this index replaced would have stopped on.
-     */
+    /** A legacy list carries duplicates; the earlier one wins. */
     describe("duplicate descriptions", () => {
         const list = new ValueList(definition("races"), [
             { value: "A", description: "Asian or Pacific Islander" },

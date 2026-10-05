@@ -33,11 +33,7 @@ export class PublicContactOrWarningMapper extends FormMapper<PublicContactOrWarn
         return data;
     }
 
-    /**
-     * Returns a new form with the data applied to its record page. A field the data omits keeps its current
-     * value. `readOnlyFields` names which of `data`'s fields come back disabled rather than editable -- today
-     * only the agency section's fields are wired up to honor it (see `populateAgency`).
-     */
+    /** Returns a new form with the data applied to its record page; only the agency fields honor `readOnlyFields`. */
     public populate(form: PublicContactOrWarningFormModel, { data, readOnlyFields }: IPopulateData<IPublicContactOrWarningData>): PublicContactOrWarningFormModel {
         const collection = form.getRecordPageCollection();
         const page = collection.getFirstPage<RecordPageModel>();
@@ -214,11 +210,7 @@ export class PublicContactOrWarningMapper extends FormMapper<PublicContactOrWarn
         this.read(data, "primaryReasonTrafficCollision", section.getTrafficCollision());
     }
 
-    /**
-     * The reasons are a "check only one" group, but each is written independently here, not through
-     * `selectReason`, so data checking none of them stays as it arrived instead of being forced into a
-     * selection. Data checking more than one is the source's error to correct, reported by validation.
-     */
+    /** Each reason is written independently, so data checking none stays as it is. */
     private populatePrimaryReason(section: PrimaryReasonSectionModel, data: IPublicContactOrWarningData, readOnlyFields?: ReadOnlyFields<IPublicContactOrWarningData>): PrimaryReasonSectionModel {
         let updated = this.write(section, section.bolo, data, "primaryReasonBolo", readOnlyFields);
         updated = this.write(updated, section.motoristAssistance, data, "primaryReasonMotoristAssistance", readOnlyFields);

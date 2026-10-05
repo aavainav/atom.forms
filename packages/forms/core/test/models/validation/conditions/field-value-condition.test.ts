@@ -84,11 +84,7 @@ describe("FieldValueCondition", () => {
         });
     });
 
-    /**
-     * Characterization worth pinning: an unresolvable field makes the condition unsatisfied rather than throwing,
-     * and it does so for `notEquals` too -- so a rule gated on "not equal to X" is skipped, not run, when the
-     * field it reads is missing.
-     */
+    /** An unresolvable field leaves the condition unsatisfied for every operator, `notEquals` included. */
     it("is unsatisfied for every operator when the field cannot be resolved", () => {
         const operators = [
             ComparisonOperator.equals,

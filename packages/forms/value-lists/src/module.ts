@@ -27,8 +27,7 @@ export class ValueListsModule implements IModule {
     }
 
     configure({ services }: IModuleConfigurator): void {
-        // the standard lists go in first so a module depending on this one, which configures later, can replace
-        // any of them by registering over its id
+        // standard lists go in first, so a later module can register over them
         const registration = services.get<IValueListRegistrationService>(IValueListRegistrationService);
 
         for (const definition of standardValueLists) {

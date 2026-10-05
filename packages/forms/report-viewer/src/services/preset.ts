@@ -82,12 +82,7 @@ export interface ISaveRequest {
 
 /** Defines the service that works out what a preset does to a report, what of a report can be kept as a preset, and applies, saves and deletes them. */
 export interface IPresetService {
-    /**
-     * Applies the preset to the report the controllers hold, in one change, so it is one step to undo, and records what
-     * it did: the preset applied, with the fields it changed, and then each field it left alone, with why. Answers with
-     * the plan it applied. A preset that would do nothing changes and records nothing. Rejects, changing nothing, when
-     * the report cannot take it or was edited while it was being applied.
-     */
+    /** Applies the preset in one undoable change and records what it changed and skipped; rejects if it cannot or the report was edited meanwhile. */
     apply(controllers: IControllerManager, preset: IReportPreset, overwrite: boolean): Promise<IPresetPlan>;
     /** Whether the preset is for the variant the form is in. A preset naming none is for the form's default; every preset is for a form with no variants. */
     fitsVariant(preset: IReportPreset, form: FormModel<any>): boolean;
@@ -97,23 +92,13 @@ export interface IPresetService {
     getSavableGroups(current: IReportData, locked?: ReadOnlyFields<IReportData>): ReadonlyArray<ISavableGroup>;
     /** Spells a contract key out for the officer: `personHeaderPersonType` reads "Person Header Person Type". */
     humanize(key: string): string;
-    /**
-     * Whether a field holds an answer. A box left unchecked and a number left alone report false and zero, which cannot
-     * be told from an answer of no or of zero, so they count as not answered -- as does an option box with nothing chosen.
-     */
+    /** Whether a field holds an answer; an unchecked box, a zero and an empty option box count as unanswered. */
     isAnswered(value: unknown): boolean;
-    /**
-     * Works out what applying the preset to the report would do. A field the host locked is never written, and one the
-     * report already answers is not unless told to overwrite. One already holding what the preset sets is neither.
-     */
+    /** Works out what applying the preset would do: never a locked field, an answered one only when overwriting. */
     plan(preset: IReportPreset, current: IReportData, locked: ReadOnlyFields<IReportData> | undefined, overwrite: boolean): IPresetPlan;
     /** Has the host delete a preset the user saved, and records that it was deleted. Rejects, recording nothing, when the host cannot or will not. */
     remove(controllers: IControllerManager, dataManager: IReportViewerDataManager<any>, id: string): Promise<void>;
-    /**
-     * Has the host keep a preset made of what the user ticked on the report the controllers hold, as one of their own,
-     * and records that it was saved, naming the fields and never what they held. Answers with the preset saved. Rejects,
-     * recording nothing, when the host cannot keep presets, or refuses this one.
-     */
+    /** Has the host keep a preset of what was ticked, and records it by field names only; rejects if the host cannot or refuses. */
     save(controllers: IControllerManager, dataManager: IReportViewerDataManager<any>, request: ISaveRequest): Promise<IReportPreset>;
     /** Builds a preset's data from what was ticked, by path such as `agencyName` or `persons[1].nonMotoristUnitType`. `pageCounts` are lists to keep the number of pages of, blank. */
     toPresetData(current: IReportData, selected: ReadonlySet<string>, pageCounts: ReadonlySet<string>): Record<string, unknown>;
@@ -209,11 +194,7 @@ function cut(wanted: unknown, current: unknown, locked: unknown, path: string, c
     return wanted;
 }
 
-/**
- * Leaves out the preset's fields the report does not carry at all. A form reports every field it has, answered or not,
- * so one missing is a field it does not have -- the other copy's, on a form that comes in two shapes. A list of pages
- * is kept, since a report can lack a list it can still be given pages of.
- */
+/** Leaves out the fields the report does not carry (another variant's), keeping lists of pages. */
 function onForm(data: Record<string, unknown>, current: IReportData): Record<string, unknown> {
     return Object.fromEntries(Object.entries(data).filter(([key, value]) => key in current || isList(value)));
 }

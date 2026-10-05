@@ -102,15 +102,7 @@ describe("field state", () => {
 });
 
 describe("field model construction", () => {
-    /**
-     * Characterization, not specification. Every concrete field declares `value` as a class-field initializer,
-     * which under `useDefineForClassFields` runs after `FieldModel`'s constructor has assigned `field.value` -- so
-     * the constructor argument is overwritten by the type's own default. Production never notices, because
-     * `FieldDefinition.createNew` always passes `""` and real values arrive through `setValue`, which goes through
-     * `withChanges` and bypasses the constructor.
-     *
-     * These pin the behaviour as it stands today. A fixture must seed values with `setValue`, never a constructor.
-     */
+    /** Characterization: a concrete field's `value` initializer overwrites the constructor's value, so seed with `setValue`. */
     it("discards the value it was constructed with, falling back to the type's default", () => {
         expect(new StringFieldModel({ label: "L", name: "n", value: "abc" }).getValue()).toBe("");
         expect(new NumberFieldModel({ label: "L", name: "n", value: 42 }).getValue()).toBeNull();

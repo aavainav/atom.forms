@@ -29,11 +29,7 @@ function formatTime(date: Date): string {
     return `${String(date.getHours()).padStart(2, "0")}${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
-/**
- * Represents the S438 form model, providing access to its schema and its front, trial and notice pages. A citation is
- * written on the front pages or the trial pages, never both: the copy it is not on has no pages, so it draws no tab
- * and none of its rules run.
- */
+/** The S438 model; a citation is on the front or the trial pages, the other copy holding none. */
 export class S438FormModel extends CitationForm<IS438Data> implements IS438Form {
     public readonly name: string = CATALOG_IDENTITY.name;
     public readonly description: string = CATALOG_IDENTITY.description;
@@ -52,12 +48,7 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
     public readonly trialPage: PageDefinition<TrialPageModel> = this.schema.trialPage;
     public readonly noticePage: PageDefinition<NoticePageModel> = this.schema.noticePage;
 
-    /**
-     * The citation workflow with its lock changed. In South Carolina the officer may correct an issued citation until
-     * the court takes it, so issuing closes only what the citation charges: the violations themselves, where they
-     * were, and the adding or removing of a page for one. The court's taking it is the host's to say, by loading it
-     * viewable. Both copies are locked; the one the citation is not on has nothing to lock.
-     */
+    /** Issuing closes only the charges, their locations and adding pages, as SC lets the officer correct the rest until court. */
     public readonly workflow: IWorkflow = citationWorkflow.with({
         id: "sc-citation",
         locks: {

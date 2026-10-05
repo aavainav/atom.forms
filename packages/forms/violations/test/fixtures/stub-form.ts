@@ -9,11 +9,7 @@ interface IStubFormOptions {
     readonly mode?: FormMode;
 }
 
-/**
- * A form that answers only what the violations package asks of one: its mode, which page definitions it has, and
- * which of those it has locked. Every stub carries the same id, so a controller treats a swap between them as the
- * same form changing, as it does when a real form is edited.
- */
+/** A form answering only what the violations package asks: its mode, pages and locks; every stub has the same id. */
 export function createStubForm({ lockedPageSets = [], mode = "editable" }: IStubFormOptions = {}): FormModel<any> {
     const definitions = [{ name: "citation" }, { name: "notice" }];
 

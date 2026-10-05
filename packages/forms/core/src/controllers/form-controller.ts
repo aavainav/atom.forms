@@ -115,10 +115,7 @@ export interface IFormController<TForm extends FormModel<any> = FormModel<any>> 
     update(options: IFormUpdateOptions<TForm>): void;
 }
 
-/**
- * Copies the shared sections' values from the collection's first page onto a page about to be added -- a page
- * arrives from `createPage` empty, so without this its shared sections would stay blank until an edit converged them.
- */
+/** Copies the shared sections from the first page onto a new, empty page. */
 function copySharedSections<TPage extends PageModel>(form: FormModel<any>, pageDefinition: PageDefinition<TPage>, page: TPage): TPage {
     const shared = pageDefinition.children.filter((child): child is SectionDefinition => child instanceof SectionDefinition && child.isShared);
     if (!shared.length) {
@@ -273,8 +270,7 @@ class PageBinding<TPage extends PageModel> implements IPageBinding<TPage> {
         let binding = this.sections.get(sectionDefinition.id);
 
         if (!binding) {
-            // a shared section is written through to every instance of the page, so the section it is bound to is
-            // the one the definition names rather than the one sitting on this particular page
+            // a shared section binds through its definition, so writes reach every page
             binding = sectionDefinition.isShared
                 ? new SharedSectionBinding<TSection>(this.controller, this, sectionDefinition)
                 : new SectionBinding<TSection>(this, sectionDefinition);
@@ -362,11 +358,7 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
         return binding;
     }
 
-    /**
-     * Seeds the controller with the form it drives. The manager calls this straight after creating the controller,
-     * when nothing can be listening yet, so it raises nothing; once a form is held a further call does nothing, so
-     * re-seeding the same form on every render is harmless. Use `setForm` to replace a form that is already loaded.
-     */
+    /** Seeds the controller with its form, raising nothing; later calls are no-ops, so use `setForm` to replace it. */
     public load(form: TForm): void {
         if (!this._form) {
             this._form = form;

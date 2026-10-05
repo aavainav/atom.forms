@@ -19,10 +19,7 @@ interface IIssueGroup {
     readonly issues: ReadonlyArray<IRuleIssue>;
 }
 
-/**
- * Sorts the issues under a heading for the page and section they are in, in the order they were raised. A page that
- * repeats is numbered, unless the section is shared: that holds the same on every copy, so its issue is on all of them.
- */
+/** Groups the issues by page and section, in the order raised; a repeating page is numbered unless the section is shared. */
 function toGroups(issues: ReadonlyArray<IRuleIssue>, form: FormModel<any>): ReadonlyArray<IIssueGroup> {
     const groups = new Map<string, Array<IRuleIssue>>();
 

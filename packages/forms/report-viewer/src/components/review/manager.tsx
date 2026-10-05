@@ -15,10 +15,7 @@ interface IReviewManagerProps {
     onError: (message: string) => void;
 }
 
-/**
- * Mounts the review markers at the report viewer's root, and writes the comments back through the host's data manager
- * after every change. The comments themselves were loaded with the form; the panel listing them is the panel manager's.
- */
+/** Mounts the review markers and writes the comments back through the host after every change. */
 export default function ReviewManager({ controllers, dataManager, onError }: IReviewManagerProps): React.JSX.Element {
     const modalService = useService<IModalService>(IModalService);
 

@@ -5,16 +5,7 @@ import { S438Mapper } from "../../src/mapping/s438-mapper";
 import { S438FormModel } from "../../src/models/s438-form";
 import { createForm, createTrialForm } from "../fixtures/form";
 
-/**
- * A value for every field the contract publishes.
- *
- * Typed as `Required<...>` deliberately: a field added to `IS438Data` and forgotten here fails `yarn test-types`,
- * which is what stops the round trip below quietly ceasing to cover the whole contract. That is the same failure
- * the mapper's adjacent read/write pairs exist to make visible, enforced rather than reviewed.
- *
- * A pair of yes/no boxes both set true is not a citation anyone would write, but this is a test of data fidelity
- * rather than of what the form means.
- */
+/** A value for every field; `Required<...>` makes a forgotten one fail `yarn test-types`. */
 const violation: Required<IS438ViolationData> = {
     violationBloodAlcoholLevel: "0.02",
     violationCourtAppearanceRequiredNo: true,
@@ -241,10 +232,7 @@ describe("S438Mapper", () => {
     });
 
     describe("a round trip", () => {
-        /**
-         * The pair is what a mapper exists for: everything answered on the form has to survive being written out
-         * and read back. A field wired into one direction and missed in the other shows up here.
-         */
+        /** Everything answered has to survive a write and read back. */
         it("returns every field it was given, on a court citation", async () => {
             expect(mapper.extract(await mapper.populate(form, { data: courtData }))).toEqual(courtData);
         });
@@ -330,10 +318,7 @@ describe("S438Mapper", () => {
             expect(populated.getFrontPageCollection().pages).toHaveLength(3);
         });
 
-        /**
-         * The shared sections are written onto every page rather than only the first: a page created here does not
-         * go through the form controller, which is what would otherwise have copied them across.
-         */
+        /** Shared sections go onto every created page, since it skips the controller's copy. */
         it("writes the shared sections onto every page it creates", async () => {
             const populated = await mapper.populate(form, {
                 data: {

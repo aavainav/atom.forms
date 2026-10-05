@@ -26,10 +26,7 @@ export interface ISectionCollectionDefinition extends IDefinition {
 /** The section-collection properties a caller may set when declaring one; everything else is resolved from `name` or defaulted. */
 export type ISectionCollectionDefinitionOptions = Partial<Pick<ISectionCollectionDefinition, "title">>;
 
-/**
- * Represents the definition of a section that repeats a fixed number of times within one page -- a passenger
- * table's rows, say, as opposed to `SectionDefinition`, which only ever holds one instance.
- */
+/** A section repeating a fixed number of times on one page, such as a passenger table's rows. */
 export class SectionCollectionDefinition<TSection extends SectionModel = SectionModel> extends Definition implements ISectionCollectionDefinition {
     readonly count: number;
     readonly isShared: boolean = false;

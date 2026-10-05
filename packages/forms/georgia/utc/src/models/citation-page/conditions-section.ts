@@ -8,12 +8,7 @@ export interface IConditionsSection extends ISection {
 export interface IConditionsSectionModel extends IConditionsSection {
 }
 
-/**
- * Model for the conditions bar at the foot of Section II. Five columns -- weather, road, surface, traffic,
- * lighting -- are each an exclusive group answering one question. The commercial violation column beside them is
- * three separate flags, since a load can be both hazardous and commercially carried. The paper's adjacent
- * "(A) ROAD (B)" heading is held here as separate `road` and `surface` groups.
- */
+/** The conditions bar: five exclusive columns, plus three independent commercial flags. */
 export class ConditionsSectionModel extends SectionModel implements IConditionsSectionModel {
     private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(ConditionsSectionModel);
 

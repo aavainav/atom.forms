@@ -2,9 +2,7 @@ import { EventEmitter, IEvent } from "@common/event-emitter";
 import { createService, Singleton } from "@shrub/core";
 import { IModalAction, IModalCloseAction, IModalOptions, IModalResult, FModalSize } from "@forms/core";
 
-// re-export the modal types for other modules to import. IModalOptions is among them because it describes the
-// modal itself rather than this service: @forms/printing types the showModal it is handed against it, and it sits
-// below this package, so the shape has to be reachable without depending on the report viewer.
+// IModalOptions is re-exported so @forms/printing can type showModal without depending on this package
 export type { IModalAction, IModalCloseAction, IModalOptions, IModalResult, FModalSize };
 
 export const IModalService = createService<IModalService>("report-viewer-modal-service");

@@ -57,13 +57,7 @@ function describeLocks(readOnlyFields: object | undefined): string {
     return readOnlyFields ? Object.keys(readOnlyFields).join(", ") : "";
 }
 
-/**
- * Demonstrates presets: named data an officer applies to a report already under way, and saves from one. The page
- * opens a report in a chosen state, lists the presets the host gives for it beside what each sets and locks, and keeps
- * the audit log running beside the report -- narrowed to the records a preset raises -- so what applying one did, what
- * it left alone and why can be read as it happens. Presets only apply to a report that can be edited, so the report is
- * always opened as the officer.
- */
+/** Demonstrates presets: the host's presets beside the report, opened as the officer, with the audit narrowed to preset records. */
 export default function PresetsDemoPage(): React.JSX.Element {
     const [formKey, setFormKey] = useState<DemoForm>("sc432");
     const [onlyPresetRecords, setOnlyPresetRecords] = useState(true);
@@ -170,6 +164,7 @@ export default function PresetsDemoPage(): React.JSX.Element {
                         key={`${formKey}:${start}:${session}`}
                         identity={demoForm.identity}
                         dataManager={dataManager}
+                        role="author"
                         settings={{ showOptions: true, user: fry }}
                     />
                 </div>

@@ -8,17 +8,7 @@ import { createExampleDataManager } from "../example-data";
 import { findFormRouteByPath } from "../form-routes";
 import { NotFound } from "@forms/workbench";
 
-/**
- * The one route component every catalog form in this app is rendered by.
- *
- * There is no such thing as a form-specific loader any more: the report viewer takes the form's identity and the
- * host's data manager as props and does the resolving, building, populating and rendering itself, so a route that
- * knows which form it is looking at is the whole of what a host has to write. Which form that is comes from the
- * matched path, against the app's own route table -- the same table the routes were registered from.
- *
- * The ref is what lets this page ask the rendered form whether it is dirty, without the report viewer needing to
- * know anything about routing: `useBlocker` is this app's own router, held together entirely on this side.
- */
+/** The one route component every catalog form is rendered by; its ref lets `useBlocker` ask whether the form is dirty. */
 export default function FormRoutePage(): React.JSX.Element {
     const { pathname } = useLocation();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -26,16 +16,12 @@ export default function FormRoutePage(): React.JSX.Element {
 
     const route = findFormRouteByPath(pathname);
 
-    // the manager closes over the query string the form was opened with, which is what picks the fixture scenario,
-    // and can update it back -- e.g. stamping ?record=new on the url once a "new form" reset actually happens, so
-    // a refresh sees the same state instead of silently reading back whatever was last saved. it keeps the audit history
-    // and the comments too, as a host with a database would, so a report it has held shows them when it is opened
+    // the manager closes over the query string, can stamp it back, and keeps the audit and comments
     const dataManager = useMemo(() => route && createExampleDataManager(route.identity, searchParams, setSearchParams, true), [route, searchParams]);
 
     const reportViewerRef = useRef<IReportViewerComponent>(null);
 
-    // a search-param-only change (e.g. clicking "Load test data") isn't leaving the page, so only a real route
-    // change is worth checking the form's dirty state for
+    // only a real route change checks the form's dirty state
     const blocker = useBlocker(({ currentLocation, nextLocation }) =>
         currentLocation.pathname !== nextLocation.pathname && !!reportViewerRef.current?.getIsDirty());
 
@@ -66,16 +52,13 @@ export default function FormRoutePage(): React.JSX.Element {
                 await leave();
             }
         });
-        // only a real transition into "blocked" should prompt -- depending on the whole blocker object would
-        // reopen the modal on top of itself for unrelated re-renders while it is still blocked
+        // only a transition into blocked prompts
     }, [blocker.state]);
 
     if (!route) {
         return <NotFound />;
     }
 
-    // the viewer only reads its record as it mounts, so it is keyed on the load "Load test data" asks for; nothing else in
-    // the query string remounts it, or starting a new form, which stamps ?record=new, would. a ?template= is the one
-    // thing it starts a new report from as it mounts, in place of opening one. the officer is Fry
-    return <ReportViewer key={searchParams.get("load") ?? undefined} ref={reportViewerRef} identity={route.identity} dataManager={dataManager} settings={{ showOptions: true, user: fry }} template={searchParams.get("template") ?? undefined} />;
+    // keyed on "Load test data"'s load, so nothing else in the query string remounts it
+    return <ReportViewer key={searchParams.get("load") ?? undefined} ref={reportViewerRef} identity={route.identity} dataManager={dataManager} role="author" settings={{ showOptions: true, user: fry }} template={searchParams.get("template") ?? undefined} />;
 }

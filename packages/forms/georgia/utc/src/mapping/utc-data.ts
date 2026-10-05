@@ -1,10 +1,6 @@
 import { IOptionValue } from "@forms/core";
 
-/**
- * The Section II boxes belonging to one charge, differing page to page. The offense is the charge itself; the
- * speed detection and DUI test boxes are its evidence -- the radar reading belongs to the speeding ticket, the
- * breath test to the DUI one, not to every ticket written at the stop.
- */
+/** The Section II boxes of one charge: the offense and its evidence. */
 export interface IGAUTCViolationData {
     /** Section II - the "DUI" box, ticked when the citation charges driving under the influence. */
     readonly duiCharged?: boolean;
@@ -60,24 +56,9 @@ export interface IGAUTCViolationData {
     readonly violationVascar?: boolean;
 }
 
-/**
- * The data contract for a Georgia uniform traffic citation, summons, and accusation record.
- *
- * Flat and entirely optional, in the shape a host maps its own record into. Each field is named for the box it
- * fills, prefixed by its section, with the doc comment naming the printed label.
- *
- * An unticked checkbox is **absent**, not `false` -- a record with neither half of a YES/NO pair answered is an
- * unasked question, not a "no". Option boxes carry an `IOptionValue`, the code and description together.
- */
+/** The GA UTC data contract, flat and optional; an unticked box is absent, not `false`. */
 export interface IGAUTCData extends IGAUTCViolationData {
-    /**
-     * The violations beyond the first, one per further citation page.
-     *
-     * A citation prints one offense per page, so three charges produce three pages. Violator, vehicle, conditions,
-     * location and officer stay flat and identical across all of them; only the Section II boxes (offense, speed
-     * detection, DUI test) differ per page. The first violation stays in the flat fields, so a record written
-     * before a citation could carry multiple charges round-trips unchanged.
-     */
+    /** The charges beyond the first, one per further citation page; only Section II differs per page. */
     readonly additionalViolations?: ReadonlyArray<IGAUTCViolationData>;
     /** Section V - the arresting officer's signature on the certification. */
     readonly certificationOfficerSignature?: string;

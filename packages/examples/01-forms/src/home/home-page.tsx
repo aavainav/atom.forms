@@ -65,11 +65,7 @@ interface IHomeLinkProps {
     readonly version?: string;
 }
 
-/**
- * Lists every catalog form, alphabetically, alongside the route this app knows for it, and beneath each the templates
- * the host offers for starting one. A form with no entry in the route table is listed rather than dropped, so
- * registering a form's bootstrapper without adding its route shows up as a visible gap instead of a silently missing row.
- */
+/** Lists every catalog form with its route and templates; one without a route is listed, not dropped. */
 async function getFormLinks(catalogItems: Map<string, IFormCatalogItem>): Promise<Array<IHomeLinkProps>> {
     const links: Array<IHomeLinkProps> = [];
 
@@ -82,9 +78,7 @@ async function getFormLinks(catalogItems: Map<string, IFormCatalogItem>): Promis
         links.push({
             description: catalogItem.description,
             disabledReason,
-            // starts every form new rather than mid-way through whatever was last saved for it -- from the host's
-            // default template when it has one, or else as the form makes it; the "Load test data" option is how
-            // to fill one in once it's open
+            // starts every form new, from the default template when there is one
             path: path && `${path}?${standard ? `template=${encodeURIComponent(standard.id)}` : "record=new"}`,
             title: catalogItem.name,
             version: catalogItem.version
@@ -99,11 +93,7 @@ async function getFormLinks(catalogItems: Map<string, IFormCatalogItem>): Promis
     return links;
 }
 
-/**
- * One row in a list. The href makes it a real anchor, so the url shows on hover, while a plain click is routed by
- * react-router without reloading the app. A modified click is left to the browser, so ctrl/cmd/shift still open the
- * route in a new tab or window the way they would on any other link.
- */
+/** One row in a list: a real anchor routed by react-router, with modified clicks left to the browser. */
 function HomeLink({ className, description, disabledReason, isTemplate, path, title, version }: IHomeLinkProps): React.JSX.Element {
     const navigate = useNavigate();
 

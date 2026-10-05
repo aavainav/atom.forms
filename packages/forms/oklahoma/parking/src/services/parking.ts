@@ -11,11 +11,7 @@ import { OKParkingValueListId } from "../value-lists";
 
 export const IOKParkingService = createService<IOKParkingService>("forms-ok-parking-service");
 
-/**
- * Backs the Oklahoma City parking violation form. Every value list its option fields draw on is reached through
- * here rather than imported by the component that renders it, so components speak the form's language -- counties,
- * states, makes -- while a host can serve any list from elsewhere by registering over its id.
- */
+/** Backs the OKC parking form, reaching every value list its option fields draw on by id. */
 export interface IOKParkingService {
     /** Returns a new detail page with the dropped person data applied to the registered owner section. */
     applyOwnerDropzone(page: DetailPageModel, dropzone: Dropzone): DetailPageModel;
@@ -100,8 +96,7 @@ export class OKParkingService implements IOKParkingService {
 
         const pages = controller.form.get<PageCollection>(formSchema.citationPage).getPages<CitationPageModel>();
 
-        // the chosen violations go into the first page with no violation on it, and then onto pages after that, so
-        // picking again adds to the citation rather than rewriting it
+        // fills the first empty page, then adds pages, so picking again adds rather than rewrites
         const empty = pages.findIndex(page => page.getViolationSection().getCode().getIsEmpty() && page.getViolationSection().getDescription().getIsEmpty());
         const start = empty < 0 ? pages.length : empty;
 
@@ -110,9 +105,7 @@ export class OKParkingService implements IOKParkingService {
             await controller.addPage(formSchema.citationPage);
         }
 
-        // the date, time and location of the violation sit in the violation section alongside the code, so they are
-        // not carried across by the shared-section copy; one ticket run produces one date, time and place however
-        // many violations come out of it, so they are taken from the first page
+        // the date, time and location are copied from the first page, one run giving one of each
         const first = controller.form.get<PageCollection>(formSchema.citationPage).pages[0] as CitationPageModel;
         const date = first.getViolationSection().getDate().getValue();
         const time = first.getViolationSection().getTime().getValue();
@@ -135,8 +128,7 @@ export class OKParkingService implements IOKParkingService {
 
                 let result = page.set(page.violationSection, updated);
 
-                // the fine is printed in the payment block rather than beside the violation, so a violation
-                // carrying one writes both sections; one that does not leaves the amount for the clerk
+                // a fine is written into the payment block too; without one the clerk fills it
                 if (violation.fine !== undefined) {
                     const payment = result.getPaymentSection();
                     result = result.set(result.paymentSection, payment.set(payment.amountDue, lock(payment.getAmountDue().setValue(violation.fine))));
@@ -165,9 +157,7 @@ export class OKParkingService implements IOKParkingService {
         const fields = dropzone.getFields();
         const makeField = fields[VehicleDropzoneFields.make];
 
-        // the dropzone carries the name the drop arrived with and no code; a name the list does not recognize is
-        // cleared rather than carried onto the form, since a make the record cannot resolve is worse than one the
-        // user picks themselves
+        // an unrecognized name is cleared rather than carried onto the form
         const make = makeField && await this.valueListService.findByDescription(
             ValueListId.vehicleMake,
             (<IOptionValue>makeField.getValue()).description);

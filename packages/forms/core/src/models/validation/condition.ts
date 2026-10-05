@@ -1,11 +1,6 @@
 import type { IRuleContext } from "./rule-context";
 
-/**
- * Defines a condition that decides whether a rule applies, rather than whether a field is valid.
- *
- * Conditions are evaluated against the same context as the rule they gate, so a condition can read any field
- * reachable from that scope.
- */
+/** A condition deciding whether a rule applies, read against the rule's own context. */
 export interface ICondition {
     /** The name of the condition. */
     readonly name: string;

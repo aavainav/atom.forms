@@ -3,10 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { PageModel } from "../../src/models/page";
 import { PageCollection } from "../../src/models/page-collection";
 
-/**
- * The collection only ever reads a page's id, so a stub is enough here and keeps the test about the collection
- * rather than about how a page is built.
- */
+/** The collection reads only a page's id, so a stub will do. */
 function page(id: string): PageModel {
     return { id } as PageModel;
 }

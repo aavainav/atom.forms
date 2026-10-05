@@ -46,10 +46,7 @@ function defineForm<TData extends object>(form: IExampleForm<TData>): IExampleFo
     return form;
 }
 
-/**
- * The fixtures each form is served from. A form with no entry here simply gets no data manager, so `ok/parking` and
- * `ok/traffic` render empty rather than quietly borrowing another form's fixture.
- */
+/** The fixtures each form is served from; a form with none gets no data manager. */
 const forms: ReadonlyArray<IExampleForm<any>> = [
     defineForm<IGAUTCData>({
         identity: { name: "GA Uniform Traffic Citation", version: "1.0" },
@@ -75,8 +72,7 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
         type: "none",
         records: mockPublicContactOrWarningRecords,
         presets: [
-            // this agency only ever issues warnings out of Columbia, so a new record's agency name is a settled fact
-            // and locked; the city stays editable in case an officer is typing up a record for a different one.
+            // the agency name is settled and locked; the city stays editable
             {
                 id: "columbia-pd",
                 title: "Columbia Police Department",
@@ -117,9 +113,7 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
                     conditionsWeatherFirst: { value: "02", description: "RAIN" }
                 }
             },
-            // sets data on more than one page, each list paired with the report's by position; the pedestrian is a person
-            // page and not a unit page, as the fixtures have it. headerUnitCount is left to the officer: whether a
-            // non-motorist counts is the agency's rule
+            // sets data on several pages, paired by position; headerUnitCount is left to the officer
             {
                 id: "mv-and-pedestrian",
                 title: "Motor vehicle and pedestrian",
@@ -146,10 +140,7 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
         type: "citation",
         records: mockCitations,
         presets: [
-            // a second form locking a field, on a different section, to show that locking follows whichever keys a
-            // host names rather than being wired up per form: this agency's citations are always returnable to the
-            // one municipal court, so its name is stamped and locked while the trial date and time stay editable. it is
-            // laid under whichever blank form the officer picks, so it names the court on both copies.
+            // the court is stamped and locked, under either blank form; the trial date and time stay editable
             {
                 id: "columbia-court",
                 title: "Columbia Municipal Court",
@@ -185,9 +176,7 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
                 data: { violationDescription: "Failure to stop at a stop sign", violationSectionNumber: "56-05-2110" }
             }
         ],
-        // the ticket number is the host's to give, so every new citation is dealt the next in the sequence, and it is
-        // locked: an officer cannot correct a number that was issued. the form stamps none of its own. the host isn't
-        // told which blank form the officer picked, so the number goes onto both copies and the form keeps the one it is on.
+        // deals the next ticket number, locked, onto both copies; the form keeps the one it is on
         assign: identity => {
             const ticketNumber = nextTicketNumber(identity);
 
@@ -200,36 +189,7 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
     })
 ];
 
-/**
- * Builds the data manager for one form, demonstrating what a host hands the report viewer: a `read` that turns
- * whatever the host holds into the target form's contract, and a `write` that takes back what the form gives.
- * Neither the form packages nor the report viewer know anything about sessionStorage or this fixture table.
- *
- * `write` stores to sessionStorage and `read` prefers a stored record over the fixture, so the whole round trip
- * shows without a server: load, edit, save, reload. With no `?record=` and nothing saved, `read` returns nothing
- * and the form opens blank.
- *
- * Switch scenarios with `?record=full`/`?record=minimal`; clear a saved record with `&reset=1`. `?record=new`
- * starts a new report from the form's default template, if it has one, locking whichever fields are settled -- e.g.
- * `/sc/432?record=new&reset=1` -- and `?template=` starts one from a named template, which the route page hands
- * the report viewer to start from. The report viewer's own "New Form" option reaches this the same way via
- * `reason: "new"`, and `read` stamps `?record=new`, and the template the user picked, onto the url then, so a
- * refresh doesn't silently read back whatever was last saved.
- *
- * A template is built from the presets it names, laid down in order, and then its own data on top, all over what
- * the form's `assign` deals every new report -- S438's ticket number. The report viewer is handed only the finished
- * record: putting one together is the host's business, not its.
- *
- * `?record=held` is a report the host has been keeping: the full fixture with an id, a status, the history its
- * workflow has made, and the audit history and comments the people who worked on it left, all handed over in the one
- * `read`. "Load test data" (`forms/load-test-data-option.tsx`) is the interactive equivalent.
- *
- * With `keepsHistory` the manager also has a `writeAudit` and a `writeComments`, so that a host that keeps them is
- * shown: they are stored beside the record and come back with it. Without it the audit history and the comments last
- * only as long as the form is on screen, which is all a demo that has no use for them needs.
- *
- * A form this host holds no fixtures for gets **no manager at all** -- a blank, unsaveable form.
- */
+/** Builds the data manager for one form from fixtures and sessionStorage, with `?record=`, `?template=` and `&reset=1` picking what it reads. */
 export function createExampleDataManager(identity: IFormIdentity, searchParams: URLSearchParams, setSearchParams: SetURLSearchParams, keepsHistory = false): IReportViewerDataManager | undefined {
     const form = forms.find(entry => entry.identity.name === identity.name && entry.identity.version === identity.version);
 
@@ -249,8 +209,7 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
 
             if (reason === "new" || scenario === "new") {
                 if (reason === "new") {
-                    // stamp the url with the state actually on screen, so a refresh sees the same new form, from the
-                    // same template, instead of silently reading back whatever was last saved or the "full" fixture
+                    // stamps the url with what is on screen, so a refresh reads the same new form back
                     const stamped = new URLSearchParams(searchParams);
                     stamped.set("record", "new");
 
@@ -272,16 +231,13 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
                     setKept(form.identity, "comments", []);
                 }
 
-                // a new record starts from the template it was asked for, or else the host's default one, ignoring
-                // whatever is saved for the record being replaced -- a stale record surviving into a "new" one is
-                // exactly what `reason` prevents. a form with no default template starts as the form makes it
+                // a new record starts from the asked or default template, never a stale saved record
                 return resolveTemplate(form, template ?? templates?.find(entry => entry.isDefault)?.id);
             }
 
             const saved = getSavedData(form.identity);
             if (saved) {
-                // the status and the workflow history are kept beside the record, so they come back with it, and so do
-                // the audit history and the comments when the host keeps them
+                // the status, workflow history, audit and comments are kept beside the record
                 return {
                     ...(keepsHistory ? { audit: getKept<AuditRecord>(form.identity, "audit"), comments: getKept<IReviewComment>(form.identity, "comments") } : {}),
                     data: saved,

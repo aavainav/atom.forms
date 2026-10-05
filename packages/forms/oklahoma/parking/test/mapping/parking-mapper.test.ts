@@ -5,12 +5,7 @@ import { OKParkingFormModel } from "../../src/models/parking-form";
 import { OKParkingMapper } from "../../src/mapping/parking-mapper";
 import { createForm } from "../fixtures/form";
 
-/**
- * A value for every field the contract publishes.
- *
- * Typed as `Required<...>` deliberately: a field added to `IOKParkingData` and forgotten here fails
- * `yarn test-types`, which is what stops the round trip below quietly ceasing to cover the whole contract.
- */
+/** A value for every field; `Required<...>` makes a forgotten one fail `yarn test-types`. */
 const violation: Required<IOKParkingViolationData> = {
     paymentAmountDue: 25,
     paymentDueDate: "02/28/2026",
@@ -73,10 +68,7 @@ describe("OKParkingMapper", () => {
     });
 
     describe("a round trip", () => {
-        /**
-         * The pair is what a mapper exists for: everything answered on the form has to survive being written out
-         * and read back. A field wired into one direction and missed in the other shows up here.
-         */
+        /** Everything answered has to survive a write and read back. */
         it("returns every field it was given", async () => {
             expect(mapper.extract(await mapper.populate(form, { data }))).toEqual(data);
         });

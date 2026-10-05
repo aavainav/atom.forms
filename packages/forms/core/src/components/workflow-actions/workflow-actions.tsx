@@ -30,12 +30,7 @@ interface IFWorkflowActionsProps {
     onSelect: (transition: IAvailableTransition, user: IActor) => void;
 }
 
-/**
- * An icon button for each transition given, disabled and tooltipped with why while it can't be made -- tooltipped
- * with its title otherwise, since the button itself carries no text. Purely presentational -- which transitions
- * there are, how many comments are open and who is acting are all given as props, and a click just reports which
- * transition was chosen. Validating, confirming, saving and applying it belong to whoever renders this.
- */
+/** An icon button per transition, tooltipped with its title or why it is blocked; a click only reports the choice. */
 export default function FWorkflowActions({ onSelect, openComments, transitions, user }: IFWorkflowActionsProps): React.JSX.Element {
     return (
         <FFormStackPanel direction="horizontal">
@@ -55,8 +50,7 @@ export default function FWorkflowActions({ onSelect, openComments, transitions, 
 
                 return (
                     <div key={available.id} className={index === 0 ? undefined : "ms-2"}>
-                        {/* a disabled button raises no mouse events, so its tooltip sits on a wrapper when blocked;
-                            bootstrap reads a tooltip's title once, when it is built, so a new reason needs a new tooltip */}
+                        {/* a disabled button raises no mouse events, so the tooltip wraps it, keyed on its reason */}
                         {blocker
                             ? <FTooltip key={blocker} title={blocker} placement="top"><span className="d-inline-block">{button}</span></FTooltip>
                             : <FTooltip title={available.transition.title} placement="top">{button}</FTooltip>}

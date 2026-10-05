@@ -21,13 +21,7 @@ import { ViolationSectionModel } from "../models/citation-page/violation-section
 import { ViolatorSectionModel } from "../models/citation-page/violator-section";
 import { IGAUTCData, IGAUTCViolationData } from "./utc-data";
 
-/**
- * Maps the Georgia uniform traffic citation to and from the data contract it publishes.
- *
- * Each section's read sits directly above its write below, so a forgotten field shows up in the same diff.
- * `populate` is synchronous, since neither page repeats and nothing here has to create one. Each half of a
- * YES/NO pair is written independently, so a record answering neither stays unanswered rather than reading as no.
- */
+/** Maps the GA UTC to and from its data contract, each section's read above its write; each half of a YES/NO pair is written independently. */
 export class GAUTCMapper extends FormMapper<GAUTCFormModel, IGAUTCData> {
     /** Returns the form's current values as its data contract, emitting only the fields this form owns. */
     public extract(form: GAUTCFormModel): IGAUTCData {
@@ -544,13 +538,7 @@ export class GAUTCMapper extends FormMapper<GAUTCFormModel, IGAUTCData> {
     }
 
     /** Returns a new form with the data applied to its twelve citation page sections. */
-    /**
-     * Returns a form with the data applied to its citation pages, creating a page per further violation.
-     *
-     * Shared sections are written onto every page, not just the first, since a page created here bypasses the
-     * form controller that would otherwise copy them across. Pages beyond `additionalViolations` are left alone
-     * rather than removed, so a record naming fewer charges never silently discards a page an officer added.
-     */
+    /** Applies the data to the citation pages, adding one per further violation and writing shared sections onto each; extra pages are left alone. */
     private async populateCitationPage(form: GAUTCFormModel, data: IGAUTCData, readOnlyFields?: ReadOnlyFields<IGAUTCData>): Promise<GAUTCFormModel> {
         const additional = data.additionalViolations ?? [];
 
@@ -574,8 +562,7 @@ export class GAUTCMapper extends FormMapper<GAUTCFormModel, IGAUTCData> {
             updated = updated.set(updated.summonsSection, this.populateSummons(updated.getSummonsSection(), data, readOnlyFields));
             updated = updated.set(updated.certificationSection, this.populateCertification(updated.getCertificationSection(), data, readOnlyFields));
 
-            // Section II is what differs page to page; the first charge comes from the flat fields and the rest
-            // from the array, and a page the data does not reach keeps what it holds
+            // Section II differs per page: the first charge is flat, the rest from the array
             const violation = index === 0 ? data : additional[index - 1];
             if (violation) {
                 updated = updated.set(updated.violationSection, this.populateViolation(updated.getViolationSection(), violation));

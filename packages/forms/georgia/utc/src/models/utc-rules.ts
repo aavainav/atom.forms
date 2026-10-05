@@ -36,11 +36,7 @@ const zipCodePattern = /^\d{5}(-\d{4})?$/;
 /** The largest speed the citation accepts, high enough for any clocked vehicle and low enough to catch a mistyped one. */
 const maximumSpeed = 300;
 
-/**
- * Builds the validation rules. Only the boxes an officer must complete before serving are required -- the court
- * page has no required rules at all, since it's completed by the clerk and judge days later, and an officer
- * saving a citation shouldn't be told the disposition is missing.
- */
+/** Builds the rules; only what an officer completes before serving is required, so the court page has none. */
 export function createRuleCollection(schema: GAUTCFormSchema): RuleCollection {
     const certification = schema.certificationFields;
     const header = schema.headerFields;
@@ -123,8 +119,7 @@ export function createRuleCollection(schema: GAUTCFormSchema): RuleCollection {
         new RequiredFieldRule(offense.offenseCompanionCitation, "The companion citation number or name is required when there is a companion case")
             .when(new FieldValueCondition(offense.offenseCompanionCaseYes, ComparisonOperator.equals, true)),
 
-        // the conditions bar is a set of optional observations - the citation is valid with none of them ticked -
-        // so nothing in that section carries a rule
+        // the conditions bar is optional, so it has no rules
         new RequiredFieldRule(location.locationCity, "City is required"),
         new MaxLengthFieldRule(location.locationCity, 0, 30, "City cannot be more than 30 characters"),
         new RequiredFieldRule(location.locationCounty, "County is required"),

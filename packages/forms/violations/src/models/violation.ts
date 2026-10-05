@@ -7,13 +7,7 @@ export interface IViolation {
     /** The violation as it reads on the citation. */
     readonly description: string;
 
-    /**
-     * The group the code list files the violation under, e.g. "Speed" or "Licence & registration".
-     *
-     * Free text, not an enum: the grouping belongs to the publishing agency, and jurisdictions divide codes
-     * differently. A list with none simply isn't filterable by category, which is why the selector only offers
-     * the control once a list turns out to have them.
-     */
+    /** The group the code list files the violation under, e.g. "Speed"; free text, as each agency groups differently. */
     readonly category?: string;
 
     /** The scheduled fine, where the jurisdiction publishes one. */
@@ -46,8 +40,7 @@ export function toViolations(rows: ReadonlyArray<ViolationRow>): Array<IViolatio
     return rows.map(([id, code, description, category, statute, fine, points, isLocalOrdinance, requiresCourtAppearance]) => {
         const violation: Record<string, unknown> = { id, code, description };
 
-        // an absent field is left off rather than written as undefined, so a form asking whether the violation
-        // carries a fine gets the same answer from a generated row and a hand-registered one
+        // absent fields are left off, so generated and hand-registered rows answer alike
         if (category !== undefined) { violation.category = category; }
         if (statute !== undefined) { violation.statute = statute; }
         if (fine !== undefined) { violation.fine = fine; }

@@ -5,10 +5,7 @@ import { FButton, FIcon, FTooltip } from "@forms/core";
 import { TemplatePicker, ITemplateChoice } from "./template-picker";
 import { IModalService, INotificationService, IReportTemplate, IReportViewerOptionProps, IReportViewerService } from "../../services";
 
-/**
- * Defines the option for resetting the current form to a blank instance, applying whatever defaults the data manager
- * supplies for a new record. A host that offers templates has the user pick one first.
- */
+/** The option resetting the form to a blank one, from a template the user picks when the host offers some. */
 export const NewFormOption = ({ catalogItem, controllers, dataManager, title }: IReportViewerOptionProps): React.JSX.Element => {
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
@@ -40,8 +37,7 @@ export const NewFormOption = ({ catalogItem, controllers, dataManager, title }: 
             return { template: selected };
         }
 
-        // a form with variants always asks, with its default variant selected: the variant shapes the pages, and the
-        // host's default template is laid over whichever is picked, so that template isn't listed on its own
+        // a form with variants always asks, with its default variant selected and the host's default template laid under it
         let chosen: ITemplateChoice = hasVariants ? { template: selected, variant: controllers.getFormController().form.getDefaultVariant()!.id } : { template: selected };
 
         return new Promise(resolve => {

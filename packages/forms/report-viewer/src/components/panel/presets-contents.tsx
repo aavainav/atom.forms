@@ -26,11 +26,7 @@ function describeVariants(preset: IReportPreset<any>, form: FormModel<any>): str
     return `For the ${titles.join(" or ")} form`;
 }
 
-/**
- * What the presets panel shows: the presets to choose from and what one would do, and the step saving one. Beside the
- * form, so that it fills in as presets are applied. Whoever mounts it supplies the off-canvas around it, and mounts it
- * only while the panel is open, so it starts afresh each time.
- */
+/** What the presets panel shows: the presets, what one would do, and the step saving one. */
 export function PresetsContents({ controllers, dataManager, onClose, onError }: IPresetsContentsProps): React.JSX.Element {
     const modalService = useService<IModalService>(IModalService);
     const presetService = useService<IPresetService>(IPresetService);

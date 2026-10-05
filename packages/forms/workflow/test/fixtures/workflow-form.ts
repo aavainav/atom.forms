@@ -1,10 +1,7 @@
 import { defineWorkflow, withChanges, FormDefinition, FormModel } from "@forms/core";
 import type { IWorkflow } from "@forms/core";
 
-/**
- * A form with no pages and four transitions, one of each kind: one that runs an effect, one that needs an open
- * comment, one that needs none open, and one made in a different mode. Approving and issuing both close the form.
- */
+/** A form with no pages and one transition of each kind: an effect, needs a comment, needs none open, and another mode. */
 export class WorkflowStubForm extends FormModel<any> {
     public readonly workflow: IWorkflow = testWorkflow;
     public readonly wasStamped: boolean = false;

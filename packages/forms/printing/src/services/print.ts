@@ -73,8 +73,7 @@ export class PrintService implements IPrintService, IPrintRegistrationService {
             return [...profiles];
         }
 
-        // every form prints, whether or not it has been given copies of its own; the fallback is the whole form,
-        // which is also what a form whose parts are not yet known should print
+        // a form with no copies of its own prints whole
         return [{
             id: allPagesProfileId,
             name: "All pages",
@@ -88,8 +87,7 @@ export class PrintService implements IPrintService, IPrintRegistrationService {
         const profile = this.getProfile(catalogItem, request.profileId);
         const layout = request.layout ?? profile.layout ?? "top-down";
 
-        // a pair of pages beside one another is half again as wide as a sheet is tall, so a side-by-side copy that
-        // names no orientation is turned on its side rather than being scaled down to a quarter of its size
+        // a side-by-side copy with no orientation is turned landscape rather than shrunk
         const orientation = profile.orientation ?? this.options.orientation ?? (layout === "side-by-side" ? "landscape" : "portrait");
         const paper = profile.paper ?? this.options.paper ?? "letter";
         const margin = this.options.margin ?? defaultMargin;
@@ -111,8 +109,7 @@ export class PrintService implements IPrintService, IPrintRegistrationService {
             await this.waitForLayout();
 
             if (profile.scale === undefined) {
-                // the pages have to be laid out before they can be measured, so the scale that fits them onto the
-                // sheet is applied as a second pass over the layout the first one produced
+                // the pages are laid out first, then scaled to fit in a second pass
                 printController.begin({ layout, pageNames: profile.pages, scale: this.getScale(layout, orientation, paper, margin) });
                 await this.waitForLayout();
             }
@@ -120,8 +117,7 @@ export class PrintService implements IPrintService, IPrintRegistrationService {
             window.print();
         }
         finally {
-            // window.print() blocks until the print dialog is dismissed, so by here the sheets have been rendered
-            // and the form can go back to the way it was
+            // window.print() blocks until the dialog closes, so the sheets are done
             printController.end();
             this.removePageRules();
 
@@ -132,8 +128,7 @@ export class PrintService implements IPrintService, IPrintRegistrationService {
     }
 
     registerProfiles(identity: IFormIdentity, profiles: ReadonlyArray<IPrintProfile>): void {
-        // copies are always looked up against a resolved catalog item, which names a concrete version, so a set
-        // registered without one could never be matched and would surface as a form that silently prints whole
+        // a set registered without a version could never match a resolved item
         if (!identity.version) {
             throw new Error(`Print profiles must be registered with the version of the form they belong to, but those for ${identity.name} named none.`);
         }
@@ -196,26 +191,19 @@ export class PrintService implements IPrintService, IPrintRegistrationService {
         const printableWidth = (orientation === "landscape" ? sheetHeight : sheetWidth) - inset;
         const printableHeight = (orientation === "landscape" ? sheetWidth : sheetHeight) - inset;
 
-        // a top-down copy puts each page on its own sheet, so only the widest page has to fit; a side-by-side one
-        // has to fit the whole row, gaps included
+        // top-down fits the widest page; side-by-side fits the whole row with gaps
         const contentWidth = layout === "side-by-side"
             ? pages.reduce((total, page) => total + page.offsetWidth, 0) + pageGap * (pages.length - 1)
             : Math.max(...pages.map(page => page.offsetWidth));
 
         const widthScale = printableWidth / contentWidth;
 
-        // height is only binding for a side-by-side copy, where fitting the pages onto the one sheet is the whole
-        // point of asking for it. a form page is far taller than it is wide - taller than a sheet, on the longer
-        // citations - so holding a top-down copy to the height of a sheet as well would shrink it to a third of its
-        // size for no gain: its pages already start on a fresh sheet, and one that runs long simply continues onto
-        // the next, which is what printing a long page normally does.
+        // height binds only side-by-side; a long top-down page just continues onto the next sheet
         const heightScale = layout === "side-by-side"
             ? printableHeight / Math.max(...pages.map(page => page.offsetHeight))
             : 1;
 
-        // a page is only ever shrunk to fit: printing a short form blown up to fill the sheet would be a surprise.
-        // the safety factor is applied before the cap, so a copy that already fits comfortably still prints at its
-        // natural size rather than being shrunk for no reason.
+        // only ever shrunk, never enlarged; the safety factor applies before the cap
         return Math.min(widthScale * fitSafetyFactor, heightScale * fitSafetyFactor, 1);
     }
 
@@ -236,8 +224,7 @@ export class PrintService implements IPrintService, IPrintRegistrationService {
 
     /** Waits for the browser to lay out the pages the print controller has just asked for. */
     private waitForLayout(): Promise<void> {
-        // the first frame runs before the render the controller scheduled has been painted, so the measurements are
-        // taken on the second
+        // measured on the second frame, once the scheduled render has painted
         return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     }
 }

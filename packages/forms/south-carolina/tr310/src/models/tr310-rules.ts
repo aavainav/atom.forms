@@ -107,8 +107,7 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         new RequiredFieldRule(junction.junctionRelation, "Relation to Junction is required"),
         new RequiredFieldRule(junction.junctionSchoolBusRelated, "School Bus Related is required"),
 
-        // work zone - the detail is only owed once the collision is recorded as work zone related, so a collision
-        // that happened nowhere near one never demands it
+        // work zone: the detail is owed only once it is work zone related
         new RequiredFieldRule(workZone.workZoneRelated, "Work Zone Related is required"),
         new RequiredFieldRule(workZone.workZoneCrashLocation, "Crash in Work Zone is required for a work zone collision").when(isWorkZoneRelated),
         new RequiredFieldRule(workZone.workZoneType, "Type of Work Zone is required for a work zone collision").when(isWorkZoneRelated),
@@ -121,8 +120,7 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         new MaxLengthFieldRule(collisionOfficer.collisionOfficerRank, 0, 6, "Rank cannot be more than 6 characters"),
         new MaxLengthFieldRule(collisionOfficer.collisionOfficerCjaNumber, 0, 10, "CJA Number cannot be more than 10 characters"),
 
-        // person - these are evaluated once per person page, each against its own page, so a report with three
-        // people reports the violations of all three
+        // person: evaluated per person page
         new RequiredFieldRule(personHeader.personHeaderPersonNumber, "Person Number is required"),
         new RequiredFieldRule(personHeader.personHeaderUnitNumber, "Unit Number is required"),
         new RequiredFieldRule(personHeader.personHeaderPersonType, "Person Type is required"),

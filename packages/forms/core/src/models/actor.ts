@@ -1,7 +1,4 @@
-/**
- * Who did something to a report: a user, as the host identifies them. It is copied onto what the user does rather than
- * looked up later, so a report keeps who they were when they acted -- a change of rank afterwards does not rewrite it.
- */
+/** Who did something to a report, copied onto what they did so later changes do not rewrite it. */
 export interface IActor {
     /** The agency the user serves, as the host names it: its name, or its identifier. */
     readonly agency?: string;

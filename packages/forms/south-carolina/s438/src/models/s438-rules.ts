@@ -24,12 +24,7 @@ export const datePattern = /^(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])\/\d{4}$/;
 /** Matches a military time written `hhmm`. */
 export const militaryTimePattern = /^([01]\d|2[0-3])[0-5]\d$/;
 
-/**
- * Matches a violation section number: a state statute, or a city or county ordinance beginning "ORD.". A statute is
- * title-chapter-section (`xx-xx-xxxx`, per SCDMV); the list the selector writes from also carries 3-digit chapters and
- * sections and subsections written every which way -- `16-11-0910 (A)`, `44-53-0370(E)(1)(A)1` -- so only the
- * numbers up front are checked, and whatever follows them is left alone.
- */
+/** A statute (`xx-xx-xxxx`) or an "ORD." ordinance; only the leading numbers are checked. */
 export const violationSectionPattern = /^(\d{2}-\d{2,3}-\d{3,4}(?![\d-]).*|ORD\..+)$/;
 
 /** Matches a street that does not begin with a PO Box, which cannot be a violator's address. */
@@ -515,8 +510,7 @@ function createCourtRules(schema: S438FormSchema): Array<Rule> {
         new MaxLengthFieldRule(schema.trialHeaderFields.trialHeaderNotes, 0, 50, "Notes cannot be more than 50 characters"),
         new PatternFieldRule(officer.trialArrestingOfficerDateBailReceived, datePattern, "Date bail received must be formatted mm/dd/yyyy"),
         new MaxLengthFieldRule(officer.trialArrestingOfficerBailReceivedBy, 0, 50, "By cannot be more than 50 characters"),
-        // the court fills this in, so it is asked for only once the court has recorded a disposition -- until then the
-        // citation is still the officer's, who has no answer to give
+        // asked for only once the court has recorded a disposition
         new RequiredSelectionRule(caseBefore[0], caseBefore, "Choose the court the case went before")
             .when(new FieldValueCondition(information.trialCourtInformationDispositionDate, ComparisonOperator.isNotEmpty)),
         new MaxLengthFieldRule(information.trialCourtInformationCourtIfDifferent, 0, 50, "Name of the trial court cannot be more than 50 characters"),

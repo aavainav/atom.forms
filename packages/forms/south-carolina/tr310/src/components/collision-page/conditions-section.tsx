@@ -21,8 +21,7 @@ export const ConditionsSection = ({ binding }: IConditionsSectionProps): React.J
     const loadRoadSurfaceOptions = useCallback(() => tr310Service.getRoadSurfaceConditionOptions(), [tr310Service]);
     const loadMannerOptions = useCallback(() => tr310Service.getMannerOfCollisionOptions(), [tr310Service]);
 
-    // the form records up to two weather conditions against a single printed legend, so the two boxes sit side by
-    // side above the one list rather than each repeating it
+    // two weather boxes side by side above one shared legend
     const weatherOptions = useOptions(loadWeatherOptions);
 
     return (

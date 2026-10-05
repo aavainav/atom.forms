@@ -18,15 +18,7 @@ export interface ICompositeRule extends IRule {
     getRules(): Array<Rule>;
 }
 
-/**
- * A validation rule that groups other rules under a logical operator.
- *
- * `and` reports every issue its rules produce, each keeping its own rule's message. `or` reports nothing once one
- * rule passes; if all fail, it reports their issues, replaced by the group's own message if it was given one.
- *
- * The rules needn't share a field, so a group can express a requirement spanning several -- e.g. one of two
- * fields being filled in.
- */
+/** Groups rules under `and` (every issue) or `or` (none once one passes, else theirs or the group's message). */
 @RegisterRule(CompositeRule.name)
 export class CompositeRule extends Rule implements ICompositeRule {
     readonly operator: LogicalOperator;

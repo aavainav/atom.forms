@@ -21,11 +21,7 @@ export interface IVehicleDropzone extends IDropzone<IImportableVehicle> {
 export class VehicleDropzone extends Dropzone<IImportableVehicle> implements IVehicleDropzone {
     readonly type: DraggableItemType = "vehicle";
 
-    /**
-     * Make and model take fields of any type, not string fields, since a form may hold them as a value-list code
-     * rather than free text. A form that does must override {@link onDrop} -- the dropped data carries a name
-     * with no code, and resolving that name is the form's own business.
-     */
+    /** Make and model take any field type; a form holding them as codes must override {@link onDrop}. */
     constructor(
         page: PageModel,
         section: SectionModel,

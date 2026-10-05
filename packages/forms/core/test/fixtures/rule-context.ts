@@ -4,13 +4,7 @@ import type { IRuleContext } from "../../src/models/validation/rule-context";
 
 type AnyFieldDefinition = FieldDefinition<FieldModel<TValueType>>;
 
-/**
- * A context that answers every field lookup with the one field it was given.
- *
- * `IRuleContext` declares `form`, `page` and `getField`, but no rule and no condition reads `form` or `page` --
- * only `getField` -- so a rule can be exercised against a single field without building a form at all. The real
- * `RuleContext` needs a fully built form and is only reached through `RulesController.validate`.
- */
+/** A context answering every lookup with the one field given, since rules read only `getField`. */
 export function stubRuleContext(field: FieldModel<TValueType> | undefined): IRuleContext {
     return { getField: () => field } as unknown as IRuleContext;
 }

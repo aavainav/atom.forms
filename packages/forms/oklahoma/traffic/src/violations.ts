@@ -5,12 +5,7 @@ export const OKTrafficViolationListId = {
     violation: "ok-traffic:violation"
 } as const;
 
-/**
- * The violations an OKC traffic citation can be written for. Written inline, since Oklahoma City publishes no
- * machine-readable offence code list -- these are the traffic code sections most often written under, worth
- * checking against the current municipal code. An agency serving its own list registers over
- * `ok-traffic:violation`, replacing this outright.
- */
+/** OKC traffic violations written inline; an agency registers over `ok-traffic:violation`. */
 export const okTrafficViolationLists: ReadonlyArray<IViolationListDefinition> = [
     {
         id: OKTrafficViolationListId.violation,

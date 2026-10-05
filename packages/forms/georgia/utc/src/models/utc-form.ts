@@ -23,14 +23,7 @@ function twoDigits(value: number): string {
     return String(value).padStart(2, "0").slice(-2);
 }
 
-/**
- * Model for the Georgia uniform traffic citation, summons, and accusation.
- *
- * Citation and court pages each appear once, so the form never grows a page and the setters below always reach
- * the first page. Unlike other citation forms, there's no single date box: the paper prints the offense date as
- * separate month/day/year boxes and its time as separate hour/minute/AM-PM boxes, so `setDateOfViolation` and
- * `setTimeOfViolation` each write several fields at once.
- */
+/** The GA UTC model; each page appears once, and the date and time are written across several boxes. */
 export class GAUTCFormModel extends CitationForm<IGAUTCData> implements IGAUTCFormModel {
     public readonly name: string = CATALOG_IDENTITY.name;
     public readonly description: string = CATALOG_IDENTITY.description;
@@ -72,10 +65,7 @@ export class GAUTCFormModel extends CitationForm<IGAUTCData> implements IGAUTCFo
         return this.get<PageCollection>(this.courtPage);
     }
 
-    /**
-     * Stamps today's date across the header's month/day/year boxes and closes them to editing. The month is the
-     * three-letter abbreviation the paper prints, the year its last two digits -- matching the printed citation.
-     */
+    /** Stamps today's date across the header's month, day and year boxes, as printed, and locks them. */
     public setDateOfViolation(): this {
         const now = new Date();
         const header = this.schema.headerFields;

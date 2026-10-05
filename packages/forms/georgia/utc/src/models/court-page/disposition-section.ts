@@ -8,12 +8,7 @@ export interface IDispositionSection extends ISection {
 export interface IDispositionSectionModel extends IDispositionSection {
 }
 
-/**
- * Model for the "Disposition and Sentence" block. Three exclusive groups: the plea, how the case was tried and
- * adjudged, and the other action taken instead. The three schools and the assessment are separate, independent
- * flags, since a sentence may carry more than one. Numbers printed beside options -- (3) Guilty, (1) Guilty, (2)
- * Bond Forfeiture -- are part of the paper's own labels.
- */
+/** The disposition block: three exclusive groups, with the schools and assessment as independent flags. */
 export class DispositionSectionModel extends SectionModel implements IDispositionSectionModel {
     private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(DispositionSectionModel);
 

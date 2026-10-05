@@ -33,9 +33,7 @@ export default function CollisionPage({ controllers, binding }: ICollisionPagePr
         <>
             <HeaderSection binding={binding.getSection(page.headerSection)} />
             <CollisionSection binding={binding.getSection(page.collisionSection)} />
-            {/* the route/intersection boxes and the GPS coordinates sit in the same vertical span on the paper form, side
-                by side rather than each running the full width; the collision section above them is too wide to join them
-                in the same row without narrowing its own fields, so it keeps its own row */}
+            {/* the route and GPS boxes share a row, as on the paper; the collision section keeps its own */}
             <FFormStackPanel direction="horizontal">
                 <FFormStackPanel direction="vertical">
                     <RouteSection binding={binding.getSection(page.routeSection)} />

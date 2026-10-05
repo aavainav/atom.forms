@@ -53,9 +53,7 @@ export function createRuleCollection(schema: OKParkingFormSchema): RuleCollectio
 
         new RequiredFieldRule(court.courtDate, "Court date is required"),
 
-        // The license number is only asked of a vehicle carrying a plate, and whether it does is answered on the
-        // detail page. A condition reads a field from another page through the form, so the two need not be
-        // brought onto one page to be compared.
+        // asked only of a plated vehicle, answered on the detail page
         new RequiredFieldRule(vehicle.vehicleLicenseNumber, "Vehicle license number is required unless the vehicle carries no plate")
             .when(new FieldValueCondition(vehicleDetail.vehicleNoLicensePlate, ComparisonOperator.notEquals, true)),
         CompositeRule.and(vehicle.vehicleLicenseNumber, field => [

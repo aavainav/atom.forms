@@ -48,10 +48,7 @@ export function getSaveBlocker({ pageCounts, selected, title }: ISaveRequest): s
     return selected.size === 0 && pageCounts.size === 0 ? "Tick what to keep." : undefined;
 }
 
-/**
- * Defines the step a preset is saved from: a name, and what of the report to keep, grouped by where it sits. What the
- * user has chosen is the caller's to hold, so that whatever saves it can be reached without scrolling this list.
- */
+/** The step a preset is saved from: a name and what to keep, grouped by where it sits; the caller holds the choice. */
 export const PresetSaveForm = ({ groups, lists, value, onChange }: IPresetSaveFormProps): React.JSX.Element => {
     return (
         <>

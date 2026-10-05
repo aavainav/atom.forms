@@ -11,12 +11,7 @@ export interface IWorkflowService {
     getTransitions(form: FormModel<any>): Array<IAvailableTransition>;
     /** Returns a form with the status and workflow history of a stored report, and the lock its status carries applied. Throws for a status a form cannot have. */
     restoreWorkflow<TForm extends FormModel<any>>(form: TForm, status?: FormStatus, stamp?: IWorkflowStamp): TForm;
-    /**
-     * Makes a transition, returning the form it leaves: its effect run, its status set, the entry kept in its history,
-     * and the lock its new status carries applied. Throws unless the transition can be made now, and unless the form
-     * has no validation error and satisfies whatever guard its transition names -- an open comment for one that needs
-     * one, none open for one that needs the opposite.
-     */
+    /** Makes a transition and returns the form it leaves; throws unless it can be made now, without validation errors and its guard satisfied. */
     transition<TForm extends FormModel<any>>(form: TForm, id: string, by: IActor, options: ITransitionOptions): TForm;
 }
 
@@ -74,6 +69,7 @@ export class WorkflowService implements IWorkflowService {
             by,
             from: form.status,
             ...(options.note ? { note: options.note } : {}),
+            role: options.role,
             to: step.to,
             transition: id
         };

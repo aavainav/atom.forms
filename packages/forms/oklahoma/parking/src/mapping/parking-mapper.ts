@@ -18,12 +18,7 @@ import { RegisteredOwnerSectionModel } from "../models/detail-page/registered-ow
 import { VehicleDetailSectionModel } from "../models/detail-page/vehicle-detail-section";
 import { IOKParkingData, IOKParkingViolationData } from "./parking-data";
 
-/**
- * Maps the Oklahoma City parking violation form to and from the data contract it publishes.
- *
- * Each section's read sits directly above its write below, so a forgotten field shows up in the same diff. The
- * citation page repeats one instance per further violation, so `populate` is async and may create pages.
- */
+/** Maps the OKC parking form to and from its data contract, each section's read above its write. */
 export class OKParkingMapper extends FormMapper<OKParkingFormModel, IOKParkingData> {
     /** Returns the form's current values as its data contract, emitting only the fields this form owns. */
     public extract(form: OKParkingFormModel): IOKParkingData {
@@ -73,12 +68,7 @@ export class OKParkingMapper extends FormMapper<OKParkingFormModel, IOKParkingDa
         return this.populateDetailPage(updated, data, readOnlyFields);
     }
 
-    /**
-     * Returns a form with the citation page's half of the data applied, creating a page per further violation.
-     * Shared sections are written onto every page, not just the first, since a page created here bypasses the
-     * form controller that would otherwise copy them across. Pages beyond `additionalViolations` are left alone
-     * rather than removed.
-     */
+    /** Applies the citation page's data, adding one per further violation and writing shared sections onto each; extra pages are left alone. */
     private async populateCitationPage(form: OKParkingFormModel, data: IOKParkingData, readOnlyFields?: ReadOnlyFields<IOKParkingData>): Promise<OKParkingFormModel> {
         const additional = data.additionalViolations ?? [];
 
@@ -96,8 +86,7 @@ export class OKParkingMapper extends FormMapper<OKParkingFormModel, IOKParkingDa
             updated = updated.set(updated.vehicleSection, this.populateVehicle(updated.getVehicleSection(), data, readOnlyFields));
             updated = updated.set(updated.officerSection, this.populateOfficer(updated.getOfficerSection(), data, readOnlyFields));
 
-            // the violation and payment blocks are what differ page to page; the first comes from the flat fields
-            // and the rest from the array, and a page the data does not reach keeps what it holds
+            // the violation and payment blocks differ per page: the first is flat, the rest from the array
             const violation = index === 0 ? data : additional[index - 1];
             if (violation) {
                 updated = updated.set(updated.violationSection, this.populateViolation(updated.getViolationSection(), violation));

@@ -24,13 +24,7 @@ import { StatusSectionModel } from "../models/supplement-page/status-section";
 import { WitnessSectionModel } from "../models/supplement-page/witness-section";
 import { IOKTrafficData, IOKTrafficViolationData } from "./traffic-data";
 
-/**
- * Maps the Oklahoma City traffic citation form to and from the data contract it publishes.
- *
- * Each section's read sits directly above its write below, so a forgotten field shows up in the same diff. The
- * complaint page repeats once per charge, so populating may create pages and answers with a promise; warrant and
- * supplement pages appear once each.
- */
+/** Maps the OKC traffic form to and from its data contract, each section's read above its write. */
 export class OKTrafficMapper extends FormMapper<OKTrafficFormModel, IOKTrafficData> {
     /** Returns the form's current values as its data contract, emitting only the fields this form owns. */
     public extract(form: OKTrafficFormModel): IOKTrafficData {
@@ -87,12 +81,7 @@ export class OKTrafficMapper extends FormMapper<OKTrafficFormModel, IOKTrafficDa
         return this.populateSupplementPage(updated, data, readOnlyFields);
     }
 
-    /**
-     * Returns a form with the complaint page's half of the data applied, creating a page per further violation.
-     * Shared sections are written onto every page, not just the first, since a page created here bypasses the
-     * form controller that would otherwise copy them across. Pages beyond `additionalViolations` are left alone
-     * rather than removed.
-     */
+    /** Applies the complaint page's data, adding one per further violation and writing shared sections onto each; extra pages are left alone. */
     private async populateComplaintPage(form: OKTrafficFormModel, data: IOKTrafficData, readOnlyFields?: ReadOnlyFields<IOKTrafficData>): Promise<OKTrafficFormModel> {
         const additional = data.additionalViolations ?? [];
 
@@ -115,8 +104,7 @@ export class OKTrafficMapper extends FormMapper<OKTrafficFormModel, IOKTrafficDa
             updated = updated.set(updated.swornSection, this.populateSworn(updated.getSwornSection(), data, readOnlyFields));
             updated = updated.set(updated.arraignmentSection, this.populateArraignment(updated.getArraignmentSection(), data, readOnlyFields));
 
-            // the violation, offense and violation-information blocks are what differ page to page; the first
-            // charge comes from the flat fields and the rest from the array
+            // the violation blocks differ per page: the first charge is flat, the rest from the array
             const violation = index === 0 ? data : additional[index - 1];
             if (violation) {
                 updated = updated.set(updated.violationSection, this.populateViolation(updated.getViolationSection(), violation));

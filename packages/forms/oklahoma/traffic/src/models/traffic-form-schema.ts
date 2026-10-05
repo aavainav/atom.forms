@@ -221,12 +221,7 @@ export interface IOKTrafficFormSchema extends ISchema {
     readonly ruleCollection: RuleCollection;
 }
 
-/**
- * Schema for the Oklahoma City traffic citation form. Three pages follow the printed form: the complaint and
- * information sworn by the issuing officer, the warrant page the municipal counselor and clerk endorse, and the
- * supplement carrying witness, registered owner and status flags -- each appearing once. Dates are `YYYY-MM-DD`,
- * not the printed `MM/DD/YYYY`, since that's the one order `DateRangeFieldRule` parses.
- */
+/** Schema for the OKC traffic form: complaint, warrant and supplement pages, each once; dates are `YYYY-MM-DD`. */
 export class OKTrafficFormSchema extends Schema implements IOKTrafficFormSchema {
     readonly formDefinition: FormDefinition<OKTrafficFormModel> = DefinitionFactory.form<OKTrafficFormModel>("ok-traffic-form", OKTrafficFormModel, this);
 

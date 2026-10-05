@@ -15,10 +15,7 @@ export interface ICitationForm extends IForm {
     setTimeOfViolation(): this;
 }
 
-/**
- * The rules a citation moves by: it is issued once, which stamps the date and time it was issued and closes the whole
- * of it. A jurisdiction that leaves some of it open to the officer once it is issued changes that lock.
- */
+/** A citation is issued once, which stamps when and closes the whole of it. */
 export const citationWorkflow: IWorkflow = defineWorkflow({
     id: "citation",
     locks: { issued: form => form.setMode("viewable") },
@@ -35,12 +32,7 @@ export const citationWorkflow: IWorkflow = defineWorkflow({
     version: "1"
 });
 
-/**
- * Represents an abstract base class for a citation form.
- *
- * The setters answer with a form rather than changing the one they are called on, because a form model is
- * immutable and every edit replaces it; a setter returning nothing here would have its work discarded.
- */
+/** Base class for a citation form; its setters return a new form. */
 export abstract class CitationForm<TData extends object> extends FormModel<TData> implements ICitationForm {
     readonly type: FormType = "citation";
 

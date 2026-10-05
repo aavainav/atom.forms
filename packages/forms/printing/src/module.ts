@@ -12,11 +12,7 @@ export interface IPrintingConfiguration {
     registerProfiles: (identity: IFormIdentity, profiles: ReadonlyArray<IPrintProfile>) => void;
 }
 
-/**
- * Holds the copies each form publishes; a form registering none still prints, as every page of itself.
- * `PrintOption` isn't registered anywhere -- whoever renders a form mounts it directly, keeping this package
- * below the renderer rather than reaching up into it.
- */
+/** Holds the copies each form publishes; a form with none prints every page. */
 export class PrintingModule implements IModule {
     readonly name = "printing";
     readonly dependencies = [FormCatalogModule];

@@ -41,17 +41,13 @@ const FieldMarker = ({ controllers, fieldId, showModal }: IFieldMarkerProps): Re
     );
 };
 
-/**
- * Defines the layer of comment markers over a form: one in the corner of each field's control on the page showing.
- * It draws nothing itself -- each marker is portaled into its control -- and nothing while the form is printing.
- */
+/** The comment markers over a form, one portaled into each field's control on the page showing; none while printing. */
 export const ReviewLayer = ({ controllers, showModal }: IReviewLayerProps): React.JSX.Element | null => {
     const review = getReviewController(controllers);
     const activePageId = useActivePageId(controllers.getNavigationController());
     const printState = usePrintState(controllers.getPrintController());
 
-    // a marker is drawn from the comments, so it redraws as they change, and from whether a comment can be added, so it
-    // redraws when that does; each marker reads the answer as it renders
+    // redraws as the comments change and as whether one can be added changes
     useReviewComments(review);
     useCanComment(controllers);
 

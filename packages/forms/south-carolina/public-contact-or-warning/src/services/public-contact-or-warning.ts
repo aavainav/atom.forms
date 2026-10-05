@@ -7,11 +7,7 @@ import { PublicContactOrWarningValueListId } from "../value-lists";
 
 export const IPublicContactOrWarningService = createService<IPublicContactOrWarningService>("forms-public-contact-or-warning-service");
 
-/**
- * Backs the public contact/warning record. Every value list its option fields draw on is reached through here
- * rather than imported by the component that renders it, so components speak the record's language -- counties,
- * makes, models -- while a host can serve any list from elsewhere by registering over its id.
- */
+/** Backs the public contact/warning record, reaching every value list its option fields draw on by id. */
 export interface IPublicContactOrWarningService {
     /** Returns a new page with the dropped person data applied to the record's person section. */
     applyPersonDropzone(page: RecordPageModel, dropzone: Dropzone): RecordPageModel;
@@ -89,10 +85,7 @@ export class PublicContactOrWarningService implements IPublicContactOrWarningSer
         const makeField = fields[VehicleDropzoneFields.make];
         const modelField = fields[VehicleDropzoneFields.model];
 
-        // the dropzone carries the names the drop arrived with and no codes; a name the lists do not recognize
-        // is cleared rather than carried onto the form, since a make the record cannot resolve is worse than
-        // one the user picks themselves. The make is resolved first because a model's name only identifies a
-        // model underneath a make - there are more models than there are distinct model names.
+        // unrecognized names are cleared; the make is resolved first, since a model name is unique only under a make
         const make = makeField && await this.valueListService.findByDescription(
             ValueListId.vehicleMake,
             (<IOptionValue>makeField.getValue()).description);

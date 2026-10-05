@@ -1,26 +1,6 @@
 import { IGAUTCData } from "@forms/ga-utc";
 
-/**
- * Mock records for exercising `GAUTCMapper.populate()` and `extract()` through the report viewer's data reader.
- * Keyed by the `?record=` query param `createExampleDataManager` reads.
- *
- * `full` populates all sixteen sections, including the court page the clerk and judge complete, so both pages
- * show filled in. It's deliberately synthetic rather than a realistic single stop -- a speeding citation wouldn't
- * normally also carry a DUI test or a completed disposition -- since the point is coverage.
- *
- * `minimal` covers only what the citation requires before serving, stopping at the citation page. It leaves the
- * offense month/day/year/hour/minute/PM boxes alone, showing the date/time `initialize()` stamps surviving a
- * partial record, and leaves `vehicleYear`/`violatorWeight` unanswered, showing an untouched number reporting as
- * zero rather than being omitted.
- *
- * Dates: `violatorDateOfBirth`/`violatorLicenseExpires` are the citation's only full date boxes, written
- * `YYYY-MM-DD`, the order `DateRangeFieldRule` parses. Header/summons/certification/plea date boxes are the
- * separate day/month/year boxes the paper prints, carrying exactly what an officer writes -- an abbreviated
- * month in the header, a full name elsewhere, a two-digit year.
- *
- * Option boxes carry code and description together, matching the registered value lists: `ga-utc:county` and
- * `ga-utc:sex` from the form itself, plus the national state, vehicle make and model lists.
- */
+/** Mock GA UTC records, keyed by `?record=`: `full` is synthetic, covering all sixteen sections; `minimal` only what serving requires. */
 export const mockGAUTCRecords: Record<string, IGAUTCData> = {
     full: {
         headerCicaNumber: "CICA20260907",

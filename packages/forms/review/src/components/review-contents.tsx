@@ -15,10 +15,7 @@ interface IReviewContentsProps {
     readonly onClose: () => void;
 }
 
-/**
- * What the review panel shows: every comment on the report, open ones first, and a way to comment on the report as a
- * whole. Whoever mounts it supplies the off-canvas around it.
- */
+/** What the review panel shows: every comment, open ones first, and a way to comment on the report. */
 export const ReviewContents = ({ controllers, showModal, onClose }: IReviewContentsProps): React.JSX.Element => {
     const review = getReviewController(controllers);
     const comments = useReviewComments(review);

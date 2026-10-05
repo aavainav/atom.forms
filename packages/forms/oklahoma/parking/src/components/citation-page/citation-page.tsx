@@ -49,9 +49,7 @@ export default function CitationPage({ controllers, binding }: ICitationPageProp
                 binding={binding}
                 controller={dragAndDropController}
                 dropzone={citationPage.getDropzone(CitationPageVehicleDropzone)}
-                // the dropped make arrives as a name, and turning it into the code the form stores means consulting
-                // a value list that has to be loaded, so the dropzone is resolved before it is applied rather than
-                // inside the update
+                // resolved before applying, since the name becomes a code through a list that has to load
                 onDrop={(dropzone) => {
                     return okParkingService.resolveVehicleDropzone(dropzone)
                         .then((resolved) => binding.update({ update: (page) => okParkingService.applyVehicleDropzone(page, resolved), reason: { kind: "dropped", type: dropzone.type } }));

@@ -7,21 +7,12 @@ export const IValueListRegistrationService = createService<IValueListRegistratio
 
 const emptyOptions: ReadonlyArray<IValueListOption> = [];
 
-/**
- * Resolves the value lists backing a form's option fields.
- *
- * Lists are addressed by id rather than a method apiece, so one list can hang off another without either being
- * special -- a child list just names a parent in its definition, and callers reach it the same way either way.
- */
+/** Resolves the value lists behind option fields, by id, a child list naming its parent. */
 export interface IValueListService {
     /** The ids of every registered list. */
     readonly listIds: ReadonlyArray<string>;
 
-    /**
-     * Finds the option whose description matches, ignoring case and surrounding whitespace -- how a dropped name
-     * turns into the code the form stores. A child list needs the parent's value, since descriptions are only
-     * unique under a single parent.
-     */
+    /** Finds the option by description, how a dropped name becomes a code; a child list needs the parent's value. */
     findByDescription(listId: string, description: string, parentValue?: string): Promise<IValueListOption | undefined>;
     /** Finds the option in a list carrying the given code, within the parent's options on a child list. */
     findByValue(listId: string, value: string, parentValue?: string): Promise<IValueListOption | undefined>;
@@ -57,8 +48,7 @@ export class ValueListService implements IValueListService, IValueListRegistrati
     public async getOptions(listId: string, parentValue?: string): Promise<ReadonlyArray<IValueListOption>> {
         const definition = this.getDefinition(listId);
 
-        // an unchosen parent is the common case while a record is being filled in, and answering it here means
-        // the chunk backing the child list is not fetched at all until a parent has been picked
+        // no parent chosen yet, so the child list's chunk is not fetched
         if (definition.parentId && !parentValue) {
             return emptyOptions;
         }
@@ -71,8 +61,7 @@ export class ValueListService implements IValueListService, IValueListRegistrati
     }
 
     public registerList(definition: IValueListDefinition): void {
-        // replacing rather than refusing is the point of the seam: a host serves one of the built-in lists from
-        // somewhere else by registering over its id, and anything already loaded under it is dropped
+        // replacing is the point: a host serves a built-in list by registering over its id
         this.definitions.set(definition.id, definition);
         this.lists.delete(definition.id);
     }
@@ -91,8 +80,7 @@ export class ValueListService implements IValueListService, IValueListRegistrati
         let pending = this.lists.get(definition.id);
 
         if (!pending) {
-            // the promise is cached rather than the resolved list, so selects opening at once share a single
-            // load; a rejected load is not left cached, so the next request can retry
+            // the promise is cached so concurrent selects share a load; a rejection is not cached
             pending = definition.load()
                 .then(options => new ValueList(definition, options))
                 .catch(error => {

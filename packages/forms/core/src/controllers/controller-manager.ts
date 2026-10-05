@@ -11,12 +11,12 @@ import { IPrintController } from "./print-controller";
 import { IActor } from "../models/actor";
 import { FormModel } from "../models/form";
 import { FormArrival } from "../models/form-arrival";
+import { ReportRole } from "../models/report-role";
 import { IUserPreferences } from "../models/user-preferences";
 import { RuleCollection } from "../models/validation/rule-collection";
 import { IRulesController, RulesController } from "../models/validation/rules-controller";
 
-// a controller registers itself when its module is loaded, and the imports above are only types, which are erased;
-// these are what put the controllers this package owns in the registry before a manager goes looking for them
+// side-effect imports that register this package's controllers
 import "./drag-and-drop-controller";
 import "./form-controller";
 import "./navigation-controller";
@@ -47,17 +47,15 @@ export interface IControllerManager {
     readonly onPreferencesChanged: IEvent<IUserPreferences | undefined>;
     /** The current user's own settings, carried across every report they open. `@forms/report-viewer` resolves it (from a host's own store, or its own default) and sets it before a form is loaded. */
     readonly preferences: IUserPreferences | undefined;
+    /** How the user stands to this report, as the host said; a viewer until it says. Controllers read it when they act, so set it before a form is loaded, as the user is. */
+    readonly role: ReportRole;
     /** Who is using the report, as the host said, or undefined when it did not. Controllers read it when they act, so set it before a form is loaded for what the load records to carry it. */
     readonly user: IActor | undefined;
 
     /** Gets the form controller, which owns the form model. The caller asserts the form type. */
     getFormController<TForm extends FormModel<any> = FormModel<any>>(): IFormController<TForm>;
 
-    /**
-     * Gets the controller registered under the specified key, creating it the first time it is asked for. The caller
-     * asserts the controller's type, so a package that contributes a controller usually wraps this in an accessor of its own.
-     * Throws when nothing is registered under the key.
-     */
+    /** Gets the controller registered under `key`, creating it on first ask; throws when none is registered. */
     getController<TController extends IController>(key: string): TController;
     /** Gets the drag-and-drop controller for the form. */
     getDragAndDropController(): IDragAndDropController;
@@ -68,12 +66,7 @@ export interface IControllerManager {
     /** Gets the rules controller, which reads the form the form controller currently holds. */
     getRulesController(ruleCollection?: RuleCollection): IRulesController;
 
-    /**
-     * Points the manager at the form it drives, creating the form controller the first time and resetting it whenever a
-     * different form is loaded. Loading a form the manager is already driving is a no-op, so this may be called during
-     * render, but only one component should call it for a given manager. Also creates every eager controller, and
-     * raises `onControllerChanged` for the form controller when the form is new to the manager.
-     */
+    /** Points the manager at its form, resetting the controllers for a different one; a repeat load is a no-op, and eager controllers start here. */
     loadForm<TForm extends FormModel<any>>(form: TForm): IFormController<TForm>;
     /** Runs `setup` once for the key and its teardown when the manager is let go for good, after `onClosed`. The same key again does nothing, so a remount does not attach twice. */
     attach(key: string, setup: () => () => void): void;
@@ -89,6 +82,8 @@ export interface IControllerManager {
     setArrival(arrival: FormArrival | undefined): void;
     /** Sets the current user's own settings. */
     setPreferences(preferences: IUserPreferences | undefined): void;
+    /** Sets how the user stands to this report. */
+    setRole(role: ReportRole): void;
     /** Sets who is using the report. */
     setUser(user: IActor | undefined): void;
 
@@ -99,17 +94,21 @@ export interface IControllerManager {
 }
 
 export class ControllerManager implements IControllerManager {
+    private readonly attachments = new Map<string, () => void>();
+    private readonly controllers: Map<string, [IController, IEventListener]> = new Map<string, [IController, IEventListener]>();
+
     private readonly _activity = new EventEmitter<ActivityEventArgs>("controller-manager:activity");
     private readonly _closed = new EventEmitter<void>("controller-manager:closed");
     private readonly _controllerChanged = new EventEmitter<IControllerChangedEventArgs>("controller-manager:controller-changed");
-    private readonly attachments = new Map<string, () => void>();
-    private readonly controllers: Map<string, [IController, IEventListener]> = new Map<string, [IController, IEventListener]>();
     private readonly _opened = new EventEmitter<void>("controller-manager:opened");
     private readonly _preferencesChanged = new EventEmitter<IUserPreferences | undefined>("controller-manager:preferences-changed");
+    
     private isClosed = false;
     private retained = 0;
     private _arrival?: FormArrival;
     private _preferences?: IUserPreferences;
+    // until a host says otherwise, the least it can be, so a manager used without the report viewer offers nothing it shouldn't
+    private _role: ReportRole = "viewer";
     private _user?: IActor;
 
     get arrival(): FormArrival | undefined {
@@ -140,6 +139,10 @@ export class ControllerManager implements IControllerManager {
         return this._preferences;
     }
 
+    get role(): ReportRole {
+        return this._role;
+    }
+
     get user(): IActor | undefined {
         return this._user;
     }
@@ -147,8 +150,7 @@ export class ControllerManager implements IControllerManager {
     public loadForm<TForm extends FormModel<any>>(form: TForm): IFormController<TForm> {
         const existing = this.controllers.get(ControllerKey.form)?.[0] as FormController<TForm> | undefined;
 
-        // the same form can be seeded again, so the comparison is on the form's id, which is stable across edits;
-        // only a genuinely different form resets the controllers, leaving a repeat seeding a no-op
+        // compared by id, so only a different form resets the controllers
         const isNewForm = !existing?.isLoaded || existing.form.id !== form.id;
 
         if (existing?.isLoaded && isNewForm) {
@@ -164,8 +166,7 @@ export class ControllerManager implements IControllerManager {
 
         controller.load(form);
 
-        // created only now, with the form controller in place, so a controller that observes the others can read it
-        // as soon as it starts; the ones already created are simply found again
+        // created once the form controller exists, so an observer can read it on start
         for (const registration of ControllerRegistry.getEager()) {
             this.getController(registration.key);
         }
@@ -283,6 +284,10 @@ export class ControllerManager implements IControllerManager {
     public setPreferences(preferences: IUserPreferences | undefined): void {
         this._preferences = preferences;
         this._preferencesChanged.emit(preferences);
+    }
+
+    public setRole(role: ReportRole): void {
+        this._role = role;
     }
 
     public setUser(user: IActor | undefined): void {

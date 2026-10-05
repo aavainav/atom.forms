@@ -12,6 +12,7 @@ import {
     IReportData, 
     IRuleIssue, 
     IUserPreferences, 
+    ReportRole, 
     ControllerManager, 
     FormMode 
 } from "@forms/core";
@@ -23,13 +24,9 @@ import { ReportViewerOptions } from "./report-viewer-options";
 import { ReviewManager } from "./review";
 import { WorkflowActions } from "./workflow";
 import { useAuditWriter } from "../hooks";
-import { IInitialForm, ILocalStorageService, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService } from "../services";
+import { IInitialForm, ILocalStorageService, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService, ReportViewerOptionRuleOverrides } from "../services";
 
-/**
- * The imperative surface a host can reach through a ref on `ReportViewer`/`ReportViewerForm`, for the handful of
- * things that don't fit as a prop. Every member here is a pure read -- none of them change what the user sees --
- * so a host can call any of them just to ask a question, with no risk of a surprising side effect.
- */
+/** What a host can reach through a ref on `ReportViewer`/`ReportViewerForm`; every member is a pure read. */
 export interface IReportViewerComponent {
     /** Gets whether the form can currently be saved, which it can once it carries a mapper and the data manager can write. */
     canSave(): boolean;
@@ -56,19 +53,19 @@ interface IReportViewerFormProps {
     /** The mode with which the form is being viewed in. */
     readonly mode: FormMode;
     /** The current user's own settings. Without one, they're loaded from and saved to the browser's own storage, keyed by `user`'s id. Given one, it is used as-is and never written back here -- persisting a later change is the host's own responsibility. */
+    /** The host's changes to the report viewer's own rules for its options, by option id -- e.g. { "report-data": { enabled: true } }. */
+    readonly optionRules?: ReportViewerOptionRuleOverrides;
     readonly preferences?: IUserPreferences;
+    /** How the user stands to the report: what they are offered, and what their records say they acted as. */
+    readonly role: ReportRole;
     /** Whether the options bar is rendered beneath the form. */
     readonly showOptions?: boolean;
     /** Who is using the report: the audit records and the review comments are attributed to them. A reviewable form without one shows its comments but cannot add any. */
     readonly user?: IActor;
 }
 
-/**
- * Renders a loaded form, owning the controllers that drive it. `ReportViewer` renders this after resolving and
- * loading the form itself; a host needing shared controllers or a mutation of the loaded model calls
- * `IReportViewerService.loadForm` and renders this directly, so both paths wire a form up identically.
- */
-export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewerFormProps>(function ReportViewerForm({ controllers, initialForm, dataManager, mode, preferences, showOptions, user }, ref) {
+/** Renders a loaded form, owning the controllers that drive it. */
+export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewerFormProps>(function ReportViewerForm({ controllers, initialForm, dataManager, mode, optionRules, preferences, role, showOptions, user }, ref) {
     const localStorageService = useService<ILocalStorageService>(ILocalStorageService);
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
@@ -79,8 +76,9 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
 
     const initialState = useMemo(() => mode === "editable" ? initialForm.form : initialForm.form.setMode(mode), [initialForm, mode]);
 
-    // set before the form loads, since the audit records the form being opened as it is loaded
+    // set before the form loads, since the audit records the form being opened as it is loaded -- by whom, and as what
     formControllers.setUser(user);
+    formControllers.setRole(role);
     // and how it arrived, which the audit says of it in place of a plain opening
     formControllers.setArrival(reportViewerService.getArrival(initialForm));
 
@@ -88,8 +86,7 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
 
     const preferencesChanged = useMemo(() => new EventEmitter<IUserPreferences>("report-viewer-form:preferences-changed"), []);
 
-    // what the host held for the report goes in before paint and before any writer subscribes, once for each form it
-    // is given; not during render, since a mounted component subscribed to the comments would be updated mid-render
+    // the host's history goes in before paint and before any writer subscribes, once per form
     useLayoutEffect(() => {
         reportViewerService.restoreHistory(formControllers, initialForm);
     }, [formControllers, initialForm, reportViewerService]);
@@ -150,8 +147,7 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
             onConfirm: async () => resolve(true)
         })), [modalService]);
 
-    // the options and panels imported from below this package report a failure by calling back rather than by
-    // reaching for a notification service, since the notifications belong to whoever is hosting them
+    // components from below report failures by callback, since notifications belong to the host
     const onError = useCallback((message: string) => notificationService.showNotification({ type: "danger", message }), [notificationService]);
 
     useAuditWriter(formControllers, dataManager, onError);
@@ -181,7 +177,7 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
         <>
             <ModalManager />
             <NotificationManager />
-            <PanelManager catalogItem={initialForm.catalogItem} controllers={formControllers} dataManager={dataManager} onError={onError} />
+            <PanelManager catalogItem={initialForm.catalogItem} controllers={formControllers} dataManager={dataManager} onError={onError} optionRules={optionRules} />
             {reportViewerService.canReview(initialState, dataManager) && (
                 <ReviewManager controllers={formControllers} dataManager={dataManager} onError={onError} />
             )}
@@ -193,6 +189,7 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
                     controllers={formControllers}
                     dataManager={dataManager}
                     onError={onError}
+                    optionRules={optionRules}
                     user={user}
                 />
             )}

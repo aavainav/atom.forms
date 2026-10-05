@@ -33,10 +33,7 @@ describe("ValueListService", () => {
             expect(service.listIds).toEqual(["states", "vehicle-models"]);
         });
 
-        /**
-         * Replacing rather than refusing is the point of the seam: a host serves one of the built-in lists from
-         * somewhere else by registering over its id, and anything already loaded under it is dropped.
-         */
+        /** Replacing is the point: a host serves a built-in list by registering over its id. */
         it("replaces a list registered under an id already in use", async () => {
             service.registerList(definition("states", states));
             expect(await service.getOptions("states")).toHaveLength(2);
@@ -66,10 +63,7 @@ describe("ValueListService", () => {
             expect(await service.getOptions("states")).toHaveLength(2);
         });
 
-        /**
-         * An unchosen parent is the common case while a record is being filled in, and answering it here means
-         * the chunk backing the child list is not fetched at all until a parent has been picked.
-         */
+        /** An unchosen parent answers without fetching the child list's chunk. */
         it("answers a child list with no parent value without loading it", async () => {
             const load = vi.fn(() => Promise.resolve(models));
             service.registerList({ id: "vehicle-models", parentId: "vehicle-makes", load });

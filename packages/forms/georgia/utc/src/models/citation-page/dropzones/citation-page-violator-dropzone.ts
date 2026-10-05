@@ -6,12 +6,7 @@ import { ViolatorSectionModel } from "../violator-section";
 export interface ICitationPageViolatorDropzone extends IPersonDropzone {
 }
 
-/**
- * Dropzone for violator data onto the citation page. State is left out of the mapping despite the section
- * carrying one: a dropped person's state arrives as a name with no code, while the section holds an option field
- * from the state value list. It stays picked rather than dropped until there's reason to resolve it, like the
- * vehicle's make.
- */
+/** Violator data dropped onto the citation page; the state is left out, as it arrives as a name. */
 export class CitationPageViolatorDropzone extends PersonDropzone implements ICitationPageViolatorDropzone {
     constructor(page: CitationPageModel, schema: GAUTCFormSchema) {
         super(

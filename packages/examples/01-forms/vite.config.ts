@@ -3,8 +3,7 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
     plugins: [react()],
-    // Bootstrap 5.3’s Sass still uses older patterns that newer Sass versions warn about, but they are not fatal. 
-    // Silencing those specific deprecation categories removes the noise while keeping the build working.
+    // silences Bootstrap 5.3's Sass deprecation warnings
     css: {
         preprocessorOptions: {
             scss: {

@@ -1,13 +1,9 @@
-import { FormStatus, IActor, IWorkflowEntry, IWorkflowStamp } from "@forms/core";
+import { IActor, IWorkflowEntry, IWorkflowStamp, FormStatus, ReportRole } from "@forms/core";
 import { AuditRecord, IReviewComment } from "@forms/report-viewer";
 
 import { fry, hermes } from "./example-actors";
 
-/**
- * What a host holds about a report it has kept: the record's own identity, where it stands, the history its workflow
- * has made, and the audit history and comments the people who worked on it left. The report viewer is handed all of it
- * when it opens the report, and each form here has one to tell, so that loading it shows a report with a past.
- */
+/** What a host holds about a kept report: its identity, status, workflow history, audit and comments. */
 export interface IHeldReport {
     readonly audit: ReadonlyArray<AuditRecord>;
     readonly comments: ReadonlyArray<IReviewComment>;
@@ -24,7 +20,10 @@ const minute = 60_000;
 const day = 24 * 60 * minute;
 
 /** What a record of the history says, beside what every record carries. */
-type Detail = AuditRecord extends infer Each ? Each extends AuditRecord ? Omit<Each, "at" | "by" | "form" | "id"> : never : never;
+type Detail = AuditRecord extends infer Each ? Each extends AuditRecord ? Omit<Each, "at" | "by" | "form" | "id" | "role"> : never : never;
+
+/** How someone stands to the reports told here: Hermes reviews them, and Fry writes every one. */
+const roleOf = (by: IActor): ReportRole => by === hermes ? "reviewer" : "author";
 
 /** Who a report is, as the records of its history name it. */
 interface IReportIdentity {
@@ -46,10 +45,7 @@ interface IStory {
     save(by: IActor, minutes?: number): AuditRecord;
 }
 
-/**
- * Tells one report's history, oldest first: each record some minutes after the last, in the revision the report had
- * reached, under an id that is the same every time the story is told so that a record is never taken for a new one.
- */
+/** Tells one report's history, oldest first, under ids stable across tellings. */
 function tell(prefix: string, report: IReportIdentity, start: number): IStory {
     const records: Array<AuditRecord> = [];
     let at = start;
@@ -58,7 +54,7 @@ function tell(prefix: string, report: IReportIdentity, start: number): IStory {
     const add = (by: IActor, detail: Detail, minutes = 5): AuditRecord => {
         at += minutes * minute;
 
-        const record: AuditRecord = { ...detail, at, by, form: { id: report.id, name: report.name, revision, version: report.version }, id: `${prefix}-${records.length + 1}` };
+        const record: AuditRecord = { ...detail, at, by, form: { id: report.id, name: report.name, revision, version: report.version }, id: `${prefix}-${records.length + 1}`, role: roleOf(by) };
         records.push(record);
 
         return record;
@@ -81,13 +77,10 @@ function tell(prefix: string, report: IReportIdentity, start: number): IStory {
 
 /** A workflow entry for a move a record of the history says was made. */
 function move(record: AuditRecord, from: FormStatus, to: FormStatus, transition: string, note?: string): IWorkflowEntry {
-    return { at: record.at, by: record.by!, from, to, transition, ...(note ? { note } : {}) };
+    return { at: record.at, by: record.by!, from, role: record.role, to, transition, ...(note ? { note } : {}) };
 }
 
-/**
- * The crash report as the reviewer sent it back: the officer wrote it and submitted it, the reviewer opened it, said
- * what was missing and rejected it, and the comment is still open for the officer to deal with.
- */
+/** The crash report as the reviewer rejected it, with its comment still open. */
 export function getCrashReport(now: number): IHeldReport {
     const report = { id: "held-tr310-2026-0004", name: "SC TR-310 - Traffic Collision Report", version: "1.0" };
     const story = tell("held-tr310", report, now - 2 * day);
@@ -120,10 +113,7 @@ export function getCrashReport(now: number): IHeldReport {
     };
 }
 
-/**
- * The citation as the officer left it: written, validated and issued, which closed what the citation charges. Nobody
- * has commented on it, since a citation never goes to review.
- */
+/** The citation as the officer issued it, with no comments. */
 export function getCitationReport(now: number): IHeldReport {
     const report = { id: "held-s438-0000-4471", name: "S438 Citation Form", version: "1.0" };
     const story = tell("held-s438", report, now - day);

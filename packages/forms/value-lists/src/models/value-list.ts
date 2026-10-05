@@ -3,12 +3,7 @@ import { IChildValueListOption, IValueListOption } from "./value-list-option";
 
 const emptyOptions: ReadonlyArray<IValueListOption> = [];
 
-/**
- * Separates the parent's value from the key it scopes on a child list's indexes.
- *
- * Codes and descriptions carry spaces, commas, quotes and slashes, so the separator must be something the data
- * can't contain -- no generated list carries a pipe, and the generator refuses to emit a row that does.
- */
+/** Separates a parent's value from a child list's key; no list carries a pipe, and the generator refuses one. */
 const keySeparator = "|";
 
 /** Normalizes a description for lookup, so a name that arrived from a drop matches the list's own casing. */
@@ -25,11 +20,7 @@ export class ValueList {
     constructor(readonly definition: IValueListDefinition, private readonly options: ReadonlyArray<IValueListOption>) {
     }
 
-    /**
-     * Finds the option whose description matches, ignoring case and surrounding whitespace. A child list needs
-     * the parent's value -- descriptions are only unique under one parent (7,761 vehicle models, 4,818 distinct
-     * names) -- so a lookup without one finds nothing rather than guessing which make's model was meant.
-     */
+    /** Finds the option by description, ignoring case and whitespace; a child list needs the parent's value. */
     public findByDescription(description: string, parentValue?: string): IValueListOption | undefined {
         if (!this.byDescription) {
             this.byDescription = this.buildIndex(option => normalize(option.description));
@@ -63,9 +54,7 @@ export class ValueList {
         const index = new Map<string, IValueListOption>();
 
         for (const option of this.options) {
-            // the first match wins, matching the linear search this replaces; a legacy code list carries genuine
-            // duplicates - two race codes both read ASIAN OR PACIFIC ISLANDER - and the earlier one is the one a
-            // search would have stopped on
+            // the first match wins, as legacy lists carry duplicates
             const key = this.getIndexKey(getKey(option), (<IChildValueListOption>option).parentValue);
 
             if (!index.has(key)) {
@@ -83,8 +72,7 @@ export class ValueList {
             for (const option of this.options) {
                 const parentValue = (<IChildValueListOption>option).parentValue;
 
-                // a child row hanging off nothing is unreachable; the generator does not emit one, and skipping
-                // it here keeps a hand-registered list from quietly creating a group nothing can ask for
+                // a child row with no parent is unreachable, so skipped
                 if (parentValue) {
                     const group = this.byParent.get(parentValue);
 

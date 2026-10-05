@@ -19,8 +19,7 @@ export const ReportDataOption = ({ controllers, title }: IReportViewerOptionProp
             notificationService.showNotification({ type: "success", message: `${tab.title} copied.` });
         }
         catch (error) {
-            // the browser can refuse clipboard access outright, and a copy button that silently did nothing would
-            // read as broken rather than as denied
+            // the browser can refuse the clipboard; say so rather than silently doing nothing
             notificationService.showNotification({ type: "danger", message: error instanceof Error ? error.message : `${tab.title} could not be copied.` });
         }
     };
@@ -40,13 +39,10 @@ export const ReportDataOption = ({ controllers, title }: IReportViewerOptionProp
             { id: "all", title: "All data", json: format(bundle) }
         ];
 
-        // the modal's actions are handed over when it opens, so they cannot re-render with the dialog's state; the
-        // dialog reports the tab it is on back into this instead, and the copy action reads whichever it last held
+        // the modal's actions are fixed when it opens, so the dialog reports its tab back here
         let active = tabs[0];
 
-        // the dialog is shown through the modal service rather than rendered here, so that it lands at the root of
-        // the report viewer instead of inside the options bar. the bar is fixed positioned, which makes it a
-        // stacking context, and a modal rendered inside one is painted under the backdrop appended to the body.
+        // shown through the modal service so it opens at the viewer's root, not under the fixed options bar's backdrop
         modalService.showModal({
             title: "Report data",
             content: ReportDataDialog,

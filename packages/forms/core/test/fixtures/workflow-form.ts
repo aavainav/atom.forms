@@ -13,11 +13,7 @@ import { RuleIssueCollection } from "../../src/models/validation/rule-issue-coll
 import { defineWorkflow } from "../../src/models/workflow";
 import type { IWorkflow } from "../../src/models/workflow";
 
-/**
- * A form that carries a workflow, over the smallest tree that shows what a workflow's locks do: one repeating page
- * holding a header section and a charge section. Its definitions are built once, at module scope, and its model
- * classes are its own, for the reasons the citation fixture gives.
- */
+/** A form with a workflow over one repeating page of a header and a charge section. */
 export class WorkflowForm extends FormModel<any> {
     public readonly workflow: IWorkflow = testWorkflow;
 }
@@ -49,11 +45,7 @@ function setTitle(form: WorkflowForm, value: string): WorkflowForm {
     return form.set(recordPage, collection.replace(0, page.set(headerSection, section.set(headerFields.title, field))));
 }
 
-/**
- * Four transitions, one of each kind: one that runs an effect, one that needs an open comment, one that needs none
- * open, and one made in a different mode. Approving closes the whole form; issuing closes the charge and the adding
- * of pages, and no more.
- */
+/** One transition of each kind; approving closes the whole form, issuing the charge and adding pages. */
 export const testWorkflow: IWorkflow = defineWorkflow({
     id: "test-workflow",
     locks: {

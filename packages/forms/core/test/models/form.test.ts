@@ -112,11 +112,7 @@ describe("FormModel", () => {
             expect(form.getFirstField(violatorFields.firstName).name).toBe("first-name");
         });
 
-        /**
-         * `getFields` throws for a field the form cannot reach, unlike `getPagesFor`, which answers an empty
-         * array. The two throws come from different places: a definition belonging to another form never resolves
-         * in the entity's own values, so `Entity.get` rejects it before `getFields` reaches its own guard.
-         */
+        /** `getFields` throws for a field the form cannot reach, in `Entity.get` for another form's definition. */
         it("throws for a field belonging to another form's page", () => {
             expect(() => form.getFields(foreignField)).toThrowError(/A field was not found for definition/);
         });
@@ -129,10 +125,7 @@ describe("FormModel", () => {
     });
 
     describe("getPagesFor", () => {
-        /**
-         * This returns an empty array rather than throwing so that validating a rule bound to a page the form has
-         * no instances of skips the rule instead of aborting the whole run.
-         */
+        /** An empty array, so a rule on a page the form lacks is skipped. */
         it("answers an empty array for a page definition the form does not own", () => {
             expect(form.getPagesFor(foreignPageDefinition)).toEqual([]);
         });

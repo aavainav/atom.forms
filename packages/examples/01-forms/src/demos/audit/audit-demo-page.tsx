@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { FormMode } from "@forms/core";
+import { FormMode, ReportRole } from "@forms/core";
 import { IActor, ReportViewer } from "@forms/report-viewer";
 
 import AuditLog from "./audit-log";
@@ -17,33 +17,31 @@ const forms: Record<DemoForm, { readonly identity: { readonly name: string; read
 };
 
 /** Who opens the report in each role, and the mode the report viewer shows it in. Every record is attributed to them. */
-const roles: Record<DemoRole, { readonly actor: IActor; readonly description: string; readonly label: string; readonly mode: FormMode }> = {
+const roles: Record<DemoRole, { readonly actor: IActor; readonly description: string; readonly label: string; readonly mode: FormMode; readonly role: ReportRole }> = {
     officer: {
         actor: { agency: "Planet Express", badgeId: "2999", id: "fry", name: "Philip J. Fry", rank: "Delivery Boy" },
         description: "Editable: edit fields, add and delete pages, drop people and vehicles, choose violations, save, print.",
         label: "Officer",
-        mode: "editable"
+        mode: "editable",
+        role: "author"
     },
     reviewer: {
         actor: { agency: "Central Bureaucracy", badgeId: "36", id: "bureaucrat-conrad", name: "Hermes Conrad", rank: "Grade 36 Bureaucrat" },
         description: "Reviewable: comment on the report, and resolve or reopen comments, alongside opening it and moving between pages.",
         label: "Reviewer",
-        mode: "reviewable"
+        mode: "reviewable",
+        role: "reviewer"
     },
     viewer: {
         actor: { agency: "New New York Municipal Court", id: "judge-whitey", name: "Judge Whitey" },
         description: "Viewable: nothing to change, so what is recorded is opening the report, moving between pages, and printing it.",
         label: "Viewer",
-        mode: "viewable"
+        mode: "viewable",
+        role: "viewer"
     }
 };
 
-/**
- * Demonstrates what the audit records as a form is worked on. Switching the form or the role remounts the report
- * viewer, as opening a report again would, but the log beside it keeps running: `IAuditService.onRecord` is one
- * subscription for however many reports are opened over time, so a record raised for the last one is still there once
- * you switch, and each names who it was raised for.
- */
+/** Demonstrates the audit records; the log keeps running across form and role switches, each record naming who it was for. */
 export default function AuditDemoPage(): React.JSX.Element {
     const [searchParams, setSearchParams] = useSearchParams();
     const [formKey, setFormKey] = useState<DemoForm>("s438");
@@ -76,6 +74,7 @@ export default function AuditDemoPage(): React.JSX.Element {
                         key={`${formKey}:${role}`}
                         identity={demoForm.identity}
                         dataManager={dataManager}
+                        role={roles[role].role}
                         settings={{ mode: roles[role].mode, showOptions: true, user: roles[role].actor }}
                     />
                 </div>

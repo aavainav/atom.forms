@@ -17,10 +17,7 @@ export interface IRenderedHook<TResult> {
 
 const mounted: Array<() => void> = [];
 
-/**
- * Calls a hook from inside a component, since no testing library is installed to render a bare one. It needs a
- * `jsdom` environment; a test file opts into one with a `// @vitest-environment jsdom` docblock.
- */
+/** Calls a hook inside a component; needs a `jsdom` environment. */
 export function renderHook<TResult>(hook: () => TResult): IRenderedHook<TResult> {
     let current = hook;
     let renders = 0;

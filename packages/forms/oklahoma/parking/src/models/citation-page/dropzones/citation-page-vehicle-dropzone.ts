@@ -6,11 +6,7 @@ import { VehicleSectionModel } from "../vehicle-section";
 export interface ICitationPageVehicleDropzone extends IVehicleDropzone {
 }
 
-/**
- * Dropzone for vehicle data onto the parking citation page. Only make is mapped -- model and year live on the
- * detail page, and a dropzone writes only the section it's built from. Make is an option field, so a drop must
- * resolve from its arrival name to the stored code before applying -- see `IOKParkingService.resolveVehicleDropzone`.
- */
+/** Vehicle data dropped onto the citation page, make only; the service resolves it to a code. */
 export class CitationPageVehicleDropzone extends VehicleDropzone implements ICitationPageVehicleDropzone {
     constructor(page: CitationPageModel, schema: OKParkingFormSchema) {
         super(
@@ -20,12 +16,7 @@ export class CitationPageVehicleDropzone extends VehicleDropzone implements ICit
         );
     }
 
-    /**
-     * Records the dropped vehicle's make as the name it arrived as, with no code. The citation's make is a
-     * value-list code, and dropped data carries only a name, so a name is all this can hold.
-     * `IOKParkingService.resolveVehicleDropzone` turns it into a code before applying the dropzone, dropping
-     * whatever it can't resolve -- nothing with a name and no code reaches the form.
-     */
+    /** Holds the dropped make as a name; the service resolves it to a code before the drop applies. */
     public onDrop(data: IImportableVehicle): this {
         if (!data) {
             return this;

@@ -41,7 +41,7 @@ describe("the S438 workflow", () => {
         let issued: S438FormModel;
 
         beforeEach(() => {
-            issued = service.transition(form, "issue", officer, { issues: noIssues });
+            issued = service.transition(form, "issue", officer, { issues: noIssues, role: "author" });
         });
 
         it("is in the issued status, and still editable rather than closed", () => {
@@ -88,12 +88,12 @@ describe("the S438 workflow", () => {
 
             expect(workflow?.id).toBe("sc-citation");
             expect(workflow?.history).toHaveLength(1);
-            expect(workflow?.history[0]).toMatchObject({ by: officer, from: "draft", to: "issued", transition: "issue" });
+            expect(workflow?.history[0]).toMatchObject({ by: officer, from: "draft", role: "author", to: "issued", transition: "issue" });
         });
     });
 
     it("closes a trial citation the same way: its violations, where they were, and its set of trial pages", async () => {
-        const issued = service.transition(await createTrialForm(), "issue", officer, { issues: noIssues });
+        const issued = service.transition(await createTrialForm(), "issue", officer, { issues: noIssues, role: "author" });
         const page = issued.getPagesFor(schema.trialPage)[0];
 
         expect(issued.isSectionLocked(schema.trialViolationSection)).toBe(true);
@@ -106,7 +106,7 @@ describe("the S438 workflow", () => {
     it("closes the violations on every front page of a citation that has more than one", async () => {
         const two = form.addPage(await schema.frontPage.createPage(form).initialize(), schema.frontPage);
 
-        const issued = service.transition(two, "issue", officer, { issues: noIssues });
+        const issued = service.transition(two, "issue", officer, { issues: noIssues, role: "author" });
 
         expect(isEnabled(issued, 0, schema.violationSection, schema.violationFields.violationDescription)).toBe(false);
         expect(isEnabled(issued, 1, schema.violationSection, schema.violationFields.violationDescription)).toBe(false);
@@ -116,12 +116,12 @@ describe("the S438 workflow", () => {
     it("cannot be issued while it has a validation error", () => {
         const issue: IRuleIssue = { field: form.getFirstField(schema.violatorFields.violatorFirstName), message: "Required.", section: schema.violatorSection, severity: RuleIssueSeverity.error };
 
-        expect(() => service.transition(form, "issue", officer, { issues: new RuleIssueCollection([issue]) })).toThrowError("validation errors");
+        expect(() => service.transition(form, "issue", officer, { issues: new RuleIssueCollection([issue]), role: "author" })).toThrowError("validation errors");
     });
 
     describe("loading an issued citation", () => {
         it("closes the same parts again, so a saved record is no more open than the one that was issued", async () => {
-            const record = service.transition(form, "issue", officer, { at: 9, issues: noIssues }).extractData();
+            const record = service.transition(form, "issue", officer, { at: 9, issues: noIssues, role: "author" }).extractData();
 
             const populated = await (await createForm()).populate({ data: record }) as S438FormModel;
             const loaded = service.restoreWorkflow(populated, record.status, record.workflow);

@@ -1,10 +1,6 @@
 import type { IActor } from "@forms/core";
 
-/**
- * What a comment is about: the whole report, or one page, section or field of it. Below the form, a target names
- * the page, section and field by the names their definitions carry, which stay the same across loads where an id
- * does not, and -- for a page that repeats -- which of its pages, counting from zero.
- */
+/** What a comment is about: the report, or a page, section or field, named by definition (and by index for a repeating page). */
 export type ReviewTarget =
     | { readonly field: string; readonly level: "field"; readonly page: string; readonly pageOrdinal: number; readonly section: string; readonly sectionOrdinal: number }
     | { readonly level: "form" }

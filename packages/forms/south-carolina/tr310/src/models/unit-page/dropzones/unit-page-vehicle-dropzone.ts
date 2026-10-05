@@ -20,12 +20,7 @@ export class UnitPageVehicleDropzone extends VehicleDropzone implements IUnitPag
         );
     }
 
-    /**
-     * Records the dropped vehicle, holding make and model as the names they arrived as, with no code. The
-     * report's make/model are value-list codes, and dropped data carries only a name, so a name is all this can
-     * hold. `ITR310Service.resolveVehicleDropzone` turns it into a code before applying the dropzone, dropping
-     * whatever it can't resolve -- nothing with a name and no code reaches the form.
-     */
+    /** Holds the dropped make and model as names; the service resolves them to codes before the drop applies. */
     public onDrop(data: IImportableVehicle): this {
         if (!data) {
             return this;

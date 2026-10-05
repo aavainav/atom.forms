@@ -82,9 +82,10 @@ export type { IReportData } from "./mapping/data/report-data";
 export type { IFormMapper, IPopulateData, FormValues, ReadOnlyFields } from "./mapping/form-mapper";
 
 export type { IActor } from "./models/actor";
+export type { IForm, IFormIdentity, IFormModel, FormMode, FormModelConstructor, FormStatus, FormType } from "./models/form";
 export type { FormArrival } from "./models/form-arrival";
+export type { FormFactory, FormFactoryConstructor } from "./models/form-factory";
 export type { IFormVariant } from "./models/form-variant";
-export type { IAvailableTransition, ITransitionOptions, IWorkflow, IWorkflowDefinition, IWorkflowEntry, IWorkflowStamp, IWorkflowTransition, WorkflowGuard, WorkflowStep } from "./models/workflow";
 export type { IEntity, EntityConstructor } from "./models/entity";
 export type { IFieldModel, IField, IOptionValue, TValueType } from "./models/field";
 export type { IFieldPlacement } from "./models/field-placement";
@@ -92,8 +93,18 @@ export type { IOptionField } from "./models/option-field";
 export type { ISectionModel, ISection, SectionModelConstructor } from "./models/section";
 export type { IUserPreferences } from "./models/user-preferences";
 export type { IPageModel, IPage, PageModelConstructor } from "./models/page";
-export type { IForm, IFormIdentity, IFormModel, FormMode, FormModelConstructor, FormStatus, FormType } from "./models/form";
-export type { FormFactory, FormFactoryConstructor } from "./models/form-factory";
+export type { ReportRole } from "./models/report-role";
+export type { 
+    IAvailableTransition, 
+    ITransitionOptions, 
+    IWorkflow, 
+    IWorkflowDefinition, 
+    IWorkflowEntry, 
+    IWorkflowStamp, 
+    IWorkflowTransition, 
+    WorkflowGuard, 
+    WorkflowStep 
+} from "./models/workflow";
 
 export type { ICitationForm } from "./models/citation-form";
 export type { ICrashForm } from "./models/crash-form";
@@ -193,6 +204,7 @@ export { userPreferenceSchema } from "./schemas/user-preference";
 
 export { citationWorkflow, CitationForm } from "./models/citation-form";
 export { crashWorkflow, CrashForm } from "./models/crash-form";
+export { describeRole } from "./models/report-role";
 export { defineWorkflow } from "./models/workflow";
 export { warningWorkflow, WarningForm } from "./models/warning-form";
 

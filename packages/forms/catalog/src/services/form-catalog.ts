@@ -11,20 +11,14 @@ export interface IFormComponentProps {
     readonly controllers: IControllerManager;
 }
 
-/**
- * A form registered with the catalog, keyed by name and version -- the cheap, always-available half of a form's
- * registration. Nothing about the form's own code (model, schema, component) is imported until `load()` is called.
- */
+/** A form registered with the catalog by name and version; none of its code is imported until `load()`. */
 export interface IFormCatalogItem {
     readonly name: string;
     readonly description: string;
     readonly type: FormType;
     readonly version: string;
 
-    /**
-     * Loads this form's own code and builds its schema. Called at most once per identity -- `get` caches the
-     * returned promise, so a form already opened is never re-loaded or rebuilt.
-     */
+    /** Loads this form's code and builds its schema, at most once per identity. */
     readonly load: () => Promise<ILoadedFormCatalogItem>;
 }
 
@@ -44,10 +38,7 @@ export type IResolvedFormCatalogItem = IFormCatalogItem & ILoadedFormCatalogItem
 /** Defines a service for resolving forms registered with the form catalog. */
 export interface IFormCatalogService {
     readonly catalogItems: ReadonlyMap<string, ReadonlyMap<string, IFormCatalogItem>>;
-    /**
-     * Gets the catalog item matching the identity, defaulting to its latest version. Loads and caches the form's
-     * code on first request, so opening it again never re-runs `load()`.
-     */
+    /** Gets the catalog item for the identity, its latest version by default, loading its code on first request. */
     get(identity: IFormIdentity): Promise<IResolvedFormCatalogItem>;
     /** Gets the latest version of every registered catalog item, keyed by name. Never loads any form's own code -- safe to call to list what's available. */
     getLatestVersions(): Promise<Map<string, IFormCatalogItem>>;
@@ -74,8 +65,7 @@ export class FormCatalogService implements IFormCatalogService, IFormCatalogRegi
         let resolved = this._resolved.get(key);
 
         if (!resolved) {
-            // the promise is cached rather than the resolved value, so a form opened twice in quick succession
-            // shares one load, and `load()`'s own schema construction never runs more than once
+            // the promise is cached, so two quick opens share one load
             resolved = catalogItem.load().then(loaded => ({ ...catalogItem, ...loaded }));
             this._resolved.set(key, resolved);
         }

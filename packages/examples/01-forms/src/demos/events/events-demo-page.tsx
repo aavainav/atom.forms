@@ -41,14 +41,7 @@ const suggestions: ReadonlyArray<string> = [
     "Switch to another browser tab and back: the controllers' closed and opened"
 ];
 
-/**
- * Demonstrates every hook and event the report viewer offers a host, logging each as it is raised: the data
- * manager's calls, the component handle's `onPreferencesChanged`, the controllers' events, and the report viewer's
- * and audit's services.
- *
- * It uses `ReportViewerForm` with controllers the page owns, as the dropzone demo does: `ReportViewer` keeps its
- * controllers to itself, so a host that wants their events has to own them.
- */
+/** Demonstrates every hook and event the report viewer offers a host, logging each; the page owns the controllers to hear theirs. */
 export default function EventsDemoPage(): React.JSX.Element {
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
     const auditService = useService<IAuditService>(IAuditService);
@@ -148,6 +141,8 @@ export default function EventsDemoPage(): React.JSX.Element {
                             initialForm={initialForm}
                             dataManager={dataManager}
                             mode="editable"
+                            optionRules={{ "report-data": { enabled: true } }}
+                            role="author"
                             showOptions
                             user={officer}
                         />

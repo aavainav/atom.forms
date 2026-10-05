@@ -16,7 +16,7 @@ describe("the Georgia UTC workflow", () => {
     });
 
     it("lets an officer issue a citation, and closes it", async () => {
-        const issued = service.transition(await createForm(), "issue", officer, { issues });
+        const issued = service.transition(await createForm(), "issue", officer, { issues, role: "author" });
 
         expect(issued.status).toBe("issued");
         expect(issued.mode).toBe("viewable");
@@ -24,14 +24,14 @@ describe("the Georgia UTC workflow", () => {
     });
 
     it("carries who issued it in the record, under the workflow it was issued by", async () => {
-        const { workflow } = service.transition(await createForm(), "issue", officer, { at: 4, issues }).extractData();
+        const { workflow } = service.transition(await createForm(), "issue", officer, { at: 4, issues, role: "author" }).extractData();
 
         expect(workflow?.id).toBe("citation");
-        expect(workflow?.history).toEqual([{ at: 4, by: officer, from: "draft", to: "issued", transition: "issue" }]);
+        expect(workflow?.history).toEqual([{ at: 4, by: officer, from: "draft", role: "author", to: "issued", transition: "issue" }]);
     });
 
     it("loads an issued record closed, as it was issued", async () => {
-        const record = service.transition(await createForm(), "issue", officer, { issues }).extractData();
+        const record = service.transition(await createForm(), "issue", officer, { issues, role: "author" }).extractData();
 
         const populated = await (await createForm()).populate({ data: record }) as GAUTCFormModel;
         const loaded = service.restoreWorkflow(populated, record.status, record.workflow);

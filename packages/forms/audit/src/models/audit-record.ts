@@ -1,4 +1,4 @@
-import { IActor, IControllerActivityMap, IFormActivityMap, FormMode, FormStatus, PrintLayout } from "@forms/core";
+import { IActor, IControllerActivityMap, IFormActivityMap, FormMode, FormStatus, PrintLayout, ReportRole } from "@forms/core";
 
 /** An activity that came with a change to the form gets the paths the change touched, which only the audit can work out. */
 type WithChangedFields<TMap> = { readonly [K in keyof TMap]: TMap[K] & { readonly fields: ReadonlyArray<string> } };
@@ -83,6 +83,8 @@ export interface IAuditRecordBase {
     readonly form: IAuditFormIdentity;
     /** Identifies the record, so a host handed the same one twice can tell. */
     readonly id: string;
+    /** How the user stood to the report when it happened. */
+    readonly role: ReportRole;
 }
 
 /** Something that happened to a form, as a host receives it. */

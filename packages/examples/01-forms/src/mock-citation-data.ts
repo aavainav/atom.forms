@@ -1,13 +1,6 @@
 import { IS438Data } from "@forms/s438";
 
-/**
- * Mock records for exercising `S438Mapper.populate()` and `extract()` through the report viewer's data reader.
- * Keyed by the `?citation=` query param `createExampleDataManager` reads.
- *
- * `full` covers every section of the front page, showing the court, violation location and arresting officer
- * populating. `minimal` covers only the violator and the violation, showing a partial record leaving the rest of
- * the form alone, including the date and time of violation the form stamps on itself.
- */
+/** Mock S438 records, keyed by `?citation=`: `full` covers the front page, `minimal` only the violator and violation. */
 export const mockCitations: Record<string, IS438Data> = {
     full: {
         violatorCity: "Charleston",

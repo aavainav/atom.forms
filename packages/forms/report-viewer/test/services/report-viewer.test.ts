@@ -9,7 +9,7 @@ import { getReviewController } from "@forms/review";
 import type { IReviewComment } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
-import { IInitialForm, IReportViewerDataManager, IReportViewerOption, ReportViewerService } from "../../src/services/report-viewer";
+import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ReportViewerService } from "../../src/services/report-viewer";
 import { WorkflowStubForm } from "../fixtures/workflow-form";
 
 const noopOption: Pick<IReportViewerOption, "title" | "Component"> = { title: "Stub option", Component: () => null };
@@ -19,16 +19,12 @@ function record(name: string): IReportData {
 }
 
 const issuedWorkflow: IWorkflowStamp = {
-    history: [{ at: 5, by: { id: "officer-1", name: "Officer One" }, from: "draft", to: "issued", transition: "issue" }],
+    history: [{ at: 5, by: { id: "officer-1", name: "Officer One" }, from: "draft", role: "author", to: "issued", transition: "issue" }],
     id: "stub-workflow",
     version: "1"
 };
 
-/**
- * A form with no pages of its own -- just enough for `loadForm` to resolve and initialize it. `mapper` is read off
- * a static slot rather than passed to the constructor, since a form model's constructor takes no arguments; each
- * test that needs a specific mapper (or none) sets the slot before constructing or loading the form.
- */
+/** A form with no pages, enough for `loadForm`; `mapper` is read off a static slot each test sets. */
 class StubFormModel extends FormModel<IReportData> {
     static mapper: IFormMapper<StubFormModel, IReportData> | undefined = undefined;
     public readonly mapper: IFormMapper<StubFormModel, IReportData> | undefined = StubFormModel.mapper;
@@ -37,8 +33,7 @@ class StubFormModel extends FormModel<IReportData> {
 class StubSchema extends Schema {
 }
 
-// registers StubFormModel's definition once, at module scope -- Entity.set validates by reference identity, so a
-// tree rebuilt per test would throw for any entity still holding the old definition.
+// registered once, since Entity.set validates by reference identity
 new FormDefinition("stub-form", StubFormModel, {});
 
 /** Builds a "Stub"@"1.0" catalog item whose `load` resolves StubFormModel/StubSchema without touching real files. */
@@ -169,7 +164,7 @@ describe("ReportViewerService", () => {
         });
 
         it("hands the audit history and the comments the data manager read along with the form", async () => {
-            const audit: ReadonlyArray<AuditRecord> = [{ at: 1, form: { id: "form-0", name: "Stub", revision: 0, version: "1.0" }, id: "a-1", kind: "saved" }];
+            const audit: ReadonlyArray<AuditRecord> = [{ at: 1, form: { id: "form-0", name: "Stub", revision: 0, version: "1.0" }, id: "a-1", kind: "saved", role: "author" }];
             const comments: ReadonlyArray<IReviewComment> = [{ at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." }];
             const service = createService(catalogItem);
 
@@ -261,11 +256,11 @@ describe("ReportViewerService", () => {
 
     describe("getArrival", () => {
         const audit: ReadonlyArray<AuditRecord> = [
-            { at: 1, form: { id: "form-0", name: "Stub", revision: 0, version: "1.0" }, id: "a-1", kind: "saved" },
-            { at: 2, form: { id: "form-0", name: "Stub", revision: 0, version: "1.0" }, id: "a-2", kind: "saved" }
+            { at: 1, form: { id: "form-0", name: "Stub", revision: 0, version: "1.0" }, id: "a-1", kind: "saved", role: "author" },
+            { at: 2, form: { id: "form-0", name: "Stub", revision: 0, version: "1.0" }, id: "a-2", kind: "saved", role: "author" }
         ];
         const comments: ReadonlyArray<IReviewComment> = [{ at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." }];
-        const entry: IWorkflowEntry = { at: 5, by: { id: "officer-1", name: "Officer One" }, from: "draft", to: "inReview", transition: "submit" };
+        const entry: IWorkflowEntry = { at: 5, by: { id: "officer-1", name: "Officer One" }, from: "draft", role: "author", to: "inReview", transition: "submit" };
 
         /** What the report viewer loads for a form the host had no record for; a test says what else it arrived with. */
         const load = async (service: ReportViewerService): Promise<IInitialForm> => service.loadForm({ name: "Stub" });
@@ -343,7 +338,7 @@ describe("ReportViewerService", () => {
     });
 
     describe("opening a form", () => {
-        const held: AuditRecord = { at: 1, form: { id: "form-0", name: "Stub", revision: 0, version: "1.0" }, id: "old-1", kind: "saved" };
+        const held: AuditRecord = { at: 1, form: { id: "form-0", name: "Stub", revision: 0, version: "1.0" }, id: "old-1", kind: "saved", role: "author" };
         const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Left over." };
 
         /** A report in the controllers, as the viewer holds one, and a new one, as loaded, to put in its place. */
@@ -446,7 +441,7 @@ describe("ReportViewerService", () => {
     describe("keeping a report", () => {
         const officer: IActor = { id: "officer-1", name: "Officer One" };
         const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
-        const held: AuditRecord = { at: 1, form: { id: "form-1", name: "Stub", revision: 0, version: "1.0" }, id: "old-1", kind: "saved" };
+        const held: AuditRecord = { at: 1, form: { id: "form-1", name: "Stub", revision: 0, version: "1.0" }, id: "old-1", kind: "saved", role: "author" };
         const noIssues = new RuleIssueCollection();
         let name: string;
 
@@ -465,6 +460,7 @@ describe("ReportViewerService", () => {
         /** A report held by real controllers, with the real audit and review watching it, clean as it opens. */
         async function open(configure: (form: FormModel<any>) => FormModel<any> = form => form) {
             const controllers = new ControllerManager();
+            controllers.setRole("author");
             controllers.loadForm(configure(await new WorkflowStubForm().initialize()).clean());
 
             return {
@@ -614,7 +610,7 @@ describe("ReportViewerService", () => {
 
                 await createService(catalogItem).transition(controllers, "submit", officer, noIssues, host().manager);
 
-                expect(form().history).toEqual([{ at: 1_700_000_000_000, by: officer, from: "draft", to: "inReview", transition: "submit" }]);
+                expect(form().history).toEqual([{ at: 1_700_000_000_000, by: officer, from: "draft", role: "author", to: "inReview", transition: "submit" }]);
             });
 
             it("leaves the form clean, since what it holds is what was saved", async () => {
@@ -796,30 +792,95 @@ describe("ReportViewerService", () => {
     });
 
     describe("registerOption / getOptions", () => {
-        // the production option list lives in ReportViewerModule.configure now rather than on the service, so
-        // these register a small stand-in set through the same registration seam a module uses, reusing the two
-        // real gates (canExtractData/canSaveForm) rather than the module's specific six ids
-        it("offers an option with no canShow unconditionally", () => {
+        // a small stand-in set, registered through the same seam the module uses
+        /** The context options are decided in, over a stub form in the given status and of the given type, for the given role. */
+        function context(overrides: Partial<IReportViewerOptionContext> = {}, form: Partial<FormModel<any>> = {}): IReportViewerOptionContext {
+            return { controllers: stubControllers(), form: Object.assign(new StubFormModel(), { status: "draft", type: "crash", ...form }), role: "author", ...overrides };
+        }
+
+        it("offers an option with no rules and no canShow unconditionally", () => {
             const service = createService(catalogItem);
 
             service.registerOption({ id: "always", ...noopOption });
 
-            expect(service.getOptions(new StubFormModel()).map(option => option.id)).toEqual(["always"]);
+            expect(service.getOptions(context()).map(option => option.id)).toEqual(["always"]);
         });
 
-        it("filters an option by its canShow, in registration order", () => {
+        it("filters an option by its canShow, in registration order, handing it the context", () => {
             stubMapper();
             const service = createService(catalogItem);
 
-            service.registerOption({ id: "extract", ...noopOption, canShow: form => service.canExtractData(form) });
-            service.registerOption({ id: "save", ...noopOption, canShow: (form, dataManager) => service.canSaveForm(form, dataManager) });
+            service.registerOption({ id: "extract", ...noopOption, canShow: ({ form }) => service.canExtractData(form) });
+            service.registerOption({ id: "save", ...noopOption, canShow: ({ dataManager, form }) => service.canSaveForm(form, dataManager) });
 
-            const form = new StubFormModel();
-            const withoutManager = service.getOptions(form).map(option => option.id);
-            const withManager = service.getOptions(form, { read: async () => undefined, write: async () => { } }).map(option => option.id);
+            const withoutManager = service.getOptions(context()).map(option => option.id);
+            const withManager = service.getOptions(context({ dataManager: { read: async () => undefined, write: async () => { } } })).map(option => option.id);
 
             expect(withoutManager).toEqual(["extract"]);
             expect(withManager).toEqual(["extract", "save"]);
+        });
+
+        describe("rules", () => {
+            it.each<[string, IReportViewerOptionContext]>([
+                ["a role it is not offered to", context({ role: "viewer" })],
+                ["a status it is not offered in", context({}, { status: "issued" })],
+                ["a form type it is not offered on", context({}, { type: "citation" })]
+            ])("withholds the option from %s", (_, given) => {
+                const service = createService(catalogItem);
+
+                service.registerOption({ id: "narrowed", ...noopOption, rules: { formTypes: ["crash"], roles: ["author"], statuses: ["draft"] } });
+
+                expect(service.getOptions(given)).toEqual([]);
+                expect(service.getOptions(context()).map(option => option.id)).toEqual(["narrowed"]);
+            });
+
+            it("withholds an option that is off until a host turns it on", () => {
+                const service = createService(catalogItem);
+
+                service.registerOption({ id: "off", ...noopOption, rules: { enabled: false } });
+
+                expect(service.getOptions(context())).toEqual([]);
+                expect(service.getOptions(context(), { off: { enabled: true } }).map(option => option.id)).toEqual(["off"]);
+            });
+
+            it("lays a host's rules over the option's own one key at a time, keeping the rest", () => {
+                const service = createService(catalogItem);
+
+                service.registerOption({ id: "presets", ...noopOption, rules: { roles: ["author"], statuses: ["draft"] } });
+                const widened = { presets: { roles: ["author", "reviewer"] as const } };
+
+                expect(service.isOptionShown("presets", context({ role: "reviewer" }), widened)).toBe(true);
+                expect(service.isOptionShown("presets", context({ role: "reviewer" }, { status: "issued" }), widened)).toBe(false);
+            });
+
+            it("asks canShow only once the rules allow the option", () => {
+                const service = createService(catalogItem);
+                const canShow = vi.fn(() => true);
+
+                service.registerOption({ id: "asked", ...noopOption, rules: { roles: ["author"] }, canShow });
+
+                service.getOptions(context({ role: "viewer" }));
+                expect(canShow).not.toHaveBeenCalled();
+
+                const given = context();
+                service.getOptions(given);
+                expect(canShow).toHaveBeenCalledWith(given);
+            });
+
+            it("answers that an option never registered is not shown", () => {
+                expect(createService(catalogItem).isOptionShown("missing", context())).toBe(false);
+            });
+        });
+
+        it("decides in the form as it stands and the role the user was given", () => {
+            const service = createService(catalogItem);
+            const controllers = stubControllers();
+            controllers.setRole("reviewer");
+
+            const given = service.getOptionContext(controllers);
+
+            expect(given.form).toBe(controllers.getFormController().form);
+            expect(given.role).toBe("reviewer");
         });
 
         it("throws when the same id is registered twice", () => {

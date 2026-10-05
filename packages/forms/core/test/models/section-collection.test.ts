@@ -7,10 +7,7 @@ import { SectionCollection } from "../../src/models/section-collection";
 import { SectionModel } from "../../src/models/section";
 import { StringFieldModel } from "../../src/models/string-field";
 
-/**
- * The smallest tree that exercises a section collection: one page carrying three rows of the same section, each
- * with a name field of its own. Built once, at module scope, for the same reason every fixture in this suite is.
- */
+/** The smallest tree with a section collection: one page of three rows, built once. */
 class TestForm extends FormModel<any> { }
 class TestPage extends PageModel { }
 class TestRowSection extends SectionModel { }

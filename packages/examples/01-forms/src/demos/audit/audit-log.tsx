@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useService } from "@common/react";
-import { FButton, FCode, FListGroup, FListGroupItem, FormMode, FormStatus } from "@forms/core";
+import { describeRole, FButton, FCode, FListGroup, FListGroupItem, FormMode, FormStatus } from "@forms/core";
 import { AuditRecord, IAuditService } from "@forms/report-viewer";
 
 /** How many records the log keeps; the oldest fall off. */
@@ -142,6 +142,7 @@ export default function AuditLog({ kinds }: IAuditLogProps = {}): React.JSX.Elem
                             <div className="small fw-semibold">
                                 {record.form.name}
                                 {record.by && <span className="fw-normal text-muted"> · {record.by.name}</span>}
+                                <span className="fw-normal text-muted"> · {describeRole(record.role)}</span>
                             </div>
                             <div className="small text-break">{summarize(record)}</div>
                             <details className="small">

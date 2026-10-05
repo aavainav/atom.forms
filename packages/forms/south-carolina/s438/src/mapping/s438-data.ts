@@ -1,11 +1,7 @@
 /** Which copy a citation is written on: the front pages, returned to court, or the trial pages, set for trial. */
 export type S438CitationType = "court" | "trial";
 
-/**
- * One further violation the citation was written for, beyond the one the flat fields carry. The S438 prints one
- * charge per ticket, so three charges produce three front pages; violator, vehicle, owner, court, location and
- * officer details stay flat and identical across all of them, and only these fields differ page to page.
- */
+/** One violation beyond the first, each printing its own front page; everything else stays flat. */
 export interface IS438ViolationData {
     /** The blood alcohol level recorded for the violation. */
     readonly violationBloodAlcoholLevel?: string;
