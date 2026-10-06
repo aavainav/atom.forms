@@ -2,6 +2,7 @@ import React from "react";
 import { ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FLabel, FNumberField, FSection, FTextField } from "@forms/core";
 
 import { TrialViolationSectionModel } from "../../models/trial-page/violation-section";
+import { s438DateMask, s438TimeMask } from "../../models/s438-formats";
 
 interface ITrialViolationSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -20,14 +21,15 @@ export default function TrialViolationSection({ binding }: ITrialViolationSectio
                 <FBorder width={148} borderEdges={["left", "top", "right"]}>
                     <FLabel fontSize="6">Court Appearance Required</FLabel>
                     <FBorder border="hidden" contentJustify="evenly">
-                        <FCheckboxField field={section.getCourtAppearanceRequiredYes()} onChange={(checked) => binding.setValue(section.courtAppearanceRequiredYes, checked)} />
-                        <FCheckboxField field={section.getCourtAppearanceRequiredNo()} onChange={(checked) => binding.setValue(section.courtAppearanceRequiredNo, checked)} />
+                        {/* one answer to one question, so drawn as radios; picking one clears the other */}
+                        <FCheckboxField type="radio" field={section.getCourtAppearanceRequiredYes()} onChange={() => binding.update({ update: current => current.selectCourtAppearanceRequired(current.courtAppearanceRequiredYes) })} />
+                        <FCheckboxField type="radio" field={section.getCourtAppearanceRequiredNo()} onChange={() => binding.update({ update: current => current.selectCourtAppearanceRequired(current.courtAppearanceRequiredNo) })} />
                     </FBorder>
                 </FBorder>
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <FTextField field={section.getDateOfViolation()} width={118} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dateOfViolation, value)} />
-                <FTextField field={section.getTimeOfViolation()} width={100} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.timeOfViolation, value)} />
+                <FTextField field={section.getDateOfViolation()} mask={s438DateMask} width={118} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dateOfViolation, value)} />
+                <FTextField field={section.getTimeOfViolation()} mask={s438TimeMask} width={100} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.timeOfViolation, value)} />
                 <FNumberField field={section.getSpeed()} width={80} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.speed, value)} />
                 <FNumberField field={section.getSpeedLimit()} width={80} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.speedLimit, value)} />
                 <FNumberField field={section.getScPoints()} width={90} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.scPoints, value)} />

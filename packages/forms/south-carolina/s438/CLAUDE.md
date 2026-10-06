@@ -58,6 +58,12 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
 
 ## Notable specifics
 
+- **Its dates, times and ZIP codes are masked** as they are typed: every date box takes `s438DateMask`
+  (`mm/dd/yyyy`) and every time box `s438TimeMask` (military `hhmm`, no colon), both from
+  [src/models/s438-formats.ts](src/models/s438-formats.ts), so the front-page and trial copies cannot drift apart, and
+  every ZIP box core's `zipCodeMask`. The SCCJA officer number takes `s438SccjaNumberMask`, eight digits written
+  `1234-5678`, and its rule checks the same. They match what its rules check and what it stamps on itself; the record holds
+  what the box shows.
 - **Rules live in [src/models/s438-rules.ts](src/models/s438-rules.ts)** (`createRuleCollection(schema)`, like the other
   forms), taken from the agency's business-rules sheet. One `createTicketRules` builds the rules for a copy of the
   ticket from its fields, and is called for the front page and again for the trial copy's own fields; the court's

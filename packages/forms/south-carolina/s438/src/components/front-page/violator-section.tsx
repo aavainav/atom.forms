@@ -1,7 +1,8 @@
 import React from "react";
-import { ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FLabel, FNumberField, FSection, FTextField } from "@forms/core";
+import { zipCodeMask, ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FLabel, FNumberField, FSection, FTextField } from "@forms/core";
 
 import { ViolatorSectionModel } from "../../models/front-page/violator-section";
+import { s438DateMask } from "../../models/s438-formats";
 
 interface IViolatorSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -25,7 +26,7 @@ export default function ViolatorSection({ binding }: IViolatorSectionProps): Rea
             <FFormStackPanel direction="horizontal">
                 <FTextField field={section.getCity()} width={294} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.city, value)} />
                 <FTextField field={section.getState()} width={147} borderEdges={["top"]} onChange={(value) => binding.setValue(section.state, value)} />
-                <FTextField field={section.getZipCode()} width={147} borderEdges={["top", "right"]} onChange={(value) => binding.setValue(section.zipCode, value)} />
+                <FTextField field={section.getZipCode()} mask={zipCodeMask} width={147} borderEdges={["top", "right"]} onChange={(value) => binding.setValue(section.zipCode, value)} />
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
                 <FTextField field={section.getDriverLicenseState()} width={88} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.driverLicenseState, value)} />
@@ -34,14 +35,15 @@ export default function ViolatorSection({ binding }: IViolatorSectionProps): Rea
                 <FBorder width={120} borderEdges={["left", "top", "right"]}>
                     <FLabel fontSize="6" margin={{ start: 5 }}>CDL</FLabel>
                     <FBorder border="hidden" contentJustify="evenly">
-                        <FCheckboxField field={section.getCommercialDriverLicenseYes()} onChange={(checked) => binding.setValue(section.commercialDriverLicenseYes, checked)} />
-                        <FCheckboxField field={section.getCommercialDriverLicenseNo()} onChange={(checked) => binding.setValue(section.commercialDriverLicenseNo, checked)} />
+                        {/* one answer to one question, so drawn as radios; picking one clears the other */}
+                        <FCheckboxField type="radio" field={section.getCommercialDriverLicenseYes()} onChange={() => binding.update({ update: current => current.selectCommercialDriverLicense(current.commercialDriverLicenseYes) })} />
+                        <FCheckboxField type="radio" field={section.getCommercialDriverLicenseNo()} onChange={() => binding.update({ update: current => current.selectCommercialDriverLicense(current.commercialDriverLicenseNo) })} />
                     </FBorder>
                 </FBorder>
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
                 {/* race/sex are not yet wired to a dropdown input */}
-                <FTextField field={section.getDateOfBirth()} width={140} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dateOfBirth, value)} />
+                <FTextField field={section.getDateOfBirth()} mask={s438DateMask} width={140} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dateOfBirth, value)} />
                 <FTextField field={section.getHeight()} width={100} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.height, value)} />
                 <FNumberField field={section.getWeight()} width={100} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.weight, value)} />
                 <FTextField field={section.getHairColor()} width={124} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.hairColor, value)} />

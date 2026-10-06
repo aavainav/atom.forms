@@ -28,11 +28,20 @@ describe("TrialViolationSection", () => {
         expect(setValue).toHaveBeenCalledWith(section.scPoints, 3);
     });
 
-    it("writes the court appearance answer back to its own field", async () => {
-        const { section, setValue } = await mountTrialSection(page => page.violationSection, TrialViolationSection);
+    it("draws the court appearance answers as radios", async () => {
+        const { section } = await mountTrialSection(page => page.violationSection, TrialViolationSection);
+
+        expect(getInput(section.getCourtAppearanceRequiredYes().id).type).toBe("radio");
+        expect(getInput(section.getCourtAppearanceRequiredNo().id).type).toBe("radio");
+    });
+
+    it("answers the court appearance with the box picked, clearing the other in the same update", async () => {
+        const { section, update } = await mountTrialSection(page => page.violationSection, TrialViolationSection);
 
         click(getInput(section.getCourtAppearanceRequiredNo().id));
+        const answered = update.mock.calls[0][0].update(section.selectCourtAppearanceRequired(section.courtAppearanceRequiredYes));
 
-        expect(setValue).toHaveBeenCalledWith(section.courtAppearanceRequiredNo, true);
+        expect(answered.getCourtAppearanceRequiredNo().getValue()).toBe(true);
+        expect(answered.getCourtAppearanceRequiredYes().getValue()).toBe(false);
     });
 });

@@ -37,6 +37,7 @@ export interface IMountedSection<TSection extends SectionModel> {
     readonly definition: SectionDefinition<TSection>;
     readonly section: TSection;
     readonly setValue: Mock<ISectionBinding<TSection>["setValue"]>;
+    readonly update: Mock<ISectionBinding<TSection>["update"]>;
 }
 
 type SectionComponent<TSection extends SectionModel> = ComponentType<{ binding: ISectionBinding<TSection> }>;
@@ -62,11 +63,12 @@ export async function mountTrialSection<TSection extends SectionModel>(
 function mountSection<TSection extends SectionModel>(page: PageModel, definition: SectionDefinition<TSection>, component: SectionComponent<TSection>): IMountedSection<TSection> {
     const section = page.get<TSection>(definition);
     const setValue = vi.fn<ISectionBinding<TSection>["setValue"]>();
-    const binding: ISectionBinding<TSection> = { sectionDefinition: definition, get: () => section, setValue, update: vi.fn() };
+    const update = vi.fn<ISectionBinding<TSection>["update"]>();
+    const binding: ISectionBinding<TSection> = { sectionDefinition: definition, get: () => section, setValue, update };
 
     mount(createElement(component, { binding }));
 
-    return { definition, section, setValue };
+    return { definition, section, setValue, update };
 }
 
 /** The ids of every field the section definition declares, as the section instance carries them. */

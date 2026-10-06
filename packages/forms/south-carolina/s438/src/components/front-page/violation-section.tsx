@@ -2,6 +2,7 @@ import React from "react";
 import { ISectionBinding, FFormStackPanel, FNumberField, FSection, FTextField } from "@forms/core";
 
 import { ViolationSectionModel } from "../../models/front-page/violation-section";
+import { s438DateMask, s438TimeMask } from "../../models/s438-formats";
 
 interface IViolationSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -20,8 +21,8 @@ export default function ViolationSection({ binding }: IViolationSectionProps): R
                 {/* courtAppearanceRequiredYes/No are not yet wired to an input */}
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <FTextField field={section.getDateOfViolation()} width={118} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dateOfViolation, value)} />
-                <FTextField field={section.getTimeOfViolation()} width={100} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.timeOfViolation, value)} />
+                <FTextField field={section.getDateOfViolation()} mask={s438DateMask} width={118} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dateOfViolation, value)} />
+                <FTextField field={section.getTimeOfViolation()} mask={s438TimeMask} width={100} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.timeOfViolation, value)} />
                 <FNumberField field={section.getSpeed()} width={80} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.speed, value)} />
                 <FNumberField field={section.getSpeedLimit()} width={80} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.speedLimit, value)} />
                 <FNumberField field={section.getScPoints()} width={90} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.scPoints, value)} />

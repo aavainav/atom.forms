@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+import { dateMask, zipCodeMask } from "../../src/components/field-input/input-mask";
 import FTextField from "../../src/components/fields/text-field";
 import { StringFieldModel } from "../../src/models/string-field";
 
@@ -83,5 +84,32 @@ describe("FTextField", () => {
 
         expect(onChange).toHaveBeenCalledWith("Dana");
         act(() => root.unmount());
+    });
+
+    describe("a mask", () => {
+        it("fills the mask's shape as it is typed, and hands back what the box shows", () => {
+            const onChange = vi.fn();
+            const container = document.createElement("div");
+            const root = createRoot(container);
+
+            act(() => root.render(createElement(FTextField, { field, mask: dateMask("MM/dd/yyyy"), onChange })));
+            const input = container.querySelector("input")!;
+            type(input, "10062026");
+
+            expect(input.value).toBe("10/06/2026");
+            expect(onChange).toHaveBeenLastCalledWith("10/06/2026");
+            act(() => root.unmount());
+        });
+
+        it("offers a numeric keypad and stops at the mask's length", () => {
+            const markup = render({ mask: zipCodeMask });
+
+            expect(markup).toContain("inputMode=\"numeric\"");
+            expect(markup).toContain("maxLength=\"10\"");
+        });
+
+        it("leaves a box with no mask as free text", () => {
+            expect(render()).not.toContain("inputMode");
+        });
     });
 });

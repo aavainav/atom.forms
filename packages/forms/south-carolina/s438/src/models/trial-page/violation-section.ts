@@ -32,4 +32,11 @@ export class TrialViolationSectionModel extends SectionModel implements ITrialVi
     public getBloodAlcoholLevel(): StringFieldModel { return this.get<StringFieldModel>(this.bloodAlcoholLevel); }
     public getSpeed(): NumberFieldModel { return this.get<NumberFieldModel>(this.speed); }
     public getSpeedLimit(): NumberFieldModel { return this.get<NumberFieldModel>(this.speedLimit); }
+
+    /** Answers whether a court appearance is required: the box given is ticked and the other cleared, in one update. */
+    public selectCourtAppearanceRequired(selected: FieldDefinition<BooleanFieldModel>): this {
+        return [this.courtAppearanceRequiredYes, this.courtAppearanceRequiredNo].reduce(
+            (section, definition) => section.set(definition, section.get<BooleanFieldModel>(definition).setValue(definition === selected)),
+            this);
+    }
 }

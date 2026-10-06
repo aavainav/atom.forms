@@ -1,7 +1,8 @@
 import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import { zipCodeMask, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { TrialCourtSectionModel } from "../../models/trial-page/court-section";
+import { s438DateMask, s438TimeMask } from "../../models/s438-formats";
 
 interface ITrialCourtSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -19,11 +20,11 @@ export default function TrialCourtSection({ binding }: ITrialCourtSectionProps):
                 <FTextField field={section.getStreetAddress()} width={294} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.streetAddress, value)} />
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <FTextField field={section.getDateOfTrial()} width={118} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dateOfTrial, value)} />
-                <FTextField field={section.getTimeOfTrial()} width={118} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.timeOfTrial, value)} />
+                <FTextField field={section.getDateOfTrial()} mask={s438DateMask} width={118} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dateOfTrial, value)} />
+                <FTextField field={section.getTimeOfTrial()} mask={s438TimeMask} width={118} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.timeOfTrial, value)} />
                 <FTextField field={section.getCity()} width={118} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.city, value)} />
                 <FTextField field={section.getState()} width={117} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.state, value)} />
-                <FTextField field={section.getZipCode()} width={117} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.zipCode, value)} />
+                <FTextField field={section.getZipCode()} mask={zipCodeMask} width={117} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.zipCode, value)} />
             </FFormStackPanel>
         </FSection>
     );

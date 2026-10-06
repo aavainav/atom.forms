@@ -28,11 +28,20 @@ describe("TrialViolatorSection", () => {
         expect(setValue).toHaveBeenCalledWith(section.weight, 180);
     });
 
-    it("writes a CDL answer back to its own field", async () => {
-        const { section, setValue } = await mountTrialSection(page => page.violatorSection, TrialViolatorSection);
+    it("draws the CDL answers as radios", async () => {
+        const { section } = await mountTrialSection(page => page.violatorSection, TrialViolatorSection);
 
-        click(getInput(section.getCommercialDriverLicenseYes().id));
+        expect(getInput(section.getCommercialDriverLicenseYes().id).type).toBe("radio");
+        expect(getInput(section.getCommercialDriverLicenseNo().id).type).toBe("radio");
+    });
 
-        expect(setValue).toHaveBeenCalledWith(section.commercialDriverLicenseYes, true);
+    it("answers CDL with the box picked, clearing the other in the same update", async () => {
+        const { section, update } = await mountTrialSection(page => page.violatorSection, TrialViolatorSection);
+
+        click(getInput(section.getCommercialDriverLicenseNo().id));
+        const answered = update.mock.calls[0][0].update(section.selectCommercialDriverLicense(section.commercialDriverLicenseYes));
+
+        expect(answered.getCommercialDriverLicenseNo().getValue()).toBe(true);
+        expect(answered.getCommercialDriverLicenseYes().getValue()).toBe(false);
     });
 });

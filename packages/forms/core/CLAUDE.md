@@ -369,6 +369,21 @@ Presentational and mostly prop-driven; they do not reach for the form themselves
   `SelectBox` trio in its own `fields.tsx` -- these three are that pairing, generalized. A form-specific name or
   default (TR-310's `CodeBox`, pinned to a 44px width and `valueOnly` format; ok-traffic's `YesNoBox`, pinned to its
   Y/N list) stays local as a thin wrapper over `FSelectField` rather than moving here.
+- **Masks:** `FTextField` takes a `mask` (`IInputMask`, [field-input/input-mask.ts](src/components/field-input/input-mask.ts)),
+  the shape the box fills as it is typed: `#` a digit, `A` a letter, `*` either, anything else written in for the user.
+  `phoneMask("(###) ###-####" | "###-###-####" | "##########")`, `dateMask("MM/dd/yyyy" | "yyyy-MM-dd")`,
+  `timeMask("HHmm" | "HH:mm")`, `zipCodeMask` (five digits, or nine; `minSlots` is a shorter length that also
+  counts as finished) and `heightMask` (`5'9"` or `5'09"`) are built in, each field picking the variant its form
+  writes. Punctuation after the last slot -- a height's closing `"` -- is written in as the box is left, or kept when
+  the value came with it, never while typing, so a backspace can take it off. A shape of a form's own is a plain
+  `IInputMask` in that form's formats file (`src/models/<form>-formats.ts`), which every box drawing it imports. A mask is a component prop, not
+  part of the field or its definition: the model holds only the value, which is what the box shows. It becomes the
+  input's existing `formatter` ([mask-formatter.ts](src/components/field-input/mask-formatter.ts), internal): only
+  letters and digits are read, so a paste with other punctuation reads the same; what does not fit, or runs past the
+  shape, is refused; punctuation is written in only once the next character comes; and on blur an unfinished value
+  is left as typed for the rules to flag. It also sets `maxlength` to the shape's length and `inputMode`, the keypad a
+  touch screen offers, through `FFieldInput`'s own `inputMode` prop. Only the shape is checked: whether `13/45/2026`
+  is a real date is the rules'.
 - Review: `FComment` (author, time, text, and its children as its actions) and `FCommentMarker` (a button in a
   control's corner: a count, or an invitation to add the first comment). Presentational only -- `@forms/review` owns
   what they show. A marker sits in the corner of a control, so the control has to be positioned; `_comment.scss`

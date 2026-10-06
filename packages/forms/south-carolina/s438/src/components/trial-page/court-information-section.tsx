@@ -2,6 +2,7 @@ import React from "react";
 import { ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FLabel, FNumberField, FSection, FTextField } from "@forms/core";
 
 import { TrialCourtInformationSectionModel } from "../../models/trial-page/court-information-section";
+import { s438DateMask } from "../../models/s438-formats";
 
 interface ITrialCourtInformationSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -41,7 +42,7 @@ export default function TrialCourtInformationSection({ binding }: ITrialCourtInf
                 </FBorder>
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <FTextField field={section.getDispositionDate()} width={110} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dispositionDate, value)} />
+                <FTextField field={section.getDispositionDate()} mask={s438DateMask} width={110} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dispositionDate, value)} />
                 <FBorder width={380} borderEdges={["left", "top"]}>
                     <FLabel fontSize="6">DISPOSITION</FLabel>
                     <FBorder border="hidden" contentJustify="evenly">
@@ -76,7 +77,7 @@ export default function TrialCourtInformationSection({ binding }: ITrialCourtInf
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
                 <FTextField field={section.getCertifiedCorrect()} width={294} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.certifiedCorrect, value)} />
-                <FTextField field={section.getCertifiedDate()} width={176} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.certifiedDate, value)} />
+                <FTextField field={section.getCertifiedDate()} mask={s438DateMask} width={176} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.certifiedDate, value)} />
                 <FBorder width={118} borderEdges={["left", "top", "right"]} contentAlignment="center">
                     <FCheckboxField field={section.getArrestResultOfCollision()} onChange={(checked) => binding.setValue(section.arrestResultOfCollision, checked)} />
                 </FBorder>

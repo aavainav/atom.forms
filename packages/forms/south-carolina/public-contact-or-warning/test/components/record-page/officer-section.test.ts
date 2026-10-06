@@ -19,4 +19,12 @@ describe("OfficerSection", () => {
 
         expect(setValue).toHaveBeenCalledWith(section.rank, "Sgt");
     });
+
+    it("takes the SCCJA number as eight digits, writing its dash in", async () => {
+        const { section, setValue } = await mountRecordSection(page => page.officerSection, OfficerSection);
+
+        type(getInput(section.getScCjaNumber().id), "12345678");
+
+        expect(setValue).toHaveBeenCalledWith(section.scCjaNumber, "1234-5678");
+    });
 });

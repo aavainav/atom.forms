@@ -40,7 +40,7 @@ one block of boxes: Section I becomes violator + vehicle + status, and Section I
 | [src/models/utc-form.ts](src/models/utc-form.ts) | `GAUTCFormModel extends CitationForm`. |
 | [src/models/exclusive-group.ts](src/models/exclusive-group.ts) | `selectExclusive` — **the pattern that makes this form work.** See below. |
 | [src/models/<page>/](src/models/) | Page model + one file per section + `dropzones/`. |
-| [src/components/fields.tsx](src/components/fields.tsx) | **Shared building blocks — use these, don't hand-roll.** `TextBox`, `NumberBox`, `SelectBox`, `CheckBox`, `OptionBox`. |
+| [src/components/fields.tsx](src/components/fields.tsx) | **Shared building blocks — use these, don't hand-roll.** `TextBox`, `NumberBox`, `SelectBox`, `CheckBox`, `OptionBox`. The violator's height is the exception: it is core's `FTextField` with `heightMask` (`5'9"` or `5'09"`), since `TextBox` takes no mask. |
 | [src/components/<page>/](src/components/) | One `.tsx` per section, mirroring the models tree. |
 | [src/mapping/utc-data.ts](src/mapping/utc-data.ts) | `IGAUTCData` — **flat**, ~167 optional fields, alphabetical. Every doc comment names the printed box and its section. |
 | [src/mapping/utc-mapper.ts](src/mapping/utc-mapper.ts) | `populate` is **synchronous**; one `extract`/`populate` pair per section, adjacent. |

@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { heightMask, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { ViolatorSectionModel } from "../../models/citation-page/violator-section";
 import { IGAUTCService } from "../../services";
@@ -96,7 +96,7 @@ export const ViolatorSection = ({ binding }: IViolatorSectionProps): React.JSX.E
             <FFormStackPanel direction="horizontal">
                 <TextBox field={dateOfBirth} type="date" width={170} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dateOfBirth, value)} />
                 <div className="w-100"><TextBox field={hair} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.hair, value)} /></div>
-                <TextBox field={height} width={130} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.height, value)} />
+                <FTextField field={height} mask={heightMask} width={130} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.height, value)} />
                 <NumberBox field={weight} label="Weight (lbs.)" width={150} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.weight, value)} />
                 <div className="w-100"><TextBox field={eye} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.eye, value)} /></div>
             </FFormStackPanel>

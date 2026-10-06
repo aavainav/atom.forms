@@ -1,5 +1,5 @@
 import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import { zipCodeMask, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { TrialOwnerSectionModel } from "../../models/trial-page/owner-section";
 
@@ -23,7 +23,7 @@ export default function TrialOwnerSection({ binding }: ITrialOwnerSectionProps):
                 <FTextField field={section.getStreetAddress()} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.streetAddress, value)} />
                 <FTextField field={section.getCity()} width={147} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.city, value)} />
                 <FTextField field={section.getState()} width={98} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.state, value)} />
-                <FTextField field={section.getZipCode()} width={147} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.zipCode, value)} />
+                <FTextField field={section.getZipCode()} mask={zipCodeMask} width={147} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.zipCode, value)} />
             </FFormStackPanel>
         </FSection>
     );

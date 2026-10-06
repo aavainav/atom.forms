@@ -42,8 +42,8 @@ const decimalPattern = /^-?\d+(\.\d+)?$/;
 /** Matches a blood alcohol level written `x.xx`. */
 const bloodAlcoholLevelPattern = /^\d\.\d{2}$/;
 
-/** Matches an SCCJA officer number written `xxxx-xxxx`. */
-const sccjaNumberPattern = /^[A-Za-z0-9]{4}-[A-Za-z0-9]{4}$/;
+/** Matches an SCCJA officer number: eight digits, written `1234-5678`. */
+const sccjaNumberPattern = /^\d{4}-\d{4}$/;
 
 /** The driver license classes that require a commercial driver license. */
 const commercialClasses = ["A", "B", "C"];
@@ -486,7 +486,7 @@ function createViolationLocationRules(location: IViolationLocationFields): Array
 function createArrestingOfficerRules(officer: IArrestingOfficerFields): Array<Rule> {
     return [
         new MaxLengthFieldRule(officer.rank, 0, 6, "Rank cannot be more than 6 characters"),
-        new PatternFieldRule(officer.sccjaOfficerNumber, sccjaNumberPattern, "SCCJA officer number must be formatted xxxx-xxxx"),
+        new PatternFieldRule(officer.sccjaOfficerNumber, sccjaNumberPattern, "SCCJA officer number must be eight digits, formatted 1234-5678"),
         new RequiredFieldRule(officer.bailDeposited, "Bail deposited is required"),
         new MaxLengthFieldRule(officer.bailDeposited, 0, 5, "Bail deposited cannot be more than 5 characters"),
         new PatternFieldRule(officer.dateOfArrest, datePattern, "Date of arrest must be formatted mm/dd/yyyy"),

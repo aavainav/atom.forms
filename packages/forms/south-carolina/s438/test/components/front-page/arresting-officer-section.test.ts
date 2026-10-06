@@ -19,4 +19,15 @@ describe("ArrestingOfficerSection", () => {
 
         expect(setValue).toHaveBeenCalledWith(section.sccjaOfficerNumber, "1234-5678");
     });
+
+    it("takes the SCCJA number as eight digits, writing its dash in and refusing letters", async () => {
+        const { section, setValue } = await mountFrontSection(page => page.arrestingOfficerSection, ArrestingOfficerSection);
+        const input = getInput(section.getSccjaOfficerNumber().id);
+
+        type(input, "12345678");
+        expect(setValue).toHaveBeenLastCalledWith(section.sccjaOfficerNumber, "1234-5678");
+
+        type(input, "1234-567A");
+        expect(input.value).toBe("1234-5678");
+    });
 });

@@ -18,7 +18,7 @@ export { FFieldTextArea } from "./components/field-textarea";
 export { FCheckboxField, FNumberField, FSelectField, FTextField } from "./components/fields";
 
 export { FForm } from "./components/form";
-export { FFieldInput } from "./components/field-input";
+export { dateMask, heightMask, phoneMask, timeMask, zipCodeMask, FFieldInput } from "./components/field-input";
 export { FFormHeader } from "./components/form-header";
 export { FGrid } from "./components/grid";
 export { FIcon } from "./components/icon";
@@ -58,11 +58,15 @@ export type {
     IFieldInputFilterTarget,
     IFormatOptions,
     IInputFormatter,
+    IInputMask,
     IValueConverter,
     FIconColor,
     FInputAutocomplete,
     FInputFontWeight,
-    FInputType
+    FInputType,
+    DateFormat,
+    PhoneFormat,
+    TimeFormat
 } from "./components/field-input";
 export type { IFModal, IModalAction, IModalCloseAction, IModalOptions, IModalResult, FModalSize } from "./components/modal";
 export type { FFormHeaderBorderVisibility } from "./components/form-header";

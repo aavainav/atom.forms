@@ -20,6 +20,9 @@ const earliestDateOfBirth = new Date(Date.UTC(1900, 0, 1));
 /** Matches a signed decimal carrying exactly five decimal digits, the precision required of a coordinate. */
 const coordinatePattern = /^-?\d+\.\d{5}$/;
 
+/** Matches an SCCJA officer number: eight digits, written `1234-5678`. */
+const sccjaNumberPattern = /^\d{4}-\d{4}$/;
+
 /** Matches the letters, digits, spaces and dashes a vehicle license number may contain. */
 const vehicleLicensePattern = /^[A-Za-z0-9 -]*$/;
 
@@ -156,6 +159,6 @@ export function createRuleCollection(schema: PublicContactOrWarningFormSchema): 
         new MaxLengthFieldRule(officer.officerIssuedBy, 0, 50, "Officer First Name cannot be more than 50 characters"),
         new RequiredFieldRule(officer.officerRank, "Officer Rank is required"),
         new MaxLengthFieldRule(officer.officerRank, 0, 6, "Rank cannot be more than 6 characters"),
-        new MaxLengthFieldRule(officer.officerScCjaNumber, 0, 10, "SCCJA number cannot be more than 10 characters")
+        new PatternFieldRule(officer.officerScCjaNumber, sccjaNumberPattern, "SCCJA number must be eight digits, formatted 1234-5678")
     ]);
 }

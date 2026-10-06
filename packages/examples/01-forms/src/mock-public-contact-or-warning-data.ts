@@ -35,7 +35,7 @@ export const mockPublicContactOrWarningRecords: Record<string, IPublicContactOrW
 
         officerIssuedBy: "A Vainavicz",
         officerRank: "SGT",
-        officerScCjaNumber: "0000",
+        officerScCjaNumber: "0000-0000",
 
         natureSpeeding: true,
 

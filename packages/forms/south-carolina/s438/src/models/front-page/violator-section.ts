@@ -50,4 +50,11 @@ export class ViolatorSectionModel extends SectionModel implements IViolatorSecti
     public getWeight(): NumberFieldModel { return this.get<NumberFieldModel>(this.weight); }
     public getHairColor(): StringFieldModel { return this.get<StringFieldModel>(this.hairColor); }
     public getEyeColor(): StringFieldModel { return this.get<StringFieldModel>(this.eyeColor); }
+
+    /** Answers the CDL question: the box given is ticked and the other cleared, in one update, as the printed Yes/No pair means. */
+    public selectCommercialDriverLicense(selected: FieldDefinition<BooleanFieldModel>): this {
+        return [this.commercialDriverLicenseYes, this.commercialDriverLicenseNo].reduce(
+            (section, definition) => section.set(definition, section.get<BooleanFieldModel>(definition).setValue(definition === selected)),
+            this);
+    }
 } 

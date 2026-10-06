@@ -136,6 +136,8 @@ interface IFFieldInputProps {
     readonly iconTooltip?: string;
     /** The id attribute applied to the input element. */
     readonly id?: string;
+    /** The keypad a touch screen offers the input; the browser's own choice by default. */
+    readonly inputMode?: "numeric" | "text";
     /** Whether the input is marked as invalid. */
     readonly invalid?: boolean;
     /** The margin applied to the input. A bare size applies to all four sides. */
@@ -194,6 +196,7 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
     iconColor,
     iconTooltip,
     id,
+    inputMode,
     invalid = false,
     margin,
     max,
@@ -386,6 +389,7 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
             id={id}
             ref={inputRef}
             type={inputType}
+            inputMode={inputMode}
             disabled={disabled}
             // turn autocomplete off when async
             autoComplete={async ? "off" : autocomplete}
