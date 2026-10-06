@@ -238,18 +238,18 @@ the preset except for what it is given, a lock or a transition replacing the pre
 transition made from no status.
 
 A transition names the statuses it is made `from`, the `mode` the form must be in (the capacity the user acts in --
-roles are deliberately not modelled, so the host still picks the mode), the `to` status, the bootstrap `icon` its
+a transition is gated by mode, not by `ReportRole`; the host picks both), the `to` status, the bootstrap `icon` its
 button shows (required -- its button carries no text, so a transition has to pick one), an optional `effect` run on
 the form as it moves, and optional `guards` (today two, opposites of each other: `"hasOpenComments"` and
 `"noOpenComments"`). `WorkflowService.getTransitions(form)` lists what can be made now, and
-`WorkflowService.transition(form, id, by, { issues, note?, openComments?, at? })` makes one, returning the new form.
+`WorkflowService.transition(form, id, by, { issues, role, note?, openComments?, at? })` makes one, returning the new form.
 It **throws** unless the transition exists, the form is in a `from` status and the right mode, **the validation
 result holds no error** (warnings do not count, and there is no exception for Reject), and whatever guard the
 transition names holds -- `hasOpenComments` needs at least one comment open (Reject), `noOpenComments` needs none
 (resubmitting a rejected crash report, or approving one, so every comment must be resolved first). The service is *told* the
 validation result and the open-comment count rather than finding them itself -- it cannot see the rules controller
 or the review controller -- so a caller has to validate first. Each transition appends `{ transition, from, to, at,
-by, note? }` to `form.history`, and `FormModel.extractData` stamps `{ id, version, history }` into the record as
+by, role, note? }` to `form.history`, the `role` being the one it was made in, and `FormModel.extractData` stamps `{ id, version, history }` into the record as
 `workflow` -- that stamping stays here, since it only reads `form.history`/`form.workflow`, both plain data.
 
 A `lock` is a function `(form) => form` run when a form takes the status **and again when a record in that status is

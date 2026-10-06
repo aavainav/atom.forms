@@ -69,6 +69,10 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
   ticket from its fields, and is called for the front page and again for the trial copy's own fields; the court's
   disposition rules are separate. Behaviours (CDL auto-set, the none boxes, Same as Driver) and pick-lists are
   still to do.
+- **One-answer Yes/No pairs are radios**, still drawn as square boxes: the CDL answer on both violator sections
+  (`selectCommercialDriverLicense`) and the court appearance on the trial violation section
+  (`selectCourtAppearanceRequired`). Picking one ticks it and clears the other in one update; the data keeps its two
+  booleans. The front page's court appearance pair is not drawn at all.
   - **[src/models/speeding-rule.ts](src/models/speeding-rule.ts)** is S438's own rule (core exports `Rule` and
     `RegisterRule` for this), registered as `sc-s438:speeding-rule`. `speedingStatutes` maps each speeding statute, as the violation list writes it, to how
     far over the limit it covers -- 56-5-1520(G)(1)-(4) in their bands, 56-5-1570(A) just over. The issue goes on the

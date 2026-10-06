@@ -18,7 +18,7 @@ contract and never in a field's value.
 
 | Path | Contents |
 | --- | --- |
-| [src/controllers/review-controller.ts](src/controllers/review-controller.ts) | **The heart.** `IReviewController`, `ReviewController`, `getReviewController`. |
+| [src/controllers/review-controller.ts](src/controllers/review-controller.ts) | **The heart.** `IReviewController`, `ReviewController`, `getReviewController`. It keeps the comments in a session snapshot (`IControllerSnapshotMap["review"]`) and puts them back with `restore`. |
 | [src/models/review-comment.ts](src/models/review-comment.ts) | `ReviewTarget`, `IReviewComment`, and `getTargetKey`, which names a target so equal ones match. |
 | [src/utils/placement-targets.ts](src/utils/placement-targets.ts) | `getPlacementTargets(placement)`: the targets a field can be commented on as -- itself, its section, its page. |
 | [src/hooks/use-review-comments.ts](src/hooks/use-review-comments.ts) | `useReviewComments(controller)`: the comments, as a `useSyncExternalStore` snapshot. |

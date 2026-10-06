@@ -18,7 +18,7 @@ form is a change to that form's catalog item, not to this package.
 | --- | --- |
 | [src/module.ts](src/module.ts) | `ViolationsModule` + `IViolationsConfiguration` (`registerList`, `registerViolations`). Registers the bundled lists and nothing else. |
 | [src/services/violation.ts](src/services/violation.ts) | `IViolationService` (read) / `IViolationRegistrationService` (write) / `ViolationService`. Holds both the lists and the per-form bindings. |
-| [src/services/violation-selector.ts](src/services/violation-selector.ts) | `IViolationSelectorService` — `openSelector()` / `onOpenSelector`. Event only; the panel owns whether it is showing. |
+| [src/services/violation-selector.ts](src/services/violation-selector.ts) | `IViolationSelectorService` — `openSelector()` / `onOpenSelector`. Event only; whether the panel is showing is the report viewer's (its panel controller). |
 | [src/models/violation.ts](src/models/violation.ts) | `IViolation`, `ViolationRow`, `toViolations(rows)`. |
 | [src/models/violation-list.ts](src/models/violation-list.ts) | `ViolationList` — a loaded list, its lazy code and category indexes, `getCategories` and `search`. |
 | [src/models/violation-list-definition.ts](src/models/violation-list-definition.ts) | `IViolationListDefinition`: `{ id, load() }`. |
@@ -50,7 +50,8 @@ there is no national one, so every list is declared in the form package that dra
 ## The gate — declared, not inferred
 
 Whether a form is offered the selector is decided by **the form**: a `FormModel` self-describes `violationListId`,
-and `@forms/report-viewer` mounts the option and the panel on `!!form.violationListId`.
+and `@forms/report-viewer` offers the option, and with it the panel, on `!!form.violationListId`, after its own rules
+(a citation, in draft).
 
 A form declaring a list is expected to `registerViolations` a binding too, since the panel needs an `apply` and a
 `getApplied` to do anything; both go in the same `configure()` call, next to each other. `getBinding` answering

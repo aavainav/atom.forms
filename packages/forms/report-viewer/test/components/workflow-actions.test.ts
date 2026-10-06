@@ -2,8 +2,8 @@ import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ServicesContext } from "@common/react";
-import { ControllerManager, FormModel, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
-import type { IActor, IRuleIssue } from "@forms/core";
+import { withChanges, ControllerManager, FormModel, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
+import type { IActor, IRuleIssue, ReportRole } from "@forms/core";
 import { getReviewController } from "@forms/review";
 import type { IReviewComment } from "@forms/review";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
@@ -31,16 +31,25 @@ function issueOf(severity: RuleIssueSeverity): RuleIssueCollection {
 interface IMountOptions {
     readonly canSave?: boolean;
     readonly form?: FormModel<any>;
+    /** Whether the report was read from a record the host kept, rather than started and never saved -- the default. */
+    readonly isLoaded?: boolean;
     readonly issues?: RuleIssueCollection;
+    /** How the user stands to the report: its author unless said otherwise. */
+    readonly role?: ReportRole;
     readonly user?: IActor | null;
 }
 
 const mounted: Array<() => void> = [];
 
 async function mount(options: IMountOptions = {}) {
-    const { canSave = true, issues = new RuleIssueCollection(), user = officer } = options;
+    const { canSave = true, isLoaded = false, issues = new RuleIssueCollection(), role = "author", user = officer } = options;
+    const form = options.form ?? await new WorkflowStubForm().initialize();
     const controllers = new ControllerManager();
-    controllers.loadForm(options.form ?? await new WorkflowStubForm().initialize());
+    controllers.setRole(role);
+    controllers.setArrival(isLoaded
+        ? { kind: "loaded", formId: form.id ?? "", auditRecords: 0, comments: 0, transitions: 0 }
+        : { kind: "started", formId: form.id ?? "", reason: "new" });
+    controllers.loadForm(form);
 
     const dataManager: IReportViewerDataManager<any> = { read: async () => undefined };
     const showConfirmModal = vi.fn((_: IConfirmOptions) => undefined);
@@ -148,8 +157,73 @@ describe("WorkflowActions", () => {
     });
 
     describe("the save button", () => {
+        /** What each stub form holds, since a stub form has no fields to hold it. */
+        const typed = new WeakMap<FormModel<any>, string>();
+
+        /** A clean form whose mapper reads what was typed into it, so an edit makes it dirty. */
+        async function editable(): Promise<FormModel<any>> {
+            WorkflowStubForm.mapper = { extract: form => ({ name: "Stub", status: "draft", type: "none", typed: typed.get(form) ?? "", version: "1.0" }), populate: async form => form };
+            const form = (await new WorkflowStubForm().initialize()).clean();
+            WorkflowStubForm.mapper = undefined;
+
+            return form;
+        }
+
+        /** Types into the form, as an edit does. */
+        const edit = (controllers: ControllerManager): void => act(() => controllers.getFormController().update({
+            update: form => {
+                const next = withChanges(form, {});
+                typed.set(next, "Dana");
+                return next;
+            }
+        }));
+
+        /** The tooltip the save button is wrapped in. */
+        const tooltipOf = (button: HTMLButtonElement | null): string | null | undefined => button?.closest("[data-bs-toggle=tooltip]")?.getAttribute("data-bs-original-title");
+
         it("is shown for a form that can be saved", async () => {
             expect((await mount()).saveButton()).not.toBeNull();
+        });
+
+        it.each<ReportRole>(["reviewer", "viewer"])("is not shown to a %s, who has nothing of their own to save", async role => {
+            expect((await mount({ role })).saveButton()).toBeNull();
+        });
+
+        it.each<[string, () => Promise<FormModel<any>>]>([
+            ["a report in review", async () => inReview()],
+            ["a report its workflow has closed", async () => (await new WorkflowStubForm().initialize()).setStatus("approved").setMode("viewable")]
+        ])("is not shown for %s, which cannot be edited", async (_, form) => {
+            expect((await mount({ form: await form() })).saveButton()).toBeNull();
+        });
+
+        it("is shown for a report sent back to its author, which can be edited again", async () => {
+            const form = (await new WorkflowStubForm().initialize()).setStatus("rejected");
+
+            expect((await mount({ form })).saveButton()).not.toBeNull();
+        });
+
+        it("is disabled, saying so, for a kept report with no changes, and enabled once it is edited", async () => {
+            const { controllers, saveButton } = await mount({ form: await editable(), isLoaded: true });
+
+            expect(saveButton()!.disabled).toBe(true);
+            expect(tooltipOf(saveButton())).toBe("No changes to save");
+
+            edit(controllers);
+
+            expect(saveButton()!.disabled).toBe(false);
+            expect(tooltipOf(saveButton())).toBe("Save");
+        });
+
+        it("is enabled for a report started and never saved, even untouched", async () => {
+            expect((await mount({ form: await editable() })).saveButton()!.disabled).toBe(false);
+        });
+
+        it("is disabled again once a save leaves the report clean", async () => {
+            const { controllers, saveButton } = await mount({ form: await editable() });
+
+            act(() => controllers.getFormController().update({ update: form => form.incrementRevision().clean() }));
+
+            expect(saveButton()!.disabled).toBe(true);
         });
 
         it("is not shown for a form that cannot be saved", async () => {

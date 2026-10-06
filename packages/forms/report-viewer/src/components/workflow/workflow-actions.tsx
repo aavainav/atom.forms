@@ -38,7 +38,13 @@ export const WorkflowActions = ({ controllers, dataManager, user }: IWorkflowAct
 
     const notifyFailure = (message: string): void => notificationService.showNotification({ type: "danger", message });
 
-    const canSave = reportViewerService.canSaveForm(form, dataManager);
+    // the author writes the report, and only while its workflow leaves it open to editing; a status that closes it sets it viewable
+    const canSave = controllers.role === "author" && form.mode === "editable" && reportViewerService.canSaveForm(form, dataManager);
+
+    // a report never saved has something to save even untouched, such as what a template or the form stamped on it
+    const arrival = controllers.arrival;
+    const isNeverSaved = arrival?.kind === "started" && arrival.formId === form.id && !form.revision;
+    const hasChanges = isNeverSaved || form.getIsDirty();
 
     const handleSave = async (): Promise<void> => {
         try {
@@ -89,10 +95,13 @@ export const WorkflowActions = ({ controllers, dataManager, user }: IWorkflowAct
             <FFormHeader title={form.name} subtitle={toWords(form.status)}>
                 {canSave && (
                     <div className={form.workflow ? "me-2" : undefined}>
-                        <FTooltip title="Save" placement="top">
-                            <FButton id="save-button" variant="light" type="button" onClick={handleSave}>
-                                <FIcon icon="floppy" />
-                            </FButton>
+                        {/* a disabled button raises no mouse events, so its tooltip wraps it, keyed on what it says */}
+                        <FTooltip key={hasChanges ? "save" : "saved"} title={hasChanges ? "Save" : "No changes to save"} placement="top">
+                            <span className="d-inline-block">
+                                <FButton id="save-button" variant="light" type="button" disabled={!hasChanges} onClick={handleSave}>
+                                    <FIcon icon="floppy" />
+                                </FButton>
+                            </span>
                         </FTooltip>
                     </div>
                 )}

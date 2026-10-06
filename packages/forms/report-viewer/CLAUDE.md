@@ -422,6 +422,15 @@ there and the orchestration -- including Save's -- stays here.
   and supplied `onSelect` with the orchestration below). `IValidationService`, `IModalService`, `INotificationService`,
   `IWorkflowService` (`@forms/workflow`) and `@forms/audit`/`@forms/review` all stay here, one level above core.
 
+**Save is the author's, and only while there is something to save.** It is shown when `controllers.role` is
+`"author"`, the form is `"editable"` and the host can save (`canSaveForm`); a status that closes the report needs no
+rule of its own, since its workflow's lock sets the form viewable (`inReview`, `approved`, a generic `issued`), while one
+that leaves it open keeps Save (a rejected crash report, an issued S438). Reviewers and viewers never see it -- a
+reviewer's comments are written as they change. It is enabled when the form is dirty, or has never been saved: it
+arrived `started` (`controllers.arrival`, naming this form) and has no `revision` yet, so a report started from a
+template can be saved untouched. Disabled, it says "No changes to save" through a tooltip on a wrapper, keyed on its
+text, as the workflow buttons do.
+
 ### Icons, not text
 
 Every button in the header -- Save and every transition -- is icon-only, tooltipped with its label since it carries
@@ -434,7 +443,7 @@ Save keeps the `"floppy"` icon it always had.
 
 `FWorkflowActions` follows the form as it moves (`workflowService.getTransitions(form)`: its status and its mode
 both match). **Who acts is the host's to say, through the mode** -- the officer's session is `"editable"`, the reviewer's
-`"reviewable"` -- and `WorkflowActions` is handed `settings.user` as `user`, which is who a change is attributed to.
+`"reviewable"`; the role decides the options and Save, not the transitions -- and `WorkflowActions` is handed `settings.user` as `user`, which is who a change is attributed to.
 A report reaches the viewer in one status and leaves in another, **moved once**: a report that takes several people
 is opened again for each, and the host keeps it between times. After a move the form usually closes (its lock), so
 the buttons go and the next person loads it.

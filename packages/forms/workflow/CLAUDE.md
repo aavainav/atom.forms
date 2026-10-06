@@ -26,7 +26,7 @@ const service = services.get<IWorkflowService>(IWorkflowService); // or `new Wor
 
 service.getTransitions(form);                                   // Array<IAvailableTransition> the form can make now
 service.canTransition(form, "issue");                            // boolean
-service.transition(form, "issue", by, { issues, openComments });// the form it leaves, or throws
+service.transition(form, "issue", by, { issues, openComments, role });// the form it leaves, or throws; `role` goes in its history entry
 service.restoreWorkflow(form, status, stamp);                    // the form with a loaded record's status/history/lock restored
 ```
 
