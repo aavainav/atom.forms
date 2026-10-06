@@ -113,7 +113,7 @@ export function getCrashReport(now: number): IHeldReport {
     };
 }
 
-/** The citation as the officer issued it, with no comments. */
+/** The citation as the officer left it: written, saved and validated, and not yet issued, so nothing in its workflow and no comment. */
 export function getCitationReport(now: number): IHeldReport {
     const report = { id: "held-s438-0000-4471", name: "S438 Citation Form", version: "1.0" };
     const story = tell("held-s438", report, now - day);
@@ -122,18 +122,9 @@ export function getCitationReport(now: number): IHeldReport {
     story.add(fry, { kind: "fields-edited", fields: ["violatorFirstName", "violatorLastName", "violatorDateOfBirth"] }, 18);
     story.save(fry);
     story.add(fry, { kind: "validated", fields: [], issueCount: 0 }, 4);
-    const issued = story.add(fry, { kind: "workflow-transition", from: "draft", to: "issued", transition: "issue" }, 1);
-    story.save(fry);
-    story.add(fry, { kind: "form-closed", isDirty: false, mode: "editable", status: "issued" }, 1);
+    story.add(fry, { kind: "form-closed", isDirty: false, mode: "editable", status: "draft" }, 1);
 
-    return {
-        audit: story.records,
-        comments: [],
-        id: report.id,
-        revision: story.revision,
-        status: "issued",
-        workflow: { history: [move(issued, "draft", "issued", "issue")], id: "sc-citation", version: "1" }
-    };
+    return { audit: story.records, comments: [], id: report.id, revision: story.revision, status: "draft" };
 }
 
 /** The Georgia citation as the officer left it: started and saved, and not yet issued, so there is nothing more in its workflow and no comment to make. */

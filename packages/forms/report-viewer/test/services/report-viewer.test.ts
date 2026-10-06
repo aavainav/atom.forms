@@ -9,7 +9,7 @@ import { getReviewController } from "@forms/review";
 import type { IReviewComment } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
-import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ISessionSnapshot, ReportViewerService } from "../../src/services/report-viewer";
+import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ISessionSnapshot, ISessionSnapshotStore, ReportViewerService } from "../../src/services/report-viewer";
 import { WorkflowStubForm } from "../fixtures/workflow-form";
 
 const noopOption: Pick<IReportViewerOption, "title" | "Component"> = { title: "Stub option", Component: () => null };
@@ -482,7 +482,44 @@ describe("ReportViewerService", () => {
             return { manager, write: spy };
         }
 
+        /** A host that keeps snapshots too, and the spy that says when the one it kept was cleared. */
+        function keeping(write?: (data: IReportData) => Promise<void>, clear: () => Promise<void> = async () => undefined) {
+            const { manager, write: written } = host(write);
+            const spy = vi.fn(clear);
+            const snapshots: ISessionSnapshotStore = { clear: spy, getKey: async () => ({}) as CryptoKey, read: async () => undefined, write: async () => undefined };
+
+            return { clear: spy, manager: { ...manager, snapshots }, write: written };
+        }
+
         describe("save", () => {
+            it("clears the report as the user left it, once it is written", async () => {
+                const { controllers } = await open();
+                const { clear, manager, write } = keeping();
+
+                await createService(catalogItem).save(controllers, manager);
+
+                expect(clear).toHaveBeenCalledTimes(1);
+                expect(write.mock.invocationCallOrder[0]).toBeLessThan(clear.mock.invocationCallOrder[0]);
+            });
+
+            it("keeps the report as the user left it when the write fails", async () => {
+                const { controllers } = await open();
+                const { clear, manager } = keeping(async () => { throw new Error("The server is down."); });
+
+                await expect(createService(catalogItem).save(controllers, manager)).rejects.toThrow("The server is down.");
+
+                expect(clear).not.toHaveBeenCalled();
+            });
+
+            it("is still saved when what the user left cannot be cleared", async () => {
+                const { controllers, kinds } = await open();
+                const { manager } = keeping(undefined, async () => { throw new Error("Storage is locked."); });
+
+                await createService(catalogItem).save(controllers, manager);
+
+                expect(kinds()).toEqual(["form-opened", "saved"]);
+            });
+
             it("writes the report a revision on", async () => {
                 const { controllers } = await open();
                 const { manager, write } = host();
@@ -594,6 +631,15 @@ describe("ReportViewerService", () => {
                 expect(write).toHaveBeenCalledWith(expect.objectContaining({ revision: 1, status: "inReview" }));
                 expect(form().status).toBe("inReview");
                 expect(form().revision).toBe(1);
+            });
+
+            it("clears the report as the user left it when it saves", async () => {
+                const { controllers } = await open();
+                const { clear, manager } = keeping();
+
+                await createService(catalogItem).transition(controllers, "submit", officer, noIssues, manager);
+
+                expect(clear).toHaveBeenCalledTimes(1);
             });
 
             it("gives a host that takes the whole bundle the report as the transition leaves it as its data", async () => {
@@ -924,7 +970,7 @@ describe("session snapshots", () => {
         StubFormModel.mapper = undefined;
     });
 
-    describe("canResume", () => {
+    describe("getSnapshotMatch", () => {
         /** A snapshot taken of the given form, as it stands. */
         function taken(form: FormModel<any>, data: Partial<IReportData> = {}): ISessionSnapshot {
             return { controllers: {}, data: { ...form.extractData(), ...data }, takenAt: 1, version: 1 };
@@ -935,27 +981,39 @@ describe("session snapshots", () => {
             return { catalogItem: {} as never, form: new StubFormModel(id, revision), hasRecord, reason: "open", Component: () => null };
         }
 
-        it("resumes a snapshot of the same record, from the revision loaded", () => {
+        it("matches a snapshot of the same record, from the revision loaded", () => {
             const initialForm = loaded("record-1", 2);
 
-            expect(createService(stubCatalogItem()).canResume(taken(initialForm.form), initialForm)).toBe(true);
+            expect(createService(stubCatalogItem()).getSnapshotMatch(taken(initialForm.form), initialForm)).toBe("same");
+        });
+
+        it("matches a new report's snapshot, whose id is new every load", () => {
+            const initialForm = loaded("new-id", 0, false);
+
+            expect(createService(stubCatalogItem()).getSnapshotMatch(taken(initialForm.form, { id: "old-id" }), initialForm)).toBe("same");
+        });
+
+        it("finds a snapshot of the same record from an earlier revision stale, since someone saved it since", () => {
+            const initialForm = loaded("record-1", 2);
+
+            expect(createService(stubCatalogItem()).getSnapshotMatch(taken(initialForm.form, { revision: 1 }), initialForm)).toBe("stale");
         });
 
         it.each<[string, Partial<IReportData>]>([
             ["another form", { name: "Other" }],
             ["another version of the form", { version: "2.0" }],
             ["another record", { id: "record-2" }],
-            ["an earlier revision, since someone saved it since", { revision: 1 }]
-        ])("does not resume a snapshot of %s", (_, data) => {
+            ["a new report", { revision: undefined }]
+        ])("finds a snapshot of %s to be another report's", (_, data) => {
             const initialForm = loaded("record-1", 2);
 
-            expect(createService(stubCatalogItem()).canResume(taken(initialForm.form, data), initialForm)).toBe(false);
+            expect(createService(stubCatalogItem()).getSnapshotMatch(taken(initialForm.form, data), initialForm)).toBe("other");
         });
 
-        it("resumes a new report's snapshot, whose id is new every load", () => {
+        it("finds a record's snapshot to be another report's when a new report is loaded", () => {
             const initialForm = loaded("new-id", 0, false);
 
-            expect(createService(stubCatalogItem()).canResume(taken(initialForm.form, { id: "old-id" }), initialForm)).toBe(true);
+            expect(createService(stubCatalogItem()).getSnapshotMatch(taken(initialForm.form, { id: "record-1", revision: 3 }), initialForm)).toBe("other");
         });
     });
 

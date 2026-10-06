@@ -164,8 +164,8 @@ then **stamps the whole of `IForm` -- `name`, `description`, `status`, `type`, `
 itself**, which declares the identity it is registered under and assigns it to itself. Without the stamp the saved
 data could not be resolved back to a form. Persists nothing.
 
-**Writing is `save` and `transition`, and nothing else is public**: the Save button, the workflow buttons and
-`NewFormOption`'s save all go through them, which keeps the ordering the audit needs in one place. What they write is
+**Writing is `save` and `transition`, and nothing else is public**: the Save button, the workflow buttons,
+`NewFormOption`'s save and the handle's `save()` all go through them, which keeps the ordering the audit needs in one place. What they write is
 `extractData(form)` handed to `dataManager?.write?.(data)` -- or, when the data manager has a `writeBundle`, the whole
 `getBundle(form, controllers)` in one `writeBundle` call instead. `getBundle` gathers the data, the audit history and the
 comments into one object and persists nothing; the ref's `getBundle()` returns the same. The extract-and-stamp lives on
@@ -211,12 +211,19 @@ kept **as the user left it**, to resume after a crash or a closed tab. `useSessi
   written over until the key comes back.
 - **When:** sealed `snapshotSealDelay` (300ms) after the last controller change and written `snapshotQuietPeriod` (2s)
   after it, only while the form is dirty. On `pagehide` what is already sealed is written at once, since sealing is
-  async and a page going away will not wait for it -- only the last 300ms of typing can be lost. Once the form is clean
-  again, as a save or a transition leaves it, what was kept is cleared.
+  async and a page going away will not wait for it -- only the last 300ms of typing can be lost. **A save clears it at
+  once**: `save` and `transition` clear `snapshots` as soon as the write succeeds, so a host that leaves straight after
+  saving is not offered it back. A clear that fails does not fail the save; the hook clears it again once it sees the
+  form clean, as it does for a form edited back to what was loaded.
 - **Offered on open, always asked:** a persistent modal, "Resume where you left off?", with Discard and Resume. **Nothing
-  is kept until it is answered**, or the fresh, clean form would clear the snapshot being offered. `canResume` decides
-  whether to offer it at all: the same form and version, the same record (a new report's id is new every load, so only a
-  record's is compared), and the revision loaded. One that fails is discarded with a notice.
+  is kept until it is answered**, or the fresh, clean form would clear the snapshot being offered. `getSnapshotMatch`
+  decides whether to offer it at all:
+  - `same` -- the same form and version, the same record (a new report's id is new every load, so only a record's is
+    compared) and the revision loaded: offered.
+  - `stale` -- the same record, since saved again: discarded with an "out of date" notice and `session-discarded`.
+  - `other` -- another form or version, another record, or a new report against a saved one (a saved report has a
+    revision, a new one never does): discarded with an "another report" notice and **no audit record**, since it was
+    never this report's. A host keeping one snapshot per record only meets it through its new-report slot.
 - **Resuming** (`resumeSnapshot`) applies the variant, populates the data over the loaded record in **one** update with
   `reason: { kind: "session-restored", takenAt }` -- left dirty, so the unsaved-changes guard still warns -- then
   `restoreSnapshot`, then navigates to the field. Status and workflow history are not restored: a snapshot exists only
@@ -224,6 +231,15 @@ kept **as the user left it**, to resume after a crash or a closed tab. `useSessi
 - **The audit** records `session-restored` (with the fields it changed) and `session-discarded` (`declined` or `stale`).
 - The data manager is read through a ref, so a host rebuilding it on every render is not offered the snapshot twice.
   "Start a new form" writes over the record's snapshot in the same store; the unsaved-changes guard has asked by then.
+- **A deliberate discard is the host's to say.** Its own unsaved-changes prompt is the only place a user chooses to
+  throw changes away, so a host calls the handle's `discardChanges()` on that answer: the writer stops first, so a
+  write already due cannot put the snapshot back, then the store is cleared, and nothing more of the report is kept
+  while it is shown. A reload, a close or a crash never calls it, and keeps the snapshot -- the page cannot tell them
+  apart. The audit's `form-closed` (`isDirty: true`) already says the user left with unsaved changes.
+- **A save is the handle's `save()`.** A host's prompt that offers to save calls it rather than writing through its own
+  data manager: it is `IReportViewerService.save`, so the save is audited, a revision on, and clears the snapshot, as
+  the Save button's is. It rejects with the reason when the report cannot be saved. With `discardChanges`, the two
+  members of the handle that are not pure reads.
 
 ## Templates
 

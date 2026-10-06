@@ -25,16 +25,20 @@ import { WorkflowActions } from "./workflow";
 import { useAuditWriter, useSessionSnapshots } from "../hooks";
 import { IInitialForm, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService, ReportViewerOptionRuleOverrides } from "../services";
 
-/** What a host can reach through a ref on `ReportViewer`/`ReportViewerForm`; every member is a pure read. */
+/** What a host can reach through a ref on `ReportViewer`/`ReportViewerForm`; every member but `discardChanges` and `save` is a pure read. */
 export interface IReportViewerComponent {
     /** Gets whether the form can currently be saved, which it can once it carries a mapper and the data manager can write. */
     canSave(): boolean;
+    /** Forgets the report as the user left it, for a host whose user chose to discard their changes; nothing more of it is kept while it is shown. */
+    discardChanges(): Promise<void>;
     /** Extracts the form's current data through its own mapper, without persisting any of it. */
     extractData(): IReportData;
     /** Gathers everything held about the report -- its data, the audit history and the review comments -- into one object, without persisting any of it. */
     getBundle(): IReportBundle;
     /** Whether the form's data differs from what it held the last time it was loaded or saved. */
     getIsDirty(): boolean;
+    /** Saves the report as the Save button does: a revision on, audited, and the report as the user left it cleared. Rejects, leaving the report as it was, if it cannot be saved. */
+    save(): Promise<void>;
     /** Runs the form's validation rules and returns the issues found, without changing anything the user sees. */
     validate(): ReadonlyArray<IRuleIssue>;
 
@@ -89,20 +93,6 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
 
     useAuditRecorder(formControllers);
 
-    useImperativeHandle(ref, () => ({
-        canSave: () => reportViewerService.canSaveForm(controller.form, dataManager),
-        extractData: () => reportViewerService.extractData(controller.form),
-        getBundle: () => reportViewerService.getBundle(controller.form, formControllers),
-        getIsDirty: () => controller.form.getIsDirty(),
-        validate: () => {
-            const rulesController = formControllers.getRulesController();
-            rulesController.validate();
-
-            return rulesController.getIssueCollection().getIssues();
-        },
-        onPreferencesChanged: preferencesChanged.event
-    }), [controller, dataManager, formControllers, preferencesChanged, reportViewerService]);
-
     const confirmDeletePage = useCallback(() => new Promise<boolean>(resolve =>
         modalService.showConfirmModal({
             message: "Are you sure you want to delete this page?",
@@ -114,7 +104,23 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
     const onError = useCallback((message: string) => notificationService.showNotification({ type: "danger", message }), [notificationService]);
 
     useAuditWriter(formControllers, dataManager, onError);
-    useSessionSnapshots(formControllers, initialForm, dataManager, onError);
+    const discardChanges = useSessionSnapshots(formControllers, initialForm, dataManager, onError);
+
+    useImperativeHandle(ref, () => ({
+        canSave: () => reportViewerService.canSaveForm(controller.form, dataManager),
+        discardChanges,
+        extractData: () => reportViewerService.extractData(controller.form),
+        getBundle: () => reportViewerService.getBundle(controller.form, formControllers),
+        getIsDirty: () => controller.form.getIsDirty(),
+        save: () => reportViewerService.save(formControllers, dataManager),
+        validate: () => {
+            const rulesController = formControllers.getRulesController();
+            rulesController.validate();
+
+            return rulesController.getIssueCollection().getIssues();
+        },
+        onPreferencesChanged: preferencesChanged.event
+    }), [controller, dataManager, discardChanges, formControllers, preferencesChanged, reportViewerService]);
 
     // the host keeps the user's preferences; without a store they last as long as the report is open
     useLayoutEffect(() => {

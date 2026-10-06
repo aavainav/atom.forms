@@ -6,8 +6,6 @@ import { getReviewController, IReviewComment } from "@forms/review";
 import { IWorkflowService } from "@forms/workflow";
 import { createService, Singleton } from "@shrub/core";
 
-export type ReadReason = "open" | "new";
-
 declare module "@forms/core" {
     interface IFormActivityMap {
         /** A preset was applied to the report. `preset` is its id; the fields it changed are worked out from the form. */
@@ -16,6 +14,10 @@ declare module "@forms/core" {
         "session-restored": { readonly takenAt: number };
     }
 }
+
+export type ReadReason = "open" | "new";
+/** How a kept snapshot stands to the report loaded: `same` to resume, `other` for another report's, `stale` once the report was saved again. */
+export type SnapshotMatch = "other" | "same" | "stale";
 
 export const IReportViewerService = createService<IReportViewerService>("forms-report-viewer-service");
 export const IReportViewerOptionRegistrationService = createService<IReportViewerOptionRegistrationService>("forms-report-viewer-option-registration-service");
@@ -164,8 +166,6 @@ export interface IInitialForm {
 export interface IReportViewerService {
     /** Whether the form's data can be extracted -- true once it carries a mapper. */
     canExtractData: (form: FormModel<any>) => boolean;
-    /** Whether a snapshot can be resumed over the loaded form: the same form and version, the same record, from the revision loaded. */
-    canResume: (snapshot: ISessionSnapshot, initialForm: IInitialForm) => boolean;
     /** Whether the form has review to show: a reviewable form always does, an editable one only when the host can keep comments for its officer to resolve, and a viewable one never. */
     canReview: (form: FormModel<any>, dataManager?: IReportViewerDataManager<any>) => boolean;
     /** Whether the form can be saved -- true once it carries a mapper and the data manager can write, by `write` or `writeBundle`. */
@@ -180,6 +180,8 @@ export interface IReportViewerService {
     getOptions: (context: IReportViewerOptionContext, overrides?: ReportViewerOptionRuleOverrides) => Array<IReportViewerOption>;
     /** The context options are decided in: the form as it stands, its host, and how the user stands to it. */
     getOptionContext: (controllers: IControllerManager, dataManager?: IReportViewerDataManager<any>) => IReportViewerOptionContext;
+    /** How a snapshot stands to the loaded form: the same report from the revision loaded, another report, or the same report since saved again. */
+    getSnapshotMatch: (snapshot: ISessionSnapshot, initialForm: IInitialForm) => SnapshotMatch;
     /** Whether the identified option is offered: its rules, the host's over them, then its `canShow`. False for an id never registered. */
     isOptionShown: (id: string, context: IReportViewerOptionContext, overrides?: ReportViewerOptionRuleOverrides) => boolean;
     /** Resolves, builds and populates the identified form, shaped as `variant` before the data goes in. */
@@ -278,15 +280,6 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         return !!form.mapper;
     }
 
-    canResume({ data, version }: ISessionSnapshot, { form, hasRecord }: IInitialForm): boolean {
-        return version === 1
-            && data.name === form.name
-            && data.version === form.version
-            // a new report has a new id every load, so only a record's is compared
-            && (!hasRecord || data.id === form.id)
-            && (data.revision ?? 0) === (form.revision ?? 0);
-    }
-
     canReview(form: FormModel<any>, dataManager?: IReportViewerDataManager<any>): boolean {
         return form.mode === "reviewable" || (form.mode === "editable" && (!!dataManager?.writeComments || !!dataManager?.writeBundle));
     }
@@ -323,6 +316,22 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
 
     getOptions(context: IReportViewerOptionContext, overrides?: ReportViewerOptionRuleOverrides): Array<IReportViewerOption> {
         return Array.from(this.options.values()).filter(option => this.shows(option, context, overrides?.[option.id]));
+    }
+
+    getSnapshotMatch({ data, version }: ISessionSnapshot, { form, hasRecord }: IInitialForm): SnapshotMatch {
+        // a saved report has a revision, and a new one never does
+        const wasRecord = (data.revision ?? 0) > 0;
+
+        if (version !== 1 || data.name !== form.name || data.version !== form.version || wasRecord !== hasRecord) {
+            return "other";
+        }
+
+        // a new report has a new id every load, so only a record's is compared
+        if (hasRecord && data.id !== form.id) {
+            return "other";
+        }
+
+        return (data.revision ?? 0) === (form.revision ?? 0) ? "same" : "stale";
     }
 
     isOptionShown(id: string, context: IReportViewerOptionContext, overrides?: ReportViewerOptionRuleOverrides): boolean {
@@ -438,7 +447,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         }
     }
 
-    /** Writes the form to the host, telling the audit when it could not. */
+    /** Writes the form to the host, telling the audit when it could not; once it is kept, the report as the user left it is cleared. */
     private async persist(form: FormModel<any>, controllers: IControllerManager, dataManager?: IReportViewerDataManager<any>): Promise<void> {
         try {
             const data = this.extractData(form);
@@ -454,6 +463,9 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
             getAuditController(controllers).recordSaveFailed();
             throw error instanceof Error ? error : new Error("The report could not be saved.");
         }
+
+        // saved, so nothing is left to resume; a clear that fails is tried again as the snapshot hook sees the form clean
+        await dataManager?.snapshots?.clear().catch(() => undefined);
     }
 
     /** Applies an option's rules, the host's over its own one key at a time, then its canShow. */

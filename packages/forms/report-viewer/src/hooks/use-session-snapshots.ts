@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { openJson, sealJson } from "@common/crypto";
 import { useService } from "@common/react";
 import { getAuditController } from "@forms/audit";
@@ -17,8 +17,8 @@ function getFocusedFieldId(): string | undefined {
     return document.activeElement?.closest("[data-field-id]")?.getAttribute("data-field-id") ?? undefined;
 }
 
-/** Offers to resume the report the host kept as the user left it, then keeps it as they go, while it holds unsaved changes. */
-export function useSessionSnapshots(controllers: IControllerManager, initialForm: IInitialForm, dataManager: IReportViewerDataManager<any> | undefined, onError: (message: string) => void): void {
+/** Offers to resume the report the host kept as the user left it, then keeps it as they go, while it holds unsaved changes. Answers a discard, for a user who threw their changes away. */
+export function useSessionSnapshots(controllers: IControllerManager, initialForm: IInitialForm, dataManager: IReportViewerDataManager<any> | undefined, onError: (message: string) => void): () => Promise<void> {
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
@@ -28,6 +28,8 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
     dataManagerRef.current = dataManager;
     const onErrorRef = useRef(onError);
     onErrorRef.current = onError;
+    // the effect's own discard, reached through a ref so the one handed back stays the same function
+    const discardChangesRef = useRef<() => Promise<void>>(async () => undefined);
 
     useEffect(() => {
         const store = dataManagerRef.current?.snapshots;
@@ -37,6 +39,8 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
         }
 
         let isCurrent = true;
+        // once the user has thrown the report away, nothing more of it is kept
+        let isDiscarded = false;
         // nothing is kept until the user has answered, or the fresh, clean form would clear the snapshot being offered
         let isReady = false;
         let isKept = false;
@@ -48,7 +52,7 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
 
         // sealing is async, and a page going away will not wait for it, so the snapshot is sealed ahead of being written
         const seal = (): void => {
-            if (!isReady) {
+            if (!isReady || isDiscarded) {
                 return;
             }
 
@@ -72,7 +76,7 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
         };
 
         const write = (): void => {
-            if (sealed === undefined) {
+            if (sealed === undefined || isDiscarded) {
                 return;
             }
 
@@ -94,6 +98,17 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
             clearTimeout(sealTimer);
             clearTimeout(writeTimer);
             write();
+        };
+
+        discardChangesRef.current = async () => {
+            // the writer stops first, so a write already due cannot put the snapshot back
+            isDiscarded = true;
+            clearTimeout(sealTimer);
+            clearTimeout(writeTimer);
+            sealed = undefined;
+            isKept = false;
+
+            await store.clear();
         };
 
         const discard = async (snapshot: ISessionSnapshot, reason: "declined" | "stale"): Promise<void> => {
@@ -131,7 +146,18 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
                 return;
             }
 
-            if (!reportViewerService.canResume(snapshot, initialForm)) {
+            const match = reportViewerService.getSnapshotMatch(snapshot, initialForm);
+
+            // another report's changes are not this report's history, so nothing is recorded
+            if (match === "other") {
+                notificationService.showNotification({ type: "warning", message: "Unsaved changes to another report were discarded." });
+                store.clear()
+                    .catch(() => onErrorRef.current("The report as you left it could not be cleared."))
+                    .finally(() => { isReady = true; });
+                return;
+            }
+
+            if (match === "stale") {
                 notificationService.showNotification({ type: "warning", message: "Unsaved changes from an earlier session were out of date, and were discarded." });
                 discard(snapshot, "stale")
                     .catch(() => onErrorRef.current("The report as you left it could not be cleared."))
@@ -169,10 +195,13 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
 
         return () => {
             isCurrent = false;
+            discardChangesRef.current = async () => undefined;
             clearTimeout(sealTimer);
             clearTimeout(writeTimer);
             changed.remove();
             window.removeEventListener("pagehide", onPageHide);
         };
     }, [controllers, initialForm, modalService, notificationService, reportViewerService]);
+
+    return useCallback(() => discardChangesRef.current(), []);
 }

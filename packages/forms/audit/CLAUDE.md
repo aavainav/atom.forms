@@ -222,7 +222,8 @@ watching, so recording first would stamp the save with the revision from before 
 - **A manager that is let go and then held again does not re-attach the recorder or the writer** unless their effects
   run again, and the audit records no second opening or `form-closed` for it.
 - **A save the host performs itself is not audited.** On the plain `<ReportViewer />` path a host has no controller to
-  call `recordSaved` on, so only the report viewer's own save paths produce `saved` / `save-failed`.
+  call `recordSaved` on, so only the report viewer's own save paths produce `saved` / `save-failed` -- the handle's
+  `save()` among them, which is how a host's own prompt saves.
 - **Printing begins twice per print** (the second adds the measured scale), so only the change between not printing and
   printing is recorded.
 - **The controller registers when its module loads.** `src/index.ts` exports it so importing the package is enough;

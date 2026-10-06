@@ -55,6 +55,20 @@ and does the resolving, building and populating itself. All `FormRoutePage` does
 The user is **Fry, the officer**, as an `author`, so the workflow buttons, the author's options and the audit's `by` are live on every form page. The
 `key` is the nonce "Load test data" sets, since the viewer only reads its record as it mounts (see below).
 
+**It shows a host both ways of asking before unsaved changes are left**, for a host to follow:
+
+- **Leaving within the app** (a link, Back): the router's `useBlocker`, when the form is dirty and the path changes,
+  or Back/Forward changes the `load` that keys the viewer (any other query string change keeps the report shown), opens
+  our own prompt -- save / discard / cancel, or "Leave this form?" for a form that cannot be saved. "Load test data"
+  pushes its own `load` and is not asked: it has cleared the saved record by then. Saving calls the handle's `save()`,
+  and stays with a notice if it fails; discarding, or leaving, calls `discardChanges()`. Either way the report as it
+  was left is not offered back.
+- **Leaving the page itself** (a reload, a close, a typed address): the router never sees it, so a `beforeunload`
+  handler asks the browser to, while the form is dirty. The browser words the prompt itself, and only after the user
+  has interacted with the page; the snapshot is kept, since the page is not told the answer. In Firefox a page with
+  a `beforeunload` handler is not kept in the back/forward cache, so `form-restored` does not happen on the form
+  routes there.
+
 ## The home page
 
 `/` lists every catalog form and demo as a link into its route. It reads `IFormCatalogService.getLatestVersions()`
@@ -111,7 +125,7 @@ workflow can:
 | Form | Held as | What it carries |
 | --- | --- | --- |
 | TR-310 | `rejected` | Fry wrote and submitted it, Hermes rejected it with a comment that is still open: 13 audit records, 2 workflow entries, 1 comment |
-| S438 | `issued` | Fry wrote, validated and issued it, which closed what a citation charges: 7 audit records, 1 workflow entry |
+| S438 | `draft` | Fry wrote, saved and validated it, and has not issued it: 5 audit records |
 | GA UTC | `draft` | Started and saved: 4 audit records |
 | SC 432 | `draft` | Started and saved: 4 audit records |
 
@@ -214,9 +228,9 @@ effect and lists each record, newest first, with its raw JSON one click away. Re
 never values, so that is all the log can show. Edit a field and wait about 1.5s for `fields-edited`; Validate, Print,
 Save and New Form raise the rest.
 
-**A save the host performs itself is not audited.** `FormRoutePage`'s leave-the-page prompt writes through the data
-manager directly, and on the short path a host has no controller to report it to, so it produces no `saved` record.
-Saves through the options bar do.
+**A save the host performs itself is not audited**, since on the short path a host has no controller to report it to.
+So `FormRoutePage`'s leave-the-page prompt saves through the handle's `save()`, which is the viewer's own save:
+audited, a revision on, and the snapshot cleared, as a save from the header is.
 
 ## The review demo is the host side of loading and writing back
 

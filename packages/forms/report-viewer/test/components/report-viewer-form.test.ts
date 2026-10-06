@@ -434,6 +434,37 @@ describe("ReportViewerForm", () => {
         });
     });
 
+    describe("discarding changes", () => {
+        it("has the host forget the report as it was left, through the handle", async () => {
+            const snapshots = { clear: vi.fn(async () => undefined), getKey: vi.fn(async () => ({}) as CryptoKey), read: vi.fn(async () => undefined), write: vi.fn(async (_text: string) => undefined) };
+            const { ref } = mount({ dataManager: { snapshots } });
+            await settle();
+
+            await act(async () => { await ref.current!.discardChanges(); });
+
+            expect(snapshots.clear).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe("saving through the handle", () => {
+        it("saves as the Save button does, through the service, with the form's controllers and data manager", async () => {
+            const save = vi.spyOn(ReportViewerService.prototype, "save").mockResolvedValue(undefined);
+            const dataManager = { write: vi.fn(async () => undefined) };
+            const { controllers, ref } = mount({ dataManager });
+
+            await act(async () => { await ref.current!.save(); });
+
+            expect(save).toHaveBeenCalledWith(controllers, dataManager);
+            save.mockRestore();
+        });
+
+        it("rejects, as the service does, when the report cannot be saved", async () => {
+            const { ref } = mount();
+
+            await expect(ref.current!.save()).rejects.toThrow("The host cannot keep reports.");
+        });
+    });
+
     describe("saving what is raised", () => {
         it("hands the audit records to the data manager as they are raised", async () => {
             const writeAudit = vi.fn(async (_records: ReadonlyArray<AuditRecord>) => undefined);
