@@ -17,13 +17,15 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | [src/main.ts](src/main.ts) | The app's startup: one `WorkbenchBootstrapper.start` call listing every bootstrapper. **The file every new form is registered in.** |
 | [src/form-routes.ts](src/form-routes.ts) | `formRoutes` — identity → path for every catalog form this app routes to. Read twice: to register the routes, and by the home page to build its menu. `disabledForms` marks a form deliberately left out, with why. |
 | [src/forms/](src/forms/) | `FormsModule` registers one route per `formRoutes` entry, all pointing at `form-route-page.tsx` — **the one route component every catalog form is rendered by.** |
-| [src/example-data.ts](src/example-data.ts) | The host data boundary: `createExampleDataManager(identity, searchParams, setSearchParams, keepsHistory)`, the fixture-per-identity table, and the sessionStorage round trip. A plain function, not a module or a service. |
+| [src/example-data.ts](src/example-data.ts) | The host data boundary: `createExampleDataManager(identity, searchParams, setSearchParams, keepsHistory)`, the fixture-per-identity table, and the sessionStorage round trip -- the record, the audit and comments, presets, the user's preferences and the encrypted session snapshot. A plain function, not a module or a service. |
 | [src/example-held-reports.ts](src/example-held-reports.ts) · [example-actors.ts](src/example-actors.ts) | The report each form holds for `?record=held`: its own id, status, workflow history, audit history and comments, told for one person or another. And the Futurama actors (Fry the officer, Hermes the reviewer, Judge Whitey) the stories, the sandbox pages and the workflow demo share. |
 | [src/home/](src/home/) | The index route at `/`: `HomeModule` registers it, `home-page.tsx` renders it. |
 | [src/mock-citation-data.ts](src/mock-citation-data.ts) · [mock-ga-utc-data.ts](src/mock-ga-utc-data.ts) · [mock-public-contact-or-warning-data.ts](src/mock-public-contact-or-warning-data.ts) · [mock-tr310-data.ts](src/mock-tr310-data.ts) | The fixtures, each written in its own form's published data contract. Each exports a `Record<string, T>` keyed by scenario: `full` and `minimal`. |
 | [src/demos/audit/](src/demos/audit/) | `/demo/audit` — the S438 form beside a live log of what `@forms/audit` records as it is worked on. |
-| [src/demos/dropzone/](src/demos/dropzone/) | `/demo/dropzone` — drags mock person/vehicle records onto the public contact/warning form's dropzones. |
+| [src/demos/dropzone/](src/demos/dropzone/) | `/demo/dropzone` — puts mock person, vehicle and violation records onto the S438's dropzones, by dragging or with each record's apply button. |
+| [src/demos/events/](src/demos/events/) | `/demo/events` — every hook and event the report viewer offers a host, logged as each is raised: the data manager's calls (`log-data-manager.ts`), the handle's `onPreferencesChanged`, the controllers' events, and the services'. Turns on the report-data option. |
 | [src/demos/form-mode/](src/demos/form-mode/) | `/demo/form-mode` — how a form's `FormMode` changes what's on screen: fields disabling, placeholders disappearing, and the watermark each `FormStatus` stamps. |
+| [src/demos/preferences/](src/demos/preferences/) | `/demo/preferences` — `onPreferencesChanged`: star a violation in the S438's selector and the new preferences appear in the log beside it. |
 | [src/demos/presets/](src/demos/presets/) | `/demo/presets` — a form opened in a chosen state beside the presets the host gives for it and a live audit log narrowed to what a preset raises. See *The presets demo* below. |
 | [src/demos/workflow/](src/demos/workflow/) | `/demo/workflow` — a crash report (TR-310) moved from draft to approved by an officer and then a reviewer, and a citation (S438) from draft to issued. See *The workflow demo* below. |
 | [src/demos/review/](src/demos/review/) | `/demo/review` — a reviewer comments on the public contact/warning form and an officer resolves the comments, both working from the same comments and audit history, held in memory the way a host's database would hold them. |
@@ -35,7 +37,7 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | --- | --- | --- |
 | `/` | `HomePage` — the index route | [src/home/home-module.ts](src/home/home-module.ts) |
 | `/ga/utc` · `/ok/parking` · `/ok/traffic` · `/sc/432` · `/sc/s438` · `/sc/tr310` | **one** `FormRoutePage`, resolving its identity from the matched path | [src/forms/forms-module.ts](src/forms/forms-module.ts) |
-| `/demo/audit` · `/demo/dropzone` · `/demo/form-mode` · `/demo/presets` · `/demo/review` · `/demo/workflow` | the demo pages | [src/demos/](src/demos/) |
+| `/demo/audit` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/workflow` | the demo pages | [src/demos/](src/demos/) |
 | `*` | `NotFound` | `@forms/workbench` |
 
 Every route is a **child** of the workbench's `"app"` root route, registered through
@@ -47,10 +49,10 @@ and does the resolving, building and populating itself. All `FormRoutePage` does
 `formRoutes` and render:
 
 ```tsx
-<ReportViewer key={searchParams.get("load") ?? undefined} identity={route.identity} dataManager={createExampleDataManager(route.identity, searchParams, setSearchParams, true)} settings={{ showOptions: true, user: fry }} />
+<ReportViewer key={searchParams.get("load") ?? undefined} ref={reportViewerRef} identity={route.identity} dataManager={dataManager} role="author" settings={{ showOptions: true, user: fry }} template={searchParams.get("template") ?? undefined} />
 ```
 
-The user is **Fry, the officer**, so the workflow buttons and the audit's `by` are live on every form page. The
+The user is **Fry, the officer**, as an `author`, so the workflow buttons, the author's options and the audit's `by` are live on every form page. The
 `key` is the nonce "Load test data" sets, since the viewer only reads its record as it mounts (see below).
 
 ## The home page
@@ -170,6 +172,11 @@ and nothing else.
 They are kept in `sessionStorage` under a key of their own (`example-data:<name>@<version>:presets`) that
 `clearExampleData` never touches, since they belong to the officer and not to the report: "Start over" and "Load test
 data" leave them be. Each is marked `isPersonal` as it is kept, which is what lists it under "My presets".
+
+**The report as the officer left it** is kept encrypted, under `example-data:<name>@<version>:snapshot`, so a reload
+offers to resume it; `clearExampleData` clears it too. The key is a stand-in: fixed bytes in `example-data.ts`, imported
+with `@common/crypto`'s `importKey`, where a real host would fetch one from its server after sign-in and hold it in
+memory. A real key never sits in code.
 
 `readOnlyFields` is **typed against each form's own contract** — the table's entries go through a `defineForm<TData>`
 helper for exactly that, so a misspelled key is a compile error rather than a lock that silently does nothing.

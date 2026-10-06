@@ -88,9 +88,11 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
         // keeps the tab active once the target is cleared below, rather than snapping back to whatever was active before
         setActiveId(navigationTarget.pageId);
 
-        const field = document.getElementById(navigationTarget.fieldId);
-        field?.scrollIntoView({ block: "center" });
-        field?.focus();
+        if (navigationTarget.fieldId) {
+            const field = document.getElementById(navigationTarget.fieldId);
+            field?.scrollIntoView({ block: "center" });
+            field?.focus();
+        }
 
         navigationController.clear();
     }, [navigationTarget, navigationController]);

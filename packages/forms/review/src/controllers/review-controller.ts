@@ -1,4 +1,4 @@
-import { IController, IControllerManager, IFieldPlacement, INavigationTarget, Controller, FormModel, RegisterController } from "@forms/core";
+import { IControllerManager, IFieldPlacement, INavigationTarget, ISnapshotController, Controller, FormModel, RegisterController } from "@forms/core";
 
 import { IReviewComment, ReviewTarget, getTargetKey } from "../models/review-comment";
 import { getPlacementTargets } from "../utils/placement-targets";
@@ -12,10 +12,15 @@ declare module "@forms/core" {
         /** A comment was resolved. */
         "comment-resolved": { readonly commentId: string; readonly target: string };
     }
+
+    interface IControllerSnapshotMap {
+        /** The comments, as the user left them. */
+        "review": ReadonlyArray<IReviewComment>;
+    }
 }
 
 /** Defines the controller that holds a report's review comments. It reads the form, so it throws until one is loaded. */
-export interface IReviewController extends IController {
+export interface IReviewController extends ISnapshotController<"review"> {
     /** Whether comments can be added, which they can only while the form is reviewable and in review, and a user has been set. */
     readonly canComment: boolean;
     /** Whether comments can be resolved and reopened, which they can in any mode but viewable: the officer whose report is reviewed deals with them too. */
@@ -182,6 +187,10 @@ export class ReviewController extends Controller implements IReviewController {
         return placement && getPlacementTargets(placement).field;
     }
 
+    public restore(comments: ReadonlyArray<IReviewComment>): void {
+        this.replace(comments);
+    }
+
     public setResolved(id: string, isResolved: boolean): void {
         if (!this.canResolve) {
             throw new Error("Comments cannot be resolved or reopened while the form is viewable.");
@@ -196,6 +205,10 @@ export class ReviewController extends Controller implements IReviewController {
                 this.emitActivity({ kind: isResolved ? "comment-resolved" : "comment-reopened", commentId: id, target: this.describeTarget(before.target) });
             }
         }
+    }
+
+    public snapshot(): ReadonlyArray<IReviewComment> | undefined {
+        return this._comments.length > 0 ? this._comments : undefined;
     }
 
     private findPlacement(target: ReviewTarget): { readonly fieldId: string; readonly placement: IFieldPlacement } | undefined {

@@ -1,0 +1,178 @@
+import { useEffect, useRef } from "react";
+import { openJson, sealJson } from "@common/crypto";
+import { useService } from "@common/react";
+import { getAuditController } from "@forms/audit";
+import { IControllerManager } from "@forms/core";
+
+import { IInitialForm, IModalService, INotificationService, IReportViewerDataManager, IReportViewerService, ISessionSnapshot } from "../services";
+
+/** How long the report must sit still, in milliseconds, before it is kept as the user left it. */
+export const snapshotQuietPeriod = 2000;
+
+/** How long the report must sit still, in milliseconds, before it is sealed ready to keep. */
+export const snapshotSealDelay = 300;
+
+/** The id of the field with focus, from the control it sits in. */
+function getFocusedFieldId(): string | undefined {
+    return document.activeElement?.closest("[data-field-id]")?.getAttribute("data-field-id") ?? undefined;
+}
+
+/** Offers to resume the report the host kept as the user left it, then keeps it as they go, while it holds unsaved changes. */
+export function useSessionSnapshots(controllers: IControllerManager, initialForm: IInitialForm, dataManager: IReportViewerDataManager<any> | undefined, onError: (message: string) => void): void {
+    const modalService = useService<IModalService>(IModalService);
+    const notificationService = useService<INotificationService>(INotificationService);
+    const reportViewerService = useService<IReportViewerService>(IReportViewerService);
+
+    // read through refs, so a data manager the host rebuilds on every render does not offer the snapshot again
+    const dataManagerRef = useRef(dataManager);
+    dataManagerRef.current = dataManager;
+    const onErrorRef = useRef(onError);
+    onErrorRef.current = onError;
+
+    useEffect(() => {
+        const store = dataManagerRef.current?.snapshots;
+
+        if (!store) {
+            return;
+        }
+
+        let isCurrent = true;
+        // nothing is kept until the user has answered, or the fresh, clean form would clear the snapshot being offered
+        let isReady = false;
+        let isKept = false;
+        // the latest snapshot, sealed and waiting to be written
+        let sealed: string | undefined;
+        let sealing: Promise<void> = Promise.resolve();
+        let sealTimer: ReturnType<typeof setTimeout> | undefined;
+        let writeTimer: ReturnType<typeof setTimeout> | undefined;
+
+        // sealing is async, and a page going away will not wait for it, so the snapshot is sealed ahead of being written
+        const seal = (): void => {
+            if (!isReady) {
+                return;
+            }
+
+            if (controllers.getFormController().form.getIsDirty()) {
+                // taken now, with the focus as it is, then encrypted under the host's key before the host sees it
+                const snapshot = reportViewerService.takeSnapshot(controllers, getFocusedFieldId());
+
+                sealing = store.getKey()
+                    .then(key => sealJson(snapshot, key))
+                    .then(text => { sealed = text; })
+                    .catch(() => onErrorRef.current("The report as you left it could not be kept."));
+            } else {
+                sealed = undefined;
+
+                if (isKept) {
+                    // saved, or back to what was loaded: nothing left to resume
+                    isKept = false;
+                    store.clear().catch(() => onErrorRef.current("The report as you left it could not be cleared."));
+                }
+            }
+        };
+
+        const write = (): void => {
+            if (sealed === undefined) {
+                return;
+            }
+
+            const text = sealed;
+            sealed = undefined;
+            isKept = true;
+            store.write(text).catch(() => onErrorRef.current("The report as you left it could not be kept."));
+        };
+
+        const schedule = (): void => {
+            clearTimeout(sealTimer);
+            clearTimeout(writeTimer);
+            sealTimer = setTimeout(seal, snapshotSealDelay);
+            writeTimer = setTimeout(() => void sealing.then(write), snapshotQuietPeriod);
+        };
+
+        // only what is already sealed: the page may be gone before anything async finishes
+        const onPageHide = (): void => {
+            clearTimeout(sealTimer);
+            clearTimeout(writeTimer);
+            write();
+        };
+
+        const discard = async (snapshot: ISessionSnapshot, reason: "declined" | "stale"): Promise<void> => {
+            getAuditController(controllers).recordSessionDiscarded(snapshot.takenAt, reason);
+            await store.clear();
+        };
+
+        const resume = async (snapshot: ISessionSnapshot): Promise<void> => {
+            try {
+                await reportViewerService.resumeSnapshot(controllers, snapshot);
+                isKept = true;
+            } catch {
+                onErrorRef.current("The report as you left it could not be resumed.");
+            } finally {
+                isReady = true;
+            }
+        };
+
+        /** Reads what the host kept and decrypts it; a key the host cannot give rejects, rather than reading as nothing. */
+        const read = async (): Promise<ISessionSnapshot | undefined> => {
+            const text = await store.read();
+            return text ? openJson<ISessionSnapshot>(text, await store.getKey()) : undefined;
+        };
+
+        const changed = controllers.onControllerChanged(schedule);
+        window.addEventListener("pagehide", onPageHide);
+
+        read().then(snapshot => {
+            if (!isCurrent) {
+                return;
+            }
+
+            if (!snapshot) {
+                isReady = true;
+                return;
+            }
+
+            if (!reportViewerService.canResume(snapshot, initialForm)) {
+                notificationService.showNotification({ type: "warning", message: "Unsaved changes from an earlier session were out of date, and were discarded." });
+                discard(snapshot, "stale")
+                    .catch(() => onErrorRef.current("The report as you left it could not be cleared."))
+                    .finally(() => { isReady = true; });
+                return;
+            }
+
+            // persistent, so the only ways out are the two answers
+            modalService.showModal({
+                title: "Resume where you left off?",
+                content: `You have unsaved changes from ${new Date(snapshot.takenAt).toLocaleString()}.`,
+                contentProps: {},
+                persistent: true,
+                actions: [
+                    {
+                        title: "Discard",
+                        invoke: () => discard(snapshot, "declined")
+                            .catch(() => onErrorRef.current("The report as you left it could not be cleared."))
+                            .finally(() => { isReady = true; })
+                            .then(() => ({ result: true }))
+                    },
+                    {
+                        title: "Resume",
+                        primary: true,
+                        invoke: () => resume(snapshot).then(() => ({ result: true }))
+                    }
+                ]
+            });
+        }).catch(() => {
+            if (isCurrent) {
+                isReady = true;
+                onErrorRef.current("The report as you left it could not be read.");
+            }
+        });
+
+        return () => {
+            isCurrent = false;
+            clearTimeout(sealTimer);
+            clearTimeout(writeTimer);
+            changed.remove();
+            window.removeEventListener("pagehide", onPageHide);
+        };
+    }, [controllers, initialForm, modalService, notificationService, reportViewerService]);
+}

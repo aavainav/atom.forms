@@ -1,7 +1,7 @@
 import { ComponentType } from "react";
 import { getAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogService, IFormComponentProps, IResolvedFormCatalogItem } from "@forms/catalog";
-import { IActor, IControllerManager, IFormIdentity, IModalOptions, IPopulateData, IReportData, FormArrival, FormModel, FormStatus, FormType, ReadOnlyFields, ReportRole, RuleIssueCollection } from "@forms/core";
+import { findField, locateField, IActor, IControllerManager, IFieldLocation, IFormIdentity, IModalOptions, IPopulateData, IReportData, IUserPreferences, ControllerSnapshots, FormArrival, FormModel, FormStatus, FormType, ReadOnlyFields, ReportRole, RuleIssueCollection } from "@forms/core";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { IWorkflowService } from "@forms/workflow";
 import { createService, Singleton } from "@shrub/core";
@@ -12,6 +12,8 @@ declare module "@forms/core" {
     interface IFormActivityMap {
         /** A preset was applied to the report. `preset` is its id; the fields it changed are worked out from the form. */
         "preset-applied": { readonly preset: string };
+        /** A session the host kept was resumed over the report. `takenAt` is when it was kept; the fields it changed are worked out from the form. */
+        "session-restored": { readonly takenAt: number };
     }
 }
 
@@ -20,6 +22,11 @@ export const IReportViewerOptionRegistrationService = createService<IReportViewe
 
 /** The host's side of a record: where it is read from and written back to, one per record. */
 export interface IReportViewerDataManager<TData extends object = IReportData> {
+    /** Where the user's preferences are kept. Without it they start empty and last as long as the report is open. */
+    readonly preferences?: IUserPreferencesStore;
+    /** Where the report is kept as the user left it, to resume after a crash or a closed tab. Without it nothing is kept. */
+    readonly snapshots?: ISessionSnapshotStore;
+
     /** Deletes a preset the user saved. Without it a personal preset cannot be deleted. */
     deletePreset?(id: string): Promise<void>;
     /** Reads the host's record in the form's own contract: `"open"` on first load, `"new"` (from `template`, if picked) for a blank form. */
@@ -38,6 +45,42 @@ export interface IReportViewerDataManager<TData extends object = IReportData> {
     writeComments?(comments: ReadonlyArray<IReviewComment>): Promise<void>;
     /** Keeps a preset the user saved from the report, and may refuse by throwing. Without it the panel offers no way to save one. */
     writePreset?(preset: IReportPreset<TData>): Promise<void>;
+}
+
+/** Where the host keeps the user's preferences, which follow them across every report they open. */
+export interface IUserPreferencesStore {
+    /** Reads the user's preferences; nothing when they have none yet. */
+    read(): Promise<IUserPreferences | undefined>;
+    /** Keeps the user's preferences, all of them each time, whenever a feature changes them. */
+    write(preferences: IUserPreferences): Promise<void>;
+}
+
+/** The report as the user left it, for resuming where they were. */
+export interface ISessionSnapshot {
+    /** What each controller keeps: the comments, the session's audit records, the page and panel showing. */
+    readonly controllers: ControllerSnapshots;
+    /** The unsaved data, with the record's id and the revision it was based on stamped on it, as `write` receives it. */
+    readonly data: IReportData;
+    /** The field the user was in. */
+    readonly focus?: IFieldLocation;
+    /** When it was taken, in milliseconds since the epoch. */
+    readonly takenAt: number;
+    /** The variant the form was in, for a form that has them. */
+    readonly variant?: string;
+    /** The shape of the snapshot, for a host reading one back. */
+    readonly version: 1;
+}
+
+/** Where the host keeps the report as the user left it, one per record: encrypted text it cannot read, and the key to it. */
+export interface ISessionSnapshotStore {
+    /** Forgets the snapshot, once the report is saved or the user declines it. */
+    clear(): Promise<void>;
+    /** The key snapshots are encrypted with: one the agency's server gives the officer, held in memory, never kept beside them. */
+    getKey(): Promise<CryptoKey>;
+    /** Reads the encrypted snapshot; nothing when there is none. */
+    read(): Promise<string | undefined>;
+    /** Keeps the encrypted snapshot, in place of any kept before. */
+    write(text: string): Promise<void>;
 }
 
 /** What a data manager's `read` returns: the record, and everything else the host holds for it, in one object. */
@@ -121,6 +164,8 @@ export interface IInitialForm {
 export interface IReportViewerService {
     /** Whether the form's data can be extracted -- true once it carries a mapper. */
     canExtractData: (form: FormModel<any>) => boolean;
+    /** Whether a snapshot can be resumed over the loaded form: the same form and version, the same record, from the revision loaded. */
+    canResume: (snapshot: ISessionSnapshot, initialForm: IInitialForm) => boolean;
     /** Whether the form has review to show: a reviewable form always does, an editable one only when the host can keep comments for its officer to resolve, and a viewable one never. */
     canReview: (form: FormModel<any>, dataManager?: IReportViewerDataManager<any>) => boolean;
     /** Whether the form can be saved -- true once it carries a mapper and the data manager can write, by `write` or `writeBundle`. */
@@ -143,8 +188,12 @@ export interface IReportViewerService {
     openForm: (controllers: IControllerManager, initialForm: IInitialForm) => void;
     /** Loads the audit history and comments the host held into the controllers, replacing any held before. */
     restoreHistory: (controllers: IControllerManager, initialForm: IInitialForm) => void;
+    /** Puts the report back as the snapshot left it: its data over the loaded record in one change, what the controllers kept, then the focus. */
+    resumeSnapshot: (controllers: IControllerManager, snapshot: ISessionSnapshot) => Promise<void>;
     /** Saves the report a revision on and tells the audit; rejects, leaving the report as it was, if the write fails or the host cannot write. */
     save: (controllers: IControllerManager, dataManager?: IReportViewerDataManager<any>) => Promise<void>;
+    /** Takes the report as it stands, with the field in focus, for the host to keep. */
+    takeSnapshot: (controllers: IControllerManager, focusedFieldId?: string) => ISessionSnapshot;
     /** Makes the transition and saves it when the host can write, both or neither; rejects, leaving the report as it was. */
     transition: (controllers: IControllerManager, id: string, by: IActor, issues: RuleIssueCollection, dataManager?: IReportViewerDataManager<any>) => Promise<void>;
 }
@@ -227,6 +276,15 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
 
     canExtractData(form: FormModel<any>): boolean {
         return !!form.mapper;
+    }
+
+    canResume({ data, version }: ISessionSnapshot, { form, hasRecord }: IInitialForm): boolean {
+        return version === 1
+            && data.name === form.name
+            && data.version === form.version
+            // a new report has a new id every load, so only a record's is compared
+            && (!hasRecord || data.id === form.id)
+            && (data.revision ?? 0) === (form.revision ?? 0);
     }
 
     canReview(form: FormModel<any>, dataManager?: IReportViewerDataManager<any>): boolean {
@@ -314,6 +372,25 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         getReviewController(controllers).load(initialForm.comments ?? []);
     }
 
+    async resumeSnapshot(controllers: IControllerManager, snapshot: ISessionSnapshot): Promise<void> {
+        const formController = controllers.getFormController();
+        const loaded = formController.form;
+
+        // the variant shapes the form before the data goes in, as when it was loaded
+        const shaped = snapshot.variant && snapshot.variant !== loaded.getVariant() ? await loaded.applyVariant(snapshot.variant) : loaded;
+        const resumed = await shaped.populate({ data: snapshot.data });
+
+        // one change, left dirty, so the unsaved-changes guard still warns
+        formController.update({ reason: { kind: "session-restored", takenAt: snapshot.takenAt }, update: () => resumed });
+        controllers.restoreSnapshot(snapshot.controllers);
+
+        const target = snapshot.focus && findField(resumed, snapshot.focus);
+
+        if (target) {
+            controllers.getNavigationController().goTo(target);
+        }
+    }
+
     async save(controllers: IControllerManager, dataManager?: IReportViewerDataManager<any>): Promise<void> {
         const formController = controllers.getFormController();
 
@@ -327,6 +404,19 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         formController.update({ update: now => now.incrementRevision().clean() });
         // the audit reads the revision off the form it watches, so the saved form goes in first
         getAuditController(controllers).recordSaved();
+    }
+
+    takeSnapshot(controllers: IControllerManager, focusedFieldId?: string): ISessionSnapshot {
+        const form = controllers.getFormController().form;
+
+        return {
+            controllers: controllers.takeSnapshot(),
+            data: this.extractData(form),
+            focus: focusedFieldId ? locateField(form, focusedFieldId) : undefined,
+            takenAt: Date.now(),
+            variant: form.getVariant(),
+            version: 1
+        };
     }
 
     async transition(controllers: IControllerManager, id: string, by: IActor, issues: RuleIssueCollection, dataManager?: IReportViewerDataManager<any>): Promise<void> {

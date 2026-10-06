@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { ActivityEventArgs } from "../../src/controllers/controller-activity";
 import { ControllerManager } from "../../src/controllers/controller-manager";
+import { PageCollection } from "../../src/models/page-collection";
+import { addCitationPage, citationPage, createTestForm } from "../fixtures/citation-form";
 
 /** Manages its own controllers, and asks for a navigation controller that no form has to be loaded for. */
 function navigation() {
@@ -144,5 +146,52 @@ describe("NavigationController", () => {
         controller.dispose();
 
         expect(controller.activePageId).toBeUndefined();
+    });
+
+    describe("session snapshots", () => {
+        it("keeps nothing until it is told what the page showing is", () => {
+            const { controller } = navigation();
+
+            controller.setActivePage("page-1");
+
+            expect(controller.snapshot()).toBeUndefined();
+        });
+
+        it("keeps the page showing by name and position, not by id", () => {
+            const { controller } = navigation();
+
+            controller.setActivePage("page-2", { formId: "form-1", ...second });
+
+            expect(controller.snapshot()).toEqual(second);
+        });
+
+        it("keeps the last page shown while a print takes the pages away", () => {
+            const { controller } = navigation();
+
+            controller.setActivePage("page-2", { formId: "form-1", ...second });
+            controller.setActivePage(undefined);
+
+            expect(controller.snapshot()).toEqual(second);
+        });
+
+        it("goes back to the page it kept, found again in the form as it is now", async () => {
+            const manager = new ControllerManager();
+            const form = await addCitationPage(await createTestForm());
+            manager.loadForm(form);
+            const pageId = form.get<PageCollection>(citationPage).findPageByIndex(1).id;
+
+            manager.getNavigationController().restore(second);
+
+            expect(manager.getNavigationController().target).toEqual({ pageId });
+        });
+
+        it("goes nowhere for a page the form no longer has", async () => {
+            const manager = new ControllerManager();
+            manager.loadForm(await createTestForm());
+
+            manager.getNavigationController().restore(second);
+
+            expect(manager.getNavigationController().target).toBeUndefined();
+        });
     });
 });

@@ -196,6 +196,16 @@ describe("FPageCollection", () => {
             expect(controllers.getNavigationController().target).toBeUndefined();
             expect(showing()).toBe(pageIds()[1]);
         });
+
+        it("shows a page named without a field, focusing nothing", async () => {
+            const { controllers, pageIds, showing } = await mount({ form: await addCitationPage(await createTestForm()) });
+            const scrolled = vi.mocked(Element.prototype.scrollIntoView).mock.calls.length;
+
+            act(() => controllers.getNavigationController().goTo({ pageId: pageIds()[1] }));
+
+            expect(showing()).toBe(pageIds()[1]);
+            expect(vi.mocked(Element.prototype.scrollIntoView).mock.calls.length).toBe(scrolled);
+        });
     });
 
     describe("reporting the page showing", () => {

@@ -31,6 +31,8 @@ const kindColours: Record<AuditRecord["kind"], string> = {
     "report-data-viewed": "light",
     "save-failed": "danger",
     "saved": "success",
+    "session-discarded": "danger",
+    "session-restored": "primary",
     "status-changed": "dark",
     "validated": "warning",
     "violations-added": "primary",
@@ -86,6 +88,10 @@ function summarize(record: AuditRecord): string {
         case "report-data-copied":
         case "report-data-viewed":
             return record.tab;
+        case "session-discarded":
+            return `kept at ${new Date(record.takenAt).toLocaleTimeString()}, ${record.reason}`;
+        case "session-restored":
+            return `kept at ${new Date(record.takenAt).toLocaleTimeString()}: ${record.fields.join(", ")}`;
         case "status-changed":
             return `${record.from} → ${record.to}`;
         case "workflow-transition":

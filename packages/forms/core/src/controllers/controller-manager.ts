@@ -3,6 +3,7 @@ import { EventEmitter, IEvent, IEventListener } from "@common/event-emitter";
 import { ControllerKey, IController } from "./controller";
 import { ActivityEventArgs } from "./controller-activity";
 import { ControllerRegistry } from "./controller-registry";
+import { isSnapshotController, ControllerSnapshots, IControllerSnapshotMap } from "./controller-snapshot";
 import { IDragAndDropController } from "./drag-and-drop-controller";
 import { FormController, IFormController } from "./form-controller";
 import { INavigationController } from "./navigation-controller";
@@ -14,14 +15,14 @@ import { FormArrival } from "../models/form-arrival";
 import { ReportRole } from "../models/report-role";
 import { IUserPreferences } from "../models/user-preferences";
 import { RuleCollection } from "../models/validation/rule-collection";
-import { IRulesController, RulesController } from "../models/validation/rules-controller";
+import { IRulesController, RulesController } from "./rules-controller";
 
 // side-effect imports that register this package's controllers
 import "./drag-and-drop-controller";
 import "./form-controller";
 import "./navigation-controller";
 import "./print-controller";
-import "../models/validation/rules-controller";
+import "./rules-controller";
 
 /** Describes which controller raised a change through its manager. */
 export interface IControllerChangedEventArgs {
@@ -76,6 +77,8 @@ export interface IControllerManager {
     release(): void;
     /** Says a closed manager is being shown again, as when the browser restores its page from the cache. Does nothing for one that is not closed. */
     reopen(): void;
+    /** Hands each controller back what it kept of a session snapshot, once the form is loaded. */
+    restoreSnapshot(snapshots: ControllerSnapshots): void;
     /** Says something is showing the manager, such as a mounted viewer. */
     retain(): void;
     /** Sets how the form about to be shown arrived. */
@@ -86,6 +89,8 @@ export interface IControllerManager {
     setRole(role: ReportRole): void;
     /** Sets who is using the report. */
     setUser(user: IActor | undefined): void;
+    /** Gathers what each controller keeps of a session snapshot, by key. */
+    takeSnapshot(): ControllerSnapshots;
 
     /** Disposes every controller owned by this manager. */
     dispose(): void;
@@ -272,6 +277,16 @@ export class ControllerManager implements IControllerManager {
         this._opened.emit();
     }
 
+    public restoreSnapshot(snapshots: ControllerSnapshots): void {
+        for (const [key, kept] of Object.entries(snapshots)) {
+            const controller = this.getController(key);
+
+            if (kept !== undefined && isSnapshotController(controller)) {
+                controller.restore(kept);
+            }
+        }
+    }
+
     public retain(): void {
         this.retained += 1;
         this.isClosed = false;
@@ -292,6 +307,21 @@ export class ControllerManager implements IControllerManager {
 
     public setUser(user: IActor | undefined): void {
         this._user = user;
+    }
+
+    public takeSnapshot(): ControllerSnapshots {
+        const snapshots: Partial<Record<keyof IControllerSnapshotMap, IControllerSnapshotMap[keyof IControllerSnapshotMap]>> = {};
+
+        for (const [key, [controller]] of this.controllers) {
+            const kept = isSnapshotController(controller) ? controller.snapshot() : undefined;
+
+            if (kept !== undefined) {
+                snapshots[key as keyof IControllerSnapshotMap] = kept;
+            }
+        }
+
+        // each controller keeps the shape its own key declares
+        return snapshots as ControllerSnapshots;
     }
 
     public dispose(): void {

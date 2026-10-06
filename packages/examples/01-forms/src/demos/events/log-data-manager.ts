@@ -25,7 +25,22 @@ export function logDataManager<TData extends object>(manager: IReportViewerDataM
     const optional = <TKey extends keyof IReportViewerDataManager<TData>>(key: TKey, call: ((...args: Array<any>) => Promise<unknown>) | undefined) =>
         call ? { [key]: wrap(key, call.bind(manager), log) } : {};
 
+    const { preferences, snapshots } = manager;
+
     return {
+        ...(preferences ? { preferences: { read: wrap("preferences.read", preferences.read.bind(preferences), log), write: wrap("preferences.write", preferences.write.bind(preferences), log) } } : {}),
+        ...(snapshots ? {
+            snapshots: {
+                clear: wrap("snapshots.clear", snapshots.clear.bind(snapshots), log),
+                // the call is logged, never the key it answers with
+                getKey: async () => {
+                    log("snapshots.getKey");
+                    return snapshots.getKey();
+                },
+                read: wrap("snapshots.read", snapshots.read.bind(snapshots), log),
+                write: wrap("snapshots.write", snapshots.write.bind(snapshots), log)
+            }
+        } : {}),
         read: wrap("read", manager.read.bind(manager), log),
         ...optional("deletePreset", manager.deletePreset),
         ...optional("readPresets", manager.readPresets),

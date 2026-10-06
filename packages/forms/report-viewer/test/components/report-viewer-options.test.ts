@@ -118,4 +118,16 @@ describe("ReportViewerOptions", () => {
 
         expect(container.querySelector("[data-testid='review']")).not.toBeNull();
     });
+
+    it("does not draw itself again when a controller changes without changing the options showing", () => {
+        let renders = 0;
+        const service = new ReportViewerService({} as never, new WorkflowService());
+        service.registerOption({ id: "counted", title: "counted", Component: () => { renders += 1; return null; } });
+        const { controllers } = mount([], service);
+        const rendersBefore = renders;
+
+        act(() => controllers.getPrintController().begin({ layout: "top-down", pageNames: [] }));
+
+        expect(renders).toBe(rendersBefore);
+    });
 });

@@ -1,6 +1,6 @@
 import React, { forwardRef } from "react";
 import { useService } from "@common/react";
-import { IActor, IFormIdentity, IReportData, IUserPreferences, FAsyncLoader, FLoadingIndicator, FormMode, ReportRole } from "@forms/core";
+import { IActor, IFormIdentity, IReportData, FAsyncLoader, FLoadingIndicator, FormMode, ReportRole } from "@forms/core";
 
 import { IReportViewerComponent, ReportViewerForm } from "./report-viewer-form";
 import { IInitialForm, IReportViewerDataManager, IReportViewerService, ReportViewerOptionRuleOverrides } from "../services";
@@ -13,8 +13,6 @@ export interface IReportViewerSettings {
     readonly mode?: FormMode;
     /** The host's overrides of the options' rules, by option id. */
     readonly optionRules?: ReportViewerOptionRuleOverrides;
-    /** The user's own settings, used as given; without them they are kept in the browser's storage. */
-    readonly preferences?: IUserPreferences;
     /** Whether the options bar is rendered beneath the form. */
     readonly showOptions?: boolean;
     /** Who is using the report, which the audit records and review comments are attributed to. */
@@ -52,7 +50,6 @@ function ReportViewerInner<TData extends object = IReportData>({ identity, dataM
                         dataManager={dataManager}
                         mode={settings?.mode ?? "editable"}
                         optionRules={settings?.optionRules}
-                        preferences={settings?.preferences}
                         role={role}
                         showOptions={settings?.showOptions}
                         user={settings?.user}

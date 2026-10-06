@@ -1,12 +1,10 @@
-import { Controller, ControllerKey, IController } from "../../controllers/controller";
-import { RegisterController } from "../../controllers/controller-registry";
-import { FormModel } from "../form";
-import { Rule } from "./rule";
-import { RuleCollection } from "./rule-collection";
-import { RuleContext } from "./rule-context";
-import { RuleIssueCollection } from "./rule-issue-collection";
-
-type RuleConstructor<T> = new (...args: any[]) => T;
+import { Controller, ControllerKey, IController } from "./controller";
+import { RegisterController } from "./controller-registry";
+import { FormModel } from "../models/form";
+import { RuleCollection } from "../models/validation/rule-collection";
+import { RuleContext } from "../models/validation/rule-context";
+import { RuleIssueCollection } from "../models/validation/rule-issue-collection";
+import { RuleConstructor, RuleRegistry } from "../models/validation/rule-registry";
 
 export interface IRulesController extends IController {
     /** The form model that this rules controller is associated with. */
@@ -21,25 +19,16 @@ export interface IRulesController extends IController {
     /** Gets the collection of rules. */
     getRuleCollection(): RuleCollection;
     /** Gets the rule type by name. */
-    getTypeByName(name: string): RuleConstructor<Rule>;
+    getTypeByName(name: string): RuleConstructor;
     /** Gets the issue collection. */
     getIssueCollection(): RuleIssueCollection;
     /** Validates the current form against the rule collection. */
     validate(): void;
 }
 
-/** Registers a rule constructor under `name`, for lookup via `RulesController.getTypeByName`. */
-export function RegisterRule(name: string) {
-    return function <T extends RuleConstructor<Rule>>(target: T) {
-        RulesController.typeRegistry.set(name, target);
-    };
-}
-
 /** Manages a form's rules and issues, reading the form through the manager each time. */
 @RegisterController(ControllerKey.rules)
 export class RulesController extends Controller implements IRulesController {
-    public static readonly typeRegistry: Map<string, RuleConstructor<Rule>> = new Map<string, RuleConstructor<Rule>>();
-    
     public issueCollection: RuleIssueCollection = new RuleIssueCollection();
 
     private _ruleCollection?: RuleCollection;
@@ -64,13 +53,8 @@ export class RulesController extends Controller implements IRulesController {
         return this.ruleCollection;
     }
 
-    public getTypeByName(name: string): RuleConstructor<Rule> {
-        const type = RulesController.typeRegistry.get(name);
-        if (!type) {
-            throw new Error(`Rule type with name '${name}' not found in the registry.`);
-        }
-
-        return type;
+    public getTypeByName(name: string): RuleConstructor {
+        return RuleRegistry.get(name);
     }
 
     public getIssueCollection(): RuleIssueCollection {

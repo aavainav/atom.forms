@@ -1,10 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { ControllerManager } from "../../../src/controllers/controller-manager";
-import { RuleCollection } from "../../../src/models/validation/rule-collection";
-import { IRulesController, RulesController } from "../../../src/models/validation/rules-controller";
-import { PatternFieldRule } from "../../../src/models/validation/rules/pattern-field-rule";
-import { RequiredFieldRule } from "../../../src/models/validation/rules/required-field-rule";
+import { ControllerManager } from "../../src/controllers/controller-manager";
+import { IRulesController } from "../../src/controllers/rules-controller";
+import { RuleCollection } from "../../src/models/validation/rule-collection";
+import { RequiredFieldRule } from "../../src/models/validation/rules/required-field-rule";
 import {
     addCitationPage,
     chargeFields,
@@ -14,15 +13,7 @@ import {
     TestCitationForm,
     violatorFields,
     violatorSection
-} from "../../fixtures/citation-form";
-
-describe("RegisterRule", () => {
-    /** The decorator references its own class, legal only under legacy decorators; otherwise this file fails to import. */
-    it("registers a rule class under its own name when its module is imported", () => {
-        expect(RulesController.typeRegistry.get("RequiredFieldRule")).toBe(RequiredFieldRule);
-        expect(RulesController.typeRegistry.get("PatternFieldRule")).toBe(PatternFieldRule);
-    });
-});
+} from "../fixtures/citation-form";
 
 /** Loads the form into a manager and answers its rules controller, holding the given rules in place of the form's own. */
 function rulesFor(form: TestCitationForm, rules?: RuleCollection): IRulesController {

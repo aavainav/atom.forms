@@ -16,9 +16,11 @@ export const speedingStatutes: Readonly<Record<string, ISpeedingBand>> = {
 };
 
 /** Checks that the recorded speed is over the limit by as much as the charged speeding statute covers. */
-@RegisterRule(SpeedingRule.name)
+@RegisterRule(SpeedingRule.ruleName)
 export class SpeedingRule extends Rule {
     static readonly defaultMessage = "Violation Section Number does not conform to state speeding statutes";
+    /** The name it registers under, written out so it survives minification. */
+    static readonly ruleName = "sc-s438:speeding-rule";
 
     readonly sectionNumberDefinition: FieldDefinition<StringFieldModel>;
     readonly speedDefinition: FieldDefinition<NumberFieldModel>;
@@ -30,7 +32,7 @@ export class SpeedingRule extends Rule {
         speedLimitDefinition: FieldDefinition<NumberFieldModel>,
         message?: string,
         severity?: RuleIssueSeverity) {
-        super(SpeedingRule.name, message ?? SpeedingRule.defaultMessage, severity);
+        super(SpeedingRule.ruleName, message ?? SpeedingRule.defaultMessage, severity);
 
         this.sectionNumberDefinition = sectionNumberDefinition;
         this.speedDefinition = speedDefinition;

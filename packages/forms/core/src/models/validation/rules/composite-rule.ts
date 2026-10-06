@@ -4,7 +4,7 @@ import type { IRuleContext } from "../rule-context";
 import type { PageDefinition } from "../../page-definition";
 import { IRule, Rule } from "../rule";
 import { LogicalOperator } from "../logical-operator";
-import { RegisterRule } from "../rules-controller";
+import { RegisterRule } from "../rule-registry";
 import { IRuleIssue, RuleIssueSeverity } from "../rule-issue";
 
 /** Defines a validation rule that combines other rules under a logical operator. */
@@ -19,15 +19,18 @@ export interface ICompositeRule extends IRule {
 }
 
 /** Groups rules under `and` (every issue) or `or` (none once one passes, else theirs or the group's message). */
-@RegisterRule(CompositeRule.name)
+@RegisterRule(CompositeRule.ruleName)
 export class CompositeRule extends Rule implements ICompositeRule {
+    /** The name it registers under, written out so it survives minification. */
+    static readonly ruleName = "composite-rule";
+
     readonly operator: LogicalOperator;
     readonly rules: ReadonlyArray<Rule>;
 
     private readonly hasOwnMessage: boolean;
 
     constructor(operator: LogicalOperator, rules: ReadonlyArray<Rule>, message?: string, severity?: RuleIssueSeverity) {
-        super(CompositeRule.name, message, severity);
+        super(CompositeRule.ruleName, message, severity);
 
         if (rules.length === 0) {
             throw new Error("A composite rule requires at least one rule.");

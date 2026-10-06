@@ -11,7 +11,7 @@ task recipes; open that one rather than reading the package's source to orient.
 | [catalog/](catalog/) | `@forms/catalog` | Registry of forms by name+version — the source of truth for a form's identity, definition, mapper and the shared lists it draws on. Holds no data boundary. |
 | [value-lists/](value-lists/) | `@forms/value-lists` | Value-list registry + service, the code generator, and the national (jurisdiction-free) lists. |
 | [violations/](violations/) | `@forms/violations` | Registry of the violations a citation is written for, plus the selector that puts them on a form. Citations only; bundles no lists of its own. |
-| [report-viewer/](report-viewer/) | `@forms/report-viewer` | **The host-facing entry point.** `<ReportViewer identity dataManager settings />` resolves the catalog item, builds and populates the form, and mounts whatever options and panels it offers. Owns modals, notifications, validation and the review wiring; no routing. |
+| [report-viewer/](report-viewer/) | `@forms/report-viewer` | **The host-facing entry point.** `<ReportViewer identity dataManager role settings />` resolves the catalog item, builds and populates the form, and mounts whatever options and panels it offers. Owns modals, notifications, validation and the review wiring; no routing. |
 | [printing/](printing/) | `@forms/printing` | Printing a form as one of the copies it publishes. Owns the print copies, the print dialog and the `@page` rules; no PDF library. |
 | [audit/](audit/) | `@forms/audit` | Records what happens to a form (opened, edited, validated, printed, saved) as typed records a host subscribes to. Field paths and identity only, never values. |
 | [review/](review/) | `@forms/review` | A reviewer's comments on a report -- on the form, a page, a section or a field -- and where in a form each belongs. A controller and its types, plus the markers, thread modal and panel that show them, which the report viewer mounts. |
@@ -72,7 +72,7 @@ in one is a change in all three in the same places.
 3. **Components** (`src/components/<page>/…`) — one `.tsx` per section model, mirroring the models tree file for
    file. Reads via `binding.get()`, writes via `binding.setValue()`.
 4. **Mapping** (`src/mapping/`) — the form's own data contract (`I<Form>Data`) and its hand-written `FormMapper`.
-5. **Wiring** (`src/module.ts`, `src/form-factory.ts`, `src/services/`, `src/value-lists.ts`, `src/bootstrapper.ts`).
+5. **Wiring** (`src/module.ts`, `src/services/`, `src/value-lists.ts`, `src/bootstrapper.ts`).
 
 ## Conventions that hold everywhere
 
@@ -83,6 +83,9 @@ in one is a change in all three in the same places.
   `private`/`protected` helpers last). Insert new members at their alphabetical position.
 - **Each form owns its data contract and hand-writes its mapper.** No shared cross-form data model, no generic
   mapping. A mapper's `extract`/`populate` pair for a section sit adjacent so a missed field shows in one diff.
+- **A form package's own rules and lists are prefixed with the form** (`sc-s438:speeding-rule`, `sc-s438:violation`),
+  since each registry is one namespace shared by every package, and registering under a taken name either replaces
+  what held it (lists) or throws (rules).
 - **A form's identity is declared once, as a `CATALOG_IDENTITY` constant beside its form model**, and the model
   assigns it to its own `name`/`description`/`version`. `module.ts` registers the catalog item (mapper inline) from
   that same constant — so the identity `extractData` stamps a saved report with is the same one the catalog resolves
@@ -135,7 +138,7 @@ in one is a change in all three in the same places.
    cycle. `tsconfig.json` extends `../../tsconfig.base.json`.
 3. Schema → form model and its `CATALOG_IDENTITY` → page/section models → section components → data contract →
    mapper → rules.
-4. `form-factory.ts`, `services/`, `options.ts`, `module.ts`, `bootstrapper.ts`, `index.ts`.
+4. `services/`, `options.ts`, `module.ts` (the catalog item, whose `load` builds the schema), `bootstrapper.ts`, `index.ts`.
 5. Register the bootstrapper in `packages/examples/01-forms/src/main.ts`. The sandbox home page lists every catalog
    form automatically; add the form's route to the `formRoutes` table in `src/form-routes.ts` so it is registered
    and lists as reachable rather than routeless.
@@ -161,7 +164,7 @@ the time in most packages, the tests themselves about 2% -- and vitest builds on
 builds jsdom once per worker while still running each file in a context of its own, so a static registry starts empty
 in every file exactly as it did before. **Do not switch it to `isolate: false`** to go faster still: that shares the
 module graph and the document between files, which the registries (see [core/](core/)'s Tests section) and any test
-that leaves the DOM dirty would not survive. The four `@common/*` packages carry the same setting in their own configs.
+that leaves the DOM dirty would not survive. The five `@common/*` packages carry the same setting in their own configs.
 
 Its default environment is `jsdom`, because importing the `@forms/core` barrel loads `@popperjs/core`, which reads
 `document` as it is imported — and a form package reaches core through the barrel in every file. [core/](core/),

@@ -1,0 +1,261 @@
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sealJson } from "@common/crypto";
+import { ServicesContext } from "@common/react";
+import { getAuditController } from "@forms/audit";
+import { ControllerManager, FormModel } from "@forms/core";
+import type { IModalOptions } from "@forms/core";
+import type { IServiceCollection } from "@shrub/core";
+
+import { snapshotQuietPeriod, snapshotSealDelay, useSessionSnapshots } from "../../src/hooks/use-session-snapshots";
+import { IModalService } from "../../src/services/modal";
+import { INotificationService } from "../../src/services/notification";
+import { IReportViewerService } from "../../src/services/report-viewer";
+import type { IInitialForm, IReportViewerDataManager, ISessionSnapshot, ISessionSnapshotStore } from "../../src/services/report-viewer";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+// plain JSON in place of the cipher, which @common/crypto tests on its own, so these stay about when and what is kept
+vi.mock("@common/crypto", () => ({
+    openJson: vi.fn(async (text: string) => JSON.parse(text)),
+    sealJson: vi.fn(async (value: unknown) => JSON.stringify(value))
+}));
+
+const mounted: Array<() => void> = [];
+
+const kept: ISessionSnapshot = { controllers: {}, data: { name: "Stub Form", status: "draft", type: "none", version: "1.0" }, takenAt: 5, version: 1 };
+const taken: ISessionSnapshot = { ...kept, takenAt: 9 };
+const initialForm = { hasRecord: true } as IInitialForm;
+
+interface IHarnessProps {
+    readonly controllers: ControllerManager;
+    readonly dataManager?: Partial<IReportViewerDataManager<any>>;
+    readonly onError: (message: string) => void;
+}
+
+/** A component whose only job is to call the hook, since no testing library is installed to render a bare hook. */
+function Harness({ controllers, dataManager, onError }: IHarnessProps): null {
+    useSessionSnapshots(controllers, initialForm, dataManager as IReportViewerDataManager<any>, onError);
+    return null;
+}
+
+/** The key a host hands over, which the stand-in cipher never looks inside. */
+const key = {} as CryptoKey;
+
+/** A host's store, holding the snapshot given, as the text the stand-in cipher makes of it. */
+function store(held?: ISessionSnapshot) {
+    return {
+        clear: vi.fn(async () => undefined),
+        getKey: vi.fn(async () => key),
+        read: vi.fn(async () => held && JSON.stringify(held)),
+        write: vi.fn(async (_text: string) => undefined)
+    } satisfies ISessionSnapshotStore;
+}
+
+/** Mounts the hook over a stub form whose dirtiness the test sets, against stub services it can watch. */
+function mount(snapshots?: ISessionSnapshotStore, canResume = true) {
+    let isDirty = false;
+    const controllers = new ControllerManager();
+    // a form on the real prototype, so it is a form without a cast
+    controllers.loadForm(Object.assign(Object.create(FormModel.prototype), { history: [], id: "form-1", mapper: undefined, mode: "editable", name: "Stub Form", status: "draft", version: "1.0", getIsDirty: () => isDirty }));
+
+    const modals: Array<IModalOptions> = [];
+    const modalService = { showModal: vi.fn((options: IModalOptions) => { modals.push(options); }) };
+    const notificationService = { showNotification: vi.fn() };
+    const reportViewerService = { canResume: vi.fn(() => canResume), resumeSnapshot: vi.fn(async () => undefined), takeSnapshot: vi.fn(() => taken) };
+    const registry = new Map<unknown, unknown>([[IModalService, modalService], [INotificationService, notificationService], [IReportViewerService, reportViewerService]]);
+    const services = { get: (service: unknown) => registry.get(service) } as IServiceCollection;
+    const onError = vi.fn();
+    const root = createRoot(document.createElement("div"));
+
+    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(Harness, { controllers, dataManager: snapshots && { snapshots }, onError }))));
+    mounted.push(() => act(() => root.unmount()));
+
+    /** Changes something, as an edit does, and lets the time given pass: the quiet period unless said otherwise. */
+    const change = async (dirty = true, wait = snapshotQuietPeriod): Promise<void> => {
+        isDirty = dirty;
+        act(() => controllers.getNavigationController().goTo({ pageId: `page-${Math.random()}` }));
+        await act(async () => { vi.advanceTimersByTime(wait); });
+    };
+
+    /** Answers the prompt with the action given. */
+    const answer = async (title: "Discard" | "Resume"): Promise<void> => {
+        await act(async () => { await modals[0].actions!.find(action => action.title === title)!.invoke(); });
+    };
+
+    return { answer, change, controllers, modals, notificationService, onError, reportViewerService };
+}
+
+/** Lets what the hook started run to completion. */
+async function settle(): Promise<void> {
+    await act(async () => { await Promise.resolve(); });
+}
+
+beforeEach(() => {
+    vi.useFakeTimers();
+});
+
+afterEach(() => {
+    mounted.splice(0).forEach(unmount => unmount());
+    vi.useRealTimers();
+});
+
+describe("useSessionSnapshots", () => {
+    it("does nothing for a host with no store", async () => {
+        const { change, modals } = mount();
+
+        await change();
+
+        expect(modals).toEqual([]);
+    });
+
+    describe("keeping the report", () => {
+        it("waits out the quiet period before keeping it", async () => {
+            const snapshots = store();
+            const { controllers } = mount(snapshots);
+            await settle();
+
+            act(() => controllers.getNavigationController().goTo({ pageId: "page-1" }));
+            await act(async () => { vi.advanceTimersByTime(snapshotQuietPeriod - 1); });
+            expect(snapshots.write).not.toHaveBeenCalled();
+        });
+
+        it("writes the snapshot the service takes, after the quiet period", async () => {
+            const snapshots = store();
+            const { change } = mount(snapshots);
+            await settle();
+
+            await change();
+
+            expect(snapshots.write).toHaveBeenCalledWith(JSON.stringify(taken));
+        });
+
+        it("keeps nothing while the report holds no unsaved changes", async () => {
+            const snapshots = store();
+            const { change } = mount(snapshots);
+            await settle();
+
+            await change(false);
+
+            expect(snapshots.write).not.toHaveBeenCalled();
+            expect(snapshots.clear).not.toHaveBeenCalled();
+        });
+
+        it("keeps what is already sealed straight away when the page is put away, without waiting on anything", async () => {
+            const snapshots = store();
+            const { change } = mount(snapshots);
+            await settle();
+            await change(true, snapshotSealDelay);
+            expect(snapshots.write).not.toHaveBeenCalled();
+
+            // dispatched outside act and without awaiting, as a page going away gives no time for anything async
+            window.dispatchEvent(new Event("pagehide"));
+
+            expect(snapshots.write).toHaveBeenCalledTimes(1);
+        });
+
+        it("clears what it kept once the report is saved", async () => {
+            const snapshots = store();
+            const { change } = mount(snapshots);
+            await settle();
+            await change();
+
+            await change(false);
+
+            expect(snapshots.clear).toHaveBeenCalledTimes(1);
+        });
+
+        it("seals what it keeps under the host's key before the host sees it", async () => {
+            const snapshots = store();
+            const { change } = mount(snapshots);
+            await settle();
+
+            await change();
+
+            expect(sealJson).toHaveBeenCalledWith(taken, key);
+        });
+
+        it("says so when the host cannot keep it", async () => {
+            const snapshots = { ...store(), write: vi.fn(async (): Promise<void> => { throw new Error("full"); }) };
+            const { change, onError } = mount(snapshots);
+            await settle();
+
+            await change();
+
+            expect(onError).toHaveBeenCalledWith("The report as you left it could not be kept.");
+        });
+    });
+
+    describe("offering what was kept", () => {
+        it("asks whether to resume, and keeps nothing until it is answered", async () => {
+            const snapshots = store(kept);
+            const { change, modals } = mount(snapshots);
+            await settle();
+
+            await change();
+
+            expect(modals[0]).toEqual(expect.objectContaining({ persistent: true, title: "Resume where you left off?" }));
+            expect(snapshots.write).not.toHaveBeenCalled();
+            expect(snapshots.clear).not.toHaveBeenCalled();
+        });
+
+        it("resumes the report when asked to, and keeps it from then on", async () => {
+            const snapshots = store(kept);
+            const { answer, change, controllers, reportViewerService } = mount(snapshots);
+            await settle();
+
+            await answer("Resume");
+            await change();
+
+            expect(reportViewerService.resumeSnapshot).toHaveBeenCalledWith(controllers, kept);
+            expect(snapshots.write).toHaveBeenCalledWith(JSON.stringify(taken));
+        });
+
+        it("clears what was kept when it is discarded, and tells the audit it was declined", async () => {
+            const snapshots = store(kept);
+            const { answer, controllers } = mount(snapshots);
+            await settle();
+
+            await answer("Discard");
+
+            expect(snapshots.clear).toHaveBeenCalledTimes(1);
+            expect(getAuditController(controllers).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "declined", takenAt: 5 }));
+        });
+
+        it("discards a snapshot that is out of date without asking, and says so", async () => {
+            const snapshots = store(kept);
+            const { controllers, modals, notificationService } = mount(snapshots, false);
+            await settle();
+            await settle();
+
+            expect(modals).toEqual([]);
+            expect(snapshots.clear).toHaveBeenCalledTimes(1);
+            expect(notificationService.showNotification).toHaveBeenCalledWith(expect.objectContaining({ type: "warning" }));
+            expect(getAuditController(controllers).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "stale" }));
+        });
+
+        it("says it could not read, and writes nothing over what was kept, when the host cannot give the key", async () => {
+            const snapshots = { ...store(kept), getKey: vi.fn(async (): Promise<CryptoKey> => { throw new Error("offline"); }) };
+            const { change, modals, onError } = mount(snapshots);
+            await settle();
+
+            await change();
+
+            expect(onError).toHaveBeenCalledWith("The report as you left it could not be read.");
+            expect(modals).toEqual([]);
+            expect(snapshots.write).not.toHaveBeenCalled();
+        });
+
+        it("says so when the host cannot read what it kept, and keeps the report from then on", async () => {
+            const snapshots = { ...store(), read: vi.fn(async (): Promise<string | undefined> => { throw new Error("offline"); }) };
+            const { change, onError } = mount(snapshots);
+            await settle();
+
+            await change();
+
+            expect(onError).toHaveBeenCalledWith("The report as you left it could not be read.");
+            expect(snapshots.write).toHaveBeenCalledWith(JSON.stringify(taken));
+        });
+    });
+});

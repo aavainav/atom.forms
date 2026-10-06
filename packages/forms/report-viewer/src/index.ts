@@ -1,5 +1,6 @@
 export * from "./module";
 export * from "./services";
+export * from "./controllers";
 export * from "./components";
 
 // so a host can subscribe without depending on @forms/audit

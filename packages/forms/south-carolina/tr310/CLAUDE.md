@@ -38,7 +38,7 @@ Dropzones: `PersonPagePersonDropzone` (person page); `UnitPageVehicleDropzone`, 
 | [src/services/tr310.ts](src/services/tr310.ts) | ~467 lines: 3 `apply*Dropzone` plus a `get*Options` per value list. |
 | [src/value-lists.ts](src/value-lists.ts) | `TR310ValueListId` (55 entries) + `tr310ValueLists`. |
 | [src/generated/](src/generated/) · [data/](data/) | 55 generated modules + 55 source JSON files + `lists.json`. |
-| [src/module.ts](src/module.ts) · [form-factory.ts](src/form-factory.ts) · [bootstrapper.ts](src/bootstrapper.ts) · [options.ts](src/options.ts) | Wiring. `options.ts` is currently empty. |
+| [src/module.ts](src/module.ts) · [bootstrapper.ts](src/bootstrapper.ts) · [options.ts](src/options.ts) | Wiring: `module.ts` registers the catalog item, its `load` building the schema. `options.ts` is currently empty. |
 
 ## Repeating pages — the part that differs from the other forms
 

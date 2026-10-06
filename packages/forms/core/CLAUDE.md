@@ -47,10 +47,10 @@ FormModel      ── PageCollection ── PageModel ── SectionModel ──
 | [src/models/page.ts](src/models/page.ts) · [page-collection.ts](src/models/page-collection.ts) · [section.ts](src/models/section.ts) | `PageModel` (also holds dropzones), the immutable `PageCollection`, `SectionModel`. |
 | [src/models/field.ts](src/models/field.ts) + [boolean-](src/models/boolean-field.ts)/[number-](src/models/number-field.ts)/[string-](src/models/string-field.ts)/[option-field.ts](src/models/option-field.ts) | `FieldModel` and its four concrete types. |
 | [src/models/citation-form.ts](src/models/citation-form.ts) · [crash-form.ts](src/models/crash-form.ts) | Abstract `FormModel` subclasses for the two form families. Every `set*` on both returns `this` — a form stamping a value on itself must thread the change back through the page collection, or the immutable setter's result is discarded. `CitationForm.initialize()` chains `setDateOfViolation().setTicketNumber()`; `CrashForm` leaves the chaining to the concrete form. Each also carries its family's `workflow` (`citationWorkflow`, `crashWorkflow`), which a concrete form overrides with `with`. |
-| [src/models/validation/](src/models/validation/) | Rules, conditions, contexts, collections, `RulesController`. See below. |
+| [src/models/validation/](src/models/validation/) | Rules, conditions, contexts, collections, and the rule registry (`RuleRegistry`, `@RegisterRule`). See below. |
 | [src/models/import/](src/models/import/) | Drag-and-drop import: `Dropzone`, `PersonDropzone`, `VehicleDropzone`, `ViolationDropzone`, `IDraggableItem`, and the zod-validated `IImportablePerson`/`IImportableVehicle`/`IImportableViolation`. A form registers a `ViolationDropzone` with only the fields it actually prints; a dropzone ignores a key it holds no field for. |
-| [src/controllers/](src/controllers/) | The `Controller` base class, `@RegisterController` and its registry, `ControllerManager`, and the four controllers. See below. |
-| [src/hooks/use-form.ts](src/hooks/use-form.ts) · [use-print-state.ts](src/hooks/use-print-state.ts) · [use-active-page-id.ts](src/hooks/use-active-page-id.ts) | `useForm(controller)` (via `useSyncExternalStore`), `useFormController(manager, form)` (which also holds the manager while mounted), `usePrintState(controller)`, and `useActivePageId(controller)`. |
+| [src/controllers/](src/controllers/) | The `Controller` base class, `@RegisterController` and its registry, `ControllerManager`, and the five controllers, `RulesController` among them. See below. |
+| [src/hooks/use-form.ts](src/hooks/use-form.ts) · [use-print-state.ts](src/hooks/use-print-state.ts) · [use-active-page-id.ts](src/hooks/use-active-page-id.ts) | `useEventValue(event, read)` ([use-event-value.ts](src/hooks/use-event-value.ts)), the one `useSyncExternalStore` wrapper every subscribing hook goes through: it re-renders with `read()` whenever an `IEvent<void>` fires, and `read` must return a stored value. `useControllers(manager, select, isEqual?)` ([use-controllers.ts](src/hooks/use-controllers.ts)) reads across a form's controllers through the manager, re-rendering when `onControllerChanged` gives a different answer; `isEqual` lets a selector that builds something (a filtered list) keep its last answer. `useForm(controller)`, `useFormController(manager, form)` (which also holds the manager while mounted), `usePrintState(controller)`, and `useActivePageId(controller)`. |
 | [src/mapping/](src/mapping/) | `FormMapper` base, `IPopulateData` (`data`, `readOnlyFields?`, `status?`, `workflow?`)/`ReadOnlyFields`, and the common `ICrash` / `IReportData` contracts. `read` and `write` mirror each other — target first, key named once — so every field a mapper writes is lockable by threading `populate`'s optional `readOnlyFields` through its section methods. |
 | [src/components/](src/components/) | The `F*` components. See below. |
 | [src/utils/](src/utils/) | `withChanges`, `buildClasses`, `useDisposables`, `IFilterable`, `Mutable`, `setOptionWithDependents`. |
@@ -143,7 +143,7 @@ core reads an activity. `@forms/audit` records each one as it comes.
   the same page coming back after a print, which sets `undefined` in between. So is the first page of a different form
   loaded into the same manager ("Start new form"): the page collection passes the form's id as `formId`, and a page
   shown for a form other than the last one's counts as the first.
-- **`RulesController`** (in `models/validation/`) runs the rule collection and holds the resulting
+- **`RulesController`** runs the rule collection and holds the resulting
   `RuleIssueCollection`. It reads `form` through the manager each time it is needed, so it can never be validating a
   stale model; its rules are the form's own unless `getRulesController(ruleCollection)` sets one or
   `addRuleCollection` adds to it.
@@ -184,6 +184,17 @@ Attaching a key it already holds does nothing, which is what makes a remount saf
 `useAuditWriter` are attached this way. Nothing re-attaches after that unless the effect that attached it runs again.
 In a test, `StrictMode` only sets effects up twice when it is the **outermost** element rendered into the root;
 anything above it turns that off.
+
+**A controller can keep part of a session snapshot.** One that implements `ISnapshotController<K>` -- `snapshot()` and
+`restore(snapshot)` -- keeps a shape declared under its key in `IControllerSnapshotMap`, which a package merges into as
+it does `IControllerActivityMap`. `manager.takeSnapshot()` gathers what each created controller keeps, by key, leaving
+out one with nothing to keep; `restoreSnapshot(snapshots)` hands each back once the form is loaded, creating it if need
+be. Navigation keeps the page showing by name and position (`IActivePage` without the form id), since page ids change
+on every load, and restores it as a page-only target: `INavigationTarget.fieldId` is optional, and the page collection
+shows the page without focusing anything when it is left out. `locateField(form, fieldId)` and `findField(form,
+location)` ([utils/field-location.ts](src/utils/field-location.ts)) turn a field id into an `IFieldLocation` -- page,
+section and field names and positions -- and back, for whatever has to name a field across a reload.
+`@forms/review` resolves comment targets with near-identical logic of its own.
 
 ## Shared sections
 
@@ -265,7 +276,7 @@ returns a copy gated by a `Condition`.
 | `RequiredFieldRule` | Fires on an empty value. |
 | `MaxLengthFieldRule` | Takes min **and** max; message interpolates `{maxLength}`. Skips empty values. Measures a non-string value (e.g. a number) by its printed length. |
 | `NumberRangeFieldRule`, `DateRangeFieldRule` | Skip empty and unparseable values. `DateRangeFieldRule` statics: `notInFuture`, `inFuture` (after today; today itself is refused), `notBefore`. Parses `YYYY-MM-DD` and `MM/DD/YYYY`, which cannot be mistaken for each other. |
-| `PatternFieldRule` | Strips a global flag (`lastIndex` would leak between pages). Registers under `new.target.name`, so subclasses get their own name. |
+| `PatternFieldRule` | Strips a global flag (`lastIndex` would leak between pages). Names itself by `new.target.ruleName`, so a subclass declaring its own `ruleName` is named and registered as itself. |
 | `AlphanumericFieldRule` | A `PatternFieldRule` subclass. |
 | `RequiredSelectionRule` | At least one of a checkbox group, or `atLeast(n, …)` of it; reports **once**, against the anchor field. |
 | `CompositeRule` | `LogicalOperator.and` reports every issue; `or` reports nothing if any rule passes. Statics `and`/`or`. Its rules need not share a field. |
@@ -313,7 +324,7 @@ or it takes jsdom for an old browser and listens for the webkit-prefixed animati
 [test/fixtures/citation-form.ts](test/fixtures/citation-form.ts) rather than stubs. Workflow behaviour is driven over
 [test/fixtures/workflow-form.ts](test/fixtures/workflow-form.ts) (a header and a charge section on one repeating page, with a
 workflow that runs an effect, needs an open comment and locks the charge) and the family presets over
-[test/fixtures/preset-forms.ts](test/fixtures/preset-forms.ts) (concrete citation and crash forms with no pages).
+[`@forms/workflow`'s test/fixtures/preset-forms.ts](../workflow/test/fixtures/preset-forms.ts) (concrete citation and crash forms with no pages), since interpreting a workflow is that package's.
 
 | Rule | Why |
 | --- | --- |
@@ -492,8 +503,10 @@ another package needs none of that: it imports `Controller` and `RegisterControl
 key, and offers a typed accessor wrapping `manager.getController<T>(key)`.
 
 **Add a validation rule**: subclass `FieldRule` (single field) or `Rule` (anything else) in
-`src/models/validation/rules/`, decorate with `@RegisterRule(YourRule.name)`, give it a
-`static readonly defaultMessage`, export the class and its interface from `index.ts`.
+`src/models/validation/rules/`, give it a `static readonly ruleName` -- kebab case ending in `-rule`, the same as its file (`required-field-rule`) --
+and decorate it with `@RegisterRule(YourRule.ruleName)` (from `models/validation/rule-registry.ts`), passing the same
+name to its base constructor. Written out rather than taken from `YourRule.name`, which a production build minifies;
+the registry throws when a different class claims a name already taken. Give it a `static readonly defaultMessage`, export the class and its interface from `index.ts`.
 
 **Add a component**: `src/components/<name>/<name>.tsx` + `index.ts`, export from `src/index.ts`, add
 `theme/components/_<name>.scss` and reference it from `theme/_main.scss` if it needs styles.

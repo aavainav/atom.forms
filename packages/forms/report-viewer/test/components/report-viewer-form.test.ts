@@ -15,7 +15,6 @@ import type { IServiceCollection } from "@shrub/core";
 import { ReportViewerForm } from "../../src/components/report-viewer-form";
 import type { IReportViewerComponent } from "../../src/components/report-viewer-form";
 import { ReportViewerModule } from "../../src/module";
-import { ILocalStorageService, LocalStorageService } from "../../src/services/local-storage";
 import { IModalService, ModalService } from "../../src/services/modal";
 import { INotificationService, NotificationService } from "../../src/services/notification";
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
@@ -69,7 +68,6 @@ interface IMountOptions {
     readonly role?: ReportRole;
     /** An option to register, which is rendered when the options bar is shown. */
     readonly option?: IReportViewerOption;
-    readonly preferences?: IUserPreferences;
     readonly showOptions?: boolean;
     /** Where the report stands, which is what a reviewer's comments depend on: draft when omitted. */
     readonly status?: FormStatus;
@@ -86,12 +84,12 @@ function mount(options: IMountOptions = {}) {
         reportViewerService.registerOption(options.option);
     }
 
+    const notificationService = new NotificationService();
     const reviewService = new ReviewService();
     const registry = new Map<unknown, unknown>([
         [IAuditService, new AuditService()],
-        [ILocalStorageService, new LocalStorageService()],
         [IModalService, new ModalService()],
-        [INotificationService, new NotificationService()],
+        [INotificationService, notificationService],
         [IPresetSelectorService, new PresetSelectorService()],
         [IReportViewerOptionRegistrationService, reportViewerService],
         [IReportViewerService, reportViewerService],
@@ -129,7 +127,6 @@ function mount(options: IMountOptions = {}) {
             dataManager: options.dataManager as IReportViewerDataManager<any>,
             initialForm: form,
             mode,
-            preferences: options.preferences,
             role: options.role ?? "author",
             showOptions: options.showOptions,
             user: options.user
@@ -142,7 +139,7 @@ function mount(options: IMountOptions = {}) {
     render(initialForm());
     mounted.push(() => { act(() => root.unmount()); container.remove(); });
 
-    return { audit: getAuditController(controllers), container, controllers, ref, render, review: getReviewController(controllers), reviewService, initialForm };
+    return { audit: getAuditController(controllers), container, controllers, notificationService, ref, render, review: getReviewController(controllers), reviewService, initialForm };
 }
 
 /** Lets what the form's effects started run to completion. */
@@ -154,6 +151,7 @@ afterEach(() => {
     mounted.splice(0).forEach(unmount => unmount());
     document.body.innerHTML = "";
     localStorage.clear();
+    sessionStorage.clear();
 });
 
 describe("ReportViewerForm", () => {
@@ -339,77 +337,97 @@ describe("ReportViewerForm", () => {
     });
 
     describe("preferences", () => {
-        it("starts empty when nothing is stored and none is given", async () => {
+        const favorites: IUserPreferences = { violationFavorites: { "sc-s438:violation": ["56-05-2930(A)"] } };
+        const updated: IUserPreferences = { violationFavorites: { "sc-s438:violation": ["56-05-1520(G)(4)"] } };
+
+        /** A host's store, holding what it is given. */
+        function store(held?: IUserPreferences) {
+            return { read: vi.fn(async () => held), write: vi.fn(async (_preferences: IUserPreferences) => undefined) };
+        }
+
+        it("starts empty without a store, and keeps a change for as long as the report is open", async () => {
             const { controllers } = mount({ user: rivera });
+            await settle();
+
+            expect(controllers.preferences).toEqual({ violationFavorites: {} });
+
+            act(() => controllers.setPreferences(updated));
+
+            expect(controllers.preferences).toEqual(updated);
+        });
+
+        it("loads what the host's store holds", async () => {
+            const { controllers } = mount({ dataManager: { preferences: store(favorites) }, user: rivera });
+            await settle();
+
+            expect(controllers.preferences).toEqual(favorites);
+        });
+
+        it("starts empty when the host's store holds nothing yet", async () => {
+            const { controllers } = mount({ dataManager: { preferences: store() }, user: rivera });
             await settle();
 
             expect(controllers.preferences).toEqual({ violationFavorites: {} });
         });
 
-        it("loads what is stored for the user, keyed by their id", async () => {
-            const stored: IUserPreferences = { violationFavorites: { "sc-s438:violation": ["56-05-2930(A)"] } };
-            localStorage.setItem(`report-viewer:preferences:${rivera.id}`, JSON.stringify(stored));
-
-            const { controllers } = mount({ user: rivera });
+        it("writes a change through the host's store, all of the preferences each time", async () => {
+            const preferences = store(favorites);
+            const { controllers } = mount({ dataManager: { preferences }, user: rivera });
             await settle();
 
-            expect(controllers.preferences).toEqual(stored);
+            act(() => controllers.setPreferences(updated));
+
+            expect(preferences.write).toHaveBeenCalledWith(updated);
         });
 
-        it("keeps a given value as-is, without reading from storage", async () => {
-            localStorage.setItem(`report-viewer:preferences:${rivera.id}`, JSON.stringify({ violationFavorites: { stored: ["X"] } }));
-            const given: IUserPreferences = { violationFavorites: { given: ["Y"] } };
-
-            const { controllers } = mount({ user: rivera, preferences: given });
+        it("does not write back what it has just read", async () => {
+            const preferences = store(favorites);
+            mount({ dataManager: { preferences }, user: rivera });
             await settle();
 
-            expect(controllers.preferences).toEqual(given);
+            expect(preferences.write).not.toHaveBeenCalled();
         });
 
-        it("persists a later change when none was given", async () => {
-            const { controllers } = mount({ user: rivera });
+        it("starts empty and says so when the store cannot read", async () => {
+            const preferences = { read: vi.fn(async (): Promise<IUserPreferences | undefined> => { throw new Error("offline"); }), write: vi.fn(async () => undefined) };
+            const { controllers, notificationService } = mount({ dataManager: { preferences }, user: rivera });
+            const showNotification = vi.spyOn(notificationService, "showNotification");
             await settle();
 
-            const updated: IUserPreferences = { violationFavorites: { "sc-s438:violation": ["56-05-1520(G)(4)"] } };
+            expect(controllers.preferences).toEqual({ violationFavorites: {} });
+            expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({ message: "Your preferences could not be loaded.", type: "danger" }));
+        });
+
+        it("says so when the store cannot write", async () => {
+            const preferences = { read: vi.fn(async () => favorites), write: vi.fn(async (): Promise<void> => { throw new Error("offline"); }) };
+            const { controllers, notificationService } = mount({ dataManager: { preferences }, user: rivera });
+            await settle();
+            const showNotification = vi.spyOn(notificationService, "showNotification");
+
             act(() => controllers.setPreferences(updated));
             await settle();
 
-            expect(JSON.parse(localStorage.getItem(`report-viewer:preferences:${rivera.id}`)!)).toEqual(updated);
+            expect(showNotification).toHaveBeenCalledWith(expect.objectContaining({ message: "Your preferences could not be saved.", type: "danger" }));
         });
 
-        it("does not persist a later change back to storage when one was given", async () => {
-            const given: IUserPreferences = { violationFavorites: {} };
-            const { controllers } = mount({ user: rivera, preferences: given });
+        it("writes nothing to browser storage", async () => {
+            const { controllers } = mount({ user: rivera });
             await settle();
 
-            act(() => controllers.setPreferences({ violationFavorites: { "sc-s438:violation": ["56-05-1520(G)(4)"] } }));
-            await settle();
-
-            expect(localStorage.getItem(`report-viewer:preferences:${rivera.id}`)).toBeNull();
-        });
-
-        it("raises onPreferencesChanged for a later change when none was given", async () => {
-            const { controllers, ref } = mount({ user: rivera });
-            await settle();
-
-            const raised: Array<IUserPreferences> = [];
-            ref.current!.onPreferencesChanged(updated => raised.push(updated));
-
-            const updated: IUserPreferences = { violationFavorites: { "sc-s438:violation": ["56-05-1520(G)(4)"] } };
             act(() => controllers.setPreferences(updated));
+            await settle();
 
-            expect(raised).toEqual([updated]);
+            expect(localStorage.length).toBe(0);
+            expect(sessionStorage.length).toBe(0);
         });
 
-        it("raises onPreferencesChanged for a later change even when a preferences value was given", async () => {
-            const given: IUserPreferences = { violationFavorites: {} };
-            const { controllers, ref } = mount({ user: rivera, preferences: given });
+        it("raises onPreferencesChanged for a later change", async () => {
+            const { controllers, ref } = mount({ dataManager: { preferences: store(favorites) }, user: rivera });
             await settle();
 
             const raised: Array<IUserPreferences> = [];
-            ref.current!.onPreferencesChanged(updated => raised.push(updated));
+            ref.current!.onPreferencesChanged(preferences => raised.push(preferences));
 
-            const updated: IUserPreferences = { violationFavorites: { "sc-s438:violation": ["56-05-1520(G)(4)"] } };
             act(() => controllers.setPreferences(updated));
 
             expect(raised).toEqual([updated]);

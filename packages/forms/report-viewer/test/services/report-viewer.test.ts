@@ -3,13 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getAuditController } from "@forms/audit";
 import type { AuditRecord } from "@forms/audit";
 import type { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
-import { ControllerManager, FormDefinition, FormModel, IFormMapper, IReportData, RuleIssueCollection, RuleIssueSeverity, Schema } from "@forms/core";
+import { withChanges, ControllerManager, FormDefinition, FormModel, IFormMapper, IReportData, RuleIssueCollection, RuleIssueSeverity, Schema } from "@forms/core";
 import type { IActor, IRuleIssue, IWorkflowEntry, IWorkflowStamp } from "@forms/core";
 import { getReviewController } from "@forms/review";
 import type { IReviewComment } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
-import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ReportViewerService } from "../../src/services/report-viewer";
+import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ISessionSnapshot, ReportViewerService } from "../../src/services/report-viewer";
 import { WorkflowStubForm } from "../fixtures/workflow-form";
 
 const noopOption: Pick<IReportViewerOption, "title" | "Component"> = { title: "Stub option", Component: () => null };
@@ -889,6 +889,118 @@ describe("ReportViewerService", () => {
             service.registerOption({ id: "dup", ...noopOption });
 
             expect(() => service.registerOption({ id: "dup", ...noopOption })).toThrow();
+        });
+    });
+});
+
+describe("session snapshots", () => {
+    /** What each stub form holds, since a stub form has no fields to hold it. */
+    const held = new WeakMap<StubFormModel, IReportData>();
+
+    /** A mapper keeping each form's data beside it, so a form populated with more reads as dirty. */
+    function keepingMapper(): void {
+        StubFormModel.mapper = {
+            extract: form => held.get(form) ?? record("Stub"),
+            populate: async (form, { data }) => {
+                const next = withChanges(form, {});
+                held.set(next, data);
+                return next;
+            }
+        };
+    }
+
+    /** Loads the stub form from a host that holds a record for it, into a fresh manager. */
+    async function open() {
+        keepingMapper();
+        const service = createService(stubCatalogItem());
+        const initialForm = await service.loadForm({ name: "Stub" }, { read: async () => ({ data: record("Stub") }) });
+        const controllers = new ControllerManager();
+        controllers.loadForm(initialForm.form);
+
+        return { controllers, initialForm, service };
+    }
+
+    afterEach(() => {
+        StubFormModel.mapper = undefined;
+    });
+
+    describe("canResume", () => {
+        /** A snapshot taken of the given form, as it stands. */
+        function taken(form: FormModel<any>, data: Partial<IReportData> = {}): ISessionSnapshot {
+            return { controllers: {}, data: { ...form.extractData(), ...data }, takenAt: 1, version: 1 };
+        }
+
+        /** A loaded form, of the given record and revision. */
+        function loaded(id: string, revision: number, hasRecord = true): IInitialForm {
+            return { catalogItem: {} as never, form: new StubFormModel(id, revision), hasRecord, reason: "open", Component: () => null };
+        }
+
+        it("resumes a snapshot of the same record, from the revision loaded", () => {
+            const initialForm = loaded("record-1", 2);
+
+            expect(createService(stubCatalogItem()).canResume(taken(initialForm.form), initialForm)).toBe(true);
+        });
+
+        it.each<[string, Partial<IReportData>]>([
+            ["another form", { name: "Other" }],
+            ["another version of the form", { version: "2.0" }],
+            ["another record", { id: "record-2" }],
+            ["an earlier revision, since someone saved it since", { revision: 1 }]
+        ])("does not resume a snapshot of %s", (_, data) => {
+            const initialForm = loaded("record-1", 2);
+
+            expect(createService(stubCatalogItem()).canResume(taken(initialForm.form, data), initialForm)).toBe(false);
+        });
+
+        it("resumes a new report's snapshot, whose id is new every load", () => {
+            const initialForm = loaded("new-id", 0, false);
+
+            expect(createService(stubCatalogItem()).canResume(taken(initialForm.form, { id: "old-id" }), initialForm)).toBe(true);
+        });
+    });
+
+    describe("takeSnapshot", () => {
+        it("takes the data, the variant and what the controllers keep, by name rather than id", async () => {
+            const { controllers, service } = await open();
+            const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
+            getReviewController(controllers).load([comment]);
+            controllers.getNavigationController().setActivePage("page-id", { page: "citation", pageOrdinal: 1 });
+
+            const snapshot = service.takeSnapshot(controllers, "not-a-field");
+
+            expect(snapshot).toEqual(expect.objectContaining({ data: controllers.getFormController().form.extractData(), focus: undefined, variant: undefined, version: 1 }));
+            expect(snapshot.controllers.review).toEqual([comment]);
+            expect(snapshot.controllers.navigation).toEqual({ page: "citation", pageOrdinal: 1 });
+        });
+    });
+
+    describe("resumeSnapshot", () => {
+        it("lays the data over the loaded record in one change, leaving the report dirty", async () => {
+            const { controllers, service } = await open();
+            const data = { ...record("Stub"), notes: "Typed before the tab closed." };
+
+            await service.resumeSnapshot(controllers, { controllers: {}, data, takenAt: 5, version: 1 });
+
+            const form = controllers.getFormController().form;
+            expect(form.extractData()).toEqual(expect.objectContaining({ notes: "Typed before the tab closed." }));
+            expect(form.getIsDirty()).toBe(true);
+        });
+
+        it("tells the audit the session was resumed, naming the fields it changed", async () => {
+            const { controllers, service } = await open();
+
+            await service.resumeSnapshot(controllers, { controllers: {}, data: { ...record("Stub"), notes: "Typed." }, takenAt: 5, version: 1 });
+
+            expect(getAuditController(controllers).session.at(-1)).toEqual(expect.objectContaining({ fields: ["notes"], kind: "session-restored", takenAt: 5 }));
+        });
+
+        it("hands the controllers back what they kept", async () => {
+            const { controllers, service } = await open();
+            const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
+
+            await service.resumeSnapshot(controllers, { controllers: { review: [comment] }, data: record("Stub"), takenAt: 5, version: 1 });
+
+            expect(getReviewController(controllers).comments).toEqual([comment]);
         });
     });
 });

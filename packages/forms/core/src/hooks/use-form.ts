@@ -1,19 +1,14 @@
-import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef } from "react";
 
 import { IControllerManager } from "../controllers/controller-manager";
 import { IFormController } from "../controllers/form-controller";
 import { FormModel } from "../models/form";
+import { useEventValue } from "./use-event-value";
 
 /** Subscribes to the form controller, re-rendering with the current form whenever an edit is applied. */
-export function useForm<TForm extends FormModel<any>>(controller: IFormController<TForm>): TForm {
-    // stable subscribe, keyed on the cached controller; the event hands back a listener, not an unsubscribe
-    const subscribe = useCallback((onStoreChange: () => void) => {
-        const listener = controller.onChanged(onStoreChange);
-        return () => listener.remove();
-    }, [controller]);
-
-    // the snapshot is the form itself, whose identity changes exactly when an edit lands
-    return useSyncExternalStore(subscribe, () => controller.form, () => controller.form);
+export function useForm<TForm extends FormModel<any>>(controller: IFormController<TForm>) {
+    // the form's identity changes exactly when an edit lands
+    return useEventValue<TForm>(controller.onChanged, () => controller.form);
 }
 
 /** Resolves the form controller, loading the form only the first time it is seen, and holds the manager while mounted; one caller per manager. */

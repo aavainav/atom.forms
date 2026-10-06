@@ -344,6 +344,29 @@ describe("ReviewController", () => {
         });
     });
 
+    describe("session snapshots", () => {
+        it("keeps nothing while there are no comments", () => {
+            expect(review().controller.snapshot()).toBeUndefined();
+        });
+
+        it("keeps the comments as the user left them, the same array the controller holds", () => {
+            const { controller } = review();
+            controller.add(firstName, "Wrong date.");
+
+            expect(controller.snapshot()).toBe(controller.comments);
+        });
+
+        it("puts the comments it kept back in place of those loaded, and raises a change", () => {
+            const { controller, getChanges } = review();
+            const kept: IReviewComment = { at: 1, author: osei, id: "kept-1", isResolved: false, target: report, text: "Needs a narrative." };
+
+            controller.restore([kept]);
+
+            expect(controller.comments).toEqual([kept]);
+            expect(getChanges()).toBe(1);
+        });
+    });
+
     describe("locateField", () => {
         it("gets the field target for a field's id", () => {
             expect(review().controller.locateField("field-2")).toEqual(lastName);

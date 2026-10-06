@@ -5,7 +5,6 @@ import { useAuditRecorder } from "@forms/audit";
 import { 
     emptyPreferences, 
     useFormController, 
-    userPreferenceSchema, 
     IActor, 
     IControllerManager, 
     IReplaceRecord, 
@@ -23,8 +22,8 @@ import { PanelManager } from "./panel";
 import { ReportViewerOptions } from "./report-viewer-options";
 import { ReviewManager } from "./review";
 import { WorkflowActions } from "./workflow";
-import { useAuditWriter } from "../hooks";
-import { IInitialForm, ILocalStorageService, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService, ReportViewerOptionRuleOverrides } from "../services";
+import { useAuditWriter, useSessionSnapshots } from "../hooks";
+import { IInitialForm, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService, ReportViewerOptionRuleOverrides } from "../services";
 
 /** What a host can reach through a ref on `ReportViewer`/`ReportViewerForm`; every member is a pure read. */
 export interface IReportViewerComponent {
@@ -39,7 +38,7 @@ export interface IReportViewerComponent {
     /** Runs the form's validation rules and returns the issues found, without changing anything the user sees. */
     validate(): ReadonlyArray<IRuleIssue>;
 
-    /** Raised whenever a feature changes the current user's preferences, and once on load with the initial value. Given a `preferences` value, persisting the update is the host's own responsibility; without one, it fires alongside the default save to the browser's own storage. */
+    /** Raised whenever a feature changes the user's preferences, and once on load; the host keeps them through `dataManager.preferences`. */
     readonly onPreferencesChanged: IEvent<IUserPreferences>;
 }
 
@@ -52,10 +51,8 @@ interface IReportViewerFormProps {
     readonly initialForm: IInitialForm;
     /** The mode with which the form is being viewed in. */
     readonly mode: FormMode;
-    /** The current user's own settings. Without one, they're loaded from and saved to the browser's own storage, keyed by `user`'s id. Given one, it is used as-is and never written back here -- persisting a later change is the host's own responsibility. */
     /** The host's changes to the report viewer's own rules for its options, by option id -- e.g. { "report-data": { enabled: true } }. */
     readonly optionRules?: ReportViewerOptionRuleOverrides;
-    readonly preferences?: IUserPreferences;
     /** How the user stands to the report: what they are offered, and what their records say they acted as. */
     readonly role: ReportRole;
     /** Whether the options bar is rendered beneath the form. */
@@ -65,8 +62,7 @@ interface IReportViewerFormProps {
 }
 
 /** Renders a loaded form, owning the controllers that drive it. */
-export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewerFormProps>(function ReportViewerForm({ controllers, initialForm, dataManager, mode, optionRules, preferences, role, showOptions, user }, ref) {
-    const localStorageService = useService<ILocalStorageService>(ILocalStorageService);
+export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewerFormProps>(function ReportViewerForm({ controllers, initialForm, dataManager, mode, optionRules, role, showOptions, user }, ref) {
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
@@ -90,39 +86,6 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
     useLayoutEffect(() => {
         reportViewerService.restoreHistory(formControllers, initialForm);
     }, [formControllers, initialForm, reportViewerService]);
-
-    // handles reading preferences from a local storage and the emitting any changes so hosts can get any updates.
-    useLayoutEffect(() => {
-        const key = `report-viewer:preferences:${user?.id ?? "anonymous"}`;
-        let isCurrent = true;
-
-        if (preferences) {
-            formControllers.setPreferences(preferences);
-        } else {
-            localStorageService.read(key, userPreferenceSchema).then(stored => {
-                if (isCurrent) {
-                    formControllers.setPreferences(stored ?? emptyPreferences);
-                }
-            });
-        }
-
-        const listener = formControllers.onPreferencesChanged(updated => {
-            if (!updated) {
-                return;
-            }
-
-            preferencesChanged.emit(updated);
-
-            if (!preferences) {
-                localStorageService.write(key, updated, userPreferenceSchema);
-            }
-        });
-
-        return () => {
-            isCurrent = false;
-            listener.remove();
-        };
-    }, [formControllers, localStorageService, preferences, preferencesChanged, user?.id]);
 
     useAuditRecorder(formControllers);
 
@@ -151,6 +114,51 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
     const onError = useCallback((message: string) => notificationService.showNotification({ type: "danger", message }), [notificationService]);
 
     useAuditWriter(formControllers, dataManager, onError);
+    useSessionSnapshots(formControllers, initialForm, dataManager, onError);
+
+    // the host keeps the user's preferences; without a store they last as long as the report is open
+    useLayoutEffect(() => {
+        const store = dataManager?.preferences;
+        let isCurrent = true;
+        let isLoading = false;
+
+        const load = (loaded: IUserPreferences): void => {
+            isLoading = true;
+            formControllers.setPreferences(loaded);
+            isLoading = false;
+        };
+
+        const listener = formControllers.onPreferencesChanged(updated => {
+            if (!updated) {
+                return;
+            }
+
+            preferencesChanged.emit(updated);
+
+            // what was just read is not written straight back
+            if (store && !isLoading) {
+                store.write(updated).catch(() => onError("Your preferences could not be saved."));
+            }
+        });
+
+        if (store) {
+            store.read()
+                .then(stored => isCurrent && load(stored ?? emptyPreferences))
+                .catch(() => {
+                    if (isCurrent) {
+                        load(emptyPreferences);
+                        onError("Your preferences could not be loaded.");
+                    }
+                });
+        } else {
+            load(emptyPreferences);
+        }
+
+        return () => {
+            isCurrent = false;
+            listener.remove();
+        };
+    }, [dataManager, formControllers, onError, preferencesChanged]);
 
     useEffect(() => {
         controller.setConfirmDeletePage(confirmDeletePage);

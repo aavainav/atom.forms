@@ -16,6 +16,7 @@
         "test-watch": "vitest"
     },
     "dependencies": {
+        "@common/crypto": "1.0.0",
         "@common/event-emitter": "1.0.0",
         "@common/react": "1.0.0",
         "@common/zod": "1.0.0",

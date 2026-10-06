@@ -1,7 +1,7 @@
 import type { FieldModel, TValueType } from "../../field";
 import type { FieldDefinition } from "../../field-definition";
 import { FieldRule, IFieldRule } from "../field-rule";
-import { RegisterRule } from "../rules-controller";
+import { RegisterRule } from "../rule-registry";
 import { IRuleIssue, RuleIssueSeverity } from "../rule-issue";
 
 /** Defines a validation rule that enforces a minimum and maximum numeric value on a field. */
@@ -13,15 +13,17 @@ export interface INumberRangeFieldRule extends IFieldRule {
 }
 
 /** Represents a validation rule that enforces a minimum and maximum numeric value on a field. */
-@RegisterRule(NumberRangeFieldRule.name)
+@RegisterRule(NumberRangeFieldRule.ruleName)
 export class NumberRangeFieldRule extends FieldRule implements INumberRangeFieldRule {
     static readonly defaultMessage = "This field is not within the allowed range of values.";
+    /** The name it registers under, written out so it survives minification. */
+    static readonly ruleName = "number-range-field-rule";
 
     readonly minimum: number;
     readonly maximum: number;
 
     constructor(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, minimum: number, maximum: number, message?: string, severity?: RuleIssueSeverity) {
-        super(NumberRangeFieldRule.name, fieldDefinition, message ?? NumberRangeFieldRule.defaultMessage, severity);
+        super(NumberRangeFieldRule.ruleName, fieldDefinition, message ?? NumberRangeFieldRule.defaultMessage, severity);
 
         this.minimum = minimum;
         this.maximum = maximum;

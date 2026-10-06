@@ -156,13 +156,14 @@ export { PersonDropzone, PersonDropzoneFields } from "./models/import/person-dro
 export { VehicleDropzone, VehicleDropzoneFields } from "./models/import/vehicle-dropzone";
 export { ViolationDropzone, ViolationDropzoneFields } from "./models/import/violation-dropzone";
 
-export { Controller, ControllerKey, ControllerManager, DragAndDropController, FormController, NavigationController, PrintController, RegisterController } from "./controllers";
+export { isSnapshotController, Controller, ControllerKey, ControllerManager, DragAndDropController, FormController, NavigationController, PrintController, RegisterController, RulesController } from "./controllers";
 export type { 
     IActivePage, 
     IController, 
     IControllerActivityMap, 
     IControllerChangedEventArgs, 
     IControllerManager, 
+    IControllerSnapshotMap,
     IDragAndDropController,
     IDropTarget, 
     IFormActivityEventArgs, 
@@ -177,20 +178,23 @@ export type {
     IPrintState, 
     IRegisterControllerOptions, 
     IReplaceRecord,
+    IRulesController,
     ISectionBinding,
     ISectionCollectionBinding,
     ISectionCollectionUpdateOptions,
     ISectionUpdateOptions,
+    ISnapshotController,
     ActivityEventArgs, 
     ConfirmDropReplace,
     ConfirmPageDelete, 
     ControllerActivity, 
     ControllerConstructor, 
+    ControllerSnapshots,
     FormActivity, 
     PrintLayout
 } from "./controllers";
 
-export { useActivePageId, useDropTargets, useForm, useFormController, useNavigationTarget, usePrintState } from "./hooks";
+export { useActivePageId, useControllers, useDropTargets, useEventValue, useForm, useFormController, useNavigationTarget, usePrintState } from "./hooks";
 
 export { setOptionWithDependents } from "./utils/dependent-fields";
 export { getFieldControl, getFieldId } from "./utils/field-control";
@@ -224,8 +228,7 @@ export { RuleCollection } from "./models/validation/rule-collection";
 export { RuleContext } from "./models/validation/rule-context";
 export { RuleIssueSeverity } from "./models/validation/rule-issue";
 export { RuleIssueCollection } from "./models/validation/rule-issue-collection";
-export type { IRulesController } from "./models/validation/rules-controller";
-export { RegisterRule, RulesController } from "./models/validation/rules-controller";
+export { RegisterRule } from "./models/validation/rule-registry";
 
 export { CompositeCondition } from "./models/validation/conditions/composite-condition";
 export { ComparisonOperator, FieldValueCondition } from "./models/validation/conditions/field-value-condition";

@@ -6,6 +6,7 @@ import { violations } from "../../src/generated/violations";
 import { IS438Data } from "../../src/mapping/s438-data";
 import { S438Mapper } from "../../src/mapping/s438-mapper";
 import { datePattern, militaryTimePattern, violationSectionPattern } from "../../src/models/s438-rules";
+import { SpeedingRule } from "../../src/models/speeding-rule";
 import { createForm } from "../fixtures/form";
 
 interface IIssue {
@@ -192,6 +193,15 @@ describe("the S438 rules", () => {
 
     describe("speeding", () => {
         const message = "Violation Section Number does not conform to state speeding statutes";
+
+        it("registers under a name prefixed with the form, so no other package can claim it", async () => {
+            const controllers = new ControllerManager();
+            controllers.loadForm(await createForm());
+            const rules = controllers.getRulesController();
+
+            expect(rules.getTypeByName("sc-s438:speeding-rule")).toBe(SpeedingRule);
+            expect(rules.getRuleCollection().getRules().some(rule => rule.name === "sc-s438:speeding-rule")).toBe(true);
+        });
 
         it("requires both speeds for a speeding statute, and neither for another charge", async () => {
             const speeding = await validate({ violationSectionNumber: "56-05-1520(G)(1)" });

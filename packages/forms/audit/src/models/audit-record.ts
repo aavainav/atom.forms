@@ -59,6 +59,8 @@ export interface IAuditRecordMap extends IControllerActivityMap, WithChangedFiel
     "save-failed": Record<never, never>;
     /** The form was saved. */
     "saved": Record<never, never>;
+    /** A session the host kept was discarded: `declined` by the user, or `stale` because the record moved on since. `takenAt` is when it was kept. */
+    "session-discarded": { readonly reason: "declined" | "stale"; readonly takenAt: number };
     /** The form's status changed while it was open. */
     "status-changed": { readonly from: FormStatus; readonly to: FormStatus };
     /** The form was validated. `fields` are the names of the failing fields, without repeats. */

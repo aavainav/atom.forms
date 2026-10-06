@@ -1,8 +1,15 @@
 import { IEvent, IEventListener, EventEmitter } from "@common/event-emitter";
-import { IController, IControllerChangedEventArgs, IControllerManager, IPrintController, IRulesController, ActivityEventArgs, Controller, ControllerKey, FormModel, RegisterController } from "@forms/core";
+import { IControllerChangedEventArgs, IControllerManager, IPrintController, IRulesController, ISnapshotController, ActivityEventArgs, Controller, ControllerKey, FormModel, RegisterController } from "@forms/core";
 
 import { IAuditFormIdentity, IPresetSkip, AuditRecord, AuditRecordDetail } from "../models/audit-record";
 import { getChangedPaths } from "../utils/changed-paths";
+
+declare module "@forms/core" {
+    interface IControllerSnapshotMap {
+        /** The records the session raised, carried on from when it is resumed. */
+        "audit": ReadonlyArray<AuditRecord>;
+    }
+}
 
 /** How long a form must sit idle, in milliseconds, before its edits are recorded together. */
 export const editQuietPeriod = 1500;
@@ -17,7 +24,7 @@ interface IWatchedForm {
 }
 
 /** Defines the controller that turns what happens to a form into records. */
-export interface IAuditController extends IController {
+export interface IAuditController extends ISnapshotController<"audit"> {
     /** The history of the report the form is: what was loaded for it, then the records raised for it since. The same array until a record is added, so a subscriber can take it as its snapshot. */
     readonly history: ReadonlyArray<AuditRecord>;
     /** Raised for each record. Any raised while nothing listens are held for the next listener. */
@@ -45,6 +52,8 @@ export interface IAuditController extends IController {
     recordSaved(): void;
     /** Records that saving the form failed. */
     recordSaveFailed(): void;
+    /** Records that a session the host kept was discarded: declined by the user, or out of date. */
+    recordSessionDiscarded(takenAt: number, reason: "declined" | "stale"): void;
 }
 
 /** Gets the audit controller, which core's manager has no accessor for. */
@@ -174,6 +183,20 @@ export class AuditController extends Controller implements IAuditController {
     public recordSaveFailed(): void {
         this.flush();
         this.raise({ kind: "save-failed" });
+    }
+
+    public recordSessionDiscarded(takenAt: number, reason: "declined" | "stale"): void {
+        this.raise({ kind: "session-discarded", reason, takenAt });
+    }
+
+    public restore(records: ReadonlyArray<AuditRecord>): void {
+        // what the host already holds is not carried twice
+        const known = new Set(this._loaded.map(record => record.id));
+        this.load([...this._loaded, ...records.filter(record => !known.has(record.id))]);
+    }
+
+    public snapshot(): ReadonlyArray<AuditRecord> | undefined {
+        return this._session.length > 0 ? this._session : undefined;
     }
 
     public start(): void {

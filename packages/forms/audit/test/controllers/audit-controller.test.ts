@@ -928,6 +928,36 @@ describe("AuditController", () => {
         });
     });
 
+    describe("session snapshots", () => {
+        const loaded: AuditRecord = { at: 1, form: { id: "form-0", name: "Stub Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };
+        const raisedBefore: AuditRecord = { at: 2, form: { id: "form-0", name: "Stub Form", revision: 0, version: "1.0" }, id: "raised-1", kind: "validated", fields: [], issueCount: 0, role: "author" };
+
+        it("keeps the records the session raised", () => {
+            const { audit } = watch();
+            audit.recordSaved();
+
+            expect(audit.snapshot()).toBe(audit.session);
+            expect(kinds(audit.snapshot() ?? [])).toEqual(["form-opened", "saved"]);
+        });
+
+        it("carries the kept records on from the history the host holds, without repeating one it already has", () => {
+            const { audit } = watch();
+            audit.load([loaded]);
+
+            audit.restore([loaded, raisedBefore]);
+
+            expect(audit.history.map(record => record.id)).toEqual(["loaded-1", "raised-1", audit.session[0].id]);
+        });
+
+        it("records a kept session that was discarded, when it was kept and why", () => {
+            const { audit, records } = watch();
+
+            audit.recordSessionDiscarded(5, "stale");
+
+            expect(records.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "stale", takenAt: 5 }));
+        });
+    });
+
     describe("history", () => {
         const loaded: AuditRecord = { at: 1, by: { id: "9", name: "Lt. Osei" }, form: { id: "form-0", name: "Stub Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "reviewer" };
 

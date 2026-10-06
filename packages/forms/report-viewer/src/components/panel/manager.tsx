@@ -1,11 +1,12 @@
 import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useService } from "@common/react";
 import { IResolvedFormCatalogItem } from "@forms/catalog";
-import { FLoadingIndicator, FOffCanvas, IControllerManager, IRuleIssue } from "@forms/core";
+import { useControllers, FLoadingIndicator, FOffCanvas, IControllerManager, IRuleIssue } from "@forms/core";
 import { ReviewContents } from "@forms/review";
 import { IViolationSelectorService } from "@forms/violations";
 
 import { ValidationContents } from "../validation";
+import { getPanelController, PanelId } from "../../controllers";
 import { IModalService, IPresetSelectorService, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../../services";
 
 /** The violations selector, loaded the first time its panel opens. */
@@ -13,9 +14,6 @@ const ViolationsContents = lazy(() => import("@forms/violations").then(module =>
 
 /** The presets panel's contents, loaded only once its panel is first opened. */
 const PresetsContents = lazy(() => import("./presets-contents").then(module => ({ default: module.PresetsContents })));
-
-/** The side panels the report viewer offers; at most one is open. */
-type PanelId = "presets" | "review" | "validation" | "violations";
 
 /** What the spinner says while a lazily loaded panel arrives. */
 const loadingMessages: Partial<Record<PanelId, string>> = {
@@ -45,7 +43,9 @@ export default function PanelManager({ catalogItem, controllers, dataManager, on
     const validationService = useService<IValidationService>(IValidationService);
     const violationSelectorService = useService<IViolationSelectorService>(IViolationSelectorService);
 
-    const [openPanel, setOpenPanel] = useState<PanelId>();
+    // which panel is open is the form's, so a session snapshot can keep it
+    const panel = getPanelController(controllers);
+    const openPanel = useControllers(controllers, current => getPanelController(current).open);
     const [issues, setIssues] = useState<ReadonlyArray<IRuleIssue>>([]);
 
     // a panel is offered exactly where its option is; validation has none and opens only on issues
@@ -59,27 +59,31 @@ export default function PanelManager({ catalogItem, controllers, dataManager, on
     useEffect(() => {
         const open = (id: PanelId): void => {
             if (canOfferRef.current(id)) {
-                setOpenPanel(id);
+                panel.show(id);
             }
         };
 
         const listeners = [
             presetSelectorService.onOpenSelector(() => open("presets")),
-            reviewService.onTogglePanel(() => setOpenPanel(current => current === "review" ? undefined : canOfferRef.current("review") ? "review" : current)),
+            reviewService.onTogglePanel(() => {
+                if (panel.open === "review" || canOfferRef.current("review")) {
+                    panel.toggle("review");
+                }
+            }),
             violationSelectorService.onOpenSelector(() => open("violations")),
             validationService.onShowIssues(result => {
                 setIssues(result);
                 // only new issues open the panel; a clean validation never does
                 if (result.length > 0) {
-                    setOpenPanel("validation");
+                    panel.show("validation");
                 }
             })
         ];
 
         return () => listeners.forEach(listener => listener.remove());
-    }, [presetSelectorService, reviewService, validationService, violationSelectorService]);
+    }, [panel, presetSelectorService, reviewService, validationService, violationSelectorService]);
 
-    const close = useCallback(() => setOpenPanel(undefined), []);
+    const close = useCallback(() => panel.close(), [panel]);
 
     const contents = (): React.ReactNode => {
         switch (openPanel) {

@@ -181,6 +181,15 @@ account for -- the last one's `to` -- and raises `status-changed` only if the fo
 set on the model directly still records as `status-changed`. A form that arrives with a history (a loaded report)
 records none of it, since it only compares what came after it was opened.
 
+## Session snapshots
+
+The controller keeps the session's records in a session snapshot (`IControllerSnapshotMap["audit"]`). Restoring them
+carries them on from the history the host handed back, leaving out any it already holds by id; they join the loaded
+history, so a host with `writeAudit` is not handed again a record that was raised but never written before the session
+was lost -- the writer hands records over straight away, so that window is small. `session-restored` is a reasoned form
+update (`IFormActivityMap`, declared by the report viewer), so its `fields` come from the diff as `preset-applied`'s do;
+`session-discarded` is pushed with `recordSessionDiscarded(takenAt, reason)`, `declined` or `stale`.
+
 ## Saves are pushed, not inferred
 
 The save flow lives in the report viewer, above this package, and a dirty→clean transition is ambiguous: starting a

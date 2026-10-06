@@ -8,7 +8,7 @@ import { createExampleDataManager } from "../../example-data";
 const identity = { name: "S438 Citation Form", version: "1.0" };
 const officer: IActor = { agency: "Planet Express", badgeId: "2999", id: "fry", name: "Philip J. Fry", rank: "Delivery Boy" };
 
-/** Demonstrates `onPreferencesChanged`: star a violation and the new preferences appear in the log. */
+/** Demonstrates `onPreferencesChanged`: star a violation and the new preferences appear in the log; this host keeps them in sessionStorage. */
 export default function PreferencesDemoPage(): React.JSX.Element {
     const [searchParams, setSearchParams] = useSearchParams();
     const [component, setComponent] = useState<IReportViewerComponent | null>(null);

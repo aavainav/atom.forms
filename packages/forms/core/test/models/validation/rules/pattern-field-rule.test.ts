@@ -62,12 +62,14 @@ describe("PatternFieldRule", () => {
         expect(rule.validate(stubRuleContext(field("ABC")))).toHaveLength(0);
     });
 
-    /** `new.target` is the constructor actually invoked, so a derived rule registers under its own name. */
-    it("names itself after the constructor that was invoked", () => {
-        class LicensePlateRule extends PatternFieldRule { }
+    /** `new.target` is the constructor actually invoked, so a derived rule is named by its own `ruleName`. */
+    it("names itself by the ruleName of the constructor that was invoked", () => {
+        class LicensePlateRule extends PatternFieldRule {
+            static readonly ruleName = "license-plate-rule";
+        }
 
-        expect(new PatternFieldRule(violatorFields.driverLicenseNumber, /a/).name).toBe("PatternFieldRule");
-        expect(new LicensePlateRule(violatorFields.driverLicenseNumber, /a/).name).toBe("LicensePlateRule");
+        expect(new PatternFieldRule(violatorFields.driverLicenseNumber, /a/).name).toBe("pattern-field-rule");
+        expect(new LicensePlateRule(violatorFields.driverLicenseNumber, /a/).name).toBe("license-plate-rule");
     });
 });
 
@@ -82,7 +84,7 @@ describe("AlphanumericFieldRule", () => {
     it("carries its own default message and registers under its own name", () => {
         const rule = new AlphanumericFieldRule(violatorFields.driverLicenseNumber);
 
-        expect(rule.name).toBe("AlphanumericFieldRule");
+        expect(rule.name).toBe("alphanumeric-field-rule");
         expect(rule.validate(stubRuleContext(field("AB-123")))[0].message)
             .toBe("This field may only contain letters and numbers.");
     });

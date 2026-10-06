@@ -1,7 +1,7 @@
 import { FieldModel, TValueType } from "../../field";
 import { FieldDefinition } from "../../field-definition";
 import { FieldRule, IFieldRule } from "../field-rule";
-import { RegisterRule } from "../rules-controller";
+import { RegisterRule } from "../rule-registry";
 import { IRuleIssue, RuleIssueSeverity } from "../rule-issue";
 
 /** Defines the bounds a date field's value must fall within. */
@@ -23,14 +23,16 @@ export interface IDateRangeFieldRule extends IFieldRule {
 }
 
 /** Represents a validation rule that enforces a range of allowed dates on a field's value. */
-@RegisterRule(DateRangeFieldRule.name)
+@RegisterRule(DateRangeFieldRule.ruleName)
 export class DateRangeFieldRule extends FieldRule implements IDateRangeFieldRule {
     static readonly defaultMessage = "This field is not within the allowed range of dates.";
+    /** The name it registers under, written out so it survives minification. */
+    static readonly ruleName = "date-range-field-rule";
 
     readonly range: IDateRange;
 
     constructor(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, range: IDateRange, message?: string, severity?: RuleIssueSeverity) {
-        super(DateRangeFieldRule.name, fieldDefinition, message ?? DateRangeFieldRule.defaultMessage, severity);
+        super(DateRangeFieldRule.ruleName, fieldDefinition, message ?? DateRangeFieldRule.defaultMessage, severity);
 
         this.range = range;
     }

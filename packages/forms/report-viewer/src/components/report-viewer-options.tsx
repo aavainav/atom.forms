@@ -1,10 +1,9 @@
 import React, { Suspense } from "react";
 import { useService } from "@common/react";
 import { IResolvedFormCatalogItem } from "@forms/catalog";
-import { IActor, IControllerManager } from "@forms/core";
+import { useControllers, IActor, IControllerManager } from "@forms/core";
 
-import { useControllerChanges } from "../hooks";
-import { IModalService, IReportViewerDataManager, IReportViewerService, ReportViewerOptionRuleOverrides } from "../services";
+import { IModalService, IReportViewerDataManager, IReportViewerOption, IReportViewerService, ReportViewerOptionRuleOverrides } from "../services";
 
 interface IFormViewerOptionsProps {
     /** The catalog item the form was loaded from; printing/violations options resolve against it. */
@@ -22,15 +21,21 @@ interface IFormViewerOptionsProps {
     readonly onError: (message: string) => void;
 }
 
+/** Whether two lists hold the same options, in the same order. */
+const sameOptions = (previous: ReadonlyArray<IReportViewerOption>, next: ReadonlyArray<IReportViewerOption>): boolean =>
+    previous.length === next.length && previous.every((option, index) => option === next[index]);
+
 /** The functionality options rendered at the bottom left of the report viewer, stacked vertically rather than in a row. */
 export const ReportViewerOptions = ({ catalogItem, controllers, dataManager, onError, optionRules, user }: IFormViewerOptionsProps): React.JSX.Element => {
     const modalService = useService<IModalService>(IModalService);
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
-// redrawn on any controller change, since a rule can turn on more than the form
-    // again whenever any of the form's controllers changes
-    useControllerChanges(controllers);
 
-    const options = reportViewerService.getOptions(reportViewerService.getOptionContext(controllers, dataManager), optionRules);
+    // redrawn only when the options showing change, whichever controller's change decided it
+    const options = useControllers(
+        controllers,
+        current => reportViewerService.getOptions(reportViewerService.getOptionContext(current, dataManager), optionRules),
+        sameOptions
+    );
 
     return (
         <div id="report-viewer-options" className="d-flex flex-column position-fixed bottom-0 start-0 m-4">

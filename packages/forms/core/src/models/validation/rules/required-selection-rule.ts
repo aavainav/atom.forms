@@ -3,7 +3,7 @@ import type { FieldDefinition } from "../../field-definition";
 import type { IRuleContext } from "../rule-context";
 import type { PageDefinition } from "../../page-definition";
 import { IRule, Rule } from "../rule";
-import { RegisterRule } from "../rules-controller";
+import { RegisterRule } from "../rule-registry";
 import { IRuleIssue, RuleIssueSeverity } from "../rule-issue";
 
 /** Defines a validation rule that requires a number of fields in a group of checkboxes to be selected -- at least one, unless it says otherwise. */
@@ -17,9 +17,11 @@ export interface IRequiredSelectionRule extends IRule {
 }
 
 /** Requires a number of a group's checkboxes to be selected, at least one by default. */
-@RegisterRule(RequiredSelectionRule.name)
+@RegisterRule(RequiredSelectionRule.ruleName)
 export class RequiredSelectionRule extends Rule implements IRequiredSelectionRule {
     static readonly defaultMessage = "At least one option must be selected.";
+    /** The name it registers under, written out so it survives minification. */
+    static readonly ruleName = "required-selection-rule";
 
     readonly anchorFieldDefinition: FieldDefinition<BooleanFieldModel>;
     readonly fieldDefinitions: ReadonlyArray<FieldDefinition<BooleanFieldModel>>;
@@ -31,7 +33,7 @@ export class RequiredSelectionRule extends Rule implements IRequiredSelectionRul
         message?: string,
         severity?: RuleIssueSeverity,
         minimum: number = 1) {
-        super(RequiredSelectionRule.name, message ?? RequiredSelectionRule.defaultMessage, severity);
+        super(RequiredSelectionRule.ruleName, message ?? RequiredSelectionRule.defaultMessage, severity);
 
         if (fieldDefinitions.length === 0) {
             throw new Error("A required selection rule requires at least one field definition.");

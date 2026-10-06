@@ -40,7 +40,7 @@ wrappers (`FTextField`, `FNumberField`, `FSelectField`, `FCheckboxField`) at pix
 | [src/services/public-contact-or-warning.ts](src/services/public-contact-or-warning.ts) | `IPublicContactOrWarningService` — 2 `apply*Dropzone`, 6 `get*Options`, and `resolveVehicleDropzone`. |
 | [src/value-lists.ts](src/value-lists.ts) | `PublicContactOrWarningValueListId` + `publicContactOrWarningValueLists`. |
 | [src/generated/](src/generated/) · [data/](data/) | 2 generated lists (counties, race-ethnicities) + their source JSON and `lists.json`. |
-| [src/module.ts](src/module.ts) · [form-factory.ts](src/form-factory.ts) · [bootstrapper.ts](src/bootstrapper.ts) · [options.ts](src/options.ts) | Wiring. `options.ts` is currently empty. |
+| [src/module.ts](src/module.ts) · [bootstrapper.ts](src/bootstrapper.ts) · [options.ts](src/options.ts) | Wiring: `module.ts` registers the catalog item, its `load` building the schema. `options.ts` is currently empty. |
 
 ## Value lists
 

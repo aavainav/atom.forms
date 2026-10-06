@@ -3,6 +3,7 @@ import { defineConfig } from "vitest/config";
 
 /** Every workspace package a form package can reach, mapped to its source. */
 const packageSources: Readonly<Record<string, string>> = {
+    "@common/crypto": "../common/crypto/src/index.ts",
     "@common/event-emitter": "../common/event-emitter/src/index.ts",
     "@common/react": "../common/react/src/index.ts",
     "@common/react-router": "../common/react-router/src/index.ts",

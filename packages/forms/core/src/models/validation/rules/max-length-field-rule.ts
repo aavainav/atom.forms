@@ -1,7 +1,7 @@
 import type { FieldModel, TValueType } from "../../field";
 import type { FieldDefinition } from "../../field-definition";
 import { FieldRule, IFieldRule } from "../field-rule";
-import { RegisterRule } from "../rules-controller";
+import { RegisterRule } from "../rule-registry";
 import { IRuleIssue, RuleIssueSeverity } from "../rule-issue";
 
 /** Defines a validation rule that enforces a minimum and maximum length constraint on a field's value. */
@@ -13,14 +13,16 @@ export interface IMaxLengthFieldRule extends IFieldRule {
 }
 
 /** Represents a validation rule that enforces a minimum and maximum length constraint on a field's value. */
-@RegisterRule(MaxLengthFieldRule.name)
+@RegisterRule(MaxLengthFieldRule.ruleName)
 export class MaxLengthFieldRule extends FieldRule implements IMaxLengthFieldRule  {
     static readonly defaultMessage = "This field exceeds the maximum length of {maxLength} char(s).";
+    /** The name it registers under, written out so it survives minification. */
+    static readonly ruleName = "max-length-field-rule";
     readonly minimumLength: number;
     readonly maximumLength: number;
 
     constructor(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, minimumLength: number, maximumLength: number, message?: string, severity?: RuleIssueSeverity) {
-        super(MaxLengthFieldRule.name, fieldDefinition, message ?? MaxLengthFieldRule.defaultMessage, severity);
+        super(MaxLengthFieldRule.ruleName, fieldDefinition, message ?? MaxLengthFieldRule.defaultMessage, severity);
 
         this.minimumLength = minimumLength;
         this.maximumLength = maximumLength;

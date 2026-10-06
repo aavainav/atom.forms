@@ -1,10 +1,11 @@
-import { Controller, ControllerKey, IController } from "./controller";
+import { Controller, ControllerKey } from "./controller";
 import { RegisterController } from "./controller-registry";
+import { ISnapshotController } from "./controller-snapshot";
 
 /** Names the field a navigation is heading to; the page it's on is implied by the field, since a page instance -- not a field within it -- is the only thing ever ambiguous. */
 export interface INavigationTarget {
-    /** The DOM id of the field to focus once its page is showing -- a field's uuid is already the DOM id of the input rendered for it. */
-    readonly fieldId: string;
+    /** The DOM id of the field to focus once its page is showing; just the page when omitted. A field's uuid is the DOM id of its input. */
+    readonly fieldId?: string;
     /** The id of the page instance to show, e.g. one violation page among several on a citation. */
     readonly pageId: string;
 }
@@ -18,7 +19,7 @@ export interface IActivePage {
 }
 
 /** Carries a one-shot instruction to show a page and focus a field, and remembers the page showing. */
-export interface INavigationController extends IController {
+export interface INavigationController extends ISnapshotController<"navigation"> {
     /** The id of the page instance showing, as the page collection reports it, or undefined when none is. */
     readonly activePageId: string | undefined;
     /** The pending navigation target, or undefined when there is none to act on. */
@@ -34,6 +35,7 @@ export interface INavigationController extends IController {
 
 @RegisterController(ControllerKey.navigation)
 export class NavigationController extends Controller implements INavigationController {
+    private _activePage?: Pick<IActivePage, "page" | "pageOrdinal">;
     private _activePageId?: string;
     private _shownFormId?: string;
     private _shownPageId?: string;
@@ -59,7 +61,21 @@ export class NavigationController extends Controller implements INavigationContr
         }
     }
 
+    public restore({ page, pageOrdinal }: Pick<IActivePage, "page" | "pageOrdinal">): void {
+        const form = this.manager.getFormController().form;
+        const definition = form.getChildDefinitions().find(child => child.name === page);
+        const pageId = definition && form.getPagesFor(definition)[pageOrdinal]?.id;
+
+        if (pageId) {
+            this.goTo({ pageId });
+        }
+    }
+
     public setActivePage(pageId: string | undefined, active?: IActivePage): void {
+        if (pageId !== undefined && active) {
+            this._activePage = { page: active.page, pageOrdinal: active.pageOrdinal };
+        }
+
         if (pageId !== this._activePageId) {
             this._activePageId = pageId;
             this.emitChanged();
@@ -84,5 +100,9 @@ export class NavigationController extends Controller implements INavigationContr
         this._shownFormId = undefined;
         this._shownPageId = undefined;
         this._target = undefined;
+    }
+
+    public snapshot(): Pick<IActivePage, "page" | "pageOrdinal"> | undefined {
+        return this._activePage;
     }
 }

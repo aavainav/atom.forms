@@ -1,5 +1,6 @@
 import { SetURLSearchParams } from "react-router";
-import { IFormIdentity, IReportData, FormType, ReadOnlyFields } from "@forms/core";
+import { importKey } from "@common/crypto";
+import { userPreferenceSchema, IFormIdentity, IReportData, IUserPreferences, FormType, ReadOnlyFields } from "@forms/core";
 import { IGAUTCData } from "@forms/ga-utc";
 import { IPublicContactOrWarningData } from "@forms/public-contact-or-warning";
 import { AuditRecord, IReadDataResult, IReportPreset, IReportTemplate, IReportViewerDataManager, IReviewComment } from "@forms/report-viewer";
@@ -200,6 +201,17 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
     const { templates } = form;
 
     return {
+        preferences: {
+            read: async () => readPreferences(),
+            write: async preferences => sessionStorage.setItem(preferencesKey, JSON.stringify(preferences))
+        },
+        // the report as the officer left it, kept encrypted beside the record so a reload offers to resume it
+        snapshots: {
+            clear: async () => sessionStorage.removeItem(getSnapshotKey(form.identity)),
+            getKey: getSandboxKey,
+            read: async () => sessionStorage.getItem(getSnapshotKey(form.identity)) ?? undefined,
+            write: async text => sessionStorage.setItem(getSnapshotKey(form.identity), text)
+        },
         read: async (reason, template) => {
             if (searchParams.has("reset")) {
                 clearExampleData(form.identity);
@@ -296,6 +308,7 @@ export function clearExampleData(identity: IFormIdentity): void {
     sessionStorage.removeItem(getStorageKey(identity));
     sessionStorage.removeItem(getStorageKey(identity, "audit"));
     sessionStorage.removeItem(getStorageKey(identity, "comments"));
+    sessionStorage.removeItem(getSnapshotKey(identity));
 }
 
 /** Forgets the presets the officer saved for the given form. They outlive a reset of the record, so this is the only thing that clears them. */
@@ -306,6 +319,31 @@ export function clearExamplePresets(identity: IFormIdentity): void {
 /** Whether this host holds a report to load for the given form, which is how the "Load test data" option knows whether to offer itself. */
 export function hasExampleHeldReport(identity: IFormIdentity): boolean {
     return !!forms.find(entry => entry.identity.name === identity.name && entry.identity.version === identity.version)?.held;
+}
+
+/** The key this host keeps the user's preferences under: one sandbox user's worth, across every form. */
+const preferencesKey = "example-data:preferences";
+
+/** The preferences this host keeps, validated as they come back; nothing when there are none or they no longer fit. */
+function readPreferences(): IUserPreferences | undefined {
+    const stored = sessionStorage.getItem(preferencesKey);
+    const result = stored ? userPreferenceSchema.safeParse(JSON.parse(stored)) : undefined;
+
+    return result?.success ? result.data : undefined;
+}
+
+/** Stands in for the key an agency's server hands an officer after sign-in, held in memory only; a real key never sits in code. */
+const sandboxKeyBytes = new Uint8Array([
+    0x3a, 0x91, 0x5c, 0x0e, 0xd2, 0x47, 0xb8, 0x16, 0x6f, 0xe3, 0x29, 0x84, 0x0b, 0xc5, 0x72, 0x9d,
+    0x58, 0x1e, 0xa6, 0x33, 0xfb, 0x04, 0x8c, 0x67, 0xd9, 0x20, 0x4e, 0xb1, 0x95, 0x7a, 0x13, 0xec
+]);
+
+let sandboxKey: Promise<CryptoKey> | undefined;
+
+/** The sandbox's key, imported once. */
+function getSandboxKey(): Promise<CryptoKey> {
+    sandboxKey ??= importKey(sandboxKeyBytes);
+    return sandboxKey;
 }
 
 /** Returns what was kept beside the record for the given form, or nothing when nothing has been. */
@@ -329,6 +367,11 @@ function getPresetsKey({ name, version }: IFormIdentity): string {
 function getSavedData(identity: IFormIdentity): IReportData | undefined {
     const saved = sessionStorage.getItem(getStorageKey(identity));
     return saved ? JSON.parse(saved) as IReportData : undefined;
+}
+
+/** The key the report as the officer left it is kept under for the given form. */
+function getSnapshotKey({ name, version }: IFormIdentity): string {
+    return `example-data:${name}@${version}:snapshot`;
 }
 
 /** Keyed by identity so a record saved for one form is never read back into another. What is kept beside it has a key of its own. */

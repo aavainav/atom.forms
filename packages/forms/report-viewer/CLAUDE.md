@@ -37,7 +37,7 @@ Five props, nothing else:
 
 There is deliberately **no `controllers` prop**. A host needing shared controllers or a mutation of the loaded model
 takes the advanced path instead: `IReportViewerService.loadForm(identity, dataManager)` then `<ReportViewerForm />`,
-which is exactly what `ReportViewer` itself does. Both sandbox demos sit on that path.
+which is exactly what `ReportViewer` itself does. The sandbox's dropzone and events demos sit on that path.
 
 `ReportViewer` keys its inner `FAsyncLoader` on `` `${identity.name}@${identity.version}` ``. That key is
 **load-bearing**: `FAsyncLoader` runs its `op` once on mount, so without it a changed `identity` prop would leave
@@ -47,16 +47,16 @@ the previously loaded form on screen.
 
 | Path | Contents |
 | --- | --- |
-| [src/module.ts](src/module.ts) | `ReportViewerModule`. Registers six services and nothing else — there is no configuration seam, because there is nothing left to register with it. |
+| [src/module.ts](src/module.ts) | `ReportViewerModule`. Registers the services, then the built-in options in `configure` (see *The options bar*). |
 | [src/services/report-viewer.ts](src/services/report-viewer.ts) | The heart: `IReportViewerDataManager`/`IReadDataResult`, `IInitialForm`, `IReportViewerService`, `IReportViewerOption(Props)`, `IReportViewerPanelProps`, and **the built-in option table**. |
 | [src/services/modal.ts](src/services/modal.ts) | `IModalService`: `showModal`, `showConfirmModal`, `showSaveChangesModal`. Max 3 concurrent. Re-exports core's modal types, `IModalOptions` included. |
 | [src/services/notification.ts](src/services/notification.ts) | `INotificationService.showNotification` — event only; the UI listens. A notification may name a `duration` (ms; `0` keeps it up until closed), otherwise its type's default applies. |
 | [src/services/theme.ts](src/services/theme.ts) | `IThemeService`: `theme`, `setTheme`, `toggleTheme`, `onThemeChanged`. Holds the current theme rather than only raising an event, since the option button renders a different icon per theme. |
-| [src/services/review.ts](src/services/review.ts) | `IReviewService.togglePanel` — event only, same shape as validation; `ReviewManager` listens. |
+| [src/services/review.ts](src/services/review.ts) | `IReviewService.togglePanel` — event only, same shape as validation; `PanelManager` listens. |
 | [src/services/validation.ts](src/services/validation.ts) | `IValidationService`: `showIssues` (event only, same shape as notification; `PanelManager` listens) and `validate(controllers)`, which runs the rules, shows what they found, marks the failing fields on the form and answers with the `RuleIssueCollection`. The Validate button and the workflow option both go through it. |
 | [src/components/report-viewer.tsx](src/components/report-viewer.tsx) | `ReportViewer` and `IReportViewerSettings`. Also the one `import "@forms/core/theme/_main.scss"` in the graph. |
 | [src/components/report-viewer-form.tsx](src/components/report-viewer-form.tsx) | Owns the `ControllerManager`, wires `useFormController`, applies the form's mode, sets the delete-page confirmation, builds the `onError` the plugin components report through, calls `useAuditRecorder`, and renders `WorkflowActions` above the form. |
-| [src/components/report-viewer-options.tsx](src/components/report-viewer-options.tsx) + [options/](src/components/options/) | The floating bottom-left column: it renders whatever `getOptions` answers with, stacked vertically, under a suspense boundary, and draws again whenever a controller changes (`useControllerChanges`), since a rule can turn on more than the form. `options/` holds this package's own. |
+| [src/components/report-viewer-options.tsx](src/components/report-viewer-options.tsx) + [options/](src/components/options/) | The floating bottom-left column: it renders whatever `getOptions` answers with, stacked vertically, under a suspense boundary, and draws again only when the options showing change, selecting them with `useControllers` (a rule can turn on more than the form). `options/` holds this package's own. |
 | [src/components/workflow/workflow-actions.tsx](src/components/workflow/workflow-actions.tsx) | `WorkflowActions` — **not** an options-bar entry; see *Workflow* below. |
 | [src/components/options/report-data-option.tsx](src/components/options/report-data-option.tsx) + [report-data-dialog.tsx](src/components/options/report-data-dialog.tsx) | The `#report-data-button`, and the modal showing the bundle on tabs -- Report data, Audit history, Comments, Workflow (the record's `workflow` stamp, only when the form has one), and All data (the whole bundle, as `writeBundle` receives it) -- as formatted JSON, with a Copy action that copies the tab showing. Opening the dialog, moving to a tab and copying one are each recorded by the audit (`report-data-viewed`, `report-data-copied`), naming the tab and never its contents; a copy the browser refuses is not. The dialog is the **body** only — the chrome belongs to `IModalService`. |
 | [src/hooks/use-audit-writer.ts](src/hooks/use-audit-writer.ts) | `useAuditWriter`: hands the audit controller's session records to the data manager's `writeAudit`, only the ones it has not yet handed over. |
@@ -66,7 +66,9 @@ the previously loaded form on screen.
 | [src/components/panel/presets-contents.tsx](src/components/panel/presets-contents.tsx) + [preset-list.tsx](src/components/panel/preset-list.tsx) · [preset-preview.tsx](src/components/panel/preset-preview.tsx) · [preset-save-form.tsx](src/components/panel/preset-save-form.tsx) | `PresetsContents`, what the presets panel shows (its header, body and footers), and its three parts: the searchable list, the preview of what applying the chosen preset would do, and the step a preset is saved from -- a controlled form whose state the panel holds, so that Save can sit in the panel's footer. See *Presets* below. |
 | [src/services/preset.ts](src/services/preset.ts) · [preset-selector.ts](src/services/preset-selector.ts) | `IPresetService` -- the logic the presets panel is built on: `plan` (what applying a preset comes to), `getSavableGroups` / `getPageLists` / `toPresetData` (what a preset could be saved from, and building one from what was ticked), and the two rules they share, `isAnswered` and `humanize` -- and `IPresetSelectorService`, the event that opens the panel. Two services, two files: one is stateless logic and the other holds a listener. |
 | [src/components/options/new-form-option.tsx](src/components/options/new-form-option.tsx) + [template-picker.tsx](src/components/options/template-picker.tsx) | The `#new-form-button`. A host that offers templates (`readTemplates`) has the user pick one first, in a modal: `TemplatePicker` is the **body** only, listing the form's own default as "Blank" (unless the host flags a default of its own, which replaces it) and then the host's templates, under their `group` headings. Only one thing to start from means no question asked, and cancelling the picker leaves the form as it is, without asking about its unsaved changes. See *Templates* below. |
-| [src/components/review/manager.tsx](src/components/review/manager.tsx) · [options/review-option.tsx](src/components/options/review-option.tsx) | `ReviewManager` mounts `@forms/review`'s markers and panel and writes the comments back through the data manager; `ReviewOption` is the button that toggles the panel. See *Review* below. |
+| [src/components/review/manager.tsx](src/components/review/manager.tsx) · [options/review-option.tsx](src/components/options/review-option.tsx) | `ReviewManager` mounts `@forms/review`'s markers (`ReviewLayer`) and writes the comments back through the data manager; `ReviewOption` is the button that toggles the review panel, which the panel manager holds. See *Review* below. |
+| [src/controllers/panel-controller.ts](src/controllers/panel-controller.ts) | `PanelController` (`getPanelController`): which of the report viewer's panels is open for the form -- `show`, `toggle`, `close` -- kept in a session snapshot (all but validation). |
+| [src/hooks/use-session-snapshots.ts](src/hooks/use-session-snapshots.ts) | `useSessionSnapshots`: offers to resume a snapshot the host kept, then seals and keeps the report while it is unsaved. See *Session snapshots* below. |
 | [src/components/validation/](src/components/validation/) | `ValidationContents`, what the validation panel shows: the list of `IRuleIssue`s the panel manager last heard. Issues are grouped under one `FListGroupHeading` per page and section, with a count (a repeating page is numbered, "Front Page 2 · Violation Section"), under a summary line ("2 errors · 1 warning"). Each entry is an `FListGroupItem`: the severity is said by its icon alone, the label bold (the field name spelled out when it has none) and the full rule message muted beneath it, each kept to one line (`FGrid.Column truncate`). Clicking one takes the form to its field and **leaves the panel open**, so the next issue is a click away. |
 
 ## `IReportViewerDataManager` — the host's side of the data
@@ -79,6 +81,8 @@ interface IReportViewerDataManager<TData extends object = IReportData> {
     writeAudit?(records: ReadonlyArray<AuditRecord>): Promise<void>;         // the audit records not yet handed over
     writeBundle?(bundle: IReportBundle): Promise<void>;                      // everything, on Save, in place of write
     writeComments?(comments: ReadonlyArray<IReviewComment>): Promise<void>;  // all the comments, on every change
+    readonly preferences?: IUserPreferencesStore;                           // { read(), write(preferences) }: the user's own settings
+    readonly snapshots?: ISessionSnapshotStore;                             // { read(), write(text), clear(), getKey() }: the report as the user left it, encrypted
 }
 
 interface IReadDataResult<TData extends object = IReportData> extends IPopulateData<TData> {
@@ -88,6 +92,11 @@ interface IReadDataResult<TData extends object = IReportData> extends IPopulateD
 }
 ```
 
+- **The host stores everything; the viewer stores nothing in the browser.** Records, comments, audit, presets and the
+  user's preferences all go through the data manager. `preferences` is one object with both methods, so a host has
+  both or neither: the viewer reads them as the form opens and writes every change back, all of them each time, except
+  what it has just read. Without it they start empty and last as long as the report is open. A failed read or write
+  is reported through the viewer's notifications, and the handle's `onPreferencesChanged` still raises each change.
 - **`read(reason, template?)` takes only why it is being called** -- `"open"` or `"new"` -- and, for a new one, the
   template the user picked. The host owns its own routing, so a manager closes over whichever record it was built for
   rather than being handed a context to guess from.
@@ -183,6 +192,38 @@ They are different gates on purpose: a form with a mapper but nowhere to write s
 outgoing data, so the report-data option is offered where save is not. Both exist only as `ReportViewerService`
 instance methods now -- not free functions -- so `ReportViewerModule.configure` reaches the singleton through
 `services.get<IReportViewerService>(IReportViewerService)` to pass them as `canShow` closures.
+
+## Session snapshots
+
+A host with `dataManager.snapshots` (`ISessionSnapshotStore`: `read`, `write`, `clear` and `getKey`, one per record) gets the report
+kept **as the user left it**, to resume after a crash or a closed tab. `useSessionSnapshots`, called by
+`ReportViewerForm`, does all of it:
+
+- **What is kept** (`ISessionSnapshot`): the unsaved data as `write` would receive it (so the record's id and revision
+  travel with it), the variant, the field with focus as an `IFieldLocation`, and what each controller keeps
+  (`manager.takeSnapshot()`): the comments, the session's audit records, the page showing and the panel open
+  (`PanelController`, all but validation, whose issues are found again by validating).
+- **Encrypted, always.** The host never sees a snapshot: the viewer seals it with `@common/crypto` (AES-GCM, a fresh IV
+  every time) under the key the host's `getKey` gives, and the store only ever holds that text. The key should come from
+  the agency's server after sign-in and be held in memory, never kept beside the snapshot; prefer keeping snapshots on
+  the server at all, and clear them on sign-out. Text sealed under another key, or altered, reads as nothing to resume.
+  A key the host cannot give rejects the read ("could not be read") and every write after it, so what was kept is never
+  written over until the key comes back.
+- **When:** sealed `snapshotSealDelay` (300ms) after the last controller change and written `snapshotQuietPeriod` (2s)
+  after it, only while the form is dirty. On `pagehide` what is already sealed is written at once, since sealing is
+  async and a page going away will not wait for it -- only the last 300ms of typing can be lost. Once the form is clean
+  again, as a save or a transition leaves it, what was kept is cleared.
+- **Offered on open, always asked:** a persistent modal, "Resume where you left off?", with Discard and Resume. **Nothing
+  is kept until it is answered**, or the fresh, clean form would clear the snapshot being offered. `canResume` decides
+  whether to offer it at all: the same form and version, the same record (a new report's id is new every load, so only a
+  record's is compared), and the revision loaded. One that fails is discarded with a notice.
+- **Resuming** (`resumeSnapshot`) applies the variant, populates the data over the loaded record in **one** update with
+  `reason: { kind: "session-restored", takenAt }` -- left dirty, so the unsaved-changes guard still warns -- then
+  `restoreSnapshot`, then navigates to the field. Status and workflow history are not restored: a snapshot exists only
+  while the form is unsaved, and a status changes only with a save.
+- **The audit** records `session-restored` (with the fields it changed) and `session-discarded` (`declined` or `stale`).
+- The data manager is read through a ref, so a host rebuilding it on every render is not offered the snapshot twice.
+  "Start a new form" writes over the record's snapshot in the same store; the unsaved-changes guard has asked by then.
 
 ## Templates
 
@@ -432,13 +473,16 @@ only that panel's contents. Each package declares what its panel shows -- `Prese
 here, `ReviewContents` in `@forms/review`, `ViolationsContents` in `@forms/violations` -- as the off-canvas's header,
 body and optional footer, closing through the `onClose` it is given. So:
 
-- **Opening a panel replaces the one showing**, instantly: there is one id, so two can never be open.
+- **Opening a panel replaces the one showing**, instantly: there is one id, so two can never be open. The id is the
+  form's own, held by `PanelController` (`getPanelController`), so a session snapshot can keep it; the manager reads it
+  with `useControllers`.
 - **A panel starts afresh each time it opens.** The others are unmounted, so a closed or replaced panel's half-made
   selection or save step goes with it, with no clean-up code anywhere.
 - **The option buttons are unchanged.** They raise the services they always did (`IPresetSelectorService`,
   `IReviewService.togglePanel`, `IViolationSelectorService`, `IValidationService.showIssues`), and the panel manager
-  turns each into the panel to show. A request for a panel the form does not offer opens nothing: presets to an editable
-  form whose host has `readPresets`, review where `canReview`, violations to a form with a `violationListId`.
+  turns each into the panel to show. A panel is offered exactly where its option is (`isOptionShown`, so its rules and
+  `canShow` decide), and a request for one the form does not offer opens nothing. Validation has no option: it opens
+  only when Validate finds something.
 - **The violations and presets contents are lazy**, loaded the first time their panel opens; the panel's `Suspense`
   shows `FLoadingIndicator` ("Loading violations...", "Loading presets...") meanwhile. Each then shows the same spinner
   under its header while its list loads: `ViolationsContents` through `FAsyncLoader` (its load catches a failure, reports
@@ -454,10 +498,11 @@ the form is, which is what lets each option be a plain button raising an event o
 
 `ReportViewerForm` mounts `ReviewManager` when `reportViewerService.canReview(form, dataManager)` -- a `"reviewable"`
 form always, an `"editable"` one only when the host can keep comments for the officer to resolve, a `"viewable"` one
-never -- and the `review` option is gated on the same call.
+never. The `review` option asks the same, after its rules (crash reports; authors and reviewers) and, for an author,
+only once there is a comment to read.
 
 **`ReportViewerForm` does the setting up, before anything below subscribes:** during render it hands the user
-(`settings.user`) to the manager, and how the form arrived (`getArrival`) -- **before the form is loaded**, since the
+(`settings.user`) and the role to the manager, and how the form arrived (`getArrival`) -- **before the form is loaded**, since the
 audit records `form-loaded` or `form-started` as the load creates it and reads both then. It also has
 `IReportViewerService.restoreHistory` load what the host held -- `initialForm.audit` into the audit controller,
 `initialForm.comments` into the review controller -- once for each form it is given, in a **layout effect**. That is
@@ -477,15 +522,12 @@ The manager, beside the other managers at the viewer's root:
 - **saves on every change.** Every add, resolve or reopen calls `writeComments` with the full list -- one write at a
   time, a change landing mid-write costing one more write of the latest. The data manager is read through a ref, so a
   host that rebuilds it on every render does not restart the writer. A failure goes to `onError`.
-- **renders the layer and the panel**, giving both a `showModal` bound to `IModalService`, so the thread modal opens
-  at the viewer's root and not inside a report.
+- **renders the layer**, giving it a `showModal` bound to `IModalService`, so the thread modal opens at the viewer's
+  root and not inside a report.
 
-The panel's open/closed state is the manager's own, toggled through `IReviewService` -- the same shape as the
-violations panel. `ReviewOption` raises that event, and badges its button with how many comments are open (an
-`FBadge`, gone at zero), following the count through `useReviewComments`.
-
-The review panel is on the end edge, and so is the violations panel. A form that offers both should not have them
-open together.
+The review panel is the panel manager's, like every other: `ReviewOption` raises `IReviewService.togglePanel`, the
+panel manager toggles `review` on the `PanelController`, and it shows `ReviewContents`. The button badges itself with
+how many comments are open (an `FBadge`, gone at zero), following the count through `useReviewComments`.
 
 ## Day/night mode
 
