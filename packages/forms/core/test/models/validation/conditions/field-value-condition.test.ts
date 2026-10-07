@@ -84,18 +84,54 @@ describe("FieldValueCondition", () => {
         });
     });
 
-    /** An unresolvable field leaves the condition unsatisfied for every operator, `notEquals` included. */
+    describe("in and notIn", () => {
+        const isListed = new FieldValueCondition(chargeFields.offenseCode, ComparisonOperator.in, ["A", "C"]);
+        const isNotListed = new FieldValueCondition(chargeFields.offenseCode, ComparisonOperator.notIn, ["A", "C"]);
+
+        it("is satisfied when the code is one of those listed", () => {
+            expect(isListed.isSatisfied(stubRuleContext(option("C", "Charlie")))).toBe(true);
+            expect(isListed.isSatisfied(stubRuleContext(option("B", "Bravo")))).toBe(false);
+        });
+
+        it("is satisfied when the code is none of those listed", () => {
+            expect(isNotListed.isSatisfied(stubRuleContext(option("B", "Bravo")))).toBe(true);
+            expect(isNotListed.isSatisfied(stubRuleContext(option("A", "Alpha")))).toBe(false);
+        });
+
+        /** A blank field holds none of the codes, as it equals none of them for `notEquals`. */
+        it("counts a blank field as holding none of the codes", () => {
+            expect(isListed.isSatisfied(stubRuleContext(new StringFieldModel(spec)))).toBe(false);
+            expect(isNotListed.isSatisfied(stubRuleContext(new StringFieldModel(spec)))).toBe(true);
+        });
+
+        it("reads a plain value too", () => {
+            const condition = new FieldValueCondition(violatorFields.firstName, ComparisonOperator.in, ["Dana", "Alex"]);
+
+            expect(condition.isSatisfied(stubRuleContext(text("Alex")))).toBe(true);
+        });
+
+        it("reads numeric codes", () => {
+            const condition = new FieldValueCondition(chargeFields.fineAmount, ComparisonOperator.in, [25, 50]);
+            const amount = new NumberFieldModel({ label: "Fine amount", name: "fine-amount", value: null });
+
+            expect(condition.isSatisfied(stubRuleContext(amount.setValue(50)))).toBe(true);
+            expect(condition.isSatisfied(stubRuleContext(amount.setValue(75)))).toBe(false);
+        });
+    });
+
+    /** An unresolvable field leaves the condition unsatisfied for every operator, `notEquals` and `notIn` included. */
     it("is unsatisfied for every operator when the field cannot be resolved", () => {
-        const operators = [
-            ComparisonOperator.equals,
-            ComparisonOperator.notEquals,
-            ComparisonOperator.isEmpty,
-            ComparisonOperator.isNotEmpty
+        const conditions = [
+            new FieldValueCondition(violatorFields.firstName, ComparisonOperator.equals, "Dana"),
+            new FieldValueCondition(violatorFields.firstName, ComparisonOperator.notEquals, "Dana"),
+            new FieldValueCondition(violatorFields.firstName, ComparisonOperator.isEmpty),
+            new FieldValueCondition(violatorFields.firstName, ComparisonOperator.isNotEmpty),
+            new FieldValueCondition(violatorFields.firstName, ComparisonOperator.in, ["Dana"]),
+            new FieldValueCondition(violatorFields.firstName, ComparisonOperator.notIn, ["Dana"])
         ];
 
-        for (const operator of operators) {
-            expect(new FieldValueCondition(violatorFields.firstName, operator, "Dana").isSatisfied(stubRuleContext(undefined)))
-                .toBe(false);
+        for (const condition of conditions) {
+            expect(condition.isSatisfied(stubRuleContext(undefined))).toBe(false);
         }
     });
 });

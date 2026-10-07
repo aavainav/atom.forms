@@ -25,9 +25,9 @@ export const PersonSection = ({ binding }: IPersonSectionProps): React.JSX.Eleme
     return (
         <FSection>
             <FFormStackPanel height={44} direction="horizontal">
-                <TextField field={section.getFirstName()} width={180} maxlength={30} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.firstName, value)} />
+                <TextField field={section.getFirstName()} width={180} maxlength={50} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.firstName, value)} />
                 <TextField field={section.getMiddleName()} width={54} maxlength={1} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.middleName, value)} />
-                <TextField field={section.getLastName()} width={180} maxlength={30} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.lastName, value)} />
+                <TextField field={section.getLastName()} width={180} maxlength={50} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.lastName, value)} />
                 <TextField field={section.getPhoneNumber()} width={140} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.phoneNumber, value)} />
                 <CodeBox
                     field={section.getContributedTo()}

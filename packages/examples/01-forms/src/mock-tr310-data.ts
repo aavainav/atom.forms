@@ -13,7 +13,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
         headerRoadwayCleared: "08:35",
 
         collisionDate: "2026-09-01",
-        collisionTime: "07:37",
+        collisionTime: "0737",
         collisionCounty: { value: "40", description: "RICHLAND" },
         collisionCityOrTown: "Columbia",
         collisionSecondaryCrash: { value: "2", description: "NO" },
@@ -370,7 +370,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
         headerUnitCount: 1,
 
         collisionDate: "2026-09-03",
-        collisionTime: "16:12",
+        collisionTime: "1612",
         collisionCounty: { value: "23", description: "GREENVILLE" },
 
         routeCategory: "SC",

@@ -1,4 +1,4 @@
-import { citationWorkflow, IForm, IWorkflow, CitationForm, FieldDefinition, FormModel, PageCollection, PageDefinition, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
+import { citationWorkflow, formatIsoDate, IForm, IWorkflow, CitationForm, FieldDefinition, FormModel, PageCollection, PageDefinition, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
 import { CATALOG_IDENTITY } from "../module";
 import { IOKTrafficData, OKTrafficMapper } from "../mapping";
 import { okTrafficValueLists } from "../value-lists";
@@ -15,14 +15,6 @@ export interface IOKTrafficFormModel extends IOKTrafficForm {
     readonly complaintPage: PageDefinition<ComplaintPageModel>;
     readonly supplementPage: PageDefinition<SupplementPageModel>;
     readonly warrantPage: PageDefinition<WarrantPageModel>;
-}
-
-/** Formats a date as `YYYY-MM-DD`, the one order `DateRangeFieldRule` parses. */
-function formatDate(date: Date): string {
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${date.getFullYear()}-${month}-${day}`;
 }
 
 /** Model for the Oklahoma City traffic citation and complaint form. Complaint, warrant and supplement pages each appear once, so the form never grows a page and the setters below always reach the first page. */
@@ -83,7 +75,7 @@ export class OKTrafficFormModel extends CitationForm<IOKTrafficData> implements 
         return this.setComplaintPageValue(
             this.schema.violationSection,
             this.schema.violationFields.violationDate,
-            formatDate(new Date()),
+            formatIsoDate(new Date()),
             false);
     }
 

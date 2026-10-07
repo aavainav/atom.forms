@@ -46,7 +46,7 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
                     borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.status, value)}
                 />
-                <TextField field={section.getPlateNumber()} width={170} maxlength={20} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.plateNumber, value)} />
+                <TextField field={section.getPlateNumber()} width={170} maxlength={8} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.plateNumber, value)} />
                 <FFieldControl width={80} label={state.label} labelFor={state.id} borderEdges={["top", "left"]}>
                     <FFieldSelect
                         id={state.id}

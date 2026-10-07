@@ -53,7 +53,7 @@ FormModel      ── PageCollection ── PageModel ── SectionModel ──
 | [src/hooks/use-form.ts](src/hooks/use-form.ts) · [use-print-state.ts](src/hooks/use-print-state.ts) · [use-active-page-id.ts](src/hooks/use-active-page-id.ts) | `useEventValue(event, read)` ([use-event-value.ts](src/hooks/use-event-value.ts)), the one `useSyncExternalStore` wrapper every subscribing hook goes through: it re-renders with `read()` whenever an `IEvent<void>` fires, and `read` must return a stored value. `useControllers(manager, select, isEqual?)` ([use-controllers.ts](src/hooks/use-controllers.ts)) reads across a form's controllers through the manager, re-rendering when `onControllerChanged` gives a different answer; `isEqual` lets a selector that builds something (a filtered list) keep its last answer. `useForm(controller)`, `useFormController(manager, form)` (which also holds the manager while mounted), `usePrintState(controller)`, and `useActivePageId(controller)`. |
 | [src/mapping/](src/mapping/) | `FormMapper` base, `IPopulateData` (`data`, `readOnlyFields?`, `status?`, `workflow?`)/`ReadOnlyFields`, and the common `ICrash` / `IReportData` contracts. `read` and `write` mirror each other — target first, key named once — so every field a mapper writes is lockable by threading `populate`'s optional `readOnlyFields` through its section methods. |
 | [src/components/](src/components/) | The `F*` components. See below. |
-| [src/utils/](src/utils/) | `withChanges`, `buildClasses`, `useDisposables`, `IFilterable`, `Mutable`, `setOptionWithDependents`. |
+| [src/utils/](src/utils/) | `withChanges`, `buildClasses`, `useDisposables`, `IFilterable`, `Mutable`, `setOptionWithDependents`, and the date and time formats a form stamps its own boxes with: `formatIsoDate` (`YYYY-MM-DD`), `formatUsDate` (`MM/DD/YYYY`) -- the two orders `DateRangeFieldRule` parses -- `formatMilitaryTime` (`HHmm`) and `militaryTimePattern`, which a time box's rule checks it against. |
 | [theme/](theme/) | SCSS. `theme/_main.scss` is the entry a host imports. |
 | [test/](test/) | Vitest suites, mirroring `src/`. [test/fixtures/](test/fixtures/) holds the in-memory form and the rule-context stub. Outside `tsconfig.json`'s `include`, so `tsc -b` never sees it. |
 
@@ -281,8 +281,10 @@ returns a copy gated by a `Condition`.
 | `RequiredSelectionRule` | At least one of a checkbox group, or `atLeast(n, …)` of it; reports **once**, against the anchor field. |
 | `CompositeRule` | `LogicalOperator.and` reports every issue; `or` reports nothing if any rule passes. Statics `and`/`or`. Its rules need not share a field. |
 
-Conditions: `FieldValueCondition` (`equals`/`notEquals`/`isEmpty`/`isNotEmpty`; unwraps `IOptionValue` before
-comparing) and `CompositeCondition` (`all`/`any`).
+Conditions: `FieldValueCondition` (`equals`/`notEquals`/`isEmpty`/`isNotEmpty`/`in`/`notIn`; unwraps `IOptionValue` before
+comparing) and `CompositeCondition` (`all`/`any`). `in` and `notIn` take a list of plain codes, and a blank field holds
+none of them, so it satisfies `notIn` as it does `notEquals`. The constructor is overloaded by operator, so the compiler
+asks for a value with `equals`/`notEquals`, a list with `in`/`notIn`, and nothing with `isEmpty`/`isNotEmpty`.
 
 `RulesController.validate()` evaluates each rule **once per page instance** of `rule.getPageDefinition()`, building
 a `RuleContext(form, page)` — except a rule that answers `isShared()`, which is evaluated against the first page

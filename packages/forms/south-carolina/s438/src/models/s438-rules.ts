@@ -1,4 +1,5 @@
 import {
+    militaryTimePattern,
     BooleanFieldModel,
     ComparisonOperator,
     CompositeCondition,
@@ -20,9 +21,6 @@ import { speedingStatutes, SpeedingRule } from "./speeding-rule";
 
 /** Matches a date written `mm/dd/yyyy`, the format every date on the citation carries. */
 export const datePattern = /^(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])\/\d{4}$/;
-
-/** Matches a military time written `hhmm`. */
-export const militaryTimePattern = /^([01]\d|2[0-3])[0-5]\d$/;
 
 /** A statute (`xx-xx-xxxx`) or an "ORD." ordinance; only the leading numbers are checked. */
 export const violationSectionPattern = /^(\d{2}-\d{2,3}-\d{3,4}(?![\d-]).*|ORD\..+)$/;

@@ -1,4 +1,4 @@
-import { citationWorkflow, IForm, IWorkflow, CitationForm, FieldDefinition, FormModel, PageCollection, PageDefinition, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
+import { citationWorkflow, formatIsoDate, IForm, IWorkflow, CitationForm, FieldDefinition, FormModel, PageCollection, PageDefinition, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
 import { CATALOG_IDENTITY } from "../module";
 import { IOKParkingData, OKParkingMapper } from "../mapping";
 import { okParkingValueLists } from "../value-lists";
@@ -15,14 +15,6 @@ export interface IOKParkingFormModel extends IOKParkingForm {
     readonly citationPage: PageDefinition<CitationPageModel>;
     readonly complaintPage: PageDefinition<ComplaintPageModel>;
     readonly detailPage: PageDefinition<DetailPageModel>;
-}
-
-/** Formats a date as `YYYY-MM-DD`, the one order `DateRangeFieldRule` parses. */
-function formatDate(date: Date): string {
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${date.getFullYear()}-${month}-${day}`;
 }
 
 /** Model for the Oklahoma City parking violation form. Citation, complaint and detail pages each appear once, so the form never grows a page and the setters below always reach the first page. */
@@ -83,7 +75,7 @@ export class OKParkingFormModel extends CitationForm<IOKParkingData> implements 
         return this.setCitationPageValue(
             this.schema.violationSection,
             this.schema.violationFields.violationDate,
-            formatDate(new Date()),
+            formatIsoDate(new Date()),
             false);
     }
 

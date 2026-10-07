@@ -160,7 +160,7 @@ export default function SnapshotsDemoPage(): React.JSX.Element {
                                 identity={identity}
                                 dataManager={dataManager}
                                 role="author"
-                                settings={{ showOptions: true, user: fry }}
+                                settings={{ optionRules: { "report-data": { enabled: true } }, showOptions: true, user: fry }}
                             />
                         )}
                 </div>

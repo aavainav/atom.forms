@@ -1,8 +1,9 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { IOptionValue, ISectionBinding, FBorder, FFieldCheckbox, FFieldControl, FFieldSelect, FFormStackPanel, FSection } from "@forms/core";
+import { IOptionValue, ISectionBinding, FBorder, FFieldCheckbox, FFieldControl, FFieldSelect, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { CollisionSectionModel } from "../../models/collision-page/collision-section";
+import { tr310TimeMask } from "../../models/tr310-formats";
 import { ITR310Service } from "../../services";
 import { CodeBox, TextField } from "../fields";
 
@@ -26,7 +27,7 @@ export const CollisionSection = ({ binding }: ICollisionSectionProps): React.JSX
         <FSection>
             <FFormStackPanel height={44} direction="horizontal">
                 <TextField field={section.getDate()} width={120} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.date, value)} />
-                <TextField field={section.getTime()} width={100} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.time, value)} />
+                <FTextField field={section.getTime()} mask={tr310TimeMask} width={100} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.time, value)} />
                 <FFieldControl width={180} label={county.label} labelFor={county.id} borderEdges={["top", "left"]}>
                     <FFieldSelect
                         id={county.id}
@@ -39,7 +40,7 @@ export const CollisionSection = ({ binding }: ICollisionSectionProps): React.JSX
                         onChange={(value) => binding.setValue(section.county, value as IOptionValue)}
                     />
                 </FFieldControl>
-                <TextField field={section.getCityOrTown()} width={260} maxlength={25} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.cityOrTown, value)} />
+                <TextField field={section.getCityOrTown()} width={260} maxlength={100} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.cityOrTown, value)} />
             </FFormStackPanel>
             <FFormStackPanel height={44} direction="horizontal">
                 <CodeBox

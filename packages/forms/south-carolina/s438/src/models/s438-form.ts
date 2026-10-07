@@ -1,4 +1,4 @@
-import { citationWorkflow, CitationForm, FieldDefinition, FormModel, IForm, IFormVariant, IWorkflow, PageCollection, PageDefinition, PageModel, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
+import { citationWorkflow, formatMilitaryTime, formatUsDate, CitationForm, FieldDefinition, FormModel, IForm, IFormVariant, IWorkflow, PageCollection, PageDefinition, PageModel, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
 import { CATALOG_IDENTITY } from "../module";
 import { IS438Data, S438CitationType, S438Mapper } from "../mapping";
 import { S438ViolationListId } from "../violations";
@@ -14,19 +14,6 @@ export interface IS438FormModel extends IS438Form {
     readonly frontPage: PageDefinition<FrontPageModel>;
     readonly trialPage: PageDefinition<TrialPageModel>;
     readonly noticePage: PageDefinition<NoticePageModel>;
-}
-
-/** Formats a date as the `MM/DD/YYYY` the citation's date boxes carry. */
-function formatDate(date: Date): string {
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${month}/${day}/${date.getFullYear()}`;
-}
-
-/** Formats a time as the military `hhmm` the citation's time boxes carry. */
-function formatTime(date: Date): string {
-    return `${String(date.getHours()).padStart(2, "0")}${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
 /** The S438 model; a citation is on the front or the trial pages, the other copy holding none. */
@@ -116,7 +103,7 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
 
     /** Returns a form with today's date stamped as the date of violation on whichever copy it is on, and that box closed to editing. */
     public setDateOfViolation(): this {
-        const date = formatDate(new Date());
+        const date = formatUsDate(new Date());
 
         return this.getCitationType() === "trial"
             ? this.setFirstPageValue(this.trialPage, this.schema.trialViolationSection, this.schema.trialViolationFields.trialViolationDateOfViolation, date, false)
@@ -140,7 +127,7 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
 
     /** Returns a form with the current time stamped as the time of violation on whichever copy it is on; unlike the date, the officer may correct it. */
     public setTimeOfViolation(): this {
-        const time = formatTime(new Date());
+        const time = formatMilitaryTime(new Date());
 
         return this.getCitationType() === "trial"
             ? this.setFirstPageValue(this.trialPage, this.schema.trialViolationSection, this.schema.trialViolationFields.trialViolationTimeOfViolation, time, true)

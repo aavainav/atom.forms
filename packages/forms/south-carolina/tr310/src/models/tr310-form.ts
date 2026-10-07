@@ -1,4 +1,4 @@
-import { crashWorkflow, ICrash, IForm, IWorkflow, CrashForm, FieldDefinition, FormModel, NumberFieldModel, PageCollection, PageDefinition, StringFieldModel } from "@forms/core";
+import { crashWorkflow, formatIsoDate, formatMilitaryTime, ICrash, IForm, IWorkflow, CrashForm, FieldDefinition, FormModel, NumberFieldModel, PageCollection, PageDefinition, StringFieldModel } from "@forms/core";
 import { CATALOG_IDENTITY } from "../module";
 import { ITR310Data, TR310Mapper } from "../mapping";
 import { tr310ValueLists } from "../value-lists";
@@ -24,14 +24,6 @@ const yes = "1";
 
 /** The code `personHeaderPersonType` carries for a driver, matching `tr310-rules.ts`'s own constant. */
 const driver = "1";
-
-/** Formats a date as the `YYYY-MM-DD` the report's date boxes carry. */
-function formatDate(date: Date): string {
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-
-    return `${date.getFullYear()}-${month}-${day}`;
-}
 
 /** Reads a string field as the single value it holds. */
 function text(field: StringFieldModel): string {
@@ -153,12 +145,12 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
 
     /** Returns a form with today's date stamped on the collision, and that box closed to editing. */
     public setDateOfCrash(): this {
-        return this.setCollisionValue(this.schema.collisionFields.collisionDate, formatDate(new Date()), false);
+        return this.setCollisionValue(this.schema.collisionFields.collisionDate, formatIsoDate(new Date()), false);
     }
 
     /** Returns a form with the current time stamped on the collision; unlike the date, the officer may correct it. */
     public setTimeOfCrash(): this {
-        return this.setCollisionValue(this.schema.collisionFields.collisionTime, new Date().toLocaleTimeString(), true);
+        return this.setCollisionValue(this.schema.collisionFields.collisionTime, formatMilitaryTime(new Date()), true);
     }
 
     /** Builds the common contract's unit from a unit page, taking the driver from the person page recording that unit. */

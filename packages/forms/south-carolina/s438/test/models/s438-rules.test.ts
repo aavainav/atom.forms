@@ -5,7 +5,7 @@ import { toViolations } from "@forms/violations";
 import { violations } from "../../src/generated/violations";
 import { IS438Data } from "../../src/mapping/s438-data";
 import { S438Mapper } from "../../src/mapping/s438-mapper";
-import { datePattern, militaryTimePattern, violationSectionPattern } from "../../src/models/s438-rules";
+import { datePattern, violationSectionPattern } from "../../src/models/s438-rules";
 import { SpeedingRule } from "../../src/models/speeding-rule";
 import { createForm } from "../fixtures/form";
 
@@ -54,13 +54,6 @@ describe("the S438 rules", () => {
             expect(datePattern.test("02/14/2026")).toBe(true);
             expect(datePattern.test("2026-02-14")).toBe(false);
             expect(datePattern.test("13/01/2026")).toBe(false);
-        });
-
-        it("accepts a time only in military hhmm", () => {
-            expect(militaryTimePattern.test("0815")).toBe(true);
-            expect(militaryTimePattern.test("2359")).toBe(true);
-            expect(militaryTimePattern.test("8:15 AM")).toBe(false);
-            expect(militaryTimePattern.test("2400")).toBe(false);
         });
 
         /** The form stamps its own time of violation, so a stamp the time rule refused would fail every new citation. */

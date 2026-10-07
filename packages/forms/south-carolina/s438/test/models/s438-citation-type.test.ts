@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { formatUsDate } from "@forms/core";
 
 import { FrontPageModel } from "../../src/models/front-page/front-page";
 import { TrialPageModel } from "../../src/models/trial-page/trial-page";
@@ -6,9 +7,7 @@ import { createForm, createTrialForm } from "../fixtures/form";
 
 /** Today, as the citation's date boxes carry it. */
 function today(): string {
-    const date = new Date();
-
-    return `${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")}/${date.getFullYear()}`;
+    return formatUsDate(new Date());
 }
 
 describe("the S438 citation type", () => {

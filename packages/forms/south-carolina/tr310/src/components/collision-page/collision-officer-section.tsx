@@ -16,9 +16,9 @@ export const CollisionOfficerSection = ({ binding }: ICollisionOfficerSectionPro
     return (
         <FSection>
             <FFormStackPanel height={44} direction="horizontal">
-                <TextField field={section.getOfficerName()} width={280} maxlength={50} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.officerName, value)} />
-                <TextField field={section.getRank()} width={90} maxlength={6} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.rank, value)} />
-                <TextField field={section.getCjaNumber()} width={110} maxlength={10} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.cjaNumber, value)} />
+                <TextField field={section.getOfficerName()} width={280} maxlength={100} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.officerName, value)} />
+                <TextField field={section.getRank()} width={90} maxlength={10} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.rank, value)} />
+                <TextField field={section.getCjaNumber()} width={110} maxlength={9} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.cjaNumber, value)} />
                 <TextField field={section.getJurisdiction()} width={300} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.jurisdiction, value)} />
             </FFormStackPanel>
             <FFormStackPanel height={44} direction="horizontal">

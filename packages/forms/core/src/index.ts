@@ -126,7 +126,7 @@ export type { IRule } from "./models/validation/rule";
 export type { IRuleContext } from "./models/validation/rule-context";
 export type { IRuleIssue } from "./models/validation/rule-issue";
 export type { ICompositeCondition } from "./models/validation/conditions/composite-condition";
-export type { IFieldValueCondition } from "./models/validation/conditions/field-value-condition";
+export type { ConditionValue, IFieldValueCondition } from "./models/validation/conditions/field-value-condition";
 export type { IAlphanumericFieldRule } from "./models/validation/rules/alphanumeric-field-rule";
 export type { ICompositeRule } from "./models/validation/rules/composite-rule";
 export type { IDateRange, IDateRangeFieldRule } from "./models/validation/rules/date-range-field-rule";

@@ -27,7 +27,8 @@ Dropzones: `PersonPagePersonDropzone` (person page); `UnitPageVehicleDropzone`, 
 | Path | Contents |
 | --- | --- |
 | [src/models/tr310-form-schema.ts](src/models/tr310-form-schema.ts) | **~904 lines.** The whole definition tree. Grep for `readonly <name>Fields` to find a section's field block rather than reading it through. |
-| [src/models/tr310-rules.ts](src/models/tr310-rules.ts) | `createRuleCollection(schema)`, ~165 lines. |
+| [src/models/tr310-rules.ts](src/models/tr310-rules.ts) | `createRuleCollection(schema)`, from SCDPS's crash data dictionary. See *Rules worth knowing*. |
+| [src/models/tr310-formats.ts](src/models/tr310-formats.ts) | `tr310TimeMask` (`HHmm`), which the Collision Time box types through: it is an `FTextField` from core, since the report's own `TextField` takes no mask. |
 | [src/models/tr310-form.ts](src/models/tr310-form.ts) | `TR310FormModel extends CrashForm`. Page accessors, `getCrashData()`, and the date/time stamping. |
 | [src/models/<page>/](src/models/) | Page model + one file per section + `dropzones/`. |
 | [src/components/fields.tsx](src/components/fields.tsx) | **Shared building blocks — use these, don't hand-roll.** `CodeBox`, `CodeLegend`, `CodedField`, `TextField`, `useOptions`. |
@@ -108,9 +109,9 @@ collection (`setCollisionValue`), so `initialize()` can chain
 `setDateOfCrash().setTimeOfCrash().setCrashNumber().addRuleCollection(...)`. This is the correct shape for an
 immutable model.
 
-- `setDateOfCrash` stamps `YYYY-MM-DD` and **disables** the box. That order is deliberate: it is the only order
-  `DateRangeFieldRule` parses, and an unparseable value silently skips date validation.
-- `setTimeOfCrash` stamps the time but leaves it editable.
+- `setDateOfCrash` stamps `YYYY-MM-DD` (`formatIsoDate`, from `@forms/core`) and **disables** the box. The order
+  matters: `DateRangeFieldRule` parses only it and `MM/DD/YYYY`, and an unparseable value silently skips date validation.
+- `setTimeOfCrash` stamps military `HHmm` (`formatMilitaryTime`) but leaves it editable, matching the time rule.
 - `setCrashNumber` **returns the form unchanged** — the SCDPS report number is assigned by the state and arrives
   with the host's data.
 
@@ -146,10 +147,33 @@ dropping.
 
 ## Rules worth knowing
 
-`tr310-rules.ts` opens with the code constants the conditions compare against — `yes = "1"`, `driver = "1"`,
-`nonMotorist = "3"` — plus `coordinatePattern` (a plain signed decimal here, unlike the SC 432's five-digit one),
-`wholeNumberPattern` and `platePattern`. Fields are pulled into short locals per section at the top of
-`createRuleCollection`, so a new rule usually needs no new import.
+The rules follow **SCDPS's Crash Data Dictionary (Approved V1.1, 2023-09-13)**: its "Must fix" is an error and its
+"Warning" a `RuleIssueSeverity.warning`, which does not stop a submit. Almost every rule there opens "IF Pending
+Investigation = 'N'"; the report has no such field, so that clause is left out and the rest kept.
+
+`tr310-rules.ts` opens with the code constants the conditions compare against — `yes = "1"`, `no = "2"`,
+`driver = "1"`, `nonMotorist = "3"`, and `motorVehicleTypes` (unit types 01-30) — plus the patterns, the ones worth
+testing exported: `agencyCodePattern`, `interstatePattern`, `laneNumberPattern`, `postedSpeedPattern`,
+`alcoholResultPattern` and `streetFirstPattern`. Collision Time is checked against core's `militaryTimePattern`
+(`HHmm`, what `setTimeOfCrash` stamps). Then the named conditions most rules are gated on:
+
+- `isRoadway` -- Private Property is not Yes. A blank or Unknown answer counts as a roadway; the private property
+  box is itself required. The dictionary asks much less of a private property collision.
+- `isDriver` / `isNonMotorist` -- the person page's type. The list has only these two: passengers are rows on a
+  person page, not pages of their own, so the dictionary's passenger rules are not here yet.
+- `isIdentifiableMotorVehicle` / `isIdentifiableOtherUnit` -- a unit that did not hit and run, of a type in or out of
+  01-30: the first owes its year, make, model and body type as errors, the second only as warnings.
+- `isNotParked` -- a parked vehicle has no direction, speed, speed limit or occupants to give.
+
+"One of these codes" is `ComparisonOperator.in` / `notIn`. Fields are pulled into short locals per section at the top
+of `createRuleCollection`, so a new rule usually needs no new import. A box's `maxlength` matches its rule's length,
+so the officer can neither be stopped short of what the rule allows nor type past it.
+
+**Not yet covered**, and why: rules on a dropdown's value (a pattern rule reads `String(value)`, which is no use on an
+option); comparisons between fields (date and time order, no repeated codes); "must be blank"; the person's unit
+(Hit & Run, motorcycle checks), which needs person-to-unit linking; collision-wide counts (school bus, one-vehicle
+collisions); passenger and witness rows; the header's notified/arrived/cleared times (format to settle); and the
+dictionary's fields the report lacks.
 
 ## Recipes
 

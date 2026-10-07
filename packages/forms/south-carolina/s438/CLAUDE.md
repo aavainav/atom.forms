@@ -96,8 +96,8 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
   page of whichever copy the citation is on — the same shape as
   `TR310FormModel.setCollisionValue`. A setter returning `void` here would have its work silently discarded, since
   the model is immutable.
-  - `setDateOfViolation` stamps `MM/DD/YYYY` (module-level `formatDate`) and **disables** the box.
-  - `setTimeOfViolation` stamps military `hhmm` (`formatTime`) and leaves it editable, matching the time rule. The base `initialize()` calls it, so a new form starts with it.
+  - `setDateOfViolation` stamps `MM/DD/YYYY` (`formatUsDate`, from `@forms/core`) and **disables** the box.
+  - `setTimeOfViolation` stamps military `hhmm` (`formatMilitaryTime`, from `@forms/core`) and leaves it editable, matching the time rule. The base `initialize()` calls it, so a new form starts with it.
   - `setIssuedDate` / `setIssuedTime` return the form unchanged — the citation has no boxes for them distinct from
     the arrest date and time of violation.
 - **The workflow is South Carolina's own.** `S438FormModel.workflow` is `citationWorkflow.with({ id: "sc-citation", locks })`:
