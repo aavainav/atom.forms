@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { IRulesController } from "../../src/controllers/rules-controller";
-import { RuleCollection } from "../../src/models/validation/rule-collection";
-import { RequiredFieldRule } from "../../src/models/validation/rules/required-field-rule";
+import { RuleCollection } from "../../src/validation/rule-collection";
+import { RequiredFieldRule } from "../../src/validation/rules/required-field-rule";
 import {
     addCitationPage,
     chargeFields,

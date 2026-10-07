@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { StringFieldModel } from "../../src/models/string-field";
-import { DateRangeFieldRule } from "../../src/models/validation/rules/date-range-field-rule";
+import { DateRangeFieldRule } from "../../src/validation/rules/date-range-field-rule";
 import { formatIsoDate, formatMilitaryTime, formatUsDate, militaryTimePattern } from "../../src/utils/date-time-format";
 import { violatorFields } from "../fixtures/citation-form";
 import { stubRuleContext } from "../fixtures/rule-context";

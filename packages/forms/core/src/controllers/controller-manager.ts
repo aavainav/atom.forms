@@ -14,7 +14,7 @@ import { FormModel } from "../models/form";
 import { FormArrival } from "../models/form-arrival";
 import { ReportRole } from "../models/report-role";
 import { IUserPreferences } from "../models/user-preferences";
-import { RuleCollection } from "../models/validation/rule-collection";
+import { RuleCollection } from "../validation/rule-collection";
 import { IRulesController, RulesController } from "./rules-controller";
 
 // side-effect imports that register this package's controllers

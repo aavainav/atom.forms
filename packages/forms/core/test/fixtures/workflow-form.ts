@@ -8,8 +8,8 @@ import { PageCollection } from "../../src/models/page-collection";
 import { PageModel } from "../../src/models/page";
 import { SectionModel } from "../../src/models/section";
 import { StringFieldModel } from "../../src/models/string-field";
-import { RuleIssueSeverity } from "../../src/models/validation/rule-issue";
-import { RuleIssueCollection } from "../../src/models/validation/rule-issue-collection";
+import { RuleIssueSeverity } from "../../src/validation/rule-issue";
+import { RuleIssueCollection } from "../../src/validation/rule-issue-collection";
 import { defineWorkflow } from "../../src/models/workflow";
 import type { IWorkflow } from "../../src/models/workflow";
 

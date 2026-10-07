@@ -4,7 +4,7 @@ import { DropzoneHelper } from "./dropzone-helper";
 import { IImportableViolation } from "./importable-violation";
 
 import { FieldModel, TValueType } from "../field";
-import { BooleanFieldModel } from "./../boolean-field";
+import { BooleanFieldModel } from "../boolean-field";
 import { NumberFieldModel } from "../number-field";
 import { StringFieldModel } from "../string-field";
 import { PageModel } from "../page";

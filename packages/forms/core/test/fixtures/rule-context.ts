@@ -1,6 +1,6 @@
 import type { FieldModel, TValueType } from "../../src/models/field";
 import type { FieldDefinition } from "../../src/models/field-definition";
-import type { IRuleContext } from "../../src/models/validation/rule-context";
+import type { IRuleContext } from "../../src/validation/rule-context";
 
 type AnyFieldDefinition = FieldDefinition<FieldModel<TValueType>>;
 

@@ -13,9 +13,9 @@ import { SectionCollectionDefinition } from "./section-collection-definition";
 import { SectionModel } from "./section";
 import { SectionDefinition } from "./section-definition";
 import { ISchema } from "./schema";
-import { RuleCollection } from "./validation/rule-collection";
-import { RuleIssueSeverity, type IRuleIssue } from "./validation/rule-issue";
-import { RuleIssueCollection } from "./validation/rule-issue-collection";
+import { RuleCollection } from "../validation/rule-collection";
+import { RuleIssueSeverity, type IRuleIssue } from "../validation/rule-issue";
+import { RuleIssueCollection } from "../validation/rule-issue-collection";
 import { IWorkflow, IWorkflowEntry } from "./workflow";
 
 import { IFormMapper, IPopulateData, ReadOnlyFields } from "../mapping/form-mapper";

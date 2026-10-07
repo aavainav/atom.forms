@@ -8,10 +8,10 @@ import { PageModel } from "../../src/models/page";
 import { SectionCollection } from "../../src/models/section-collection";
 import { SectionModel } from "../../src/models/section";
 import { StringFieldModel } from "../../src/models/string-field";
-import { RequiredFieldRule } from "../../src/models/validation/rules/required-field-rule";
-import { RuleCollection } from "../../src/models/validation/rule-collection";
-import { RuleIssueCollection } from "../../src/models/validation/rule-issue-collection";
-import { RuleIssueSeverity } from "../../src/models/validation/rule-issue";
+import { RequiredFieldRule } from "../../src/validation/rules/required-field-rule";
+import { RuleCollection } from "../../src/validation/rule-collection";
+import { RuleIssueCollection } from "../../src/validation/rule-issue-collection";
+import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 import {
     addCitationPage,
     chargeFields,

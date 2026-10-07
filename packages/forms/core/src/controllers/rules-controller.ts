@@ -1,10 +1,10 @@
 import { Controller, ControllerKey, IController } from "./controller";
 import { RegisterController } from "./controller-registry";
 import { FormModel } from "../models/form";
-import { RuleCollection } from "../models/validation/rule-collection";
-import { RuleContext } from "../models/validation/rule-context";
-import { RuleIssueCollection } from "../models/validation/rule-issue-collection";
-import { RuleConstructor, RuleRegistry } from "../models/validation/rule-registry";
+import { RuleCollection } from "../validation/rule-collection";
+import { RuleContext } from "../validation/rule-context";
+import { RuleIssueCollection } from "../validation/rule-issue-collection";
+import { RuleConstructor, RuleRegistry } from "../validation/rule-registry";
 
 export interface IRulesController extends IController {
     /** The form model that this rules controller is associated with. */
