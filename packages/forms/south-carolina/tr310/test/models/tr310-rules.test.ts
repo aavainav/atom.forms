@@ -154,8 +154,10 @@ describe("the TR-310 rules", () => {
 
     describe("a person", () => {
         it("asks a driver for their licence class, and a non-motorist for nothing of a driver's", async () => {
-            expect(messages(await validatePerson({ personHeaderPersonType: code("1") }))).toContain("Driver Class is required");
-            expect(messages(await validatePerson({ personHeaderPersonType: code("3") }))).not.toContain("Driver Class is required");
+            const inTransport = { units: [{ vehicleStatus: code("1") }] };
+
+            expect(messages(await validatePerson({ personHeaderPersonType: code("1") }, inTransport))).toContain("Driver Class is required");
+            expect(messages(await validatePerson({ personHeaderPersonType: code("3") }, inTransport))).not.toContain("Driver Class is required");
         });
 
         it("asks for an alcohol test status once alcohol is suspected", async () => {
@@ -298,6 +300,70 @@ describe("the TR-310 rules", () => {
 
             expect(messages(await validatePerson({ personDateOfBirth: "2026-03-02" }, { collisionDate: "2026-03-01" }))).toContain(message);
             expect(messages(await validatePerson({ personDateOfBirth: "1990-03-02" }, { collisionDate: "2026-03-01" }))).not.toContain(message);
+        });
+    });
+
+    describe("a person and their unit", () => {
+        const driver = code("1");
+
+        it("refuses a person linked to no unit", async () => {
+            expect(messages(await validate({ persons: [{ personHeaderUnitId: "unit-gone" }] }))).toContain("Person is not linked to a unit");
+        });
+
+        /** A new report opens with its first person already linked to its first unit. */
+        it("accepts the first person of a new report as linked", async () => {
+            expect(messages(await validate())).not.toContain("Person is not linked to a unit");
+        });
+
+        it("refuses two persons linked to the same unit", async () => {
+            const issues = messages(await validate({
+                persons: [{ personHeaderUnitId: "unit-a" }, { personHeaderUnitId: "unit-a" }],
+                units: [{ unitHeaderUnitId: "unit-a" }]
+            }));
+
+            expect(issues.filter(message => message === "Another person is linked to this unit")).toHaveLength(2);
+        });
+
+        /** The first unit is a car and the second a motorcycle; only the motorcycle's rider is asked, whatever the page order. */
+        it("asks for a head injury only of the person whose own unit is a motorcycle", async () => {
+            const issues = messages(await validate({
+                persons: [{ personHeaderPersonType: driver, personHeaderUnitId: "unit-car" }, { personHeaderPersonType: driver, personHeaderUnitId: "unit-motorcycle" }],
+                units: [
+                    { unitHeaderUnitId: "unit-car", unitTypeUnit: code("01"), vehicleHitAndRun: code("2") },
+                    { unitHeaderUnitId: "unit-motorcycle", unitTypeUnit: code("15"), vehicleHitAndRun: code("2") }
+                ]
+            }));
+
+            expect(issues.filter(message => message === "Head Injury is required")).toHaveLength(1);
+        });
+
+        it("asks nothing of the birth date of a driver whose unit hit and ran", async () => {
+            const report = (hitAndRun: string) => validate({
+                persons: [{ personHeaderPersonType: driver, personHeaderUnitId: "unit-a" }],
+                units: [{ unitHeaderUnitId: "unit-a", vehicleHitAndRun: code(hitAndRun) }]
+            });
+
+            expect(messages(await report("1"))).not.toContain("Person's Date of Birth is required");
+            expect(messages(await report("2"))).toContain("Person's Date of Birth is required");
+        });
+
+        it("asks for a licence only of a driver whose unit was in transport", async () => {
+            const report = (status: string) => validate({
+                persons: [{ personHeaderPersonType: driver, personHeaderUnitId: "unit-a" }],
+                units: [{ unitHeaderUnitId: "unit-a", vehicleStatus: code(status), vehicleHitAndRun: code("2") }]
+            });
+
+            expect(messages(await report("2"))).not.toContain("Driver License Number is required for a driver");
+            expect(messages(await report("1"))).toContain("Driver License Number is required for a driver");
+        });
+
+        it("refuses seat belts for a rider of a motorcycle", async () => {
+            const issues = messages(await validate({
+                persons: [{ personHeaderPersonType: driver, personHeaderUnitId: "unit-a", occupantRestraintDevice: code("13") }],
+                units: [{ unitHeaderUnitId: "unit-a", unitTypeUnit: code("15") }]
+            }));
+
+            expect(issues).toContain("Regular Motorcycle and Moped do not have Seat Belts, check Restraint Type or Unit Type");
         });
     });
 });

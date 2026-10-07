@@ -128,8 +128,12 @@ it, through the same `this.read`/`this.write` every other field goes through. A 
 existed carries none, so the standard "a field the data omits keeps its current value" rule leaves the page's freshly
 stamped id alone -- nothing breaks, there's just nothing yet to restore.
 
-Nothing reads this id yet; it only makes a page's identity durable across a reload, which the next piece of work
-(relating a person to a unit by reference instead of a typed number) needs to exist first.
+**A person names its unit by the unit's id.** `personHeaderUnitId`, a third hidden field on the person page, holds its
+unit page's `unitHeaderUnitId` -- one reference, on the person's side only, so the two can never disagree. The schema
+builds the link once as `personUnitLink` (`isPaired`: every person has a unit), the form declares it in `pageLinks`, and
+the rules follow it from either side through core's `getLinkedPages` (see core's *Page links*). `initialize()` links the
+first person to the first unit, as a new report opens with one of each. Auto-numbering and adding or removing a person
+and unit together are still to come; until then a person page added on its own is unlinked, and the rule says so.
 
 ## `getCrashData()` vs `ITR310Data`
 
@@ -164,6 +168,11 @@ testing exported: `agencyCodePattern`, `interstatePattern`, `laneNumberPattern`,
 - `isIdentifiableMotorVehicle` / `isIdentifiableOtherUnit` -- a unit that did not hit and run, of a type in or out of
   01-30: the first owes its year, make, model and body type as errors, the second only as warnings.
 - `isNotParked` -- a parked vehicle has no direction, speed, speed limit or occupants to give.
+- `onTheUnit(condition)` -- a `LinkedPageCondition` on `personUnitLink`, reading the condition on the person's **own**
+  unit: `isUnitNotHitAndRun` (a hit-and-run unit's people owe no name, birth date, address, gender or race),
+  `isUnitInTransport` (only then does a driver owe a licence), and the motorcycle checks (head injury, helmet, no seat
+  belts, air bag `7`). A person linked to no unit satisfies none of them, so those rules stay quiet while
+  `LinkedPageRule` reports the broken link against the Unit # box.
 
 "One of these codes" is `ComparisonOperator.in` / `notIn`. Fields are pulled into short locals per section at the top
 of `createRuleCollection`, so a new rule usually needs no new import. A box's `maxlength` matches its rule's length,
@@ -176,8 +185,7 @@ use `DistinctFieldsRule` (weather, contributing factors, traffic control devices
 non-motorist actions), and the date of birth is `DateComparisonRule.notAfter` the collision date, read across pages.
 
 **Not yet covered**, and why: the header's notified/arrived/cleared times and the amended/corrected dates (formats to
-settle), so nothing orders them; the person's unit (Hit & Run, motorcycle checks), which needs person-to-unit
-linking; collision-wide counts (school bus, one-vehicle collisions); passenger and witness rows; Most Harmful Event
+settle), so nothing orders them; collision-wide counts (school bus, one-vehicle collisions); passenger and witness rows; Most Harmful Event
 being one of the Sequence of Events; and the dictionary's fields the report lacks.
 
 ## Recipes

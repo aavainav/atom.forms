@@ -110,6 +110,8 @@ export interface ITR310PersonData {
     readonly personHeaderPersonNumber?: string;
     /** "Person Type", from the person header section of the person page. */
     readonly personHeaderPersonType?: IOptionValue;
+    /** The unit this person belongs to: that unit's `unitHeaderUnitId`. From the person header section, but hidden -- not printed. */
+    readonly personHeaderUnitId?: string;
     /** "Unit #", from the person header section of the person page. */
     readonly personHeaderUnitNumber?: string;
     /** "Last Name", from the person section of the person page. */

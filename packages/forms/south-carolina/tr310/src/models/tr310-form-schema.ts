@@ -1,5 +1,6 @@
 import {
     defineFields,
+    IPageLink,
     ISchema,
     DefinitionFactory,
     FieldDefinition,
@@ -209,6 +210,7 @@ export interface ITR310FormSchema extends ISchema {
         readonly personHeaderPersonType: FieldDefinition<OptionFieldModel>;
         readonly personHeaderCrashReportNumber: FieldDefinition<StringFieldModel>;
         readonly personHeaderPersonId: FieldDefinition<HiddenFieldModel>;
+        readonly personHeaderUnitId: FieldDefinition<HiddenFieldModel>;
     };
 
     readonly personSection: SectionDefinition<PersonSectionModel>;
@@ -474,6 +476,9 @@ export interface ITR310FormSchema extends ISchema {
         readonly narrativeOfficerInternalAgency: FieldDefinition<StringFieldModel>;
     };
 
+    /** A person page points at its unit: every person has one, and the two are added and removed together. */
+    readonly personUnitLink: IPageLink;
+
     readonly ruleCollection: RuleCollection;
 }
 
@@ -626,7 +631,9 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
         personHeaderPersonType: { label: "Person Type", ctor: OptionFieldModel },
         personHeaderCrashReportNumber: { label: "SCDPS Crash Report Number", ctor: StringFieldModel },
         // stamped once in PersonPageModel.initialize() so a person keeps the same id across every save
-        personHeaderPersonId: { label: "Person Id", ctor: HiddenFieldModel }
+        personHeaderPersonId: { label: "Person Id", ctor: HiddenFieldModel },
+        // the unit this person belongs to: that unit page's own unitHeaderUnitId
+        personHeaderUnitId: { label: "Unit Link", ctor: HiddenFieldModel }
     });
 
     readonly personSection: SectionDefinition<PersonSectionModel> = DefinitionFactory.section<PersonSectionModel>("person-section", this.personPage, PersonSectionModel);
@@ -898,6 +905,8 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
         narrativeOfficerCjaNumber: { label: "CJA #", ctor: StringFieldModel },
         narrativeOfficerInternalAgency: { label: "Internal Agency", ctor: StringFieldModel }
     });
+
+    readonly personUnitLink: IPageLink = { from: this.personHeaderFields.personHeaderUnitId, isPaired: true, to: this.unitHeaderFields.unitHeaderUnitId };
 
     // declared last so that every field group above is initialized before the rules referencing them are built.
     readonly ruleCollection: RuleCollection = createRuleCollection(this);

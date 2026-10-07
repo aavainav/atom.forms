@@ -17,10 +17,13 @@ export class PersonHeaderSectionModel extends SectionModel implements IPersonHea
     public readonly crashReportNumber: FieldDefinition<StringFieldModel> = this.schema.personHeaderFields.personHeaderCrashReportNumber;
     /** Identifies this person page across saves. Hidden -- no component binds to it. */
     public readonly personId: FieldDefinition<HiddenFieldModel> = this.schema.personHeaderFields.personHeaderPersonId;
+    /** The unit this person belongs to, by that unit page's id. Hidden -- no component binds to it. */
+    public readonly unitId: FieldDefinition<HiddenFieldModel> = this.schema.personHeaderFields.personHeaderUnitId;
 
     public getPersonNumber(): StringFieldModel { return this.get<StringFieldModel>(this.personNumber); }
     public getUnitNumber(): StringFieldModel { return this.get<StringFieldModel>(this.unitNumber); }
     public getPersonType(): OptionFieldModel { return this.get<OptionFieldModel>(this.personType); }
     public getCrashReportNumber(): StringFieldModel { return this.get<StringFieldModel>(this.crashReportNumber); }
     public getPersonId(): HiddenFieldModel { return this.get<HiddenFieldModel>(this.personId); }
+    public getUnitId(): HiddenFieldModel { return this.get<HiddenFieldModel>(this.unitId); }
 }

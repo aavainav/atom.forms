@@ -3,11 +3,14 @@ import {
     ComparisonOperator,
     CompositeCondition,
     CompositeRule,
+    Condition,
     DateComparisonRule,
     DateRangeFieldRule,
     DistinctFieldsRule,
     FieldConditionRule,
     FieldValueCondition,
+    LinkedPageCondition,
+    LinkedPageRule,
     MaxLengthFieldRule,
     NumberRangeFieldRule,
     PatternFieldRule,
@@ -73,6 +76,18 @@ const emergencyFunctions = ["30", "31", "32", "33", "34", "35", "36", "37"];
 
 /** The traffic control device code for other pavement markings, which the dictionary asks to be used only when the markings played a part. */
 const otherPavementMarkings = "24";
+
+/** The unit types with no seat belts or air bags: motorcycles and mopeds. */
+const motorcycleTypes = ["15", "16", "17"];
+
+/** The unit types whose riders the dictionary asks about a head injury: motorcycles, mopeds and motorized bikes. */
+const headInjuryTypes = ["15", "16", "17", "40"];
+
+/** The unit types whose riders the dictionary asks about a helmet: motorcycles, the auto cycle, the other vehicles and other motor vehicles. */
+const helmetTypes = ["15", "16", "17", "18", "40", "41", "42", "43", "44", "45", "46", "50", "88"];
+
+/** The non-motorist unit types whose people the dictionary asks about a helmet: everyone but a train. */
+const helmetNonMotoristTypes = ["62", "63", "64", "65", "66", "67", "68", "69"];
 
 /** The unit types the dictionary holds to a year, make, model, VIN, plate and insurance. */
 const motorVehicleTypes = ["01", "02", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "23", "24", "25", "26", "27", "28", "29", "30"];
@@ -140,6 +155,25 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
 
     /** Satisfied on any person page whose type is known. */
     const isDriverOrNonMotorist = CompositeCondition.any(isDriver, isNonMotorist);
+
+    /** Reads a condition on the person's own unit; a person linked to no unit satisfies none, and the link rule says so. */
+    const onTheUnit = (condition: Condition) => new LinkedPageCondition(schema.personUnitLink, condition);
+
+    /** Satisfied unless the person's unit hit and ran, which leaves much about its people unknown. */
+    const isUnitNotHitAndRun = onTheUnit(new FieldValueCondition(vehicle.vehicleHitAndRun, ComparisonOperator.notEquals, yes));
+
+    /** Satisfied when the person's unit was in transport, the only time its driver owes a licence. */
+    const isUnitInTransport = onTheUnit(new FieldValueCondition(vehicle.vehicleStatus, ComparisonOperator.equals, "1"));
+
+    const isOnMotorcycle = onTheUnit(new FieldValueCondition(unitType.unitTypeUnit, ComparisonOperator.in, motorcycleTypes));
+    const isOnHeadInjuryUnit = onTheUnit(new FieldValueCondition(unitType.unitTypeUnit, ComparisonOperator.in, headInjuryTypes));
+    const isOnHelmetUnit = onTheUnit(new FieldValueCondition(unitType.unitTypeUnit, ComparisonOperator.in, helmetTypes));
+
+    /** Satisfied by a driver or non-motorist whose unit stayed: who the dictionary asks for a name, a birth date and an address. */
+    const isKnownPerson = CompositeCondition.all(isDriverOrNonMotorist, isUnitNotHitAndRun);
+
+    /** Satisfied by a driver whose unit was in transport and stayed: who the dictionary asks for a licence. */
+    const isLicenseOwed = CompositeCondition.all(isDriver, isUnitInTransport, isUnitNotHitAndRun);
 
     /** Satisfied by a driver holding a South Carolina licence, whose gender and race the licence gives. */
     const isLicensedInSouthCarolina = CompositeCondition.all(
@@ -278,24 +312,26 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
             new PatternFieldRule(field, internalAgencyPattern, "Agency Specific Unique Number can only contain letters, numbers or dashes")
         ]),
 
-        // person: evaluated per person page
+        // person: evaluated per person page, and linked to its unit
+        LinkedPageRule.linked(schema.personUnitLink, personHeader.personHeaderUnitNumber, "Person is not linked to a unit"),
+        LinkedPageRule.unique(schema.personUnitLink, personHeader.personHeaderUnitNumber, "Another person is linked to this unit"),
         new RequiredFieldRule(personHeader.personHeaderPersonNumber, "Person Number is required"),
         new RequiredFieldRule(personHeader.personHeaderUnitNumber, "Unit Number is required"),
         new RequiredFieldRule(personHeader.personHeaderPersonType, "Person Type is required"),
-        new RequiredFieldRule(person.personFirstName, "Person First Name is required"),
+        new RequiredFieldRule(person.personFirstName, "Person First Name is required").when(isKnownPerson),
         new MaxLengthFieldRule(person.personFirstName, 0, 50, "First Name cannot be more than 50 characters"),
         new MaxLengthFieldRule(person.personMiddleName, 0, 1, "Middle Initial cannot be more than 1 character"),
-        new RequiredFieldRule(person.personMiddleName, "Middle Name is missing", RuleIssueSeverity.warning).when(isDriver),
-        new RequiredFieldRule(person.personLastName, "Person Last Name is required"),
+        new RequiredFieldRule(person.personMiddleName, "Middle Name is missing", RuleIssueSeverity.warning).when(CompositeCondition.all(isDriver, isUnitNotHitAndRun)),
+        new RequiredFieldRule(person.personLastName, "Person Last Name is required").when(isKnownPerson),
         new MaxLengthFieldRule(person.personLastName, 0, 50, "Last Name cannot be more than 50 characters"),
-        new RequiredFieldRule(person.personDateOfBirth, "Person's Date of Birth is required").when(isDriverOrNonMotorist),
+        new RequiredFieldRule(person.personDateOfBirth, "Person's Date of Birth is required").when(isKnownPerson),
         DateRangeFieldRule.notBefore(person.personDateOfBirth, earliestDateOfBirth, "Date of Birth cannot be before 01/01/1900"),
         DateRangeFieldRule.notInFuture(person.personDateOfBirth, "Date of Birth cannot be a Future Date"),
         DateComparisonRule.notAfter(person.personDateOfBirth, collision.collisionDate, "Person Date of Birth after Collision Date"),
-        new RequiredFieldRule(person.personAddress, "Address is required").when(isDriverOrNonMotorist),
+        new RequiredFieldRule(person.personAddress, "Address is required").when(isKnownPerson),
         new PatternFieldRule(person.personAddress, streetFirstPattern, "Physical Address needs to be first"),
-        new RequiredFieldRule(person.personCity, "Address City is required").when(isDriverOrNonMotorist),
-        new RequiredFieldRule(person.personState, "Address State is required").when(isDriverOrNonMotorist),
+        new RequiredFieldRule(person.personCity, "Address City is required").when(isKnownPerson),
+        new RequiredFieldRule(person.personState, "Address State is required").when(isKnownPerson),
         new MaxLengthFieldRule(person.personZipCode, 0, 10, "Zip Code cannot be more than 10 characters"),
         new PatternFieldRule(person.personZipCode, southCarolinaZipPattern, "SC Zip Code invalid. Check Zip Code versus Address State", RuleIssueSeverity.warning).when(
             new FieldValueCondition(person.personState, ComparisonOperator.equals, "SC")
@@ -303,10 +339,10 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         new RequiredFieldRule(person.personContributedTo, "Contributed to Collision is required").when(isDriverOrNonMotorist),
 
         // gender and race: owed of a driver with an SC licence and of a non-motorist, a warning for any other driver
-        new RequiredFieldRule(person.personSex, "Person Gender is required").when(CompositeCondition.any(isLicensedInSouthCarolina, isNonMotorist)),
-        new RequiredFieldRule(person.personSex, "Person Gender is missing", RuleIssueSeverity.warning).when(isLicensedElsewhere),
-        new RequiredFieldRule(person.personRace, "Person Race is required").when(CompositeCondition.any(isLicensedInSouthCarolina, isNonMotorist)),
-        new RequiredFieldRule(person.personRace, "Person Race is missing", RuleIssueSeverity.warning).when(isLicensedElsewhere),
+        new RequiredFieldRule(person.personSex, "Person Gender is required").when(CompositeCondition.all(isUnitNotHitAndRun, CompositeCondition.any(isLicensedInSouthCarolina, isNonMotorist))),
+        new RequiredFieldRule(person.personSex, "Person Gender is missing", RuleIssueSeverity.warning).when(CompositeCondition.all(isUnitNotHitAndRun, isLicensedElsewhere)),
+        new RequiredFieldRule(person.personRace, "Person Race is required").when(CompositeCondition.all(isUnitNotHitAndRun, CompositeCondition.any(isLicensedInSouthCarolina, isNonMotorist))),
+        new RequiredFieldRule(person.personRace, "Person Race is missing", RuleIssueSeverity.warning).when(CompositeCondition.all(isUnitNotHitAndRun, isLicensedElsewhere)),
 
         // injury and the person's own occupant boxes
         new RequiredFieldRule(injury.injuryStatus, "Injury Status is required"),
@@ -316,14 +352,17 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         FieldConditionRule.noneOf(occupant.occupantHeadInjury, [yes], "Head Injury indicated with No Apparent Injury noted").when(
             new FieldValueCondition(injury.injuryStatus, ComparisonOperator.equals, "0")
         ),
+        new RequiredFieldRule(occupant.occupantHeadInjury, "Head Injury is required").when(CompositeCondition.all(isDriver, isUnitNotHitAndRun, isOnHeadInjuryUnit)),
+        FieldConditionRule.noneOf(occupant.occupantRestraintDevice, ["11", "12", "13"], "Regular Motorcycle and Moped do not have Seat Belts, check Restraint Type or Unit Type").when(isOnMotorcycle),
+        FieldConditionRule.oneOf(occupant.occupantAirBagDeployment, ["7"], "Motorcycle or Moped Air Bag Deployment is not 7-Not Applicable", RuleIssueSeverity.warning).when(isOnMotorcycle),
         new PatternFieldRule(occupant.occupantSeatingLocation, driverSeatPattern, "MV Driver not listed in normal Driver Position", RuleIssueSeverity.warning).when(isDriver),
 
         // a driver owes a licence and their actions, a non-motorist a unit type and theirs; neither owes the other's
-        new RequiredFieldRule(driverLicense.driverLicenseNumber, "Driver License Number is required for a driver").when(isDriver),
+        new RequiredFieldRule(driverLicense.driverLicenseNumber, "Driver License Number is required for a driver").when(isLicenseOwed),
         new MaxLengthFieldRule(driverLicense.driverLicenseNumber, 0, 25, "Driver License Number cannot be more than 25 characters"),
-        new RequiredFieldRule(driverLicense.driverLicenseState, "Driver License State is required for a driver").when(isDriver),
-        new RequiredFieldRule(driverLicense.driverLicenseJurisdiction, "Driver's License Jurisdiction is required").when(isDriver),
-        new RequiredFieldRule(driverLicense.driverLicenseClass, "Driver Class is required").when(isDriver),
+        new RequiredFieldRule(driverLicense.driverLicenseState, "Driver License State is required for a driver").when(isLicenseOwed),
+        new RequiredFieldRule(driverLicense.driverLicenseJurisdiction, "Driver's License Jurisdiction is required").when(isLicenseOwed),
+        new RequiredFieldRule(driverLicense.driverLicenseClass, "Driver Class is required").when(isLicenseOwed),
         new RequiredFieldRule(driverActions.driverActionsFirst, "Driver Action at Time of Crash is required").when(CompositeCondition.all(isRoadway, isDriver)),
         new DistinctFieldsRule([driverActions.driverActionsFirst, driverActions.driverActionsSecond, driverActions.driverActionsThird, driverActions.driverActionsFourth], "Driver Action at Time of Crash already entered"),
         new RequiredFieldRule(driverActions.driverActionsDistraction, "Driver Distraction is missing", RuleIssueSeverity.warning).when(CompositeCondition.all(isRoadway, isDriver)),
@@ -332,6 +371,11 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         new RequiredFieldRule(injury.injuryContributingActionFirst, "Non-Motorist Contributing Actions/Circumstances is required").when(CompositeCondition.all(isRoadway, isNonMotorist)),
         new DistinctFieldsRule([injury.injuryContributingActionFirst, injury.injuryContributingActionSecond], "Non-Motorist Contributing Action 2 same as Action 1"),
         new RequiredFieldRule(injury.injuryActionPriorToImpact, "Non-Motorist Action Prior to Impact is missing", RuleIssueSeverity.warning).when(CompositeCondition.all(isRoadway, isNonMotorist)),
+
+        new RequiredFieldRule(safetyEquipment.safetyEquipmentHelmetUse, "Helmet Use is required").when(CompositeCondition.any(
+            isOnHelmetUnit,
+            new FieldValueCondition(nonMotoristFields.nonMotoristUnitType, ComparisonOperator.in, helmetNonMotoristTypes)
+        )),
 
         // a non-motorist's safety equipment, each a warning when left blank
         new RequiredFieldRule(safetyEquipment.safetyEquipmentProtectivePadsUse, "Protective Pad Use is missing", RuleIssueSeverity.warning).when(isNonMotorist),

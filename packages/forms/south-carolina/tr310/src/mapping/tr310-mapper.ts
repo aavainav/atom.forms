@@ -527,6 +527,7 @@ export class TR310Mapper extends FormMapper<TR310FormModel, ITR310Data> {
         this.read(data, "personHeaderPersonId", section.getPersonId());
         this.read(data, "personHeaderPersonNumber", section.getPersonNumber());
         this.read(data, "personHeaderPersonType", section.getPersonType());
+        this.read(data, "personHeaderUnitId", section.getUnitId());
         this.read(data, "personHeaderUnitNumber", section.getUnitNumber());
     }
 
@@ -536,6 +537,7 @@ export class TR310Mapper extends FormMapper<TR310FormModel, ITR310Data> {
         updated = this.write(updated, section.personId, data, "personHeaderPersonId");
         updated = this.write(updated, section.personNumber, data, "personHeaderPersonNumber");
         updated = this.write(updated, section.personType, data, "personHeaderPersonType");
+        updated = this.write(updated, section.unitId, data, "personHeaderUnitId");
 
         return this.write(updated, section.unitNumber, data, "personHeaderUnitNumber");
     }

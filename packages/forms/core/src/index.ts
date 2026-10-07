@@ -90,6 +90,7 @@ export type { IForm, IFormIdentity, IFormModel, FormMode, FormModelConstructor, 
 export type { FormArrival } from "./models/form-arrival";
 export type { FormFactory, FormFactoryConstructor } from "./models/form-factory";
 export type { IFormVariant } from "./models/form-variant";
+export type { IPageLink } from "./models/page-link";
 export type { IEntity, EntityConstructor } from "./models/entity";
 export type { IFieldModel, IField, IOptionValue, TValueType } from "./models/field";
 export type { IFieldPlacement } from "./models/field-placement";
@@ -127,12 +128,14 @@ export type { IRuleContext } from "./validation/rule-context";
 export type { IRuleIssue } from "./validation/rule-issue";
 export type { ICompositeCondition } from "./validation/conditions/composite-condition";
 export type { IFieldValueCondition, ConditionValue } from "./validation/conditions/field-value-condition";
+export type { ILinkedPageCondition } from "./validation/conditions/linked-page-condition";
 export type { IAlphanumericFieldRule } from "./validation/rules/alphanumeric-field-rule";
 export type { ICompositeRule } from "./validation/rules/composite-rule";
 export type { IDateComparisonRule, DateComparison } from "./validation/rules/date-comparison-rule";
 export type { IDateRange, IDateRangeFieldRule } from "./validation/rules/date-range-field-rule";
 export type { IDistinctFieldsRule } from "./validation/rules/distinct-fields-rule";
 export type { IFieldConditionRule } from "./validation/rules/field-condition-rule";
+export type { ILinkedPageRule, LinkRequirement } from "./validation/rules/linked-page-rule";
 export type { IMaxLengthFieldRule } from "./validation/rules/max-length-field-rule";
 export type { INumberRangeFieldRule } from "./validation/rules/number-range-field-rule";
 export type { IPatternFieldRule } from "./validation/rules/pattern-field-rule";
@@ -239,6 +242,7 @@ export { RegisterRule } from "./validation/rule-registry";
 
 export { CompositeCondition } from "./validation/conditions/composite-condition";
 export { ComparisonOperator, FieldValueCondition } from "./validation/conditions/field-value-condition";
+export { LinkedPageCondition } from "./validation/conditions/linked-page-condition";
 
 export { AlphanumericFieldRule } from "./validation/rules/alphanumeric-field-rule";
 export { CompositeRule } from "./validation/rules/composite-rule";
@@ -246,6 +250,7 @@ export { DateComparisonRule } from "./validation/rules/date-comparison-rule";
 export { DateRangeFieldRule } from "./validation/rules/date-range-field-rule";
 export { DistinctFieldsRule } from "./validation/rules/distinct-fields-rule";
 export { FieldConditionRule } from "./validation/rules/field-condition-rule";
+export { LinkedPageRule } from "./validation/rules/linked-page-rule";
 export { MaxLengthFieldRule } from "./validation/rules/max-length-field-rule";
 export { NumberRangeFieldRule } from "./validation/rules/number-range-field-rule";
 export { PatternFieldRule } from "./validation/rules/pattern-field-rule";

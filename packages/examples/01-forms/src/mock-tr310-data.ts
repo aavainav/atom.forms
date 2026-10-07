@@ -103,6 +103,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
         persons: [
             {
                 personHeaderPersonNumber: "1",
+                personHeaderUnitId: "unit-1",
                 personHeaderUnitNumber: "1",
                 personHeaderPersonType: { value: "1", description: "MV DRIVER" },
                 personHeaderCrashReportNumber: "2026-0004-001947",
@@ -164,6 +165,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
             },
             {
                 personHeaderPersonNumber: "2",
+                personHeaderUnitId: "unit-2",
                 personHeaderUnitNumber: "2",
                 personHeaderPersonType: { value: "1", description: "MV DRIVER" },
                 personHeaderCrashReportNumber: "2026-0004-001947",
@@ -210,6 +212,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
             },
             {
                 personHeaderPersonNumber: "4",
+                personHeaderUnitId: "unit-3",
                 personHeaderUnitNumber: "3",
                 personHeaderPersonType: { value: "3", description: "NON-MOTORIST" },
                 personHeaderCrashReportNumber: "2026-0004-001947",
@@ -245,6 +248,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
         units: [
             {
                 unitHeaderUnitNumber: "1",
+                unitHeaderUnitId: "unit-1",
                 unitHeaderFr10Number: "FR10-2026-88213",
                 unitHeaderCrashReportNumber: "2026-0004-001947",
 
@@ -303,6 +307,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
             },
             {
                 unitHeaderUnitNumber: "2",
+                unitHeaderUnitId: "unit-2",
                 unitHeaderFr10Number: "FR10-2026-88214",
                 unitHeaderCrashReportNumber: "2026-0004-001947",
 
@@ -402,6 +407,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
         persons: [
             {
                 personHeaderPersonNumber: "1",
+                personHeaderUnitId: "unit-1",
                 personHeaderUnitNumber: "1",
                 personHeaderPersonType: { value: "1", description: "MV DRIVER" },
                 personFirstName: "Renata",
@@ -415,6 +421,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
         units: [
             {
                 unitHeaderUnitNumber: "1",
+                unitHeaderUnitId: "unit-1",
                 vehicleStatus: { value: "1", description: "IN TRANSPORT" },
                 vehicleDamageExtent: { value: "01", description: "MINOR DAMAGE" },
                 vehicleHitAndRun: { value: "2", description: "NO" },

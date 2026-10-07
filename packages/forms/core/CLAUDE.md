@@ -266,6 +266,19 @@ generic form capabilities a lock function calls into rather than workflow-specif
 section), and `FPageCollection` hides add and delete for a locked page set. A record loaded under a different workflow
 id keeps its history rather than dropping what it cannot read.
 
+## Page links
+
+A form whose pages point at one another -- every crash report's person pages at their units -- declares it in
+`pageLinks` (`IPageLink`, [models/page-link.ts](src/models/page-link.ts)): `from`, a hidden reference field on the page
+that points, holding `to`, the hidden id field of the page pointed at. One reference, on one side: a person names its
+unit and the unit names nobody, so the two can never disagree. `isPaired` says the pages are added and removed
+together. `FormModel.getLinkedPages(link, page)` follows a link from **either** side -- the unit a person names, or every
+person naming a unit -- and finds nothing for an empty or unmatched reference, or a page outside the link.
+
+Rules follow it with `LinkedPageCondition(link, condition)`, which reads its condition in a `RuleContext` bound to the
+linked page, so a unit field is that unit's and not the first unit page's (`RuleContext.getField`'s fallback). A page
+linked to nothing never satisfies it, so its gated rules stay quiet until `LinkedPageRule` has had the link put right.
+
 ## Validation
 
 `Rule` (abstract) → `FieldRule` (bound to one `FieldDefinition`) → the concrete rules. `Rule.when(condition)`
@@ -283,9 +296,10 @@ returns a copy gated by a `Condition`.
 | `FieldConditionRule` | Requires its field to meet a `Condition` (which may read other fields), reporting against the field. Skips a blank field. Statics `oneOf(field, codes)` / `noneOf(field, codes)` (through `in`/`notIn`) and `blank(field)`. The way to check a dropdown's code, which `PatternFieldRule` cannot: it tests `String(value)`. |
 | `DistinctFieldsRule` | A set of boxes on one page must hold different values (options compared by code); reports each box repeating an earlier one, ignores blanks. Needs at least two. |
 | `DateComparisonRule` | A date `notAfter` / `notBefore` another date field, which may be on another page (`RuleContext.getField` falls back to its first instance). Skips either one blank or unparseable. |
+| `LinkedPageRule` | Checks a page's link from its `from` side: `linked` (it points at a page that exists) or `unique` (no other page points at the same one). Reports against an anchor box the officer can see, since the reference is hidden. |
 
 Conditions: `FieldValueCondition` (`equals`/`notEquals`/`isEmpty`/`isNotEmpty`/`in`/`notIn`; unwraps `IOptionValue` before
-comparing) and `CompositeCondition` (`all`/`any`). `in` and `notIn` take a list of plain codes, and a blank field holds
+comparing), `CompositeCondition` (`all`/`any`) and `LinkedPageCondition`, which reads any condition on the page linked to the rule's own (see *Page links*). `in` and `notIn` take a list of plain codes, and a blank field holds
 none of them, so it satisfies `notIn` as it does `notEquals`. The constructor is overloaded by operator, so the compiler
 asks for a value with `equals`/`notEquals`, a list with `in`/`notIn`, and nothing with `isEmpty`/`isNotEmpty`.
 

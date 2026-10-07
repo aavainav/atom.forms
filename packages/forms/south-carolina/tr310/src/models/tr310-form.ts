@@ -1,4 +1,4 @@
-import { crashWorkflow, formatIsoDate, formatMilitaryTime, ICrash, IForm, IWorkflow, CrashForm, FieldDefinition, FormModel, NumberFieldModel, PageCollection, PageDefinition, StringFieldModel } from "@forms/core";
+import { crashWorkflow, formatIsoDate, formatMilitaryTime, ICrash, IForm, IPageLink, IWorkflow, CrashForm, FieldDefinition, FormModel, NumberFieldModel, PageCollection, PageDefinition, StringFieldModel } from "@forms/core";
 import { CATALOG_IDENTITY } from "../module";
 import { ITR310Data, TR310Mapper } from "../mapping";
 import { tr310ValueLists } from "../value-lists";
@@ -55,11 +55,13 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
     public readonly personPage: PageDefinition<PersonPageModel> = this.schema.personPage;
     public readonly unitPage: PageDefinition<UnitPageModel> = this.schema.unitPage;
     public readonly narrativePage: PageDefinition<NarrativePageModel> = this.schema.narrativePage;
+    public readonly pageLinks: ReadonlyArray<IPageLink> = [this.schema.personUnitLink];
 
     public async initialize(): Promise<this> {
         const form = await super.initialize();
 
         return form
+            .linkFirstPerson()
             .setDateOfCrash()
             .setTimeOfCrash()
             .setCrashNumber()
@@ -199,6 +201,16 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
                 middleName: text(witness.getMiddleInitial())
             }))
             .filter(entry => entry.firstName || entry.lastName);
+    }
+
+    /** Returns a form whose first person is linked to its first unit, as a new report opens with one of each. */
+    private linkFirstPerson(): this {
+        const unitId = this.getUnitPages()[0].getUnitHeaderSection().getUnitId().getValue();
+        const collection = this.getPersonPageCollection();
+        const page = collection.getFirstPage<PersonPageModel>();
+        const header = page.getPersonHeaderSection();
+
+        return this.set(this.personPage, collection.replace(0, page.set(page.personHeaderSection, header.set(header.unitId, header.getUnitId().setValue(unitId)))));
     }
 
     /** Returns a form with the given collision field set, threading the change back up through the page collection. */

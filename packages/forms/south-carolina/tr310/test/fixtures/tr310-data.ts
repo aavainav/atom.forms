@@ -57,6 +57,7 @@ export const person: Required<ITR310PersonData> = {
     personHeaderPersonId: "personHeaderPersonId",
     personHeaderPersonNumber: "personHeaderPersonNumber",
     personHeaderPersonType: { value: "personHeaderPersonType-v", description: "personHeaderPersonType-d" },
+    personHeaderUnitId: "personHeaderUnitId",
     personHeaderUnitNumber: "personHeaderUnitNumber",
     personLastName: "personLastName",
     personMiddleName: "personMiddleName",

@@ -4,10 +4,12 @@ import { FieldModel, TValueType } from "./field";
 import { FieldDefinition } from "./field-definition";
 import { IFieldPlacement } from "./field-placement";
 import { IFormVariant } from "./form-variant";
+import { HiddenFieldModel } from "./hidden-field";
 
 import { PageModel } from "./page";
 import { PageCollection } from "./page-collection";
 import { PageDefinition } from "./page-definition";
+import { IPageLink } from "./page-link";
 import { SectionCollection } from "./section-collection";
 import { SectionCollectionDefinition } from "./section-collection-definition";
 import { SectionModel } from "./section";
@@ -68,6 +70,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     readonly mapper?: IFormMapper<any, TData>;
     /** How the form renders. Defaults to "editable". */
     readonly mode: FormMode;
+    /** The ways one of the form's pages points at another, as a person page at its unit. Empty for a form whose pages stand alone. */
+    readonly pageLinks: ReadonlyArray<IPageLink>;
     /** Which of the contract's fields the host closed when it populated the form, so that a change made later can leave them alone. */
     readonly readOnlyFields?: ReadOnlyFields<TData>;
     /** The status of the form. This will also determine if a watermark is needed to be displayed. */
@@ -111,6 +115,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     getFields<TField extends FieldModel<TValueType>>(fieldDefinition: FieldDefinition<TField>): Map<PageModel, Array<TField>>;
     /** Gets whether the form's data differs from what it held the last time `clean()` ran. A form without a mapper, or one that has never been cleaned, is never dirty. */
     getIsDirty(): boolean;
+    /** Returns the pages a page is linked to: the one its reference names, from the `from` side, or every page naming it, from the `to` side. None for a page outside the link. */
+    getLinkedPages(link: IPageLink, page: PageModel): Array<PageModel>;
     /** Finds the id of the page instance a rule issue was raised on -- the one whose copy of the issue's field carries the same id -- so a page that repeats can tell which occurrence produced a given issue. Undefined when no page instance matches. */
     getPageIdForIssue(issue: IRuleIssue): string | undefined;
     /** Gets every page on the form, across all page definitions. */
@@ -150,6 +156,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     public readonly mapper?: IFormMapper<FormModel<TData>, TData>;
     public readonly mode: FormMode = "editable";
     public readonly name: string;
+    public readonly pageLinks: ReadonlyArray<IPageLink> = [];
     public readonly readOnlyFields?: ReadOnlyFields<TData>;
     public readonly status: FormStatus = "draft";
     public readonly type: FormType;
@@ -298,6 +305,22 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
 
     public getIsDirty(): boolean {
         return !!this.mapper && !!this.snapshot && JSON.stringify(this.mapper.extract(this)) !== JSON.stringify(this.snapshot);
+    }
+
+    public getLinkedPages(link: IPageLink, page: PageModel): Array<PageModel> {
+        const pageDefinition = page.getDefinition<PageDefinition>();
+
+        if (pageDefinition === link.from.getPageDefinition()) {
+            const reference = this.readHidden(page, link.from);
+            return reference ? this.getPagesFor(link.to.getPageDefinition()).filter(other => this.readHidden(other, link.to) === reference) : [];
+        }
+
+        if (pageDefinition === link.to.getPageDefinition()) {
+            const id = this.readHidden(page, link.to);
+            return id ? this.getPagesFor(link.from.getPageDefinition()).filter(other => this.readHidden(other, link.from) === id) : [];
+        }
+
+        return [];
     }
 
     public getPageIdForIssue(issue: IRuleIssue): string | undefined {
@@ -466,6 +489,11 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         const pages = this.getPagesFor(pageDefinition).map(page => FormModel.mapPageSection(page, sectionDefinition, map));
 
         return this.set(pageDefinition, new PageCollection(pages));
+    }
+
+    /** The value a page holds in one of its hidden fields; empty when it holds none. */
+    private readHidden(page: PageModel, fieldDefinition: FieldDefinition<HiddenFieldModel>): string {
+        return page.getFields<HiddenFieldModel>(fieldDefinition)[0]?.getValue() ?? "";
     }
 
     /** Returns a page's section, or every section of a collection, with each field replaced by the result of the given mapping. */

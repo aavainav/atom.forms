@@ -54,4 +54,14 @@ describe("TR310FormModel", () => {
             expect(unitTwo.driverFirstName).toBe("Dana");
         });
     });
+
+    describe("its persons and units", () => {
+        /** A new report opens with one person and one unit, and the person is that unit's. */
+        it("opens with its first person linked to its first unit", async () => {
+            const form = await createForm();
+            const [person] = form.getPersonPages();
+
+            expect(form.getLinkedPages(form.pageLinks[0], person)).toEqual([form.getUnitPages()[0]]);
+        });
+    });
 });

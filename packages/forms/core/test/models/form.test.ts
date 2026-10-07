@@ -25,6 +25,7 @@ import {
     violatorSection
 } from "../fixtures/citation-form";
 import { pageDefinition as foreignPageDefinition, foreignField } from "../fixtures/foreign-form";
+import { createLinkedForm, personPage, unitFields, unitPage, LinkedTestForm } from "../fixtures/linked-form";
 
 describe("FormModel", () => {
     let form: TestCitationForm;
@@ -286,5 +287,50 @@ describe("FormModel", () => {
             expect(withRules.getRuleCollection().getRules()).toEqual([rule]);
             expect(form.getRuleCollection().getRules()).toHaveLength(0);
         });
+    });
+});
+
+describe("FormModel.getLinkedPages", () => {
+    /** Two units, and three persons: one on each unit, and one pointing at a unit the report does not hold. */
+    async function crash(): Promise<LinkedTestForm> {
+        return createLinkedForm(
+            [{ id: "unit-a", type: "car" }, { id: "unit-b", type: "motorcycle" }],
+            [{ name: "Dana", unitId: "unit-a" }, { name: "Alex", unitId: "unit-b" }, { name: "Sam", unitId: "unit-gone" }]
+        );
+    }
+
+    it("finds the unit a person points at", async () => {
+        const form = await crash();
+        const [, alex] = form.getPagesFor(personPage);
+
+        expect(form.getLinkedPages(form.pageLinks[0], alex)).toEqual([form.getPagesFor(unitPage)[1]]);
+    });
+
+    it("finds the person pointing at a unit, from the unit side", async () => {
+        const form = await crash();
+        const [dana] = form.getPagesFor(personPage);
+
+        expect(form.getLinkedPages(form.pageLinks[0], form.getPagesFor(unitPage)[0])).toEqual([dana]);
+    });
+
+    it("finds every person pointing at the same unit", async () => {
+        const form = await createLinkedForm([{ id: "unit-a", type: "car" }], [{ name: "Dana", unitId: "unit-a" }, { name: "Alex", unitId: "unit-a" }]);
+
+        expect(form.getLinkedPages(form.pageLinks[0], form.getPagesFor(unitPage)[0])).toHaveLength(2);
+    });
+
+    it("finds nothing for a reference no page answers to, or no reference at all", async () => {
+        const form = await crash();
+        const unmatched = await createLinkedForm([{ id: "unit-a", type: "car" }], [{ name: "Dana", unitId: "" }]);
+
+        expect(form.getLinkedPages(form.pageLinks[0], form.getPagesFor(personPage)[2])).toEqual([]);
+        expect(unmatched.getLinkedPages(unmatched.pageLinks[0], unmatched.getPagesFor(personPage)[0])).toEqual([]);
+    });
+
+    it("finds nothing for a page on neither side of the link", async () => {
+        const form = await crash();
+        const unitToUnit = { from: unitFields.unitId, to: unitFields.unitId };
+
+        expect(form.getLinkedPages(unitToUnit, form.getPagesFor(personPage)[0])).toEqual([]);
     });
 });
