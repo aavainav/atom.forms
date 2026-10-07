@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ControllerManager, IOptionValue, RuleIssueSeverity } from "@forms/core";
+import { IOptionValue, ControllerManager, RuleIssueSeverity } from "@forms/core";
 
 import { ITR310Data, ITR310PersonData, ITR310UnitData } from "../../src/mapping/tr310-data";
 import { TR310Mapper } from "../../src/mapping/tr310-mapper";
@@ -209,6 +209,95 @@ describe("the TR-310 rules", () => {
         it("asks for amended or corrected notes on any version after the first", async () => {
             expect(messages(await validate({ headerVersion: "02" }))).toContain("Amend/Correction Notes are required");
             expect(messages(await validate({ headerVersion: "01" }))).not.toContain("Amend/Correction Notes are required");
+        });
+    });
+
+    describe("codes that must agree", () => {
+        it("refuses a second weather condition after a clear first", async () => {
+            const message = "Weather Condition 1 is 01-Clear and Weather Condition 2 not blank";
+
+            expect(messages(await validate({ conditionsWeatherFirst: code("01"), conditionsWeatherSecond: code("02") }))).toContain(message);
+            expect(messages(await validate({ conditionsWeatherFirst: code("02"), conditionsWeatherSecond: code("06") }))).not.toContain(message);
+        });
+
+        it("requires a disabled vehicle to have been towed as disabled", async () => {
+            const message = "Towed inconsistent with Extent of Damage";
+
+            expect(messages(await validateUnit({ vehicleDamageExtent: code("03"), insuranceTowed: code("2") }))).toContain(message);
+            expect(messages(await validateUnit({ vehicleDamageExtent: code("03"), insuranceTowed: code("1") }))).not.toContain(message);
+            expect(messages(await validateUnit({ vehicleDamageExtent: code("01"), insuranceTowed: code("3") }))).not.toContain(message);
+        });
+
+        it("warns of a tow company named for a vehicle that was not towed", async () => {
+            expect(severityOf(await validateUnit({ insuranceTowed: code("3"), insuranceTowedBy: "Ace Towing" }), "Towed is No with Towed By not blank")).toBe(RuleIssueSeverity.warning);
+        });
+
+        it("warns of an unknown unit not marked hit and run", async () => {
+            const message = "Hit & Run Indicator NOT Yes for Vehicle Unit Type of 99-Unknown/Hit&Run";
+
+            expect(severityOf(await validateUnit({ unitTypeUnit: code("99"), vehicleHitAndRun: code("2") }), message)).toBe(RuleIssueSeverity.warning);
+            expect(messages(await validateUnit({ unitTypeUnit: code("99"), vehicleHitAndRun: code("1") }))).not.toContain(message);
+        });
+
+        it("warns of other pavement markings as a traffic control device", async () => {
+            expect(severityOf(await validateUnit({ roadwayTrafficControlDeviceSecond: code("24") }), "24-Other Pavement Markings should only be used if the pavement markings were involved in or related to the collision. Otherwise choose 00-No Controls")).toBe(RuleIssueSeverity.warning);
+        });
+
+        it("warns of an emergency use the special function does not bear out", async () => {
+            const message = "Special Function and Emergency Vehicle Use do not agree";
+
+            expect(messages(await validateUnit({ unitTypeEmergencyVehicleUse: code("04"), unitTypeSpecialFunction: code("15") }))).toContain(message);
+            expect(messages(await validateUnit({ unitTypeEmergencyVehicleUse: code("04"), unitTypeSpecialFunction: code("31") }))).not.toContain(message);
+            expect(messages(await validateUnit({ unitTypeEmergencyVehicleUse: code("77"), unitTypeSpecialFunction: code("15") }))).not.toContain(message);
+        });
+
+        it("refuses a head injury for a person with no apparent injury", async () => {
+            const message = "Head Injury indicated with No Apparent Injury noted";
+
+            expect(messages(await validatePerson({ injuryStatus: code("0"), occupantHeadInjury: code("1") }))).toContain(message);
+            expect(messages(await validatePerson({ injuryStatus: code("2"), occupantHeadInjury: code("1") }))).not.toContain(message);
+        });
+
+        it("refuses a test type for an alcohol test that was not given", async () => {
+            const message = "Alcohol Test Type is not blank for Alcohol Test Not Given";
+
+            expect(messages(await validatePerson({ alcoholDrugsAlcoholTestStatus: code("1"), alcoholDrugsAlcoholTestType: code("2") }))).toContain(message);
+            expect(messages(await validatePerson({ alcoholDrugsAlcoholTestStatus: code("2"), alcoholDrugsAlcoholTestType: code("2") }))).not.toContain(message);
+        });
+
+        it("refuses an alcohol result unless a test was given", async () => {
+            const message = "Alcohol Test Results not blank, but Alcohol Test Status not 2-Test Given";
+
+            expect(messages(await validatePerson({ alcoholDrugsAlcoholTestStatus: code("3"), alcoholDrugsBloodAlcoholContent: ".08" }))).toContain(message);
+            expect(messages(await validatePerson({ alcoholDrugsAlcoholTestStatus: code("2"), alcoholDrugsBloodAlcoholContent: ".08" }))).not.toContain(message);
+        });
+    });
+
+    describe("codes that must not repeat", () => {
+        it("refuses the same weather condition twice", async () => {
+            expect(messages(await validate({ conditionsWeatherFirst: code("02"), conditionsWeatherSecond: code("02") }))).toContain("Weather Condition 1 and 2 match");
+        });
+
+        it("refuses a traffic control device entered twice", async () => {
+            expect(messages(await validateUnit({ roadwayTrafficControlDeviceFirst: code("08"), roadwayTrafficControlDeviceThird: code("08") }))).toContain("Traffic Control Device already entered");
+        });
+
+        it("refuses a damage area that repeats the initial point of contact", async () => {
+            expect(messages(await validateUnit({ damageInitialPointOfContact: code("12"), damageAreaFour: code("12") }))).toContain("Damage Area duplicated");
+        });
+
+        it("refuses a driver action entered twice", async () => {
+            expect(messages(await validatePerson({ personHeaderPersonType: code("1"), driverActionsFirst: code("01"), driverActionsSecond: code("01") }))).toContain("Driver Action at Time of Crash already entered");
+        });
+    });
+
+    describe("dates that must stand in order", () => {
+        /** The date of birth is on a person page and the collision date on the collision page; the rule reads across them. */
+        it("refuses a date of birth after the collision", async () => {
+            const message = "Person Date of Birth after Collision Date";
+
+            expect(messages(await validatePerson({ personDateOfBirth: "2026-03-02" }, { collisionDate: "2026-03-01" }))).toContain(message);
+            expect(messages(await validatePerson({ personDateOfBirth: "1990-03-02" }, { collisionDate: "2026-03-01" }))).not.toContain(message);
         });
     });
 });

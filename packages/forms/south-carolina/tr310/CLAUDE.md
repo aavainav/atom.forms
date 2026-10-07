@@ -169,11 +169,16 @@ testing exported: `agencyCodePattern`, `interstatePattern`, `laneNumberPattern`,
 of `createRuleCollection`, so a new rule usually needs no new import. A box's `maxlength` matches its rule's length,
 so the officer can neither be stopped short of what the rule allows nor type past it.
 
-**Not yet covered**, and why: rules on a dropdown's value (a pattern rule reads `String(value)`, which is no use on an
-option); comparisons between fields (date and time order, no repeated codes); "must be blank"; the person's unit
-(Hit & Run, motorcycle checks), which needs person-to-unit linking; collision-wide counts (school bus, one-vehicle
-collisions); passenger and witness rows; the header's notified/arrived/cleared times (format to settle); and the
-dictionary's fields the report lacks.
+Codes that must agree use core's `FieldConditionRule` -- `oneOf` / `noneOf` / `blank` on the box, gated with `.when`
+(towed as disabled when the damage is disabling, Weather 2 blank after a clear Weather 1, no head injury without an
+injury) -- since a pattern rule reads `String(value)`, which is no use on a dropdown. Boxes that must not repeat a code
+use `DistinctFieldsRule` (weather, contributing factors, traffic control devices, damage areas, driver actions,
+non-motorist actions), and the date of birth is `DateComparisonRule.notAfter` the collision date, read across pages.
+
+**Not yet covered**, and why: the header's notified/arrived/cleared times and the amended/corrected dates (formats to
+settle), so nothing orders them; the person's unit (Hit & Run, motorcycle checks), which needs person-to-unit
+linking; collision-wide counts (school bus, one-vehicle collisions); passenger and witness rows; Most Harmful Event
+being one of the Sequence of Events; and the dictionary's fields the report lacks.
 
 ## Recipes
 

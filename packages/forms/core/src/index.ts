@@ -126,10 +126,13 @@ export type { IRule } from "./models/validation/rule";
 export type { IRuleContext } from "./models/validation/rule-context";
 export type { IRuleIssue } from "./models/validation/rule-issue";
 export type { ICompositeCondition } from "./models/validation/conditions/composite-condition";
-export type { ConditionValue, IFieldValueCondition } from "./models/validation/conditions/field-value-condition";
+export type { IFieldValueCondition, ConditionValue } from "./models/validation/conditions/field-value-condition";
 export type { IAlphanumericFieldRule } from "./models/validation/rules/alphanumeric-field-rule";
 export type { ICompositeRule } from "./models/validation/rules/composite-rule";
+export type { IDateComparisonRule, DateComparison } from "./models/validation/rules/date-comparison-rule";
 export type { IDateRange, IDateRangeFieldRule } from "./models/validation/rules/date-range-field-rule";
+export type { IDistinctFieldsRule } from "./models/validation/rules/distinct-fields-rule";
+export type { IFieldConditionRule } from "./models/validation/rules/field-condition-rule";
 export type { IMaxLengthFieldRule } from "./models/validation/rules/max-length-field-rule";
 export type { INumberRangeFieldRule } from "./models/validation/rules/number-range-field-rule";
 export type { IPatternFieldRule } from "./models/validation/rules/pattern-field-rule";
@@ -239,7 +242,10 @@ export { ComparisonOperator, FieldValueCondition } from "./models/validation/con
 
 export { AlphanumericFieldRule } from "./models/validation/rules/alphanumeric-field-rule";
 export { CompositeRule } from "./models/validation/rules/composite-rule";
+export { DateComparisonRule } from "./models/validation/rules/date-comparison-rule";
 export { DateRangeFieldRule } from "./models/validation/rules/date-range-field-rule";
+export { DistinctFieldsRule } from "./models/validation/rules/distinct-fields-rule";
+export { FieldConditionRule } from "./models/validation/rules/field-condition-rule";
 export { MaxLengthFieldRule } from "./models/validation/rules/max-length-field-rule";
 export { NumberRangeFieldRule } from "./models/validation/rules/number-range-field-rule";
 export { PatternFieldRule } from "./models/validation/rules/pattern-field-rule";

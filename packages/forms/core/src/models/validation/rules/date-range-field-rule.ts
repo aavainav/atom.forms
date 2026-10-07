@@ -3,6 +3,7 @@ import { FieldDefinition } from "../../field-definition";
 import { FieldRule, IFieldRule } from "../field-rule";
 import { RegisterRule } from "../rule-registry";
 import { IRuleIssue, RuleIssueSeverity } from "../rule-issue";
+import { parseFormDate } from "../../../utils/date-time-format";
 
 /** Defines the bounds a date field's value must fall within. */
 export interface IDateRange {
@@ -58,7 +59,7 @@ export class DateRangeFieldRule extends FieldRule implements IDateRangeFieldRule
             return [];
         }
 
-        const value = this.parseDate(String(field.getValue()));
+        const value = parseFormDate(String(field.getValue()));
         if (!value) {
             return [];
         }
@@ -86,26 +87,6 @@ export class DateRangeFieldRule extends FieldRule implements IDateRangeFieldRule
         }
 
         return this.range.inFuture === true && value.getTime() <= today;
-    }
-
-    /** Parses `YYYY-MM-DD` or `MM/DD/YYYY` at UTC midnight, undefined for a date that does not exist. */
-    private parseDate(value: string): Date | undefined {
-        const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-        const us = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(value);
-        const parts = iso ? { year: iso[1], month: iso[2], day: iso[3] } : us ? { year: us[3], month: us[1], day: us[2] } : undefined;
-
-        if (!parts) {
-            return undefined;
-        }
-
-        const year = Number(parts.year);
-        const month = Number(parts.month);
-        const day = Number(parts.day);
-
-        const date = new Date(Date.UTC(year, month - 1, day));
-        const isRealDate = date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
-
-        return isRealDate ? date : undefined;
     }
 
     /** Returns the day validation is running on, at UTC midnight, so it compares against parsed values. */

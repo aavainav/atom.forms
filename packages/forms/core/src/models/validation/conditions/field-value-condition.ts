@@ -1,6 +1,6 @@
-import type { FieldModel, IOptionValue, TValueType } from "../../field";
-import type { FieldDefinition } from "../../field-definition";
-import type { IRuleContext } from "../rule-context";
+import { IOptionValue, FieldModel, TValueType } from "../../field";
+import { FieldDefinition } from "../../field-definition";
+import { IRuleContext } from "../rule-context";
 import { Condition, ICondition } from "../condition";
 
 /** Defines how a field's value is compared against a condition's expected value. */

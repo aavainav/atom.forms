@@ -3,7 +3,10 @@ import {
     ComparisonOperator,
     CompositeCondition,
     CompositeRule,
+    DateComparisonRule,
     DateRangeFieldRule,
+    DistinctFieldsRule,
+    FieldConditionRule,
     FieldValueCondition,
     MaxLengthFieldRule,
     NumberRangeFieldRule,
@@ -65,6 +68,12 @@ const driver = "1";
 /** The person type code for a non-motorist. */
 const nonMotorist = "3";
 
+/** The special functions of an emergency vehicle: ambulance, police, utility, fire and the incident responders. */
+const emergencyFunctions = ["30", "31", "32", "33", "34", "35", "36", "37"];
+
+/** The traffic control device code for other pavement markings, which the dictionary asks to be used only when the markings played a part. */
+const otherPavementMarkings = "24";
+
 /** The unit types the dictionary holds to a year, make, model, VIN, plate and insurance. */
 const motorVehicleTypes = ["01", "02", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "23", "24", "25", "26", "27", "28", "29", "30"];
 
@@ -103,6 +112,12 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
     const roadway = schema.roadwayFields;
 
     const narrative = schema.narrativeFields;
+    const trafficControlDevices = [
+        roadway.roadwayTrafficControlDeviceFirst,
+        roadway.roadwayTrafficControlDeviceSecond,
+        roadway.roadwayTrafficControlDeviceThird,
+        roadway.roadwayTrafficControlDeviceFourth
+    ];
     const diagram = schema.diagramFields;
 
     /** Satisfied unless the collision is on private property, which the dictionary asks much less of. A blank or unknown answer counts as a roadway. */
@@ -229,12 +244,17 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         new RequiredFieldRule(conditions.conditionsWeatherFirst, "Weather Condition is missing", RuleIssueSeverity.warning).when(isRoadway),
         new RequiredFieldRule(conditions.conditionsRoadSurface, "Road Surface Condition is missing", RuleIssueSeverity.warning).when(isRoadway),
         new RequiredFieldRule(conditions.conditionsMannerOfCollision, "Manner of Collision is required").when(isRoadway),
+        FieldConditionRule.blank(conditions.conditionsWeatherSecond, "Weather Condition 1 is 01-Clear and Weather Condition 2 not blank").when(
+            new FieldValueCondition(conditions.conditionsWeatherFirst, ComparisonOperator.equals, "01")
+        ),
+        new DistinctFieldsRule([conditions.conditionsWeatherFirst, conditions.conditionsWeatherSecond], "Weather Condition 1 and 2 match"),
 
         // events and junction
         new RequiredFieldRule(harmfulEvent.harmfulEventFirst, "First Harmful Event is required").when(isRoadway),
         new RequiredFieldRule(harmfulEvent.harmfulEventLocation, "First Harmful Event Location is required").when(isRoadway),
         new RequiredFieldRule(junction.junctionRelation, "Relation to Junction is missing", RuleIssueSeverity.warning).when(isRoadway),
         new RequiredFieldRule(junction.junctionSchoolBusRelated, "School Bus Involved is required").when(isRoadway),
+        new DistinctFieldsRule([junction.junctionContributingFactorFirst, junction.junctionContributingFactorSecond], "Roadway/Environment Factor 2 same as Factor 1"),
 
         // work zone: the detail is owed only once it is work zone related, and a blank one is a warning
         new RequiredFieldRule(workZone.workZoneRelated, "Work Zone indicator is required").when(isRoadway),
@@ -271,6 +291,7 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         new RequiredFieldRule(person.personDateOfBirth, "Person's Date of Birth is required").when(isDriverOrNonMotorist),
         DateRangeFieldRule.notBefore(person.personDateOfBirth, earliestDateOfBirth, "Date of Birth cannot be before 01/01/1900"),
         DateRangeFieldRule.notInFuture(person.personDateOfBirth, "Date of Birth cannot be a Future Date"),
+        DateComparisonRule.notAfter(person.personDateOfBirth, collision.collisionDate, "Person Date of Birth after Collision Date"),
         new RequiredFieldRule(person.personAddress, "Address is required").when(isDriverOrNonMotorist),
         new PatternFieldRule(person.personAddress, streetFirstPattern, "Physical Address needs to be first"),
         new RequiredFieldRule(person.personCity, "Address City is required").when(isDriverOrNonMotorist),
@@ -292,6 +313,9 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         new RequiredFieldRule(occupant.occupantMedicalFacilityTransport, "Transported to Medical Facility is required").when(isInjured),
         new RequiredFieldRule(occupant.occupantEjection, "Ejection Status is required").when(isDriver),
         new RequiredFieldRule(occupant.occupantAirBagDeployment, "Air Bag Deployment is required").when(isDriver),
+        FieldConditionRule.noneOf(occupant.occupantHeadInjury, [yes], "Head Injury indicated with No Apparent Injury noted").when(
+            new FieldValueCondition(injury.injuryStatus, ComparisonOperator.equals, "0")
+        ),
         new PatternFieldRule(occupant.occupantSeatingLocation, driverSeatPattern, "MV Driver not listed in normal Driver Position", RuleIssueSeverity.warning).when(isDriver),
 
         // a driver owes a licence and their actions, a non-motorist a unit type and theirs; neither owes the other's
@@ -301,10 +325,12 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         new RequiredFieldRule(driverLicense.driverLicenseJurisdiction, "Driver's License Jurisdiction is required").when(isDriver),
         new RequiredFieldRule(driverLicense.driverLicenseClass, "Driver Class is required").when(isDriver),
         new RequiredFieldRule(driverActions.driverActionsFirst, "Driver Action at Time of Crash is required").when(CompositeCondition.all(isRoadway, isDriver)),
+        new DistinctFieldsRule([driverActions.driverActionsFirst, driverActions.driverActionsSecond, driverActions.driverActionsThird, driverActions.driverActionsFourth], "Driver Action at Time of Crash already entered"),
         new RequiredFieldRule(driverActions.driverActionsDistraction, "Driver Distraction is missing", RuleIssueSeverity.warning).when(CompositeCondition.all(isRoadway, isDriver)),
         new RequiredFieldRule(nonMotoristFields.nonMotoristUnitType, "Non-Motorist Unit Type is required for a non-motorist").when(isNonMotorist),
         new RequiredFieldRule(nonMotoristFields.nonMotoristDistraction, "Non-Motorist Distraction is missing", RuleIssueSeverity.warning).when(isNonMotorist),
         new RequiredFieldRule(injury.injuryContributingActionFirst, "Non-Motorist Contributing Actions/Circumstances is required").when(CompositeCondition.all(isRoadway, isNonMotorist)),
+        new DistinctFieldsRule([injury.injuryContributingActionFirst, injury.injuryContributingActionSecond], "Non-Motorist Contributing Action 2 same as Action 1"),
         new RequiredFieldRule(injury.injuryActionPriorToImpact, "Non-Motorist Action Prior to Impact is missing", RuleIssueSeverity.warning).when(CompositeCondition.all(isRoadway, isNonMotorist)),
 
         // a non-motorist's safety equipment, each a warning when left blank
@@ -319,6 +345,13 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         new RequiredFieldRule(alcoholDrugs.alcoholDrugsAlcoholTestStatus, "Alcohol Test Status is required for suspected use of Alcohol").when(isAlcoholSuspected),
         new RequiredFieldRule(alcoholDrugs.alcoholDrugsAlcoholTestType, "Alcohol Test Type is required for Alcohol Test Given status").when(isAlcoholTestGiven),
         new RequiredFieldRule(alcoholDrugs.alcoholDrugsBloodAlcoholContent, "Alcohol Results are required for Alcohol Test Given status").when(isAlcoholTestGiven),
+        FieldConditionRule.blank(alcoholDrugs.alcoholDrugsAlcoholTestType, "Alcohol Test Type is not blank for Alcohol Test Not Given").when(CompositeCondition.all(
+            isRoadway,
+            new FieldValueCondition(alcoholDrugs.alcoholDrugsAlcoholTestStatus, ComparisonOperator.equals, "1")
+        )),
+        FieldConditionRule.blank(alcoholDrugs.alcoholDrugsBloodAlcoholContent, "Alcohol Test Results not blank, but Alcohol Test Status not 2-Test Given").when(
+            new FieldValueCondition(alcoholDrugs.alcoholDrugsAlcoholTestStatus, ComparisonOperator.notEquals, "2")
+        ),
         new PatternFieldRule(alcoholDrugs.alcoholDrugsBloodAlcoholContent, alcoholResultPattern, "Alcohol Results must be between 0.000 and 0.999"),
         new RequiredFieldRule(alcoholDrugs.alcoholDrugsDrugTestStatus, "Drug Test Status is required for suspected use of Drugs").when(isDrugSuspected),
         new RequiredFieldRule(alcoholDrugs.alcoholDrugsDrugTestType, "Drug Test Type is required for Drug Test Given status").when(isDrugTestGiven),
@@ -331,6 +364,9 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         new RequiredFieldRule(vehicle.vehicleDamageExtent, "Extent of Damage is required"),
         new RequiredFieldRule(vehicle.vehicleHitAndRun, "Hit & Run is required"),
         new RequiredFieldRule(vehicle.vehicleOccupantCount, "Number of People is required"),
+        FieldConditionRule.oneOf(vehicle.vehicleHitAndRun, [yes], "Hit & Run Indicator NOT Yes for Vehicle Unit Type of 99-Unknown/Hit&Run", RuleIssueSeverity.warning).when(
+            new FieldValueCondition(unitType.unitTypeUnit, ComparisonOperator.equals, "99")
+        ),
         new NumberRangeFieldRule(vehicle.vehicleOccupantCount, 1, 99, "Zero only accepted for a Parked MV").when(isNotParked),
 
         // a motor vehicle that stayed owes what identifies it; any other unit that stayed is warned of what it lacks
@@ -361,6 +397,12 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         new PatternFieldRule(insurance.insuranceEstimatedDamage, wholeNumberPattern, "Estimated Vehicle Damage must be a whole number"),
         new NumberRangeFieldRule(insurance.insuranceEstimatedDamage, 0, 9000000, "Estimated Vehicle Damage must be between 0 and 9,000,000"),
         new RequiredFieldRule(insurance.insuranceTowed, "Towed is required"),
+        FieldConditionRule.oneOf(insurance.insuranceTowed, ["1"], "Towed inconsistent with Extent of Damage").when(
+            new FieldValueCondition(vehicle.vehicleDamageExtent, ComparisonOperator.equals, "03")
+        ),
+        FieldConditionRule.blank(insurance.insuranceTowedBy, "Towed is No with Towed By not blank", RuleIssueSeverity.warning).when(
+            new FieldValueCondition(insurance.insuranceTowed, ComparisonOperator.equals, "3")
+        ),
         new RequiredFieldRule(insurance.insuranceTowedBy, "Towed By blank with Towed indicated", RuleIssueSeverity.warning).when(
             new FieldValueCondition(insurance.insuranceTowed, ComparisonOperator.in, ["1", "2"])
         ),
@@ -379,11 +421,22 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
 
         // damage, unit type, events and roadway
         new RequiredFieldRule(damage.damageInitialPointOfContact, "Initial Point of Contact is required"),
+        new DistinctFieldsRule([
+            damage.damageInitialPointOfContact,
+            damage.damageAreaOne, damage.damageAreaTwo, damage.damageAreaThree, damage.damageAreaFour,
+            damage.damageAreaFive, damage.damageAreaSix, damage.damageAreaSeven, damage.damageAreaEight,
+            damage.damageAreaNine, damage.damageAreaTen, damage.damageAreaEleven, damage.damageAreaTwelve
+        ], "Damage Area duplicated"),
         new RequiredFieldRule(unitType.unitTypeEmergencyVehicleUse, "Emergency Vehicle Use is required"),
         new RequiredFieldRule(unitType.unitTypeSpecialFunction, "Special Function of MV is missing", RuleIssueSeverity.warning),
+        FieldConditionRule.oneOf(unitType.unitTypeSpecialFunction, emergencyFunctions, "Special Function and Emergency Vehicle Use do not agree", RuleIssueSeverity.warning).when(
+            new FieldValueCondition(unitType.unitTypeEmergencyVehicleUse, ComparisonOperator.in, ["01", "02", "03", "04"])
+        ),
         new RequiredFieldRule(events.eventsMostHarmful, "Most Harmful Event is required"),
         new RequiredFieldRule(events.eventsSequenceFirst, "First Sequence of Events is required").when(isRoadway),
         new RequiredFieldRule(roadway.roadwayTrafficControlDeviceFirst, "Traffic Control Device is required"),
+        new DistinctFieldsRule(trafficControlDevices, "Traffic Control Device already entered"),
+        ...trafficControlDevices.map(device => FieldConditionRule.noneOf(device, [otherPavementMarkings], "24-Other Pavement Markings should only be used if the pavement markings were involved in or related to the collision. Otherwise choose 00-No Controls", RuleIssueSeverity.warning)),
         new RequiredFieldRule(roadway.roadwayAlignment, "Roadway Horizontal Alignment is missing", RuleIssueSeverity.warning),
         new RequiredFieldRule(roadway.roadwayGrade, "Roadway Grade is missing", RuleIssueSeverity.warning),
         new RequiredFieldRule(roadway.roadwayVehicleContributingCircumstances, "Contributing Circumstances - Vehicle is required"),

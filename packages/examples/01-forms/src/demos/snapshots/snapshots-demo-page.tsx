@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { FButton } from "@forms/core";
-import { AuditRecord, IReportViewerComponent, IReportViewerDataManager, ReportViewer } from "@forms/report-viewer";
+import { IReportViewerComponent, IReportViewerDataManager, AuditRecord, ReportViewer } from "@forms/report-viewer";
 
 import SnapshotStorePanel, { IStoreCall } from "./snapshot-store-panel";
 import AuditLog from "../audit/audit-log";
