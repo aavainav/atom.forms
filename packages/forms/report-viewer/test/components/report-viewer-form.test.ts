@@ -436,7 +436,7 @@ describe("ReportViewerForm", () => {
 
     describe("discarding changes", () => {
         it("has the host forget the report as it was left, through the handle", async () => {
-            const snapshots = { clear: vi.fn(async () => undefined), getKey: vi.fn(async () => ({}) as CryptoKey), read: vi.fn(async () => undefined), write: vi.fn(async (_text: string) => undefined) };
+            const snapshots = { maxAge: Infinity, clear: vi.fn(async () => undefined), getKey: vi.fn(async () => ({}) as CryptoKey), read: vi.fn(async () => undefined), write: vi.fn(async (_text: string) => undefined) };
             const { ref } = mount({ dataManager: { snapshots } });
             await settle();
 

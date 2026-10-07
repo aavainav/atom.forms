@@ -49,9 +49,10 @@ function Harness({ controllers, dataManager, held, onError }: IHarnessProps): nu
 /** The key a host hands over, which the stand-in cipher never looks inside. */
 const key = {} as CryptoKey;
 
-/** A host's store, holding the snapshot given, as the text the stand-in cipher makes of it. */
-function store(held?: ISessionSnapshot) {
+/** A host's store, holding the snapshot given, as the text the stand-in cipher makes of it; it keeps one for ever unless told otherwise. */
+function store(held?: ISessionSnapshot, maxAge = Infinity) {
     return {
+        maxAge,
         clear: vi.fn(async () => undefined),
         getKey: vi.fn(async () => key),
         read: vi.fn(async () => held && JSON.stringify(held)),
@@ -280,6 +281,38 @@ describe("useSessionSnapshots", () => {
             expect(snapshots.clear).toHaveBeenCalledTimes(1);
             expect(notificationService.showNotification).toHaveBeenCalledWith(expect.objectContaining({ message: "Unsaved changes from an earlier session were out of date, and were discarded.", type: "warning" }));
             expect(getAuditController(controllers).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "stale" }));
+        });
+
+        it("discards a snapshot older than the host keeps them without asking, says so, and tells the audit it expired", async () => {
+            vi.setSystemTime(1_000_000);
+            const snapshots = store({ ...kept, takenAt: 1_000_000 - 61_000 }, 60_000);
+            const { controllers, modals, notificationService } = mount(snapshots);
+            await settle();
+            await settle();
+
+            expect(modals).toEqual([]);
+            expect(snapshots.clear).toHaveBeenCalledTimes(1);
+            expect(notificationService.showNotification).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining("had expired"), type: "warning" }));
+            expect(getAuditController(controllers).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "expired", takenAt: 1_000_000 - 61_000 }));
+        });
+
+        it("offers a snapshot still within the age the host keeps them for", async () => {
+            vi.setSystemTime(1_000_000);
+            const snapshots = store({ ...kept, takenAt: 1_000_000 - 59_000 }, 60_000);
+            const { modals } = mount(snapshots);
+            await settle();
+
+            expect(modals[0]).toEqual(expect.objectContaining({ title: "Resume where you left off?" }));
+        });
+
+        it("discards another report's snapshot as another report's, however old it is", async () => {
+            vi.setSystemTime(1_000_000);
+            const snapshots = store(kept, 60_000);
+            const { notificationService } = mount(snapshots, "other");
+            await settle();
+            await settle();
+
+            expect(notificationService.showNotification).toHaveBeenCalledWith(expect.objectContaining({ message: "Unsaved changes to another report were discarded." }));
         });
 
         it("discards another report's snapshot without asking, says so, and records nothing of it", async () => {

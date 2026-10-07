@@ -27,6 +27,9 @@ export interface IPresetSkip {
     readonly reason: "answered" | "locked";
 }
 
+/** Why a kept session was discarded: `declined` by the user, `expired` past the host's `maxAge`, or `stale` because the record moved on since. */
+export type SessionDiscardReason = "declined" | "expired" | "stale";
+
 /** Every kind of record and what it carries beyond `at` and `form`, including the kinds other packages report. Records name the fields touched, never what they held. */
 export interface IAuditRecordMap extends IControllerActivityMap, WithChangedFields<IFormActivityMap> {
     /** Edits settled. `fields` are data-contract paths, such as `violatorSex` or `additionalViolations[1].violationDescription`. */
@@ -59,8 +62,8 @@ export interface IAuditRecordMap extends IControllerActivityMap, WithChangedFiel
     "save-failed": Record<never, never>;
     /** The form was saved. */
     "saved": Record<never, never>;
-    /** A session the host kept was discarded: `declined` by the user, or `stale` because the record moved on since. `takenAt` is when it was kept. */
-    "session-discarded": { readonly reason: "declined" | "stale"; readonly takenAt: number };
+    /** A session the host kept was discarded, and why. `takenAt` is when it was kept. */
+    "session-discarded": { readonly reason: SessionDiscardReason; readonly takenAt: number };
     /** The form's status changed while it was open. */
     "status-changed": { readonly from: FormStatus; readonly to: FormStatus };
     /** The form was validated. `fields` are the names of the failing fields, without repeats. */

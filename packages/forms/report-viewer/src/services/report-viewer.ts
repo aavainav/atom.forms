@@ -75,6 +75,9 @@ export interface ISessionSnapshot {
 
 /** Where the host keeps the report as the user left it, one per record: encrypted text it cannot read, and the key to it. */
 export interface ISessionSnapshotStore {
+    /** How long, in milliseconds, a snapshot may wait to be resumed; an older one is discarded as it is read. The agency's to choose: about 72 hours covers days off between shifts, and `Infinity` keeps one until it is resumed or cleared. */
+    readonly maxAge: number;
+
     /** Forgets the snapshot, once the report is saved or the user declines it. */
     clear(): Promise<void>;
     /** The key snapshots are encrypted with: one the agency's server gives the officer, held in memory, never kept beside them. */

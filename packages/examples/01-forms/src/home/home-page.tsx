@@ -45,6 +45,11 @@ const demoRoutes: ReadonlyArray<{ readonly description: string; readonly path: s
         title: "Review"
     },
     {
+        description: "The report as the officer left it: kept as they work, offered back on reopening, expired past the host's maxAge, out of date once saved elsewhere, and cleared by a save, a discard or signing out.",
+        path: "/demo/snapshots",
+        title: "Session Snapshots"
+    },
+    {
         description: "A report reaches the viewer in one status and leaves it in another, moved once: a crash report from draft to approved by the officer and then the reviewer, and a citation from draft to issued.",
         path: "/demo/workflow",
         title: "Workflow"

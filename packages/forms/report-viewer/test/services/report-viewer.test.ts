@@ -486,7 +486,7 @@ describe("ReportViewerService", () => {
         function keeping(write?: (data: IReportData) => Promise<void>, clear: () => Promise<void> = async () => undefined) {
             const { manager, write: written } = host(write);
             const spy = vi.fn(clear);
-            const snapshots: ISessionSnapshotStore = { clear: spy, getKey: async () => ({}) as CryptoKey, read: async () => undefined, write: async () => undefined };
+            const snapshots: ISessionSnapshotStore = { maxAge: Infinity, clear: spy, getKey: async () => ({}) as CryptoKey, read: async () => undefined, write: async () => undefined };
 
             return { clear: spy, manager: { ...manager, snapshots }, write: written };
         }

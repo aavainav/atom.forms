@@ -31,6 +31,7 @@ export function logDataManager<TData extends object>(manager: IReportViewerDataM
         ...(preferences ? { preferences: { read: wrap("preferences.read", preferences.read.bind(preferences), log), write: wrap("preferences.write", preferences.write.bind(preferences), log) } } : {}),
         ...(snapshots ? {
             snapshots: {
+                maxAge: snapshots.maxAge,
                 clear: wrap("snapshots.clear", snapshots.clear.bind(snapshots), log),
                 // the call is logged, never the key it answers with
                 getKey: async () => {

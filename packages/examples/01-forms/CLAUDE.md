@@ -28,6 +28,7 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | [src/demos/preferences/](src/demos/preferences/) | `/demo/preferences` — `onPreferencesChanged`: star a violation in the S438's selector and the new preferences appear in the log beside it. |
 | [src/demos/presets/](src/demos/presets/) | `/demo/presets` — a form opened in a chosen state beside the presets the host gives for it and a live audit log narrowed to what a preset raises. See *The presets demo* below. |
 | [src/demos/workflow/](src/demos/workflow/) | `/demo/workflow` — a crash report (TR-310) moved from draft to approved by an officer and then a reviewer, and a citation (S438) from draft to issued. See *The workflow demo* below. |
+| [src/demos/snapshots/](src/demos/snapshots/) | `/demo/snapshots` — session snapshots on the S438 the host holds: the store's state and calls beside the form, and a control for each case. See *The snapshots demo* below. |
 | [src/demos/review/](src/demos/review/) | `/demo/review` — a reviewer comments on the public contact/warning form and an officer resolves the comments, both working from the same comments and audit history, held in memory the way a host's database would hold them. |
 | [vite.config.ts](vite.config.ts) | Port 3002, react plugin, and the Sass deprecation categories silenced for Bootstrap 5.3. |
 
@@ -37,7 +38,7 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | --- | --- | --- |
 | `/` | `HomePage` — the index route | [src/home/home-module.ts](src/home/home-module.ts) |
 | `/ga/utc` · `/ok/parking` · `/ok/traffic` · `/sc/432` · `/sc/s438` · `/sc/tr310` | **one** `FormRoutePage`, resolving its identity from the matched path | [src/forms/forms-module.ts](src/forms/forms-module.ts) |
-| `/demo/audit` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/workflow` | the demo pages | [src/demos/](src/demos/) |
+| `/demo/audit` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/snapshots` · `/demo/workflow` | the demo pages | [src/demos/](src/demos/) |
 | `*` | `NotFound` | `@forms/workbench` |
 
 Every route is a **child** of the workbench's `"app"` root route, registered through
@@ -190,7 +191,8 @@ data" leave them be. Each is marked `isPersonal` as it is kept, which is what li
 **The report as the officer left it** is kept encrypted, under `example-data:<name>@<version>:snapshot`, so a reload
 offers to resume it; `clearExampleData` clears it too. The key is a stand-in: fixed bytes in `example-data.ts`, imported
 with `@common/crypto`'s `importKey`, where a real host would fetch one from its server after sign-in and hold it in
-memory. A real key never sits in code.
+memory. A real key never sits in code. Its `maxAge` is 12 hours (`snapshotMaxAge`), so a demo session never trips it;
+the report viewer recommends about 72 hours for an agency.
 
 `readOnlyFields` is **typed against each form's own contract** — the table's entries go through a `defineForm<TData>`
 helper for exactly that, so a misspelled key is a compile error rather than a lock that silently does nothing.
@@ -242,6 +244,28 @@ report is **in review**, the only status a reviewer can comment in. Switching ro
 the viewer (the mode is applied as the form loads), and the comments and history survive it -- which is what shows they
 came back through `read()`. The user fields -- name, badge ID, rank and agency -- become the `settings.user` the records and comments are
 attributed to, so the whole actor can be seen on the Audit history and Comments tabs of the report data dialog.
+
+## The snapshots demo plays out every case of the report as the officer left it
+
+[snapshots-demo-page.tsx](src/demos/snapshots/snapshots-demo-page.tsx) opens the S438 the host holds (`?record=held`,
+fixed, so the url plays no part) through the sandbox's own sessionStorage store, wrapped so its `maxAge` is the one
+chosen on the page and every call is logged. [snapshot-store-panel.tsx](src/demos/snapshots/snapshot-store-panel.tsx)
+shows what the store holds -- empty, or a snapshot with its age and how long until it expires -- and the calls; the
+`AuditLog` beside it is narrowed to `form-closed`, `saved`, `session-discarded` and `session-restored`.
+
+- **The host cannot read a snapshot**, so the demo times it from when the store wrote it, kept in sessionStorage beside
+  it (`example-data:snapshot-demo:written-at`) so a real reload still knows its age. A write lands about 3.5s after the
+  last keystroke: the audit's `fields-edited`, raised after 1.5s of quiet, is a change too.
+- **maxAge**: 30 seconds (to watch one expire), 2 minutes, 72 hours (recommended, and the default) or never. It applies
+  the next time the report opens, since the viewer reads its store as it mounts.
+- **Close and reopen** remounts the viewer without discarding, as a crash, a closed tab or a reload would: the resume
+  prompt, with Resume and Discard, or the expired notice once the age has passed.
+- **Another device saves** writes the record back a revision on under the open report, so reopening says it is out of date.
+- **Discard changes** is the handle's `discardChanges()`, as a host's own prompt answered would call it; Save in the
+  header clears it too.
+- **Sign out** unmounts the viewer, then clears the store in an effect, so a write already due cannot land after the
+  clear; signing back in offers nothing.
+- **Start over** clears the record, the snapshot and the log.
 
 ## The workflow demo moves a report once per session
 

@@ -13,6 +13,7 @@ import { bootstrapper as FormModeDemoBootstrapper } from "./demos/form-mode";
 import { bootstrapper as PreferencesDemoBootstrapper } from "./demos/preferences";
 import { bootstrapper as PresetsDemoBootstrapper } from "./demos/presets";
 import { bootstrapper as ReviewDemoBootstrapper } from "./demos/review";
+import { bootstrapper as SnapshotsDemoBootstrapper } from "./demos/snapshots";
 import { bootstrapper as WorkflowDemoBootstrapper } from "./demos/workflow";
 import { bootstrapper as FormsBootstrapper } from "./forms";
 import { bootstrapper as HomeBootstrapper } from "./home";
@@ -35,6 +36,7 @@ await WorkbenchBootstrapper.start({
         PublicContactOrWarningFormBootstrapper,
         ReviewDemoBootstrapper,
         S438CitationFormBootstrapper,
+        SnapshotsDemoBootstrapper,
         TR310CrashFormBootstrapper,
         WorkflowDemoBootstrapper,
     ],

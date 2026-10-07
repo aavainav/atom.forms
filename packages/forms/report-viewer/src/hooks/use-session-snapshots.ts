@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { openJson, sealJson } from "@common/crypto";
 import { useService } from "@common/react";
-import { getAuditController } from "@forms/audit";
+import { getAuditController, SessionDiscardReason } from "@forms/audit";
 import { IControllerManager } from "@forms/core";
 
 import { IInitialForm, IModalService, INotificationService, IReportViewerDataManager, IReportViewerService, ISessionSnapshot } from "../services";
@@ -111,7 +111,7 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
             await store.clear();
         };
 
-        const discard = async (snapshot: ISessionSnapshot, reason: "declined" | "stale"): Promise<void> => {
+        const discard = async (snapshot: ISessionSnapshot, reason: SessionDiscardReason): Promise<void> => {
             getAuditController(controllers).recordSessionDiscarded(snapshot.takenAt, reason);
             await store.clear();
         };
@@ -152,6 +152,15 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
             if (match === "other") {
                 notificationService.showNotification({ type: "warning", message: "Unsaved changes to another report were discarded." });
                 store.clear()
+                    .catch(() => onErrorRef.current("The report as you left it could not be cleared."))
+                    .finally(() => { isReady = true; });
+                return;
+            }
+
+            // kept longer than the host keeps unsaved changes for
+            if (Date.now() - snapshot.takenAt > store.maxAge) {
+                notificationService.showNotification({ type: "warning", message: `Unsaved changes from ${new Date(snapshot.takenAt).toLocaleString()} had expired, and were discarded.` });
+                discard(snapshot, "expired")
                     .catch(() => onErrorRef.current("The report as you left it could not be cleared."))
                     .finally(() => { isReady = true; });
                 return;

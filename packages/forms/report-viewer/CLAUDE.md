@@ -82,7 +82,7 @@ interface IReportViewerDataManager<TData extends object = IReportData> {
     writeBundle?(bundle: IReportBundle): Promise<void>;                      // everything, on Save, in place of write
     writeComments?(comments: ReadonlyArray<IReviewComment>): Promise<void>;  // all the comments, on every change
     readonly preferences?: IUserPreferencesStore;                           // { read(), write(preferences) }: the user's own settings
-    readonly snapshots?: ISessionSnapshotStore;                             // { read(), write(text), clear(), getKey() }: the report as the user left it, encrypted
+    readonly snapshots?: ISessionSnapshotStore;                             // { maxAge, read(), write(text), clear(), getKey() }: the report as the user left it, encrypted
 }
 
 interface IReadDataResult<TData extends object = IReportData> extends IPopulateData<TData> {
@@ -195,7 +195,7 @@ instance methods now -- not free functions -- so `ReportViewerModule.configure` 
 
 ## Session snapshots
 
-A host with `dataManager.snapshots` (`ISessionSnapshotStore`: `read`, `write`, `clear` and `getKey`, one per record) gets the report
+A host with `dataManager.snapshots` (`ISessionSnapshotStore`: `maxAge`, `read`, `write`, `clear` and `getKey`, one per record) gets the report
 kept **as the user left it**, to resume after a crash or a closed tab. `useSessionSnapshots`, called by
 `ReportViewerForm`, does all of it:
 
@@ -224,11 +224,27 @@ kept **as the user left it**, to resume after a crash or a closed tab. `useSessi
   - `other` -- another form or version, another record, or a new report against a saved one (a saved report has a
     revision, a new one never does): discarded with an "another report" notice and **no audit record**, since it was
     never this report's. A host keeping one snapshot per record only meets it through its new-report slot.
+
+  Past that, a snapshot of this report older than the store's `maxAge` is discarded with an "expired" notice and
+  `session-discarded` (`expired`), ahead of the revision check.
+- **How long is the host's to choose: `maxAge` is required.** Retention is agency policy -- CJIS, records retention --
+  and the viewer cannot know it: a silent "forever" keeps PII nobody chose to keep, and a silent day throws away an
+  officer's work over a long weekend. `Infinity` keeps one until it is resumed or cleared, and says so in the host's
+  code. What we recommend:
+  - **About 72 hours**, enough to cover days off between shifts. A snapshot only bridges the gap between the last save
+    and an interrupted session, so it never needs to last as long as the report takes to write.
+  - **Clear snapshots on sign-out**, and keep them on the agency's server where that can be done; a shared MDT keeps
+    one for the next officer's session otherwise, encrypted or not.
+  - **Save drafts for a long report** -- a crash report written over days or weeks -- rather than relying on the
+    snapshot: every save clears it, and a saved draft is the host's record, kept by its own rules.
+
+  `maxAge` is checked only as a snapshot is **read**: one never opened again stays wherever the host keeps it.
+  Deleting PII at rest is the host's -- a TTL on a server-side store, and the clear on sign-out.
 - **Resuming** (`resumeSnapshot`) applies the variant, populates the data over the loaded record in **one** update with
   `reason: { kind: "session-restored", takenAt }` -- left dirty, so the unsaved-changes guard still warns -- then
   `restoreSnapshot`, then navigates to the field. Status and workflow history are not restored: a snapshot exists only
   while the form is unsaved, and a status changes only with a save.
-- **The audit** records `session-restored` (with the fields it changed) and `session-discarded` (`declined` or `stale`).
+- **The audit** records `session-restored` (with the fields it changed) and `session-discarded` (`declined`, `expired` or `stale`).
 - The data manager is read through a ref, so a host rebuilding it on every render is not offered the snapshot twice.
   "Start a new form" writes over the record's snapshot in the same store; the unsaved-changes guard has asked by then.
 - **A deliberate discard is the host's to say.** Its own unsaved-changes prompt is the only place a user chooses to

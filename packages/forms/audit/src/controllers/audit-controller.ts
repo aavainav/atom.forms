@@ -1,7 +1,7 @@
 import { IEvent, IEventListener, EventEmitter } from "@common/event-emitter";
 import { IControllerChangedEventArgs, IControllerManager, IPrintController, IRulesController, ISnapshotController, ActivityEventArgs, Controller, ControllerKey, FormModel, RegisterController } from "@forms/core";
 
-import { IAuditFormIdentity, IPresetSkip, AuditRecord, AuditRecordDetail } from "../models/audit-record";
+import { IAuditFormIdentity, IPresetSkip, AuditRecord, AuditRecordDetail, SessionDiscardReason } from "../models/audit-record";
 import { getChangedPaths } from "../utils/changed-paths";
 
 declare module "@forms/core" {
@@ -52,8 +52,8 @@ export interface IAuditController extends ISnapshotController<"audit"> {
     recordSaved(): void;
     /** Records that saving the form failed. */
     recordSaveFailed(): void;
-    /** Records that a session the host kept was discarded: declined by the user, or out of date. */
-    recordSessionDiscarded(takenAt: number, reason: "declined" | "stale"): void;
+    /** Records that a session the host kept was discarded: declined by the user, expired, or out of date. */
+    recordSessionDiscarded(takenAt: number, reason: SessionDiscardReason): void;
 }
 
 /** Gets the audit controller, which core's manager has no accessor for. */
@@ -185,7 +185,7 @@ export class AuditController extends Controller implements IAuditController {
         this.raise({ kind: "save-failed" });
     }
 
-    public recordSessionDiscarded(takenAt: number, reason: "declined" | "stale"): void {
+    public recordSessionDiscarded(takenAt: number, reason: SessionDiscardReason): void {
         this.raise({ kind: "session-discarded", reason, takenAt });
     }
 

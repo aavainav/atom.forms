@@ -207,6 +207,7 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
         },
         // the report as the officer left it, kept encrypted beside the record so a reload offers to resume it
         snapshots: {
+            maxAge: snapshotMaxAge,
             clear: async () => sessionStorage.removeItem(getSnapshotKey(form.identity)),
             getKey: getSandboxKey,
             read: async () => sessionStorage.getItem(getSnapshotKey(form.identity)) ?? undefined,
@@ -331,6 +332,9 @@ function readPreferences(): IUserPreferences | undefined {
 
     return result?.success ? result.data : undefined;
 }
+
+/** How long this host keeps unsaved changes to resume: half a day, so a demo session never trips it. A real agency chooses its own; about 72 hours covers days off. */
+const snapshotMaxAge = 12 * 60 * 60 * 1000;
 
 /** Stands in for the key an agency's server hands an officer after sign-in, held in memory only; a real key never sits in code. */
 const sandboxKeyBytes = new Uint8Array([
