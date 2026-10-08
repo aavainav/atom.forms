@@ -1,8 +1,7 @@
 import React from "react";
-import { ISectionBinding, FFormStackPanel, FLabel, FSection } from "@forms/core";
+import { ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { BaseIntersectionSectionModel } from "../../models/collision-page/base-intersection-section";
-import { TextField } from "../fields";
 
 interface IBaseIntersectionSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -17,10 +16,10 @@ export const BaseIntersectionSection = ({ binding }: IBaseIntersectionSectionPro
         <FSection>
             <FLabel fontSize="6"><span className="fw-bold">BASE ROUTE CATEGORY / BASE INTERSECTION</span></FLabel>
             <FFormStackPanel height={44} direction="horizontal">
-                <TextField field={section.getCategory()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.category, value)} />
-                <TextField field={section.getAuxiliary()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.auxiliary, value)} />
-                <TextField field={section.getRouteNumber()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.routeNumber, value)} />
-                <TextField field={section.getRouteName()} width={320} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.routeName, value)} />
+                <FTextField field={section.getCategory()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.category, value)} />
+                <FTextField field={section.getAuxiliary()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.auxiliary, value)} />
+                <FTextField field={section.getRouteNumber()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.routeNumber, value)} />
+                <FTextField field={section.getRouteName()} width={320} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.routeName, value)} />
             </FFormStackPanel>
         </FSection>
     );

@@ -1,8 +1,7 @@
 import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { NarrativeSectionModel } from "../../models/narrative-page/narrative-section";
-import { TextField } from "../fields";
 
 interface INarrativeSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -16,8 +15,8 @@ export const NarrativeSection = ({ binding }: INarrativeSectionProps): React.JSX
     return (
         <FSection>
             <FFormStackPanel direction="vertical">
-                <TextField field={section.getText()} height={240} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.text, value)} />
-                <TextField field={section.getAmendedOrCorrectedNotes()} height={90} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.amendedOrCorrectedNotes, value)} />
+                <FTextField field={section.getText()} height={240} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.text, value)} />
+                <FTextField field={section.getAmendedOrCorrectedNotes()} height={90} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.amendedOrCorrectedNotes, value)} />
             </FFormStackPanel>
         </FSection>
     );

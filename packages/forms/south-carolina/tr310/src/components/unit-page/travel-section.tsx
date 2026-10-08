@@ -1,10 +1,9 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { TravelSectionModel } from "../../models/unit-page/travel-section";
 import { ITR310Service } from "../../services";
-import { CodeBox, TextField } from "../fields";
 
 interface ITravelSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -22,7 +21,8 @@ export const TravelSection = ({ binding }: ITravelSectionProps): React.JSX.Eleme
     return (
         <FSection>
             <FFormStackPanel height={44} direction="horizontal">
-                <CodeBox
+                <FSelectField
+                    format="valueOnly"
                     field={section.getDirection()}
                     label={section.getDirection().label}
                     load={loadDirectionOptions}
@@ -30,7 +30,8 @@ export const TravelSection = ({ binding }: ITravelSectionProps): React.JSX.Eleme
                     borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.direction, value)}
                 />
-                <CodeBox
+                <FSelectField
+                    format="valueOnly"
                     field={section.getSpeedRelated()}
                     label={section.getSpeedRelated().label}
                     load={loadSpeedOptions}
@@ -38,8 +39,8 @@ export const TravelSection = ({ binding }: ITravelSectionProps): React.JSX.Eleme
                     borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.speedRelated, value)}
                 />
-                <TextField field={section.getEstimatedSpeed()} width={110} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.estimatedSpeed, value)} />
-                <TextField field={section.getSpeedLimit()} width={110} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.speedLimit, value)} />
+                <FTextField field={section.getEstimatedSpeed()} width={110} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.estimatedSpeed, value)} />
+                <FTextField field={section.getSpeedLimit()} width={110} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.speedLimit, value)} />
             </FFormStackPanel>
         </FSection>
     );

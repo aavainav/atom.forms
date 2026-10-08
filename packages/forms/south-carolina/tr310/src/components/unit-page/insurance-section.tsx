@@ -1,10 +1,9 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { InsuranceSectionModel } from "../../models/unit-page/insurance-section";
 import { ITR310Service } from "../../services";
-import { CodeBox, TextField } from "../fields";
 
 interface IInsuranceSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -22,8 +21,9 @@ export const InsuranceSection = ({ binding }: IInsuranceSectionProps): React.JSX
     return (
         <FSection>
             <FFormStackPanel height={44} direction="horizontal">
-                <TextField field={section.getCompany()} width={280} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.company, value)} />
-                <CodeBox
+                <FTextField field={section.getCompany()} width={280} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.company, value)} />
+                <FSelectField
+                    format="valueOnly"
                     field={section.getCdlRequired()}
                     label={section.getCdlRequired().label}
                     load={loadCdlOptions}
@@ -31,7 +31,8 @@ export const InsuranceSection = ({ binding }: IInsuranceSectionProps): React.JSX
                     borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.cdlRequired, value)}
                 />
-                <CodeBox
+                <FSelectField
+                    format="valueOnly"
                     field={section.getTowed()}
                     label={section.getTowed().label}
                     load={loadTowOptions}
@@ -39,8 +40,8 @@ export const InsuranceSection = ({ binding }: IInsuranceSectionProps): React.JSX
                     borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.towed, value)}
                 />
-                <TextField field={section.getTowedBy()} width={240} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.towedBy, value)} />
-                <TextField field={section.getEstimatedDamage()} width={120} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.estimatedDamage, value)} />
+                <FTextField field={section.getTowedBy()} width={240} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.towedBy, value)} />
+                <FTextField field={section.getEstimatedDamage()} width={120} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.estimatedDamage, value)} />
             </FFormStackPanel>
         </FSection>
     );

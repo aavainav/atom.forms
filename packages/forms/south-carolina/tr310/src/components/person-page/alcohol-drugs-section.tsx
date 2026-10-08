@@ -1,10 +1,9 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FLabel, FSection } from "@forms/core";
+import { ISectionBinding, FFormStackPanel, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { AlcoholDrugsSectionModel } from "../../models/person-page/alcohol-drugs-section";
 import { ITR310Service } from "../../services";
-import { CodeBox, TextField } from "../fields";
 
 interface IAlcoholDrugsSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -26,7 +25,8 @@ export const AlcoholDrugsSection = ({ binding }: IAlcoholDrugsSectionProps): Rea
         <FSection>
             <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">ALCOHOL / DRUGS</span></FLabel>
             <FFormStackPanel height={44} direction="horizontal">
-                <CodeBox
+                <FSelectField
+                    format="valueOnly"
                     field={section.getSuspectedUse()}
                     label={section.getSuspectedUse().label}
                     load={loadSuspectedOptions}
@@ -34,7 +34,8 @@ export const AlcoholDrugsSection = ({ binding }: IAlcoholDrugsSectionProps): Rea
                     borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.suspectedUse, value)}
                 />
-                <CodeBox
+                <FSelectField
+                    format="valueOnly"
                     field={section.getAlcoholTestStatus()}
                     label={section.getAlcoholTestStatus().label}
                     load={loadTestStatusOptions}
@@ -42,7 +43,8 @@ export const AlcoholDrugsSection = ({ binding }: IAlcoholDrugsSectionProps): Rea
                     borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.alcoholTestStatus, value)}
                 />
-                <CodeBox
+                <FSelectField
+                    format="valueOnly"
                     field={section.getAlcoholTestType()}
                     label={section.getAlcoholTestType().label}
                     load={loadAlcoholTypeOptions}
@@ -50,8 +52,9 @@ export const AlcoholDrugsSection = ({ binding }: IAlcoholDrugsSectionProps): Rea
                     borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.alcoholTestType, value)}
                 />
-                <TextField field={section.getBloodAlcoholContent()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.bloodAlcoholContent, value)} />
-                <CodeBox
+                <FTextField field={section.getBloodAlcoholContent()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.bloodAlcoholContent, value)} />
+                <FSelectField
+                    format="valueOnly"
                     field={section.getDrugTestStatus()}
                     label={section.getDrugTestStatus().label}
                     load={loadTestStatusOptions}
@@ -59,7 +62,8 @@ export const AlcoholDrugsSection = ({ binding }: IAlcoholDrugsSectionProps): Rea
                     borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.drugTestStatus, value)}
                 />
-                <CodeBox
+                <FSelectField
+                    format="valueOnly"
                     field={section.getDrugTestType()}
                     label={section.getDrugTestType().label}
                     load={loadDrugTypeOptions}
@@ -67,7 +71,8 @@ export const AlcoholDrugsSection = ({ binding }: IAlcoholDrugsSectionProps): Rea
                     borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.drugTestType, value)}
                 />
-                <CodeBox
+                <FSelectField
+                    format="valueOnly"
                     field={section.getDrugTestResult()}
                     label={section.getDrugTestResult().label}
                     load={loadDrugResultOptions}

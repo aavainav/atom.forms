@@ -1,11 +1,10 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { IOptionValue, ISectionBinding, FBorder, FFieldCheckbox, FFieldControl, FFieldSelect, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import { IOptionValue, ISectionBinding, FBorder, FFieldCheckbox, FFieldControl, FFieldSelect, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { CollisionSectionModel } from "../../models/collision-page/collision-section";
 import { tr310TimeMask } from "../../models/tr310-formats";
 import { ITR310Service } from "../../services";
-import { CodeBox, TextField } from "../fields";
 
 interface ICollisionSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -26,7 +25,7 @@ export const CollisionSection = ({ binding }: ICollisionSectionProps): React.JSX
     return (
         <FSection>
             <FFormStackPanel height={44} direction="horizontal">
-                <TextField field={section.getDate()} width={120} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.date, value)} />
+                <FTextField field={section.getDate()} width={120} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.date, value)} />
                 <FTextField field={section.getTime()} mask={tr310TimeMask} width={100} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.time, value)} />
                 <FFieldControl width={180} label={county.label} labelFor={county.id} borderEdges={["top", "left"]}>
                     <FFieldSelect
@@ -40,10 +39,11 @@ export const CollisionSection = ({ binding }: ICollisionSectionProps): React.JSX
                         onChange={(value) => binding.setValue(section.county, value as IOptionValue)}
                     />
                 </FFieldControl>
-                <TextField field={section.getCityOrTown()} width={260} maxlength={100} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.cityOrTown, value)} />
+                <FTextField field={section.getCityOrTown()} width={260} maxlength={100} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.cityOrTown, value)} />
             </FFormStackPanel>
             <FFormStackPanel height={44} direction="horizontal">
-                <CodeBox
+                <FSelectField
+                    format="valueOnly"
                     field={section.getSecondaryCrash()}
                     label={section.getSecondaryCrash().label}
                     load={loadYesNoUnknownOptions}
@@ -51,7 +51,8 @@ export const CollisionSection = ({ binding }: ICollisionSectionProps): React.JSX
                     borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.secondaryCrash, value)}
                 />
-                <CodeBox
+                <FSelectField
+                    format="valueOnly"
                     field={section.getPrivatePropertyCollision()}
                     label={section.getPrivatePropertyCollision().label}
                     load={loadYesNoUnknownOptions}
@@ -59,7 +60,8 @@ export const CollisionSection = ({ binding }: ICollisionSectionProps): React.JSX
                     borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.privatePropertyCollision, value)}
                 />
-                <CodeBox
+                <FSelectField
+                    format="valueOnly"
                     field={section.getTotalDamageOverThreshold()}
                     label={section.getTotalDamageOverThreshold().label}
                     load={loadYesNoUnknownOptions}

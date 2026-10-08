@@ -1,10 +1,9 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { IOptionValue, ISectionBinding, FFieldControl, FFieldSelect, FFormStackPanel, FSection, setOptionWithDependents } from "@forms/core";
+import { IOptionValue, ISectionBinding, FFieldControl, FFieldSelect, FFormStackPanel, FSection, FSelectField, FTextField, setOptionWithDependents } from "@forms/core";
 
 import { VehicleSectionModel } from "../../models/unit-page/vehicle-section";
 import { ITR310Service } from "../../services";
-import { CodeBox, TextField } from "../fields";
 
 interface IVehicleSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -38,7 +37,8 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
     return (
         <FSection>
             <FFormStackPanel height={44} direction="horizontal">
-                <CodeBox
+                <FSelectField
+                    format="valueOnly"
                     field={section.getStatus()}
                     label={section.getStatus().label}
                     load={loadStatusOptions}
@@ -46,7 +46,7 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
                     borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.status, value)}
                 />
-                <TextField field={section.getPlateNumber()} width={170} maxlength={8} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.plateNumber, value)} />
+                <FTextField field={section.getPlateNumber()} width={170} maxlength={8} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.plateNumber, value)} />
                 <FFieldControl width={80} label={state.label} labelFor={state.id} borderEdges={["top", "left"]}>
                     <FFieldSelect
                         id={state.id}
@@ -59,9 +59,10 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
                         onChange={(value) => binding.setValue(section.state, value as IOptionValue)}
                     />
                 </FFieldControl>
-                <TextField field={section.getPlateExpires()} width={100} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.plateExpires, value)} />
-                <TextField field={section.getIdentificationNumber()} width={230} maxlength={17} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.identificationNumber, value)} />
-                <CodeBox
+                <FTextField field={section.getPlateExpires()} width={100} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.plateExpires, value)} />
+                <FTextField field={section.getIdentificationNumber()} width={230} maxlength={17} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.identificationNumber, value)} />
+                <FSelectField
+                    format="valueOnly"
                     field={section.getDamageExtent()}
                     label={section.getDamageExtent().label}
                     load={loadDamageExtentOptions}
@@ -71,7 +72,8 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
                 />
             </FFormStackPanel>
             <FFormStackPanel height={44} direction="horizontal">
-                <CodeBox
+                <FSelectField
+                    format="valueOnly"
                     field={section.getHitAndRun()}
                     label={section.getHitAndRun().label}
                     load={loadHitAndRunOptions}
@@ -79,7 +81,7 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
                     borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.hitAndRun, value)}
                 />
-                <TextField field={section.getYear()} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.year, value === "" ? null : Number(value))} />
+                <FTextField field={section.getYear()} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.year, value === "" ? null : Number(value))} />
                 <FFieldControl width={170} label={make.label} labelFor={make.id} borderEdges={["top", "left"]}>
                     <FFieldSelect
                         id={make.id}
@@ -108,8 +110,8 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
                         onChange={(value) => binding.setValue(section.model, value as IOptionValue)}
                     />
                 </FFieldControl>
-                <TextField field={section.getBodyType()} width={120} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.bodyType, value)} />
-                <TextField field={section.getOccupantCount()} width={110} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.occupantCount, value === "" ? null : Number(value))} />
+                <FTextField field={section.getBodyType()} width={120} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.bodyType, value)} />
+                <FTextField field={section.getOccupantCount()} width={110} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.occupantCount, value === "" ? null : Number(value))} />
             </FFormStackPanel>
         </FSection>
     );

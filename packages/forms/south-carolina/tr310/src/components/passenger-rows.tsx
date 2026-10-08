@@ -1,9 +1,8 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { FieldDefinition, ISectionBinding, IOptionValue, OptionFieldModel, SectionModel, StringFieldModel, FFormStackPanel } from "@forms/core";
+import { FBorder, FieldDefinition, ISectionBinding, IOptionValue, OptionFieldModel, SectionModel, StringFieldModel, FFormStackPanel, FLabel, FSelectField, FTextField } from "@forms/core";
 
 import { ITR310Service } from "../services";
-import { CodeBox, ColumnHeader, TextField } from "./fields";
 
 /** The fourteen columns one passenger row carries. The person and narrative pages print the same row under different section models but matching field names, so both hand this one renderer a binding per row. */
 export interface IPassengerRowFields {
@@ -46,26 +45,28 @@ export function PassengerRows<TSection extends SectionModel & IPassengerRowField
     return (
         <>
             <FFormStackPanel direction="horizontal">
-                <ColumnHeader label={headerSection.get<StringFieldModel>(headerSection.personNumber).label} width={70} />
-                <ColumnHeader label={headerSection.get<StringFieldModel>(headerSection.unitNumber).label} width={60} />
-                <ColumnHeader label={headerSection.get<StringFieldModel>(headerSection.nameAndAddress).label} width={260} />
-                <ColumnHeader label={headerSection.get<StringFieldModel>(headerSection.dateOfBirth).label} width={90} />
-                <ColumnHeader label={headerSection.get<OptionFieldModel>(headerSection.injuryStatus).label} width={44} />
-                <ColumnHeader label={headerSection.get<OptionFieldModel>(headerSection.sex).label} width={44} />
-                <ColumnHeader label={headerSection.get<StringFieldModel>(headerSection.race).label} width={54} />
-                <ColumnHeader label={headerSection.get<StringFieldModel>(headerSection.seatingLocation).label} width={54} />
-                <ColumnHeader label={headerSection.get<OptionFieldModel>(headerSection.ejection).label} width={44} />
-                <ColumnHeader label={headerSection.get<OptionFieldModel>(headerSection.medicalFacilityTransport).label} width={44} />
-                <ColumnHeader label={headerSection.get<OptionFieldModel>(headerSection.airBagDeployment).label} width={44} />
-                <ColumnHeader label={headerSection.get<OptionFieldModel>(headerSection.safetyEquipment).label} width={44} />
-                <ColumnHeader label={headerSection.get<OptionFieldModel>(headerSection.restraintDevice).label} width={44} />
-                <ColumnHeader label={headerSection.get<OptionFieldModel>(headerSection.headInjury).label} width={44} />
+                <FBorder border="hidden" width={70}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.personNumber).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={60}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.unitNumber).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={260}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.nameAndAddress).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={90}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.dateOfBirth).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.injuryStatus).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.sex).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={54}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.race).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={54}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.seatingLocation).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.ejection).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.medicalFacilityTransport).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.airBagDeployment).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.safetyEquipment).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.restraintDevice).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.headInjury).label}</FLabel></FBorder>
             </FFormStackPanel>
             {rows.map((row, index) => {
                 const section = row.get();
 
                 const coded = (definition: FieldDefinition<OptionFieldModel>, load: () => Promise<Array<IOptionValue>>): React.JSX.Element => (
-                    <CodeBox
+                    <FSelectField
+                        format="valueOnly"
+                        width={44}
                         field={section.get<OptionFieldModel>(definition)}
                         load={load}
                         showLabel={false}
@@ -76,14 +77,14 @@ export function PassengerRows<TSection extends SectionModel & IPassengerRowField
 
                 return (
                     <FFormStackPanel key={index} height={44} direction="horizontal">
-                        <TextField field={section.get<StringFieldModel>(section.personNumber)} width={70} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.personNumber, value)} />
-                        <TextField field={section.get<StringFieldModel>(section.unitNumber)} width={60} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.unitNumber, value)} />
-                        <TextField field={section.get<StringFieldModel>(section.nameAndAddress)} width={260} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.nameAndAddress, value)} />
-                        <TextField field={section.get<StringFieldModel>(section.dateOfBirth)} width={90} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.dateOfBirth, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.personNumber)} width={70} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.personNumber, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.unitNumber)} width={60} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.unitNumber, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.nameAndAddress)} width={260} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.nameAndAddress, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.dateOfBirth)} width={90} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.dateOfBirth, value)} />
                         {coded(section.injuryStatus, loadInjuryOptions)}
                         {coded(section.sex, loadGenderOptions)}
-                        <TextField field={section.get<StringFieldModel>(section.race)} width={54} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.race, value)} />
-                        <TextField field={section.get<StringFieldModel>(section.seatingLocation)} width={54} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.seatingLocation, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.race)} width={54} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.race, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.seatingLocation)} width={54} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.seatingLocation, value)} />
                         {coded(section.ejection, loadEjectionOptions)}
                         {coded(section.medicalFacilityTransport, loadTransportOptions)}
                         {coded(section.airBagDeployment, loadAirBagOptions)}

@@ -1,10 +1,9 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { PersonHeaderSectionModel } from "../../models/person-page/person-header-section";
 import { ITR310Service } from "../../services";
-import { CodedField, TextField } from "../fields";
 
 interface IPersonHeaderSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -22,18 +21,32 @@ export const PersonHeaderSection = ({ binding }: IPersonHeaderSectionProps): Rea
         <FSection>
             <FFormStackPanel direction="horizontal">
                 <FFormStackPanel height={44} direction="horizontal">
-                    <TextField field={section.getPersonNumber()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.personNumber, value)} />
-                    <TextField field={section.getUnitNumber()} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.unitNumber, value)} />
-                    <TextField field={section.getCrashReportNumber()} width={240} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
+                    <FTextField field={section.getPersonNumber()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.personNumber, value)} />
+                    <FTextField field={section.getUnitNumber()} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.unitNumber, value)} />
+                    <FTextField field={section.getCrashReportNumber()} width={240} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
                 </FFormStackPanel>
-                <CodedField
-                    columns={1}
-                    field={section.getPersonType()}
-                    load={loadPersonTypeOptions}
-                    title="Person Type"
-                    borderEdges={["top", "left", "right"]}
-                    onChange={(value) => binding.setValue(section.personType, value)}
-                />
+                <FBorder borderEdges={["top", "left", "right"]}>
+                    <FLabel textAlignment="center"><span className="fw-bold">Person Type</span></FLabel>
+                    <FFormStackPanel direction="horizontal">
+                        <FSelectField
+                            field={section.getPersonType()}
+                            format="valueOnly"
+                            load={loadPersonTypeOptions}
+                            showLabel={false}
+                            width={44}
+                            borderEdges={["top", "right"]}
+                            onChange={(value) => binding.setValue(section.personType, value)}
+                        />
+                        <FGrid type="fluid" gutters={false}>
+                            <FGrid.Row>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">1</span> MV DRIVER</FLabel>
+                                    <FLabel><span className="fw-bold">3</span> NON-MOTORIST</FLabel>
+                                </FGrid.Column>
+                            </FGrid.Row>
+                        </FGrid>
+                    </FFormStackPanel>
+                </FBorder>
             </FFormStackPanel>
         </FSection>
     );

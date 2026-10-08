@@ -1,8 +1,7 @@
 import React from "react";
-import { ISectionBinding, FFormStackPanel, FLabel, FSection } from "@forms/core";
+import { ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { DiagramSectionModel } from "../../models/narrative-page/diagram-section";
-import { TextField } from "../fields";
 
 interface IDiagramSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -17,7 +16,7 @@ export const DiagramSection = ({ binding }: IDiagramSectionProps): React.JSX.Ele
         <FSection>
             <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">DIAGRAM</span></FLabel>
             <FFormStackPanel direction="vertical">
-                <TextField field={section.getContent()} height={320} borderEdges={["top", "left", "right", "bottom"]} onChange={(value) => binding.setValue(section.content, value)} />
+                <FTextField field={section.getContent()} height={320} borderEdges={["top", "left", "right", "bottom"]} onChange={(value) => binding.setValue(section.content, value)} />
             </FFormStackPanel>
             <div className="px-2 py-1">
                 <small className="fw-bold">

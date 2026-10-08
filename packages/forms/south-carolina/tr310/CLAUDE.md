@@ -28,10 +28,9 @@ Dropzones: `PersonPagePersonDropzone` (person page); `UnitPageVehicleDropzone`, 
 | --- | --- |
 | [src/models/tr310-form-schema.ts](src/models/tr310-form-schema.ts) | **~904 lines.** The whole definition tree. Grep for `readonly <name>Fields` to find a section's field block rather than reading it through. |
 | [src/models/tr310-rules.ts](src/models/tr310-rules.ts) | `createRuleCollection(schema)`, from SCDPS's crash data dictionary. See *Rules worth knowing*. |
-| [src/models/tr310-formats.ts](src/models/tr310-formats.ts) | The masks the report types through, each on core's `FTextField` since the report's own `TextField` takes none: `tr310TimeMask` (`HHmm`) for Collision Time, and `tr310LatitudeMask` / `tr310LongitudeMask` for the coordinates -- South Carolina's two degrees and 5 to 7 decimals (`isLengthRange`, `minSlots: 7` counting digits only), the point and the longitude's minus sign written in. |
+| [src/models/tr310-formats.ts](src/models/tr310-formats.ts) | The masks the report types through, each on core's `FTextField`: `tr310TimeMask` (`HHmm`) for Collision Time, and `tr310LatitudeMask` / `tr310LongitudeMask` for the coordinates -- South Carolina's two degrees and 5 to 7 decimals (`isLengthRange`, `minSlots: 7` counting digits only), the point and the longitude's minus sign written in. |
 | [src/models/tr310-form.ts](src/models/tr310-form.ts) | `TR310FormModel extends CrashForm`. Page accessors, `getCrashData()`, and the date/time stamping. |
 | [src/models/<page>/](src/models/) | Page model + one file per section + `dropzones/`. |
-| [src/components/fields.tsx](src/components/fields.tsx) | **Shared building blocks — use these, don't hand-roll.** `CodeBox`, `CodeLegend`, `CodedField`, `TextField`, `useOptions`. |
 | [src/components/passenger-rows.tsx](src/components/passenger-rows.tsx) | `IPassengerRowFields` (14 columns) + the renderer. The person page and narrative page print the same row shape under different section models and share this, one `ISectionBinding` per row. |
 | [src/components/<page>/](src/components/) | One `.tsx` per section, mirroring the models tree. |
 | [src/mapping/tr310-data.ts](src/mapping/tr310-data.ts) | ~490 lines. `ITR310PassengerData` (one row), `ITR310WitnessData` (one row), `ITR310PersonData`, `ITR310UnitData`, and `ITR310Data` (the flat collision+narrative fields plus `persons?`, `units?`, `witnesses?` and `additionalPassengers?` arrays). Every doc comment names the printed box label and its section. |
@@ -89,17 +88,37 @@ import (including a type-only one a later edit turns into a value import) silent
 
 ## The code box pattern
 
-The printed form pairs a numbered box with a legend of the codes it accepts. `CodedField` renders both **from the
-same options**, so the legend cannot drift from what the box will accept. `CodeBox` shows the code alone as the
-paper form does, while the open menu shows code plus description.
+The printed form pairs a numbered box with a legend of the codes it accepts. Each is built where it sits, from core's
+components only, so every box and legend can be laid out as its own spot on the form needs:
+
+- **The box** is core's `FSelectField` with `format="valueOnly"` -- the code alone, as the paper form shows it, while the
+  open menu shows code and description -- `showLabel={false}` unless it prints a label of its own, and 44px wide
+  for the two-digit codes unless the layout says otherwise. It loads its own list.
+- **The legend** is written out line by line: an `FGrid` whose columns hold one `FLabel` per code. It is **not** read
+  from the value list, so a code's wording lives in two places -- the list in `data/` and the legend -- and a change to
+  one is a change to both. The legends began as a copy of the lists.
+- **The heading** above a box and its legend is an `FLabel`, inside an `FBorder`; a column header over rows of boxes
+  is an `FLabel` in an `FBorder` with `border="hidden"` and a `width`.
 
 ```tsx
-<CodedField
-    field={section.getLight()}
-    load={loadLightConditionOptions}   // useCallback around service.getLightConditionOptions()
-    title="Light Condition"
-    onChange={(value) => binding.setValue(section.light, value)}
-/>
+<FBorder borderEdges={["top", "left"]}>
+    <FLabel textAlignment="center"><span className="fw-bold">Light Condition</span></FLabel>
+    <FFormStackPanel direction="horizontal">
+        <FSelectField field={section.getLight()} format="valueOnly" load={loadLightOptions} showLabel={false} width={44} borderEdges={["top", "right"]} onChange={(value) => binding.setValue(section.light, value)} />
+        <FGrid type="fluid" gutters={false}>
+            <FGrid.Row>
+                <FGrid.Column>
+                    <FLabel><span className="fw-bold">01</span> DAYLIGHT</FLabel>
+                    <FLabel><span className="fw-bold">02</span> DAWN</FLabel>
+                </FGrid.Column>
+                <FGrid.Column>
+                    <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
+                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                </FGrid.Column>
+            </FGrid.Row>
+        </FGrid>
+    </FFormStackPanel>
+</FBorder>
 ```
 
 ## Form self-stamping — the pattern to copy
@@ -190,13 +209,13 @@ being one of the Sequence of Events; and the dictionary's fields the report lack
 
 ## Recipes
 
-**Add a field**: schema `defineFields` → `ITR310FormSchema` interface → section model → section component (use
-`CodedField`/`TextField`) → `ITR310Data` (or `ITR310PersonData`/`ITR310UnitData` for a repeating page) → the
+**Add a field**: schema `defineFields` → `ITR310FormSchema` interface → section model → section component (core's
+`FTextField`, or `FSelectField` with its legend written out -- see *The code box pattern*) → `ITR310Data` (or `ITR310PersonData`/`ITR310UnitData` for a repeating page) → the
 mapper's `extract`/`populate` pair → a rule if needed.
 
 **Add a value list**: JSON in `data/` → entry in `data/lists.json` → `yarn generate` → id in `TR310ValueListId` →
-dynamic-`load` definition in `tr310ValueLists` → `get*Options` on `ITR310Service` and `TR310Service` → use it via
-`CodedField`.
+dynamic-`load` definition in `tr310ValueLists` → `get*Options` on `ITR310Service` and `TR310Service` → use it in an
+`FSelectField`, and write its codes into the legend beside it.
 
 **Add a section**: schema section + fields → `src/models/<page>/<name>-section.ts` → the page model
 (`readonly xSection` + `getXSection()`) → `src/components/<page>/<name>-section.tsx` → render it in the page

@@ -1,10 +1,9 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { IOptionValue, ISectionCollectionBinding, OptionFieldModel, StringFieldModel, FFieldControl, FFieldSelect, FFormStackPanel, FLabel, FSection } from "@forms/core";
+import { IOptionValue, ISectionCollectionBinding, FBorder, OptionFieldModel, StringFieldModel, FFieldControl, FFieldSelect, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { WitnessSectionModel } from "../../models/collision-page/witness-section";
 import { ITR310Service } from "../../services";
-import { ColumnHeader, TextField } from "../fields";
 
 interface IWitnessSectionProps {
     /** Binds the three witness rows to the form controller, supplying each row's current values and applying changes back to the form. */
@@ -23,17 +22,17 @@ export const WitnessSection = ({ binding }: IWitnessSectionProps): React.JSX.Ele
         <FSection>
             <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">WITNESS (W) or PROPERTY OWNER (P)</span></FLabel>
             <FFormStackPanel direction="horizontal">
-                <ColumnHeader label={headerSection.get<StringFieldModel>(headerSection.type).label} width={40} />
-                <ColumnHeader label={headerSection.get<StringFieldModel>(headerSection.firstName).label} width={100} />
-                <ColumnHeader label={headerSection.get<StringFieldModel>(headerSection.middleInitial).label} width={36} />
-                <ColumnHeader label={headerSection.get<StringFieldModel>(headerSection.lastName).label} width={100} />
-                <ColumnHeader label={headerSection.get<StringFieldModel>(headerSection.address).label} width={130} />
-                <ColumnHeader label={headerSection.get<StringFieldModel>(headerSection.city).label} width={100} />
-                <ColumnHeader label={headerSection.get<OptionFieldModel>(headerSection.state).label} width={60} />
-                <ColumnHeader label={headerSection.get<StringFieldModel>(headerSection.zipCode).label} width={70} />
-                <ColumnHeader label={headerSection.get<StringFieldModel>(headerSection.telephone).label} width={100} />
-                <ColumnHeader label={headerSection.get<StringFieldModel>(headerSection.propertyDamageAmount).label} width={90} />
-                <ColumnHeader label={headerSection.get<StringFieldModel>(headerSection.propertyDamageDescription).label} width={130} />
+                <FBorder border="hidden" width={40}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.type).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={100}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.firstName).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={36}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.middleInitial).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={100}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.lastName).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={130}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.address).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={100}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.city).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={60}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.state).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={70}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.zipCode).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={100}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.telephone).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={90}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.propertyDamageAmount).label}</FLabel></FBorder>
+                <FBorder border="hidden" width={130}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.propertyDamageDescription).label}</FLabel></FBorder>
             </FFormStackPanel>
             {rows.map((row, index) => {
                 const section = row.get();
@@ -41,12 +40,12 @@ export const WitnessSection = ({ binding }: IWitnessSectionProps): React.JSX.Ele
 
                 return (
                     <FFormStackPanel key={index} height={44} direction="horizontal">
-                        <TextField field={section.get<StringFieldModel>(section.type)} width={40} maxlength={1} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.type, value)} />
-                        <TextField field={section.get<StringFieldModel>(section.firstName)} width={100} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.firstName, value)} />
-                        <TextField field={section.get<StringFieldModel>(section.middleInitial)} width={36} maxlength={1} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.middleInitial, value)} />
-                        <TextField field={section.get<StringFieldModel>(section.lastName)} width={100} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.lastName, value)} />
-                        <TextField field={section.get<StringFieldModel>(section.address)} width={130} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.address, value)} />
-                        <TextField field={section.get<StringFieldModel>(section.city)} width={100} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.city, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.type)} width={40} maxlength={1} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.type, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.firstName)} width={100} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.firstName, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.middleInitial)} width={36} maxlength={1} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.middleInitial, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.lastName)} width={100} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.lastName, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.address)} width={130} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.address, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.city)} width={100} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.city, value)} />
                         <FFieldControl width={60} labelFor={state.id} borderEdges={["top", "left"]}>
                             <FFieldSelect
                                 id={state.id}
@@ -59,10 +58,10 @@ export const WitnessSection = ({ binding }: IWitnessSectionProps): React.JSX.Ele
                                 onChange={(value) => row.setValue(section.state, value as IOptionValue)}
                             />
                         </FFieldControl>
-                        <TextField field={section.get<StringFieldModel>(section.zipCode)} width={70} maxlength={10} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.zipCode, value)} />
-                        <TextField field={section.get<StringFieldModel>(section.telephone)} width={100} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.telephone, value)} />
-                        <TextField field={section.get<StringFieldModel>(section.propertyDamageAmount)} width={90} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.propertyDamageAmount, value)} />
-                        <TextField field={section.get<StringFieldModel>(section.propertyDamageDescription)} width={130} showLabel={false} borderEdges={["top", "left", "right"]} onChange={(value) => row.setValue(section.propertyDamageDescription, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.zipCode)} width={70} maxlength={10} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.zipCode, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.telephone)} width={100} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.telephone, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.propertyDamageAmount)} width={90} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.propertyDamageAmount, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.propertyDamageDescription)} width={130} showLabel={false} borderEdges={["top", "left", "right"]} onChange={(value) => row.setValue(section.propertyDamageDescription, value)} />
                     </FFormStackPanel>
                 );
             })}

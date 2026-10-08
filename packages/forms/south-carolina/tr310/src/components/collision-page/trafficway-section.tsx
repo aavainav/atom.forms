@@ -1,10 +1,9 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { TrafficwaySectionModel } from "../../models/collision-page/trafficway-section";
 import { ITR310Service } from "../../services";
-import { CodedField } from "../fields";
 
 interface ITrafficwaySectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -22,21 +21,56 @@ export const TrafficwaySection = ({ binding }: ITrafficwaySectionProps): React.J
     return (
         <FSection>
             <FFormStackPanel direction="horizontal">
-                <CodedField
-                    columns={1}
-                    field={section.getDirection()}
-                    load={loadDirectionOptions}
-                    title="Trafficway Direction"
-                    borderEdges={["top", "left"]}
-                    onChange={(value) => binding.setValue(section.direction, value)}
-                />
-                <CodedField
-                    field={section.getDivided()}
-                    load={loadDivisionOptions}
-                    title="Trafficway Divided"
-                    borderEdges={["top", "left", "right"]}
-                    onChange={(value) => binding.setValue(section.divided, value)}
-                />
+                <FBorder borderEdges={["top", "left"]}>
+                    <FLabel textAlignment="center"><span className="fw-bold">Trafficway Direction</span></FLabel>
+                    <FFormStackPanel direction="horizontal">
+                        <FSelectField
+                            field={section.getDirection()}
+                            format="valueOnly"
+                            load={loadDirectionOptions}
+                            showLabel={false}
+                            width={44}
+                            borderEdges={["top", "right"]}
+                            onChange={(value) => binding.setValue(section.direction, value)}
+                        />
+                        <FGrid type="fluid" gutters={false}>
+                            <FGrid.Row>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">01</span> ONE WAY</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> TWO WAY</FLabel>
+                                </FGrid.Column>
+                            </FGrid.Row>
+                        </FGrid>
+                    </FFormStackPanel>
+                </FBorder>
+                <FBorder borderEdges={["top", "left", "right"]}>
+                    <FLabel textAlignment="center"><span className="fw-bold">Trafficway Divided</span></FLabel>
+                    <FFormStackPanel direction="horizontal">
+                        <FSelectField
+                            field={section.getDivided()}
+                            format="valueOnly"
+                            load={loadDivisionOptions}
+                            showLabel={false}
+                            width={44}
+                            borderEdges={["top", "right"]}
+                            onChange={(value) => binding.setValue(section.divided, value)}
+                        />
+                        <FGrid type="fluid" gutters={false}>
+                            <FGrid.Row>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">01</span> NOT DIVIDED</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> NOT DIVIDED, WITH CONTINUOUS LEFT TURN LANE</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> DIVIDED, FLUSH MEDIAN (GREATER THAN 4FT WIDE)</FLabel>
+                                </FGrid.Column>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">04</span> DIVIDED, RAISED MEDIAN (CURBED)</FLabel>
+                                    <FLabel><span className="fw-bold">05</span> DIVIDED, DEPRESSED MEDIAN</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                </FGrid.Column>
+                            </FGrid.Row>
+                        </FGrid>
+                    </FFormStackPanel>
+                </FBorder>
             </FFormStackPanel>
         </FSection>
     );

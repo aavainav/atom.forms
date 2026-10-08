@@ -1,8 +1,7 @@
 import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { UnitHeaderSectionModel } from "../../models/unit-page/unit-header-section";
-import { TextField } from "../fields";
 
 interface IUnitHeaderSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -16,9 +15,9 @@ export const UnitHeaderSection = ({ binding }: IUnitHeaderSectionProps): React.J
     return (
         <FSection>
             <FFormStackPanel height={44} direction="horizontal">
-                <TextField field={section.getUnitNumber()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.unitNumber, value)} />
-                <TextField field={section.getFr10Number()} width={160} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.fr10Number, value)} />
-                <TextField field={section.getCrashReportNumber()} width={240} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
+                <FTextField field={section.getUnitNumber()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.unitNumber, value)} />
+                <FTextField field={section.getFr10Number()} width={160} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.fr10Number, value)} />
+                <FTextField field={section.getCrashReportNumber()} width={240} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
             </FFormStackPanel>
         </FSection>
     );

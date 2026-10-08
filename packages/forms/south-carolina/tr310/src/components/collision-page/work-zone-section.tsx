@@ -1,10 +1,9 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { WorkZoneSectionModel } from "../../models/collision-page/work-zone-section";
 import { ITR310Service } from "../../services";
-import { CodedField } from "../fields";
 
 interface IWorkZoneSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -30,50 +29,136 @@ export const WorkZoneSection = ({ binding }: IWorkZoneSectionProps): React.JSX.E
     return (
         <FSection>
             <FFormStackPanel direction="horizontal">
-                <CodedField
-                    columns={1}
-                    field={related}
-                    load={loadYesNoUnknownOptions}
-                    title="Work Zone Related"
-                    borderEdges={["top", "left"]}
-                    onChange={(value) => binding.setValue(section.related, value)}
-                />
-                <CodedField
-                    columns={1}
-                    disabled={isNotWorkZoneRelated}
-                    field={section.getCrashLocation()}
-                    load={loadCrashLocationOptions}
-                    title="Crash in Work Zone"
-                    borderEdges={["top", "left"]}
-                    onChange={(value) => binding.setValue(section.crashLocation, value)}
-                />
-                <CodedField
-                    columns={1}
-                    disabled={isNotWorkZoneRelated}
-                    field={section.getType()}
-                    load={loadTypeOptions}
-                    title="Type of Work Zone"
-                    borderEdges={["top", "left"]}
-                    onChange={(value) => binding.setValue(section.type, value)}
-                />
-                <CodedField
-                    columns={1}
-                    disabled={isNotWorkZoneRelated}
-                    field={section.getWorkerPresent()}
-                    load={loadPresenceOptions}
-                    title="Worker Present"
-                    borderEdges={["top", "left"]}
-                    onChange={(value) => binding.setValue(section.workerPresent, value)}
-                />
-                <CodedField
-                    columns={1}
-                    disabled={isNotWorkZoneRelated}
-                    field={section.getLawEnforcement()}
-                    load={loadPresenceOptions}
-                    title="Law Enforcement in Work Zone"
-                    borderEdges={["top", "left", "right"]}
-                    onChange={(value) => binding.setValue(section.lawEnforcement, value)}
-                />
+                <FBorder borderEdges={["top", "left"]}>
+                    <FLabel textAlignment="center"><span className="fw-bold">Work Zone Related</span></FLabel>
+                    <FFormStackPanel direction="horizontal">
+                        <FSelectField
+                            field={related}
+                            format="valueOnly"
+                            load={loadYesNoUnknownOptions}
+                            showLabel={false}
+                            width={44}
+                            borderEdges={["top", "right"]}
+                            onChange={(value) => binding.setValue(section.related, value)}
+                        />
+                        <FGrid type="fluid" gutters={false}>
+                            <FGrid.Row>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">1</span> YES</FLabel>
+                                    <FLabel><span className="fw-bold">2</span> NO</FLabel>
+                                    <FLabel><span className="fw-bold">9</span> UNKNOWN</FLabel>
+                                </FGrid.Column>
+                            </FGrid.Row>
+                        </FGrid>
+                    </FFormStackPanel>
+                </FBorder>
+                <FBorder borderEdges={["top", "left"]}>
+                    <FLabel textAlignment="center"><span className="fw-bold">Crash in Work Zone</span></FLabel>
+                    <FFormStackPanel direction="horizontal">
+                        <FSelectField
+                            disabled={isNotWorkZoneRelated}
+                            field={section.getCrashLocation()}
+                            format="valueOnly"
+                            load={loadCrashLocationOptions}
+                            showLabel={false}
+                            width={44}
+                            borderEdges={["top", "right"]}
+                            onChange={(value) => binding.setValue(section.crashLocation, value)}
+                        />
+                        <FGrid type="fluid" gutters={false}>
+                            <FGrid.Row>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">1</span> BEFORE 1ST SIGN</FLabel>
+                                    <FLabel><span className="fw-bold">2</span> ADVANCED WARNING AREA</FLabel>
+                                    <FLabel><span className="fw-bold">3</span> TRANSITION AREA</FLabel>
+                                    <FLabel><span className="fw-bold">4</span> ACTIVITY AREA</FLabel>
+                                    <FLabel><span className="fw-bold">5</span> TERMINATION AREA</FLabel>
+                                    <FLabel><span className="fw-bold">7</span> NOT APPLICABLE</FLabel>
+                                    <FLabel><span className="fw-bold">9</span> UNKNOWN</FLabel>
+                                </FGrid.Column>
+                            </FGrid.Row>
+                        </FGrid>
+                    </FFormStackPanel>
+                </FBorder>
+                <FBorder borderEdges={["top", "left"]}>
+                    <FLabel textAlignment="center"><span className="fw-bold">Type of Work Zone</span></FLabel>
+                    <FFormStackPanel direction="horizontal">
+                        <FSelectField
+                            disabled={isNotWorkZoneRelated}
+                            field={section.getType()}
+                            format="valueOnly"
+                            load={loadTypeOptions}
+                            showLabel={false}
+                            width={44}
+                            borderEdges={["top", "right"]}
+                            onChange={(value) => binding.setValue(section.type, value)}
+                        />
+                        <FGrid type="fluid" gutters={false}>
+                            <FGrid.Row>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">1</span> SHOULDER/MEDIAN WORK</FLabel>
+                                    <FLabel><span className="fw-bold">2</span> LANE SHIFT</FLabel>
+                                    <FLabel><span className="fw-bold">3</span> LANE CLOSURE</FLabel>
+                                    <FLabel><span className="fw-bold">4</span> INTERMITTENT/MOVING WORK</FLabel>
+                                    <FLabel><span className="fw-bold">5</span> CROSSOVER</FLabel>
+                                    <FLabel><span className="fw-bold">7</span> NOT APPLICABLE</FLabel>
+                                    <FLabel><span className="fw-bold">8</span> OTHER</FLabel>
+                                    <FLabel><span className="fw-bold">9</span> NON HIGHWAY WORK</FLabel>
+                                </FGrid.Column>
+                            </FGrid.Row>
+                        </FGrid>
+                    </FFormStackPanel>
+                </FBorder>
+                <FBorder borderEdges={["top", "left"]}>
+                    <FLabel textAlignment="center"><span className="fw-bold">Worker Present</span></FLabel>
+                    <FFormStackPanel direction="horizontal">
+                        <FSelectField
+                            disabled={isNotWorkZoneRelated}
+                            field={section.getWorkerPresent()}
+                            format="valueOnly"
+                            load={loadPresenceOptions}
+                            showLabel={false}
+                            width={44}
+                            borderEdges={["top", "right"]}
+                            onChange={(value) => binding.setValue(section.workerPresent, value)}
+                        />
+                        <FGrid type="fluid" gutters={false}>
+                            <FGrid.Row>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">1</span> YES</FLabel>
+                                    <FLabel><span className="fw-bold">2</span> NO</FLabel>
+                                    <FLabel><span className="fw-bold">7</span> NOT APPLICABLE</FLabel>
+                                    <FLabel><span className="fw-bold">9</span> UNKNOWN</FLabel>
+                                </FGrid.Column>
+                            </FGrid.Row>
+                        </FGrid>
+                    </FFormStackPanel>
+                </FBorder>
+                <FBorder borderEdges={["top", "left", "right"]}>
+                    <FLabel textAlignment="center"><span className="fw-bold">Law Enforcement in Work Zone</span></FLabel>
+                    <FFormStackPanel direction="horizontal">
+                        <FSelectField
+                            disabled={isNotWorkZoneRelated}
+                            field={section.getLawEnforcement()}
+                            format="valueOnly"
+                            load={loadPresenceOptions}
+                            showLabel={false}
+                            width={44}
+                            borderEdges={["top", "right"]}
+                            onChange={(value) => binding.setValue(section.lawEnforcement, value)}
+                        />
+                        <FGrid type="fluid" gutters={false}>
+                            <FGrid.Row>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">1</span> YES</FLabel>
+                                    <FLabel><span className="fw-bold">2</span> NO</FLabel>
+                                    <FLabel><span className="fw-bold">7</span> NOT APPLICABLE</FLabel>
+                                    <FLabel><span className="fw-bold">9</span> UNKNOWN</FLabel>
+                                </FGrid.Column>
+                            </FGrid.Row>
+                        </FGrid>
+                    </FFormStackPanel>
+                </FBorder>
             </FFormStackPanel>
         </FSection>
     );

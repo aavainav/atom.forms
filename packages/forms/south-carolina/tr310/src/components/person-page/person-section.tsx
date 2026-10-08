@@ -1,10 +1,9 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { IOptionValue, ISectionBinding, FFieldControl, FFieldSelect, FFormStackPanel, FSection } from "@forms/core";
+import { IOptionValue, ISectionBinding, FFieldControl, FFieldSelect, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { PersonSectionModel } from "../../models/person-page/person-section";
 import { ITR310Service } from "../../services";
-import { CodeBox, TextField } from "../fields";
 
 interface IPersonSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -25,11 +24,12 @@ export const PersonSection = ({ binding }: IPersonSectionProps): React.JSX.Eleme
     return (
         <FSection>
             <FFormStackPanel height={44} direction="horizontal">
-                <TextField field={section.getFirstName()} width={180} maxlength={50} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.firstName, value)} />
-                <TextField field={section.getMiddleName()} width={54} maxlength={1} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.middleName, value)} />
-                <TextField field={section.getLastName()} width={180} maxlength={50} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.lastName, value)} />
-                <TextField field={section.getPhoneNumber()} width={140} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.phoneNumber, value)} />
-                <CodeBox
+                <FTextField field={section.getFirstName()} width={180} maxlength={50} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.firstName, value)} />
+                <FTextField field={section.getMiddleName()} width={54} maxlength={1} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.middleName, value)} />
+                <FTextField field={section.getLastName()} width={180} maxlength={50} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.lastName, value)} />
+                <FTextField field={section.getPhoneNumber()} width={140} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.phoneNumber, value)} />
+                <FSelectField
+                    format="valueOnly"
                     field={section.getContributedTo()}
                     label={section.getContributedTo().label}
                     load={loadYesNoOptions}
@@ -37,11 +37,11 @@ export const PersonSection = ({ binding }: IPersonSectionProps): React.JSX.Eleme
                     borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.contributedTo, value)}
                 />
-                <TextField field={section.getDateOfBirth()} width={120} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.dateOfBirth, value)} />
+                <FTextField field={section.getDateOfBirth()} width={120} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.dateOfBirth, value)} />
             </FFormStackPanel>
             <FFormStackPanel height={44} direction="horizontal">
-                <TextField field={section.getAddress()} width={300} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.address, value)} />
-                <TextField field={section.getCity()} width={160} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.city, value)} />
+                <FTextField field={section.getAddress()} width={300} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.address, value)} />
+                <FTextField field={section.getCity()} width={160} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.city, value)} />
                 <FFieldControl width={80} label={state.label} labelFor={state.id} borderEdges={["top", "left"]}>
                     <FFieldSelect
                         id={state.id}
@@ -54,8 +54,9 @@ export const PersonSection = ({ binding }: IPersonSectionProps): React.JSX.Eleme
                         onChange={(value) => binding.setValue(section.state, value as IOptionValue)}
                     />
                 </FFieldControl>
-                <TextField field={section.getZipCode()} width={100} maxlength={10} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.zipCode, value)} />
-                <CodeBox
+                <FTextField field={section.getZipCode()} width={100} maxlength={10} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.zipCode, value)} />
+                <FSelectField
+                    format="valueOnly"
                     field={section.getSex()}
                     label={section.getSex().label}
                     load={loadGenderOptions}
@@ -63,7 +64,7 @@ export const PersonSection = ({ binding }: IPersonSectionProps): React.JSX.Eleme
                     borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.sex, value)}
                 />
-                <TextField field={section.getRace()} width={70} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.race, value)} />
+                <FTextField field={section.getRace()} width={70} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.race, value)} />
             </FFormStackPanel>
         </FSection>
     );

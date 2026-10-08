@@ -1,10 +1,9 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection } from "@forms/core";
+import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { RoadwaySectionModel } from "../../models/unit-page/roadway-section";
 import { ITR310Service } from "../../services";
-import { CodeBox, CodeLegend, CodedField, useOptions } from "../fields";
 
 interface IRoadwaySectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -23,7 +22,6 @@ export const RoadwaySection = ({ binding }: IRoadwaySectionProps): React.JSX.Ele
     const loadCircumstanceOptions = useCallback(() => tr310Service.getVehicleContributingCircumstanceOptions(), [tr310Service]);
 
     // the form records up to four traffic control devices against a single printed legend
-    const deviceOptions = useOptions(loadDeviceOptions);
 
     const devices = [
         { field: section.getTrafficControlDeviceFirst(), definition: section.trafficControlDeviceFirst, label: "1st" },
@@ -35,35 +33,103 @@ export const RoadwaySection = ({ binding }: IRoadwaySectionProps): React.JSX.Ele
     return (
         <FSection>
             <FFormStackPanel direction="horizontal">
-                <CodedField
-                    columns={1}
-                    field={section.getGrade()}
-                    load={loadGradeOptions}
-                    title="Roadway Grade"
-                    borderEdges={["top", "left"]}
-                    onChange={(value) => binding.setValue(section.grade, value)}
-                />
-                <CodedField
-                    columns={1}
-                    field={section.getAlignment()}
-                    load={loadAlignmentOptions}
-                    title="Alignment"
-                    borderEdges={["top", "left"]}
-                    onChange={(value) => binding.setValue(section.alignment, value)}
-                />
-                <CodedField
-                    field={section.getVehicleActionPriorToImpact()}
-                    load={loadActionOptions}
-                    title="Vehicle Action Prior to Impact"
-                    borderEdges={["top", "left", "right"]}
-                    onChange={(value) => binding.setValue(section.vehicleActionPriorToImpact, value)}
-                />
+                <FBorder borderEdges={["top", "left"]}>
+                    <FLabel textAlignment="center"><span className="fw-bold">Roadway Grade</span></FLabel>
+                    <FFormStackPanel direction="horizontal">
+                        <FSelectField
+                            field={section.getGrade()}
+                            format="valueOnly"
+                            load={loadGradeOptions}
+                            showLabel={false}
+                            width={44}
+                            borderEdges={["top", "right"]}
+                            onChange={(value) => binding.setValue(section.grade, value)}
+                        />
+                        <FGrid type="fluid" gutters={false}>
+                            <FGrid.Row>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">01</span> LEVEL</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> UPHILL</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> HILLCREST</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> DOWNHILL</FLabel>
+                                    <FLabel><span className="fw-bold">05</span> SAG (BOTTOM)</FLabel>
+                                    <FLabel><span className="fw-bold">77</span> NOT APPLICABLE</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                </FGrid.Column>
+                            </FGrid.Row>
+                        </FGrid>
+                    </FFormStackPanel>
+                </FBorder>
+                <FBorder borderEdges={["top", "left"]}>
+                    <FLabel textAlignment="center"><span className="fw-bold">Alignment</span></FLabel>
+                    <FFormStackPanel direction="horizontal">
+                        <FSelectField
+                            field={section.getAlignment()}
+                            format="valueOnly"
+                            load={loadAlignmentOptions}
+                            showLabel={false}
+                            width={44}
+                            borderEdges={["top", "right"]}
+                            onChange={(value) => binding.setValue(section.alignment, value)}
+                        />
+                        <FGrid type="fluid" gutters={false}>
+                            <FGrid.Row>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">01</span> STRAIGHT</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> CURVE LEFT</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> CURVE RIGHT</FLabel>
+                                    <FLabel><span className="fw-bold">77</span> NOT APPLICABLE</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                </FGrid.Column>
+                            </FGrid.Row>
+                        </FGrid>
+                    </FFormStackPanel>
+                </FBorder>
+                <FBorder borderEdges={["top", "left", "right"]}>
+                    <FLabel textAlignment="center"><span className="fw-bold">Vehicle Action Prior to Impact</span></FLabel>
+                    <FFormStackPanel direction="horizontal">
+                        <FSelectField
+                            field={section.getVehicleActionPriorToImpact()}
+                            format="valueOnly"
+                            load={loadActionOptions}
+                            showLabel={false}
+                            width={44}
+                            borderEdges={["top", "right"]}
+                            onChange={(value) => binding.setValue(section.vehicleActionPriorToImpact, value)}
+                        />
+                        <FGrid type="fluid" gutters={false}>
+                            <FGrid.Row>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">01</span> MOVEMENT ESSENTIALLY STRAIGHT AHEAD</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> BACKING</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> CHANGING LANES</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> ENTERING TRAFFIC LANE</FLabel>
+                                    <FLabel><span className="fw-bold">05</span> LEAVING TRAFFIC LANE</FLabel>
+                                    <FLabel><span className="fw-bold">06</span> MAKING U-TURN</FLabel>
+                                    <FLabel><span className="fw-bold">07</span> NEGOTIATING A CURVE</FLabel>
+                                    <FLabel><span className="fw-bold">08</span> OVERTAKING/PASSING</FLabel>
+                                </FGrid.Column>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">09</span> PARKED</FLabel>
+                                    <FLabel><span className="fw-bold">10</span> TURNING LEFT</FLabel>
+                                    <FLabel><span className="fw-bold">11</span> TURNING RIGHT</FLabel>
+                                    <FLabel><span className="fw-bold">12</span> SLOWING</FLabel>
+                                    <FLabel><span className="fw-bold">13</span> STOPPED</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                </FGrid.Column>
+                            </FGrid.Row>
+                        </FGrid>
+                    </FFormStackPanel>
+                </FBorder>
             </FFormStackPanel>
             <FBorder borderEdges={["top", "left", "right"]}>
                 <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">Traffic Control Device (up to 4)</span></FLabel>
                 <FFormStackPanel height={44} direction="horizontal">
                     {devices.map(({ field, definition, label }) => (
-                        <CodeBox
+                        <FSelectField
+                            format="valueOnly"
+                            width={44}
                             key={field.id}
                             field={field}
                             label={label}
@@ -73,16 +139,87 @@ export const RoadwaySection = ({ binding }: IRoadwaySectionProps): React.JSX.Ele
                         />
                     ))}
                 </FFormStackPanel>
-                <CodeLegend options={deviceOptions} columns={3} />
+                <FGrid type="fluid" gutters={false}>
+                    <FGrid.Row>
+                        <FGrid.Column>
+                            <FLabel><span className="fw-bold">00</span> NO CONTROLS</FLabel>
+                            <FLabel><span className="fw-bold">01</span> FLAGGER, LAW ENFORCEMENT, CROSSING GUARD</FLabel>
+                            <FLabel><span className="fw-bold">02</span> BICYCLE CROSSING SIGN</FLabel>
+                            <FLabel><span className="fw-bold">03</span> PEDESTRIAN CROSSING SIGN</FLabel>
+                            <FLabel><span className="fw-bold">04</span> RR CROSSING SIGN</FLabel>
+                            <FLabel><span className="fw-bold">05</span> "CURVE AHEAD" SIGN</FLabel>
+                            <FLabel><span className="fw-bold">06</span> "INTERSECTION AHEAD" SIGN</FLabel>
+                            <FLabel><span className="fw-bold">07</span> "REDUCED SPEED" SIGN</FLabel>
+                            <FLabel><span className="fw-bold">08</span> STOP SIGN</FLabel>
+                        </FGrid.Column>
+                        <FGrid.Column>
+                            <FLabel><span className="fw-bold">09</span> YIELD SIGN</FLabel>
+                            <FLabel><span className="fw-bold">10</span> SCHOOL ZONE SIGN</FLabel>
+                            <FLabel><span className="fw-bold">11</span> OTHER WARNING SIGN</FLabel>
+                            <FLabel><span className="fw-bold">12</span> FLASHING RR CROSSING SIGNAL</FLabel>
+                            <FLabel><span className="fw-bold">13</span> FLASHING SCHOOL ZONE SIGNAL</FLabel>
+                            <FLabel><span className="fw-bold">14</span> FLASHING TRAFFIC CONTROL SIGNAL</FLabel>
+                            <FLabel><span className="fw-bold">15</span> LANE USE CONTROL SIGNAL</FLabel>
+                            <FLabel><span className="fw-bold">16</span> RAMP METER SIGNAL</FLabel>
+                            <FLabel><span className="fw-bold">17</span> TRAFFIC CONTROL SIGNAL</FLabel>
+                        </FGrid.Column>
+                        <FGrid.Column>
+                            <FLabel><span className="fw-bold">18</span> OTHER SIGNAL</FLabel>
+                            <FLabel><span className="fw-bold">19</span> BICYCLE CROSSING MARKINGS</FLabel>
+                            <FLabel><span className="fw-bold">20</span> PEDESTRIAN CROSSING MARKINGS</FLabel>
+                            <FLabel><span className="fw-bold">21</span> RAILROAD CROSSING MARKINGS</FLabel>
+                            <FLabel><span className="fw-bold">22</span> SCHOOL CROSSING MARKINGS</FLabel>
+                            <FLabel><span className="fw-bold">24</span> OTHER PAVEMENT MARKINGS</FLabel>
+                            <FLabel><span className="fw-bold">30</span> CONES BARRELS OR OTHER CHANNELIZING DEVICES</FLabel>
+                            <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
+                            <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                        </FGrid.Column>
+                    </FGrid.Row>
+                </FGrid>
             </FBorder>
-            <CodedField
-                columns={3}
-                field={section.getVehicleContributingCircumstances()}
-                load={loadCircumstanceOptions}
-                title="Vehicle Contributing Circumstances"
-                borderEdges={["top", "left", "right"]}
-                onChange={(value) => binding.setValue(section.vehicleContributingCircumstances, value)}
-            />
+            <FBorder borderEdges={["top", "left", "right"]}>
+                <FLabel textAlignment="center"><span className="fw-bold">Vehicle Contributing Circumstances</span></FLabel>
+                <FFormStackPanel direction="horizontal">
+                    <FSelectField
+                        field={section.getVehicleContributingCircumstances()}
+                        format="valueOnly"
+                        load={loadCircumstanceOptions}
+                        showLabel={false}
+                        width={44}
+                        borderEdges={["top", "right"]}
+                        onChange={(value) => binding.setValue(section.vehicleContributingCircumstances, value)}
+                    />
+                    <FGrid type="fluid" gutters={false}>
+                        <FGrid.Row>
+                            <FGrid.Column>
+                                <FLabel><span className="fw-bold">00</span> NONE</FLabel>
+                                <FLabel><span className="fw-bold">01</span> BRAKES</FLabel>
+                                <FLabel><span className="fw-bold">02</span> STEERING</FLabel>
+                                <FLabel><span className="fw-bold">03</span> POWERTRAIN</FLabel>
+                                <FLabel><span className="fw-bold">04</span> WINDOWS/WINDSHIELD</FLabel>
+                                <FLabel><span className="fw-bold">05</span> SAFETY SYSTEMS</FLabel>
+                                <FLabel><span className="fw-bold">06</span> COUPLING HITCH SAFETY CHAINS</FLabel>
+                            </FGrid.Column>
+                            <FGrid.Column>
+                                <FLabel><span className="fw-bold">07</span> CARGO</FLabel>
+                                <FLabel><span className="fw-bold">08</span> EXHAUST SYSTEM</FLabel>
+                                <FLabel><span className="fw-bold">09</span> BODY/DOORS</FLabel>
+                                <FLabel><span className="fw-bold">11</span> SUSPENSION</FLabel>
+                                <FLabel><span className="fw-bold">12</span> TIRES</FLabel>
+                                <FLabel><span className="fw-bold">13</span> WHEELS</FLabel>
+                                <FLabel><span className="fw-bold">15</span> MIRRORS</FLabel>
+                            </FGrid.Column>
+                            <FGrid.Column>
+                                <FLabel><span className="fw-bold">16</span> WIPERS</FLabel>
+                                <FLabel><span className="fw-bold">17</span> HEADLIGHTS</FLabel>
+                                <FLabel><span className="fw-bold">18</span> SIGNAL LIGHTS</FLabel>
+                                <FLabel><span className="fw-bold">19</span> OTHER LIGHTS</FLabel>
+                                <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
+                            </FGrid.Column>
+                        </FGrid.Row>
+                    </FGrid>
+                </FFormStackPanel>
+            </FBorder>
         </FSection>
     );
 };

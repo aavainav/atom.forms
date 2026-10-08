@@ -1,8 +1,7 @@
 import React from "react";
-import { FieldDefinition, ISectionBinding, StringFieldModel, FFormStackPanel, FLabel, FSection } from "@forms/core";
+import { FieldDefinition, ISectionBinding, StringFieldModel, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { ViolationsSectionModel } from "../../models/unit-page/violations-section";
-import { TextField } from "../fields";
 
 interface IViolationsSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -30,9 +29,9 @@ export const ViolationsSection = ({ binding }: IViolationsSectionProps): React.J
             <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">VIOLATIONS</span></FLabel>
             {rows.map((row, index) => (
                 <FFormStackPanel key={index} height={44} direction="horizontal">
-                    <TextField field={section.get<StringFieldModel>(row.statuteNumber)} width={220} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(row.statuteNumber, value)} />
-                    <TextField field={section.get<StringFieldModel>(row.charge)} width={420} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(row.charge, value)} />
-                    <TextField field={section.get<StringFieldModel>(row.ticketNumber)} width={200} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(row.ticketNumber, value)} />
+                    <FTextField field={section.get<StringFieldModel>(row.statuteNumber)} width={220} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(row.statuteNumber, value)} />
+                    <FTextField field={section.get<StringFieldModel>(row.charge)} width={420} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(row.charge, value)} />
+                    <FTextField field={section.get<StringFieldModel>(row.ticketNumber)} width={200} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(row.ticketNumber, value)} />
                 </FFormStackPanel>
             ))}
         </FSection>

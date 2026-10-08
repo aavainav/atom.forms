@@ -1,10 +1,9 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { BarrierSectionModel } from "../../models/collision-page/barrier-section";
 import { ITR310Service } from "../../services";
-import { CodedField } from "../fields";
 
 interface IBarrierSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -22,20 +21,66 @@ export const BarrierSection = ({ binding }: IBarrierSectionProps): React.JSX.Ele
     return (
         <FSection>
             <FFormStackPanel direction="horizontal">
-                <CodedField
-                    field={section.getType()}
-                    load={loadBarrierOptions}
-                    title="Barrier Type"
-                    borderEdges={["top", "left"]}
-                    onChange={(value) => binding.setValue(section.type, value)}
-                />
-                <CodedField
-                    field={section.getIntersectionType()}
-                    load={loadIntersectionOptions}
-                    title="Type of Intersection"
-                    borderEdges={["top", "left", "right"]}
-                    onChange={(value) => binding.setValue(section.intersectionType, value)}
-                />
+                <FBorder borderEdges={["top", "left"]}>
+                    <FLabel textAlignment="center"><span className="fw-bold">Barrier Type</span></FLabel>
+                    <FFormStackPanel direction="horizontal">
+                        <FSelectField
+                            field={section.getType()}
+                            format="valueOnly"
+                            load={loadBarrierOptions}
+                            showLabel={false}
+                            width={44}
+                            borderEdges={["top", "right"]}
+                            onChange={(value) => binding.setValue(section.type, value)}
+                        />
+                        <FGrid type="fluid" gutters={false}>
+                            <FGrid.Row>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">00</span> NO BARRIER</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> CABLE</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> CONCRETE/JERSEY</FLabel>
+                                </FGrid.Column>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">03</span> EARTH EMBANKMENT</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> GUARDRAIL</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
+                                </FGrid.Column>
+                            </FGrid.Row>
+                        </FGrid>
+                    </FFormStackPanel>
+                </FBorder>
+                <FBorder borderEdges={["top", "left", "right"]}>
+                    <FLabel textAlignment="center"><span className="fw-bold">Type of Intersection</span></FLabel>
+                    <FFormStackPanel direction="horizontal">
+                        <FSelectField
+                            field={section.getIntersectionType()}
+                            format="valueOnly"
+                            load={loadIntersectionOptions}
+                            showLabel={false}
+                            width={44}
+                            borderEdges={["top", "right"]}
+                            onChange={(value) => binding.setValue(section.intersectionType, value)}
+                        />
+                        <FGrid type="fluid" gutters={false}>
+                            <FGrid.Row>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">00</span> NOT AN INTERSECTION</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> T INTERSECTION</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Y INTERSECTION</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> L INTERSECTION</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> FOUR LEG INTERSECTION</FLabel>
+                                </FGrid.Column>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">05</span> FIVE LEG OR MORE</FLabel>
+                                    <FLabel><span className="fw-bold">06</span> ROUNDABOUT</FLabel>
+                                    <FLabel><span className="fw-bold">07</span> TRAFFIC CIRCLE</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> OTHER INTERSECTION TYPE</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                </FGrid.Column>
+                            </FGrid.Row>
+                        </FGrid>
+                    </FFormStackPanel>
+                </FBorder>
             </FFormStackPanel>
         </FSection>
     );

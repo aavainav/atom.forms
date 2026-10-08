@@ -1,10 +1,9 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection } from "@forms/core";
+import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { SafetyEquipmentSectionModel } from "../../models/person-page/safety-equipment-section";
 import { ITR310Service } from "../../services";
-import { CodeBox, CodeLegend, useOptions } from "../fields";
 
 interface ISafetyEquipmentSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -17,7 +16,6 @@ export const SafetyEquipmentSection = ({ binding }: ISafetyEquipmentSectionProps
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const load = useCallback(() => tr310Service.getSafetyEquipmentUseOptions(), [tr310Service]);
-    const options = useOptions(load);
 
     const boxes = [
         { field: section.getHelmetUse(), definition: section.helmetUse },
@@ -33,13 +31,29 @@ export const SafetyEquipmentSection = ({ binding }: ISafetyEquipmentSectionProps
             <FBorder borderEdges={["top", "left", "right"]}>
                 <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">Safety Equipment-SE</span></FLabel>
                 <FFormStackPanel direction="horizontal">
-                    <CodeLegend options={options} columns={4} />
+                    <FGrid type="fluid" gutters={false}>
+                        <FGrid.Row>
+                            <FGrid.Column>
+                                <FLabel><span className="fw-bold">Y</span> YES</FLabel>
+                            </FGrid.Column>
+                            <FGrid.Column>
+                                <FLabel><span className="fw-bold">N</span> NO</FLabel>
+                            </FGrid.Column>
+                            <FGrid.Column>
+                                <FLabel><span className="fw-bold">U</span> UNKNOWN</FLabel>
+                            </FGrid.Column>
+                            <FGrid.Column>
+                                <FLabel><span className="fw-bold">7</span> NOT APPLICABLE</FLabel>
+                            </FGrid.Column>
+                        </FGrid.Row>
+                    </FGrid>
                 </FFormStackPanel>
                 {/* six boxes with labels this long do not fit across a 1024px page, so they run three to a row */}
                 {[boxes.slice(0, 3), boxes.slice(3)].map((row, index) => (
                     <FFormStackPanel key={index} height={44} direction="horizontal">
                         {row.map(({ field, definition }) => (
-                            <CodeBox
+                            <FSelectField
+                                format="valueOnly"
                                 key={field.id}
                                 field={field}
                                 label={field.label}
