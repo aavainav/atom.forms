@@ -1,8 +1,8 @@
 import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection } from "@forms/core";
+import { ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { CoordinatesSectionModel } from "../../models/collision-page/coordinates-section";
-import { TextField } from "../fields";
+import { tr310LatitudeMask, tr310LongitudeMask } from "../../models/tr310-formats";
 
 interface ICoordinatesSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -21,13 +21,13 @@ export const CoordinatesSection = ({ binding }: ICoordinatesSectionProps): React
                     <FBorder width={220} height={22} borderEdges={["left", "top"]}>
                         <FLabel fontSize="6" textAlignment="center">LATITUDE (Between 32.01 &amp; 35.22)</FLabel>
                     </FBorder>
-                    <TextField field={section.getLatitude()} width={140} height={22} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.latitude, value)} />
+                    <FTextField field={section.getLatitude()} mask={tr310LatitudeMask} width={140} height={22} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.latitude, value)} />
                 </FFormStackPanel>
                 <FFormStackPanel height={22} direction="horizontal">
                     <FBorder width={220} height={22} borderEdges={["left", "top"]}>
                         <FLabel fontSize="6" textAlignment="center">LONGITUDE (Between -83.38 &amp; -78.5)</FLabel>
                     </FBorder>
-                    <TextField field={section.getLongitude()} width={140} height={22} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.longitude, value)} />
+                    <FTextField field={section.getLongitude()} mask={tr310LongitudeMask} width={140} height={22} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.longitude, value)} />
                 </FFormStackPanel>
             </FFormStackPanel>
         </FSection>

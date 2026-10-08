@@ -2,6 +2,7 @@ import React from "react";
 import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { ViolationLocationSectionModel } from "../../models/front-page/violation-location-section";
+import { s438LatitudeMask, s438LongitudeMask } from "../../models/s438-formats";
 
 interface IViolationLocationSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -19,8 +20,8 @@ export default function ViolationLocationSection({ binding }: IViolationLocation
                 <FTextField field={section.getCounty()} width={196} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.violationLocationCounty, value)} />
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <FTextField field={section.getLatitude()} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.violationLocationLatitude, value)} />
-                <FTextField field={section.getLongitude()} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.violationLocationLongitude, value)} />
+                <FTextField field={section.getLatitude()} mask={s438LatitudeMask} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.violationLocationLatitude, value)} />
+                <FTextField field={section.getLongitude()} mask={s438LongitudeMask} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.violationLocationLongitude, value)} />
                 <FTextField field={section.getCity()} width={196} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.violationLocationCity, value)} />
             </FFormStackPanel>
         </FSection>

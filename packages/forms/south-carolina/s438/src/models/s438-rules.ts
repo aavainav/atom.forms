@@ -34,8 +34,8 @@ const heightPattern = /^\d{2,3}$/;
 /** Matches any plate number but NONE, which the vehicle's none box stands for instead. */
 const notNonePattern = /^(?!\s*none\s*$)/i;
 
-/** Matches a signed decimal, the GPS format a coordinate is written in. */
-const decimalPattern = /^-?\d+(\.\d+)?$/;
+/** Matches a coordinate as the boxes take it: two degrees and 5 decimals, signed or not. */
+export const coordinatePattern = /^-?\d{2}\.\d{5}$/;
 
 /** Matches a blood alcohol level written `x.xx`. */
 const bloodAlcoholLevelPattern = /^\d\.\d{2}$/;
@@ -473,10 +473,10 @@ function createViolationLocationRules(location: IViolationLocationFields): Array
         new MaxLengthFieldRule(location.location, 0, 50, "Violation location cannot be more than 50 characters"),
         new MaxLengthFieldRule(location.county, 0, 2, "County cannot be more than 2 characters"),
         new MaxLengthFieldRule(location.latitude, 0, 8, "Latitude cannot be more than 8 characters"),
-        new PatternFieldRule(location.latitude, decimalPattern, "Latitude must be in GPS decimal format"),
+        new PatternFieldRule(location.latitude, coordinatePattern, "Latitude must be two degrees and 5 decimals"),
         new NumberRangeFieldRule(location.latitude, 32, 35.3, "Latitude must be within South Carolina"),
         new MaxLengthFieldRule(location.longitude, 0, 9, "Longitude cannot be more than 9 characters"),
-        new PatternFieldRule(location.longitude, decimalPattern, "Longitude must be in GPS decimal format"),
+        new PatternFieldRule(location.longitude, coordinatePattern, "Longitude must be two degrees and 5 decimals"),
         new NumberRangeFieldRule(location.longitude, -83.4, -78.5, "Longitude must be within South Carolina")
     ];
 }

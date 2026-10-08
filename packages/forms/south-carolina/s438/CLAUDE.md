@@ -62,7 +62,9 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
   (`mm/dd/yyyy`) and every time box `s438TimeMask` (military `hhmm`, no colon), both from
   [src/models/s438-formats.ts](src/models/s438-formats.ts), so the front-page and trial copies cannot drift apart, and
   every ZIP box core's `zipCodeMask`. The SCCJA officer number takes `s438SccjaNumberMask`, eight digits written
-  `1234-5678`, and its rule checks the same. They match what its rules check and what it stamps on itself; the record holds
+  `1234-5678`, and its rule checks the same. The coordinates take `s438LatitudeMask` (`##.#####`) and
+  `s438LongitudeMask` (`-##.#####`, the minus written in): South Carolina's two degrees and exactly 5 decimals, the 8
+  and 9 characters the boxes hold, which `coordinatePattern` checks too. They match what its rules check and what it stamps on itself; the record holds
   what the box shows.
 - **Rules live in [src/models/s438-rules.ts](src/models/s438-rules.ts)** (`createRuleCollection(schema)`, like the other
   forms), taken from the agency's business-rules sheet. One `createTicketRules` builds the rules for a copy of the

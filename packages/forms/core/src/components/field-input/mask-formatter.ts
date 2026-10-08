@@ -17,7 +17,7 @@ function fits(slot: string, character: string): boolean {
 }
 
 /** Turns a mask into the input's formatter: it refuses what does not fit, writes the shape's punctuation in, and on blur leaves an unfinished value for the rules. */
-export function createMaskFormatter({ minSlots, pattern, uppercase }: IInputMask): IInputFormatter {
+export function createMaskFormatter({ isLengthRange, minSlots, pattern, uppercase }: IInputMask): IInputFormatter {
     const slotCount = [...pattern].filter(character => slots.includes(character)).length;
     // the punctuation after the last slot, such as a height's closing "
     const closing = pattern.slice(Math.max(...[...pattern].map((character, index) => slots.includes(character) ? index : -1)) + 1);
@@ -46,7 +46,8 @@ export function createMaskFormatter({ minSlots, pattern, uppercase }: IInputMask
         }
 
         const isWhole = next === slotCount;
-        const isShort = next === minSlots;
+        // a length range is finished anywhere from its shorter length up, otherwise only at that length
+        const isShort = isLengthRange ? minSlots !== undefined && next >= minSlots && next < slotCount : next === minSlots;
 
         // longer than the shape, or on blur neither the whole shape nor its shorter finished length
         if (next < typed.length || (!partial && next > 0 && !isWhole && !isShort)) {

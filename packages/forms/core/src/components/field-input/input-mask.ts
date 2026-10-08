@@ -2,6 +2,8 @@
 export interface IInputMask {
     /** The keypad a touch screen offers the box. */
     readonly inputMode: "numeric" | "text";
+    /** Whether the box takes any length in the range from `minSlots` to the whole shape, as a coordinate takes 5 to 7 decimals; otherwise only those two lengths finish it, as a ZIP is 5 digits or 9. */
+    readonly isLengthRange?: boolean;
     /** A shorter number of slots that also counts as finished, for a shape with an optional tail such as a ZIP+4. */
     readonly minSlots?: number;
     /** The shape, slot by slot: `#` a digit, `A` a letter, `*` either; anything else is written in for the user. */

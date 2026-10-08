@@ -23,8 +23,8 @@ import type { TR310FormSchema } from "./tr310-form-schema";
 /** The earliest date of birth the report accepts. */
 const earliestDateOfBirth = new Date(Date.UTC(1900, 0, 1));
 
-/** Matches a signed decimal, the format the GPS coordinate boxes ask for. */
-const coordinatePattern = /^-?\d+(\.\d+)?$/;
+/** Matches a coordinate as the boxes take it: two degrees, then 5 to 7 decimals, signed or not. */
+export const coordinatePattern = /^-?\d{2}\.\d{5,7}$/;
 
 /** Matches the digits an unsigned whole number is written as, for the speed boxes. */
 const wholeNumberPattern = /^\d*$/;
@@ -264,10 +264,10 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
 
         // coordinates - the bounds are the ones printed beside the boxes, which are South Carolina's
         new RequiredFieldRule(coordinates.coordinatesLatitude, "Latitude is required"),
-        new PatternFieldRule(coordinates.coordinatesLatitude, coordinatePattern, "Latitude must be a decimal number"),
+        new PatternFieldRule(coordinates.coordinatesLatitude, coordinatePattern, "Latitude must be two degrees and 5 to 7 decimals"),
         new NumberRangeFieldRule(coordinates.coordinatesLatitude, 32.01, 35.22, "Latitude must be between 32.01 and 35.22"),
         new RequiredFieldRule(coordinates.coordinatesLongitude, "Longitude is required"),
-        new PatternFieldRule(coordinates.coordinatesLongitude, coordinatePattern, "Longitude must be a decimal number"),
+        new PatternFieldRule(coordinates.coordinatesLongitude, coordinatePattern, "Longitude must be two degrees and 5 to 7 decimals"),
         new NumberRangeFieldRule(coordinates.coordinatesLongitude, -83.38, -78.5, "Longitude must be between -83.38 and -78.5"),
 
         // trafficway, barrier and conditions: the dictionary warns of a blank one rather than refusing it

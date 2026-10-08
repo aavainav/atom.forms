@@ -5,7 +5,7 @@ import { toViolations } from "@forms/violations";
 import { violations } from "../../src/generated/violations";
 import { IS438Data } from "../../src/mapping/s438-data";
 import { S438Mapper } from "../../src/mapping/s438-mapper";
-import { datePattern, violationSectionPattern } from "../../src/models/s438-rules";
+import { coordinatePattern, datePattern, violationSectionPattern } from "../../src/models/s438-rules";
 import { SpeedingRule } from "../../src/models/speeding-rule";
 import { createForm } from "../fixtures/form";
 
@@ -48,6 +48,13 @@ describe("the S438 rules", () => {
             expect(violationSectionPattern.test("56-5")).toBe(false);
             expect(violationSectionPattern.test("Speeding")).toBe(false);
             expect(violationSectionPattern.test("56-05-15201")).toBe(false);
+        });
+
+        it("accepts a coordinate only as two degrees and 5 decimals, as its boxes hold them", () => {
+            expect(coordinatePattern.test("32.78745")).toBe(true);
+            expect(coordinatePattern.test("-79.93594")).toBe(true);
+            expect(coordinatePattern.test("34.0007")).toBe(false);
+            expect(coordinatePattern.test("34.000712")).toBe(false);
         });
 
         it("accepts a date only as mm/dd/yyyy", () => {
@@ -143,7 +150,7 @@ describe("the S438 rules", () => {
 
         it("refuses a coordinate outside South Carolina", async () => {
             expect(messagesOn(await validate({ violationLocationLatitude: "40.7128" }), "violation-latitude")).toContain("Latitude must be within South Carolina");
-            expect(messagesOn(await validate({ violationLocationLatitude: "34.0007" }), "violation-latitude")).toEqual([]);
+            expect(messagesOn(await validate({ violationLocationLatitude: "34.00071" }), "violation-latitude")).toEqual([]);
         });
 
         it("checks the B.A. level's format", async () => {

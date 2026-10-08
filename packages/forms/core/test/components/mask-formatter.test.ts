@@ -90,4 +90,28 @@ describe("input masks", () => {
         expect(getMaskSymbols(phoneMask("(###) ###-####"))).toEqual(["(", ")", " ", "-"]);
         expect(getMaskSymbols(timeMask("HHmm"))).toEqual([]);
     });
+
+    describe("a length range", () => {
+        const coordinate: IInputMask = { inputMode: "numeric", isLengthRange: true, minSlots: 4, pattern: "##.####" };
+
+        it("accepts any length from its shorter one up to the whole shape as the box is left", () => {
+            expect(leaving(coordinate, "3401")).toBe("34.01");
+            expect(leaving(coordinate, "34012")).toBe("34.012");
+            expect(leaving(coordinate, "340123")).toBe("34.0123");
+        });
+
+        it("refuses one shorter than its shorter length, and one past the whole shape", () => {
+            expect(leaving(coordinate, "340")).toBeUndefined();
+            expect(typing(coordinate, "3401234")).toBeUndefined();
+        });
+
+        it("writes a leading sign in, so only the digits are typed", () => {
+            expect(leaving({ inputMode: "numeric", isLengthRange: true, minSlots: 4, pattern: "-##.####" }, "8098")).toBe("-80.98");
+        });
+
+        /** Off by default, so a ZIP is still five digits or nine and nothing between. */
+        it("leaves a mask without one to its two lengths", () => {
+            expect(leaving(zipCodeMask, "2920112")).toBeUndefined();
+        });
+    });
 });

@@ -15,8 +15,8 @@ describe("ViolationLocationSection", () => {
     it("writes what is typed back to its own field", async () => {
         const { section, setValue } = await mountFrontSection(page => page.violationLocationSection, ViolationLocationSection);
 
-        type(getInput(section.getLatitude().id), "34.0007");
+        type(getInput(section.getLatitude().id), "34.00071");
 
-        expect(setValue).toHaveBeenCalledWith(section.violationLocationLatitude, "34.0007");
+        expect(setValue).toHaveBeenCalledWith(section.violationLocationLatitude, "34.00071");
     });
 });

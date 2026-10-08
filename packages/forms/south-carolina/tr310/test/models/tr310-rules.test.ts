@@ -6,6 +6,7 @@ import { TR310Mapper } from "../../src/mapping/tr310-mapper";
 import {
     agencyCodePattern,
     alcoholResultPattern,
+    coordinatePattern,
     interstatePattern,
     laneNumberPattern,
     postedSpeedPattern,
@@ -66,6 +67,14 @@ describe("the TR-310 rules", () => {
             expect(agencyCodePattern.test("HP08")).toBe(true);
             expect(agencyCodePattern.test("HP09")).toBe(false);
             expect(agencyCodePattern.test("40")).toBe(false);
+        });
+
+        it("accepts a coordinate of two degrees and 5 to 7 decimals, as the boxes take it", () => {
+            expect(coordinatePattern.test("34.00012")).toBe(true);
+            expect(coordinatePattern.test("-80.9876543")).toBe(true);
+            expect(coordinatePattern.test("34.01")).toBe(false);
+            expect(coordinatePattern.test("-80.98765432")).toBe(false);
+            expect(coordinatePattern.test("-180.98765")).toBe(false);
         });
 
         it("accepts only the interstates that run through South Carolina", () => {

@@ -392,7 +392,8 @@ Presentational and mostly prop-driven; they do not reach for the form themselves
   the shape the box fills as it is typed: `#` a digit, `A` a letter, `*` either, anything else written in for the user.
   `phoneMask("(###) ###-####" | "###-###-####" | "##########")`, `dateMask("MM/dd/yyyy" | "yyyy-MM-dd")`,
   `timeMask("HHmm" | "HH:mm")`, `zipCodeMask` (five digits, or nine; `minSlots` is a shorter length that also
-  counts as finished) and `heightMask` (`5'9"` or `5'09"`) are built in, each field picking the variant its form
+  counts as finished -- with `isLengthRange`, every length from it up to the whole shape does, as a coordinate's 5 to
+  7 decimals) and `heightMask` (`5'9"` or `5'09"`) are built in, each field picking the variant its form
   writes. Punctuation after the last slot -- a height's closing `"` -- is written in as the box is left, or kept when
   the value came with it, never while typing, so a backspace can take it off. A shape of a form's own is a plain
   `IInputMask` in that form's formats file (`src/models/<form>-formats.ts`), which every box drawing it imports. A mask is a component prop, not

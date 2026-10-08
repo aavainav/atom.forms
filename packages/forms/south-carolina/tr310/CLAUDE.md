@@ -28,7 +28,7 @@ Dropzones: `PersonPagePersonDropzone` (person page); `UnitPageVehicleDropzone`, 
 | --- | --- |
 | [src/models/tr310-form-schema.ts](src/models/tr310-form-schema.ts) | **~904 lines.** The whole definition tree. Grep for `readonly <name>Fields` to find a section's field block rather than reading it through. |
 | [src/models/tr310-rules.ts](src/models/tr310-rules.ts) | `createRuleCollection(schema)`, from SCDPS's crash data dictionary. See *Rules worth knowing*. |
-| [src/models/tr310-formats.ts](src/models/tr310-formats.ts) | `tr310TimeMask` (`HHmm`), which the Collision Time box types through: it is an `FTextField` from core, since the report's own `TextField` takes no mask. |
+| [src/models/tr310-formats.ts](src/models/tr310-formats.ts) | The masks the report types through, each on core's `FTextField` since the report's own `TextField` takes none: `tr310TimeMask` (`HHmm`) for Collision Time, and `tr310LatitudeMask` / `tr310LongitudeMask` for the coordinates -- South Carolina's two degrees and 5 to 7 decimals (`isLengthRange`, `minSlots: 7` counting digits only), the point and the longitude's minus sign written in. |
 | [src/models/tr310-form.ts](src/models/tr310-form.ts) | `TR310FormModel extends CrashForm`. Page accessors, `getCrashData()`, and the date/time stamping. |
 | [src/models/<page>/](src/models/) | Page model + one file per section + `dropzones/`. |
 | [src/components/fields.tsx](src/components/fields.tsx) | **Shared building blocks — use these, don't hand-roll.** `CodeBox`, `CodeLegend`, `CodedField`, `TextField`, `useOptions`. |
@@ -157,7 +157,7 @@ Investigation = 'N'"; the report has no such field, so that clause is left out a
 
 `tr310-rules.ts` opens with the code constants the conditions compare against — `yes = "1"`, `no = "2"`,
 `driver = "1"`, `nonMotorist = "3"`, and `motorVehicleTypes` (unit types 01-30) — plus the patterns, the ones worth
-testing exported: `agencyCodePattern`, `interstatePattern`, `laneNumberPattern`, `postedSpeedPattern`,
+testing exported: `agencyCodePattern`, `coordinatePattern` (two degrees and 5 to 7 decimals, as the masks take them), `interstatePattern`, `laneNumberPattern`, `postedSpeedPattern`,
 `alcoholResultPattern` and `streetFirstPattern`. Collision Time is checked against core's `militaryTimePattern`
 (`HHmm`, what `setTimeOfCrash` stamps). Then the named conditions most rules are gated on:
 
