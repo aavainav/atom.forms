@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ServicesContext } from "@common/react";
 import { AuditService, IAuditService, getAuditController } from "@forms/audit";
 import type { AuditRecord } from "@forms/audit";
-import { ControllerManager } from "@forms/core";
+import { ControllerManager, FormController } from "@forms/core";
 import type { IActor, FormMode, FormModel, FormStatus, IUserPreferences, ReportRole } from "@forms/core";
 import { getReviewController } from "@forms/review";
 import type { IReviewComment } from "@forms/review";
@@ -482,6 +482,45 @@ describe("ReportViewerForm", () => {
             await act(async () => { review.add({ level: "form" }, "Wrong date."); });
 
             expect(writeComments).toHaveBeenCalledWith(review.comments);
+        });
+    });
+
+    describe("deleting a page", () => {
+        /** Stands in for a page: the confirmation reads only its definition's title. */
+        const pageTitled = (title: string) => ({ getDefinition: () => ({ title }) }) as never;
+
+        /** Mounts the viewer, answering with the confirmation it installs on the form controller. */
+        function confirmation() {
+            const setConfirmDeletePage = vi.spyOn(FormController.prototype, "setConfirmDeletePage");
+            mount();
+            const confirm = setConfirmDeletePage.mock.calls.find(call => call[0])![0]!;
+            setConfirmDeletePage.mockRestore();
+
+            return confirm;
+        }
+
+        it("asks about the page alone when nothing goes with it", async () => {
+            const showConfirmModal = vi.spyOn(ModalService.prototype, "showConfirmModal");
+
+            const answer = confirmation()(pageTitled("Citation Page"), []);
+            const options = showConfirmModal.mock.lastCall![0];
+            await act(async () => { await options.onConfirm(); });
+
+            expect(options.message).toBe("Are you sure you want to delete this page?");
+            await expect(answer).resolves.toBe(true);
+            showConfirmModal.mockRestore();
+        });
+
+        it("names the page linked to it, which goes too", async () => {
+            const showConfirmModal = vi.spyOn(ModalService.prototype, "showConfirmModal");
+
+            const answer = confirmation()(pageTitled("Unit Page"), [pageTitled("Person Page")]);
+            const options = showConfirmModal.mock.lastCall![0];
+            await act(async () => { await options.onCancel(); });
+
+            expect(options).toMatchObject({ message: "This Unit Page and its Person Page will both be deleted.", title: "Delete 2 pages?" });
+            await expect(answer).resolves.toBe(false);
+            showConfirmModal.mockRestore();
         });
     });
 

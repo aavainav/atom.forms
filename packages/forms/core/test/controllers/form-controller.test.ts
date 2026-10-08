@@ -19,6 +19,8 @@ import {
     violatorFields,
     violatorSection
 } from "../fixtures/citation-form";
+import { createLinkedForm, personFields, personPage, unitFields, unitPage } from "../fixtures/linked-form";
+import { HiddenFieldModel } from "../../src/models/hidden-field";
 
 /** The smallest tree with a section collection: one page of three rows, each with a name field. */
 class TestRowsForm extends FormModel<any> { }
@@ -296,6 +298,108 @@ describe("FormController", () => {
             await formController.removePage(citationPage, "not-a-page");
 
             expect(relayed).toEqual([]);
+        });
+    });
+
+    describe("a paired page", () => {
+        /** Loads a linked form of one person on one unit into a manager of its own, so what it relays can be watched. */
+        async function paired() {
+            const manager = new ControllerManager();
+            const formController = manager.loadForm(await createLinkedForm([{ id: "unit-1", type: "Car" }], [{ name: "Ann", unitId: "unit-1" }]));
+            const relayed: Array<ActivityEventArgs> = [];
+            manager.onActivity(args => relayed.push(args));
+
+            const persons = () => formController.form.get<PageCollection>(personPage).pages;
+            const units = () => formController.form.get<PageCollection>(unitPage).pages;
+
+            return { formController, persons, relayed, units };
+        }
+
+        function readId(page: PageModel, fieldDefinition: typeof personFields.unitId | typeof unitFields.unitId): string {
+            return page.getFields<HiddenFieldModel>(fieldDefinition)[0].getValue();
+        }
+
+        it("adds the unit with a person, the person pointing at it", async () => {
+            const { formController, persons, units } = await paired();
+
+            await formController.addPage(personPage);
+
+            expect(persons()).toHaveLength(2);
+            expect(units()).toHaveLength(2);
+            expect(readId(units()[1], unitFields.unitId)).not.toBe("");
+            expect(readId(persons()[1], personFields.unitId)).toBe(readId(units()[1], unitFields.unitId));
+        });
+
+        it("adds the person with a unit, the same way", async () => {
+            const { formController, persons, units } = await paired();
+
+            await formController.addPage(unitPage);
+
+            expect(persons()).toHaveLength(2);
+            expect(readId(persons()[1], personFields.unitId)).toBe(readId(units()[1], unitFields.unitId));
+        });
+
+        it("reports a page added for each, the person first", async () => {
+            const { formController, relayed } = await paired();
+
+            await formController.addPage(unitPage);
+
+            expect(relayed.map(args => args.activity)).toEqual([
+                { kind: "page-added", page: "person", pageOrdinal: 1 },
+                { kind: "page-added", page: "unit", pageOrdinal: 1 }
+            ]);
+        });
+
+        it("removes its partner with it, reporting a page removed for each", async () => {
+            const { formController, persons, relayed, units } = await paired();
+            await formController.addPage(personPage);
+            relayed.length = 0;
+
+            await expect(formController.removePage(unitPage, units()[1].id!)).resolves.toBe(true);
+
+            expect(persons()).toHaveLength(1);
+            expect(units()).toHaveLength(1);
+            expect(relayed.map(args => args.activity)).toEqual([
+                { kind: "page-removed", page: "unit", pageOrdinal: 1 },
+                { kind: "page-removed", page: "person", pageOrdinal: 1 }
+            ]);
+        });
+
+        it("hands the confirm policy its partner", async () => {
+            const { formController, persons, units } = await paired();
+            const asked: Array<ReadonlyArray<PageModel>> = [];
+            formController.setConfirmDeletePage(async (_, linked) => {
+                asked.push(linked);
+                return false;
+            });
+
+            await formController.removePage(unitPage, units()[0].id!);
+
+            expect(asked.map(linked => linked.map(page => page.id))).toEqual([[persons()[0].id]]);
+        });
+
+        it("removes neither when the confirm policy declines", async () => {
+            const { formController, persons, relayed, units } = await paired();
+            formController.setConfirmDeletePage(async () => false);
+
+            await expect(formController.removePage(personPage, persons()[0].id!)).resolves.toBe(false);
+
+            expect(persons()).toHaveLength(1);
+            expect(units()).toHaveLength(1);
+            expect(relayed).toEqual([]);
+        });
+
+        it("hands the confirm policy nothing for a page that stands alone", async () => {
+            const asked: Array<ReadonlyArray<PageModel>> = [];
+            await controller.addPage(citationPage);
+            controller.setConfirmDeletePage(async (_, linked) => {
+                asked.push(linked);
+                return true;
+            });
+
+            await controller.removePage(citationPage, firstPageId());
+
+            expect(asked).toEqual([[]]);
         });
     });
 

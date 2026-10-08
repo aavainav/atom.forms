@@ -10,10 +10,12 @@ import {
     IReplaceRecord, 
     IReportData, 
     IRuleIssue, 
-    IUserPreferences, 
-    ReportRole, 
-    ControllerManager, 
-    FormMode 
+    IUserPreferences,
+    ConfirmPageDelete,
+    ReportRole,
+    ControllerManager,
+    FormMode,
+    PageDefinition
 } from "@forms/core";
 
 import { ModalManager } from "./modal";
@@ -93,12 +95,18 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
 
     useAuditRecorder(formControllers);
 
-    const confirmDeletePage = useCallback(() => new Promise<boolean>(resolve =>
+    // a paired page is deleted with its partner, which the officer is told by name before it goes
+    const confirmDeletePage: ConfirmPageDelete = useCallback((page, linked) => new Promise<boolean>(resolve => {
+        const title = page.getDefinition<PageDefinition>().title;
+        const partners = linked.map(other => other.getDefinition<PageDefinition>().title).join(" and ");
+
         modalService.showConfirmModal({
-            message: "Are you sure you want to delete this page?",
+            title: linked.length ? `Delete ${linked.length + 1} pages?` : undefined,
+            message: linked.length ? `This ${title} and its ${partners} will both be deleted.` : "Are you sure you want to delete this page?",
             onCancel: async () => resolve(false),
             onConfirm: async () => resolve(true)
-        })), [modalService]);
+        });
+    }), [modalService]);
 
     // components from below report failures by callback, since notifications belong to the host
     const onError = useCallback((message: string) => notificationService.showNotification({ type: "danger", message }), [notificationService]);

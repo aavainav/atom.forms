@@ -628,7 +628,7 @@ is a component; mount it wherever the host's router puts it.
   `FPageCollection`. It is a **per-instance** setting, not an app-wide one: an issued citation versus a draft is a
   per-record decision.
 - The delete-page confirmation is installed here (`controller.setConfirmDeletePage`) and removed on unmount, so it
-  cannot be skipped by a form that forgets to supply one.
+  cannot be skipped by a form that forgets to supply one. It says when a paired page's partner goes too.
 - The save button reads `controllers.getFormController().form` **at click time** — the controller replaces the model
   on every edit, so a captured form would be stale.
 - `ModalService` throws past three concurrent modals.

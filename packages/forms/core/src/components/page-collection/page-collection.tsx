@@ -8,9 +8,11 @@ import { useForm } from "../../hooks/use-form";
 import { useNavigationTarget } from "../../hooks/use-navigation-target";
 import { usePrintState } from "../../hooks/use-print-state";
 
+import { FormModel } from "../../models/form";
 import { PageCollection } from "../../models/page-collection";
 import { PageDefinition } from "../../models/page-definition";
 import { PageModel } from "../../models/page";
+import { IPageLink } from "../../models/page-link";
 
 import { buildClasses } from "../../utils/class-names";
 
@@ -42,7 +44,7 @@ interface IPageEntry {
     readonly binding: IPageBinding<any>;
 }
 
-/** A page collection is a group of related pages rendered together as a single continuous tab strip. Pages are numbered by position across all `groups` combined, not per group — e.g. adding a second front page numbers it "Page 2", even though front pages are their own group. While a print is in progress the tab strip gives way to the pages that print is for, laid out flat. */
+/** A page collection is a group of related pages rendered together as a single continuous tab strip. Pages are numbered by position across all `groups` combined, not per group — e.g. adding a second front page numbers it "Page 2", even though front pages are their own group. Two groups joined by a paired link are woven into pairs instead -- each page of the earlier group, then the pages linked to it -- so a person and their unit sit side by side, in print as on screen. While a print is in progress the tab strip gives way to the pages that print is for, laid out flat. */
 export default function FPageCollection({ controllers, groups, watermark }: IFPageCollectionProps): React.JSX.Element {
     const controller = controllers.getFormController();
     const form = useForm(controller);
@@ -55,16 +57,23 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
     // only a viewable form is stamped with its status; a given watermark wins
     const pageWatermark = watermark ?? (form.mode === "viewable" ? getStatusWatermark(form.status) : undefined);
 
-    const toEntries = (source: ReadonlyArray<IPageCollectionGroup<any>>): Array<IPageEntry> => source.flatMap((group) => {
+    const toEntries = (source: ReadonlyArray<IPageCollectionGroup<any>>): Array<IPageEntry> => arrangePairs(form, source, source.map((group) => {
         const pageCollection = form.get<PageCollection>(group.pageDefinition);
         return pageCollection.pages.map((page) => ({
             group,
             page,
             binding: controller.getPageBinding(group.pageDefinition, page.id!)
         }));
-    });
+    }));
 
     const entries: Array<IPageEntry> = toEntries(groups);
+
+    // a paired group adds through the group it pairs with, so only the group leading the pair offers to add
+    const followers = new Set(groups.flatMap((_, index) => {
+        const pairing = findPairing(form, groups, index);
+        return pairing ? [groups[pairing.partner].pageDefinition] : [];
+    }));
+    const canChange = (pageDefinition: PageDefinition): boolean => isEditable && !isPairLocked(form, pageDefinition);
 
     const [activeId, setActiveId] = React.useState<string | undefined>(entries[0]?.page.id);
 
@@ -132,9 +141,9 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
                         <FPage
                             formType={form.type}
                             watermark={pageWatermark}
-                            onAddPage={isEditable && !form.isPageSetLocked(entry.group.pageDefinition) ? () => controller.addPage(entry.group.pageDefinition) : undefined}
+                            onAddPage={canChange(entry.group.pageDefinition) && !followers.has(entry.group.pageDefinition) ? () => controller.addPage(entry.group.pageDefinition) : undefined}
                             // the controller asks its confirm-delete policy, so the confirmation cannot be skipped by a host that forgets to supply one
-                            onDeletePage={isEditable && !form.isPageSetLocked(entry.group.pageDefinition) ? () => controller.removePage(entry.group.pageDefinition, entry.page.id!) : undefined}
+                            onDeletePage={canChange(entry.group.pageDefinition) ? () => controller.removePage(entry.group.pageDefinition, entry.page.id!) : undefined}
                         >
                             {entry.group.children(entry.binding)}
                         </FPage>
@@ -143,6 +152,68 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
             </div>
         </div>
     );
+}
+
+/** Lays the groups' pages out in order, except that the two groups of a paired link are woven into pairs, led by whichever comes first. */
+function arrangePairs(form: FormModel<any>, groups: ReadonlyArray<IPageCollectionGroup<any>>, entries: ReadonlyArray<Array<IPageEntry>>): Array<IPageEntry> {
+    const woven = new Set<number>();
+
+    return groups.flatMap((_, index) => {
+        if (woven.has(index)) {
+            return [];
+        }
+
+        const pairing = findPairing(form, groups, index);
+        if (!pairing) {
+            return entries[index];
+        }
+
+        woven.add(pairing.partner);
+        return interleave(form, pairing.link, entries[index], entries[pairing.partner]);
+    });
+}
+
+/** Finds a paired link joining the group at the index to one later in the list; the earlier group leads. */
+function findPairing(form: FormModel<any>, groups: ReadonlyArray<IPageCollectionGroup<any>>, index: number): { readonly link: IPageLink; readonly partner: number } | undefined {
+    const pageDefinition = groups[index].pageDefinition;
+
+    for (const link of form.pageLinks.filter((pageLink) => pageLink.isPaired)) {
+        const ends = [link.from.getPageDefinition(), link.to.getPageDefinition()];
+        if (!ends.includes(pageDefinition)) {
+            continue;
+        }
+
+        const other = ends.find((end) => end !== pageDefinition);
+        const partner = groups.findIndex((candidate, candidateIndex) => candidateIndex > index && candidate.pageDefinition === other);
+        if (partner >= 0) {
+            return { link, partner };
+        }
+    }
+
+    return undefined;
+}
+
+/** Whether pages of the definition cannot be added or removed: its own set is locked, or, for a paired page, its partner's, since the two go together. */
+function isPairLocked(form: FormModel<any>, pageDefinition: PageDefinition): boolean {
+    const link = form.pageLinks.find((pageLink) => pageLink.isPaired && [pageLink.from.getPageDefinition(), pageLink.to.getPageDefinition()].includes(pageDefinition));
+    const definitions = link ? [link.from.getPageDefinition(), link.to.getPageDefinition()] : [pageDefinition];
+
+    return definitions.some((definition) => form.isPageSetLocked(definition));
+}
+
+/** Orders a paired link's pages as pairs, by link rather than position: each lead page, then the pages linked to it; any left unlinked go last, where the link rule flags them. */
+function interleave(form: FormModel<any>, link: IPageLink, lead: ReadonlyArray<IPageEntry>, follow: ReadonlyArray<IPageEntry>): Array<IPageEntry> {
+    const placed = new Set<PageModel>();
+
+    const paired = lead.flatMap((entry) => {
+        const linked = form.getLinkedPages(link, entry.page);
+        const partners = follow.filter((other) => linked.includes(other.page));
+
+        partners.forEach((partner) => placed.add(partner.page));
+        return [entry, ...partners];
+    });
+
+    return [...paired, ...follow.filter((entry) => !placed.has(entry.page))];
 }
 
 /** Builds the inline style carrying the scale the printed pages are shrunk by; the stylesheet falls back to their natural size when none was measured. */

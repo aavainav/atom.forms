@@ -5,9 +5,11 @@ import { RegisterController } from "./controller-registry";
 import { FieldModel, TValueType } from "../models/field";
 import { FieldDefinition } from "../models/field-definition";
 import { FormMode, FormModel } from "../models/form";
+import { HiddenFieldModel } from "../models/hidden-field";
 import { PageCollection } from "../models/page-collection";
 import { PageDefinition } from "../models/page-definition";
 import { PageModel } from "../models/page";
+import { IPageLink } from "../models/page-link";
 import { SectionCollection } from "../models/section-collection";
 import { SectionCollectionDefinition } from "../models/section-collection-definition";
 import { SectionDefinition } from "../models/section-definition";
@@ -15,8 +17,8 @@ import { SectionModel } from "../models/section";
 
 import { Mutable } from "../utils/mutable";
 
-/** Asked before a page is removed; resolve false to cancel the removal. */
-export type ConfirmPageDelete = (page: PageModel) => Promise<boolean>;
+/** Asked before a page is removed, with the pages removed along with it -- a paired page's partner, none for a page that stands alone; resolve false to cancel the removal. */
+export type ConfirmPageDelete = (page: PageModel, linked: ReadonlyArray<PageModel>) => Promise<boolean>;
 
 /** What a section update needs: how to compute the new section, and optionally why. Method shorthand keeps `update` bivariant, so a subclass binding stays assignable to the SectionModel base. */
 export interface ISectionUpdateOptions<TSection extends SectionModel> {
@@ -113,35 +115,6 @@ export interface IFormController<TForm extends FormModel<any> = FormModel<any>> 
     setForm(form: TForm): void;
     /** Replaces the form with the result of the update; returning the form unchanged raises nothing. */
     update(options: IFormUpdateOptions<TForm>): void;
-}
-
-/** Copies the shared sections from the first page onto a new, empty page. */
-function copySharedSections<TPage extends PageModel>(form: FormModel<any>, pageDefinition: PageDefinition<TPage>, page: TPage): TPage {
-    const shared = pageDefinition.children.filter((child): child is SectionDefinition => child instanceof SectionDefinition && child.isShared);
-    if (!shared.length) {
-        return page;
-    }
-
-    // the first page of a collection has nothing to copy from, and is itself what every later page copies
-    const source = form.get<PageCollection>(pageDefinition).pages[0];
-    if (!source) {
-        return page;
-    }
-
-    return shared.reduce((result, sectionDefinition) => {
-        const from = source.get<SectionModel>(sectionDefinition);
-
-        const section = sectionDefinition.children.reduce((target, child) => {
-            const fieldDefinition = child as FieldDefinition<FieldModel<TValueType>>;
-            const field = from.get<FieldModel<TValueType>>(fieldDefinition);
-
-            return target.set(
-                fieldDefinition,
-                target.get<FieldModel<TValueType>>(fieldDefinition).setValue(field.getValue()).setIsEnabled(field.getIsEnabled()));
-        }, result.get<SectionModel>(sectionDefinition));
-
-        return result.set(sectionDefinition, section);
-    }, page);
 }
 
 class SectionBinding<TSection extends SectionModel> implements ISectionBinding<TSection> {
@@ -338,12 +311,22 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
     public async addPage(pageDefinition: PageDefinition): Promise<void> {
         // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
         const page = await pageDefinition.createPage(this.form).initialize();
-        const pageOrdinal = this.form.get<PageCollection>(pageDefinition).pages.length;
+        const link = this.findPairedLink(pageDefinition);
 
-        this.update({
-            update: form => form.addPage(copySharedSections(form, pageDefinition, page), pageDefinition),
-            reason: { kind: "page-added", page: pageDefinition.name, pageOrdinal }
-        });
+        if (!link) {
+            this.appendPage(pageDefinition, page);
+            return;
+        }
+
+        // the partner is created as well, and the pointing page given the id of the one it points at
+        const isFrom = link.from.getPageDefinition() === pageDefinition;
+        const partner = await (isFrom ? link.to : link.from).getPageDefinition().createPage(this.form).initialize();
+        const [from, to] = isFrom ? [page, partner] : [partner, page];
+        const id = to.getFields<HiddenFieldModel>(link.to)[0].getValue();
+
+        // a page-added for each: the pointing page, already linked, then the page it points at
+        this.appendPage(link.from.getPageDefinition(), this.setHidden(from, link.from, id));
+        this.appendPage(link.to.getPageDefinition(), to);
     }
 
     public getPageBinding<TPage extends PageModel>(pageDefinition: PageDefinition<TPage>, pageId: string): IPageBinding<TPage> {
@@ -371,19 +354,26 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
             return false;
         }
 
-        if (this.confirmDeletePage && !await this.confirmDeletePage(page)) {
+        // a paired page goes with its partner
+        const link = this.findPairedLink(pageDefinition);
+        const linked = link ? this.form.getLinkedPages(link, page) : [];
+
+        if (this.confirmDeletePage && !await this.confirmDeletePage(page, linked)) {
             return false;
         }
 
-        // resolved again because the collection may have changed while the confirmation was open
-        const pageOrdinal = this.form.get<PageCollection>(pageDefinition).indexOfPage(pageId);
+        // a page-removed for each, each resolved again because the collections may have changed while the confirmation was open
+        for (const target of [page, ...linked]) {
+            const targetDefinition = target.getDefinition<PageDefinition>();
+            const pageOrdinal = this.form.get<PageCollection>(targetDefinition).indexOfPage(target.id!);
 
-        this.update({
-            update: form => pageOrdinal < 0 ? form : form.removePage(pageOrdinal, pageDefinition),
-            reason: { kind: "page-removed", page: pageDefinition.name, pageOrdinal }
-        });
+            this.update({
+                update: form => pageOrdinal < 0 ? form : form.removePage(pageOrdinal, targetDefinition),
+                reason: { kind: "page-removed", page: targetDefinition.name, pageOrdinal }
+            });
 
-        this.bindings.delete(this.getBindingKey(pageDefinition, pageId));
+            this.bindings.delete(this.getBindingKey(targetDefinition, target.id!));
+        }
 
         return true;
     }
@@ -424,7 +414,59 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
         (<Mutable<ConfirmPageDelete | undefined>>this.confirmDeletePage) = undefined;
     }
 
+    /** Appends one page to its set, raising page-added for it. */
+    private appendPage(pageDefinition: PageDefinition, page: PageModel): void {
+        const pageOrdinal = this.form.get<PageCollection>(pageDefinition).pages.length;
+
+        this.update({
+            update: form => form.addPage(this.copySharedSections(form, pageDefinition, page), pageDefinition),
+            reason: { kind: "page-added", page: pageDefinition.name, pageOrdinal }
+        });
+    }
+
+    /** Copies the shared sections from the first page onto a new, empty page. */
+    private copySharedSections<TPage extends PageModel>(form: FormModel<any>, pageDefinition: PageDefinition<TPage>, page: TPage): TPage {
+        const shared = pageDefinition.children.filter((child): child is SectionDefinition => child instanceof SectionDefinition && child.isShared);
+        if (!shared.length) {
+            return page;
+        }
+
+        // the first page of a collection has nothing to copy from, and is itself what every later page copies
+        const source = form.get<PageCollection>(pageDefinition).pages[0];
+        if (!source) {
+            return page;
+        }
+
+        return shared.reduce((result, sectionDefinition) => {
+            const from = source.get<SectionModel>(sectionDefinition);
+
+            const section = sectionDefinition.children.reduce((target, child) => {
+                const fieldDefinition = child as FieldDefinition<FieldModel<TValueType>>;
+                const field = from.get<FieldModel<TValueType>>(fieldDefinition);
+
+                return target.set(
+                    fieldDefinition,
+                    target.get<FieldModel<TValueType>>(fieldDefinition).setValue(field.getValue()).setIsEnabled(field.getIsEnabled()));
+            }, result.get<SectionModel>(sectionDefinition));
+
+            return result.set(sectionDefinition, section);
+        }, page);
+    }
+
+    /** The paired link a page definition is one end of, if any. */
+    private findPairedLink(pageDefinition: PageDefinition): IPageLink | undefined {
+        return this.form.pageLinks.find(link => link.isPaired && [link.from.getPageDefinition(), link.to.getPageDefinition()].includes(pageDefinition));
+    }
+
     private getBindingKey(pageDefinition: PageDefinition<PageModel>, pageId: string): string {
         return `${pageDefinition.id}:${pageId}`;
+    }
+
+    /** Returns the page with one of its hidden fields set. */
+    private setHidden<TPage extends PageModel>(page: TPage, fieldDefinition: FieldDefinition<HiddenFieldModel>, value: string): TPage {
+        const sectionDefinition = fieldDefinition.getSectionDefinition();
+        const section = page.get<SectionModel>(sectionDefinition);
+
+        return page.set(sectionDefinition, section.set(fieldDefinition, section.get<HiddenFieldModel>(fieldDefinition).setValue(value)));
     }
 }

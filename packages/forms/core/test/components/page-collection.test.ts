@@ -5,11 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import FPageCollection from "../../src/components/page-collection/page-collection";
 import { ActivityEventArgs } from "../../src/controllers/controller-activity";
-import { ControllerManager } from "../../src/controllers/controller-manager";
-import type { IControllerManager } from "../../src/controllers/controller-manager";
-import type { FormMode, FormStatus } from "../../src/models/form";
-import { addCitationPage, citationPage, createTestForm } from "../fixtures/citation-form";
-import type { TestCitationForm } from "../fixtures/citation-form";
+import { IControllerManager, ControllerManager } from "../../src/controllers/controller-manager";
+import { IPageBinding } from "../../src/controllers/form-controller";
+import { FormMode, FormStatus } from "../../src/models/form";
+import { PageModel } from "../../src/models/page";
+import { PageDefinition } from "../../src/models/page-definition";
+import { StringFieldModel } from "../../src/models/string-field";
+import { addCitationPage, citationPage, createTestForm, TestCitationForm } from "../fixtures/citation-form";
+import { createLinkedForm, personFields, personPage, unitFields, unitPage, LinkedTestForm } from "../fixtures/linked-form";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -320,6 +323,119 @@ describe("FPageCollection", () => {
 
             expect(container.querySelector(".f-print")).toBeNull();
             expect(container.querySelector(".nav-tabs")).not.toBeNull();
+        });
+    });
+
+    describe("paired groups", () => {
+        /** Two units, and three persons: one on each unit in the opposite order to the units, and one linked to no unit. */
+        function crash() {
+            return createLinkedForm(
+                [{ id: "unit-a", type: "car" }, { id: "unit-b", type: "motorcycle" }],
+                [{ name: "Dana", unitId: "unit-b" }, { name: "Alex", unitId: "unit-a" }, { name: "Sam", unitId: "" }]
+            );
+        }
+
+        /** Mounts the given groups over the form, each page showing its person's name or its unit's type. */
+        function mountGroups(form: LinkedTestForm, pageDefinitions: ReadonlyArray<PageDefinition>) {
+            const controllers: IControllerManager = new ControllerManager();
+            controllers.loadForm(form);
+
+            const describePage = (binding: IPageBinding<PageModel>): string => {
+                const page = controllers.getFormController().form.getPages().find(candidate => candidate.id === binding.pageId)!;
+                const field = page.getDefinition<PageDefinition>() === personPage ? personFields.name : unitFields.unitType;
+                return String(page.getFields<StringFieldModel>(field)[0].getValue());
+            };
+
+            const container = document.createElement("div");
+            document.body.append(container);
+            const root = createRoot(container);
+
+            act(() => root.render(createElement(FPageCollection, {
+                controllers,
+                groups: pageDefinitions.map(pageDefinition => ({ pageDefinition, children: (binding: IPageBinding<PageModel>) => createElement("div", { className: "page-body" }, describePage(binding)) }))
+            })));
+            mounted.push(() => { act(() => root.unmount()); container.remove(); });
+
+            return { container, controllers };
+        }
+
+        /** What each tab shows, clicked in turn. */
+        function strip(container: HTMLElement): Array<string> {
+            return Array.from(container.querySelectorAll<HTMLElement>(".nav-link")).map(tab => {
+                act(() => tab.click());
+                return container.querySelector(".page-body")!.textContent!;
+            });
+        }
+
+        it("weaves each person with their own unit, by link rather than position", async () => {
+            const { container } = mountGroups(await crash(), [personPage, unitPage]);
+
+            expect(strip(container)).toEqual(["Dana", "motorcycle", "Alex", "car", "Sam"]);
+        });
+
+        it("leads with whichever paired group comes first", async () => {
+            const { container } = mountGroups(await crash(), [unitPage, personPage]);
+
+            expect(strip(container)).toEqual(["car", "Alex", "motorcycle", "Dana", "Sam"]);
+        });
+
+        /** Left last, the unlinked person stays in sight for the link rule to flag. */
+        it("puts a page linked to nothing after the pairs", async () => {
+            const { container } = mountGroups(await crash(), [personPage, unitPage]);
+
+            expect(strip(container).at(-1)).toBe("Sam");
+        });
+
+        it("prints the pairs woven the same way", async () => {
+            const { container, controllers } = mountGroups(await crash(), [personPage, unitPage]);
+
+            act(() => controllers.getPrintController().begin({ layout: "top-down" }));
+
+            expect(Array.from(container.querySelectorAll(".page-body")).map(page => page.textContent)).toEqual(["Dana", "motorcycle", "Alex", "car", "Sam"]);
+        });
+
+        /** A form without the link, or with only one end of it shown, lays its groups out one after another as before. */
+        it("lays a paired group out on its own when its partner is not shown", async () => {
+            const { container } = mountGroups(await crash(), [unitPage]);
+
+            expect(strip(container)).toEqual(["car", "motorcycle"]);
+        });
+
+        /** Which of add and delete each tab offers, clicked in turn. */
+        function offered(container: HTMLElement): Array<string> {
+            return Array.from(container.querySelectorAll<HTMLElement>(".nav-link")).map(tab => {
+                act(() => tab.click());
+                const add = container.textContent!.includes("Add Page") ? "add" : "";
+                const remove = container.querySelector(".btn-danger") ? "delete" : "";
+                return [add, remove].filter(Boolean).join(" ");
+            });
+        }
+
+        it("offers add only on the leading group's pages, and delete on both", async () => {
+            const { container } = mountGroups(await crash(), [personPage, unitPage]);
+
+            expect(offered(container)).toEqual(["add delete", "delete", "add delete", "delete", "add delete"]);
+        });
+
+        it("offers add on whichever paired group leads", async () => {
+            const { container } = mountGroups(await crash(), [unitPage, personPage]);
+
+            expect(offered(container)).toEqual(["add delete", "delete", "add delete", "delete", "delete"]);
+        });
+
+        it("offers neither on either group while one end of the pair is locked", async () => {
+            const { container } = mountGroups((await crash()).lockPageSet(unitPage), [personPage, unitPage]);
+
+            expect(offered(container)).toEqual(["", "", "", "", ""]);
+        });
+
+        it("adds a person and their unit together from the leading page", async () => {
+            const { container } = mountGroups(await crash(), [personPage, unitPage]);
+
+            act(() => Array.from(container.querySelectorAll<HTMLElement>(".btn-light")).find(candidate => candidate.textContent?.includes("Add Page"))!.click());
+            await settle();
+
+            expect(container.querySelectorAll(".nav-link")).toHaveLength(7);
         });
     });
 });

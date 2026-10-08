@@ -12,7 +12,7 @@ interface ITR310FormProps {
     readonly controllers: IControllerManager;
 }
 
-/** The TR-310 traffic collision report. Four page groups render as one continuous tab strip in print order. Person and unit groups carry the collection's add/delete affordances, growing a page per person or unit involved; collision and narrative are one each. */
+/** The TR-310 traffic collision report. Four page groups render as one continuous tab strip in print order, the person and unit groups woven into pairs by their link -- each person, then their unit -- since a person and their unit are added together; collision and narrative are one each. */
 export default function TR310Form({ controllers }: ITR310FormProps): React.JSX.Element {
     const controller = controllers.getFormController<TR310FormModel>();
     const form = useForm(controller);

@@ -121,7 +121,10 @@ core reads an activity. `@forms/audit` records each one as it comes.
     added or removed.
   - **Always compute from the argument** the update callback hands you, never from a section/page captured during
     render — a captured one may already be stale.
-  - `addPage`/`removePage` (removal goes through the `ConfirmPageDelete` policy set by `ReportViewerForm`).
+  - `addPage`/`removePage` (removal goes through the `ConfirmPageDelete` policy set by `ReportViewerForm`, which is
+    handed the pages going with it). A page in a paired link brings its partner: adding either creates both, the
+    pointing page given the other's id, and removing either removes both -- one update, and one `page-added` or
+    `page-removed`, for each page.
     `addPage` copies the page definition's **shared** sections from the first page onto the new one, field by
     field — not by carrying the section across, since every field's uuid is the DOM id of the input rendered for
     it and pages print together.
@@ -272,7 +275,8 @@ A form whose pages point at one another -- every crash report's person pages at 
 `pageLinks` (`IPageLink`, [models/page-link.ts](src/models/page-link.ts)): `from`, a hidden reference field on the page
 that points, holding `to`, the hidden id field of the page pointed at. One reference, on one side: a person names its
 unit and the unit names nobody, so the two can never disagree. `isPaired` says the pages are added and removed
-together. `FormModel.getLinkedPages(link, page)` follows a link from **either** side -- the unit a person names, or every
+together (`FormController.addPage`/`removePage`), and has `FPageCollection` weave the two groups into pairs. The
+page pointed at stamps its own id as it initializes, so a new pair has something to link by. `FormModel.getLinkedPages(link, page)` follows a link from **either** side -- the unit a person names, or every
 person naming a unit -- and finds nothing for an empty or unmatched reference, or a page outside the link.
 
 Rules follow it with `LinkedPageCondition(link, condition)`, which reads its condition in a `RuleContext` bound to the
@@ -490,9 +494,13 @@ otherwise, with per-side overrides that leave the other sides at sixteen).
 
 `FPageCollection` takes `controllers` (the manager, **not** a form controller — it resolves the form and print
 controllers from it) and `groups` of `{pageDefinition, children(binding)}`, and renders them as **one continuous tab
-strip numbered across all groups combined**. It derives the watermark from `form.status`, stamping it only while
+strip numbered across all groups combined**. Two groups joined by a paired link (`IPageLink.isPaired`, see *Page links*)
+are **woven into pairs** instead: each page of whichever group comes first, then the pages linked to it, found by link
+rather than position, with any page left unlinked after the pairs -- in the tab strip and in print alike. A paired group
+shown without its partner lays out on its own. It derives the watermark from `form.status`, stamping it only while
 `form.mode === "viewable"`, and wires the page add/delete buttons to the form controller, both only while
-`form.mode === "editable"`. `FormMode` has three values: `"editable"`, `"viewable"` (a locked snapshot, styled like a
+`form.mode === "editable"`. Of a pair, only the leading group's pages offer add, while both offer delete, and neither
+while either group's set is locked. `FormMode` has three values: `"editable"`, `"viewable"` (a locked snapshot, styled like a
 printed record) and `"reviewable"` (viewable that a reviewer can also comment on while it is in review, and so without the watermark, since
 it is being worked on). Everything else that locks a form -- `setMode`, add/delete, `FDropzone`'s own gate -- asks whether the mode is *not* `"editable"`, so a new locked mode needs no change to any
 of them; the watermark is the exception, and a new locked mode gets none until it is added there.

@@ -17,7 +17,16 @@ export class LinkedTestForm extends FormModel<any> {
 }
 
 export class LinkedTestPersonPage extends PageModel { }
-export class LinkedTestUnitPage extends PageModel { }
+/** Stamps its own id as it is created, as the TR-310's unit page does. */
+export class LinkedTestUnitPage extends PageModel {
+    public async initialize(): Promise<this> {
+        const page = await super.initialize();
+        const section = page.get<SectionModel>(unitSection);
+
+        return page.set(unitSection, section.set(unitFields.unitId, section.get<HiddenFieldModel>(unitFields.unitId).setValue(crypto.randomUUID())));
+    }
+}
+
 export class LinkedTestPersonSection extends SectionModel { }
 export class LinkedTestUnitSection extends SectionModel { }
 

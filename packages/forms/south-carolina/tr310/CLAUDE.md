@@ -17,8 +17,9 @@ repeating pages, and read its mapper before writing one that has to create pages
 | `unit-page` | **one per unit involved** | 11: unit-header, vehicle, insurance, owner, travel, damage, unit-type, events, roadway, violations, unit-officer |
 | `narrative-page` | once | 5: narrative-header, narrative, diagram, additional-passengers (a 4-row section collection), narrative-officer |
 
-A form opens with one of each. The four groups render as **one continuous tab strip** in printed order; the person
-and unit groups carry the add/delete affordances.
+A form opens with one of each. The four groups render as **one continuous tab strip** in printed order, the person
+and unit groups **woven into pairs** by `personUnitLink` -- each person, then their unit -- on screen and in print; a
+person linked to no unit comes after the pairs. The person and unit groups carry the add/delete affordances.
 
 Dropzones: `PersonPagePersonDropzone` (person page); `UnitPageVehicleDropzone`, `UnitPageOwnerDropzone` (unit page).
 
@@ -151,8 +152,9 @@ stamped id alone -- nothing breaks, there's just nothing yet to restore.
 unit page's `unitHeaderUnitId` -- one reference, on the person's side only, so the two can never disagree. The schema
 builds the link once as `personUnitLink` (`isPaired`: every person has a unit), the form declares it in `pageLinks`, and
 the rules follow it from either side through core's `getLinkedPages` (see core's *Page links*). `initialize()` links the
-first person to the first unit, as a new report opens with one of each. Auto-numbering and adding or removing a person
-and unit together are still to come; until then a person page added on its own is unlinked, and the rule says so.
+first person to the first unit, as a new report opens with one of each. Adding a person adds their unit, linked, and
+deleting either removes both; only the person page offers Add Page. A person page added from data with no link is
+unlinked, and the rule says so. Auto-numbering is still to come.
 
 ## `getCrashData()` vs `ITR310Data`
 
