@@ -6,7 +6,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
         headerPageNumber: "1",
         headerPageCount: "4",
         headerVersion: "1",
-        headerUnitCount: 2,
+        headerUnitCount: 3,
         headerCrashReportNumber: "2026-0004-001947",
         headerOfficerNotified: "07:41",
         headerOfficerArrived: "07:52",
@@ -363,6 +363,16 @@ export const mockTR310Records: Record<string, ITR310Data> = {
                 violationOneStatuteNumber: "56-5-1930",
                 violationOneCharge: "Following too closely",
                 violationOneTicketNumber: "20260000001947",
+
+                unitOfficerName: "A Vainavicz",
+                unitOfficerRank: "SGT",
+                unitOfficerCjaNumber: "0000"
+            },
+            // the pedestrian's unit: every person has one, and a non-motorist's type is on the person page
+            {
+                unitHeaderUnitNumber: "3",
+                unitHeaderUnitId: "unit-3",
+                unitHeaderCrashReportNumber: "2026-0004-001947",
 
                 unitOfficerName: "A Vainavicz",
                 unitOfficerRank: "SGT",

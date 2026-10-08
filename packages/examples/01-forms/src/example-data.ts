@@ -114,17 +114,22 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
                     conditionsWeatherFirst: { value: "02", description: "RAIN" }
                 }
             },
-            // sets data on several pages, paired by position; headerUnitCount is left to the officer
+            // sets data on several pages, paired by position; headerUnitCount is left to the officer.
+            // a report opens with its first person and unit linked, so only the second pair carries ids
+
             {
                 id: "mv-and-pedestrian",
                 title: "Motor vehicle and pedestrian",
                 group: "Collisions",
                 description: "One vehicle, its driver, and a pedestrian.",
                 data: {
-                    units: [{ unitHeaderUnitNumber: "1", unitTypeUnit: { value: "01", description: "AUTOMOBILE" } }],
+                    units: [
+                        { unitHeaderUnitNumber: "1", unitTypeUnit: { value: "01", description: "AUTOMOBILE" } },
+                        { unitHeaderUnitId: "unit-2", unitHeaderUnitNumber: "2" }
+                    ],
                     persons: [
                         { personHeaderPersonNumber: "1", personHeaderUnitNumber: "1", personHeaderPersonType: { value: "1", description: "MV DRIVER" } },
-                        { personHeaderPersonNumber: "2", personHeaderUnitNumber: "2", personHeaderPersonType: { value: "3", description: "NON-MOTORIST" }, nonMotoristUnitType: { value: "64", description: "PEDESTRIAN" } }
+                        { personHeaderPersonNumber: "2", personHeaderUnitId: "unit-2", personHeaderUnitNumber: "2", personHeaderPersonType: { value: "3", description: "NON-MOTORIST" }, nonMotoristUnitType: { value: "64", description: "PEDESTRIAN" } }
                     ]
                 }
             }
