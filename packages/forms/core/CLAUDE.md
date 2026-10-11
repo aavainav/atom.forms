@@ -372,6 +372,12 @@ workflow that runs an effect, needs an open comment and locks the charge) and th
 
 Presentational and mostly prop-driven; they do not reach for the form themselves.
 
+**Class names follow BEM**, prefixed `f-`: a component is a block (`f-dropzone`), a part inside it is an element with
+`__` (`f-dropzone__badge`, `f-comment__author`), and a state or variant of the block itself is a modifier with `--`
+(`f-dropzone--over`, `f-page--crash`). A modifier sits beside its block's class, never alone (`class="f-page
+f-page--crash"`), and a component that renders as its own thing elsewhere is its own block (`f-comment-marker`,
+`f-comment-list`), not an element of another.
+
 - Structure: `FForm`, `FPageCollection`, `FPage`, `FSection`, `FFormStackPanel`, `FBorder`, `FAccordion`,
   `FWatermark` (+ `getStatusWatermark`), `FNavTab` (tabs and panes; a pane's `content` is a component, lazy or not,
   and `onSelect` reports each tab selected -- `FPageCollection` composes its `Tab` and `Pane` parts directly),
@@ -469,7 +475,7 @@ rendered on it stays legible. Anything painting page chrome should keep that in 
 theme-aware color.
 
 **`FPage` also auto-fits itself to whatever width it's given**, since every state form's page is a fixed pixel width
-(`.f-crash.f-page { width: 1024px !important; }` etc. in `theme/components/_page.scss`) built to match the printed
+(`.f-page.f-page--crash { width: 1024px !important; }` etc. in `theme/components/_page.scss`) built to match the printed
 form, and that alone is most of a small screen — a toughbook, say. `usePageScale` (`src/hooks/use-page-scale.ts`)
 measures the page against its own parent element on every resize (`ResizeObserver`) and answers a factor applied as
 `--f-page-scale`, consumed by `zoom: var(--f-page-scale, 1);` on `.f-page` itself. `zoom`, not `transform: scale`, is

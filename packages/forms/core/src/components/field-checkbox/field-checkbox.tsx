@@ -85,7 +85,7 @@ export default function FFieldCheckbox({
                 id={id}
                 type={type}
                 className={buildClasses(
-                    "f-field-checkbox-input",
+                    "f-field-checkbox__input",
                     "form-check-input",
                     "border-2",
                     invalid ? "is-invalid" : "",
@@ -97,7 +97,7 @@ export default function FFieldCheckbox({
                 onChange={(event) => onChange?.(event.target.checked)}
             />
             {labelContent ? <label htmlFor={id} style={labelStyle} className={buildClasses(
-                "f-field-checkbox-label",
+                "f-field-checkbox__label",
                 "form-check-label",
                 labelTextCase === "uppercase" ? "text-uppercase" : ""
             )}>{labelContent}</label> : null}

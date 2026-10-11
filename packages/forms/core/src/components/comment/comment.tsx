@@ -22,13 +22,13 @@ export default function FComment({ at, author, isResolved = false, margin, text,
 
     return (
         <div style={getMarginStyle({ bottom: 16 }, margin)} className={buildClasses("f-comment", isResolved ? "f-comment--resolved" : "")}>
-            <div className="f-comment-header">
-                <span className="f-comment-author">{author}</span>
-                <time className="f-comment-time" dateTime={madeAt.toISOString()}>{madeAt.toLocaleString()}</time>
-                {isResolved && <span className="f-comment-status">Resolved</span>}
+            <div className="f-comment__header">
+                <span className="f-comment__author">{author}</span>
+                <time className="f-comment__time" dateTime={madeAt.toISOString()}>{madeAt.toLocaleString()}</time>
+                {isResolved && <span className="f-comment__status">Resolved</span>}
             </div>
-            <div className="f-comment-text">{text}</div>
-            {children && <div className="f-comment-actions">{children}</div>}
+            <div className="f-comment__text">{text}</div>
+            {children && <div className="f-comment__actions">{children}</div>}
         </div>
     );
 }

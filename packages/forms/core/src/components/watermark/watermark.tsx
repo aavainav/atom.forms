@@ -69,7 +69,7 @@ export default function FWatermark({ angle, fill = defaultFill, children }: Reac
 
     return (
         <div ref={rootRef} className="f-watermark" aria-hidden="true">
-            <span ref={contentRef} className="f-watermark-content" style={{ transform: `translate(-50%, -50%) rotate(${rotation}deg) scale(${scale})` }}>
+            <span ref={contentRef} className="f-watermark__content" style={{ transform: `translate(-50%, -50%) rotate(${rotation}deg) scale(${scale})` }}>
                 {children}
             </span>
         </div>

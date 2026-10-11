@@ -12,7 +12,7 @@ describe("FFieldControl", () => {
     it("wraps the input it is given in its content area", () => {
         const markup = render();
 
-        expect(markup).toContain('<div class="f-field-control-content"><input id="name"/></div>');
+        expect(markup).toContain('<div class="f-field-control__content"><input id="name"/></div>');
     });
 
     it("is identified as the control of its field by the id its label is for", () => {
@@ -51,7 +51,7 @@ describe("FFieldControl", () => {
             const markup = render({ label: "Name", labelFor: "name" });
 
             expect(markup).toContain('for="name"');
-            expect(markup).toContain("f-field-control-label form-label position-absolute fs-6 text-uppercase");
+            expect(markup).toContain("f-field-control__label form-label position-absolute fs-6 text-uppercase");
             expect(markup).toContain("Name");
         });
 

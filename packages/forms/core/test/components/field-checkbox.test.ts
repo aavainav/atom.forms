@@ -60,7 +60,7 @@ describe("FFieldCheckbox", () => {
             const markup = render({ id: "agree", label: "Agree" });
 
             expect(markup).toContain('for="agree"');
-            expect(markup).toContain("f-field-checkbox-label form-check-label text-uppercase");
+            expect(markup).toContain("f-field-checkbox__label form-check-label text-uppercase");
             expect(markup).toContain(">Agree<");
         });
 

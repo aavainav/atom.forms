@@ -47,7 +47,7 @@ describe("FComment", () => {
         expect(markup).toContain('dateTime="2026-09-20T12:00:00.000Z"');
         expect(markup).toContain("Wrong date.");
         expect(markup).not.toContain("f-comment--resolved");
-        expect(markup).not.toContain("f-comment-actions");
+        expect(markup).not.toContain("f-comment__actions");
     });
 
     it("marks a resolved comment", () => {
@@ -60,7 +60,7 @@ describe("FComment", () => {
     it("shows what can be done with the comment as its actions", () => {
         const markup = renderToStaticMarkup(createElement(FComment, { at, author: "Sgt. Rivera", text: "Wrong date." }, createElement("button", undefined, "Resolve")));
 
-        expect(markup).toContain('<div class="f-comment-actions"><button>Resolve</button></div>');
+        expect(markup).toContain('<div class="f-comment__actions"><button>Resolve</button></div>');
     });
 
     it("leaves room below itself, unless told otherwise", () => {

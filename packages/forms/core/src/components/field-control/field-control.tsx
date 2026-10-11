@@ -103,7 +103,7 @@ export default function FFieldControl({
         )}>
             {label && (
                 <label htmlFor={labelFor} style={labelStyle} className={buildClasses(
-                    "f-field-control-label", "form-label", "position-absolute", "fs-6",
+                    "f-field-control__label", "form-label", "position-absolute", "fs-6",
                     labelFontWeight === "bold" ? "fw-bold" : "",
                     labelTextCase === "uppercase" ? "text-uppercase" : "",
                     labelTextCase === "capitalize" ? "text-capitalize" : ""
@@ -111,7 +111,7 @@ export default function FFieldControl({
                     {label} {required && <span className="text-danger">*</span>}
                 </label>
             )}
-            <div className="f-field-control-content">
+            <div className="f-field-control__content">
                 {children}
             </div>
             {description && (

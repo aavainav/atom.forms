@@ -20,14 +20,14 @@ interface IFPageProps {
 }
 
 function getPageClassNames(formType: FormType): Array<string> {
-    /** The page class for each form type. A type with no entry, renders as an "f-none" page. */
+    /** The page class for each form type. A type with no entry, renders as an "f-page--none" page. */
     const pageTypesByFormType: Partial<Record<FormType, string>> = {
-        citation: "f-citation",
-        crash: "f-crash",
-        warning: "f-warning"
+        citation: "f-page--citation",
+        crash: "f-page--crash",
+        warning: "f-page--warning"
     };
 
-    return [pageTypesByFormType[formType] ?? "f-none", "f-page", "bg-white", "border", "border-dark", "mb-3"];
+    return ["f-page", pageTypesByFormType[formType] ?? "f-page--none", "bg-white", "border", "border-dark", "mb-3"];
 }
 
 /** Defines the page component. This component wraps the actual page of a form, allowing for functionality to modify pages. */

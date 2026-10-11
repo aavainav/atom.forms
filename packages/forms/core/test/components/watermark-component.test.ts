@@ -34,7 +34,7 @@ function mount(props: Props = {}): HTMLElement {
     return container;
 }
 
-const transform = (container: HTMLElement): string => container.querySelector<HTMLElement>(".f-watermark-content")!.style.transform;
+const transform = (container: HTMLElement): string => container.querySelector<HTMLElement>(".f-watermark__content")!.style.transform;
 
 afterEach(() => {
     mounted.splice(0).forEach(unmount => unmount());

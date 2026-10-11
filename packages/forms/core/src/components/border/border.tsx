@@ -60,6 +60,7 @@ export default function FBorder({
 
     return (
         <div style={style} className={buildClasses(
+            "f-border",
             "border-dark",
             border === "hidden" ? "border-0" : "",
             border === "visible" && edges.top ? "border-top" : "",
@@ -67,7 +68,7 @@ export default function FBorder({
             border === "visible" && edges.bottom ? "border-bottom" : "",
             border === "visible" && edges.left ? "border-start" : ""
         )}>
-            <div className={buildClasses("f-border-content", flexClass, justifyClass, alignClass)}>
+            <div className={buildClasses("f-border__content", flexClass, justifyClass, alignClass)}>
                 {children}
             </div>
         </div>

@@ -85,35 +85,35 @@
     background: variables.$success;
 }
 
-.f-comment-actions {
+.f-comment__actions {
     display: flex;
     gap: 0.5rem;
     margin-top: 0.5rem;
 }
 
-.f-comment-author {
+.f-comment__author {
     font-weight: bold;
 }
 
-.f-comment-header {
+.f-comment__header {
     align-items: baseline;
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
 }
 
-.f-comment-status {
+.f-comment__status {
     color: variables.$success;
     font-size: variables.$font-size-sm;
     font-weight: bold;
 }
 
-.f-comment-text {
+.f-comment__text {
     white-space: pre-wrap;
 }
 
 // theme-aware, so the time follows the day/night toggle
-.f-comment-time {
+.f-comment__time {
     color: var(--bs-secondary-color);
     font-size: variables.$font-size-sm;
 }

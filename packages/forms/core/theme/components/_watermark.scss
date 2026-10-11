@@ -10,7 +10,7 @@
     z-index: 1;
 }
 
-.f-watermark-content {
+.f-watermark__content {
     color: variables.$watermark-color;
     // the base size only anchors the measurement; the component scales the text to span the page's diagonal
     font-size: 4rem;

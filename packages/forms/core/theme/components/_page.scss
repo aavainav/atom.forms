@@ -1,14 +1,14 @@
 @use "../variables";
 
-.f-crash.f-page {
+.f-page.f-page--crash {
     width: 1024px !important;
 }
 
-.f-citation.f-page, .f-warning.f-page {
+.f-page.f-page--citation, .f-page.f-page--warning {
     width: 640px !important;
 }
 
-.f-none.f-page {
+.f-page.f-page--none {
     width: 640px !important;
 }
 

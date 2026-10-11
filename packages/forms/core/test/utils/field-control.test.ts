@@ -6,7 +6,7 @@ import { getFieldControl, getFieldId } from "../../src/utils/field-control";
 /** Draws a control the way the components do: the attribute on its root, the input inside it. */
 function drawControl(fieldId: string): HTMLElement {
     const control = document.createElement("div");
-    control.innerHTML = `<div class="f-field-control-content"><input id="${fieldId}"></div>`;
+    control.innerHTML = `<div class="f-field-control__content"><input id="${fieldId}"></div>`;
 
     control.setAttribute("data-field-id", fieldId);
     document.body.append(control);

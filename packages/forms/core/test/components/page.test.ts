@@ -49,7 +49,7 @@ describe("FPage", () => {
     it("is a white, bordered sheet around its content", () => {
         const markup = render({ formType: "citation" });
 
-        expect(markup).toContain("f-page bg-white border border-dark mb-3");
+        expect(markup).toContain("f-page f-page--citation bg-white border border-dark mb-3");
         expect(markup).toContain("<p>Fields</p>");
     });
 
@@ -58,11 +58,11 @@ describe("FPage", () => {
     });
 
     it.each([
-        ["citation", "f-citation"],
-        ["crash", "f-crash"],
-        ["warning", "f-warning"],
-        ["tow", "f-none"],
-        ["none", "f-none"]
+        ["citation", "f-page--citation"],
+        ["crash", "f-page--crash"],
+        ["warning", "f-page--warning"],
+        ["tow", "f-page--none"],
+        ["none", "f-page--none"]
     ] as const)("styles a %s form's page as %s", (formType, expected) => {
         expect(render({ formType })).toContain(expected);
     });
