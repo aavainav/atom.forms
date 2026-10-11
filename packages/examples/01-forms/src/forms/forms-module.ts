@@ -1,10 +1,11 @@
 import { lazy } from "react";
-import { IReportViewerOptionRegistrationService, ReportViewerModule } from "@forms/report-viewer";
+import { IExternalEditorService, IReportViewerOptionRegistrationService, ReportViewerModule } from "@forms/report-viewer";
 import { IModuleBootstrapper, IWorkbenchConfiguration, WorkbenchModule } from "@forms/workbench";
 import { IModule, IModuleConfigurator } from "@shrub/core";
 
 import { formRoutes } from "../form-routes";
 import { hasExampleHeldReport } from "../example-data";
+import { createSketchPad } from "./sketch-pad-editor";
 
 /** Registers one route per catalog form, all rendered by the same component. */
 export class FormsModule implements IModule {
@@ -29,6 +30,11 @@ export class FormsModule implements IModule {
             Component: lazy(() => import("./load-test-data-option").then(m => ({ default: m.LoadTestDataOption }))),
             canShow: ({ form }) => hasExampleHeldReport({ name: form.name, version: form.version })
         });
+
+        // stand-ins for Easy Street Draw and Crash Designer; two, so a new drawing asks which
+        const editors = services.get<IExternalEditorService>(IExternalEditorService);
+        editors.registerEditor(createSketchPad("sandbox-pencil", "Sketch pad (pencil)", "#212529"));
+        editors.registerEditor(createSketchPad("sandbox-marker", "Sketch pad (marker)", "#0d6efd"));
     }
 }
 

@@ -1,5 +1,6 @@
 import { BooleanFieldModel } from "../models/boolean-field";
-import { FieldModel, IOptionValue, TValueType } from "../models/field";
+import { ExternalFieldModel } from "../models/external-field";
+import { FieldModel, IExternalContent, IOptionValue, TValueType } from "../models/field";
 import { FieldDefinition } from "../models/field-definition";
 import { FormModel, FormStatus } from "../models/form";
 import { NumberFieldModel } from "../models/number-field";
@@ -11,6 +12,7 @@ import type { IWorkflowStamp } from "../models/workflow";
 /** Maps a contract field's own value type to the one concrete `FieldModel` capable of holding it. */
 export type FieldModelFor<T> =
     T extends IOptionValue ? OptionFieldModel :
+    T extends IExternalContent ? ExternalFieldModel :
     T extends boolean | boolean[] ? BooleanFieldModel :
     T extends number | number[] ? NumberFieldModel :
     T extends string | string[] ? StringFieldModel :

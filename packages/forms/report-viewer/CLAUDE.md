@@ -364,7 +364,8 @@ report's adds pages. The mapper adds them, from the array's length; it never rem
     cannot be chosen; `apply` refuses one too, for a host applying it from its own launcher. A preset saved from the report
     is stamped with the variant it was saved from, since it holds only that variant's fields. `variant` is identity, not a
     savable field;
-  - an option box's `{ value, description }` is one field, and is named as itself (`isRecord` in `@forms/core`);
+  - an option box's `{ value, description }` is one field, and is named as itself (`isFieldGroup` in `@forms/core`), and so
+    is an editor's content -- which is never offered to save, since a drawing belongs to one collision;
   - a mark on a whole list, or a whole page, locks everything on it; a page is found in the marks by position.
   It answers with the data left to write, the paths it sets, the pages it adds (`pages`), the preset's own locks cut
   down to what was written, and what it skipped -- each as a path (`persons[1].nonMotoristUnitType`) with why.

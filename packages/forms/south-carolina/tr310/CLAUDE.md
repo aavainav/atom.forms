@@ -15,7 +15,7 @@ repeating pages, and read its mapper before writing one that has to create pages
 | `collision-page` | once | 14: header, collision, route, base-intersection, second-intersection, coordinates, trafficway, barrier, conditions, harmful-event, junction, work-zone, witness (a 3-row section collection), collision-officer |
 | `person-page` | **one per person involved** | 11: person-header, person, driver-license, driver-actions, occupant, non-motorist, injury, safety-equipment, alcohol-drugs, passengers (a 4-row section collection), person-officer |
 | `unit-page` | **one per unit involved** | 11: unit-header, vehicle, insurance, owner, travel, damage, unit-type, events, roadway, violations, unit-officer |
-| `narrative-page` | once | 5: narrative-header, narrative, diagram, additional-passengers (a 4-row section collection), narrative-officer |
+| `narrative-page` | once | 5: narrative-header, narrative, diagram (an `ExternalFieldModel`, drawn in a third-party editor the host registers), additional-passengers (a 4-row section collection), narrative-officer |
 
 A form opens with one of each. The four groups render as **one continuous tab strip** in printed order, the person
 and unit groups **woven into pairs** by `personUnitLink` -- each person, then their unit -- on screen and in print; a

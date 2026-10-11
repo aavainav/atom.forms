@@ -1,5 +1,5 @@
 import { getAuditController, IPresetSkip } from "@forms/audit";
-import { isRecord, FormModel, IControllerManager, IReportData, ReadOnlyFields } from "@forms/core";
+import { isExternalContent, isFieldGroup, FormModel, IControllerManager, IReportData, ReadOnlyFields } from "@forms/core";
 import { createService, Singleton } from "@shrub/core";
 
 import { IReportPreset, IReportViewerDataManager } from "./report-viewer";
@@ -130,7 +130,7 @@ function isOptionBox(value: unknown): value is { readonly value: unknown } {
 }
 
 function isList(value: unknown): value is ReadonlyArray<unknown> {
-    return Array.isArray(value) && value.some(isRecord);
+    return Array.isArray(value) && value.some(isFieldGroup);
 }
 
 /** What locks a field inside a record or a page: the mark of its own, or the one on the whole of what holds it. */
@@ -143,16 +143,16 @@ function getLock(locked: unknown, key: string | number): unknown {
         return Array.isArray(locked) ? locked[key] : undefined;
     }
 
-    return isRecord(locked) ? locked[key] : undefined;
+    return isFieldGroup(locked) ? locked[key] : undefined;
 }
 
 /** Cuts what the preset wants down to what may be written, noting what it leaves alone and what it sets. */
 function cut(wanted: unknown, current: unknown, locked: unknown, path: string, context: IContext): unknown {
-    if (isRecord(wanted)) {
+    if (isFieldGroup(wanted)) {
         const kept: Record<string, unknown> = {};
 
         for (const [key, value] of Object.entries(wanted)) {
-            const left = cut(value, isRecord(current) ? current[key] : undefined, getLock(locked, key), path ? `${path}.${key}` : key, context);
+            const left = cut(value, isFieldGroup(current) ? current[key] : undefined, getLock(locked, key), path ? `${path}.${key}` : key, context);
 
             if (left !== undefined) {
                 kept[key] = left;
@@ -162,7 +162,7 @@ function cut(wanted: unknown, current: unknown, locked: unknown, path: string, c
         return Object.keys(kept).length > 0 ? kept : undefined;
     }
 
-    if (Array.isArray(wanted) && wanted.some(isRecord)) {
+    if (Array.isArray(wanted) && wanted.some(isFieldGroup)) {
         // pages pair by position, and one with nothing to write keeps its place as an empty record
         const have = Array.isArray(current) ? current.length : 0;
         const items = wanted.map((item, index) => cut(item, Array.isArray(current) ? current[index] : undefined, getLock(locked, index), `${path}[${index}]`, context) ?? {});
@@ -171,7 +171,7 @@ function cut(wanted: unknown, current: unknown, locked: unknown, path: string, c
             context.pages.push({ added: wanted.length - have, label: context.rules.humanize(path), list: path });
         }
 
-        return wanted.length > have || items.some(item => isRecord(item) && Object.keys(item).length > 0) ? items : undefined;
+        return wanted.length > have || items.some(item => isFieldGroup(item) && Object.keys(item).length > 0) ? items : undefined;
     }
 
     // one value: a field, an option box's pair, or a list of plain values. already what the preset sets is nothing to do
@@ -205,7 +205,7 @@ function cutLocks(locks: unknown, kept: unknown): unknown {
         return undefined;
     }
 
-    if (isRecord(locks) && isRecord(kept)) {
+    if (isFieldGroup(locks) && isFieldGroup(kept)) {
         const cutDown: Record<string, unknown> = {};
 
         for (const [key, lock] of Object.entries(locks)) {
@@ -241,10 +241,10 @@ function toPlannedGroups(fields: ReadonlyArray<string>, rules: PresetRules): Rea
     return [...groups].filter(([, members]) => members.length > 0).map(([title, members]) => ({ fields: members, title }));
 }
 
-/** The answered, unlocked single fields of a record, each at `prefix`. A value that is itself a record, or a list of them, is not one. */
+/** The answered, unlocked single fields of a record, each at `prefix`. A value that is itself a record, or a list of them, is not one, and a drawing is never kept in a preset. */
 function toFields(record: Record<string, unknown>, locks: Record<string, unknown>, prefix: string, rules: PresetRules): ReadonlyArray<ISavableField> {
     return Object.entries(record)
-        .filter(([key, value]) => rules.isAnswered(value) && !locks[key] && !isRecord(value) && !isList(value))
+        .filter(([key, value]) => rules.isAnswered(value) && !locks[key] && !isFieldGroup(value) && !isList(value) && !isExternalContent(value))
         .map(([key, value]) => ({ key, label: rules.humanize(key), path: prefix ? `${prefix}.${key}` : key, value }));
 }
 
@@ -300,7 +300,7 @@ export class PresetService implements IPresetService {
     }
 
     getSavableGroups(current: IReportData, locked?: ReadOnlyFields<IReportData>): ReadonlyArray<ISavableGroup> {
-        const locks: Record<string, unknown> = isRecord(locked) ? locked : {};
+        const locks: Record<string, unknown> = isFieldGroup(locked) ? locked : {};
         const own = toFields(Object.fromEntries(Object.entries(current).filter(([key]) => !identityKeys.has(key))), locks, "", this);
         const pages: Array<ISavableGroup> = [];
 
@@ -315,11 +315,11 @@ export class PresetService implements IPresetService {
                 const pageLocks = Array.isArray(listLocks) ? listLocks[index] : undefined;
 
                 // a mark on the whole list, or on the whole page, closes every field on it
-                if (!isRecord(page) || listLocks === true || pageLocks === true) {
+                if (!isFieldGroup(page) || listLocks === true || pageLocks === true) {
                     return;
                 }
 
-                pages.push({ fields: toFields(page, isRecord(pageLocks) ? pageLocks : {}, `${list}[${index}]`, this), index, list, title: `${this.humanize(list)}, page ${index + 1}` });
+                pages.push({ fields: toFields(page, isFieldGroup(pageLocks) ? pageLocks : {}, `${list}[${index}]`, this), index, list, title: `${this.humanize(list)}, page ${index + 1}` });
             });
         }
 
@@ -343,7 +343,7 @@ export class PresetService implements IPresetService {
     plan(preset: IReportPreset, current: IReportData, locked: ReadOnlyFields<IReportData> | undefined, overwrite: boolean): IPresetPlan {
         const context: IContext = { overwrite, pages: [], rules: this, skipped: [], written: [] };
         const cutDown = cut(onForm(preset.data, current), current, locked, "", context);
-        const data = isRecord(cutDown) ? cutDown : {};
+        const data = isFieldGroup(cutDown) ? cutDown : {};
 
         return {
             data,
@@ -411,7 +411,7 @@ export class PresetService implements IPresetService {
                 pages.push({});
             }
 
-            pages[index][key] = isRecord(page) ? page[key] : undefined;
+            pages[index][key] = isFieldGroup(page) ? page[key] : undefined;
         }
 
         for (const list of pageCounts) {

@@ -1,4 +1,4 @@
-import { IOptionValue } from "@forms/core";
+import { IExternalContent, IOptionValue } from "@forms/core";
 
 /** Represents one passenger row, shared by the person page's passenger rows and the narrative page's additional passenger rows. */
 export interface ITR310PassengerData {
@@ -384,8 +384,8 @@ export interface ITR310Data {
     readonly coordinatesLatitude?: string;
     /** Longitude, from the coordinates section of the collision page. */
     readonly coordinatesLongitude?: string;
-    /** "Diagram", from the diagram section of the narrative page. */
-    readonly diagramContent?: string;
+    /** "Diagram", from the diagram section of the narrative page: the picture a diagram editor made, and its own document to reopen it. */
+    readonly diagramContent?: IExternalContent;
     /** "First Harmful Event", from the harmful event section of the collision page. */
     readonly harmfulEventFirst?: IOptionValue;
     /** "First Harmful Event Location", from the harmful event section of the collision page. */

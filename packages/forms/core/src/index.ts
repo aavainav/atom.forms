@@ -214,7 +214,7 @@ export { useActivePageId, useControllers, useDropTargets, useEventValue, useForm
 
 export { setOptionWithDependents } from "./utils/dependent-fields";
 export { getFieldControl, getFieldId } from "./utils/field-control";
-export { isRecord } from "./utils/is-record";
+export { isExternalContent, isFieldGroup, isOptionValue } from "./utils/field-values";
 
 export { schema as ImportablePersonSchema, validateImportablePerson } from "./models/import/importable-person";
 export { schema as ImportableVehicleSchema, validateImportableVehicle } from "./models/import/importable-vehicle";

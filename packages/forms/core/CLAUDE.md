@@ -67,6 +67,9 @@ FormModel      ── PageCollection ── PageModel ── SectionModel ──
 | `OptionFieldModel` | `IOptionValue` (`{value, description}`) | `{"",""}` | overridden: empty when both halves are blank |
 | `ExternalFieldModel` | `IExternalContent | null` (`{image, source?, vendor}`) | `null` | overridden: empty until it holds an `image` |
 
+`FieldModelFor` maps each contract value type to the one model that holds it, so a contract's `IExternalContent` key is
+written from an `ExternalFieldModel`.
+
 Every field also carries `hasError`, `isEnabled`, and a uuid `id` used as the DOM id.
 
 ## Controllers — where mutable state lives
@@ -167,8 +170,10 @@ declared: a form's own stamps, a workflow's locked sections and a field its own 
 `ReadOnlyFields` types an optional list (`persons?: ReadonlyArray<...>`) as a plain `boolean`, since `undefined` is
 among its values; a mark by page needs a contract whose list is not optional.
 
-**`isRecord`** (`utils/is-record.ts`, exported) is the one answer to whether a value is a record to walk key by key: an
-object that is not an array, and **not an option box's `{ value, description }` pair**, which is one field and not two.
+**`isFieldGroup`** (`utils/field-values.ts`, exported) is the one answer to whether a value in extracted data is a group
+of fields to walk key by key, rather than one field's value: an object that is not an array, **not an option box's
+`{ value, description }` pair** (`isOptionValue`) and **not an editor's content** (`isExternalContent`: a string `image`
+and `vendor`), each of which is one field. Extracted data carries no types, so the walk goes by shape.
 `@forms/audit`'s paths and `@forms/report-viewer`'s presets both walk a report by it.
 
 **`useFormController` seeds a form once, not on every render.** A form swapped in since ("Start new form", through

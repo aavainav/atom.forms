@@ -197,7 +197,7 @@ export const data: Required<ITR310Data> = {
     conditionsWeatherSecond: { value: "conditionsWeatherSecond-v", description: "conditionsWeatherSecond-d" },
     coordinatesLatitude: "coordinatesLatitude",
     coordinatesLongitude: "coordinatesLongitude",
-    diagramContent: "diagramContent",
+    diagramContent: { image: "diagramContent-image", source: "diagramContent-source", vendor: "diagramContent-vendor" },
     harmfulEventFirst: { value: "harmfulEventFirst-v", description: "harmfulEventFirst-d" },
     harmfulEventLocation: { value: "harmfulEventLocation-v", description: "harmfulEventLocation-d" },
     headerAmended: "headerAmended",

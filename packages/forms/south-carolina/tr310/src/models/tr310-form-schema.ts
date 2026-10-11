@@ -11,6 +11,7 @@ import {
     SectionCollectionDefinition,
     SectionDefinition,
     BooleanFieldModel,
+    ExternalFieldModel,
     HiddenFieldModel,
     NumberFieldModel,
     OptionFieldModel,
@@ -447,7 +448,7 @@ export interface ITR310FormSchema extends ISchema {
 
     readonly diagramSection: SectionDefinition<DiagramSectionModel>;
     readonly diagramFields: {
-        readonly diagramContent: FieldDefinition<StringFieldModel>;
+        readonly diagramContent: FieldDefinition<ExternalFieldModel>;
     };
 
     readonly additionalPassengersSection: SectionCollectionDefinition<AdditionalPassengersSectionModel>;
@@ -876,7 +877,7 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
 
     readonly diagramSection: SectionDefinition<DiagramSectionModel> = DefinitionFactory.section<DiagramSectionModel>("diagram-section", this.narrativePage, DiagramSectionModel);
     readonly diagramFields = defineFields(this.diagramSection, {
-        diagramContent: { label: "Diagram", ctor: StringFieldModel }
+        diagramContent: { label: "Diagram", ctor: ExternalFieldModel }
     });
 
     // four rows, matching the four the paper form prints, exactly like the person page's own passenger rows

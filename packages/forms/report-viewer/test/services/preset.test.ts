@@ -368,6 +368,14 @@ describe("PresetService", () => {
             expect(keys).toEqual(["agencyCity"]);
         });
 
+        /** A drawing belongs to one collision. */
+        it("leaves out what a third-party editor made", () => {
+            const diagramContent = { image: "data:image/png;base64,AAAA", vendor: "easy-street-draw" };
+            const keys = service.getSavableGroups(report({ agencyCity: "Columbia", diagramContent }), undefined).flatMap(group => group.fields.map(field => field.key));
+
+            expect(keys).toEqual(["agencyCity"]);
+        });
+
         it("offers an option box as one field, showing its pair", () => {
             const groups = service.getSavableGroups(report({ vehicleMake: pair("TOYT", "TOYOTA") }), undefined);
 

@@ -1,22 +1,32 @@
 import React from "react";
-import { ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import { IExternalEditorController, ISectionBinding, FExternalField, FFormStackPanel, FLabel, FSection } from "@forms/core";
 
 import { DiagramSectionModel } from "../../models/narrative-page/diagram-section";
 
 interface IDiagramSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
     readonly binding: ISectionBinding<DiagramSectionModel>;
+    /** Opens the host's diagram editor. */
+    readonly controller: IExternalEditorController;
 }
 
-/** The diagram section of the TR-310. Held as serialized content rather than a drawing surface, so the report carries whatever a host's diagram editor produced, and this section is where it lands. */
-export const DiagramSection = ({ binding }: IDiagramSectionProps): React.JSX.Element => {
+/** The diagram section of the TR-310: the picture a third-party diagram editor made, which opens that editor while it can be changed. */
+export const DiagramSection = ({ binding, controller }: IDiagramSectionProps): React.JSX.Element => {
     const section = binding.get();
 
     return (
         <FSection>
             <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">DIAGRAM</span></FLabel>
             <FFormStackPanel direction="vertical">
-                <FTextField field={section.getContent()} height={320} borderEdges={["top", "left", "right", "bottom"]} onChange={(value) => binding.setValue(section.content, value)} />
+                <FExternalField
+                    borderEdges={["top", "left", "right", "bottom"]}
+                    controller={controller}
+                    emptyText="No diagram. Click to draw."
+                    field={section.getContent()}
+                    height={320}
+                    kind="diagram"
+                    showLabel={false}
+                    onChange={content => binding.setValue(section.content, content, { kind: "external-edited", vendor: content.vendor })} />
             </FFormStackPanel>
             <div className="px-2 py-1">
                 <small className="fw-bold">

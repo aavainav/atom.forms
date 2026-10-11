@@ -1,7 +1,7 @@
-import { isRecord } from "@forms/core";
+import { isFieldGroup } from "@forms/core";
 
 function collect(before: unknown, after: unknown, path: string, paths: Array<string>): void {
-    if (isRecord(before) && isRecord(after)) {
+    if (isFieldGroup(before) && isFieldGroup(after)) {
         for (const key of [...new Set([...Object.keys(before), ...Object.keys(after)])].sort()) {
             collect(before[key], after[key], path ? `${path}.${key}` : key, paths);
         }
@@ -10,7 +10,7 @@ function collect(before: unknown, after: unknown, path: string, paths: Array<str
     }
 
     // records in an array compare by position; an array of plain values is one value
-    if (Array.isArray(before) && Array.isArray(after) && (before.some(isRecord) || after.some(isRecord))) {
+    if (Array.isArray(before) && Array.isArray(after) && (before.some(isFieldGroup) || after.some(isFieldGroup))) {
         // a changed length means a record was added or removed, so only positions past the shorter side are reported
         const start = before.length === after.length ? 0 : Math.min(before.length, after.length);
 
