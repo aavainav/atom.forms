@@ -25,7 +25,7 @@ import { ReportViewerOptions } from "./report-viewer-options";
 import { ReviewManager } from "./review";
 import { WorkflowActions } from "./workflow";
 import { useAuditWriter, useSessionSnapshots } from "../hooks";
-import { IInitialForm, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService, ReportViewerOptionRuleOverrides } from "../services";
+import { IExternalEditorService, IInitialForm, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService, ReportViewerOptionRuleOverrides } from "../services";
 
 /** What a host can reach through a ref on `ReportViewer`/`ReportViewerForm`; every member but `discardChanges` and `save` is a pure read. */
 export interface IReportViewerComponent {
@@ -69,6 +69,7 @@ interface IReportViewerFormProps {
 
 /** Renders a loaded form, owning the controllers that drive it. */
 export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewerFormProps>(function ReportViewerForm({ controllers, initialForm, dataManager, mode, optionRules, role, showOptions, user }, ref) {
+    const externalEditorService = useService<IExternalEditorService>(IExternalEditorService);
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
@@ -194,6 +195,14 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
         dragAndDrop.setConfirmReplace(confirmDropReplace);
         return () => dragAndDrop.setConfirmReplace(undefined);
     }, [formControllers, confirmDropReplace]);
+
+    // the host's third-party editors open for the form's external fields; with none, those fields show their picture only
+    useEffect(() => {
+        const externalEditor = formControllers.getExternalEditorController();
+
+        externalEditor.setOpener(request => externalEditorService.open(request), externalEditorService.editors);
+        return () => externalEditor.setOpener(undefined);
+    }, [formControllers, externalEditorService]);
 
     return (
         <>

@@ -15,6 +15,7 @@ import type { IServiceCollection } from "@shrub/core";
 import { ReportViewerForm } from "../../src/components/report-viewer-form";
 import type { IReportViewerComponent } from "../../src/components/report-viewer-form";
 import { ReportViewerModule } from "../../src/module";
+import { ExternalEditorService, IExternalEditor, IExternalEditorService } from "../../src/services/external-editor";
 import { IModalService, ModalService } from "../../src/services/modal";
 import { INotificationService, NotificationService } from "../../src/services/notification";
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
@@ -57,6 +58,8 @@ interface IMountOptions {
     readonly audit?: ReadonlyArray<AuditRecord>;
     readonly comments?: ReadonlyArray<IReviewComment>;
     readonly dataManager?: Partial<IReportViewerDataManager<any>>;
+    /** Third-party editors the host registered, for the form's external fields. */
+    readonly editors?: ReadonlyArray<IExternalEditor>;
     /** Whether the host had a record to give, which has the form arrive as loaded rather than started. */
     readonly hasRecord?: boolean;
     /** Registers the report viewer's own options, whose rules decide which panels open. */
@@ -84,11 +87,16 @@ function mount(options: IMountOptions = {}) {
         reportViewerService.registerOption(options.option);
     }
 
+    const modalService = new ModalService();
     const notificationService = new NotificationService();
     const reviewService = new ReviewService();
+    const externalEditorService = new ExternalEditorService(modalService, notificationService);
+    options.editors?.forEach(editor => externalEditorService.registerEditor(editor));
+
     const registry = new Map<unknown, unknown>([
         [IAuditService, new AuditService()],
-        [IModalService, new ModalService()],
+        [IExternalEditorService, externalEditorService],
+        [IModalService, modalService],
         [INotificationService, notificationService],
         [IPresetSelectorService, new PresetSelectorService()],
         [IReportViewerOptionRegistrationService, reportViewerService],
@@ -521,6 +529,32 @@ describe("ReportViewerForm", () => {
             expect(options).toMatchObject({ message: "This Unit Page and its Person Page will both be deleted.", title: "Delete 2 pages?" });
             await expect(answer).resolves.toBe(false);
             showConfirmModal.mockRestore();
+        });
+    });
+
+    describe("third-party editors", () => {
+        const easyStreetDraw: IExternalEditor = { kind: "diagram", title: "Easy Street Draw", vendor: "easy-street-draw", mount: vi.fn() };
+
+        it("lets the form's external fields open the editors the host registered", () => {
+            const { controllers } = mount({ editors: [easyStreetDraw] });
+            const externalEditor = controllers.getExternalEditorController();
+
+            expect(externalEditor.canEdit("diagram")).toBe(true);
+            expect(externalEditor.editors).toEqual([easyStreetDraw]);
+        });
+
+        it("leaves external fields showing their picture only when the host registered none", () => {
+            const { controllers } = mount();
+
+            expect(controllers.getExternalEditorController().canEdit("diagram")).toBe(false);
+        });
+
+        it("stops opening them once it is gone", () => {
+            const { controllers } = mount({ editors: [easyStreetDraw] });
+
+            mounted.splice(0).forEach(unmount => unmount());
+
+            expect(controllers.getExternalEditorController().canEdit("diagram")).toBe(false);
         });
     });
 

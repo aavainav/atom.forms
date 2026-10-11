@@ -9,6 +9,7 @@ import { WorkflowModule } from "@forms/workflow";
 import { IModule, IModuleConfigurator, IServiceRegistration, SingletonServiceFactory } from "@shrub/core";
 
 import {
+    IExternalEditorService,
     IModalService,
     INotificationService,
     IPresetSelectorService,
@@ -18,6 +19,7 @@ import {
     IReviewService,
     IThemeService,
     IValidationService,
+    ExternalEditorService,
     ModalService,
     NotificationService,
     PresetSelectorService,
@@ -34,6 +36,7 @@ export class ReportViewerModule implements IModule {
     readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, WorkflowModule];
 
     configureServices(registration: IServiceRegistration): void {
+        registration.register<IExternalEditorService, ExternalEditorService>(IExternalEditorService, ExternalEditorService);
         registration.register<IModalService, ModalService>(IModalService, ModalService);
         registration.register<INotificationService, NotificationService>(INotificationService, NotificationService);
         registration.register<IPresetSelectorService, PresetSelectorService>(IPresetSelectorService, PresetSelectorService);

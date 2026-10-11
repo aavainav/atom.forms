@@ -49,6 +49,7 @@ the previously loaded form on screen.
 | --- | --- |
 | [src/module.ts](src/module.ts) | `ReportViewerModule`. Registers the services, then the built-in options in `configure` (see *The options bar*). |
 | [src/services/report-viewer.ts](src/services/report-viewer.ts) | The heart: `IReportViewerDataManager`/`IReadDataResult`, `IInitialForm`, `IReportViewerService`, `IReportViewerOption(Props)`, `IReportViewerPanelProps`, and **the built-in option table**. |
+| [src/services/external-editor.ts](src/services/external-editor.ts) + [components/external-editor/](src/components/external-editor/) | `IExternalEditorService`: the host's third-party editors (`IExternalEditor`, `registerEditor`) and `open`, which `ReportViewerForm` installs as core's `OpenExternalEditor`. `EditorPicker` is the body of the "Draw with" modal and `ExternalEditorSurface` the element a vendor mounts into. See *External editors* below. |
 | [src/services/modal.ts](src/services/modal.ts) | `IModalService`: `showModal`, `showConfirmModal`, `showSaveChangesModal`. Max 3 concurrent. Re-exports core's modal types, `IModalOptions` included. |
 | [src/services/notification.ts](src/services/notification.ts) | `INotificationService.showNotification` — event only; the UI listens. A notification may name a `duration` (ms; `0` keeps it up until closed), otherwise its type's default applies. |
 | [src/services/theme.ts](src/services/theme.ts) | `IThemeService`: `theme`, `setTheme`, `toggleTheme`, `onThemeChanged`. Holds the current theme rather than only raising an event, since the option button renders a different icon per theme. |
@@ -192,6 +193,34 @@ They are different gates on purpose: a form with a mapper but nowhere to write s
 outgoing data, so the report-data option is offered where save is not. Both exist only as `ReportViewerService`
 instance methods now -- not free functions -- so `ReportViewerModule.configure` reaches the singleton through
 `services.get<IReportViewerService>(IReportViewerService)` to pass them as `canShow` closures.
+
+## External editors
+
+A form's external fields (core's `ExternalFieldModel` / `FExternalField`) hold what a third-party editor made -- the
+TR-310's collision diagram, from Easy Street Draw or Crash Designer. The host registers each editor it has, at startup:
+
+```ts
+services.get<IExternalEditorService>(IExternalEditorService).registerEditor({
+    kind: "diagram", title: "Easy Street Draw", vendor: "easy-street-draw",
+    mount: async (container, current) => { /* load the vendor's editor into container, opening current?.source */ return { save, dispose }; }
+});
+```
+
+- **All vendor code is the host's adapter.** `mount` draws the editor into the element it is given and answers with a
+  session: `save()` exports `IExternalContent` (`image` -- a data URL or a URL the host serves -- the vendor's own
+  `source`, and its `vendor`), `dispose()` tears it down. `IExternalContent` is re-exported from this package.
+- **`ReportViewerForm` installs the opener** on the external editor controller, with the registered editors, as it
+  does the delete and drop confirmations, and clears it on unmount. With none registered, an external field shows its
+  picture only.
+- **`open` picks the editor**: a drawing reopens in the vendor that made it, since its `source` opens nowhere else;
+  a new one opens the only editor of its kind straight away, or asks which ("Draw with") when there are several.
+- **The editor opens full screen, in a modal at the viewer's root.** Done waits for the mount, then saves; a save that
+  fails keeps the modal open with a notification, so the drawing isn't lost. Done and Cancel both close it, and the
+  surface disposes the session as it unmounts -- one teardown path, which also catches an editor that finished
+  mounting after the modal closed.
+- **The audit** records `external-edited` with the `vendor`, raised by the section that writes the content.
+- **Desktop editors are not handled yet.** An Electron host will launch them over IPC; their result arrives later,
+  which needs a "pending, pushed in" path that has not been built.
 
 ## Session snapshots
 

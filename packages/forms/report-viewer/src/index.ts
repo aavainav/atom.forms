@@ -12,3 +12,6 @@ export type { IReviewComment, ReviewTarget } from "@forms/review";
 
 // so a host can say who is using a report, or read what onPreferencesChanged raises, without reaching into core
 export type { IActor, IUserPreferences } from "@forms/core";
+
+// so a host can write an editor adapter without reaching into core
+export type { IExternalContent } from "@forms/core";
