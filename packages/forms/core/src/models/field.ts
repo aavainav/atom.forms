@@ -8,7 +8,17 @@ export interface IOptionValue {
     readonly description: string;
 }
 
-export type TValueType = string | number | boolean | string[] | number[] | boolean[] | IOptionValue | null;
+/** What a third-party editor hands back: a picture to show and print, and what reopens it. */
+export interface IExternalContent {
+    /** What an image shows: a data URL, or a URL the host serves; SVG or PNG. */
+    readonly image: string;
+    /** The vendor's own document, so the drawing reopens rather than starting over. */
+    readonly source?: string;
+    /** The product that made it; a source reopens only in its own. */
+    readonly vendor: string;
+}
+
+export type TValueType = string | number | boolean | string[] | number[] | boolean[] | IOptionValue | IExternalContent | null;
 
 /** Describes the raw shape of a field, as provided to a `FieldModel` constructor. */
 export interface IField {

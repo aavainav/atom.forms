@@ -11,6 +11,8 @@ export interface IControllerActivityMap {
 export interface IFormActivityMap {
     /** A drag-and-drop populated fields. */
     "dropped": { readonly type: DraggableItemType };
+    /** A third-party editor changed an external field. `vendor` is the product it was made in. */
+    "external-edited": { readonly vendor: string };
     /** A page was added to a set of pages. `page` is the page definition's name and `pageOrdinal` where the new page sits, counting from zero. */
     "page-added": { readonly page: string; readonly pageOrdinal: number };
     /** A page was removed. `pageOrdinal` is where it sat, counting from zero. */

@@ -1,0 +1,38 @@
+// the box itself, a button only while it opens an editor, so it looks the same either way
+.f-external-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+}
+
+.f-external-field--open {
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+        background-color: rgba(0, 0, 0, .03);
+    }
+}
+
+// the picture fits the box whatever shape the editor drew it
+.f-external-field__image {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.f-external-field__empty {
+    color: var(--bs-secondary-color);
+}
+
+.f-external-field__note {
+    position: absolute;
+    bottom: .25rem;
+    color: var(--bs-secondary-color);
+}

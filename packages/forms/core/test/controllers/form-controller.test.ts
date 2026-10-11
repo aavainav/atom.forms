@@ -448,6 +448,19 @@ describe("FormController", () => {
             expect(relayed[0]).toMatchObject({ activity: { kind: "dropped", type: "violation" } });
         });
 
+        it("is relayed when a single value is set with a reason, through a section or a shared one", async () => {
+            const { formController, relayed } = await watched();
+            const page = formController.getPageBinding(citationPage, formController.form.getPages()[0].id!);
+
+            page.getSection(chargeSection).setValue(chargeFields.offenseDescription, "Speeding", { kind: "external-edited", vendor: "easy-street-draw" });
+            page.getSection(violatorSection).setValue(violatorFields.firstName, "Dana", { kind: "external-edited", vendor: "crash-designer" });
+
+            expect(relayed.map(args => args.activity)).toEqual([
+                { kind: "external-edited", vendor: "easy-street-draw" },
+                { kind: "external-edited", vendor: "crash-designer" }
+            ]);
+        });
+
         it("relays nothing for an update that names nothing", async () => {
             const { formController, relayed } = await watched();
 

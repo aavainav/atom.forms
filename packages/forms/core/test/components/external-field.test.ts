@@ -1,0 +1,118 @@
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import FExternalField from "../../src/components/fields/external-field";
+import { ControllerManager } from "../../src/controllers/controller-manager";
+import { IExternalEditorInfo, OpenExternalEditor } from "../../src/controllers/external-editor-controller";
+import { ExternalFieldModel } from "../../src/models/external-field";
+import { IExternalContent } from "../../src/models/field";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+const easyStreetDraw: IExternalEditorInfo = { kind: "diagram", title: "Easy Street Draw", vendor: "easy-street-draw" };
+const crashDesigner: IExternalEditorInfo = { kind: "diagram", title: "Crash Designer", vendor: "crash-designer" };
+const drawing: IExternalContent = { image: "data:image/svg+xml,<svg/>", vendor: "easy-street-draw" };
+
+const mounted: Array<() => void> = [];
+
+afterEach(() => {
+    mounted.splice(0).forEach(unmount => unmount());
+});
+
+interface IMountOptions {
+    readonly content?: IExternalContent;
+    readonly editors?: ReadonlyArray<IExternalEditorInfo>;
+    readonly isEnabled?: boolean;
+    readonly open?: OpenExternalEditor;
+}
+
+/** Mounts the box over a diagram field, with the host's editors set as the options say. */
+function mount(options: IMountOptions = {}) {
+    const { editors = [easyStreetDraw], isEnabled = true, open = async () => undefined } = options;
+    const controller = new ControllerManager().getExternalEditorController();
+    let field = new ExternalFieldModel({ label: "Diagram", name: "diagram", value: null }).setIsEnabled(isEnabled);
+
+    if (options.content) {
+        field = field.setValue(options.content);
+    }
+
+    if (editors.length) {
+        controller.setOpener(open, editors);
+    }
+
+    const onChange = vi.fn();
+    const container = document.createElement("div");
+    document.body.append(container);
+    const root = createRoot(container);
+
+    act(() => root.render(createElement(FExternalField, { controller, field, kind: "diagram", emptyText: "No diagram. Click to draw.", onChange })));
+    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+
+    return { container, controller, onChange, button: () => container.querySelector("button") };
+}
+
+describe("FExternalField", () => {
+    it("shows the picture the editor made", () => {
+        const { container } = mount({ content: drawing });
+
+        expect(container.querySelector("img")?.getAttribute("src")).toBe(drawing.image);
+        expect(container.querySelector("img")?.getAttribute("alt")).toBe("Diagram");
+    });
+
+    it("offers to draw while it is empty and an editor can open it", () => {
+        const { button } = mount();
+
+        expect(button()?.textContent).toBe("No diagram. Click to draw.");
+    });
+
+    it("offers nothing when the host has no editor of its kind", () => {
+        const { button, container } = mount({ editors: [] });
+
+        expect(button()).toBeNull();
+        expect(container.textContent).not.toContain("Click to draw");
+    });
+
+    it("offers to draw once the host sets its opener, after the box has rendered", () => {
+        const { button, controller } = mount({ editors: [] });
+
+        act(() => controller.setOpener(async () => undefined, [easyStreetDraw]));
+
+        expect(button()).not.toBeNull();
+    });
+
+    it("opens the editor with what it holds, and writes what comes back", async () => {
+        const edited = { ...drawing, image: "data:image/svg+xml,<svg id='edited'/>" };
+        const open = vi.fn(async () => edited);
+        const { button, onChange } = mount({ content: drawing, open });
+
+        await act(async () => button()!.click());
+
+        expect(open).toHaveBeenCalledWith({ current: drawing, kind: "diagram", title: "Diagram" });
+        expect(onChange).toHaveBeenCalledWith(edited);
+    });
+
+    it("writes nothing when the editor is backed out of", async () => {
+        const { button, onChange } = mount({ open: async () => undefined });
+
+        await act(async () => button()!.click());
+
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
+    /** Viewable, reviewable, a locked section and print all disable the field. */
+    it("is just the picture while the field is disabled", () => {
+        const { button, container } = mount({ content: drawing, isEnabled: false });
+
+        expect(button()).toBeNull();
+        expect(container.querySelector("img")).not.toBeNull();
+    });
+
+    it("says only the editor that made a drawing can change it, when that one isn't here", () => {
+        const { button, container } = mount({ content: drawing, editors: [crashDesigner] });
+
+        expect(button()).toBeNull();
+        expect(container.textContent).toContain("Only the editor that made this drawing can change it.");
+    });
+});

@@ -15,7 +15,7 @@ export { FFieldControl } from "./components/field-control";
 
 export { FFieldSelect } from "./components/field-select";
 export { FFieldTextArea } from "./components/field-textarea";
-export { FCheckboxField, FNumberField, FSelectField, FTextField } from "./components/fields";
+export { FCheckboxField, FExternalField, FNumberField, FSelectField, FTextField } from "./components/fields";
 
 export { FForm } from "./components/form";
 export { dateMask, heightMask, phoneMask, timeMask, zipCodeMask, FFieldInput } from "./components/field-input";
@@ -92,7 +92,8 @@ export type { FormFactory, FormFactoryConstructor } from "./models/form-factory"
 export type { IFormVariant } from "./models/form-variant";
 export type { IPageLink } from "./models/page-link";
 export type { IEntity, EntityConstructor } from "./models/entity";
-export type { IFieldModel, IField, IOptionValue, TValueType } from "./models/field";
+export type { IExternalContent, IFieldModel, IField, IOptionValue, TValueType } from "./models/field";
+export type { IExternalField } from "./models/external-field";
 export type { IFieldPlacement } from "./models/field-placement";
 export type { IOptionField } from "./models/option-field";
 export type { ISectionModel, ISection, SectionModelConstructor } from "./models/section";
@@ -148,6 +149,7 @@ export type { FieldDescriptor } from "./models/definition-factory";
 export { Entity } from "./models/entity";
 export { FieldModel } from "./models/field";
 export { BooleanFieldModel } from "./models/boolean-field";
+export { ExternalFieldModel } from "./models/external-field";
 export { HiddenFieldModel } from "./models/hidden-field";
 export { NumberFieldModel } from "./models/number-field";
 export { StringFieldModel } from "./models/string-field";
@@ -166,7 +168,7 @@ export { PersonDropzone, PersonDropzoneFields } from "./models/import/person-dro
 export { VehicleDropzone, VehicleDropzoneFields } from "./models/import/vehicle-dropzone";
 export { ViolationDropzone, ViolationDropzoneFields } from "./models/import/violation-dropzone";
 
-export { isSnapshotController, Controller, ControllerKey, ControllerManager, DragAndDropController, FormController, NavigationController, PrintController, RegisterController, RulesController } from "./controllers";
+export { isSnapshotController, Controller, ControllerKey, ControllerManager, DragAndDropController, ExternalEditorController, FormController, NavigationController, PrintController, RegisterController, RulesController } from "./controllers";
 export type { 
     IActivePage, 
     IController, 
@@ -176,6 +178,9 @@ export type {
     IControllerSnapshotMap,
     IDragAndDropController,
     IDropTarget, 
+    IExternalEditorController,
+    IExternalEditorInfo,
+    IExternalEditRequest,
     IFormActivityEventArgs, 
     IFormActivityMap, 
     IFormController, 
@@ -201,6 +206,7 @@ export type {
     ControllerConstructor, 
     ControllerSnapshots,
     FormActivity, 
+    OpenExternalEditor,
     PrintLayout
 } from "./controllers";
 

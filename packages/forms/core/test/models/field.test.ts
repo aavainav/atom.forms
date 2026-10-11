@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { BooleanFieldModel } from "../../src/models/boolean-field";
+import { ExternalFieldModel } from "../../src/models/external-field";
 import { NumberFieldModel } from "../../src/models/number-field";
 import { OptionFieldModel } from "../../src/models/option-field";
 import { StringFieldModel } from "../../src/models/string-field";
@@ -73,6 +74,25 @@ describe("OptionFieldModel", () => {
     it("resets to a blank pair", () => {
         expect(new OptionFieldModel(spec).setValue({ value: "A", description: "Alpha" }).setDefaultValue().getValue())
             .toEqual({ value: "", description: "" });
+    });
+});
+
+describe("ExternalFieldModel", () => {
+    const drawing = { image: "data:image/svg+xml,<svg/>", source: "<esd/>", vendor: "easy-street-draw" };
+
+    it("defaults to nothing, which reads as empty", () => {
+        expect(new ExternalFieldModel(spec).getValue()).toBeNull();
+        expect(new ExternalFieldModel(spec).getIsEmpty()).toBe(true);
+    });
+
+    /** The picture is what shows and prints, so content without one is still empty. */
+    it("is empty until it holds a picture", () => {
+        expect(new ExternalFieldModel(spec).setValue(drawing).getIsEmpty()).toBe(false);
+        expect(new ExternalFieldModel(spec).setValue({ ...drawing, image: "" }).getIsEmpty()).toBe(true);
+    });
+
+    it("resets to nothing", () => {
+        expect(new ExternalFieldModel(spec).setValue(drawing).setDefaultValue().getValue()).toBeNull();
     });
 });
 

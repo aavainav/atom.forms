@@ -1,0 +1,72 @@
+import React, { useState } from "react";
+
+import FFieldControl, { FControlBorderEdges, FControlBorderVisibility } from "../field-control/field-control";
+import { IExternalEditorController } from "../../controllers/external-editor-controller";
+import { useEventValue } from "../../hooks/use-event-value";
+import { ExternalFieldModel } from "../../models/external-field";
+import { IExternalContent } from "../../models/field";
+
+interface IFExternalFieldProps {
+    /** Whether the box's border is drawn at all; visible by default. */
+    readonly border?: FControlBorderVisibility;
+    /** Which edges of the border are drawn; the whole border by default. */
+    readonly borderEdges?: FControlBorderEdges;
+    /** Asked whether an editor can open, and to open it. */
+    readonly controller: IExternalEditorController;
+    /** Shown in place of a picture while the field is empty and can be opened. */
+    readonly emptyText?: string;
+    /** The field the box holds. */
+    readonly field: ExternalFieldModel;
+    /** Exact height in pixels. */
+    readonly height?: number;
+    /** Which editor it opens, e.g. "diagram". */
+    readonly kind: string;
+    /** The label printed above the box; the field's own label by default. */
+    readonly label?: string;
+    /** Whether the label is shown; true by default. */
+    readonly showLabel?: boolean;
+
+    onChange: (content: IExternalContent) => void;
+}
+
+/** A box showing what a third-party editor made, which opens that editor while the field can be changed. */
+export default function FExternalField({ border, borderEdges, controller, emptyText = "Click to add.", field, height, kind, label, showLabel = true, onChange }: IFExternalFieldProps): React.JSX.Element {
+    const content = field.getValue();
+    const canEdit = useEventValue(controller.onChanged, () => controller.canEdit(kind, content?.vendor));
+    const isOpen = field.getIsEnabled() && canEdit;
+
+    const [isOpening, setIsOpening] = useState(false);
+
+    const edit = async (): Promise<void> => {
+        setIsOpening(true);
+
+        try {
+            const edited = await controller.edit({ current: content ?? undefined, kind, title: field.label });
+            if (edited) {
+                onChange(edited);
+            }
+        } finally {
+            setIsOpening(false);
+        }
+    };
+
+    const picture = content?.image
+        ? <img className="f-external-field__image" src={content.image} alt={field.label} />
+        : isOpen && <span className="f-external-field__empty">{emptyText}</span>;
+
+    return (
+        <FFieldControl border={border} borderEdges={borderEdges} height={height} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id}>
+            {isOpen
+                ? <button type="button" id={field.id} className="f-external-field f-external-field--open" disabled={isOpening} onClick={edit}>{picture}</button>
+                : (
+                    <div id={field.id} className="f-external-field">
+                        {picture}
+                        {/* a drawing the field could change, but its vendor isn't here */}
+                        {content && field.getIsEnabled() && !canEdit && controller.editors.length > 0 && (
+                            <small className="f-external-field__note">Only the editor that made this drawing can change it.</small>
+                        )}
+                    </div>
+                )}
+        </FFieldControl>
+    );
+}

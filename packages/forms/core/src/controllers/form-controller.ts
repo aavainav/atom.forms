@@ -50,8 +50,8 @@ export interface ISectionBinding<TSection extends SectionModel = SectionModel> {
 
     /** Gets the section as it currently stands on the form. */
     get(): TSection;
-    /** Sets a single field's value. */
-    setValue(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, value: TValueType): void;
+    /** Sets a single field's value, saying why when the change is more than an edit. */
+    setValue(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, value: TValueType, reason?: FormActivity): void;
     /** Applies a change computed from the section's current state. Compute from the argument, not a section captured during render -- that snapshot may already be stale. */
     update(options: ISectionUpdateOptions<TSection>): void;
 }
@@ -125,8 +125,8 @@ class SectionBinding<TSection extends SectionModel> implements ISectionBinding<T
         return this.page.get().get<TSection>(this.sectionDefinition);
     }
 
-    public setValue(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, value: TValueType): void {
-        this.update({ update: section => section.set(fieldDefinition, section.get<FieldModel<TValueType>>(fieldDefinition).setValue(value)) });
+    public setValue(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, value: TValueType, reason?: FormActivity): void {
+        this.update({ update: section => section.set(fieldDefinition, section.get<FieldModel<TValueType>>(fieldDefinition).setValue(value)), reason });
     }
 
     public update({ reason, update }: ISectionUpdateOptions<TSection>): void {
@@ -147,8 +147,8 @@ class SharedSectionBinding<TSection extends SectionModel> implements ISectionBin
         return this.page.get().get<TSection>(this.sectionDefinition);
     }
 
-    public setValue(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, value: TValueType): void {
-        this.update({ update: section => section.set(fieldDefinition, section.get<FieldModel<TValueType>>(fieldDefinition).setValue(value)) });
+    public setValue(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, value: TValueType, reason?: FormActivity): void {
+        this.update({ update: section => section.set(fieldDefinition, section.get<FieldModel<TValueType>>(fieldDefinition).setValue(value)), reason });
     }
 
     public update({ reason, update }: ISectionUpdateOptions<TSection>): void {
@@ -181,8 +181,8 @@ class SectionCollectionItemBinding<TSection extends SectionModel> implements ISe
         return this.collection.get().getSections<TSection>()[this.index];
     }
 
-    public setValue(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, value: TValueType): void {
-        this.update({ update: section => section.set(fieldDefinition, section.get<FieldModel<TValueType>>(fieldDefinition).setValue(value)) });
+    public setValue(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, value: TValueType, reason?: FormActivity): void {
+        this.update({ update: section => section.set(fieldDefinition, section.get<FieldModel<TValueType>>(fieldDefinition).setValue(value)), reason });
     }
 
     public update({ reason, update }: ISectionUpdateOptions<TSection>): void {

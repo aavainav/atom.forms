@@ -12,6 +12,7 @@ const kindColours: Record<AuditRecord["kind"], string> = {
     "comment-reopened": "warning",
     "comment-resolved": "success",
     "dropped": "primary",
+    "external-edited": "primary",
     "fields-edited": "primary",
     "form-closed": "secondary",
     "form-loaded": "secondary",

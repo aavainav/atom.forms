@@ -3,6 +3,7 @@ export { ControllerManager } from "./controller-manager";
 export { RegisterController } from "./controller-registry";
 export { isSnapshotController } from "./controller-snapshot";
 export { DragAndDropController } from "./drag-and-drop-controller";
+export { ExternalEditorController } from "./external-editor-controller";
 export { FormController } from "./form-controller";
 export { NavigationController } from "./navigation-controller";
 export { PrintController } from "./print-controller";
@@ -14,6 +15,7 @@ export type { IControllerChangedEventArgs, IControllerManager } from "./controll
 export type { IRegisterControllerOptions } from "./controller-registry";
 export type { ControllerSnapshots, IControllerSnapshotMap, ISnapshotController } from "./controller-snapshot";
 export type { IDragAndDropController, IDropTarget, IReplaceRecord, ConfirmDropReplace } from "./drag-and-drop-controller";
+export type { IExternalEditorController, IExternalEditorInfo, IExternalEditRequest, OpenExternalEditor } from "./external-editor-controller";
 export type { IFormController, IFormUpdateOptions, IPageBinding, IPageUpdateOptions, ISectionBinding, ISectionCollectionBinding, ISectionCollectionUpdateOptions, ISectionUpdateOptions, ConfirmPageDelete } from "./form-controller";
 export type { IActivePage, INavigationController, INavigationTarget } from "./navigation-controller";
 export type { IPrintController, IPrintState, PrintLayout } from "./print-controller";

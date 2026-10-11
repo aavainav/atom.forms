@@ -5,6 +5,7 @@ import { ActivityEventArgs } from "./controller-activity";
 import { ControllerRegistry } from "./controller-registry";
 import { isSnapshotController, ControllerSnapshots, IControllerSnapshotMap } from "./controller-snapshot";
 import { IDragAndDropController } from "./drag-and-drop-controller";
+import { IExternalEditorController } from "./external-editor-controller";
 import { FormController, IFormController } from "./form-controller";
 import { INavigationController } from "./navigation-controller";
 import { IPrintController } from "./print-controller";
@@ -19,6 +20,7 @@ import { IRulesController, RulesController } from "./rules-controller";
 
 // side-effect imports that register this package's controllers
 import "./drag-and-drop-controller";
+import "./external-editor-controller";
 import "./form-controller";
 import "./navigation-controller";
 import "./print-controller";
@@ -60,6 +62,8 @@ export interface IControllerManager {
     getController<TController extends IController>(key: string): TController;
     /** Gets the drag-and-drop controller for the form. */
     getDragAndDropController(): IDragAndDropController;
+    /** Gets the controller holding the host's opener for third-party editors. */
+    getExternalEditorController(): IExternalEditorController;
     /** Gets the navigation controller, which carries a one-shot instruction to show a specific page and focus a specific field on it. */
     getNavigationController(): INavigationController;
     /** Gets the print controller, which puts the form into its print layout. */
@@ -219,6 +223,10 @@ export class ControllerManager implements IControllerManager {
 
     public getDragAndDropController(): IDragAndDropController {
         return this.getController<IDragAndDropController>(ControllerKey.dragAndDrop);
+    }
+
+    public getExternalEditorController(): IExternalEditorController {
+        return this.getController<IExternalEditorController>(ControllerKey.externalEditor);
     }
 
     public getNavigationController(): INavigationController {

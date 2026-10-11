@@ -6,6 +6,7 @@ import type { IControllerManager } from "./controller-manager";
 /** The keys identifying the controllers this package registers; a controller from another package brings a key of its own. */
 export const ControllerKey = {
     dragAndDrop: "drag-and-drop",
+    externalEditor: "external-editor",
     form: "form",
     navigation: "navigation",
     print: "print",
