@@ -9,7 +9,7 @@ import {
     RequiredFieldRule,
     RuleCollection
 } from "@forms/core";
-import type { OKParkingFormSchema } from "./parking-form-schema";
+import { OKParkingFormSchema } from "./parking-form-schema";
 
 /** Matches the five digits a zip code is written as, with the optional four digit extension. */
 const zipCodePattern = /^\d{5}(-\d{4})?$/;

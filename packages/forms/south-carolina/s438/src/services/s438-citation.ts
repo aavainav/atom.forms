@@ -4,8 +4,8 @@ import { createService, Singleton } from "@shrub/core";
 
 import { FrontPageModel } from "../models/front-page/front-page";
 import { TrialPageModel } from "../models/trial-page/trial-page";
-import type { S438FormModel } from "../models/s438-form";
-import type { S438FormSchema } from "../models/s438-form-schema";
+import { S438FormModel } from "../models/s438-form";
+import { S438FormSchema } from "../models/s438-form-schema";
 
 export const IS438CitationService = createService<IS438CitationService>("forms-s438-citation-service");
 

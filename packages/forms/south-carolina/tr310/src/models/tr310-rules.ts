@@ -21,7 +21,7 @@ import {
     SectionCollectionDefinition,
     SectionFilledCondition
 } from "@forms/core";
-import type { TR310FormSchema } from "./tr310-form-schema";
+import { TR310FormSchema } from "./tr310-form-schema";
 
 /** The earliest date of birth the report accepts. */
 const earliestDateOfBirth = new Date(Date.UTC(1900, 0, 1));

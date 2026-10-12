@@ -1,4 +1,4 @@
-import type { IActor } from "@forms/core";
+import { IActor } from "@forms/core";
 
 /** What a comment is about: the report, or a page, section or field, named by definition (and by index for a repeating page). */
 export type ReviewTarget =

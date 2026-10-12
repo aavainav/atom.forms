@@ -4,8 +4,8 @@ import { IViolation } from "@forms/violations";
 import { createService, Singleton } from "@shrub/core";
 
 import { CitationPageModel } from "../models/citation-page/citation-page";
-import type { GAUTCFormModel } from "../models/utc-form";
-import type { GAUTCFormSchema } from "../models/utc-form-schema";
+import { GAUTCFormModel } from "../models/utc-form";
+import { GAUTCFormSchema } from "../models/utc-form-schema";
 import { GAUTCValueListId } from "../value-lists";
 
 export const IGAUTCService = createService<IGAUTCService>("forms-ga-utc-service");

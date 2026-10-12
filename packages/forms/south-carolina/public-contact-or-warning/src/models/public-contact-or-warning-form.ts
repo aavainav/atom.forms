@@ -1,7 +1,7 @@
 import { warningWorkflow, IForm, IWorkflow, FormModel, PageCollection, PageDefinition, WarningForm } from "@forms/core";
 
 import { CATALOG_IDENTITY } from "../module";
-import type { PublicContactOrWarningFormSchema } from "./public-contact-or-warning-form-schema";
+import { PublicContactOrWarningFormSchema } from "./public-contact-or-warning-form-schema";
 import { RecordPageModel } from "./record-page/record-page";
 
 import { IPublicContactOrWarningData, PublicContactOrWarningMapper } from "../mapping";

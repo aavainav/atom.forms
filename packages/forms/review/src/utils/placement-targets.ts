@@ -1,6 +1,6 @@
-import type { IFieldPlacement } from "@forms/core";
+import { IFieldPlacement } from "@forms/core";
 
-import type { ReviewTarget } from "../models/review-comment";
+import { ReviewTarget } from "../models/review-comment";
 
 /** The targets a field can be commented on as: itself, its section, or its page. */
 export function getPlacementTargets(placement: IFieldPlacement): Record<"field" | "page" | "section", ReviewTarget> {

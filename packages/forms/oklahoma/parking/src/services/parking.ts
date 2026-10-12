@@ -5,8 +5,8 @@ import { createService, Singleton } from "@shrub/core";
 
 import { CitationPageModel } from "../models/citation-page/citation-page";
 import { DetailPageModel } from "../models/detail-page/detail-page";
-import type { OKParkingFormModel } from "../models/parking-form";
-import type { OKParkingFormSchema } from "../models/parking-form-schema";
+import { OKParkingFormModel } from "../models/parking-form";
+import { OKParkingFormSchema } from "../models/parking-form-schema";
 import { OKParkingValueListId } from "../value-lists";
 
 export const IOKParkingService = createService<IOKParkingService>("forms-ok-parking-service");

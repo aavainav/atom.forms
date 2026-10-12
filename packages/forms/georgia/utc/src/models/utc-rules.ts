@@ -10,7 +10,7 @@ import {
     RequiredSelectionRule,
     RuleCollection
 } from "@forms/core";
-import type { GAUTCFormSchema } from "./utc-form-schema";
+import { GAUTCFormSchema } from "./utc-form-schema";
 
 /** The earliest date of birth the citation accepts. */
 const earliestDateOfBirth = new Date(Date.UTC(1900, 0, 1));

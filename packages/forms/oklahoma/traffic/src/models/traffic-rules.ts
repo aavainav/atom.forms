@@ -9,7 +9,7 @@ import {
     RequiredFieldRule,
     RuleCollection
 } from "@forms/core";
-import type { OKTrafficFormSchema } from "./traffic-form-schema";
+import { OKTrafficFormSchema } from "./traffic-form-schema";
 
 /** The earliest date of birth the form accepts. */
 const earliestDateOfBirth = new Date(Date.UTC(1900, 0, 1));

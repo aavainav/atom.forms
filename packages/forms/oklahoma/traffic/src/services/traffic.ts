@@ -4,8 +4,8 @@ import { IViolation } from "@forms/violations";
 import { createService, Singleton } from "@shrub/core";
 
 import { ComplaintPageModel } from "../models/complaint-page/complaint-page";
-import type { OKTrafficFormModel } from "../models/traffic-form";
-import type { OKTrafficFormSchema } from "../models/traffic-form-schema";
+import { OKTrafficFormModel } from "../models/traffic-form";
+import { OKTrafficFormSchema } from "../models/traffic-form-schema";
 import { OKTrafficValueListId } from "../value-lists";
 
 export const IOKTrafficService = createService<IOKTrafficService>("forms-ok-traffic-service");

@@ -12,7 +12,7 @@ import {
     RequiredSelectionRule,
     RuleCollection
 } from "@forms/core";
-import type { PublicContactOrWarningFormSchema } from "./public-contact-or-warning-form-schema";
+import { PublicContactOrWarningFormSchema } from "./public-contact-or-warning-form-schema";
 
 /** The earliest date of birth the form accepts. */
 const earliestDateOfBirth = new Date(Date.UTC(1900, 0, 1));

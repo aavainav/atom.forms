@@ -2,7 +2,7 @@ import { citationWorkflow, formatMilitaryTime, formatUsDate, CitationForm, Field
 import { CATALOG_IDENTITY } from "../module";
 import { IS438Data, S438CitationType, S438Mapper } from "../mapping";
 import { S438ViolationListId } from "../violations";
-import type { S438FormSchema } from "./s438-form-schema";
+import { S438FormSchema } from "./s438-form-schema";
 import { FrontPageModel } from "./front-page/front-page";
 import { NoticePageModel } from "./notice-page/notice-page";
 import { TrialPageModel } from "./trial-page/trial-page";

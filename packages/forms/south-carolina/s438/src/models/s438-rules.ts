@@ -16,7 +16,7 @@ import {
     RuleCollection,
     StringFieldModel
 } from "@forms/core";
-import type { S438FormSchema } from "./s438-form-schema";
+import { S438FormSchema } from "./s438-form-schema";
 import { speedingStatutes, SpeedingRule } from "./speeding-rule";
 
 /** Matches a date written `mm/dd/yyyy`, the format every date on the citation carries. */
