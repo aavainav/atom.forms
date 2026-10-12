@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { fakeServices } from "@common/testing";
 import { ControllerManager, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
-import { IServiceCollection } from "@shrub/core";
 
 import { ReportViewerModule } from "../src/module";
 import { IReportViewerDataManager, IReportViewerOptionRegistrationService, IReportViewerService, ReportViewerOptionRuleOverrides, ReportViewerService } from "../src/services/report-viewer";
@@ -23,14 +23,14 @@ interface IShownOptions {
 /** The ids of the report viewer's own options shown to the given role, over an editable form with a violation list and a mapper. */
 function shown({ comments = [], optionRules, role = "author", status = "draft", type = "crash" }: IShownOptions = {}): Array<string> {
     const service = new ReportViewerService({} as never, new WorkflowService());
-    const registry = new Map<unknown, unknown>([[IReportViewerOptionRegistrationService, service], [IReportViewerService, service]]);
+    const services = fakeServices([[IReportViewerOptionRegistrationService, service], [IReportViewerService, service]]);
     // the options register before configure awaits the host, so they are in place without waiting on it
-    void new ReportViewerModule().configure({ next: async () => { }, services: { get: (key: unknown) => registry.get(key) } as IServiceCollection } as never);
+    void new ReportViewerModule().configure({ next: async () => { }, services } as never);
 
     const controllers = new ControllerManager();
     controllers.setRole(role);
     controllers.loadForm(Object.assign(Object.create(FormModel.prototype), {
-        history: [], id: "form-1", mapper: { extract: () => ({}) }, mode: "editable", name: "Stub", status, type, version: "1.0", violationListId: "list"
+        history: [], id: "form-1", mapper: { extract: () => ({}) }, mode: "editable", name: "Fake", status, type, version: "1.0", violationListId: "list"
     }));
     getReviewController(controllers).load(comments);
 

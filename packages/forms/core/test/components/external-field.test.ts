@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import FExternalField from "../../src/components/fields/external-field";
 import { ControllerManager } from "../../src/controllers/controller-manager";
@@ -9,17 +9,9 @@ import { IExternalEditorInfo, OpenExternalEditor } from "../../src/controllers/e
 import { ExternalFieldModel } from "../../src/models/external-field";
 import { IExternalContent } from "../../src/models/field";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 const easyStreetDraw: IExternalEditorInfo = { kind: "diagram", title: "Easy Street Draw", vendor: "easy-street-draw" };
 const crashDesigner: IExternalEditorInfo = { kind: "diagram", title: "Crash Designer", vendor: "crash-designer" };
 const drawing: IExternalContent = { image: "data:image/svg+xml,<svg/>", vendor: "easy-street-draw" };
-
-const mounted: Array<() => void> = [];
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 interface IMountOptions {
     readonly content?: IExternalContent;
@@ -43,12 +35,7 @@ function mount(options: IMountOptions = {}) {
     }
 
     const onChange = vi.fn();
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(FExternalField, { controller, field, kind: "diagram", emptyText: "No diagram. Click to draw.", onChange })));
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    const { container } = mountElement(createElement(FExternalField, { controller, field, kind: "diagram", emptyText: "No diagram. Click to draw.", onChange }));
 
     return { container, controller, onChange, button: () => container.querySelector("button") };
 }

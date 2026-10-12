@@ -1,9 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { AgencySection } from "../../../src/components/record-page/agency-section";
-import { getControl, getInput, mountRecordSection, type, unmountAll } from "../../fixtures/mount";
-
-afterEach(unmountAll);
+import { getControl, getInput, mountRecordSection, type } from "../../fixtures/mount";
 
 describe("AgencySection", () => {
     it("draws the agency name, city and county", async () => {

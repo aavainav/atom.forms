@@ -1,34 +1,19 @@
 // @vitest-environment jsdom
 import { act, createElement, createRef } from "react";
-import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { mount as mountElement, settle } from "@common/testing";
 
 import FModal from "../../src/components/modal/modal";
 import type { IFModal, IModalAction } from "../../src/components/modal/modal";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 type Props = Parameters<typeof FModal>[0];
 
-const mounted: Array<() => void> = [];
-
 function mount(props: Props = {}) {
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
     const ref = createRef<IFModal>();
-
-    const render = (next: Props = props): void => {
-        act(() => root.render(createElement(FModal, { ...next, ref }, createElement("p", undefined, "Body"))));
-    };
-
-    render();
-
-    const unmount = (): void => {
-        act(() => root.unmount());
-        container.remove();
-    };
-    mounted.push(unmount);
+    const modal = (next: Props) => createElement(FModal, { ...next, ref }, createElement("p", undefined, "Body"));
+    const mounted = mountElement(modal(props));
+    const { container, unmount } = mounted;
+    const render = (next: Props = props): void => mounted.render(modal(next));
 
     return {
         backdrop: () => document.querySelector<HTMLElement>(".modal-backdrop"),
@@ -43,17 +28,8 @@ function mount(props: Props = {}) {
 const button = (container: HTMLElement, text: string): HTMLButtonElement | undefined =>
     Array.from(container.querySelectorAll("button")).find(candidate => candidate.textContent?.includes(text));
 
-/** Lets the action a click started run to completion. */
-async function settle(): Promise<void> {
-    await act(async () => {
-        await Promise.resolve();
-        await Promise.resolve();
-    });
-}
-
+// the shared cleanup clears the body, but not the class an open modal leaves on it
 afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-    document.body.innerHTML = "";
     document.body.className = "";
 });
 

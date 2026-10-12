@@ -1,30 +1,22 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { mount as mountElement, unmountAll } from "@common/testing";
 
 import { FPage } from "../../src/components/page/page";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 type Props = Parameters<typeof FPage>[0];
 
 const render = (props: Props): string => renderToStaticMarkup(createElement(FPage, props, createElement("p", undefined, "Fields")));
 
-const mounted: Array<() => void> = [];
-
 function mount(props: Props): HTMLElement {
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(FPage, props, createElement("p", undefined, "Fields"))));
-    mounted.push(() => act(() => root.unmount()));
+    const { container } = mountElement(createElement(FPage, props, createElement("p", undefined, "Fields")));
 
     return container;
 }
 
-/** Stubs the sizes `usePageScale` measures, since jsdom lays nothing out: the container's `clientWidth`, and the page's own current `offsetWidth`. */
+/** Fakes the sizes `usePageScale` measures, since jsdom lays nothing out: the container's `clientWidth`, and the page's own current `offsetWidth`. */
 function sizeElements(size: { readonly containerWidth: number; readonly pageWidth: number }): () => void {
     const restore = ([["clientWidth", "containerWidth"], ["offsetWidth", "pageWidth"]] as const).map(([property, key]) => {
         const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, property);
@@ -41,7 +33,6 @@ function pageScale(container: HTMLElement): string {
 }
 
 afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
     delete (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
 });
 
@@ -189,7 +180,7 @@ describe("FPage", () => {
 
             try {
                 mount({ formType: "crash" });
-                mounted.splice(0).forEach(unmount => unmount());
+                unmountAll();
 
                 expect(disconnected).toBe(true);
             } finally {

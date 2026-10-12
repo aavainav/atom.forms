@@ -1,36 +1,11 @@
-import { act, createElement, ComponentType, ReactElement } from "react";
-import { createRoot } from "react-dom/client";
+import { act, createElement, ComponentType } from "react";
+import { mount } from "@common/testing";
 import { vi, Mock } from "vitest";
 import { ISectionBinding, FieldDefinition, FieldModel, PageModel, SectionDefinition, SectionModel, TValueType } from "@forms/core";
 
 import { FrontPageModel } from "../../src/models/front-page/front-page";
 import { TrialPageModel } from "../../src/models/trial-page/trial-page";
 import { createForm, createTrialForm } from "./form";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-const mounted: Array<() => void> = [];
-
-/** Renders an element into a container attached to the document, so a field's box can be found by its id. */
-export function mount(element: ReactElement): HTMLElement {
-    const container = document.createElement("div");
-    document.body.append(container);
-
-    const root = createRoot(container);
-    act(() => root.render(element));
-
-    mounted.push(() => {
-        act(() => root.unmount());
-        container.remove();
-    });
-
-    return container;
-}
-
-/** Unmounts everything mounted since the last call. */
-export function unmountAll(): void {
-    mounted.splice(0).forEach(unmount => unmount());
-}
 
 /** A section as mounted: its definition, the section instance it was drawn from, and what it wrote back. */
 export interface IMountedSection<TSection extends SectionModel> {

@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
-import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { createElement } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 import type { IControllerManager, IPageBinding } from "@forms/core";
 
 import CollisionPage from "../../../src/components/collision-page/collision-page";
 import type { CollisionPageModel } from "../../../src/models/collision-page/collision-page";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 // sections are replaced with named markers to check the composition
 function marker(name: string) {
@@ -30,7 +28,7 @@ vi.mock("../../../src/components/collision-page/witness-section", () => ({ Witne
 vi.mock("../../../src/components/collision-page/collision-officer-section", () => ({ CollisionOfficerSection: marker("collision-officer") }));
 
 /** A page binding whose section definitions are just their own names -- enough for the page to ask for a binding per section, since every section itself is mocked away and never looks at what it is handed. */
-function stubBinding(): IPageBinding<CollisionPageModel> {
+function fakeBinding(): IPageBinding<CollisionPageModel> {
     const page = {
         headerSection: "headerSection",
         collisionSection: "collisionSection",
@@ -60,14 +58,8 @@ function stubBinding(): IPageBinding<CollisionPageModel> {
     };
 }
 
-const mounted: Array<() => void> = [];
-
 function mount(): HTMLElement {
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(CollisionPage, { controllers: {} as IControllerManager, binding: stubBinding() })));
-    mounted.push(() => act(() => root.unmount()));
+    const { container } = mountElement(createElement(CollisionPage, { controllers: {} as IControllerManager, binding: fakeBinding() }));
 
     return container;
 }
@@ -75,10 +67,6 @@ function mount(): HTMLElement {
 function findMarker(container: HTMLElement, name: string): HTMLElement {
     return container.querySelector(`[data-testid="${name}"]`)!;
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("CollisionPage", () => {
     it("renders every section", () => {

@@ -1,9 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { RouteSection } from "../../../src/components/record-page/route-section";
-import { getFieldIds, getInput, mountRecordSection, type, unmountAll } from "../../fixtures/mount";
-
-afterEach(unmountAll);
+import { getFieldIds, getInput, mountRecordSection, type } from "../../fixtures/mount";
 
 describe("RouteSection", () => {
     it("draws a box for every field the section declares", async () => {

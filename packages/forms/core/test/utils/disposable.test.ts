@@ -1,10 +1,8 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { renderHook } from "@common/testing";
 
 import { useDisposables } from "../../src/utils/disposable";
-import { cleanupHooks, renderHook } from "../fixtures/render-hook";
-
-afterEach(cleanupHooks);
 
 describe("useDisposables", () => {
     it("disposes a function it was given when it is unmounted", () => {

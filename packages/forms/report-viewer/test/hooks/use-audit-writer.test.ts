@@ -1,6 +1,6 @@
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement, unmountAll } from "@common/testing";
 import { getAuditController } from "@forms/audit";
 import type { AuditRecord } from "@forms/audit";
 import { ControllerManager } from "@forms/core";
@@ -9,11 +9,7 @@ import type { FormModel } from "@forms/core";
 import { useAuditWriter } from "../../src/hooks/use-audit-writer";
 import type { IReportViewerDataManager } from "../../src/services/report-viewer";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-const mounted: Array<() => void> = [];
-
-const loaded: AuditRecord = { at: 1, form: { id: "form-0", name: "Stub Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };
+const loaded: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };
 
 /** A component whose only job is to call the hook, since no testing library is installed to render a bare hook. */
 function Harness({ controllers, dataManager, onError }: { readonly controllers: ControllerManager; readonly dataManager?: Partial<IReportViewerDataManager<any>>; readonly onError: (message: string) => void }): null {
@@ -24,18 +20,13 @@ function Harness({ controllers, dataManager, onError }: { readonly controllers: 
 /** Mounts the hook over a form the audit controller records, with the data manager given. */
 function mount(dataManager?: Partial<IReportViewerDataManager<any>>) {
     const controllers = new ControllerManager();
-    controllers.loadForm({ id: "form-1", mode: "editable", name: "Stub Form", status: "draft", version: "1.0", getIsDirty: () => false, getRuleCollection: () => ({ getRules: () => [] }), getPagesFor: () => [{}] } as unknown as FormModel<any>);
+    controllers.loadForm({ id: "form-1", mode: "editable", name: "Fake Form", status: "draft", version: "1.0", getIsDirty: () => false, getRuleCollection: () => ({ getRules: () => [] }), getPagesFor: () => [{}] } as unknown as FormModel<any>);
 
     const audit = getAuditController(controllers);
     const onError = vi.fn();
-    const root = createRoot(document.createElement("div"));
-
-    const render = (next = dataManager, handler: (message: string) => void = onError): void => {
-        act(() => root.render(createElement(Harness, { controllers, dataManager: next, onError: handler })));
-    };
-
-    render();
-    mounted.push(() => act(() => root.unmount()));
+    const harness = (next = dataManager, handler: (message: string) => void = onError) => createElement(Harness, { controllers, dataManager: next, onError: handler });
+    const mounted = mountElement(harness());
+    const render = (next = dataManager, handler: (message: string) => void = onError): void => mounted.render(harness(next, handler));
 
     return { audit, controllers, onError, render };
 }
@@ -44,10 +35,6 @@ function mount(dataManager?: Partial<IReportViewerDataManager<any>>) {
 function written(writeAudit: ReturnType<typeof vi.fn>): Array<string> {
     return writeAudit.mock.calls.flatMap(call => (call[0] as ReadonlyArray<AuditRecord>).map(record => record.kind));
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("useAuditWriter", () => {
     it("hands over what was raised before it mounted, such as the form opening", async () => {
@@ -171,7 +158,7 @@ describe("useAuditWriter", () => {
         await act(async () => { await Promise.resolve(); });
         writeAudit.mockClear();
 
-        mounted.splice(0).forEach(unmount => unmount());
+        unmountAll();
         audit.recordSaved();
         await Promise.resolve();
 

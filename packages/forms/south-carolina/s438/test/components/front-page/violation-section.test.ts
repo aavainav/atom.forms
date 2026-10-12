@@ -1,9 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import ViolationSection from "../../../src/components/front-page/violation-section";
-import { getInput, mountFrontSection, type, unmountAll } from "../../fixtures/mount";
-
-afterEach(unmountAll);
+import { getInput, mountFrontSection, type } from "../../fixtures/mount";
 
 describe("ViolationSection", () => {
     it("draws a box for every field but the court appearance answer, which is not wired up yet", async () => {

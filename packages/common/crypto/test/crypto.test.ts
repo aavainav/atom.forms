@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import { importKey, openJson, sealJson } from "../src";
 
-interface IStub {
+interface IFake {
     readonly name: string;
     readonly licence: string;
 }
 
-const value: IStub = { licence: "D1234567", name: "Dana Whitfield" };
+const value: IFake = { licence: "D1234567", name: "Dana Whitfield" };
 
 /** A fresh key, of random bytes, as a server would hand one out. */
 function newKey(): Promise<CryptoKey> {
@@ -18,7 +18,7 @@ describe("@common/crypto", () => {
     it("opens what it sealed, as it was", async () => {
         const key = await newKey();
 
-        expect(await openJson<IStub>(await sealJson(value, key), key)).toEqual(value);
+        expect(await openJson<IFake>(await sealJson(value, key), key)).toEqual(value);
     });
 
     it("keeps nothing of the value readable", async () => {

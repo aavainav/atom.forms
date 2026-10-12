@@ -1,12 +1,11 @@
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import type { AuditRecord } from "@forms/audit";
 import { ControllerManager } from "@forms/core";
 import type { FormModel, IFormVariant } from "@forms/core";
 import type { IReviewComment } from "@forms/review";
-import type { IServiceCollection } from "@shrub/core";
 
 import { NewFormOption } from "../../src/components/options/new-form-option";
 import { IModalService } from "../../src/services/modal";
@@ -14,18 +13,14 @@ import { INotificationService } from "../../src/services/notification";
 import { IReportViewerService } from "../../src/services/report-viewer";
 import type { IReportTemplate, IReportViewerDataManager } from "../../src/services/report-viewer";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-const mounted: Array<() => void> = [];
-
-function stubForm(id: string, isDirty: boolean, revision = 0, variants: ReadonlyArray<IFormVariant> = []): FormModel<any> {
+function fakeForm(id: string, isDirty: boolean, revision = 0, variants: ReadonlyArray<IFormVariant> = []): FormModel<any> {
     return {
-        history: [], id, mode: "editable", name: "Stub Form", revision, status: "draft", variants, version: "1.0",
-        clean() { return this; }, getDefaultVariant: () => variants.find(variant => variant.isDefault), getIsDirty: () => isDirty, incrementRevision() { return stubForm(id, isDirty, revision + 1, variants); }
+        history: [], id, mode: "editable", name: "Fake Form", revision, status: "draft", variants, version: "1.0",
+        clean() { return this; }, getDefaultVariant: () => variants.find(variant => variant.isDefault), getIsDirty: () => isDirty, incrementRevision() { return fakeForm(id, isDirty, revision + 1, variants); }
     } as unknown as FormModel<any>;
 }
 
-const previousAudit: AuditRecord = { at: 1, form: { id: "form-2", name: "Stub Form", revision: 0, version: "1.0" }, id: "old-1", kind: "saved", role: "author" };
+const previousAudit: AuditRecord = { at: 1, form: { id: "form-2", name: "Fake Form", revision: 0, version: "1.0" }, id: "old-1", kind: "saved", role: "author" };
 const previousComment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "old-c", isResolved: false, target: { level: "form" }, text: "Left over." };
 
 const speeding: IReportTemplate = { id: "speeding", title: "Speeding, 15 over" };
@@ -43,9 +38,9 @@ interface IMountOptions {
 function mount(options: IMountOptions = {}) {
     const { canSave = false, isDirty = false, readTemplates, variants } = options;
     const controllers = new ControllerManager();
-    controllers.loadForm(stubForm("form-1", isDirty, 0, variants));
+    controllers.loadForm(fakeForm("form-1", isDirty, 0, variants));
 
-    const newForm = stubForm("form-2", false);
+    const newForm = fakeForm("form-2", false);
     const loaded = { audit: [previousAudit], comments: [previousComment], form: newForm };
     const loadForm = vi.fn(async () => loaded);
     // the service seats the form and tells the audit; what it is asked, and what it answers, is all the option sees
@@ -55,18 +50,13 @@ function mount(options: IMountOptions = {}) {
     const showModal = vi.fn();
     const showSaveChangesModal = vi.fn();
     const showNotification = vi.fn();
-    const registry = new Map<unknown, unknown>([
+    const services = fakeServices([
         [IModalService, { showConfirmModal, showModal, showSaveChangesModal }],
         [INotificationService, { showNotification }],
         [IReportViewerService, { canSaveForm: () => canSave, loadForm, openForm, save }]
     ]);
-    const services = { get: (service: unknown) => registry.get(service) } as IServiceCollection;
     const dataManager: IReportViewerDataManager<any> = { read: async () => undefined, ...(readTemplates ? { readTemplates } : {}) };
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(NewFormOption, { catalogItem: { name: "Stub Form", version: "1.0" } as never, controllers, dataManager, onError: vi.fn(), showModal: vi.fn(), title: "Start a new form" }))));
-    mounted.push(() => act(() => root.unmount()));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(NewFormOption, { catalogItem: { name: "Fake Form", version: "1.0" } as never, controllers, dataManager, onError: vi.fn(), showModal: vi.fn(), title: "Start a new form" })));
 
     const click = async (): Promise<void> => { await act(async () => { container.querySelector<HTMLElement>("#new-form-button")!.click(); }); };
 
@@ -81,10 +71,6 @@ function mount(options: IMountOptions = {}) {
     return { click, controllers, dataManager, loaded, loadForm, picker, openForm, save, showConfirmModal, showModal, showNotification, showSaveChangesModal };
 }
 
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
-
 describe("NewFormOption", () => {
     describe("with nothing unsaved", () => {
         it("starts a new form straight away, asking the data manager for a new record", async () => {
@@ -92,7 +78,7 @@ describe("NewFormOption", () => {
 
             await click();
 
-            expect(loadForm).toHaveBeenCalledWith({ name: "Stub Form", version: "1.0" }, dataManager, "new", undefined, undefined);
+            expect(loadForm).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, dataManager, "new", undefined, undefined);
         });
 
         it("has the service put the new form in place of the old, with what the host held for it", async () => {
@@ -163,7 +149,7 @@ describe("NewFormOption", () => {
             const { click, loadForm, save, showSaveChangesModal } = mount({ canSave: true, isDirty: true });
             const order: Array<string> = [];
             save.mockImplementationOnce(async () => { order.push("save"); });
-            loadForm.mockImplementationOnce(async () => { order.push("load"); return { audit: [], comments: [], form: stubForm("form-2", false) }; });
+            loadForm.mockImplementationOnce(async () => { order.push("load"); return { audit: [], comments: [], form: fakeForm("form-2", false) }; });
 
             await click();
             await act(async () => { await showSaveChangesModal.mock.calls[0][0].onSave(); });
@@ -199,7 +185,7 @@ describe("NewFormOption", () => {
             await click();
 
             expect(showModal).not.toHaveBeenCalled();
-            expect(loadForm).toHaveBeenCalledWith({ name: "Stub Form", version: "1.0" }, dataManager, "new", undefined, undefined);
+            expect(loadForm).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, dataManager, "new", undefined, undefined);
         });
 
         it("starts from the host's default without asking when it is the only thing to start from", async () => {
@@ -208,7 +194,7 @@ describe("NewFormOption", () => {
             await click();
 
             expect(showModal).not.toHaveBeenCalled();
-            expect(loadForm).toHaveBeenCalledWith({ name: "Stub Form", version: "1.0" }, dataManager, "new", "standard", undefined);
+            expect(loadForm).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, dataManager, "new", "standard", undefined);
         });
 
         it("asks what to start from, and starts nothing yet, when there is more than one thing", async () => {
@@ -244,7 +230,7 @@ describe("NewFormOption", () => {
             picker().choose("speeding");
             await picker().start();
 
-            expect(loadForm).toHaveBeenCalledWith({ name: "Stub Form", version: "1.0" }, dataManager, "new", "speeding", undefined);
+            expect(loadForm).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, dataManager, "new", "speeding", undefined);
         });
 
         it("starts from the one it was left on when Start is pressed without choosing", async () => {
@@ -253,7 +239,7 @@ describe("NewFormOption", () => {
             await click();
             await picker().start();
 
-            expect(loadForm).toHaveBeenCalledWith({ name: "Stub Form", version: "1.0" }, dataManager, "new", "standard", undefined);
+            expect(loadForm).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, dataManager, "new", "standard", undefined);
         });
 
         it("starts from the form's own default when that is what was chosen", async () => {
@@ -264,7 +250,7 @@ describe("NewFormOption", () => {
             picker().choose(undefined);
             await picker().start();
 
-            expect(loadForm).toHaveBeenCalledWith({ name: "Stub Form", version: "1.0" }, dataManager, "new", undefined, undefined);
+            expect(loadForm).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, dataManager, "new", undefined, undefined);
         });
 
         it("has the service put the new form in place of the old once one is chosen", async () => {
@@ -322,7 +308,7 @@ describe("NewFormOption", () => {
 
             await act(async () => { await showConfirmModal.mock.calls[0][0].onConfirm(); });
 
-            expect(loadForm).toHaveBeenCalledWith({ name: "Stub Form", version: "1.0" }, dataManager, "new", "speeding", undefined);
+            expect(loadForm).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, dataManager, "new", "speeding", undefined);
         });
 
         it("says so, and starts nothing, when the templates could not be listed", async () => {
@@ -367,7 +353,7 @@ describe("NewFormOption", () => {
             picker().choose("standard", "trial");
             await picker().start();
 
-            expect(loadForm).toHaveBeenCalledWith({ name: "Stub Form", version: "1.0" }, dataManager, "new", "standard", "trial");
+            expect(loadForm).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, dataManager, "new", "standard", "trial");
         });
 
         it("starts from a host template alone when that is what was chosen", async () => {
@@ -377,7 +363,7 @@ describe("NewFormOption", () => {
             picker().choose("speeding");
             await picker().start();
 
-            expect(loadForm).toHaveBeenCalledWith({ name: "Stub Form", version: "1.0" }, dataManager, "new", "speeding", undefined);
+            expect(loadForm).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, dataManager, "new", "speeding", undefined);
         });
     });
 });

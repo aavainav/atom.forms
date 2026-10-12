@@ -1,10 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { SearchesSection } from "../../../src/components/record-page/searches-section";
 import { SearchesSectionModel } from "../../../src/models/record-page/searches-section";
-import { click, getFieldIds, getInput, mountRecordSection, unmountAll } from "../../fixtures/mount";
-
-afterEach(unmountAll);
+import { click, getFieldIds, getInput, mountRecordSection } from "../../fixtures/mount";
 
 const withConsentRequested = (section: SearchesSectionModel): SearchesSectionModel => section.setConsentSearchRequested(true);
 const withBasisOther = (section: SearchesSectionModel): SearchesSectionModel => section.set(section.basisOther, section.getBasisOther().setValue(true));

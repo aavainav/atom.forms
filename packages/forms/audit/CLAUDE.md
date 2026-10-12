@@ -236,6 +236,6 @@ watching, so recording first would stamp the save with the revision from before 
 ## Tests
 
 `yarn test` runs under `jsdom`, since the controller extends core's `Controller` and so loads the barrel. The
-controller tests use a real `ControllerManager` with **stub forms** ([test/fixtures/stub-form.ts](test/fixtures/stub-form.ts)):
+controller tests use a real `ControllerManager` with **fake forms** ([test/fixtures/fake-form.ts](test/fixtures/fake-form.ts)):
 the audit reads only a form's identity, its status, its `history` and what its mapper extracts. Timers are faked, and the hook's test mounts a
 small harness component that calls it, with `react-dom` and `act`, since no testing library is installed.

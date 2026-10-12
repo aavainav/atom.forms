@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import FDropzone from "../../src/components/dropzone/dropzone";
 import { ControllerManager } from "../../src/controllers/controller-manager";
@@ -11,12 +11,8 @@ import type { PageDefinition } from "../../src/models/page-definition";
 import type { IDraggableItem } from "../../src/models/import/draggable-item";
 import type { Dropzone } from "../../src/models/import/dropzone";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 const person: IDraggableItem = { id: "person-1", type: "person", data: { firstName: "Dana", lastName: "Reyes" } };
 const vehicle: IDraggableItem = { id: "vehicle-1", type: "vehicle", data: { make: "Ford" } as never };
-
-const mounted: Array<() => void> = [];
 
 interface IZoneOptions {
     /** Whom the zone already holds, if anyone. */
@@ -25,7 +21,7 @@ interface IZoneOptions {
     readonly mode?: FormMode;
 }
 
-/** The section the stub zone sits on, titled as a section is when its schema names no title. */
+/** The section the fake zone sits on, titled as a section is when its schema names no title. */
 const violatorSection = { title: "Violator Section" };
 
 /** A dropzone for people, which answers a drop with what it was dropped so a test can see it, and holds whom it is told. */
@@ -57,13 +53,7 @@ function pageBinding({ isLocked = false, mode = "editable" }: IZoneOptions): IPa
 
 function mount(onDrop?: (dropzone: Dropzone) => void | Promise<void>, options: IZoneOptions = {}, title?: string) {
     const controller = new ControllerManager().getDragAndDropController();
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(FDropzone, { binding: pageBinding(options), controller, dropzone: personDropzone(options.current), title, onDrop }, createElement("span", undefined, "Violator"))));
-
-    const unmount = (): void => act(() => root.unmount());
-    mounted.push(unmount);
+    const { container, unmount } = mountElement(createElement(FDropzone, { binding: pageBinding(options), controller, dropzone: personDropzone(options.current), title, onDrop }, createElement("span", undefined, "Violator")));
 
     return { controller, element: container.firstElementChild as HTMLElement, unmount };
 }
@@ -82,10 +72,6 @@ function dragEvent(type: string, dataTransfer?: Partial<DataTransfer>): Event {
 
     return event;
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("FDropzone", () => {
     it("shows what it wraps, with nothing to say while nothing is being dragged", () => {

@@ -1,32 +1,18 @@
 // @vitest-environment jsdom
-import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
+import { createElement } from "react";
 import Tooltip from "bootstrap/js/dist/tooltip";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import FTooltip from "../../src/components/tooltip/tooltip";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 type Props = Parameters<typeof FTooltip>[0];
 
-const mounted: Array<() => void> = [];
-
 function mount(props: Props = {}) {
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(FTooltip, props, createElement("button", undefined, "Save"))));
-
-    const unmount = (): void => act(() => root.unmount());
-    mounted.push(unmount);
+    const { container, unmount } = mountElement(createElement(FTooltip, props, createElement("button", undefined, "Save")));
 
     return { element: container.firstElementChild as HTMLElement, unmount };
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("FTooltip", () => {
     it("wraps what it is given, which the tooltip belongs to", () => {

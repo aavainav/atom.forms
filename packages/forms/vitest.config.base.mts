@@ -7,6 +7,7 @@ const packageSources: Readonly<Record<string, string>> = {
     "@common/event-emitter": "../common/event-emitter/src/index.ts",
     "@common/react": "../common/react/src/index.ts",
     "@common/react-router": "../common/react-router/src/index.ts",
+    "@common/testing": "../common/testing/src/index.ts",
     "@common/zod": "../common/zod/src/index.ts",
     "@forms/audit": "audit/src/index.ts",
     "@forms/catalog": "catalog/src/index.ts",
@@ -27,8 +28,8 @@ const packageSources: Readonly<Record<string, string>> = {
 };
 
 /** Specifiers a test never wants the real thing for, matched ahead of the package aliases below. */
-const stubs: Readonly<Record<string, string>> = {
-    "@forms/core/theme/_main.scss": "vitest-stubs/empty.css"
+const fakes: Readonly<Record<string, string>> = {
+    "@forms/core/theme/_main.scss": "vitest-fakes/empty.css"
 };
 
 const formsRoot = new URL("./", import.meta.url);
@@ -54,9 +55,9 @@ export function defineFormsConfig(options: IFormsTestOptions = {}) {
             decorator: { legacy: true }
         },
         resolve: {
-            // the stubs come first, since a specifier matching one would otherwise be caught by its package's alias
+            // the fakes come first, since a specifier matching one would otherwise be caught by its package's alias
             alias: Object.fromEntries(
-                Object.entries({ ...stubs, ...packageSources })
+                Object.entries({ ...fakes, ...packageSources })
                     .map(([name, source]) => [name, fileURLToPath(new URL(source, formsRoot))]))
         },
         test: {
@@ -67,7 +68,9 @@ export function defineFormsConfig(options: IFormsTestOptions = {}) {
             // each file still runs in a context of its own, so a static registry starts empty in every file, but the
             // environment is built once per worker rather than once per file -- which was over half of the time these
             // suites took, jsdom being far dearer to build than any test is to run
-            pool: "vmThreads"
+            pool: "vmThreads",
+            // tells React it is under test, and takes down whatever a test mounted once it ends
+            setupFiles: [fileURLToPath(new URL("../common/testing/src/setup.ts", formsRoot))]
         }
     });
 }

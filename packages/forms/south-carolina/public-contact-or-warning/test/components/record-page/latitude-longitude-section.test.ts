@@ -1,9 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { LatitudeLongitudeSection } from "../../../src/components/record-page/latitude-longitude-section";
-import { getInput, mountRecordSection, type, unmountAll } from "../../fixtures/mount";
-
-afterEach(unmountAll);
+import { getInput, mountRecordSection, type } from "../../fixtures/mount";
 
 describe("LatitudeLongitudeSection", () => {
     it("draws the latitude and longitude", async () => {

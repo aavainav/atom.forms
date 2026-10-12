@@ -1,21 +1,13 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 import { IExternalContent } from "@forms/core";
 
 import { ExternalEditorSurface } from "../../src/components/external-editor/external-editor-surface";
 import { IExternalEditor, IExternalEditorSession } from "../../src/services/external-editor";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 const drawing: IExternalContent = { image: "data:image/svg+xml,<svg/>", vendor: "easy-street-draw" };
-
-const mounted: Array<() => void> = [];
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 /** Mounts the surface over an editor whose mount resolves when the test says. */
 function mount() {
@@ -29,13 +21,7 @@ function mount() {
     };
     const onReady = vi.fn();
 
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-    const unmount = () => { act(() => root.unmount()); container.remove(); };
-
-    act(() => root.render(createElement(ExternalEditorSurface, { current: drawing, editor, onReady })));
-    mounted.push(unmount);
+    const { container, unmount } = mountElement(createElement(ExternalEditorSurface, { current: drawing, editor, onReady }));
 
     return {
         container,
@@ -43,7 +29,7 @@ function mount() {
         onReady,
         session,
         finish: async () => act(async () => finishMount()),
-        unmount: () => { mounted.splice(mounted.indexOf(unmount), 1); unmount(); }
+        unmount
     };
 }
 

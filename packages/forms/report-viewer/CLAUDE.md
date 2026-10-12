@@ -356,7 +356,7 @@ report's adds pages. The mapper adds them, from the array's length; it never rem
   - a report-level field the report **does not carry at all** is left out, neither written nor skipped (`onForm`): a
     form reports every field it has, answered or not, so a missing key is a field it does not have -- the other
     copy's, on S438, whose court and trial citations each report only their own. A list of pages is exempt, since a
-    report can lack a list it can still be given pages of. Test reports carry every field the stub form has
+    report can lack a list it can still be given pages of. Test reports carry every field the fake form has
     (`blankFields` in `test/fixtures/preset-form.ts`) for the same reason;
   - a preset is for the variants it names in `variants`, or the form's default variant when it names none; `fitsVariant(preset, form)`
     says whether it is for the one the form is in (always, on a form with no variants). The panel lists a preset for another

@@ -1,9 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import VehicleSection from "../../../src/components/front-page/vehicle-section";
-import { getInput, mountFrontSection, type, unmountAll } from "../../fixtures/mount";
-
-afterEach(unmountAll);
+import { getInput, mountFrontSection, type } from "../../fixtures/mount";
 
 describe("VehicleSection", () => {
     it("draws the plate, state, make and year, but not the vehicle types", async () => {

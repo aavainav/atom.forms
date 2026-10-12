@@ -6,7 +6,7 @@ import { MaxLengthFieldRule } from "../../../src/validation/rules/max-length-fie
 import { RequiredFieldRule } from "../../../src/validation/rules/required-field-rule";
 import { RuleIssueSeverity } from "../../../src/validation/rule-issue";
 import { StringFieldModel } from "../../../src/models/string-field";
-import { stubRuleContextFor } from "../../fixtures/rule-context";
+import { fakeRuleContextFor } from "../../fixtures/rule-context";
 import { chargeFields, violatorFields, violatorSection } from "../../fixtures/citation-form";
 
 function text(name: string, value: string): StringFieldModel {
@@ -15,7 +15,7 @@ function text(name: string, value: string): StringFieldModel {
 
 /** Resolves the two violator fields the groups below are built over. */
 function context(firstName: string, licenceNumber: string) {
-    return stubRuleContextFor([
+    return fakeRuleContextFor([
         [violatorFields.firstName, text("first-name", firstName)],
         [violatorFields.driverLicenseNumber, text("driver-license-number", licenceNumber)]
     ]);

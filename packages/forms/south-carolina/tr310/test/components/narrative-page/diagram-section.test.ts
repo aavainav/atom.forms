@@ -1,17 +1,13 @@
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 import { ControllerManager, IExternalContent, ISectionBinding } from "@forms/core";
 
 import { DiagramSection } from "../../../src/components/narrative-page/diagram-section";
 import { DiagramSectionModel } from "../../../src/models/narrative-page/diagram-section";
 import { createForm } from "../../fixtures/form";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 const drawing: IExternalContent = { image: "data:image/png;base64,AAAA", vendor: "easy-street-draw" };
-
-const mounted: Array<() => void> = [];
 
 interface IMountOptions {
     readonly content?: IExternalContent;
@@ -38,19 +34,10 @@ async function mount({ content, hasEditor = true }: IMountOptions = {}) {
         controller.setOpener(open, [{ kind: "diagram", title: "Easy Street Draw", vendor: "easy-street-draw" }]);
     }
 
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(DiagramSection, { binding, controller })));
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    const { container } = mountElement(createElement(DiagramSection, { binding, controller }));
 
     return { container, open, section, setValue, button: () => container.querySelector("button") };
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("DiagramSection", () => {
     it("shows the diagram the editor made", async () => {

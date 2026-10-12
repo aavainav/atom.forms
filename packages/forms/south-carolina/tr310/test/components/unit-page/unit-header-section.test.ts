@@ -1,15 +1,11 @@
-import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { describe, expect, it } from "vitest";
+import { mount as mountElement } from "@common/testing";
 import { getRenderedHiddenFieldIds, ISectionBinding } from "@forms/core";
 
 import { UnitHeaderSection } from "../../../src/components/unit-page/unit-header-section";
 import { UnitHeaderSectionModel } from "../../../src/models/unit-page/unit-header-section";
 import { createForm } from "../../fixtures/form";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-const mounted: Array<() => void> = [];
 
 /** Binds the unit header section of a real, freshly-built form -- its hidden id included, though nothing here should ever render it. */
 async function mount() {
@@ -23,22 +19,13 @@ async function mount() {
         update: () => {}
     };
 
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(UnitHeaderSection, { binding })));
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    const { container } = mountElement(createElement(UnitHeaderSection, { binding }));
 
     return { container, section };
 }
 
 /** The input rendered for a field, by its id. */
 const inputFor = (id: string | undefined) => document.getElementById(id!) as HTMLInputElement;
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("UnitHeaderSection", () => {
     /** Guards that the hidden `unitId` is never rendered. */

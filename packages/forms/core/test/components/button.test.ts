@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { mount } from "@common/testing";
 
 import FButton from "../../src/components/button/button";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 type Props = Parameters<typeof FButton>[0];
 
@@ -119,12 +117,8 @@ describe("FButton", () => {
 
     it("calls its click handler when it is clicked", () => {
         const onClick = vi.fn();
-        const container = document.createElement("div");
-        const root = createRoot(container);
-
-        act(() => root.render(createElement(FButton, { text: "Save", onClick })));
+        const { container } = mount(createElement(FButton, { text: "Save", onClick }));
         act(() => container.querySelector("button")!.click());
-        act(() => root.unmount());
 
         expect(onClick).toHaveBeenCalledTimes(1);
     });

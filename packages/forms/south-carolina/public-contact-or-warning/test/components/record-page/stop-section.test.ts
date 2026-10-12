@@ -1,9 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { StopSection } from "../../../src/components/record-page/stop-section";
-import { getControl, getFieldIds, getInput, mountRecordSection, type, unmountAll } from "../../fixtures/mount";
-
-afterEach(unmountAll);
+import { getControl, getFieldIds, getInput, mountRecordSection, type } from "../../fixtures/mount";
 
 describe("StopSection", () => {
     it("draws a box for every field the section declares", async () => {

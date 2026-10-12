@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { settle } from "@common/testing";
 import { IExternalContent, IModalOptions } from "@forms/core";
 
 import { ExternalEditorService, IExternalEditor, IExternalEditorSession } from "../../src/services/external-editor";
@@ -11,7 +12,7 @@ function editorOf(vendor: string, title: string, save: () => Promise<IExternalCo
     return { kind: "diagram", title, vendor, session, mount: vi.fn(async () => session) };
 }
 
-/** The service over stub modals, keeping each modal's options to act on as the officer would. */
+/** The service over fake modals, keeping each modal's options to act on as the officer would. */
 function create() {
     const shown: Array<IModalOptions> = [];
     const modalService = { showModal: (options: IModalOptions) => { shown.push(options); return { close: () => {} }; } } as never;
@@ -28,9 +29,6 @@ function create() {
 
     return { act, pick, ready, service, shown, showNotification };
 }
-
-/** Lets the open call reach its next modal. */
-const settle = () => new Promise(resolve => setTimeout(resolve));
 
 describe("ExternalEditorService", () => {
     it("replaces an editor registered for the same kind and vendor", () => {

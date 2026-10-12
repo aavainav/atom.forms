@@ -1,34 +1,19 @@
 // @vitest-environment jsdom
 import { act, createElement, createRef } from "react";
-import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mount as mountElement, settle } from "@common/testing";
 
 import FFieldInput from "../../src/components/field-input/field-input";
 import type { IFieldInputComponent } from "../../src/components/field-input/field-input";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 type Props = Parameters<typeof FFieldInput>[0];
 
-const mounted: Array<() => void> = [];
-
 function mount(props: Props = {}) {
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
     const ref = createRef<IFieldInputComponent>();
-
-    const render = (next: Props = props): void => {
-        act(() => root.render(createElement(FFieldInput, { ...next, ref })));
-    };
-
-    render();
-
-    const unmount = (): void => {
-        act(() => root.unmount());
-        container.remove();
-    };
-    mounted.push(unmount);
+    const input = (next: Props) => createElement(FFieldInput, { ...next, ref });
+    const mounted = mountElement(input(props));
+    const { container, unmount } = mounted;
+    const render = (next: Props = props): void => mounted.render(input(next));
 
     return { container, input: () => container.querySelector("input")!, ref, render, unmount };
 }
@@ -53,18 +38,6 @@ function press(input: HTMLInputElement, type: "keydown" | "keypress" | "keyup", 
 function blur(input: HTMLInputElement): void {
     act(() => { input.dispatchEvent(new FocusEvent("focusout", { bubbles: true })); });
 }
-
-/** Lets a promise the input started settle. */
-async function settle(): Promise<void> {
-    await act(async () => {
-        await Promise.resolve();
-        await Promise.resolve();
-    });
-}
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("FFieldInput", () => {
     describe("what it shows", () => {

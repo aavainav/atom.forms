@@ -1,10 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { NatureOfContactSection } from "../../../src/components/record-page/nature-of-contact-section";
 import { NatureOfContactSectionModel } from "../../../src/models/record-page/nature-of-contact-section";
-import { click, getFieldIds, getInput, mountRecordSection, unmountAll } from "../../fixtures/mount";
-
-afterEach(unmountAll);
+import { click, getFieldIds, getInput, mountRecordSection } from "../../fixtures/mount";
 
 const withOther = (section: NatureOfContactSectionModel): NatureOfContactSectionModel => section.selectNature(section.other);
 

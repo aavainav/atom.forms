@@ -1,12 +1,10 @@
 import { act, createElement } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { mount, unmountAll } from "@common/testing";
 import type { FormModel } from "@forms/core";
 
 import { useCanComment } from "../../src/hooks/use-can-comment";
 import { osei, review } from "../fixtures/review-form";
-import { mount, unmountAll } from "../fixtures/mount";
-
-afterEach(unmountAll);
 
 describe("useCanComment", () => {
     /** Draws what the hook hands back, and how many times it was drawn, so a test can watch it change. */
@@ -17,7 +15,7 @@ describe("useCanComment", () => {
             return createElement("output", undefined, String(useCanComment(controllers)));
         };
 
-        return { container: mount(createElement(Probe)), renders: () => renders };
+        return { container: mount(createElement(Probe)).container, renders: () => renders };
     }
 
     /** Puts the form in the given status, as a transition does. */

@@ -1,9 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import FooterSection from "../../../src/components/front-page/footer-section";
-import { getInput, mountFrontSection, type, unmountAll } from "../../fixtures/mount";
-
-afterEach(unmountAll);
+import { getInput, mountFrontSection, type } from "../../fixtures/mount";
 
 describe("FooterSection", () => {
     it("prints the summons notice", async () => {

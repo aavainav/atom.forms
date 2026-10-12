@@ -1,11 +1,10 @@
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { getAuditController } from "@forms/audit";
 import { ControllerManager } from "@forms/core";
 import type { FormModel, IModalOptions } from "@forms/core";
-import type { IServiceCollection } from "@shrub/core";
 
 import { ReportDataOption } from "../../src/components/options/report-data-option";
 import type { IReportDataTab } from "../../src/components/options/report-data-dialog";
@@ -14,17 +13,13 @@ import { INotificationService } from "../../src/services/notification";
 import { IReportViewerService } from "../../src/services/report-viewer";
 import type { IReportBundle } from "../../src/services/report-viewer";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 const bundle: IReportBundle = {
-    audit: [{ at: 1, form: { id: "form-1", name: "Stub Form", revision: 0, version: "1.0" }, id: "a-1", kind: "saved", role: "author" }],
+    audit: [{ at: 1, form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, id: "a-1", kind: "saved", role: "author" }],
     comments: [{ at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." }],
-    data: { name: "Stub Form", status: "draft", type: "none", version: "1.0" },
+    data: { name: "Fake Form", status: "draft", type: "none", version: "1.0" },
     exportedAt: 2,
     version: 1
 };
-
-const mounted: Array<() => void> = [];
 
 function mount(held: IReportBundle = bundle) {
     const controllers = new ControllerManager();
@@ -34,17 +29,12 @@ function mount(held: IReportBundle = bundle) {
     const getBundle = vi.fn(() => held);
     const showModal = vi.fn();
     const showNotification = vi.fn();
-    const registry = new Map<unknown, unknown>([
+    const services = fakeServices([
         [IModalService, { showModal }],
         [INotificationService, { showNotification }],
         [IReportViewerService, { getBundle }]
     ]);
-    const services = { get: (service: unknown) => registry.get(service) } as IServiceCollection;
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(ReportDataOption, { catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "View report data" }))));
-    mounted.push(() => act(() => root.unmount()));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ReportDataOption, { catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "View report data" })));
 
     act(() => container.querySelector<HTMLElement>("#report-data-button")!.click());
 
@@ -58,10 +48,6 @@ const writeText = vi.fn();
 beforeEach(() => {
     writeText.mockReset().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
-});
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
 });
 
 describe("ReportDataOption", () => {

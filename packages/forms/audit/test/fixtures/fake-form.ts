@@ -1,7 +1,7 @@
 import { RuleCollection } from "@forms/core";
 import type { FormMode, FormModel, FormStatus, IWorkflowEntry, Rule } from "@forms/core";
 
-export interface IStubFormOptions {
+export interface IFakeFormOptions {
     readonly hasMapper?: boolean;
     readonly history?: ReadonlyArray<IWorkflowEntry>;
     readonly id?: string;
@@ -14,8 +14,8 @@ export interface IStubFormOptions {
 }
 
 /** Stands in for a form: the audit reads only its identity, its status, its history, its mode and what its mapper extracts. */
-export function stubForm(data: object = {}, options: IStubFormOptions = {}): FormModel<any> {
-    const { hasMapper = true, history = [], id = "form-1", isDirty = false, mode = "editable", name = "Stub Form", revision = 0, status = "draft", version = "1.0" } = options;
+export function fakeForm(data: object = {}, options: IFakeFormOptions = {}): FormModel<any> {
+    const { hasMapper = true, history = [], id = "form-1", isDirty = false, mode = "editable", name = "Fake Form", revision = 0, status = "draft", version = "1.0" } = options;
 
     return {
         history,

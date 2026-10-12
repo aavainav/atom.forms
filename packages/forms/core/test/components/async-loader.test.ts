@@ -1,15 +1,11 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
 import type { ReactNode } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement, settle } from "@common/testing";
 
 import FAsyncLoader from "../../src/components/async-loader/async-loader";
 import type { IAsyncLoaderController } from "../../src/components/async-loader/async-loader";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-const mounted: Array<() => void> = [];
 
 interface IMountOptions {
     readonly children?: (result: string, controller: IAsyncLoaderController) => ReactNode;
@@ -19,35 +15,17 @@ interface IMountOptions {
 }
 
 function mount(options: IMountOptions) {
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    const render = (op = options.op): void => {
-        act(() => root.render(createElement(FAsyncLoader<string>, {
-            loading: options.loading,
-            op,
-            onInitialized: options.onInitialized,
-            children: options.children ?? ((result: string) => createElement("p", undefined, result))
-        })));
-    };
-
-    render();
-    mounted.push(() => act(() => root.unmount()));
-
-    return { container, render };
-}
-
-/** Lets the operation resolve and the loader settle, which takes a couple of turns of the microtask queue. */
-async function settle(): Promise<void> {
-    await act(async () => {
-        await Promise.resolve();
-        await Promise.resolve();
+    const loader = (op = options.op) => createElement(FAsyncLoader<string>, {
+        loading: options.loading,
+        op,
+        onInitialized: options.onInitialized,
+        children: options.children ?? ((result: string) => createElement("p", undefined, result))
     });
-}
 
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
+    const mounted = mountElement(loader());
+
+    return { container: mounted.container, render: (op?: () => Promise<any>): void => mounted.render(loader(op)) };
+}
 
 describe("FAsyncLoader", () => {
     it("shows a loading indicator while the operation is running", () => {

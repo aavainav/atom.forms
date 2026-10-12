@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import FWorkflowActions from "../../src/components/workflow-actions/workflow-actions";
 import type { IActor } from "../../src/models/actor";
 import type { IAvailableTransition } from "../../src/models/workflow";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };
 
@@ -18,18 +16,9 @@ const resubmit: IAvailableTransition = { id: "submit", transition: { from: ["rej
 
 type Props = Parameters<typeof FWorkflowActions>[0];
 
-const mounted: Array<() => void> = [];
-
 function mount(props: Partial<Props> = {}) {
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
     const onSelect = vi.fn();
-
-    act(() => root.render(createElement(FWorkflowActions, { onSelect, openComments: 0, transitions: [submit], user: officer, ...props })));
-
-    const unmount = (): void => { act(() => root.unmount()); container.remove(); };
-    mounted.push(unmount);
+    const { container, unmount } = mountElement(createElement(FWorkflowActions, { onSelect, openComments: 0, transitions: [submit], user: officer, ...props }));
 
     return {
         button: (id: string) => container.querySelector<HTMLButtonElement>(`#workflow-${id}-button`),
@@ -41,10 +30,6 @@ function mount(props: Partial<Props> = {}) {
         unmount
     };
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("FWorkflowActions", () => {
     it("has one button for each transition", () => {

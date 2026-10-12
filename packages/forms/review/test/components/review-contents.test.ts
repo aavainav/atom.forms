@@ -1,5 +1,6 @@
 import { act, createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount } from "@common/testing";
 import type { FormModel } from "@forms/core";
 
 import { ReviewContents } from "../../src/components/review-contents";
@@ -7,9 +8,7 @@ import { ReviewThread } from "../../src/components/review-thread";
 import type { IReviewComment } from "../../src/models/review-comment";
 import { firstName, osei, report, review } from "../fixtures/review-form";
 import type { IReviewOptions } from "../fixtures/review-form";
-import { click, findButton, mount, unmountAll } from "../fixtures/mount";
-
-afterEach(unmountAll);
+import { click, findButton } from "../fixtures/mount";
 
 const held: IReviewComment = { at: 1_700_000_000_000, author: osei, id: "held-1", isResolved: false, target: firstName, text: "Wrong date." };
 
@@ -20,7 +19,7 @@ function panel(options: IReviewOptions = {}, comments: ReadonlyArray<IReviewComm
     const showModal = vi.fn();
     reviewed.controller.load(comments);
 
-    return { ...reviewed, container: mount(createElement(ReviewContents, { controllers: reviewed.controllers, onClose, showModal })), onClose, showModal };
+    return { ...reviewed, container: mount(createElement(ReviewContents, { controllers: reviewed.controllers, onClose, showModal })).container, onClose, showModal };
 }
 
 describe("ReviewContents", () => {

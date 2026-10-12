@@ -1,29 +1,17 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import FListGroupCheckbox from "../../src/components/list-group-checkbox/list-group-checkbox";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 type Props = Parameters<typeof FListGroupCheckbox>[0];
 
-const mounted: Array<() => void> = [];
-
 function mount(props: Props): HTMLElement {
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(FListGroupCheckbox, props)));
-    mounted.push(() => act(() => root.unmount()));
+    const { container } = mountElement(createElement(FListGroupCheckbox, props));
 
     return container;
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("FListGroupCheckbox", () => {
     it("is a list group row with a checkbox and its label", () => {

@@ -1,6 +1,6 @@
 import { act, createElement, createRef, StrictMode } from "react";
-import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { fakeServices, mount as mountElement, settle, unmountAll } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { AuditService, IAuditService, getAuditController } from "@forms/audit";
 import type { AuditRecord } from "@forms/audit";
@@ -10,7 +10,6 @@ import { getReviewController } from "@forms/review";
 import type { IReviewComment } from "@forms/review";
 import { IViolationSelectorService, ViolationSelectorService } from "@forms/violations";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
-import type { IServiceCollection } from "@shrub/core";
 
 import { ReportViewerForm } from "../../src/components/report-viewer-form";
 import type { IReportViewerComponent } from "../../src/components/report-viewer-form";
@@ -24,25 +23,21 @@ import type { IInitialForm, IReportViewerDataManager, IReportViewerOption, IRepo
 import { IReviewService, ReviewService } from "../../src/services/review";
 import { IValidationService, ValidationService } from "../../src/services/validation";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 const rivera: IActor = { agency: "Riverside Police Department", badgeId: "4471", id: "4471", name: "Sgt. Rivera", rank: "Sergeant" };
-const loadedRecord: AuditRecord = { at: 1, form: { id: "form-0", name: "Stub Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };
+const loadedRecord: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };
 const heldComment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "held-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
 
-const mounted: Array<() => void> = [];
-
 /** Stands in for a form: the viewer, the controllers and the audit read only its identity, its mode and what extracting it gives. */
-function stubForm(mode: FormMode = "editable", status: FormStatus = "draft"): FormModel<any> {
+function fakeForm(mode: FormMode = "editable", status: FormStatus = "draft"): FormModel<any> {
     const form = {
         id: "form-1",
         mode,
-        name: "Stub Form",
+        name: "Fake Form",
         status,
         type: "crash",
         version: "1.0",
         mapper: undefined,
-        extractData: () => ({ name: "Stub Form", status, type: "crash", version: "1.0" }),
+        extractData: () => ({ name: "Fake Form", status, type: "crash", version: "1.0" }),
         getFieldPlacements: () => new Map(),
         getIsDirty: () => false,
         getPages: () => [],
@@ -78,7 +73,7 @@ interface IMountOptions {
     readonly user?: IActor;
 }
 
-/** Mounts the real form component over a stub form, against real services. */
+/** Mounts the real form component over a fake form, against real services. */
 function mount(options: IMountOptions = {}) {
     const { mode = "editable" } = options;
     const controllers = new ControllerManager();
@@ -94,7 +89,7 @@ function mount(options: IMountOptions = {}) {
     const externalEditorService = new ExternalEditorService(modalService, notificationService);
     options.editors?.forEach(editor => externalEditorService.registerEditor(editor));
 
-    const registry = new Map<unknown, unknown>([
+    const services = fakeServices([
         [IAuditService, new AuditService()],
         [IExternalEditorService, externalEditorService],
         [IModalService, modalService],
@@ -107,29 +102,25 @@ function mount(options: IMountOptions = {}) {
         [IViolationSelectorService, new ViolationSelectorService()],
         [IWorkflowService, new WorkflowService()]
     ]);
-    const services = { get: (service: unknown) => registry.get(service) } as IServiceCollection;
 
     if (options.hasBuiltInOptions) {
         // the options register before configure awaits the host, so they are in place without waiting on it
         void new ReportViewerModule().configure({ next: async () => { }, services } as never);
     }
 
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
     const ref = createRef<IReportViewerComponent>();
 
     const initialForm = (audit = options.audit, comments = options.comments): IInitialForm => ({
         audit,
-        catalogItem: { name: "Stub Form", version: "1.0" } as never,
+        catalogItem: { name: "Fake Form", version: "1.0" } as never,
         comments,
-        form: stubForm("editable", options.status),
+        form: fakeForm("editable", options.status),
         hasRecord: options.hasRecord ?? false,
         reason: "open",
-        Component: () => createElement("div", { id: "stub-form" })
+        Component: () => createElement("div", { id: "fake-form" })
     });
 
-    const render = (form: IInitialForm): void => {
+    const viewer = (form: IInitialForm) => {
         const tree = createElement(ServicesContext.Provider, { value: services }, createElement(ReportViewerForm, {
             ref,
             controllers,
@@ -142,30 +133,24 @@ function mount(options: IMountOptions = {}) {
         }));
 
         // React only sets effects up twice for a StrictMode that is the outermost element
-        act(() => root.render(options.isStrict ? createElement(StrictMode, undefined, tree) : tree));
+        return options.isStrict ? createElement(StrictMode, undefined, tree) : tree;
     };
 
-    render(initialForm());
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    const mounted = mountElement(viewer(initialForm()));
+    const { container } = mounted;
+    const render = (form: IInitialForm): void => mounted.render(viewer(form));
 
     return { audit: getAuditController(controllers), container, controllers, notificationService, ref, render, review: getReviewController(controllers), reviewService, initialForm };
 }
 
-/** Lets what the form's effects started run to completion. */
-async function settle(): Promise<void> {
-    await act(async () => { await Promise.resolve(); });
-}
-
 afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-    document.body.innerHTML = "";
     localStorage.clear();
     sessionStorage.clear();
 });
 
 describe("ReportViewerForm", () => {
     it("renders the form it was given", () => {
-        expect(mount().container.querySelector("#stub-form")).not.toBeNull();
+        expect(mount().container.querySelector("#fake-form")).not.toBeNull();
     });
 
     describe("what the host held", () => {
@@ -228,7 +213,7 @@ describe("ReportViewerForm", () => {
             mount({ dataManager: { writeAudit } });
             await settle();
 
-            mounted.splice(0).forEach(unmount => unmount());
+            unmountAll();
             await Promise.resolve();
 
             expect(writeAudit.mock.calls.flatMap(call => (call[0] as ReadonlyArray<AuditRecord>).map(record => record.kind))).toEqual(["form-started", "form-closed"]);
@@ -275,7 +260,7 @@ describe("ReportViewerForm", () => {
             mount({ dataManager: { writeAudit }, isStrict: true });
             await settle();
 
-            mounted.splice(0).forEach(unmount => unmount());
+            unmountAll();
             await Promise.resolve();
 
             expect(writeAudit.mock.calls.flatMap(call => (call[0] as ReadonlyArray<AuditRecord>).map(record => record.kind))).toEqual(["form-started", "form-closed"]);
@@ -553,7 +538,7 @@ describe("ReportViewerForm", () => {
         it("stops opening them once it is gone", () => {
             const { controllers } = mount({ editors: [easyStreetDraw] });
 
-            mounted.splice(0).forEach(unmount => unmount());
+            unmountAll();
 
             expect(controllers.getExternalEditorController().canEdit("diagram")).toBe(false);
         });
@@ -590,7 +575,7 @@ describe("ReportViewerForm", () => {
             const showConfirmModal = vi.spyOn(ModalService.prototype, "showConfirmModal");
             const { controllers } = mount();
 
-            mounted.splice(0).forEach(unmount => unmount());
+            unmountAll();
 
             await expect(controllers.getDragAndDropController().confirmReplace({ type: "person" })).resolves.toBe(true);
             expect(showConfirmModal).not.toHaveBeenCalled();
@@ -625,7 +610,7 @@ describe("ReportViewerForm", () => {
 
     describe("a new form swapped in after it was mounted", () => {
         /** A different form, as the New form option swaps one in: it has an id of its own. */
-        const startedForm = (): FormModel<any> => Object.assign(stubForm(), { id: "form-2" });
+        const startedForm = (): FormModel<any> => Object.assign(fakeForm(), { id: "form-2" });
 
         it("stays when the viewer renders again with the form it began with, as it does whenever its host does", () => {
             const { controllers, initialForm, render } = mount();
@@ -655,7 +640,7 @@ describe("ReportViewerForm", () => {
             const { controllers, initialForm, render } = mount();
             render(initialForm());
             act(() => controllers.getFormController().setForm(startedForm()));
-            const handed = { ...initialForm(), form: Object.assign(stubForm(), { id: "form-3" }) };
+            const handed = { ...initialForm(), form: Object.assign(fakeForm(), { id: "form-3" }) };
 
             render(handed);
 
@@ -670,7 +655,7 @@ describe("ReportViewerForm", () => {
             const bundle = ref.current!.getBundle();
 
             expect(bundle.version).toBe(1);
-            expect(bundle.data).toEqual({ name: "Stub Form", status: "draft", type: "crash", version: "1.0" });
+            expect(bundle.data).toEqual({ name: "Fake Form", status: "draft", type: "crash", version: "1.0" });
             expect(bundle.audit).toBe(audit.history);
             expect(bundle.comments).toBe(review.comments);
         });

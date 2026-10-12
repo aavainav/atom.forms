@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { renderHook } from "@common/testing";
 import { EventEmitter } from "@common/event-emitter";
 
 import { useEventValue } from "../../src/hooks/use-event-value";
-import { cleanupHooks, renderHook } from "../fixtures/render-hook";
-
-afterEach(cleanupHooks);
 
 /** A store holding one value behind an event, as a controller does. */
 class Store<T> {

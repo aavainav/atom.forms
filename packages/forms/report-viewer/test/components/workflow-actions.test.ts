@@ -1,13 +1,12 @@
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { withChanges, ControllerManager, FormModel, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 import type { IActor, IRuleIssue, ReportRole } from "@forms/core";
 import { getReviewController } from "@forms/review";
 import type { IReviewComment } from "@forms/review";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
-import type { IServiceCollection } from "@shrub/core";
 
 import { WorkflowActions } from "../../src/components/workflow/workflow-actions";
 import { IModalService } from "../../src/services/modal";
@@ -16,9 +15,7 @@ import { INotificationService } from "../../src/services/notification";
 import { IReportViewerService } from "../../src/services/report-viewer";
 import type { IReportViewerDataManager } from "../../src/services/report-viewer";
 import { IValidationService } from "../../src/services/validation";
-import { WorkflowStubForm } from "../fixtures/workflow-form";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };
 
@@ -39,11 +36,9 @@ interface IMountOptions {
     readonly user?: IActor | null;
 }
 
-const mounted: Array<() => void> = [];
-
 async function mount(options: IMountOptions = {}) {
     const { canSave = true, isLoaded = false, issues = new RuleIssueCollection(), role = "author", user = officer } = options;
-    const form = options.form ?? await new WorkflowStubForm().initialize();
+    const form = options.form ?? await new WorkflowFakeForm().initialize();
     const controllers = new ControllerManager();
     controllers.setRole(role);
     controllers.setArrival(isLoaded
@@ -58,20 +53,14 @@ async function mount(options: IMountOptions = {}) {
     const save = vi.fn(async (..._: Array<unknown>) => undefined);
     const transition = vi.fn(async (..._: Array<unknown>) => undefined);
     const validate = vi.fn((_: unknown) => issues);
-    const registry = new Map<unknown, unknown>([
+    const services = fakeServices([
         [IModalService, { showConfirmModal }],
         [INotificationService, { showNotification }],
         [IReportViewerService, { canSaveForm: () => canSave, save, transition }],
         [IValidationService, { validate }],
         [IWorkflowService, new WorkflowService()]
     ]);
-    const services = { get: (service: unknown) => registry.get(service) } as IServiceCollection;
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(WorkflowActions, { controllers, dataManager, user: user ?? undefined }))));
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(WorkflowActions, { controllers, dataManager, user: user ?? undefined })));
 
     return {
         button: (id: string) => container.querySelector<HTMLButtonElement>(`#workflow-${id}-button`),
@@ -95,7 +84,7 @@ async function mount(options: IMountOptions = {}) {
 
 /** A form as a reviewer finds it: submitted, and open to review. */
 async function inReview(): Promise<FormModel<any>> {
-    return (await new WorkflowStubForm().initialize()).setStatus("inReview").setMode("reviewable");
+    return (await new WorkflowFakeForm().initialize()).setStatus("inReview").setMode("reviewable");
 }
 
 /** The same form, with no workflow -- as a form family that never declared one would be. */
@@ -103,20 +92,16 @@ function withoutWorkflow(form: FormModel<any>): FormModel<any> {
     return Object.assign(Object.create(Object.getPrototypeOf(form)), form, { workflow: undefined });
 }
 
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
-
 describe("WorkflowActions", () => {
     describe("the header", () => {
         it("is not rendered for a form that has no workflow and cannot be saved", async () => {
-            const form = withoutWorkflow(await new WorkflowStubForm().initialize());
+            const form = withoutWorkflow(await new WorkflowFakeForm().initialize());
 
             expect((await mount({ canSave: false, form })).header()).toBeNull();
         });
 
         it("is rendered for a saveable form even without a workflow", async () => {
-            const form = withoutWorkflow(await new WorkflowStubForm().initialize());
+            const form = withoutWorkflow(await new WorkflowFakeForm().initialize());
 
             expect((await mount({ form })).header()).not.toBeNull();
         });
@@ -142,7 +127,7 @@ describe("WorkflowActions", () => {
         });
 
         it("has none when the form can make none, as a form that is only being viewed cannot", async () => {
-            const form = (await new WorkflowStubForm().initialize()).setMode("viewable");
+            const form = (await new WorkflowFakeForm().initialize()).setMode("viewable");
 
             expect((await mount({ form })).buttonIds()).toEqual([]);
         });
@@ -157,14 +142,14 @@ describe("WorkflowActions", () => {
     });
 
     describe("the save button", () => {
-        /** What each stub form holds, since a stub form has no fields to hold it. */
+        /** What each fake form holds, since a fake form has no fields to hold it. */
         const typed = new WeakMap<FormModel<any>, string>();
 
         /** A clean form whose mapper reads what was typed into it, so an edit makes it dirty. */
         async function editable(): Promise<FormModel<any>> {
-            WorkflowStubForm.mapper = { extract: form => ({ name: "Stub", status: "draft", type: "none", typed: typed.get(form) ?? "", version: "1.0" }), populate: async form => form };
-            const form = (await new WorkflowStubForm().initialize()).clean();
-            WorkflowStubForm.mapper = undefined;
+            WorkflowFakeForm.mapper = { extract: form => ({ name: "Fake", status: "draft", type: "none", typed: typed.get(form) ?? "", version: "1.0" }), populate: async form => form };
+            const form = (await new WorkflowFakeForm().initialize()).clean();
+            WorkflowFakeForm.mapper = undefined;
 
             return form;
         }
@@ -191,13 +176,13 @@ describe("WorkflowActions", () => {
 
         it.each<[string, () => Promise<FormModel<any>>]>([
             ["a report in review", async () => inReview()],
-            ["a report its workflow has closed", async () => (await new WorkflowStubForm().initialize()).setStatus("approved").setMode("viewable")]
+            ["a report its workflow has closed", async () => (await new WorkflowFakeForm().initialize()).setStatus("approved").setMode("viewable")]
         ])("is not shown for %s, which cannot be edited", async (_, form) => {
             expect((await mount({ form: await form() })).saveButton()).toBeNull();
         });
 
         it("is shown for a report sent back to its author, which can be edited again", async () => {
-            const form = (await new WorkflowStubForm().initialize()).setStatus("rejected");
+            const form = (await new WorkflowFakeForm().initialize()).setStatus("rejected");
 
             expect((await mount({ form })).saveButton()).not.toBeNull();
         });

@@ -1,31 +1,18 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import { EditorPicker } from "../../src/components/external-editor/editor-picker";
 import { IExternalEditor } from "../../src/services/external-editor";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const editorOf = (vendor: string, title: string): IExternalEditor => ({ kind: "diagram", title, vendor, mount: vi.fn() });
 const easyStreetDraw = editorOf("easy-street-draw", "Easy Street Draw");
 const crashDesigner = editorOf("crash-designer", "Crash Designer");
 
-const mounted: Array<() => void> = [];
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
-
 function mount() {
     const onChange = vi.fn();
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(EditorPicker, { editors: [easyStreetDraw, crashDesigner], selected: easyStreetDraw, onChange })));
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    const { container } = mountElement(createElement(EditorPicker, { editors: [easyStreetDraw, crashDesigner], selected: easyStreetDraw, onChange }));
 
     return {
         container,

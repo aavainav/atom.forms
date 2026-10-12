@@ -1,19 +1,16 @@
 import { act, createElement, useEffect, useState } from "react";
-import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { fakeServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { getAuditController } from "@forms/audit";
 import { ControllerManager, FOffCanvas, FormModel } from "@forms/core";
-import { IServiceCollection } from "@shrub/core";
 
 import { PresetsContents } from "../../src/components/panel/presets-contents";
 import { IModalService } from "../../src/services/modal";
 import { IPresetService, PresetService } from "../../src/services/preset";
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
 import { IReportPreset, IReportViewerDataManager } from "../../src/services/report-viewer";
-import { identity, populated, stubForm, variantForm } from "../fixtures/preset-form";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+import { identity, populated, fakeForm, variantForm } from "../fixtures/preset-form";
 
 const columbia: IReportPreset<any> = { data: { agencyCity: "Columbia", agencyName: "Columbia PD" }, id: "columbia-pd", readOnlyFields: { agencyName: true }, title: "Columbia PD" };
 const twoPersons: IReportPreset<any> = { data: { persons: [{ first: "A" }, { first: "B" }] }, id: "two-persons", title: "Two persons" };
@@ -26,8 +23,6 @@ interface IMountOptions {
     readonly form?: FormModel<any>;
     readonly presets?: ReadonlyArray<IReportPreset<any>>;
 }
-
-const mounted: Array<() => void> = [];
 
 interface IShellProps {
     readonly controllers: ControllerManager;
@@ -49,8 +44,8 @@ function Shell({ controllers, dataManager, selector, onError }: IShellProps) {
     return createElement(FOffCanvas, { id: "presets", isOpen, placement: "end" }, isOpen && createElement(PresetsContents, { controllers, dataManager, onClose: () => setIsOpen(false), onError }));
 }
 
-/** Mounts the real contents, as the panel manager does, over a stub form, against the real selector service and audit. */
-function mount({ answers, dataManager, form = stubForm(answers), presets = [columbia, twoPersons, twoUnits, mine] }: IMountOptions = {}) {
+/** Mounts the real contents, as the panel manager does, over a fake form, against the real selector service and audit. */
+function mount({ answers, dataManager, form = fakeForm(answers), presets = [columbia, twoPersons, twoUnits, mine] }: IMountOptions = {}) {
     const controllers = new ControllerManager();
     controllers.loadForm(form);
 
@@ -59,18 +54,11 @@ function mount({ answers, dataManager, form = stubForm(answers), presets = [colu
     const onError = vi.fn();
     const readPresets = vi.fn(async () => presets);
     const manager: IReportViewerDataManager<any> = { deletePreset: vi.fn(async () => undefined), read: async () => undefined, readPresets, writePreset: vi.fn(async () => undefined), ...dataManager };
-    const registry = new Map<unknown, unknown>([[IModalService, { showConfirmModal }], [IPresetSelectorService, selector], [IPresetService, new PresetService()]]);
-    const services = { get: (service: unknown) => registry.get(service) } as IServiceCollection;
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(Shell, { controllers, dataManager: manager, selector, onError }))));
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    const services = fakeServices([[IModalService, { showConfirmModal }], [IPresetSelectorService, selector], [IPresetService, new PresetService()]]);
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(Shell, { controllers, dataManager: manager, selector, onError })));
 
     const $ = <T extends HTMLElement>(selectors: string): T | null => container.querySelector<T>(selectors);
     const byId = (id: string): HTMLElement | null => container.querySelector<HTMLElement>(`[id="${id}"]`);
-    const settle = async (): Promise<void> => { await act(async () => { await Promise.resolve(); await Promise.resolve(); }); };
     const open = async (): Promise<void> => { act(() => selector.openSelector()); await settle(); };
     const choose = (id: string): void => { act(() => byId(`preset-${id}`)!.click()); };
     const apply = async (): Promise<void> => { await act(async () => { $("#presets-apply-button")!.click(); }); await settle(); };
@@ -91,8 +79,6 @@ function type(input: HTMLInputElement, value: string): void {
 }
 
 afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-    document.body.innerHTML = "";
     populated.mockClear();
 });
 
@@ -248,7 +234,7 @@ describe("PresetsContents", () => {
             choose("columbia-pd");
             expect($("#preset-preview")!.textContent).toContain("agencyCity");
 
-            act(() => controllers.getFormController().setForm(stubForm({ agencyCity: "Charleston" })));
+            act(() => controllers.getFormController().setForm(fakeForm({ agencyCity: "Charleston" })));
 
             expect($("#preset-preview")!.textContent).toContain("agencyCity Answered");
         });
@@ -281,7 +267,7 @@ describe("PresetsContents", () => {
 
     describe("when applying goes wrong", () => {
         it("says so, and changes nothing, when populating fails", async () => {
-            const failing = stubForm({}, undefined, async () => { throw new Error("Pages of units cannot be added while they are locked."); });
+            const failing = fakeForm({}, undefined, async () => { throw new Error("Pages of units cannot be added while they are locked."); });
             const { apply, choose, form$, kinds, onError, open } = mount({ form: failing });
             await open();
             choose("columbia-pd");
@@ -295,13 +281,13 @@ describe("PresetsContents", () => {
 
         it("says so, and applies nothing, when the report changed while populating was awaited", async () => {
             let release: () => void = () => undefined;
-            const slow = stubForm({}, undefined, () => new Promise(resolve => { release = () => resolve(stubForm({ agencyCity: "Columbia" })); }));
+            const slow = fakeForm({}, undefined, () => new Promise(resolve => { release = () => resolve(fakeForm({ agencyCity: "Columbia" })); }));
             const { $, byId, controllers, form$, kinds, onError, open } = mount({ form: slow });
             await open();
             act(() => byId("preset-columbia-pd")!.click());
 
             act(() => { $("#presets-apply-button")!.click(); });
-            const edited = stubForm({ notes: "typed while it waited" });
+            const edited = fakeForm({ notes: "typed while it waited" });
             act(() => controllers.getFormController().setForm(edited));
             await act(async () => { release(); await Promise.resolve(); await Promise.resolve(); });
 
@@ -312,7 +298,7 @@ describe("PresetsContents", () => {
 
         it("cannot apply twice at once", async () => {
             let release: () => void = () => undefined;
-            const slow = stubForm({}, undefined, () => new Promise(resolve => { release = () => resolve(stubForm({ agencyCity: "Columbia" })); }));
+            const slow = fakeForm({}, undefined, () => new Promise(resolve => { release = () => resolve(fakeForm({ agencyCity: "Columbia" })); }));
             const { $, byId, open } = mount({ form: slow });
             await open();
             act(() => byId("preset-columbia-pd")!.click());

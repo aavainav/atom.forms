@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { renderHook } from "@common/testing";
 
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { useActivePageId } from "../../src/hooks/use-active-page-id";
-import { cleanupHooks, renderHook } from "../fixtures/render-hook";
-
-afterEach(cleanupHooks);
 
 describe("useActivePageId", () => {
     it("answers nothing while no page is showing", () => {

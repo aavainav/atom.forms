@@ -1,14 +1,11 @@
 // @vitest-environment jsdom
 import { act, createElement, StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { mount, renderHook } from "@common/testing";
 
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { useForm, useFormController } from "../../src/hooks/use-form";
 import { createTestForm } from "../fixtures/citation-form";
-import { cleanupHooks, renderHook } from "../fixtures/render-hook";
-
-afterEach(cleanupHooks);
 
 /** A form loaded into a manager of its own, and the controller that holds it. */
 async function setup() {
@@ -328,19 +325,18 @@ describe("useFormController", () => {
         /** In development React sets an effect up, cleans it up and sets it up again at once, which is not the viewer going. */
         it("does not close the manager for the remount React's StrictMode does in development", async () => {
             const { closed, controllers, form } = await watched();
-            const root = createRoot(document.createElement("div"));
 
             function Probe(): null {
                 useFormController(controllers, form);
                 return null;
             }
 
-            act(() => root.render(createElement(StrictMode, undefined, createElement(Probe))));
+            const { unmount } = mount(createElement(StrictMode, undefined, createElement(Probe)));
             await Promise.resolve();
 
             expect(closed.count).toBe(0);
 
-            act(() => root.unmount());
+            unmount();
             await Promise.resolve();
 
             expect(closed.count).toBe(1);

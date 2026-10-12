@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { renderHook } from "@common/testing";
 
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { useNavigationTarget } from "../../src/hooks/use-navigation-target";
-import { cleanupHooks, renderHook } from "../fixtures/render-hook";
-
-afterEach(cleanupHooks);
 
 const target = { fieldId: "field-1", pageId: "page-1" };
 

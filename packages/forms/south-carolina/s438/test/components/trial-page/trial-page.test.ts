@@ -1,17 +1,15 @@
 import { act, createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { fakeServices, mount } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager } from "@forms/core";
-import { IServiceCollection } from "@shrub/core";
 
 import TrialPage from "../../../src/components/trial-page/trial-page";
 import { S438FormModel } from "../../../src/models/s438-form";
 import { TrialPageModel } from "../../../src/models/trial-page/trial-page";
 import { IS438CitationService, S438CitationService } from "../../../src/services";
 import { createTrialForm } from "../../fixtures/form";
-import { getFieldIds, getInput, mount, type, unmountAll } from "../../fixtures/mount";
-
-afterEach(unmountAll);
+import { getFieldIds, getInput, type } from "../../fixtures/mount";
 
 /** Renders the trial page of a real form, bound through a real form controller. */
 async function mountPage() {
@@ -21,7 +19,7 @@ async function mountPage() {
     const controller = controllers.getFormController<S438FormModel>();
     const page = controller.form.getTrialPageCollection().getFirstPage<TrialPageModel>();
     const binding = controller.getPageBinding(controller.form.trialPage, page.id!);
-    const services = { get: (service: unknown) => service === IS438CitationService ? new S438CitationService() : undefined } as IServiceCollection;
+    const services = fakeServices([[IS438CitationService, new S438CitationService()]]);
 
     mount(createElement(ServicesContext.Provider, { value: services }, createElement(TrialPage, { controllers, binding })));
 

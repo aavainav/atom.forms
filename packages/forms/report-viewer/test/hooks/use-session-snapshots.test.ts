@@ -1,12 +1,11 @@
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fakeServices, mount as mountElement, settle, unmountAll } from "@common/testing";
 import { sealJson } from "@common/crypto";
 import { ServicesContext } from "@common/react";
 import { getAuditController } from "@forms/audit";
 import { ControllerManager, FormModel } from "@forms/core";
 import type { IModalOptions } from "@forms/core";
-import type { IServiceCollection } from "@shrub/core";
 
 import { snapshotQuietPeriod, snapshotSealDelay, useSessionSnapshots } from "../../src/hooks/use-session-snapshots";
 import { IModalService } from "../../src/services/modal";
@@ -14,17 +13,13 @@ import { INotificationService } from "../../src/services/notification";
 import { IReportViewerService } from "../../src/services/report-viewer";
 import type { IInitialForm, IReportViewerDataManager, ISessionSnapshot, ISessionSnapshotStore, SnapshotMatch } from "../../src/services/report-viewer";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 // plain JSON in place of the cipher, which @common/crypto tests on its own, so these stay about when and what is kept
 vi.mock("@common/crypto", () => ({
     openJson: vi.fn(async (text: string) => JSON.parse(text)),
     sealJson: vi.fn(async (value: unknown) => JSON.stringify(value))
 }));
 
-const mounted: Array<() => void> = [];
-
-const kept: ISessionSnapshot = { controllers: {}, data: { name: "Stub Form", status: "draft", type: "none", version: "1.0" }, takenAt: 5, version: 1 };
+const kept: ISessionSnapshot = { controllers: {}, data: { name: "Fake Form", status: "draft", type: "none", version: "1.0" }, takenAt: 5, version: 1 };
 const taken: ISessionSnapshot = { ...kept, takenAt: 9 };
 const initialForm = { hasRecord: true } as IInitialForm;
 
@@ -60,25 +55,22 @@ function store(held?: ISessionSnapshot, maxAge = Infinity) {
     } satisfies ISessionSnapshotStore;
 }
 
-/** Mounts the hook over a stub form whose dirtiness the test sets, against stub services it can watch. */
+/** Mounts the hook over a fake form whose dirtiness the test sets, against fake services it can watch. */
 function mount(snapshots?: ISessionSnapshotStore, match: SnapshotMatch = "same") {
     let isDirty = false;
     const controllers = new ControllerManager();
     // a form on the real prototype, so it is a form without a cast
-    controllers.loadForm(Object.assign(Object.create(FormModel.prototype), { history: [], id: "form-1", mapper: undefined, mode: "editable", name: "Stub Form", status: "draft", version: "1.0", getIsDirty: () => isDirty }));
+    controllers.loadForm(Object.assign(Object.create(FormModel.prototype), { history: [], id: "form-1", mapper: undefined, mode: "editable", name: "Fake Form", status: "draft", version: "1.0", getIsDirty: () => isDirty }));
 
     const modals: Array<IModalOptions> = [];
     const modalService = { showModal: vi.fn((options: IModalOptions) => { modals.push(options); }) };
     const notificationService = { showNotification: vi.fn() };
     const reportViewerService = { getSnapshotMatch: vi.fn(() => match), resumeSnapshot: vi.fn(async () => undefined), takeSnapshot: vi.fn(() => taken) };
-    const registry = new Map<unknown, unknown>([[IModalService, modalService], [INotificationService, notificationService], [IReportViewerService, reportViewerService]]);
-    const services = { get: (service: unknown) => registry.get(service) } as IServiceCollection;
+    const services = fakeServices([[IModalService, modalService], [INotificationService, notificationService], [IReportViewerService, reportViewerService]]);
     const onError = vi.fn();
     const held: IHeld = {};
-    const root = createRoot(document.createElement("div"));
 
-    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(Harness, { controllers, dataManager: snapshots && { snapshots }, held, onError }))));
-    mounted.push(() => act(() => root.unmount()));
+    mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(Harness, { controllers, dataManager: snapshots && { snapshots }, held, onError })));
 
     /** Changes something, as an edit does, and lets the time given pass: the quiet period unless said otherwise. */
     const change = async (dirty = true, wait = snapshotQuietPeriod): Promise<void> => {
@@ -100,17 +92,13 @@ function mount(snapshots?: ISessionSnapshotStore, match: SnapshotMatch = "same")
     return { answer, change, controllers, discardChanges, modals, notificationService, onError, reportViewerService };
 }
 
-/** Lets what the hook started run to completion. */
-async function settle(): Promise<void> {
-    await act(async () => { await Promise.resolve(); });
-}
-
 beforeEach(() => {
     vi.useFakeTimers();
 });
 
 afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
+    // taken down while the timers are still fake, ahead of the shared cleanup
+    unmountAll();
     vi.useRealTimers();
 });
 

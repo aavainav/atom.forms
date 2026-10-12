@@ -1,12 +1,10 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { mount } from "@common/testing";
 
 import FOffCanvas from "../../src/components/off-canvas/off-canvas";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 type Props = Parameters<typeof FOffCanvas>[0];
 
@@ -63,12 +61,8 @@ describe("FOffCanvas.Header", () => {
 
     it("calls its close handler when the close button is clicked", () => {
         const onClose = vi.fn();
-        const container = document.createElement("div");
-        const root = createRoot(container);
-
-        act(() => root.render(createElement(FOffCanvas.Header, { onClose })));
+        const { container } = mount(createElement(FOffCanvas.Header, { onClose }));
         act(() => container.querySelector<HTMLElement>(".btn-close")!.click());
-        act(() => root.unmount());
 
         expect(onClose).toHaveBeenCalledTimes(1);
     });

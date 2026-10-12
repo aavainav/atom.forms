@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import { Condition } from "../../../src/validation/condition";
 import { CompositeCondition } from "../../../src/validation/conditions/composite-condition";
 import { LogicalOperator } from "../../../src/validation/logical-operator";
-import { stubRuleContext } from "../../fixtures/rule-context";
+import { fakeRuleContext } from "../../fixtures/rule-context";
 
-/** The composite only asks its children for an answer, so a stub child is enough to test the combining. */
-class StubCondition extends Condition {
+/** The composite only asks its children for an answer, so a fake child is enough to test the combining. */
+class FakeCondition extends Condition {
     constructor(private readonly answer: boolean) {
-        super("StubCondition");
+        super("FakeCondition");
     }
 
     public isSatisfied(): boolean {
@@ -16,9 +16,9 @@ class StubCondition extends Condition {
     }
 }
 
-const yes = new StubCondition(true);
-const no = new StubCondition(false);
-const context = stubRuleContext(undefined);
+const yes = new FakeCondition(true);
+const no = new FakeCondition(false);
+const context = fakeRuleContext(undefined);
 
 describe("CompositeCondition", () => {
     it("refuses to be built without any conditions", () => {

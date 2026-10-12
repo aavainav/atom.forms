@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { PageModel } from "../../src/models/page";
 import { PageCollection } from "../../src/models/page-collection";
 
-/** The collection reads only a page's id, so a stub will do. */
+/** The collection reads only a page's id, so a fake will do. */
 function page(id: string): PageModel {
     return { id } as PageModel;
 }

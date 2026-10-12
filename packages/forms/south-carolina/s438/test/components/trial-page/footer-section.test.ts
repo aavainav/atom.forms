@@ -1,9 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import TrialFooterSection from "../../../src/components/trial-page/footer-section";
-import { getInput, mountTrialSection, type, unmountAll } from "../../fixtures/mount";
-
-afterEach(unmountAll);
+import { getInput, mountTrialSection, type } from "../../fixtures/mount";
 
 describe("TrialFooterSection", () => {
     it("says which copy of the ticket this is", async () => {

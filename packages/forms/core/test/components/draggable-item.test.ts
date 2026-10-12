@@ -1,17 +1,13 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import FDraggableItem from "../../src/components/draggable-item/draggable-item";
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import type { IDraggableItem } from "../../src/models/import/draggable-item";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 const item: IDraggableItem = { id: "person-1", type: "person", data: { firstName: "Dana", lastName: "Reyes" } };
-
-const mounted: Array<() => void> = [];
 
 function mount(disabled?: boolean) {
     const controller = new ControllerManager().getDragAndDropController();
@@ -20,11 +16,7 @@ function mount(disabled?: boolean) {
     controller.onDragStart(dragged => started.push(dragged));
     controller.onDragEnd(() => { ended += 1; });
 
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(FDraggableItem, { controller, disabled, itemData: item }, createElement("span", undefined, "Dana Reyes"))));
-    mounted.push(() => act(() => root.unmount()));
+    const { container } = mountElement(createElement(FDraggableItem, { controller, disabled, itemData: item }, createElement("span", undefined, "Dana Reyes")));
 
     return { element: container.firstElementChild as HTMLElement, getEnded: () => ended, started };
 }
@@ -36,10 +28,6 @@ function dragEvent(type: string, dataTransfer?: Partial<DataTransfer>): Event {
 
     return event;
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("FDraggableItem", () => {
     it("shows what it is given to drag", () => {

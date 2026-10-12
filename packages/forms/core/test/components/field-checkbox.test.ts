@@ -1,32 +1,20 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import FFieldCheckbox from "../../src/components/field-checkbox/field-checkbox";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 type Props = Parameters<typeof FFieldCheckbox>[0];
 
 const render = (props: Props = {}): string => renderToStaticMarkup(createElement(FFieldCheckbox, props));
 
-const mounted: Array<() => void> = [];
-
 function mount(props: Props): HTMLElement {
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(FFieldCheckbox, props)));
-    mounted.push(() => act(() => root.unmount()));
+    const { container } = mountElement(createElement(FFieldCheckbox, props));
 
     return container;
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("FFieldCheckbox", () => {
     it("is an unchecked checkbox by default", () => {
@@ -134,15 +122,10 @@ describe("FFieldCheckbox", () => {
     });
 
     it("shows the indeterminate state, which is a property and not an attribute, and follows it", () => {
-        const container = document.createElement("div");
-        const root = createRoot(container);
-
-        act(() => root.render(createElement(FFieldCheckbox, { indeterminate: true })));
+        const { container, render } = mountElement(createElement(FFieldCheckbox, { indeterminate: true }));
         expect(container.querySelector("input")!.indeterminate).toBe(true);
 
-        act(() => root.render(createElement(FFieldCheckbox, { indeterminate: false })));
+        render(createElement(FFieldCheckbox, { indeterminate: false }));
         expect(container.querySelector("input")!.indeterminate).toBe(false);
-
-        act(() => root.unmount());
     });
 });

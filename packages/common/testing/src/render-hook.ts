@@ -1,7 +1,7 @@
-import { act, createElement } from "react";
+import { act, createElement, ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+import { track } from "./mounted";
 
 export interface IRenderedHook<TResult> {
     /** What the hook answered the last time it ran. */
@@ -15,10 +15,8 @@ export interface IRenderedHook<TResult> {
     unmount(): void;
 }
 
-const mounted: Array<() => void> = [];
-
-/** Calls a hook inside a component; needs a `jsdom` environment. */
-export function renderHook<TResult>(hook: () => TResult): IRenderedHook<TResult> {
+/** Calls a hook inside a component, taken down after the test; `wrap` puts that component inside what the hook needs, such as a provider. Needs a `jsdom` environment. */
+export function renderHook<TResult>(hook: () => TResult, wrap: (probe: ReactElement) => ReactElement = probe => probe): IRenderedHook<TResult> {
     let current = hook;
     let renders = 0;
     const result = { current: undefined as TResult };
@@ -31,30 +29,15 @@ export function renderHook<TResult>(hook: () => TResult): IRenderedHook<TResult>
     }
 
     const root = createRoot(document.createElement("div"));
-    let isMounted = true;
-
-    const unmount = (): void => {
-        if (isMounted) {
-            isMounted = false;
-            act(() => root.unmount());
-        }
-    };
-
-    act(() => root.render(createElement(Probe)));
-    mounted.push(unmount);
+    act(() => root.render(wrap(createElement(Probe))));
 
     return {
         result,
         renders: () => renders,
         rerender: next => {
             current = next ?? current;
-            act(() => root.render(createElement(Probe)));
+            act(() => root.render(wrap(createElement(Probe))));
         },
-        unmount
+        unmount: track(() => act(() => root.unmount()))
     };
-}
-
-/** Removes every component rendered since the last call; a test file calls this from `afterEach`. */
-export function cleanupHooks(): void {
-    mounted.splice(0).forEach(unmount => unmount());
 }

@@ -2,15 +2,15 @@ import type { FormMode, FormModel } from "@forms/core";
 
 import type { IViolationBinding } from "../../src/models/violation-binding";
 
-/** What a stub form is told about itself. */
-interface IStubFormOptions {
+/** What a fake form is told about itself. */
+interface IFakeFormOptions {
     /** The names of the page sets the form has locked. */
     readonly lockedPageSets?: ReadonlyArray<string>;
     readonly mode?: FormMode;
 }
 
-/** A form answering only what the violations package asks: its mode, pages and locks; every stub has the same id. */
-export function createStubForm({ lockedPageSets = [], mode = "editable" }: IStubFormOptions = {}): FormModel<any> {
+/** A form answering only what the violations package asks: its mode, pages and locks; every fake has the same id. */
+export function createFakeForm({ lockedPageSets = [], mode = "editable" }: IFakeFormOptions = {}): FormModel<any> {
     const definitions = [{ name: "citation" }, { name: "notice" }];
 
     return {

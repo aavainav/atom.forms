@@ -7,7 +7,7 @@ import { ValidationService } from "../../src/services/validation";
 const issue = { field: { name: "firstName" }, message: "Required.", section: {}, severity: 0 } as IRuleIssue;
 
 /** Controllers that answer only what validating asks of them, with the rules finding the given issues. */
-function stubControllers(issues: RuleIssueCollection) {
+function fakeControllers(issues: RuleIssueCollection) {
     const validate = vi.fn();
     const update = vi.fn();
     const controllers = {
@@ -34,14 +34,14 @@ describe("ValidationService", () => {
     describe("validate", () => {
         it("runs the rules and answers with what they found", () => {
             const issues = new RuleIssueCollection([issue]);
-            const { controllers, validate } = stubControllers(issues);
+            const { controllers, validate } = fakeControllers(issues);
 
             expect(new ValidationService().validate(controllers)).toBe(issues);
             expect(validate).toHaveBeenCalledTimes(1);
         });
 
         it("shows what the rules found, after running them", () => {
-            const { controllers, validate } = stubControllers(new RuleIssueCollection([issue]));
+            const { controllers, validate } = fakeControllers(new RuleIssueCollection([issue]));
             const service = new ValidationService();
             const shown = vi.fn();
             service.onShowIssues(shown);
@@ -53,7 +53,7 @@ describe("ValidationService", () => {
         });
 
         it("shows a clean result too, so a panel showing the last one is cleared", () => {
-            const { controllers } = stubControllers(new RuleIssueCollection());
+            const { controllers } = fakeControllers(new RuleIssueCollection());
             const service = new ValidationService();
             const shown = vi.fn();
             service.onShowIssues(shown);
@@ -65,7 +65,7 @@ describe("ValidationService", () => {
 
         it("marks the failing fields on the form through the form controller", () => {
             const issues = new RuleIssueCollection([issue]);
-            const { controllers, update } = stubControllers(issues);
+            const { controllers, update } = fakeControllers(issues);
 
             new ValidationService().validate(controllers);
 

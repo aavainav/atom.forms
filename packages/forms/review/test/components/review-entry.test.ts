@@ -1,13 +1,12 @@
 import { createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount } from "@common/testing";
 
 import { ReviewEntry } from "../../src/components/review-entry";
 import type { IReviewComment } from "../../src/models/review-comment";
 import { firstName, osei, report, review } from "../fixtures/review-form";
 import type { IReviewOptions } from "../fixtures/review-form";
-import { click, findButton, mount, unmountAll } from "../fixtures/mount";
-
-afterEach(unmountAll);
+import { click, findButton } from "../fixtures/mount";
 
 const held: IReviewComment = { at: 1_700_000_000_000, author: osei, id: "held-1", isResolved: false, target: firstName, text: "Wrong date." };
 
@@ -17,7 +16,7 @@ function entry(comment: IReviewComment = held, options: IReviewOptions = {}) {
     const onNavigate = vi.fn();
     reviewed.controller.load([comment]);
 
-    return { ...reviewed, container: mount(createElement(ReviewEntry, { comment, controllers: reviewed.controllers, onNavigate })), onNavigate };
+    return { ...reviewed, container: mount(createElement(ReviewEntry, { comment, controllers: reviewed.controllers, onNavigate })).container, onNavigate };
 }
 
 describe("ReviewEntry", () => {

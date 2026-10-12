@@ -7,7 +7,7 @@ import { DateComparisonRule } from "../../../src/validation/rules/date-compariso
 import { RuleIssueSeverity } from "../../../src/validation/rule-issue";
 import { SectionModel } from "../../../src/models/section";
 import { StringFieldModel } from "../../../src/models/string-field";
-import { stubRuleContextFor } from "../../fixtures/rule-context";
+import { fakeRuleContextFor } from "../../fixtures/rule-context";
 
 /** Its own tree: a collision date on one page and a date of birth on another, the way the TR-310 holds them; built once. */
 class ComparisonTestForm extends FormModel<any> { }
@@ -38,7 +38,7 @@ describe("DateComparisonRule", () => {
 
         function context(dateOfBirth: string, collisionDate: string) {
             const field = date(dateOfBirth);
-            return { field, context: stubRuleContextFor([[person.dateOfBirth, field], [collision.date, date(collisionDate)]]) };
+            return { field, context: fakeRuleContextFor([[person.dateOfBirth, field], [collision.date, date(collisionDate)]]) };
         }
 
         it("passes a date before the other, and the same day", () => {
@@ -62,18 +62,18 @@ describe("DateComparisonRule", () => {
         const rule = DateComparisonRule.notBefore(person.dateOfBirth, collision.date);
 
         it("reports a date before the other", () => {
-            expect(rule.validate(stubRuleContextFor([[person.dateOfBirth, date("2026-10-06")], [collision.date, date("2026-10-07")]]))).toHaveLength(1);
+            expect(rule.validate(fakeRuleContextFor([[person.dateOfBirth, date("2026-10-06")], [collision.date, date("2026-10-07")]]))).toHaveLength(1);
         });
 
         it("passes the same day", () => {
-            expect(rule.validate(stubRuleContextFor([[person.dateOfBirth, date("2026-10-07")], [collision.date, date("2026-10-07")]]))).toEqual([]);
+            expect(rule.validate(fakeRuleContextFor([[person.dateOfBirth, date("2026-10-07")], [collision.date, date("2026-10-07")]]))).toEqual([]);
         });
     });
 
     /** A blank or unparseable date is the required and format rules' concern, so nothing is compared. */
     it("compares nothing when either date is blank or unreadable", () => {
         const rule = DateComparisonRule.notAfter(person.dateOfBirth, collision.date);
-        const pair = (dateOfBirth: string, collisionDate: string) => stubRuleContextFor([[person.dateOfBirth, date(dateOfBirth)], [collision.date, date(collisionDate)]]);
+        const pair = (dateOfBirth: string, collisionDate: string) => fakeRuleContextFor([[person.dateOfBirth, date(dateOfBirth)], [collision.date, date(collisionDate)]]);
 
         expect(rule.validate(pair("", "2026-10-07"))).toEqual([]);
         expect(rule.validate(pair("2027-01-01", ""))).toEqual([]);
@@ -82,7 +82,7 @@ describe("DateComparisonRule", () => {
     });
 
     it("reports nothing when the other field cannot be resolved", () => {
-        expect(DateComparisonRule.notAfter(person.dateOfBirth, collision.date).validate(stubRuleContextFor([[person.dateOfBirth, date("2027-01-01")]]))).toEqual([]);
+        expect(DateComparisonRule.notAfter(person.dateOfBirth, collision.date).validate(fakeRuleContextFor([[person.dateOfBirth, date("2027-01-01")]]))).toEqual([]);
     });
 
     it("is evaluated against the pages of the field it reports on", () => {

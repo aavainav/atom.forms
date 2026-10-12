@@ -1,21 +1,14 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import FNavTab from "../../src/components/nav-tab/nav-tab";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 const Pane = ({ text }: { readonly text: string }) => createElement("p", undefined, text);
 
-const mounted: Array<() => void> = [];
-
 function mount(onSelect?: (name: string) => void): HTMLElement {
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(FNavTab, {
+    const { container } = mountElement(createElement(FNavTab, {
         id: "tabs",
         defaultTab: "first",
         style: "tabs",
@@ -25,8 +18,7 @@ function mount(onSelect?: (name: string) => void): HTMLElement {
             { tab: { name: "second", title: "Second", disabled: false }, pane: { content: Pane, props: { text: "Second pane" } } },
             { tab: { name: "third", title: "Third", disabled: true }, pane: { content: Pane, props: { text: "Third pane" } } }
         ]
-    })));
-    mounted.push(() => act(() => root.unmount()));
+    }));
 
     return container;
 }
@@ -34,10 +26,6 @@ function mount(onSelect?: (name: string) => void): HTMLElement {
 function tab(container: HTMLElement, title: string): HTMLElement {
     return Array.from(container.querySelectorAll<HTMLElement>(".nav-link")).find(link => link.textContent === title)!;
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("FNavTab", () => {
     it("shows the pane of the default tab, and only that one", () => {

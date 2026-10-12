@@ -5,7 +5,7 @@ import type { FormMode, FormModel, IControllerManager } from "@forms/core";
 import type { IPrintProfile } from "../../src/models/print-profile";
 import { allPagesProfileId, PrintService } from "../../src/services/print";
 
-/** The service reads only `getChildDefinitions()` and the name off a catalog item, so a stub with those will do. */
+/** The service reads only `getChildDefinitions()` and the name off a catalog item, so a fake with those will do. */
 function catalogItem(name: string, ...pageNames: Array<string>): IResolvedFormCatalogItem {
     const pageDefinitions = pageNames.map(pageName => ({ name: pageName } as never));
 
@@ -26,14 +26,14 @@ function profile(id: string, pages: Array<string>, overrides: Partial<IPrintProf
 }
 
 /** Stands in for a form: only `mode`/`setMode` matter here, since the service reads and switches nothing else. */
-function stubForm(mode: FormMode): FormModel<any> {
-    return { mode, setMode: (next: FormMode) => stubForm(next) } as FormModel<any>;
+function fakeForm(mode: FormMode): FormModel<any> {
+    return { mode, setMode: (next: FormMode) => fakeForm(next) } as FormModel<any>;
 }
 
-/** A controllers manager whose form and print controllers are plain, inspectable stubs. */
-function controllersStub(mode: FormMode) {
+/** A controllers manager whose form and print controllers are plain, inspectable fakes. */
+function controllersFake(mode: FormMode) {
     const formController = {
-        form: stubForm(mode),
+        form: fakeForm(mode),
         setForm(this: { form: FormModel<any> }, form: FormModel<any>) { this.form = form; }
     };
 
@@ -131,7 +131,7 @@ describe("PrintService", () => {
     });
 
     describe("print", () => {
-        /** The controllers are only reached after the copy has been resolved and checked, so a stub suffices. */
+        /** The controllers are only reached after the copy has been resolved and checked, so a fake suffices. */
         const controllers = {} as IControllerManager;
 
         it("refuses a copy id the form does not publish", async () => {
@@ -164,7 +164,7 @@ describe("PrintService", () => {
 
             it.each(["editable", "reviewable"] as const)("is viewable for the duration of the print, when it started out %s", async (mode) => {
                 const item = catalogItem("s438", "front-page");
-                const { controllers, formController, printController } = controllersStub(mode);
+                const { controllers, formController, printController } = controllersFake(mode);
 
                 let modeWhilePrinting: FormMode | undefined;
                 printController.begin.mockImplementation(() => { modeWhilePrinting = formController.form.mode; });
@@ -176,7 +176,7 @@ describe("PrintService", () => {
 
             it.each(["editable", "reviewable"] as const)("restores the original form object once the print finishes, when it started out %s", async (mode) => {
                 const item = catalogItem("s438", "front-page");
-                const { controllers, formController } = controllersStub(mode);
+                const { controllers, formController } = controllersFake(mode);
                 const original = formController.form;
 
                 await service.print(controllers, item, { profileId: allPagesProfileId });
@@ -186,7 +186,7 @@ describe("PrintService", () => {
 
             it("leaves a form already viewable alone, rather than replacing it and back again", async () => {
                 const item = catalogItem("s438", "front-page");
-                const { controllers, formController } = controllersStub("viewable");
+                const { controllers, formController } = controllersFake("viewable");
                 const original = formController.form;
                 const setForm = vi.spyOn(formController, "setForm");
 

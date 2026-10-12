@@ -1,30 +1,21 @@
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 import { IRuleIssue, RuleIssueSeverity } from "@forms/core";
 
 import { ValidationContents } from "../../src/components/validation/validation-contents";
-import { controllersFor, issue, IStubPage } from "../fixtures/validation-issues";
+import { controllersFor, issue, IFakePage } from "../fixtures/validation-issues";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-const record: IStubPage = { ids: ["record-1"], title: "Record Page" };
-const front: IStubPage = { ids: ["front-1", "front-2"], title: "Front Page" };
+const record: IFakePage = { ids: ["record-1"], title: "Record Page" };
+const front: IFakePage = { ids: ["front-1", "front-2"], title: "Front Page" };
 
 const firstName = issue({ field: { id: "f1", label: "First Name", name: "first-name" }, message: "Person First Name is required", page: record, pageId: "record-1", section: "Person Section" });
 const lastName = issue({ field: { id: "f2", label: "Last Name", name: "last-name" }, message: "Person Last Name is required", page: record, pageId: "record-1", section: "Person Section" });
 const routeType = issue({ field: { id: "f3", label: "RT. Type", name: "route-type" }, message: "Route Category is required", page: record, pageId: "record-1", section: "Route Section" });
 const unusual = issue({ field: { id: "f4", label: "RT. # / Name", name: "route-number" }, message: "Route number looks unusual", page: record, pageId: "record-1", section: "Route Section", severity: RuleIssueSeverity.warning });
 
-const mounted: Array<() => void> = [];
-
-function mount(issues: ReadonlyArray<IRuleIssue>, pages: ReadonlyArray<IStubPage> = [record], onClose = vi.fn()) {
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(ValidationContents, { controllers: controllersFor(pages), issues, onClose })));
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+function mount(issues: ReadonlyArray<IRuleIssue>, pages: ReadonlyArray<IFakePage> = [record], onClose = vi.fn()) {
+    const { container } = mountElement(createElement(ValidationContents, { controllers: controllersFor(pages), issues, onClose }));
 
     return container;
 }
@@ -33,10 +24,6 @@ function mount(issues: ReadonlyArray<IRuleIssue>, pages: ReadonlyArray<IStubPage
 function listed(container: HTMLElement): Array<string> {
     return Array.from(container.querySelectorAll(".list-group-item")).map(row => (row.querySelector(".fw-semibold") ?? row).textContent!.trim());
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("ValidationContents", () => {
     it("is titled Validation, since it lists warnings as well as errors", () => {

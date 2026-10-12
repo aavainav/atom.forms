@@ -6,7 +6,7 @@ import { OptionFieldModel } from "../../../src/models/option-field";
 import { RuleIssueSeverity } from "../../../src/validation/rule-issue";
 import { StringFieldModel } from "../../../src/models/string-field";
 import { chargeFields, violatorFields } from "../../fixtures/citation-form";
-import { stubRuleContext, stubRuleContextFor } from "../../fixtures/rule-context";
+import { fakeRuleContext, fakeRuleContextFor } from "../../fixtures/rule-context";
 
 function option(value: string): OptionFieldModel {
     return new OptionFieldModel({ label: "Offense code", name: "offense-code", value: "" }).setValue({ value, description: value });
@@ -21,18 +21,18 @@ describe("FieldConditionRule", () => {
         const rule = FieldConditionRule.oneOf(chargeFields.offenseCode, ["1"], "Must be 1");
 
         it("passes a field holding one of the codes", () => {
-            expect(rule.validate(stubRuleContext(option("1")))).toEqual([]);
+            expect(rule.validate(fakeRuleContext(option("1")))).toEqual([]);
         });
 
         it("reports a field holding any other code, against that field", () => {
             const field = option("2");
 
-            expect(rule.validate(stubRuleContext(field))).toEqual([expect.objectContaining({ field, message: "Must be 1", severity: RuleIssueSeverity.error })]);
+            expect(rule.validate(fakeRuleContext(field))).toEqual([expect.objectContaining({ field, message: "Must be 1", severity: RuleIssueSeverity.error })]);
         });
 
         /** A blank box is the required rule's concern, not this rule's. */
         it("passes a blank field", () => {
-            expect(rule.validate(stubRuleContext(new OptionFieldModel({ label: "Offense code", name: "offense-code", value: "" })))).toEqual([]);
+            expect(rule.validate(fakeRuleContext(new OptionFieldModel({ label: "Offense code", name: "offense-code", value: "" })))).toEqual([]);
         });
     });
 
@@ -40,11 +40,11 @@ describe("FieldConditionRule", () => {
         const rule = FieldConditionRule.noneOf(chargeFields.offenseCode, ["24"], "Not 24", RuleIssueSeverity.warning);
 
         it("passes a field holding none of the codes", () => {
-            expect(rule.validate(stubRuleContext(option("08")))).toEqual([]);
+            expect(rule.validate(fakeRuleContext(option("08")))).toEqual([]);
         });
 
         it("reports a field holding one, at the severity given", () => {
-            expect(rule.validate(stubRuleContext(option("24")))).toEqual([expect.objectContaining({ severity: RuleIssueSeverity.warning })]);
+            expect(rule.validate(fakeRuleContext(option("24")))).toEqual([expect.objectContaining({ severity: RuleIssueSeverity.warning })]);
         });
     });
 
@@ -52,11 +52,11 @@ describe("FieldConditionRule", () => {
         const rule = FieldConditionRule.blank(chargeFields.offenseDescription, "Leave it blank");
 
         it("passes a blank field", () => {
-            expect(rule.validate(stubRuleContext(text("")))).toEqual([]);
+            expect(rule.validate(fakeRuleContext(text("")))).toEqual([]);
         });
 
         it("reports a filled one", () => {
-            expect(rule.validate(stubRuleContext(text("Speeding")))).toEqual([expect.objectContaining({ message: "Leave it blank" })]);
+            expect(rule.validate(fakeRuleContext(text("Speeding")))).toEqual([expect.objectContaining({ message: "Leave it blank" })]);
         });
     });
 
@@ -68,7 +68,7 @@ describe("FieldConditionRule", () => {
             "Only for Dana"
         ).when(new FieldValueCondition(chargeFields.offenseDescription, ComparisonOperator.isNotEmpty));
 
-        const context = (name: string, description: string) => stubRuleContextFor([
+        const context = (name: string, description: string) => fakeRuleContextFor([
             [chargeFields.offenseCode, option("1")],
             [violatorFields.firstName, text(name)],
             [chargeFields.offenseDescription, text(description)]
@@ -80,7 +80,7 @@ describe("FieldConditionRule", () => {
     });
 
     it("reports nothing when its field cannot be resolved", () => {
-        expect(FieldConditionRule.oneOf(chargeFields.offenseCode, ["1"]).validate(stubRuleContext(undefined))).toEqual([]);
+        expect(FieldConditionRule.oneOf(chargeFields.offenseCode, ["1"]).validate(fakeRuleContext(undefined))).toEqual([]);
     });
 
     it("is evaluated once for the form only when its field is in a shared section", () => {

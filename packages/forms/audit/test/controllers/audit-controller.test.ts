@@ -5,8 +5,8 @@ import { AuditController, editQuietPeriod, getAuditController, maxPendingRecords
 import type { IAuditController } from "../../src/controllers/audit-controller";
 
 import type { AuditRecord } from "../../src/models/audit-record";
-import { failingRule, stubForm } from "../fixtures/stub-form";
-import type { IStubFormOptions } from "../fixtures/stub-form";
+import { failingRule, fakeForm } from "../fixtures/fake-form";
+import type { IFakeFormOptions } from "../fixtures/fake-form";
 
 const now = 1_700_000_000_000;
 
@@ -17,10 +17,10 @@ interface IWatch {
 }
 
 /** Loads a form into a manager and starts listening to the audit controller it creates. `arrival` is how the manager was told the form arrives, as the report viewer does. */
-function watch(data: object = { name: "Dana" }, options?: IStubFormOptions, arrival?: FormArrival): IWatch {
+function watch(data: object = { name: "Dana" }, options?: IFakeFormOptions, arrival?: FormArrival): IWatch {
     const manager = new ControllerManager();
     manager.setArrival(arrival);
-    manager.loadForm(stubForm(data, options));
+    manager.loadForm(fakeForm(data, options));
 
     const audit = getAuditController(manager);
     const records: Array<AuditRecord> = [];
@@ -29,13 +29,13 @@ function watch(data: object = { name: "Dana" }, options?: IStubFormOptions, arri
     return { audit, manager, records };
 }
 
-function edit(manager: ControllerManager, data: object, options?: IStubFormOptions): void {
-    manager.getFormController().setForm(stubForm(data, options));
+function edit(manager: ControllerManager, data: object, options?: IFakeFormOptions): void {
+    manager.getFormController().setForm(fakeForm(data, options));
 }
 
 /** Makes an update naming what it was, the way a drop or the violations panel does. */
-function reasonedEdit(manager: ControllerManager, data: object, reason: FormActivity, options?: IStubFormOptions): void {
-    manager.getFormController().update({ update: () => stubForm(data, options), reason });
+function reasonedEdit(manager: ControllerManager, data: object, reason: FormActivity, options?: IFakeFormOptions): void {
+    manager.getFormController().update({ update: () => fakeForm(data, options), reason });
 }
 
 function kinds(records: ReadonlyArray<AuditRecord>): Array<string> {
@@ -97,13 +97,13 @@ describe("AuditController", () => {
         it("records the form being opened, stamped with its identity and the time", () => {
             const { records } = watch();
 
-            expect(records).toEqual([{ at: now, id: expect.any(String), form: { id: "form-1", name: "Stub Form", revision: 0, version: "1.0" }, kind: "form-opened", mode: "editable", role: "viewer", status: "draft" }]);
+            expect(records).toEqual([{ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, kind: "form-opened", mode: "editable", role: "viewer", status: "draft" }]);
         });
 
         it("stamps every record with how the user stands to the report, as the host set it before loading", () => {
             const manager = new ControllerManager();
             manager.setRole("reviewer");
-            manager.loadForm(stubForm({ name: "Dana" }));
+            manager.loadForm(fakeForm({ name: "Dana" }));
             const records: Array<AuditRecord> = [];
             getAuditController(manager).onRecord(record => records.push(record));
 
@@ -122,7 +122,7 @@ describe("AuditController", () => {
 
         it("holds what was raised before anything listened for the first listener, in order", () => {
             const manager = new ControllerManager();
-            manager.loadForm(stubForm());
+            manager.loadForm(fakeForm());
             const audit = getAuditController(manager);
             audit.recordSaved();
 
@@ -134,7 +134,7 @@ describe("AuditController", () => {
 
         it("does not replay held records to a second listener", () => {
             const manager = new ControllerManager();
-            manager.loadForm(stubForm());
+            manager.loadForm(fakeForm());
             const audit = getAuditController(manager);
             audit.onRecord(() => { });
 
@@ -147,11 +147,11 @@ describe("AuditController", () => {
         /** A host that reuses one manager remounts its recorder for each form, so a form loaded in between must still be heard. */
         it("holds what was raised while nothing was listening for the next listener, as when a recorder is remounted", () => {
             const manager = new ControllerManager();
-            manager.loadForm(stubForm());
+            manager.loadForm(fakeForm());
             const audit = getAuditController(manager);
             audit.onRecord(() => { }).remove();
 
-            manager.loadForm(stubForm({ name: "Riley" }, { id: "form-2" }));
+            manager.loadForm(fakeForm({ name: "Riley" }, { id: "form-2" }));
 
             const later: Array<AuditRecord> = [];
             audit.onRecord(record => later.push(record));
@@ -161,7 +161,7 @@ describe("AuditController", () => {
 
         it("holds no more than the latest few while nothing is listening", () => {
             const manager = new ControllerManager();
-            manager.loadForm(stubForm());
+            manager.loadForm(fakeForm());
             const audit = getAuditController(manager);
 
             for (let count = 0; count < maxPendingRecords + 50; count++) {
@@ -178,7 +178,7 @@ describe("AuditController", () => {
         it("records a different form loaded into the same manager", () => {
             const { manager, records } = watch();
 
-            manager.loadForm(stubForm({ name: "Riley" }, { id: "form-2" }));
+            manager.loadForm(fakeForm({ name: "Riley" }, { id: "form-2" }));
 
             expect(records.map(record => [record.kind, record.form.id])).toEqual([["form-opened", "form-1"], ["form-closed", "form-1"], ["form-opened", "form-2"]]);
         });
@@ -243,7 +243,7 @@ describe("AuditController", () => {
             const { manager, records } = watch();
 
             manager.setArrival({ kind: "started", formId: "form-2", reason: "new" });
-            manager.loadForm(stubForm({ name: "Riley" }, { id: "form-2" }));
+            manager.loadForm(fakeForm({ name: "Riley" }, { id: "form-2" }));
 
             expect(records.map(record => [record.kind, record.form.id])).toEqual([
                 ["form-opened", "form-1"],
@@ -259,7 +259,7 @@ describe("AuditController", () => {
 
             audit.recordClosed();
 
-            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Stub Form", revision: 0, version: "1.0" }, isDirty: true, kind: "form-closed", mode: "reviewable", role: "viewer", status: "inReview" });
+            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, isDirty: true, kind: "form-closed", mode: "reviewable", role: "viewer", status: "inReview" });
         });
 
         it("records edits still pending first", () => {
@@ -276,7 +276,7 @@ describe("AuditController", () => {
 
             audit.recordClosed();
             audit.recordClosed();
-            manager.loadForm(stubForm({ name: "Riley" }, { id: "form-2" }));
+            manager.loadForm(fakeForm({ name: "Riley" }, { id: "form-2" }));
             audit.recordClosed();
 
             expect(records.map(record => [record.kind, record.form.id])).toEqual([
@@ -331,7 +331,7 @@ describe("AuditController", () => {
 
         it("keeps the history that was loaded for the report when it is opened again", () => {
             const { audit, manager } = watch();
-            const loaded: AuditRecord = { at: 1, form: { id: "form-0", name: "Stub Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };
+            const loaded: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };
             audit.load([loaded]);
 
             manager.close();
@@ -344,7 +344,7 @@ describe("AuditController", () => {
             const { manager, records } = watch();
 
             manager.close();
-            manager.loadForm(stubForm({ name: "Riley" }, { id: "form-2" }));
+            manager.loadForm(fakeForm({ name: "Riley" }, { id: "form-2" }));
             manager.reopen();
 
             expect(records.map(record => [record.kind, record.form.id])).toEqual([
@@ -370,7 +370,7 @@ describe("AuditController", () => {
 
             edit(manager, { name: "Dana" }, { status: "issued" });
 
-            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Stub Form", revision: 0, version: "1.0" }, from: "draft", kind: "status-changed", role: "viewer", to: "issued" });
+            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, from: "draft", kind: "status-changed", role: "viewer", to: "issued" });
         });
 
         it("records the edits made before it first", () => {
@@ -400,7 +400,7 @@ describe("AuditController", () => {
 
             edit(manager, { name: "Dana" }, { history: [submit], status: "inReview" });
 
-            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Stub Form", revision: 0, version: "1.0" }, from: "draft", kind: "workflow-transition", role: "viewer", to: "inReview", transition: "submit" });
+            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, from: "draft", kind: "workflow-transition", role: "viewer", to: "inReview", transition: "submit" });
         });
 
         it("records it instead of a change of status, since the transition is what changed it", () => {
@@ -485,7 +485,7 @@ describe("AuditController", () => {
 
             vi.advanceTimersByTime(1);
 
-            expect(records[1]).toEqual({ at: now + editQuietPeriod, id: expect.any(String), fields: ["name"], form: { id: "form-1", name: "Stub Form", revision: 0, version: "1.0" }, kind: "fields-edited", role: "viewer" });
+            expect(records[1]).toEqual({ at: now + editQuietPeriod, id: expect.any(String), fields: ["name"], form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, kind: "fields-edited", role: "viewer" });
         });
 
         it("records a burst of edits as one", () => {
@@ -555,7 +555,7 @@ describe("AuditController", () => {
             const { manager, records } = watch({ name: "Dana" });
             edit(manager, { name: "Riley" });
 
-            manager.loadForm(stubForm({}, { id: "form-2" }));
+            manager.loadForm(fakeForm({}, { id: "form-2" }));
 
             expect(records.map(record => [record.kind, record.form.id])).toEqual([
                 ["form-opened", "form-1"],
@@ -572,7 +572,7 @@ describe("AuditController", () => {
 
             reasonedEdit(manager, { city: "Aiken", name: "Riley" }, { kind: "dropped", type: "person" });
 
-            expect(records[1]).toEqual({ at: now, id: expect.any(String), fields: ["name"], form: { id: "form-1", name: "Stub Form", revision: 0, version: "1.0" }, kind: "dropped", role: "viewer", type: "person" });
+            expect(records[1]).toEqual({ at: now, id: expect.any(String), fields: ["name"], form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, kind: "dropped", role: "viewer", type: "person" });
         });
 
         it("does not wait out the quiet period", () => {
@@ -622,7 +622,7 @@ describe("AuditController", () => {
 
             reasonedEdit(manager, { name: "Riley" }, { kind: "test-changed", note: "hello" });
 
-            expect(records[1]).toEqual({ at: now, id: expect.any(String), fields: ["name"], form: { id: "form-1", name: "Stub Form", revision: 0, version: "1.0" }, kind: "test-changed", note: "hello", role: "viewer" });
+            expect(records[1]).toEqual({ at: now, id: expect.any(String), fields: ["name"], form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, kind: "test-changed", note: "hello", role: "viewer" });
         });
 
         it("records edits made before it first", () => {
@@ -637,7 +637,7 @@ describe("AuditController", () => {
         it("records nothing for an update that names nothing", () => {
             const { manager, records } = watch({ name: "Dana" });
 
-            manager.getFormController().update({ update: () => stubForm({ name: "Riley" }) });
+            manager.getFormController().update({ update: () => fakeForm({ name: "Riley" }) });
 
             expect(kinds(records)).toEqual(["form-opened"]);
         });
@@ -649,7 +649,7 @@ describe("AuditController", () => {
 
             reporter(manager).report("hello");
 
-            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Stub Form", revision: 0, version: "1.0" }, kind: "test-reported", note: "hello", role: "viewer" });
+            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, kind: "test-reported", note: "hello", role: "viewer" });
         });
 
         it("attributes it to the user", () => {
@@ -715,7 +715,7 @@ describe("AuditController", () => {
 
             manager.getPrintController().begin({ layout: "side-by-side" });
 
-            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Stub Form", revision: 0, version: "1.0" }, kind: "print-started", layout: "side-by-side", role: "viewer" });
+            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, kind: "print-started", layout: "side-by-side", role: "viewer" });
         });
 
         it("records nothing for ending a print that never began", () => {
@@ -901,7 +901,7 @@ describe("AuditController", () => {
         it("attributes the form being opened when the user was set before the form was loaded", () => {
             const manager = new ControllerManager();
             manager.setUser(rivera);
-            manager.loadForm(stubForm());
+            manager.loadForm(fakeForm());
             const records: Array<AuditRecord> = [];
             getAuditController(manager).onRecord(record => records.push(record));
 
@@ -929,8 +929,8 @@ describe("AuditController", () => {
     });
 
     describe("session snapshots", () => {
-        const loaded: AuditRecord = { at: 1, form: { id: "form-0", name: "Stub Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };
-        const raisedBefore: AuditRecord = { at: 2, form: { id: "form-0", name: "Stub Form", revision: 0, version: "1.0" }, id: "raised-1", kind: "validated", fields: [], issueCount: 0, role: "author" };
+        const loaded: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };
+        const raisedBefore: AuditRecord = { at: 2, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "raised-1", kind: "validated", fields: [], issueCount: 0, role: "author" };
 
         it("keeps the records the session raised", () => {
             const { audit } = watch();
@@ -959,7 +959,7 @@ describe("AuditController", () => {
     });
 
     describe("history", () => {
-        const loaded: AuditRecord = { at: 1, by: { id: "9", name: "Lt. Osei" }, form: { id: "form-0", name: "Stub Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "reviewer" };
+        const loaded: AuditRecord = { at: 1, by: { id: "9", name: "Lt. Osei" }, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "reviewer" };
 
         it("holds what has been raised, in order", () => {
             const { audit } = watch();
@@ -1014,7 +1014,7 @@ describe("AuditController", () => {
             const { audit, manager } = watch();
             audit.load([loaded]);
 
-            manager.loadForm(stubForm({ name: "Riley" }, { id: "form-2" }));
+            manager.loadForm(fakeForm({ name: "Riley" }, { id: "form-2" }));
 
             expect(audit.history.map(record => [record.kind, record.form.id])).toEqual([["form-opened", "form-2"]]);
         });
@@ -1022,7 +1022,7 @@ describe("AuditController", () => {
         it("keeps the records of a form that was replaced in the session, for whoever is writing them, and out of the history", () => {
             const { audit, manager } = watch();
 
-            manager.loadForm(stubForm({ name: "Riley" }, { id: "form-2" }));
+            manager.loadForm(fakeForm({ name: "Riley" }, { id: "form-2" }));
 
             expect(audit.session.map(record => record.form.id)).toEqual(["form-1", "form-1", "form-2"]);
             expect(audit.history.map(record => record.form.id)).toEqual(["form-2"]);

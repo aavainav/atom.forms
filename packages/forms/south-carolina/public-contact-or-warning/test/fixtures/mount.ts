@@ -1,17 +1,12 @@
 import { act, createElement, ComponentType } from "react";
-import { createRoot } from "react-dom/client";
 import { vi, Mock } from "vitest";
+import { fakeServices, mount } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ISectionBinding, FieldDefinition, FieldModel, SectionDefinition, SectionModel, TValueType } from "@forms/core";
-import { IServiceCollection } from "@shrub/core";
 
 import { RecordPageModel } from "../../src/models/record-page/record-page";
 import { IPublicContactOrWarningService } from "../../src/services";
 import { createForm } from "./form";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-const mounted: Array<() => void> = [];
 
 /** Every value list loader answers with no options; the tests here are about the boxes, not the lists. */
 const service = {
@@ -22,13 +17,7 @@ const service = {
     getVehicleMakeOptions: async () => [],
     getVehicleModelOptions: async () => []
 };
-const registry = new Map<unknown, unknown>([[IPublicContactOrWarningService, service]]);
-const services = { get: (key: unknown) => registry.get(key) } as IServiceCollection;
-
-/** Unmounts everything mounted since the last call. */
-export function unmountAll(): void {
-    mounted.splice(0).forEach(unmount => unmount());
-}
+const services = fakeServices([[IPublicContactOrWarningService, service]]);
 
 /** A section as mounted: its definition, the section instance it was drawn from, and what it wrote back. */
 export interface IMountedSection<TSection extends SectionModel> {
@@ -55,16 +44,7 @@ export async function mountRecordSection<TSection extends SectionModel>(
     const update = vi.fn<ISectionBinding<TSection>["update"]>();
     const binding: ISectionBinding<TSection> = { sectionDefinition: definition, get: () => section, setValue, update };
 
-    const container = document.createElement("div");
-    document.body.append(container);
-
-    const root = createRoot(container);
-    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(component, { binding }))));
-
-    mounted.push(() => {
-        act(() => root.unmount());
-        container.remove();
-    });
+    mount(createElement(ServicesContext.Provider, { value: services }, createElement(component, { binding })));
 
     return { definition, section, setValue, update, applyLastUpdate: () => update.mock.lastCall![0].update(section) };
 }

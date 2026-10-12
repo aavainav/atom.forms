@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Rule } from "../../src/validation/rule";
 import { RuleCollection } from "../../src/validation/rule-collection";
 
-/** The collection never evaluates a rule, so a stub keeps the test about the collection. */
+/** The collection never evaluates a rule, so a fake keeps the test about the collection. */
 function rule(name: string): Rule {
     return { name } as Rule;
 }

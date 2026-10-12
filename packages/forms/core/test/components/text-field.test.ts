@@ -1,14 +1,12 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { mount } from "@common/testing";
 
 import { dateMask, zipCodeMask } from "../../src/components/field-input/input-mask";
 import FTextField from "../../src/components/fields/text-field";
 import { StringFieldModel } from "../../src/models/string-field";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 /** Types into an input the way a user would; React ignores a value set straight on the element. */
 function type(input: HTMLInputElement, value: string): void {
@@ -76,29 +74,21 @@ describe("FTextField", () => {
 
     it("forwards a change straight through, unconverted", () => {
         const onChange = vi.fn();
-        const container = document.createElement("div");
-        const root = createRoot(container);
-
-        act(() => root.render(createElement(FTextField, { field, onChange })));
+        const { container } = mount(createElement(FTextField, { field, onChange }));
         type(container.querySelector("input")!, "Dana");
 
         expect(onChange).toHaveBeenCalledWith("Dana");
-        act(() => root.unmount());
     });
 
     describe("a mask", () => {
         it("fills the mask's shape as it is typed, and hands back what the box shows", () => {
             const onChange = vi.fn();
-            const container = document.createElement("div");
-            const root = createRoot(container);
-
-            act(() => root.render(createElement(FTextField, { field, mask: dateMask("MM/dd/yyyy"), onChange })));
+            const { container } = mount(createElement(FTextField, { field, mask: dateMask("MM/dd/yyyy"), onChange }));
             const input = container.querySelector("input")!;
             type(input, "10062026");
 
             expect(input.value).toBe("10/06/2026");
             expect(onChange).toHaveBeenLastCalledWith("10/06/2026");
-            act(() => root.unmount());
         });
 
         it("offers a numeric keypad and stops at the mask's length", () => {

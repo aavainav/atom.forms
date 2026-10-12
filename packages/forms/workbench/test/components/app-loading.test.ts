@@ -1,26 +1,14 @@
-import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { describe, expect, it } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import AppLoading from "../../src/components/app-loading";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-const mounted: Array<() => void> = [];
-
 function mount(): HTMLElement {
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(AppLoading)));
-    mounted.push(() => act(() => root.unmount()));
+    const { container } = mountElement(createElement(AppLoading));
 
     return container;
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("AppLoading", () => {
     it("shows a spinner", () => {

@@ -1,12 +1,10 @@
 import { act, createElement } from "react";
 import type { Root } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { IModuleConfigurator, IModuleInitializer, IServiceRegistration } from "@shrub/core";
 
 import { IReactConfiguration, IReactRootService, ReactModule } from "../src/index";
 import type { IReactConfiguration as ReactConfiguration, IReactRootService as ReactRootService } from "../src/index";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 /** Initializes the module against a config that keeps the factory it registers, and gives back the configuration it makes. */
 function initialize(module: ReactModule) {
@@ -39,10 +37,6 @@ function addRootElement(): HTMLElement {
 async function configure(module: ReactModule, next: () => Promise<void> = async () => undefined): Promise<void> {
     await act(async () => { await module.configure({ next } as IModuleConfigurator); });
 }
-
-afterEach(() => {
-    document.body.innerHTML = "";
-});
 
 describe("ReactModule", () => {
     it("is named for what it does", () => {

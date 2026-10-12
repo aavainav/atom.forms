@@ -1,18 +1,11 @@
-import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it } from "vitest";
-import { ServicesContext } from "@common/react";
+import { createElement } from "react";
+import { describe, expect, it } from "vitest";
 import { ISectionBinding, OptionFieldModel, StringFieldModel } from "@forms/core";
-import type { IServiceCollection } from "@shrub/core";
 
 import { PassengerRows } from "../../src/components/passenger-rows";
 import { PassengersSectionModel } from "../../src/models/person-page/passengers-section";
-import { ITR310Service } from "../../src/services";
 import { createForm } from "../fixtures/form";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-const mounted: Array<() => void> = [];
+import { mountWithService } from "../fixtures/mount";
 
 /** Binds the four passenger rows of a real, freshly-built form's first person page. */
 async function mount(canTypeUnitNumber?: boolean) {
@@ -27,7 +20,7 @@ async function mount(canTypeUnitNumber?: boolean) {
     }));
 
     const noOptions = async () => [];
-    const registry = new Map<unknown, unknown>([[ITR310Service, {
+    const { container } = await mountWithService(createElement(PassengerRows, { canTypeUnitNumber, rows }), {
         getAirBagDeploymentOptions: noOptions,
         getEjectionOptions: noOptions,
         getGenderOptions: noOptions,
@@ -36,26 +29,13 @@ async function mount(canTypeUnitNumber?: boolean) {
         getMedicalFacilityTransportOptions: noOptions,
         getRestraintDeviceOptions: noOptions,
         getSafetyEquipmentUseOptions: noOptions
-    }]]);
-    const services = { get: (service: unknown) => registry.get(service) } as IServiceCollection;
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(PassengerRows, { canTypeUnitNumber, rows }))));
-    // the coded fields' options load after the first render, even from a load() that resolves synchronously
-    await act(async () => { await Promise.resolve(); });
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    });
 
     return { container, headerSection: sections[0], sections };
 }
 
 /** The input rendered for a field, by its id. */
 const inputFor = (id: string | undefined) => document.getElementById(id!) as HTMLInputElement;
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("PassengerRows", () => {
     it("prints each column's label once, in a header row, instead of repeating it on every passenger row", async () => {

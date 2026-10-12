@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mount as mountElement, settle, waitFor } from "@common/testing";
 
 import FFieldSelect from "../../src/components/field-select/field-select";
 import type { IOptionValue } from "../../src/models/field";
@@ -15,8 +15,6 @@ const popper = vi.hoisted(() => {
 
 vi.mock("@popperjs/core", () => ({ createPopper: popper.createPopper }));
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 type Props = Parameters<typeof FFieldSelect>[0];
 
 const alpha: IOptionValue = { value: "A", description: "Alpha" };
@@ -24,19 +22,11 @@ const bravo: IOptionValue = { value: "B", description: "Bravo" };
 const charlie: IOptionValue = { value: "C", description: "Charlie" };
 const options = [alpha, bravo, charlie];
 
-const mounted: Array<() => void> = [];
-
 function mount(props: Partial<Props> = {}) {
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    const render = (next: Partial<Props> = props): void => {
-        act(() => root.render(createElement(FFieldSelect, { options, ...next })));
-    };
-
-    render();
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    const select = (next: Partial<Props>) => createElement(FFieldSelect, { options, ...next });
+    const mounted = mountElement(select(props));
+    const { container } = mounted;
+    const render = (next: Partial<Props> = props): void => mounted.render(select(next));
 
     return {
         container,
@@ -46,14 +36,6 @@ function mount(props: Partial<Props> = {}) {
         optionTexts: () => Array.from(container.querySelectorAll(".f-field-select__dropdown-item")).map(item => item.textContent),
         optionLink: (text: string) => Array.from(container.querySelectorAll<HTMLElement>(".f-field-select__dropdown-item")).find(item => item.textContent === text)!
     };
-}
-
-/** Lets the options load, which takes a couple of turns of the microtask queue. */
-async function settle(): Promise<void> {
-    await act(async () => {
-        await Promise.resolve();
-        await Promise.resolve();
-    });
 }
 
 /** Opens the menu, and waits for its options to load. */
@@ -76,10 +58,6 @@ beforeEach(() => {
     popper.createPopper.mockClear();
     popper.instance.destroy.mockClear();
     popper.instance.update.mockClear();
-});
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
 });
 
 describe("FFieldSelect", () => {
@@ -129,12 +107,10 @@ describe("FFieldSelect", () => {
         });
 
         it("refuses a list of values when it takes only one", () => {
-            const container = document.createElement("div");
-            const root = createRoot(container);
             const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
             try {
-                expect(() => act(() => root.render(createElement(FFieldSelect, { options, value: [alpha] })))).toThrow("multiple must be true if value is an array.");
+                expect(() => mountElement(createElement(FFieldSelect, { options, value: [alpha] }))).toThrow("multiple must be true if value is an array.");
             } finally {
                 error.mockRestore();
             }
@@ -362,9 +338,7 @@ describe("FFieldSelect", () => {
             const select = mount({ id: "make", searchable: true });
             await open(select);
 
-            await act(async () => { await new Promise(resolve => setTimeout(resolve, 50)); });
-
-            expect(document.activeElement).toBe(searchBox(select));
+            await waitFor(() => document.activeElement === searchBox(select), "The search box never took the cursor.");
         });
     });
 

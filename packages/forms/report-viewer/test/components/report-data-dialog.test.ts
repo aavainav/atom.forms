@@ -1,11 +1,9 @@
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import { ReportDataDialog } from "../../src/components/options/report-data-dialog";
 import type { IReportDataTab } from "../../src/components/options/report-data-dialog";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const tabs: ReadonlyArray<IReportDataTab> = [
     { id: "data", title: "Report data", json: "{ \"name\": \"Dana\" }" },
@@ -13,14 +11,8 @@ const tabs: ReadonlyArray<IReportDataTab> = [
     { id: "comments", title: "Comments", json: "[ \"wrong date\" ]" }
 ];
 
-const mounted: Array<() => void> = [];
-
 function mount(onChange: (tab: IReportDataTab) => void = () => undefined): HTMLElement {
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(ReportDataDialog, { tabs, onChange })));
-    mounted.push(() => act(() => root.unmount()));
+    const { container } = mountElement(createElement(ReportDataDialog, { tabs, onChange }));
 
     return container;
 }
@@ -28,10 +20,6 @@ function mount(onChange: (tab: IReportDataTab) => void = () => undefined): HTMLE
 function tab(container: HTMLElement, title: string): HTMLElement {
     return Array.from(container.querySelectorAll<HTMLElement>(".nav-link")).find(link => link.textContent === title)!;
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("ReportDataDialog", () => {
     it("lists a tab for each kind of data, in order", () => {

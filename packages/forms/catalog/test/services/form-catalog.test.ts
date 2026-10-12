@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { IFormCatalogItem } from "../../src/services/form-catalog";
 import { FormCatalogService } from "../../src/services/form-catalog";
 
-/** A catalog item is only ever stored and handed back before `get` resolves it, so a stub `load` that's never meant to run is enough. */
+/** A catalog item is only ever stored and handed back before `get` resolves it, so a fake `load` that's never meant to run is enough. */
 function item(name: string, version: string, description: string = name): IFormCatalogItem {
     return {
         name,

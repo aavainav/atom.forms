@@ -4,7 +4,7 @@ import { StringFieldModel } from "../../src/models/string-field";
 import { DateRangeFieldRule } from "../../src/validation/rules/date-range-field-rule";
 import { formatIsoDate, formatMilitaryTime, formatUsDate, militaryTimePattern } from "../../src/utils/date-time-format";
 import { violatorFields } from "../fixtures/citation-form";
-import { stubRuleContext } from "../fixtures/rule-context";
+import { fakeRuleContext } from "../fixtures/rule-context";
 
 /** A day early in the month and the year, so a part that is not padded shows. */
 const earlyMorning = new Date(2026, 0, 5, 7, 3);
@@ -14,7 +14,7 @@ function isParsedAsBefore2026(text: string): boolean {
     const rule = DateRangeFieldRule.notBefore(violatorFields.firstName, new Date(Date.UTC(2026, 0, 1)), "Too early");
     const field = new StringFieldModel({ label: "Date", name: "date", value: "" }).setValue(text);
 
-    return rule.validate(stubRuleContext(field)).length > 0;
+    return rule.validate(fakeRuleContext(field)).length > 0;
 }
 
 describe("formatIsoDate", () => {

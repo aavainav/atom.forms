@@ -113,9 +113,9 @@ controller (and, for the layer, the navigation and print controllers) through it
 ## Tests
 
 `yarn test` runs under `jsdom`, since the controller extends core's `Controller` and so loads the barrel. The
-controller tests use a real `ControllerManager` with a **stub form** carrying only `mode`, `getPages`, `getPagesFor`
+controller tests use a real `ControllerManager` with a **fake form** carrying only `mode`, `getPages`, `getPagesFor`
 and `getFieldPlacements` (built in [test/fixtures/review-form.ts](test/fixtures/review-form.ts), with placements
-whose definitions carry only names and titles), and `getPlacementTargets` is tested with plain stub definitions -- no
+whose definitions carry only names and titles), and `getPlacementTargets` is tested with plain fake definitions -- no
 real form tree is needed, because the walk over one lives in core, where it is tested against the shared fixtures.
 
 The component tests are `.ts` files that render through `createElement` and [test/fixtures/mount.ts](test/fixtures/mount.ts),

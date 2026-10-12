@@ -9,7 +9,7 @@ const fieldLabels: Readonly<Record<string, string>> = { "first-name": "First nam
 const sectionTitles: Readonly<Record<string, string>> = { person: "Person details", vehicle: "Vehicle" };
 
 export interface IPlacementOptions {
-    /** Whether the stub section carries a `count`, the one property that tells a section collection's apart from an ordinary section's. */
+    /** Whether the fake section carries a `count`, the one property that tells a section collection's apart from an ordinary section's. */
     readonly isCollection?: boolean;
     readonly isShared?: boolean;
     readonly pageId?: string;
@@ -56,7 +56,7 @@ export interface IReviewOptions {
     readonly user?: IActor | null;
 }
 
-/** Loads a stub form into a manager and gets its review controller, counting the changes it raises. */
+/** Loads a fake form into a manager and gets its review controller, counting the changes it raises. */
 export function review(options: IReviewOptions = {}) {
     const { mode = "reviewable", pageCount = 1, status = "inReview", user = rivera } = options;
     const pageIds = ["page-1"];

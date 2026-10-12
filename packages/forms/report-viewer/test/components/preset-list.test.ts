@@ -1,11 +1,9 @@
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import { PresetList } from "../../src/components/panel/preset-list";
 import { IReportPreset } from "../../src/services/report-viewer";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const mine: IReportPreset<any> = { data: {}, id: "mine", isPersonal: true, title: "My usual stop" };
 const plain: IReportPreset<any> = { data: {}, id: "plain", title: "Plain" };
@@ -19,15 +17,8 @@ interface IMountOptions {
     readonly selected?: string;
 }
 
-const mounted: Array<() => void> = [];
-
 function mount({ onSelect = () => undefined, presets = [mine, plain, wet, court, dry], selected }: IMountOptions = {}): HTMLElement {
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(PresetList, { onSelect, presets, selected })));
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    const { container } = mountElement(createElement(PresetList, { onSelect, presets, selected }));
 
     return container;
 }
@@ -47,10 +38,6 @@ function search(container: HTMLElement, term: string): void {
         input.dispatchEvent(new Event("input", { bubbles: true }));
     });
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("PresetList", () => {
     it("lists the user's own presets first, under their own heading, then those with no group, then each group in the order the host gave it", () => {

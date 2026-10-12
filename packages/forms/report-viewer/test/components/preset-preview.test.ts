@@ -1,34 +1,21 @@
-import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { describe, expect, it } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import { PresetPreview } from "../../src/components/panel/preset-preview";
 import { IPresetPlan } from "../../src/services/preset";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-const mounted: Array<() => void> = [];
-
 /** A plan as the service hands it over, whose fields are the ones its groups hold. */
 function mount({ groups = [], pages = [], skipped = [] }: Partial<Pick<IPresetPlan, "groups" | "pages" | "skipped">>): HTMLElement {
-    const container = document.createElement("div");
-    const root = createRoot(container);
     const plan: IPresetPlan = { data: {}, fields: groups.flatMap(group => group.fields), groups, pages, skipped };
 
-    act(() => root.render(createElement(PresetPreview, { plan })));
-    mounted.push(() => act(() => root.unmount()));
-
-    return container;
+    return mountElement(createElement(PresetPreview, { plan })).container;
 }
 
 /** The text of the rows and headings, in the order they are listed. */
 function listed(container: HTMLElement): Array<string> {
     return Array.from(container.querySelectorAll(".list-group-item")).map(row => (row.textContent ?? "").replace(/\s+/g, " ").trim());
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("PresetPreview", () => {
     it("says there is nothing to apply when the preset would do nothing and leave nothing alone", () => {

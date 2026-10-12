@@ -37,6 +37,6 @@ Module dependencies: none. Package dependencies: `@shrub/core`, `react-router` (
 
 `yarn test` runs under `jsdom` — `createBrowserRouter` reads the current location off `window`, so the router needs
 one to build against — on `pool: "vmThreads"` per the base config described in
-[../../forms/CLAUDE.md](../../forms/CLAUDE.md). `react-router-module.test.ts` drives the module against a stubbed
+[../../forms/CLAUDE.md](../../forms/CLAUDE.md). `react-router-module.test.ts` drives the module against a fake
 `IServiceRegistration` and asserts on the real router it builds (its `.routes`, `.state.location`,
 `.state.matches`), resetting `window.history` to `/` after each test.

@@ -2,13 +2,13 @@ import { defineWorkflow, withChanges, FormDefinition, FormModel } from "@forms/c
 import type { IWorkflow } from "@forms/core";
 
 /** A form with no pages and one transition of each kind: an effect, needs a comment, needs none open, and another mode. */
-export class WorkflowStubForm extends FormModel<any> {
+export class WorkflowFakeForm extends FormModel<any> {
     public readonly workflow: IWorkflow = testWorkflow;
     public readonly wasStamped: boolean = false;
 }
 
 // registers the form's definition once, at module scope -- Entity.set validates by reference identity
-new FormDefinition("workflow-stub-form", WorkflowStubForm, {});
+new FormDefinition("workflow-fake-form", WorkflowFakeForm, {});
 
 export const testWorkflow: IWorkflow = defineWorkflow({
     id: "test-workflow",
@@ -18,14 +18,14 @@ export const testWorkflow: IWorkflow = defineWorkflow({
     },
     transitions: {
         approve: { from: ["inReview"], guards: ["noOpenComments"], icon: "check2-circle", mode: "reviewable", title: "Approve", to: "approved" },
-        issue: { effect: form => withChanges(form as WorkflowStubForm, { wasStamped: true }), from: ["draft"], icon: "check2-circle", mode: "editable", title: "Issue", to: "issued" },
+        issue: { effect: form => withChanges(form as WorkflowFakeForm, { wasStamped: true }), from: ["draft"], icon: "check2-circle", mode: "editable", title: "Issue", to: "issued" },
         reject: { from: ["inReview"], guards: ["hasOpenComments"], icon: "x-circle", mode: "reviewable", title: "Reject", to: "rejected" },
         submit: { from: ["draft", "rejected"], guards: ["noOpenComments"], icon: "send", mode: "editable", title: "Submit", to: "inReview" }
     },
     version: "2"
 });
 
-/** Builds a fresh stub form. */
-export function createForm(): Promise<WorkflowStubForm> {
-    return new WorkflowStubForm().initialize();
+/** Builds a fresh fake form. */
+export function createForm(): Promise<WorkflowFakeForm> {
+    return new WorkflowFakeForm().initialize();
 }

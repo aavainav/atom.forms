@@ -55,7 +55,7 @@ FormModel      ── PageCollection ── PageModel ── SectionModel ──
 | [src/components/](src/components/) | The `F*` components. See below. |
 | [src/utils/](src/utils/) | `withChanges` (`clone.ts`), `buildClasses`, `useDisposables`, `IFilterable`, `Mutable`, `setOptionWithDependents`, and the date and time formats a form stamps its own boxes with: `formatIsoDate` (`YYYY-MM-DD`), `formatUsDate` (`MM/DD/YYYY`) -- the two orders `DateRangeFieldRule` parses -- `formatMilitaryTime` (`HHmm`) and `militaryTimePattern`, which a time box's rule checks it against -- and `parseFormDate`, which reads either date order back, for `DateRangeFieldRule` and `DateComparisonRule` alike. |
 | [theme/](theme/) | SCSS. `theme/_main.scss` is the entry a host imports. |
-| [test/](test/) | Vitest suites, mirroring `src/`. [test/fixtures/](test/fixtures/) holds the in-memory form and the rule-context stub. Outside `tsconfig.json`'s `include`, so `tsc -b` never sees it. |
+| [test/](test/) | Vitest suites, mirroring `src/`. [test/fixtures/](test/fixtures/) holds the in-memory form and the fake rule context. Outside `tsconfig.json`'s `include`, so `tsc -b` never sees it. |
 
 ## Field models
 
@@ -367,7 +367,7 @@ events get a `dataTransfer` defined on a plain `Event`; layout (`clientWidth` an
 defined on `HTMLElement.prototype` for the length of a test; and `AnimationEvent` is defined before react-dom loads,
 or it takes jsdom for an old browser and listens for the webkit-prefixed animation event. `FFieldSelect` mocks
 `@popperjs/core`, since popper measures layout. `FPageCollection` is driven over a real form and controllers from
-[test/fixtures/citation-form.ts](test/fixtures/citation-form.ts) rather than stubs. Workflow behaviour is driven over
+[test/fixtures/citation-form.ts](test/fixtures/citation-form.ts) rather than fakes. Workflow behaviour is driven over
 [test/fixtures/workflow-form.ts](test/fixtures/workflow-form.ts) (a header and a charge section on one repeating page, with a
 workflow that runs an effect, needs an open comment and locks the charge) and the family presets over
 [`@forms/workflow`'s test/fixtures/preset-forms.ts](../workflow/test/fixtures/preset-forms.ts) (concrete citation and crash forms with no pages), since interpreting a workflow is that package's.
@@ -382,7 +382,7 @@ workflow that runs an effect, needs an open comment and locks the charge) and th
 | Seed field values with `setValue`, never a field model's constructor | A concrete field's `value` class-field initializer runs after the base constructor and overwrites it — see Gotchas |
 | Never call `FormModel.dispose()` in a hook | It clears both registries process-wide. Vitest's per-file isolation already gives each file a fresh tree, which is why `isolate` is left on and the pool is `vmThreads` (a context per file) rather than `isolate: false` |
 | `await` a form's `initialize()` | It is what creates the pages; a form that has only been constructed holds empty page collections |
-| A rule needs no form | `IRuleContext` is `{form, page, getField}` and nothing reads `form` or `page`, so `stubRuleContext(field)` is a complete stand-in. Only `RulesController.validate` needs a real `RuleContext` |
+| A rule needs no form | `IRuleContext` is `{form, page, getField}` and nothing reads `form` or `page`, so `fakeRuleContext(field)` is a complete stand-in. Only `RulesController.validate` needs a real `RuleContext` |
 
 ## Components
 

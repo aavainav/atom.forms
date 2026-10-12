@@ -10,9 +10,9 @@ import type { IReviewComment } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
 import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ISessionSnapshot, ISessionSnapshotStore, ReportViewerService } from "../../src/services/report-viewer";
-import { WorkflowStubForm } from "../fixtures/workflow-form";
+import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
-const noopOption: Pick<IReportViewerOption, "title" | "Component"> = { title: "Stub option", Component: () => null };
+const noopOption: Pick<IReportViewerOption, "title" | "Component"> = { title: "Fake option", Component: () => null };
 
 function record(name: string): IReportData {
     return { name, status: "draft", type: "none", version: "1.0" };
@@ -20,44 +20,44 @@ function record(name: string): IReportData {
 
 const issuedWorkflow: IWorkflowStamp = {
     history: [{ at: 5, by: { id: "officer-1", name: "Officer One" }, from: "draft", role: "author", to: "issued", transition: "issue" }],
-    id: "stub-workflow",
+    id: "fake-workflow",
     version: "1"
 };
 
 /** A form with no pages, enough for `loadForm`; `mapper` is read off a static slot each test sets. */
-class StubFormModel extends FormModel<IReportData> {
-    static mapper: IFormMapper<StubFormModel, IReportData> | undefined = undefined;
-    public readonly mapper: IFormMapper<StubFormModel, IReportData> | undefined = StubFormModel.mapper;
+class FakeFormModel extends FormModel<IReportData> {
+    static mapper: IFormMapper<FakeFormModel, IReportData> | undefined = undefined;
+    public readonly mapper: IFormMapper<FakeFormModel, IReportData> | undefined = FakeFormModel.mapper;
 }
 
-class StubSchema extends Schema {
+class FakeSchema extends Schema {
 }
 
 // registered once, since Entity.set validates by reference identity
-new FormDefinition("stub-form", StubFormModel, {});
+new FormDefinition("fake-form", FakeFormModel, {});
 
-/** Builds a "Stub"@"1.0" catalog item whose `load` resolves StubFormModel/StubSchema without touching real files. */
-function stubCatalogItem(): IFormCatalogItem {
+/** Builds a "Fake"@"1.0" catalog item whose `load` resolves FakeFormModel/FakeSchema without touching real files. */
+function fakeCatalogItem(): IFormCatalogItem {
     return {
-        name: "Stub",
+        name: "Fake",
         description: "",
         type: "none",
         version: "1.0",
-        load: async () => ({ ctor: StubFormModel, schema: StubSchema, component: (() => null) as never })
+        load: async () => ({ ctor: FakeFormModel, schema: FakeSchema, component: (() => null) as never })
     };
 }
 
-/** Wires a spy mapper onto StubFormModel for the life of one test and returns its `populate` spy. */
-function stubMapper(): ReturnType<typeof vi.fn> {
-    const populate = vi.fn(async (form: StubFormModel) => form);
-    StubFormModel.mapper = { extract: () => ({} as IReportData), populate };
+/** Wires a spy mapper onto FakeFormModel for the life of one test and returns its `populate` spy. */
+function fakeMapper(): ReturnType<typeof vi.fn> {
+    const populate = vi.fn(async (form: FakeFormModel) => form);
+    FakeFormModel.mapper = { extract: () => ({} as IReportData), populate };
     return populate;
 }
 
-/** A controller manager over a stub form, which is all the audit and review controllers the bundle is gathered from need. */
-function stubControllers(): ControllerManager {
+/** A controller manager over a fake form, which is all the audit and review controllers the bundle is gathered from need. */
+function fakeControllers(): ControllerManager {
     const controllers = new ControllerManager();
-    controllers.loadForm({ id: "form-1", mode: "editable", name: "Stub", status: "draft", version: "1.0" } as FormModel<any>);
+    controllers.loadForm({ id: "form-1", mode: "editable", name: "Fake", status: "draft", version: "1.0" } as FormModel<any>);
 
     return controllers;
 }
@@ -74,46 +74,46 @@ function createService(catalogItem: IFormCatalogItem): ReportViewerService {
 }
 
 describe("ReportViewerService", () => {
-    const catalogItem = stubCatalogItem();
+    const catalogItem = fakeCatalogItem();
 
     beforeEach(() => {
-        StubFormModel.mapper = undefined;
+        FakeFormModel.mapper = undefined;
     });
 
     describe("loadForm", () => {
         it("resolves the identified form from the catalog and populates it with what the data manager reads", async () => {
-            const populate = stubMapper();
+            const populate = fakeMapper();
             const service = createService(catalogItem);
 
-            const initialForm = await service.loadForm({ name: "Stub", version: "1.0" }, { read: async () => ({ data: record("Stub") }) });
+            const initialForm = await service.loadForm({ name: "Fake", version: "1.0" }, { read: async () => ({ data: record("Fake") }) });
 
-            expect(initialForm.catalogItem.name).toBe("Stub");
-            expect(populate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ data: expect.objectContaining({ name: "Stub" }) }));
+            expect(initialForm.catalogItem.name).toBe("Fake");
+            expect(populate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ data: expect.objectContaining({ name: "Fake" }) }));
         });
 
         it("hands the read's readOnlyFields to the mapper", async () => {
-            const populate = stubMapper();
+            const populate = fakeMapper();
             const service = createService(catalogItem);
 
-            await service.loadForm({ name: "Stub" }, { read: async () => ({ data: record("Stub"), readOnlyFields: { name: true } }) });
+            await service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake"), readOnlyFields: { name: true } }) });
 
             expect(populate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ readOnlyFields: { name: true } }));
         });
 
         it("hands the read's status and workflow history to the mapper", async () => {
-            const populate = stubMapper();
+            const populate = fakeMapper();
             const service = createService(catalogItem);
 
-            await service.loadForm({ name: "Stub" }, { read: async () => ({ data: record("Stub"), status: "issued", workflow: issuedWorkflow }) });
+            await service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake"), status: "issued", workflow: issuedWorkflow }) });
 
             expect(populate).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ status: "issued", workflow: issuedWorkflow }));
         });
 
         it("leaves the form in the status the record was stored with, and with the history it kept", async () => {
-            stubMapper();
+            fakeMapper();
             const service = createService(catalogItem);
 
-            const initialForm = await service.loadForm({ name: "Stub" }, { read: async () => ({ data: record("Stub"), status: "issued", workflow: issuedWorkflow }) });
+            const initialForm = await service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake"), status: "issued", workflow: issuedWorkflow }) });
 
             expect(initialForm.form.status).toBe("issued");
             expect(initialForm.form.history).toEqual(issuedWorkflow.history);
@@ -122,53 +122,53 @@ describe("ReportViewerService", () => {
         it("restores the status even when the form carries no mapper to populate", async () => {
             const service = createService(catalogItem);
 
-            const initialForm = await service.loadForm({ name: "Stub" }, { read: async () => ({ data: record("Stub"), status: "inReview" }) });
+            const initialForm = await service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake"), status: "inReview" }) });
 
             expect(initialForm.form.status).toBe("inReview");
         });
 
         it("keeps the status the form was built with when the read carries none", async () => {
-            stubMapper();
+            fakeMapper();
             const service = createService(catalogItem);
 
-            const initialForm = await service.loadForm({ name: "Stub" }, { read: async () => ({ data: record("Stub") }) });
+            const initialForm = await service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake") }) });
 
             expect(initialForm.form.status).toBe("draft");
             expect(initialForm.form.history).toEqual([]);
         });
 
         it("refuses a record stored with a status no form can have", async () => {
-            stubMapper();
+            fakeMapper();
             const service = createService(catalogItem);
 
-            await expect(service.loadForm({ name: "Stub" }, { read: async () => ({ data: record("Stub"), status: "bogus" as never }) }))
+            await expect(service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake"), status: "bogus" as never }) }))
                 .rejects.toThrowError('"bogus" is not a status a form can have.');
         });
 
         it("builds a form without populating it when there is no data manager", async () => {
-            const populate = stubMapper();
+            const populate = fakeMapper();
             const service = createService(catalogItem);
 
-            await service.loadForm({ name: "Stub" });
+            await service.loadForm({ name: "Fake" });
 
             expect(populate).not.toHaveBeenCalled();
         });
 
         it("builds a form without populating it when the data manager reads nothing", async () => {
-            const populate = stubMapper();
+            const populate = fakeMapper();
             const service = createService(catalogItem);
 
-            await service.loadForm({ name: "Stub" }, { read: async () => undefined });
+            await service.loadForm({ name: "Fake" }, { read: async () => undefined });
 
             expect(populate).not.toHaveBeenCalled();
         });
 
         it("hands the audit history and the comments the data manager read along with the form", async () => {
-            const audit: ReadonlyArray<AuditRecord> = [{ at: 1, form: { id: "form-0", name: "Stub", revision: 0, version: "1.0" }, id: "a-1", kind: "saved", role: "author" }];
+            const audit: ReadonlyArray<AuditRecord> = [{ at: 1, form: { id: "form-0", name: "Fake", revision: 0, version: "1.0" }, id: "a-1", kind: "saved", role: "author" }];
             const comments: ReadonlyArray<IReviewComment> = [{ at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." }];
             const service = createService(catalogItem);
 
-            const initialForm = await service.loadForm({ name: "Stub" }, { read: async () => ({ audit, comments, data: record("Stub") }) });
+            const initialForm = await service.loadForm({ name: "Fake" }, { read: async () => ({ audit, comments, data: record("Fake") }) });
 
             expect(initialForm.audit).toBe(audit);
             expect(initialForm.comments).toBe(comments);
@@ -177,7 +177,7 @@ describe("ReportViewerService", () => {
         it("has no audit history or comments to hand along when the data manager read none", async () => {
             const service = createService(catalogItem);
 
-            const initialForm = await service.loadForm({ name: "Stub" }, { read: async () => ({ data: record("Stub") }) });
+            const initialForm = await service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake") }) });
 
             expect(initialForm.audit).toBeUndefined();
             expect(initialForm.comments).toBeUndefined();
@@ -186,34 +186,34 @@ describe("ReportViewerService", () => {
         it("says why the host was asked, and whether it had a record to give", async () => {
             const service = createService(catalogItem);
 
-            expect(await service.loadForm({ name: "Stub" }, { read: async () => ({ data: record("Stub") }) })).toMatchObject({ hasRecord: true, reason: "open" });
-            expect(await service.loadForm({ name: "Stub" }, { read: async () => undefined })).toMatchObject({ hasRecord: false, reason: "open" });
-            expect(await service.loadForm({ name: "Stub" }, undefined, "new")).toMatchObject({ hasRecord: false, reason: "new" });
+            expect(await service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake") }) })).toMatchObject({ hasRecord: true, reason: "open" });
+            expect(await service.loadForm({ name: "Fake" }, { read: async () => undefined })).toMatchObject({ hasRecord: false, reason: "open" });
+            expect(await service.loadForm({ name: "Fake" }, undefined, "new")).toMatchObject({ hasRecord: false, reason: "new" });
         });
 
         it("builds a form without populating it when the form carries no mapper", async () => {
             const service = createService(catalogItem);
 
-            const initialForm = await service.loadForm({ name: "Stub" }, { read: async () => ({ data: record("Stub") }) });
+            const initialForm = await service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake") }) });
 
-            expect(initialForm.form).toBeInstanceOf(StubFormModel);
+            expect(initialForm.form).toBeInstanceOf(FakeFormModel);
         });
 
         it("gives the data manager the template a new form was asked to start from, and says which it was", async () => {
-            const read = vi.fn(async () => ({ data: record("Stub") }));
+            const read = vi.fn(async () => ({ data: record("Fake") }));
             const service = createService(catalogItem);
 
-            const initialForm = await service.loadForm({ name: "Stub" }, { read }, "new", "speeding");
+            const initialForm = await service.loadForm({ name: "Fake" }, { read }, "new", "speeding");
 
             expect(read).toHaveBeenCalledWith("new", "speeding");
             expect(initialForm.template).toBe("speeding");
         });
 
         it("asks the data manager for no template, and names none, when none was asked for", async () => {
-            const read = vi.fn(async () => ({ data: record("Stub") }));
+            const read = vi.fn(async () => ({ data: record("Fake") }));
             const service = createService(catalogItem);
 
-            const initialForm = await service.loadForm({ name: "Stub" }, { read }, "new");
+            const initialForm = await service.loadForm({ name: "Fake" }, { read }, "new");
 
             expect(read).toHaveBeenCalledWith("new", undefined);
             expect(initialForm.template).toBeUndefined();
@@ -221,12 +221,12 @@ describe("ReportViewerService", () => {
 
         it("reshapes the form as the variant asked for before the data goes in, and says which it was", async () => {
             const order: Array<string> = [];
-            const populate = stubMapper().mockImplementation(async (form: StubFormModel) => { order.push("populate"); return form; });
-            const applyVariant = vi.spyOn(StubFormModel.prototype, "applyVariant").mockImplementation(async function (this: StubFormModel) { order.push("variant"); return this; });
+            const populate = fakeMapper().mockImplementation(async (form: FakeFormModel) => { order.push("populate"); return form; });
+            const applyVariant = vi.spyOn(FakeFormModel.prototype, "applyVariant").mockImplementation(async function (this: FakeFormModel) { order.push("variant"); return this; });
             const service = createService(catalogItem);
 
             try {
-                const initialForm = await service.loadForm({ name: "Stub" }, { read: async () => ({ data: record("Stub") }) }, "new", "speeding", "trial");
+                const initialForm = await service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake") }) }, "new", "speeding", "trial");
 
                 expect(applyVariant).toHaveBeenCalledWith("trial");
                 expect(populate).toHaveBeenCalled();
@@ -239,11 +239,11 @@ describe("ReportViewerService", () => {
         });
 
         it("leaves the form as it was built when no variant was asked for", async () => {
-            const applyVariant = vi.spyOn(StubFormModel.prototype, "applyVariant");
+            const applyVariant = vi.spyOn(FakeFormModel.prototype, "applyVariant");
             const service = createService(catalogItem);
 
             try {
-                const initialForm = await service.loadForm({ name: "Stub" }, { read: async () => undefined }, "new");
+                const initialForm = await service.loadForm({ name: "Fake" }, { read: async () => undefined }, "new");
 
                 expect(applyVariant).not.toHaveBeenCalled();
                 expect(initialForm.variant).toBeUndefined();
@@ -256,14 +256,14 @@ describe("ReportViewerService", () => {
 
     describe("getArrival", () => {
         const audit: ReadonlyArray<AuditRecord> = [
-            { at: 1, form: { id: "form-0", name: "Stub", revision: 0, version: "1.0" }, id: "a-1", kind: "saved", role: "author" },
-            { at: 2, form: { id: "form-0", name: "Stub", revision: 0, version: "1.0" }, id: "a-2", kind: "saved", role: "author" }
+            { at: 1, form: { id: "form-0", name: "Fake", revision: 0, version: "1.0" }, id: "a-1", kind: "saved", role: "author" },
+            { at: 2, form: { id: "form-0", name: "Fake", revision: 0, version: "1.0" }, id: "a-2", kind: "saved", role: "author" }
         ];
         const comments: ReadonlyArray<IReviewComment> = [{ at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." }];
         const entry: IWorkflowEntry = { at: 5, by: { id: "officer-1", name: "Officer One" }, from: "draft", role: "author", to: "inReview", transition: "submit" };
 
         /** What the report viewer loads for a form the host had no record for; a test says what else it arrived with. */
-        const load = async (service: ReportViewerService): Promise<IInitialForm> => service.loadForm({ name: "Stub" });
+        const load = async (service: ReportViewerService): Promise<IInitialForm> => service.loadForm({ name: "Fake" });
 
         it("says the form was loaded, with how much came with the record, when the host had one", async () => {
             const service = createService(catalogItem);
@@ -338,15 +338,15 @@ describe("ReportViewerService", () => {
     });
 
     describe("opening a form", () => {
-        const held: AuditRecord = { at: 1, form: { id: "form-0", name: "Stub", revision: 0, version: "1.0" }, id: "old-1", kind: "saved", role: "author" };
+        const held: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake", revision: 0, version: "1.0" }, id: "old-1", kind: "saved", role: "author" };
         const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Left over." };
 
         /** A report in the controllers, as the viewer holds one, and a new one, as loaded, to put in its place. */
         async function open(template?: string) {
             const service = createService(catalogItem);
             const controllers = new ControllerManager();
-            controllers.loadForm((await service.loadForm({ name: "Stub" })).form);
-            const started = await service.loadForm({ name: "Stub" }, undefined, "new", template);
+            controllers.loadForm((await service.loadForm({ name: "Fake" })).form);
+            const started = await service.loadForm({ name: "Fake" }, undefined, "new", template);
 
             return { controllers, loaded: { ...started, audit: [held], comments: [comment] }, service };
         }
@@ -441,19 +441,19 @@ describe("ReportViewerService", () => {
     describe("keeping a report", () => {
         const officer: IActor = { id: "officer-1", name: "Officer One" };
         const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
-        const held: AuditRecord = { at: 1, form: { id: "form-1", name: "Stub", revision: 0, version: "1.0" }, id: "old-1", kind: "saved", role: "author" };
+        const held: AuditRecord = { at: 1, form: { id: "form-1", name: "Fake", revision: 0, version: "1.0" }, id: "old-1", kind: "saved", role: "author" };
         const noIssues = new RuleIssueCollection();
         let name: string;
 
         beforeEach(() => {
             // what the form extracts moves with `name`, so a test makes the form dirty by changing it
-            name = "Stub";
-            WorkflowStubForm.mapper = { extract: () => record(name), populate: async form => form };
+            name = "Fake";
+            WorkflowFakeForm.mapper = { extract: () => record(name), populate: async form => form };
             vi.spyOn(Date, "now").mockReturnValue(1_700_000_000_000);
         });
 
         afterEach(() => {
-            WorkflowStubForm.mapper = undefined;
+            WorkflowFakeForm.mapper = undefined;
             vi.restoreAllMocks();
         });
 
@@ -461,7 +461,7 @@ describe("ReportViewerService", () => {
         async function open(configure: (form: FormModel<any>) => FormModel<any> = form => form) {
             const controllers = new ControllerManager();
             controllers.setRole("author");
-            controllers.loadForm(configure(await new WorkflowStubForm().initialize()).clean());
+            controllers.loadForm(configure(await new WorkflowFakeForm().initialize()).clean());
 
             return {
                 controllers,
@@ -751,60 +751,60 @@ describe("ReportViewerService", () => {
 
     describe("canExtractData", () => {
         it("is true once the form carries a mapper", () => {
-            stubMapper();
+            fakeMapper();
             const service = createService(catalogItem);
 
-            expect(service.canExtractData(new StubFormModel())).toBe(true);
+            expect(service.canExtractData(new FakeFormModel())).toBe(true);
         });
 
         it("is false without a mapper", () => {
             const service = createService(catalogItem);
 
-            expect(service.canExtractData(new StubFormModel())).toBe(false);
+            expect(service.canExtractData(new FakeFormModel())).toBe(false);
         });
     });
 
     describe("canSaveForm", () => {
         it("is true with both a mapper and a data manager that writes", () => {
-            stubMapper();
+            fakeMapper();
             const service = createService(catalogItem);
 
-            expect(service.canSaveForm(new StubFormModel(), { read: async () => undefined, write: async () => { } })).toBe(true);
+            expect(service.canSaveForm(new FakeFormModel(), { read: async () => undefined, write: async () => { } })).toBe(true);
         });
 
         it("is false with a mapper but no data manager", () => {
-            stubMapper();
+            fakeMapper();
             const service = createService(catalogItem);
 
-            expect(service.canSaveForm(new StubFormModel())).toBe(false);
+            expect(service.canSaveForm(new FakeFormModel())).toBe(false);
         });
 
         it("is true with a mapper and a data manager that only writes a bundle", () => {
-            stubMapper();
+            fakeMapper();
             const service = createService(catalogItem);
 
-            expect(service.canSaveForm(new StubFormModel(), { read: async () => undefined, writeBundle: async () => { } })).toBe(true);
+            expect(service.canSaveForm(new FakeFormModel(), { read: async () => undefined, writeBundle: async () => { } })).toBe(true);
         });
 
         it("is false with a data manager that only reads", () => {
-            stubMapper();
+            fakeMapper();
             const service = createService(catalogItem);
 
-            expect(service.canSaveForm(new StubFormModel(), { read: async () => undefined })).toBe(false);
+            expect(service.canSaveForm(new FakeFormModel(), { read: async () => undefined })).toBe(false);
         });
     });
 
     describe("getBundle", () => {
         it("gathers the form's data, the audit history and the comments into one object", () => {
             const service = createService(catalogItem);
-            const controllers = stubControllers();
+            const controllers = fakeControllers();
             const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
             getReviewController(controllers).load([comment]);
 
-            const bundle = service.getBundle(new StubFormModel(), controllers);
+            const bundle = service.getBundle(new FakeFormModel(), controllers);
 
             expect(bundle.version).toBe(1);
-            expect(bundle.data.name).toBe(new StubFormModel().name);
+            expect(bundle.data.name).toBe(new FakeFormModel().name);
             expect(bundle.comments).toEqual([comment]);
             expect(bundle.audit.map(entry => entry.kind)).toEqual(["form-opened"]);
             expect(bundle.exportedAt).toBeGreaterThan(0);
@@ -817,31 +817,31 @@ describe("ReportViewerService", () => {
         it("is true for a reviewable form, whether or not the host can keep comments", () => {
             const service = createService(catalogItem);
 
-            expect(service.canReview(new StubFormModel().setMode("reviewable"))).toBe(true);
-            expect(service.canReview(new StubFormModel().setMode("reviewable"), withComments)).toBe(true);
+            expect(service.canReview(new FakeFormModel().setMode("reviewable"))).toBe(true);
+            expect(service.canReview(new FakeFormModel().setMode("reviewable"), withComments)).toBe(true);
         });
 
         it("is true for an editable form only when the host can keep comments for the officer to resolve", () => {
             const service = createService(catalogItem);
 
-            expect(service.canReview(new StubFormModel())).toBe(false);
-            expect(service.canReview(new StubFormModel(), { read: async () => undefined })).toBe(false);
-            expect(service.canReview(new StubFormModel(), withComments)).toBe(true);
-            expect(service.canReview(new StubFormModel(), { read: async () => undefined, writeBundle: async () => { } })).toBe(true);
+            expect(service.canReview(new FakeFormModel())).toBe(false);
+            expect(service.canReview(new FakeFormModel(), { read: async () => undefined })).toBe(false);
+            expect(service.canReview(new FakeFormModel(), withComments)).toBe(true);
+            expect(service.canReview(new FakeFormModel(), { read: async () => undefined, writeBundle: async () => { } })).toBe(true);
         });
 
         it("is never true for a viewable form", () => {
             const service = createService(catalogItem);
 
-            expect(service.canReview(new StubFormModel().setMode("viewable"), withComments)).toBe(false);
+            expect(service.canReview(new FakeFormModel().setMode("viewable"), withComments)).toBe(false);
         });
     });
 
     describe("registerOption / getOptions", () => {
         // a small stand-in set, registered through the same seam the module uses
-        /** The context options are decided in, over a stub form in the given status and of the given type, for the given role. */
+        /** The context options are decided in, over a fake form in the given status and of the given type, for the given role. */
         function context(overrides: Partial<IReportViewerOptionContext> = {}, form: Partial<FormModel<any>> = {}): IReportViewerOptionContext {
-            return { controllers: stubControllers(), form: Object.assign(new StubFormModel(), { status: "draft", type: "crash", ...form }), role: "author", ...overrides };
+            return { controllers: fakeControllers(), form: Object.assign(new FakeFormModel(), { status: "draft", type: "crash", ...form }), role: "author", ...overrides };
         }
 
         it("offers an option with no rules and no canShow unconditionally", () => {
@@ -853,7 +853,7 @@ describe("ReportViewerService", () => {
         });
 
         it("filters an option by its canShow, in registration order, handing it the context", () => {
-            stubMapper();
+            fakeMapper();
             const service = createService(catalogItem);
 
             service.registerOption({ id: "extract", ...noopOption, canShow: ({ form }) => service.canExtractData(form) });
@@ -920,7 +920,7 @@ describe("ReportViewerService", () => {
 
         it("decides in the form as it stands and the role the user was given", () => {
             const service = createService(catalogItem);
-            const controllers = stubControllers();
+            const controllers = fakeControllers();
             controllers.setRole("reviewer");
 
             const given = service.getOptionContext(controllers);
@@ -940,13 +940,13 @@ describe("ReportViewerService", () => {
 });
 
 describe("session snapshots", () => {
-    /** What each stub form holds, since a stub form has no fields to hold it. */
-    const held = new WeakMap<StubFormModel, IReportData>();
+    /** What each fake form holds, since a fake form has no fields to hold it. */
+    const held = new WeakMap<FakeFormModel, IReportData>();
 
     /** A mapper keeping each form's data beside it, so a form populated with more reads as dirty. */
     function keepingMapper(): void {
-        StubFormModel.mapper = {
-            extract: form => held.get(form) ?? record("Stub"),
+        FakeFormModel.mapper = {
+            extract: form => held.get(form) ?? record("Fake"),
             populate: async (form, { data }) => {
                 const next = withChanges(form, {});
                 held.set(next, data);
@@ -955,11 +955,11 @@ describe("session snapshots", () => {
         };
     }
 
-    /** Loads the stub form from a host that holds a record for it, into a fresh manager. */
+    /** Loads the fake form from a host that holds a record for it, into a fresh manager. */
     async function open() {
         keepingMapper();
-        const service = createService(stubCatalogItem());
-        const initialForm = await service.loadForm({ name: "Stub" }, { read: async () => ({ data: record("Stub") }) });
+        const service = createService(fakeCatalogItem());
+        const initialForm = await service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake") }) });
         const controllers = new ControllerManager();
         controllers.loadForm(initialForm.form);
 
@@ -967,7 +967,7 @@ describe("session snapshots", () => {
     }
 
     afterEach(() => {
-        StubFormModel.mapper = undefined;
+        FakeFormModel.mapper = undefined;
     });
 
     describe("getSnapshotMatch", () => {
@@ -978,25 +978,25 @@ describe("session snapshots", () => {
 
         /** A loaded form, of the given record and revision. */
         function loaded(id: string, revision: number, hasRecord = true): IInitialForm {
-            return { catalogItem: {} as never, form: new StubFormModel(id, revision), hasRecord, reason: "open", Component: () => null };
+            return { catalogItem: {} as never, form: new FakeFormModel(id, revision), hasRecord, reason: "open", Component: () => null };
         }
 
         it("matches a snapshot of the same record, from the revision loaded", () => {
             const initialForm = loaded("record-1", 2);
 
-            expect(createService(stubCatalogItem()).getSnapshotMatch(taken(initialForm.form), initialForm)).toBe("same");
+            expect(createService(fakeCatalogItem()).getSnapshotMatch(taken(initialForm.form), initialForm)).toBe("same");
         });
 
         it("matches a new report's snapshot, whose id is new every load", () => {
             const initialForm = loaded("new-id", 0, false);
 
-            expect(createService(stubCatalogItem()).getSnapshotMatch(taken(initialForm.form, { id: "old-id" }), initialForm)).toBe("same");
+            expect(createService(fakeCatalogItem()).getSnapshotMatch(taken(initialForm.form, { id: "old-id" }), initialForm)).toBe("same");
         });
 
         it("finds a snapshot of the same record from an earlier revision stale, since someone saved it since", () => {
             const initialForm = loaded("record-1", 2);
 
-            expect(createService(stubCatalogItem()).getSnapshotMatch(taken(initialForm.form, { revision: 1 }), initialForm)).toBe("stale");
+            expect(createService(fakeCatalogItem()).getSnapshotMatch(taken(initialForm.form, { revision: 1 }), initialForm)).toBe("stale");
         });
 
         it.each<[string, Partial<IReportData>]>([
@@ -1007,13 +1007,13 @@ describe("session snapshots", () => {
         ])("finds a snapshot of %s to be another report's", (_, data) => {
             const initialForm = loaded("record-1", 2);
 
-            expect(createService(stubCatalogItem()).getSnapshotMatch(taken(initialForm.form, data), initialForm)).toBe("other");
+            expect(createService(fakeCatalogItem()).getSnapshotMatch(taken(initialForm.form, data), initialForm)).toBe("other");
         });
 
         it("finds a record's snapshot to be another report's when a new report is loaded", () => {
             const initialForm = loaded("new-id", 0, false);
 
-            expect(createService(stubCatalogItem()).getSnapshotMatch(taken(initialForm.form, { id: "record-1", revision: 3 }), initialForm)).toBe("other");
+            expect(createService(fakeCatalogItem()).getSnapshotMatch(taken(initialForm.form, { id: "record-1", revision: 3 }), initialForm)).toBe("other");
         });
     });
 
@@ -1035,7 +1035,7 @@ describe("session snapshots", () => {
     describe("resumeSnapshot", () => {
         it("lays the data over the loaded record in one change, leaving the report dirty", async () => {
             const { controllers, service } = await open();
-            const data = { ...record("Stub"), notes: "Typed before the tab closed." };
+            const data = { ...record("Fake"), notes: "Typed before the tab closed." };
 
             await service.resumeSnapshot(controllers, { controllers: {}, data, takenAt: 5, version: 1 });
 
@@ -1047,7 +1047,7 @@ describe("session snapshots", () => {
         it("tells the audit the session was resumed, naming the fields it changed", async () => {
             const { controllers, service } = await open();
 
-            await service.resumeSnapshot(controllers, { controllers: {}, data: { ...record("Stub"), notes: "Typed." }, takenAt: 5, version: 1 });
+            await service.resumeSnapshot(controllers, { controllers: {}, data: { ...record("Fake"), notes: "Typed." }, takenAt: 5, version: 1 });
 
             expect(getAuditController(controllers).session.at(-1)).toEqual(expect.objectContaining({ fields: ["notes"], kind: "session-restored", takenAt: 5 }));
         });
@@ -1056,7 +1056,7 @@ describe("session snapshots", () => {
             const { controllers, service } = await open();
             const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
 
-            await service.resumeSnapshot(controllers, { controllers: { review: [comment] }, data: record("Stub"), takenAt: 5, version: 1 });
+            await service.resumeSnapshot(controllers, { controllers: { review: [comment] }, data: record("Fake"), takenAt: 5, version: 1 });
 
             expect(getReviewController(controllers).comments).toEqual([comment]);
         });

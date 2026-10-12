@@ -1,20 +1,15 @@
-import { act, createElement, StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it } from "vitest";
+import { createElement, StrictMode } from "react";
+import { describe, expect, it } from "vitest";
+import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager } from "@forms/core";
-import type { IServiceCollection } from "@shrub/core";
 
 import { useAuditRecorder } from "../../src/hooks/use-audit-recorder";
 import { getAuditController } from "../../src/controllers/audit-controller";
 import type { AuditRecord } from "../../src/models/audit-record";
-import { AuditService } from "../../src/services/audit";
-import { stubForm } from "../fixtures/stub-form";
-import type { IStubFormOptions } from "../fixtures/stub-form";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-const mounted: Array<() => void> = [];
+import { AuditService, IAuditService } from "../../src/services/audit";
+import { fakeForm } from "../fixtures/fake-form";
+import type { IFakeFormOptions } from "../fixtures/fake-form";
 
 interface IMount {
     readonly manager: ControllerManager;
@@ -35,33 +30,28 @@ function kinds(records: ReadonlyArray<AuditRecord>): Array<string> {
 }
 
 /** Mounts the hook for a freshly loaded form, with the records it forwards collected off a real service. */
-function mount(options?: IStubFormOptions, isStrict = false): IMount {
+function mount(options?: IFakeFormOptions, isStrict = false): IMount {
     const manager = new ControllerManager();
-    manager.loadForm(stubForm({ name: "Dana" }, options));
+    manager.loadForm(fakeForm({ name: "Dana" }, options));
 
     const service = new AuditService();
     const records: Array<AuditRecord> = [];
     service.onRecord(record => records.push(record));
 
-    const services = { get: () => service } as unknown as IServiceCollection;
-    const root = createRoot(document.createElement("div"));
-    const unmount = (): void => act(() => root.unmount());
-    const render = (controllers: ControllerManager): void => {
+    const services = fakeServices([[IAuditService, service]]);
+    const recorder = (controllers: ControllerManager) => {
         const tree = createElement(ServicesContext.Provider, { value: services }, createElement(Harness, { controllers }));
 
         // React only sets effects up twice for a StrictMode that is the outermost element
-        act(() => root.render(isStrict ? createElement(StrictMode, undefined, tree) : tree));
+        return isStrict ? createElement(StrictMode, undefined, tree) : tree;
     };
 
-    render(manager);
-    mounted.push(unmount);
+    const mounted = mountElement(recorder(manager));
+    const { unmount } = mounted;
+    const render = (controllers: ControllerManager): void => mounted.render(recorder(controllers));
 
     return { manager, records, render, unmount };
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("useAuditRecorder", () => {
     it("forwards what was recorded while the form loaded, before it mounted", () => {
@@ -90,7 +80,7 @@ describe("useAuditRecorder", () => {
 
     it("forwards the pending edits and then the close when the manager closes", () => {
         const { manager, records } = mount();
-        manager.getFormController().setForm(stubForm({ name: "Riley" }));
+        manager.getFormController().setForm(fakeForm({ name: "Riley" }));
 
         manager.close();
 
@@ -148,7 +138,7 @@ describe("useAuditRecorder", () => {
     it("forwards the records of a different manager when it is handed one", () => {
         const { records, render } = mount();
         const next = new ControllerManager();
-        next.loadForm(stubForm({ name: "Riley" }, { id: "form-2" }));
+        next.loadForm(fakeForm({ name: "Riley" }, { id: "form-2" }));
 
         render(next);
         getAuditController(next).recordSaved();

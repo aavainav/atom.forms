@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ComparisonOperator, FieldValueCondition } from "../../src/validation/conditions/field-value-condition";
 import { RequiredFieldRule } from "../../src/validation/rules/required-field-rule";
 import { StringFieldModel } from "../../src/models/string-field";
-import { stubRuleContextFor } from "../fixtures/rule-context";
+import { fakeRuleContextFor } from "../fixtures/rule-context";
 import { violatorFields } from "../fixtures/citation-form";
 
 function text(name: string, value: string): StringFieldModel {
@@ -15,7 +15,7 @@ describe("Rule.when", () => {
     const onlyWhenNamed = new FieldValueCondition(violatorFields.firstName, ComparisonOperator.isNotEmpty);
 
     function context(firstName: string, licenceNumber: string) {
-        return stubRuleContextFor([
+        return fakeRuleContextFor([
             [violatorFields.firstName, text("first-name", firstName)],
             [violatorFields.driverLicenseNumber, text("driver-license-number", licenceNumber)]
         ]);

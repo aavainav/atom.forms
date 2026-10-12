@@ -1,33 +1,20 @@
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 import { ControllerManager, IRuleIssue, RuleIssueSeverity } from "@forms/core";
 
 import { ValidationErrorEntry } from "../../src/components/validation/validation-entry";
-import { controllersFor, issue, IStubPage } from "../fixtures/validation-issues";
+import { controllersFor, issue, IFakePage } from "../fixtures/validation-issues";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-const record: IStubPage = { ids: ["record-1"], title: "Record Page" };
+const record: IFakePage = { ids: ["record-1"], title: "Record Page" };
 const firstName = issue({ field: { id: "f1", label: "First Name", name: "first-name" }, message: "Person First Name is required", page: record, pageId: "record-1", section: "Person Section" });
-
-const mounted: Array<() => void> = [];
 
 function mount(raised: IRuleIssue, controllers: ControllerManager = controllersFor([record])) {
     const goTo = vi.spyOn(controllers.getNavigationController(), "goTo");
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(ValidationErrorEntry, { controllers, issue: raised })));
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    const { container } = mountElement(createElement(ValidationErrorEntry, { controllers, issue: raised }));
 
     return { goTo, row: container.querySelector<HTMLElement>(".list-group-item")! };
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("ValidationErrorEntry", () => {
     it("shows the field's label, and the rule's full message beneath it, each kept to one line", () => {

@@ -3,7 +3,7 @@ import { RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 import type { IActor, IRuleIssue, IWorkflowStamp } from "@forms/core";
 
 import { WorkflowService } from "../../src/services/workflow";
-import { createForm, WorkflowStubForm } from "../fixtures/workflow-form";
+import { createForm, WorkflowFakeForm } from "../fixtures/workflow-form";
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };
 const reviewer: IActor = { id: "reviewer-1", name: "Reviewer One" };
@@ -14,13 +14,13 @@ const withError = new RuleIssueCollection([{ field, message: "Required.", sectio
 const withWarning = new RuleIssueCollection([{ field, message: "Short.", section: {}, severity: RuleIssueSeverity.warning } as IRuleIssue]);
 
 /** A form as a reviewer finds it: submitted, and open to review rather than to editing. */
-function inReview(form: WorkflowStubForm): WorkflowStubForm {
+function inReview(form: WorkflowFakeForm): WorkflowFakeForm {
     return form.setStatus("inReview").setMode("reviewable");
 }
 
 describe("WorkflowService", () => {
     const service = new WorkflowService();
-    let form: WorkflowStubForm;
+    let form: WorkflowFakeForm;
 
     beforeEach(async () => {
         form = await createForm();

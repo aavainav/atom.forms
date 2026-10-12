@@ -17,5 +17,8 @@
     },
     "dependencies": {
         "@shrub/core": "0.5.91"
+    },
+    "devDependencies": {
+        "@common/testing": "1.0.0"
     }
 }

@@ -1,16 +1,12 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
+import { mount as mountElement, unmountAll } from "@common/testing";
 
 import FWatermark from "../../src/components/watermark/watermark";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 type Props = Parameters<typeof FWatermark>[0];
-
-const mounted: Array<() => void> = [];
 
 /** Sizes the elements the watermark measures, since jsdom lays nothing out. */
 function sizeElements(size: { readonly clientHeight: number; readonly clientWidth: number; readonly offsetWidth: number }): () => void {
@@ -25,11 +21,7 @@ function sizeElements(size: { readonly clientHeight: number; readonly clientWidt
 }
 
 function mount(props: Props = {}): HTMLElement {
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(FWatermark, props, "DRAFT")));
-    mounted.push(() => act(() => root.unmount()));
+    const { container } = mountElement(createElement(FWatermark, props, "DRAFT"));
 
     return container;
 }
@@ -37,7 +29,6 @@ function mount(props: Props = {}): HTMLElement {
 const transform = (container: HTMLElement): string => container.querySelector<HTMLElement>(".f-watermark__content")!.style.transform;
 
 afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
     delete (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
 });
 
@@ -128,7 +119,7 @@ describe("FWatermark", () => {
         };
 
         mount();
-        mounted.splice(0).forEach(unmount => unmount());
+        unmountAll();
 
         expect(disconnected).toBe(true);
     });

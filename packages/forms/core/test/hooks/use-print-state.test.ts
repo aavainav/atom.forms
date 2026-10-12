@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { renderHook } from "@common/testing";
 
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import type { IPrintState } from "../../src/controllers/print-controller";
 import { usePrintState } from "../../src/hooks/use-print-state";
-import { cleanupHooks, renderHook } from "../fixtures/render-hook";
-
-afterEach(cleanupHooks);
 
 const state: IPrintState = { layout: "top-down", pageNames: ["citation"] };
 

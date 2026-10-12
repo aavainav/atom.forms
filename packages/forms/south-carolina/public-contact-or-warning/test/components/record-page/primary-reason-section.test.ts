@@ -1,10 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { PrimaryReasonSection } from "../../../src/components/record-page/primary-reason-section";
 import { PrimaryReasonSectionModel } from "../../../src/models/record-page/primary-reason-section";
-import { click, getFieldIds, getInput, mountRecordSection, type, unmountAll } from "../../fixtures/mount";
-
-afterEach(unmountAll);
+import { click, getFieldIds, getInput, mountRecordSection, type } from "../../fixtures/mount";
 
 const withOther = (section: PrimaryReasonSectionModel): PrimaryReasonSectionModel => section.selectReason(section.other);
 

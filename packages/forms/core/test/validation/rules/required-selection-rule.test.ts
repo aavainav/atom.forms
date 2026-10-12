@@ -6,7 +6,7 @@ import { FormModel } from "../../../src/models/form";
 import { PageModel } from "../../../src/models/page";
 import { RequiredSelectionRule } from "../../../src/validation/rules/required-selection-rule";
 import { SectionModel } from "../../../src/models/section";
-import { stubRuleContextFor } from "../../fixtures/rule-context";
+import { fakeRuleContextFor } from "../../fixtures/rule-context";
 
 /** Its own tree, with several boolean fields, one per page; built once. */
 class SelectionTestForm extends FormModel<any> { }
@@ -37,7 +37,7 @@ describe("RequiredSelectionRule", () => {
     const rule = new RequiredSelectionRule(conditions.isClear, [conditions.isClear, conditions.isFoggy, conditions.isRaining]);
 
     function context(clear: boolean, foggy: boolean, raining: boolean) {
-        return stubRuleContextFor([
+        return fakeRuleContextFor([
             [conditions.isClear, checkbox("is-clear", clear)],
             [conditions.isFoggy, checkbox("is-foggy", foggy)],
             [conditions.isRaining, checkbox("is-raining", raining)]
@@ -62,7 +62,7 @@ describe("RequiredSelectionRule", () => {
     });
 
     it("reports nothing when the context cannot resolve the anchor", () => {
-        expect(rule.validate(stubRuleContextFor([]))).toHaveLength(0);
+        expect(rule.validate(fakeRuleContextFor([]))).toHaveLength(0);
     });
 
     describe("atLeast", () => {

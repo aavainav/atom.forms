@@ -4,7 +4,7 @@ import { AlphanumericFieldRule } from "../../../src/validation/rules/alphanumeri
 import { PatternFieldRule } from "../../../src/validation/rules/pattern-field-rule";
 import { RuleIssueSeverity } from "../../../src/validation/rule-issue";
 import { StringFieldModel } from "../../../src/models/string-field";
-import { stubRuleContext } from "../../fixtures/rule-context";
+import { fakeRuleContext } from "../../fixtures/rule-context";
 import { violatorFields } from "../../fixtures/citation-form";
 
 const spec = { label: "Driver license number", name: "driver-license-number", value: "" };
@@ -17,7 +17,7 @@ describe("PatternFieldRule", () => {
     it("reports an issue when the value does not match", () => {
         const rule = new PatternFieldRule(violatorFields.driverLicenseNumber, /^[0-9]+$/);
 
-        const issues = rule.validate(stubRuleContext(field("abc")));
+        const issues = rule.validate(fakeRuleContext(field("abc")));
 
         expect(issues).toHaveLength(1);
         expect(issues[0].message).toBe("This field is not in the expected format.");
@@ -27,14 +27,14 @@ describe("PatternFieldRule", () => {
     it("reports nothing when the value matches", () => {
         const rule = new PatternFieldRule(violatorFields.driverLicenseNumber, /^[0-9]+$/);
 
-        expect(rule.validate(stubRuleContext(field("12345")))).toHaveLength(0);
+        expect(rule.validate(fakeRuleContext(field("12345")))).toHaveLength(0);
     });
 
     /** An empty value is the required rule's concern, not the pattern's. */
     it("skips an empty value", () => {
         const rule = new PatternFieldRule(violatorFields.driverLicenseNumber, /^[0-9]+$/);
 
-        expect(rule.validate(stubRuleContext(new StringFieldModel(spec)))).toHaveLength(0);
+        expect(rule.validate(fakeRuleContext(new StringFieldModel(spec)))).toHaveLength(0);
     });
 
     /** A global flag carries `lastIndex` between pages, so it is stripped. */
@@ -48,7 +48,7 @@ describe("PatternFieldRule", () => {
 
     it("answers the same way however many times it is validated", () => {
         const rule = new PatternFieldRule(violatorFields.driverLicenseNumber, /^[0-9]+$/g);
-        const context = stubRuleContext(field("12345"));
+        const context = fakeRuleContext(field("12345"));
 
         expect(rule.validate(context)).toHaveLength(0);
         expect(rule.validate(context)).toHaveLength(0);
@@ -59,7 +59,7 @@ describe("PatternFieldRule", () => {
         const rule = new PatternFieldRule(violatorFields.driverLicenseNumber, /^[a-z]+$/i);
 
         expect(rule.pattern.flags).toBe("i");
-        expect(rule.validate(stubRuleContext(field("ABC")))).toHaveLength(0);
+        expect(rule.validate(fakeRuleContext(field("ABC")))).toHaveLength(0);
     });
 
     /** `new.target` is the constructor actually invoked, so a derived rule is named by its own `ruleName`. */
@@ -77,15 +77,15 @@ describe("AlphanumericFieldRule", () => {
     it("accepts letters and numbers and rejects anything else", () => {
         const rule = new AlphanumericFieldRule(violatorFields.driverLicenseNumber);
 
-        expect(rule.validate(stubRuleContext(field("AB123")))).toHaveLength(0);
-        expect(rule.validate(stubRuleContext(field("AB-123")))).toHaveLength(1);
+        expect(rule.validate(fakeRuleContext(field("AB123")))).toHaveLength(0);
+        expect(rule.validate(fakeRuleContext(field("AB-123")))).toHaveLength(1);
     });
 
     it("carries its own default message and registers under its own name", () => {
         const rule = new AlphanumericFieldRule(violatorFields.driverLicenseNumber);
 
         expect(rule.name).toBe("alphanumeric-field-rule");
-        expect(rule.validate(stubRuleContext(field("AB-123")))[0].message)
+        expect(rule.validate(fakeRuleContext(field("AB-123")))[0].message)
             .toBe("This field may only contain letters and numbers.");
     });
 });

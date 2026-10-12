@@ -20,5 +20,8 @@
         "@common/react-router": "1.0.0",
         "@shrub/core": "0.5.91",
         "react-router": "8.1.0"
+    },
+    "devDependencies": {
+        "@common/testing": "1.0.0"
     }
 }

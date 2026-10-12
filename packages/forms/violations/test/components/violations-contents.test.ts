@@ -1,25 +1,20 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { fakeServices, mount } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager } from "@forms/core";
 import type { FormModel } from "@forms/core";
-import type { IServiceCollection } from "@shrub/core";
 
 import { ViolationsContents } from "../../src/components/violations-contents";
 import type { IViolation } from "../../src/models/violation";
 import { IViolationService } from "../../src/services";
-import { createBinding, createStubForm } from "../fixtures/stub-form";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+import { createBinding, createFakeForm } from "../fixtures/fake-form";
 
 const violations: ReadonlyArray<IViolation> = [
     { id: "speeding", code: "56-5-1520", description: "Speeding" },
     { id: "no-license", code: "56-1-20", description: "Driving without a licence" }
 ];
-
-const mounted: Array<() => void> = [];
 
 /** Mounts the contents, as a panel does when it opens, with the list request held until the test answers it. */
 function mountLoading(form: FormModel<any>, controllers: ControllerManager = new ControllerManager(), hasBinding = true) {
@@ -35,16 +30,10 @@ function mountLoading(form: FormModel<any>, controllers: ControllerManager = new
         release = () => resolve(violations);
         fail = () => reject(new Error("offline"));
     }));
-    const registry = new Map<unknown, unknown>([
+    const services = fakeServices([
         [IViolationService, { getBinding: () => hasBinding ? createBinding(apply) : undefined, getViolations }]
     ]);
-    const services = { get: (service: unknown) => registry.get(service) } as IServiceCollection;
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(ViolationsContents, { catalogItem: {} as never, controllers, onClose, onError }))));
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    const { container } = mount(createElement(ServicesContext.Provider, { value: services }, createElement(ViolationsContents, { catalogItem: {} as never, controllers, onClose, onError })));
 
     const settle = async (answer: () => void): Promise<void> => { await act(async () => { answer(); await Promise.resolve(); await Promise.resolve(); }); };
 
@@ -72,14 +61,10 @@ async function mountWithATick(form: FormModel<any>, controllers: ControllerManag
     return mounted;
 }
 
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
-
 describe("ViolationsContents", () => {
     describe("while its list loads", () => {
         it("shows a spinner under its title, with no list and no Add, until the list arrives", async () => {
-            const { add, container, release } = mountLoading(createStubForm());
+            const { add, container, release } = mountLoading(createFakeForm());
 
             expect(container.querySelector("h5")!.textContent).toBe("Violations");
             expect(container.querySelector(".btn-close")).not.toBeNull();
@@ -95,7 +80,7 @@ describe("ViolationsContents", () => {
         });
 
         it("stops spinning and says so when the list cannot be loaded, leaving it empty", async () => {
-            const { add, container, fail, onError } = mountLoading(createStubForm());
+            const { add, container, fail, onError } = mountLoading(createFakeForm());
 
             await fail();
 
@@ -105,7 +90,7 @@ describe("ViolationsContents", () => {
         });
 
         it("asks for nothing on a form with no violation binding", async () => {
-            const { container, getViolations, settle } = mountLoading(createStubForm(), new ControllerManager(), false);
+            const { container, getViolations, settle } = mountLoading(createFakeForm(), new ControllerManager(), false);
 
             await settle();
 
@@ -115,7 +100,7 @@ describe("ViolationsContents", () => {
     });
 
     it("hands the ticked violations to the binding when Add is clicked, while the form is open", async () => {
-        const { add, apply, onError } = await mountWithATick(createStubForm());
+        const { add, apply, onError } = await mountWithATick(createFakeForm());
 
         await act(async () => add().click());
 
@@ -125,7 +110,7 @@ describe("ViolationsContents", () => {
     });
 
     it("closes its panel once the ticked violations are added", async () => {
-        const { add, onClose } = await mountWithATick(createStubForm());
+        const { add, onClose } = await mountWithATick(createFakeForm());
 
         await act(async () => add().click());
 
@@ -133,7 +118,7 @@ describe("ViolationsContents", () => {
     });
 
     it("closes its panel from its own close button", async () => {
-        const { container, onClose } = await mountWithATick(createStubForm());
+        const { container, onClose } = await mountWithATick(createFakeForm());
 
         act(() => container.querySelector<HTMLElement>(".btn-close")!.click());
 
@@ -141,7 +126,7 @@ describe("ViolationsContents", () => {
     });
 
     it("leaves its panel open when adding fails", async () => {
-        const { add, onClose } = await mountWithATick(createStubForm({ mode: "viewable" }));
+        const { add, onClose } = await mountWithATick(createFakeForm({ mode: "viewable" }));
 
         await act(async () => add().click());
 
@@ -149,9 +134,9 @@ describe("ViolationsContents", () => {
     });
 
     it("refuses to add once the form has closed its violations while the panel was open, and says so", async () => {
-        const { add, apply, controllers, onError } = await mountWithATick(createStubForm());
+        const { add, apply, controllers, onError } = await mountWithATick(createFakeForm());
 
-        act(() => controllers.getFormController().update({ update: () => createStubForm({ lockedPageSets: ["citation"] }) }));
+        act(() => controllers.getFormController().update({ update: () => createFakeForm({ lockedPageSets: ["citation"] }) }));
         await act(async () => add().click());
 
         expect(apply).not.toHaveBeenCalled();
@@ -159,9 +144,9 @@ describe("ViolationsContents", () => {
     });
 
     it("refuses once the form is no longer editable, as it does for a locked page set", async () => {
-        const { add, apply, controllers, onError } = await mountWithATick(createStubForm());
+        const { add, apply, controllers, onError } = await mountWithATick(createFakeForm());
 
-        act(() => controllers.getFormController().update({ update: () => createStubForm({ mode: "viewable" }) }));
+        act(() => controllers.getFormController().update({ update: () => createFakeForm({ mode: "viewable" }) }));
         await act(async () => add().click());
 
         expect(apply).not.toHaveBeenCalled();
@@ -173,14 +158,14 @@ describe("ViolationsContents", () => {
             const controllers = new ControllerManager();
             controllers.setPreferences({ violationFavorites: { list: ["no-license"] } });
 
-            const { container } = await mountWithATick(createStubForm(), controllers);
+            const { container } = await mountWithATick(createFakeForm(), controllers);
 
             expect(container.querySelector("#violation-favorite-no-license")!.className).toContain("bi-star-fill");
             expect(container.querySelector("#violation-favorite-speeding")!.className).not.toContain("bi-star-fill");
         });
 
         it("adds a violation to the user's preferences when its star is clicked", async () => {
-            const { container, controllers } = await mountWithATick(createStubForm());
+            const { container, controllers } = await mountWithATick(createFakeForm());
 
             act(() => container.querySelector<HTMLElement>("#violation-favorite-no-license")!.click());
 
@@ -188,7 +173,7 @@ describe("ViolationsContents", () => {
         });
 
         it("fills the star in immediately, on the same click that favorites it", async () => {
-            const { container } = await mountWithATick(createStubForm());
+            const { container } = await mountWithATick(createFakeForm());
             const star = container.querySelector<HTMLElement>("#violation-favorite-no-license")!;
 
             expect(star.className).not.toContain("bi-star-fill");
@@ -201,7 +186,7 @@ describe("ViolationsContents", () => {
             const controllers = new ControllerManager();
             controllers.setPreferences({ violationFavorites: { list: ["no-license"] } });
 
-            const { container } = await mountWithATick(createStubForm(), controllers);
+            const { container } = await mountWithATick(createFakeForm(), controllers);
             act(() => container.querySelector<HTMLElement>("#violation-favorite-no-license")!.click());
 
             expect(controllers.preferences).toEqual({ violationFavorites: { list: [] } });
@@ -211,7 +196,7 @@ describe("ViolationsContents", () => {
             const controllers = new ControllerManager();
             controllers.setPreferences({ violationFavorites: { "another-list": ["some-other-id"] } });
 
-            const { container } = await mountWithATick(createStubForm(), controllers);
+            const { container } = await mountWithATick(createFakeForm(), controllers);
             act(() => container.querySelector<HTMLElement>("#violation-favorite-no-license")!.click());
 
             expect(controllers.preferences).toEqual({ violationFavorites: { "another-list": ["some-other-id"], list: ["no-license"] } });
@@ -222,14 +207,14 @@ describe("ViolationsContents", () => {
             // no-license is the second violation in the unfiltered list, so this is only true once it is favorited
             controllers.setPreferences({ violationFavorites: { list: ["no-license"] } });
 
-            const { container } = await mountWithATick(createStubForm(), controllers);
+            const { container } = await mountWithATick(createFakeForm(), controllers);
             const ids = [...container.querySelectorAll("#violation-list .list-group-item")].map(item => item.id.replace("violation-", ""));
 
             expect(ids[0]).toBe("no-license");
         });
 
         it("does not toggle the violation itself when its star is clicked", async () => {
-            const { add, apply, container } = await mountWithATick(createStubForm());
+            const { add, apply, container } = await mountWithATick(createFakeForm());
 
             act(() => container.querySelector<HTMLElement>("#violation-favorite-no-license")!.click());
             await act(async () => add().click());

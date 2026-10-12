@@ -4,7 +4,7 @@ import { ComparisonOperator, FieldValueCondition } from "../../../src/validation
 import { NumberFieldModel } from "../../../src/models/number-field";
 import { OptionFieldModel } from "../../../src/models/option-field";
 import { StringFieldModel } from "../../../src/models/string-field";
-import { stubRuleContext } from "../../fixtures/rule-context";
+import { fakeRuleContext } from "../../fixtures/rule-context";
 import { chargeFields, violatorFields } from "../../fixtures/citation-form";
 
 const spec = { label: "First name", name: "first-name", value: "" };
@@ -22,11 +22,11 @@ describe("FieldValueCondition", () => {
         const condition = new FieldValueCondition(violatorFields.firstName, ComparisonOperator.equals, "Dana");
 
         it("is satisfied when the values match", () => {
-            expect(condition.isSatisfied(stubRuleContext(text("Dana")))).toBe(true);
+            expect(condition.isSatisfied(fakeRuleContext(text("Dana")))).toBe(true);
         });
 
         it("is not satisfied when they differ", () => {
-            expect(condition.isSatisfied(stubRuleContext(text("Alex")))).toBe(false);
+            expect(condition.isSatisfied(fakeRuleContext(text("Alex")))).toBe(false);
         });
     });
 
@@ -34,11 +34,11 @@ describe("FieldValueCondition", () => {
         const condition = new FieldValueCondition(violatorFields.firstName, ComparisonOperator.notEquals, "Dana");
 
         it("is satisfied when the values differ", () => {
-            expect(condition.isSatisfied(stubRuleContext(text("Alex")))).toBe(true);
+            expect(condition.isSatisfied(fakeRuleContext(text("Alex")))).toBe(true);
         });
 
         it("is not satisfied when they match", () => {
-            expect(condition.isSatisfied(stubRuleContext(text("Dana")))).toBe(false);
+            expect(condition.isSatisfied(fakeRuleContext(text("Dana")))).toBe(false);
         });
     });
 
@@ -47,11 +47,11 @@ describe("FieldValueCondition", () => {
             const isEmpty = new FieldValueCondition(violatorFields.firstName, ComparisonOperator.isEmpty);
             const isNotEmpty = new FieldValueCondition(violatorFields.firstName, ComparisonOperator.isNotEmpty);
 
-            expect(isEmpty.isSatisfied(stubRuleContext(new StringFieldModel(spec)))).toBe(true);
-            expect(isEmpty.isSatisfied(stubRuleContext(text("Dana")))).toBe(false);
+            expect(isEmpty.isSatisfied(fakeRuleContext(new StringFieldModel(spec)))).toBe(true);
+            expect(isEmpty.isSatisfied(fakeRuleContext(text("Dana")))).toBe(false);
 
-            expect(isNotEmpty.isSatisfied(stubRuleContext(text("Dana")))).toBe(true);
-            expect(isNotEmpty.isSatisfied(stubRuleContext(new StringFieldModel(spec)))).toBe(false);
+            expect(isNotEmpty.isSatisfied(fakeRuleContext(text("Dana")))).toBe(true);
+            expect(isNotEmpty.isSatisfied(fakeRuleContext(new StringFieldModel(spec)))).toBe(false);
         });
 
         /** The condition follows the field's own rule rather than a literal: a blank number is empty, and a real zero is not. */
@@ -59,9 +59,9 @@ describe("FieldValueCondition", () => {
             const isEmpty = new FieldValueCondition(chargeFields.fineAmount, ComparisonOperator.isEmpty);
             const amount = new NumberFieldModel({ label: "Fine amount", name: "fine-amount", value: null });
 
-            expect(isEmpty.isSatisfied(stubRuleContext(amount))).toBe(true);
-            expect(isEmpty.isSatisfied(stubRuleContext(amount.setValue(0)))).toBe(false);
-            expect(isEmpty.isSatisfied(stubRuleContext(amount.setValue(50)))).toBe(false);
+            expect(isEmpty.isSatisfied(fakeRuleContext(amount))).toBe(true);
+            expect(isEmpty.isSatisfied(fakeRuleContext(amount.setValue(0)))).toBe(false);
+            expect(isEmpty.isSatisfied(fakeRuleContext(amount.setValue(50)))).toBe(false);
         });
     });
 
@@ -70,8 +70,8 @@ describe("FieldValueCondition", () => {
         it("compares against the code rather than the pair", () => {
             const condition = new FieldValueCondition(chargeFields.offenseCode, ComparisonOperator.equals, "A");
 
-            expect(condition.isSatisfied(stubRuleContext(option("A", "Alpha")))).toBe(true);
-            expect(condition.isSatisfied(stubRuleContext(option("B", "Bravo")))).toBe(false);
+            expect(condition.isSatisfied(fakeRuleContext(option("A", "Alpha")))).toBe(true);
+            expect(condition.isSatisfied(fakeRuleContext(option("B", "Bravo")))).toBe(false);
         });
 
         it("unwraps both sides, so a pair may be given as the expected value", () => {
@@ -80,7 +80,7 @@ describe("FieldValueCondition", () => {
                 ComparisonOperator.equals,
                 { value: "A", description: "Alpha" });
 
-            expect(condition.isSatisfied(stubRuleContext(option("A", "something else")))).toBe(true);
+            expect(condition.isSatisfied(fakeRuleContext(option("A", "something else")))).toBe(true);
         });
     });
 
@@ -89,33 +89,33 @@ describe("FieldValueCondition", () => {
         const isNotListed = new FieldValueCondition(chargeFields.offenseCode, ComparisonOperator.notIn, ["A", "C"]);
 
         it("is satisfied when the code is one of those listed", () => {
-            expect(isListed.isSatisfied(stubRuleContext(option("C", "Charlie")))).toBe(true);
-            expect(isListed.isSatisfied(stubRuleContext(option("B", "Bravo")))).toBe(false);
+            expect(isListed.isSatisfied(fakeRuleContext(option("C", "Charlie")))).toBe(true);
+            expect(isListed.isSatisfied(fakeRuleContext(option("B", "Bravo")))).toBe(false);
         });
 
         it("is satisfied when the code is none of those listed", () => {
-            expect(isNotListed.isSatisfied(stubRuleContext(option("B", "Bravo")))).toBe(true);
-            expect(isNotListed.isSatisfied(stubRuleContext(option("A", "Alpha")))).toBe(false);
+            expect(isNotListed.isSatisfied(fakeRuleContext(option("B", "Bravo")))).toBe(true);
+            expect(isNotListed.isSatisfied(fakeRuleContext(option("A", "Alpha")))).toBe(false);
         });
 
         /** A blank field holds none of the codes, as it equals none of them for `notEquals`. */
         it("counts a blank field as holding none of the codes", () => {
-            expect(isListed.isSatisfied(stubRuleContext(new StringFieldModel(spec)))).toBe(false);
-            expect(isNotListed.isSatisfied(stubRuleContext(new StringFieldModel(spec)))).toBe(true);
+            expect(isListed.isSatisfied(fakeRuleContext(new StringFieldModel(spec)))).toBe(false);
+            expect(isNotListed.isSatisfied(fakeRuleContext(new StringFieldModel(spec)))).toBe(true);
         });
 
         it("reads a plain value too", () => {
             const condition = new FieldValueCondition(violatorFields.firstName, ComparisonOperator.in, ["Dana", "Alex"]);
 
-            expect(condition.isSatisfied(stubRuleContext(text("Alex")))).toBe(true);
+            expect(condition.isSatisfied(fakeRuleContext(text("Alex")))).toBe(true);
         });
 
         it("reads numeric codes", () => {
             const condition = new FieldValueCondition(chargeFields.fineAmount, ComparisonOperator.in, [25, 50]);
             const amount = new NumberFieldModel({ label: "Fine amount", name: "fine-amount", value: null });
 
-            expect(condition.isSatisfied(stubRuleContext(amount.setValue(50)))).toBe(true);
-            expect(condition.isSatisfied(stubRuleContext(amount.setValue(75)))).toBe(false);
+            expect(condition.isSatisfied(fakeRuleContext(amount.setValue(50)))).toBe(true);
+            expect(condition.isSatisfied(fakeRuleContext(amount.setValue(75)))).toBe(false);
         });
     });
 
@@ -131,7 +131,7 @@ describe("FieldValueCondition", () => {
         ];
 
         for (const condition of conditions) {
-            expect(condition.isSatisfied(stubRuleContext(undefined))).toBe(false);
+            expect(condition.isSatisfied(fakeRuleContext(undefined))).toBe(false);
         }
     });
 });

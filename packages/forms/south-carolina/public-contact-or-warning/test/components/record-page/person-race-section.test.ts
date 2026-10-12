@@ -1,9 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { PersonRaceSection } from "../../../src/components/record-page/person-race-section";
-import { getControl, getInput, mountRecordSection, type, unmountAll } from "../../fixtures/mount";
-
-afterEach(unmountAll);
+import { getControl, getInput, mountRecordSection, type } from "../../fixtures/mount";
 
 describe("PersonRaceSection", () => {
     it("draws race and gender as selects, and the birth date as a date box", async () => {

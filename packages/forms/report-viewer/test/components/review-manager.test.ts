@@ -1,25 +1,20 @@
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { fakeServices, mount as mountElement, unmountAll } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager } from "@forms/core";
 import type { FormMode, FormModel } from "@forms/core";
 import { getReviewController } from "@forms/review";
 import type { IReviewComment, ReviewTarget } from "@forms/review";
-import type { IServiceCollection } from "@shrub/core";
 
 import ReviewManager from "../../src/components/review/manager";
 import type { IReportViewerDataManager } from "../../src/services/report-viewer";
 import { IModalService } from "../../src/services/modal";
-import { ReviewService } from "../../src/services/review";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+import { IReviewService, ReviewService } from "../../src/services/review";
 
 const rivera = { id: "4471", name: "Sgt. Rivera" };
 const report: ReviewTarget = { level: "form" };
 const held: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "held-1", isResolved: false, target: report, text: "Needs a narrative." };
-
-const mounted: Array<() => void> = [];
 
 interface IMountOptions {
     /** Comments the report viewer form has already loaded onto the controller when the manager mounts. */
@@ -50,25 +45,14 @@ function mount(options: IMountOptions = {}) {
     const reviewService = new ReviewService();
     const showModal = vi.fn();
     const onError = vi.fn();
-    const services = { get: (service: unknown) => service === IModalService ? { showModal } : reviewService } as IServiceCollection;
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    const render = (dataManager = options.dataManager): void => {
-        act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(ReviewManager, { controllers, dataManager: dataManager as IReportViewerDataManager<any>, onError }))));
-    };
-
-    render();
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    const services = fakeServices([[IModalService, { showModal }], [IReviewService, reviewService]]);
+    const manager = (dataManager = options.dataManager) => createElement(ServicesContext.Provider, { value: services }, createElement(ReviewManager, { controllers, dataManager: dataManager as IReportViewerDataManager<any>, onError }));
+    const mounted = mountElement(manager());
+    const { container } = mounted;
+    const render = (dataManager = options.dataManager): void => mounted.render(manager(dataManager));
 
     return { container, controllers, onError, render, review, reviewService, showModal };
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-    document.body.innerHTML = "";
-});
 
 describe("ReviewManager", () => {
     describe("saving", () => {
@@ -149,7 +133,7 @@ describe("ReviewManager", () => {
             const writeComments = vi.fn(async () => undefined);
             const { review } = mount({ dataManager: { writeComments } });
 
-            mounted.splice(0).forEach(unmount => unmount());
+            unmountAll();
             review.add(report, "Wrong date.");
 
             expect(writeComments).not.toHaveBeenCalled();

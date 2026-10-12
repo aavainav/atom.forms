@@ -1,13 +1,11 @@
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import { IFormVariant } from "@forms/core";
 
 import { TemplatePicker, ITemplateChoice } from "../../src/components/options/template-picker";
 import { IReportTemplate } from "../../src/services/report-viewer";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 const speeding: IReportTemplate = { description: "Fifteen over the limit.", id: "speeding", title: "Speeding, 15 over" };
 const stopSign: IReportTemplate = { id: "stop-sign", title: "Stop sign" };
@@ -27,14 +25,8 @@ interface IMountOptions {
     readonly variants?: ReadonlyArray<IFormVariant>;
 }
 
-const mounted: Array<() => void> = [];
-
 function mount({ baseTemplate, includeBlank = true, onChange = () => undefined, selected = {}, templates = [speeding, stopSign], variants = [] }: IMountOptions = {}): HTMLElement {
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(TemplatePicker, { baseTemplate, includeBlank, onChange, selected, templates, variants })));
-    mounted.push(() => act(() => root.unmount()));
+    const { container } = mountElement(createElement(TemplatePicker, { baseTemplate, includeBlank, onChange, selected, templates, variants }));
 
     return container;
 }
@@ -47,10 +39,6 @@ function listed(container: HTMLElement): Array<string | null | undefined> {
 function row(container: HTMLElement, title: string): HTMLElement {
     return Array.from(container.querySelectorAll<HTMLElement>(".list-group-item")).find(entry => entry.textContent?.includes(title))!;
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("TemplatePicker", () => {
     it("lists the form's own default first, as Blank, and then the host's templates in the order given", () => {

@@ -1,18 +1,16 @@
 import { act, createElement } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { mount } from "@common/testing";
 
 import { useReviewComments } from "../../src/hooks/use-review-comments";
 import { firstName, review } from "../fixtures/review-form";
-import { mount, unmountAll } from "../fixtures/mount";
-
-afterEach(unmountAll);
 
 describe("useReviewComments", () => {
     /** Draws what the hook hands back, so a test can watch it change. */
     function mountProbe(controller: ReturnType<typeof review>["controller"]): HTMLElement {
         const Probe = () => createElement("output", undefined, useReviewComments(controller).map(comment => comment.text).join("|"));
 
-        return mount(createElement(Probe));
+        return mount(createElement(Probe)).container;
     }
 
     it("hands back the controller's comments", () => {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { mount as mountElement, settle } from "@common/testing";
 
 import FPageCollection from "../../src/components/page-collection/page-collection";
 import { ActivityEventArgs } from "../../src/controllers/controller-activity";
@@ -13,10 +13,6 @@ import { PageDefinition } from "../../src/models/page-definition";
 import { StringFieldModel } from "../../src/models/string-field";
 import { addCitationPage, citationPage, createTestForm, TestCitationForm } from "../fixtures/citation-form";
 import { createLinkedForm, personFields, personPage, unitFields, unitPage, LinkedTestForm } from "../fixtures/linked-form";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-const mounted: Array<() => void> = [];
 
 interface IMountOptions {
     readonly form?: TestCitationForm;
@@ -41,16 +37,11 @@ async function mount(options: IMountOptions = {}) {
     const controllers: IControllerManager = new ControllerManager();
     controllers.loadForm(form);
 
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(FPageCollection, {
+    const { container } = mountElement(createElement(FPageCollection, {
         controllers,
         watermark: options.watermark,
         groups: [{ pageDefinition: citationPage, children: binding => createElement("div", { className: "page-body", "data-page": binding.pageId }, `Content of ${binding.pageId}`) }]
-    })));
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    }));
 
     return {
         container,
@@ -62,22 +53,8 @@ async function mount(options: IMountOptions = {}) {
     };
 }
 
-/** Lets a page being added, which is asynchronous, finish. */
-async function settle(): Promise<void> {
-    await act(async () => {
-        await Promise.resolve();
-        await Promise.resolve();
-        await Promise.resolve();
-    });
-}
-
 beforeEach(() => {
     Element.prototype.scrollIntoView = vi.fn();
-});
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-    document.body.innerHTML = "";
 });
 
 describe("FPageCollection", () => {
@@ -346,15 +323,10 @@ describe("FPageCollection", () => {
                 return String(page.getFields<StringFieldModel>(field)[0].getValue());
             };
 
-            const container = document.createElement("div");
-            document.body.append(container);
-            const root = createRoot(container);
-
-            act(() => root.render(createElement(FPageCollection, {
+            const { container } = mountElement(createElement(FPageCollection, {
                 controllers,
                 groups: pageDefinitions.map(pageDefinition => ({ pageDefinition, children: (binding: IPageBinding<PageModel>) => createElement("div", { className: "page-body" }, describePage(binding)) }))
-            })));
-            mounted.push(() => { act(() => root.unmount()); container.remove(); });
+            }));
 
             return { container, controllers };
         }

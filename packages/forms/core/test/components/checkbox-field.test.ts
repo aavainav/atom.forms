@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { mount } from "@common/testing";
 
 import FCheckboxField from "../../src/components/fields/checkbox-field";
 import { BooleanFieldModel } from "../../src/models/boolean-field";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 describe("FCheckboxField", () => {
     type Props = Parameters<typeof FCheckboxField>[0];
@@ -42,13 +40,9 @@ describe("FCheckboxField", () => {
 
     it("hands back the new answer when it is clicked", () => {
         const onChange = vi.fn();
-        const container = document.createElement("div");
-        const root = createRoot(container);
-
-        act(() => root.render(createElement(FCheckboxField, { field, onChange })));
+        const { container } = mount(createElement(FCheckboxField, { field, onChange }));
         act(() => container.querySelector("input")!.click());
 
         expect(onChange).toHaveBeenCalledWith(true);
-        act(() => root.unmount());
     });
 });

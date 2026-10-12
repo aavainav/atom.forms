@@ -1,18 +1,14 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import FApplyButton from "../../src/components/apply-button/apply-button";
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import type { IDropTarget } from "../../src/controllers/drag-and-drop-controller";
 import type { IDraggableItem } from "../../src/models/import/draggable-item";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 const person: IDraggableItem = { id: "person-1", type: "person", data: { firstName: "Dana", lastName: "Reyes" } };
-
-const mounted: Array<() => void> = [];
 
 /** A dropzone as it registers itself, filling with a spy, on the page showing unless told otherwise. */
 function target(id: string, title: string, overrides: Partial<IDropTarget> = {}): IDropTarget {
@@ -25,22 +21,13 @@ function mount(targets: ReadonlyArray<IDropTarget>, disabled = false) {
     controllers.getNavigationController().setActivePage("page-1");
     targets.forEach(entry => controllers.getDragAndDropController().registerTarget(entry));
 
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(FApplyButton, { controllers, disabled, item: person })));
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    const { container } = mountElement(createElement(FApplyButton, { controllers, disabled, item: person }));
 
     const button = (): HTMLButtonElement => container.querySelector("button")!;
     const rows = (): Array<HTMLElement> => Array.from(container.querySelectorAll<HTMLElement>(".list-group-item"));
 
     return { button, container, controllers, rows };
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("FApplyButton", () => {
     it("says nothing on the page takes the item when no zone does, and cannot be pressed", () => {

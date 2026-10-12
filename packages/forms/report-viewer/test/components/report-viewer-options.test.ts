@@ -1,29 +1,26 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, FormMode, FormModel } from "@forms/core";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
-import { IServiceCollection } from "@shrub/core";
 
 import { ReportViewerOptions } from "../../src/components/report-viewer-options";
 import { IModalService, IReportViewerOption, IReportViewerService, ReportViewerService } from "../../src/services";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 /** A form on the real form's prototype, so it is a form without a cast: the bar reads only its mode. */
-function stubForm(mode: FormMode = "editable"): FormModel<any> {
+function fakeForm(mode: FormMode = "editable"): FormModel<any> {
     return Object.assign(Object.create(FormModel.prototype), {
         history: [],
         id: "form-1",
         mode,
-        name: "Stub Form",
+        name: "Fake Form",
         status: "draft",
         type: "none",
         version: "1.0",
-        extractData: () => ({ name: "Stub Form", status: "draft", type: "none", version: "1.0" }),
+        extractData: () => ({ name: "Fake Form", status: "draft", type: "none", version: "1.0" }),
         getIsDirty: () => false,
         mapper: undefined
     });
@@ -31,11 +28,11 @@ function stubForm(mode: FormMode = "editable"): FormModel<any> {
 
 /** An option whose component renders nothing but its own id, so a mount can be checked for which options showed up, and in what order. */
 /** A service that offers the given options whatever the context. */
-function stubService(options: ReadonlyArray<IReportViewerOption>): IReportViewerService {
+function fakeService(options: ReadonlyArray<IReportViewerOption>): IReportViewerService {
     return { getOptionContext: () => ({}), getOptions: () => options } as unknown as IReportViewerService;
 }
 
-function stubOption(id: string): IReportViewerOption {
+function fakeOption(id: string): IReportViewerOption {
     return {
         id,
         title: id,
@@ -43,38 +40,26 @@ function stubOption(id: string): IReportViewerOption {
     };
 }
 
-const mounted: Array<() => void> = [];
-
-/** Mounts the bar over a stub form, against a service offering the given options -- or against the service given. */
-function mount(options: ReadonlyArray<IReportViewerOption>, reportViewerService: IReportViewerService = stubService(options)) {
+/** Mounts the bar over a fake form, against a service offering the given options -- or against the service given. */
+function mount(options: ReadonlyArray<IReportViewerOption>, reportViewerService: IReportViewerService = fakeService(options)) {
     const controllers = new ControllerManager();
-    controllers.loadForm(stubForm());
+    controllers.loadForm(fakeForm());
 
     const modalService = { showModal: vi.fn() } as unknown as IModalService;
-    const registry = new Map<unknown, unknown>([[IReportViewerService, reportViewerService], [IModalService, modalService]]);
-    const services = { get: (service: unknown) => registry.get(service) } as IServiceCollection;
+    const services = fakeServices([[IReportViewerService, reportViewerService], [IModalService, modalService]]);
 
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(
+    const { container } = mountElement(createElement(
         ServicesContext.Provider,
         { value: services },
         createElement(ReportViewerOptions, { catalogItem: {} as never, controllers, onError: vi.fn() })
-    )));
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    ));
 
     return { container, controllers };
 }
 
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
-
 describe("ReportViewerOptions", () => {
     it("renders every option the service offers, in the order it gives them", () => {
-        const { container } = mount([stubOption("a"), stubOption("b")]);
+        const { container } = mount([fakeOption("a"), fakeOption("b")]);
 
         const ids = Array.from(container.querySelectorAll("[data-testid]")).map(element => element.getAttribute("data-testid"));
         expect(ids).toEqual(["a", "b"]);
@@ -87,7 +72,7 @@ describe("ReportViewerOptions", () => {
     });
 
     it("floats at the bottom left, stacked in a column", () => {
-        const bar = mount([stubOption("a")]).container.querySelector("#report-viewer-options")!;
+        const bar = mount([fakeOption("a")]).container.querySelector("#report-viewer-options")!;
 
         expect(bar.className).toContain("flex-column");
         expect(bar.className).toContain("position-fixed");
@@ -97,7 +82,7 @@ describe("ReportViewerOptions", () => {
     });
 
     it("spaces every option but the first apart vertically, not horizontally", () => {
-        const { container } = mount([stubOption("a"), stubOption("b"), stubOption("c")]);
+        const { container } = mount([fakeOption("a"), fakeOption("b"), fakeOption("c")]);
         const items = container.querySelectorAll("#report-viewer-options > div");
 
         expect(items[0].className).toBe("");
@@ -109,7 +94,7 @@ describe("ReportViewerOptions", () => {
     it("draws itself again when a controller changes, so an option waiting on one shows once it has", () => {
         const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
         const service = new ReportViewerService({} as never, new WorkflowService());
-        service.registerOption({ ...stubOption("review"), canShow: ({ controllers }) => getReviewController(controllers).comments.length > 0 });
+        service.registerOption({ ...fakeOption("review"), canShow: ({ controllers }) => getReviewController(controllers).comments.length > 0 });
         const { container, controllers } = mount([], service);
 
         expect(container.querySelector("[data-testid='review']")).toBeNull();

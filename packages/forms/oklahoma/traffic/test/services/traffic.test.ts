@@ -13,7 +13,7 @@ import { createForm } from "../fixtures/form";
 const schema = FormModel.getSchema<OKTrafficFormSchema>(OKTrafficFormModel);
 
 describe("OKTrafficService", () => {
-    // neither method touches the value list service, so an empty stub will do
+    // neither method touches the value list service, so an empty fake will do
     const service = new OKTrafficService({} as IValueListService);
     let controllers: ControllerManager;
 

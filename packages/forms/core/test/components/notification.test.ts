@@ -1,25 +1,17 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import FNotification from "../../src/components/notification/notification";
 
 // without AnimationEvent react-dom takes jsdom for an old browser and listens for the webkit-prefixed event
 vi.hoisted(() => { (globalThis as { AnimationEvent?: unknown }).AnimationEvent = class extends Event { }; });
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 type Props = Parameters<typeof FNotification>[0];
 
-const mounted: Array<() => void> = [];
-
 function mount(props: Props): HTMLElement {
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(FNotification, props, "Report saved.")));
-    mounted.push(() => act(() => root.unmount()));
+    const { container } = mountElement(createElement(FNotification, props, "Report saved."));
 
     return container;
 }
@@ -31,7 +23,6 @@ function setTabHidden(isHidden: boolean): void {
 }
 
 afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
     setTabHidden(false);
 });
 

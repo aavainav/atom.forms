@@ -1,33 +1,21 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import FListGroupItem from "../../src/components/list-group-item/list-group-item";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 type Props = Parameters<typeof FListGroupItem>[0];
 
 const render = (props: Props = {}): string => renderToStaticMarkup(createElement(FListGroupItem, props, "Item"));
 
-const mounted: Array<() => void> = [];
-
 /** Mounts the item and gives back the element a user would click. */
 function mount(props: Props): HTMLElement {
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(FListGroupItem, props, "Item")));
-    mounted.push(() => act(() => root.unmount()));
+    const { container } = mountElement(createElement(FListGroupItem, props, "Item"));
 
     return container.firstElementChild as HTMLElement;
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("FListGroupItem", () => {
     it("is a plain list group item, showing its content", () => {

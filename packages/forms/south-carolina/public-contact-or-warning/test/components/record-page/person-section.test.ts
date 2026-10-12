@@ -1,9 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { PersonSection } from "../../../src/components/record-page/person-section";
-import { getControl, getInput, mountRecordSection, type, unmountAll } from "../../fixtures/mount";
-
-afterEach(unmountAll);
+import { getControl, getInput, mountRecordSection, type } from "../../fixtures/mount";
 
 describe("PersonSection", () => {
     it("draws the name, licensed state and license number", async () => {

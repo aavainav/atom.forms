@@ -5,7 +5,7 @@ import { NumberFieldModel } from "../../../src/models/number-field";
 import { RequiredFieldRule } from "../../../src/validation/rules/required-field-rule";
 import { RuleIssueSeverity } from "../../../src/validation/rule-issue";
 import { StringFieldModel } from "../../../src/models/string-field";
-import { stubRuleContext } from "../../fixtures/rule-context";
+import { fakeRuleContext } from "../../fixtures/rule-context";
 import { chargeFields, violatorFields, violatorSection } from "../../fixtures/citation-form";
 
 const spec = { label: "First name", name: "first-name", value: "" };
@@ -14,7 +14,7 @@ describe("RequiredFieldRule", () => {
     it("reports an issue when the field is empty", () => {
         const field = new StringFieldModel(spec);
 
-        const issues = new RequiredFieldRule(violatorFields.firstName).validate(stubRuleContext(field));
+        const issues = new RequiredFieldRule(violatorFields.firstName).validate(fakeRuleContext(field));
 
         expect(issues).toHaveLength(1);
         expect(issues[0].field).toBe(field);
@@ -25,13 +25,13 @@ describe("RequiredFieldRule", () => {
     it("reports nothing when the field holds a value", () => {
         const field = new StringFieldModel(spec).setValue("Dana");
 
-        expect(new RequiredFieldRule(violatorFields.firstName).validate(stubRuleContext(field))).toHaveLength(0);
+        expect(new RequiredFieldRule(violatorFields.firstName).validate(fakeRuleContext(field))).toHaveLength(0);
     });
 
     it("takes a message and severity of its own", () => {
         const rule = new RequiredFieldRule(violatorFields.firstName, "Tell us the name.", RuleIssueSeverity.warning);
 
-        const issues = rule.validate(stubRuleContext(new StringFieldModel(spec)));
+        const issues = rule.validate(fakeRuleContext(new StringFieldModel(spec)));
 
         expect(issues[0].message).toBe("Tell us the name.");
         expect(issues[0].severity).toBe(RuleIssueSeverity.warning);
@@ -41,21 +41,21 @@ describe("RequiredFieldRule", () => {
     it("reports an untouched number field, and accepts a real zero", () => {
         const field = new NumberFieldModel({ label: "Fine amount", name: "fine-amount", value: null });
 
-        expect(new RequiredFieldRule(chargeFields.fineAmount).validate(stubRuleContext(field))).toHaveLength(1);
-        expect(new RequiredFieldRule(chargeFields.fineAmount).validate(stubRuleContext(field.setValue(0)))).toHaveLength(0);
-        expect(new RequiredFieldRule(chargeFields.fineAmount).validate(stubRuleContext(field.setValue(50)))).toHaveLength(0);
+        expect(new RequiredFieldRule(chargeFields.fineAmount).validate(fakeRuleContext(field))).toHaveLength(1);
+        expect(new RequiredFieldRule(chargeFields.fineAmount).validate(fakeRuleContext(field.setValue(0)))).toHaveLength(0);
+        expect(new RequiredFieldRule(chargeFields.fineAmount).validate(fakeRuleContext(field.setValue(50)))).toHaveLength(0);
     });
 
     /** A checkbox uses the base emptiness, so an unticked box is reported and a ticked one is not. */
     it("reports an unticked checkbox and accepts a ticked one", () => {
         const field = new BooleanFieldModel({ label: "Speeding related", name: "is-speeding-related", value: "" });
 
-        expect(new RequiredFieldRule(chargeFields.isSpeedingRelated).validate(stubRuleContext(field))).toHaveLength(1);
-        expect(new RequiredFieldRule(chargeFields.isSpeedingRelated).validate(stubRuleContext(field.setValue(true)))).toHaveLength(0);
+        expect(new RequiredFieldRule(chargeFields.isSpeedingRelated).validate(fakeRuleContext(field))).toHaveLength(1);
+        expect(new RequiredFieldRule(chargeFields.isSpeedingRelated).validate(fakeRuleContext(field.setValue(true)))).toHaveLength(0);
     });
 
     it("reports nothing when the context cannot resolve the field", () => {
-        expect(new RequiredFieldRule(violatorFields.firstName).validate(stubRuleContext(undefined))).toHaveLength(0);
+        expect(new RequiredFieldRule(violatorFields.firstName).validate(fakeRuleContext(undefined))).toHaveLength(0);
     });
 
     it("answers the page its field belongs to", () => {

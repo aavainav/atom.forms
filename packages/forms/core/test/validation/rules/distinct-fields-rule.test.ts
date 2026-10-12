@@ -7,7 +7,7 @@ import { PageModel } from "../../../src/models/page";
 import { DistinctFieldsRule } from "../../../src/validation/rules/distinct-fields-rule";
 import { SectionModel } from "../../../src/models/section";
 import { StringFieldModel } from "../../../src/models/string-field";
-import { stubRuleContextFor } from "../../fixtures/rule-context";
+import { fakeRuleContextFor } from "../../fixtures/rule-context";
 
 /** Its own tree: three coded boxes on a page, the way a report prints Traffic Control Device 1-3; built once. */
 class DistinctTestForm extends FormModel<any> { }
@@ -35,7 +35,7 @@ describe("DistinctFieldsRule", () => {
     const rule = new DistinctFieldsRule([roadway.first, roadway.second, roadway.third], "Already entered");
 
     function context(first: OptionFieldModel, second: OptionFieldModel, third: OptionFieldModel) {
-        return stubRuleContextFor([[roadway.first, first], [roadway.second, second], [roadway.third, third]]);
+        return fakeRuleContextFor([[roadway.first, first], [roadway.second, second], [roadway.third, third]]);
     }
 
     it("passes boxes holding different codes", () => {
@@ -65,7 +65,7 @@ describe("DistinctFieldsRule", () => {
         const rule = new DistinctFieldsRule([roadway.note, roadway.first]);
         const text = new StringFieldModel({ label: "Note", name: "note", value: "" }).setValue("08");
 
-        expect(rule.validate(stubRuleContextFor([[roadway.note, text], [roadway.first, option("08")]]))).toHaveLength(1);
+        expect(rule.validate(fakeRuleContextFor([[roadway.note, text], [roadway.first, option("08")]]))).toHaveLength(1);
     });
 
     it("refuses a set of fewer than two boxes", () => {

@@ -5,15 +5,15 @@ import { getReviewController } from "@forms/review";
 
 const reviewer: IActor = { id: "reviewer-1", name: "Reviewer One" };
 
-class CommentStubForm extends FormModel<any> { }
+class CommentFakeForm extends FormModel<any> { }
 
 // registers the form's definition once, at module scope -- Entity.set validates by reference identity
-new FormDefinition("comment-stub-form", CommentStubForm, {});
+new FormDefinition("comment-fake-form", CommentFakeForm, {});
 
 async function mount() {
     const controllers = new ControllerManager();
     controllers.setUser(reviewer);
-    controllers.loadForm((await new CommentStubForm().initialize()).setStatus("inReview").setMode("reviewable"));
+    controllers.loadForm((await new CommentFakeForm().initialize()).setStatus("inReview").setMode("reviewable"));
 
     return { audit: getAuditController(controllers), review: getReviewController(controllers) };
 }

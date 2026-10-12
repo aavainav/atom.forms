@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { mount } from "@common/testing";
 
 import FNumberField from "../../src/components/fields/number-field";
 import { NumberFieldModel } from "../../src/models/number-field";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 /** Types into an input the way a user would; React ignores a value set straight on the element. */
 function type(input: HTMLInputElement, value: string): void {
@@ -41,14 +39,10 @@ describe("FNumberField", () => {
 
     it("converts the input's text back to a number", () => {
         const onChange = vi.fn();
-        const container = document.createElement("div");
-        const root = createRoot(container);
-
-        act(() => root.render(createElement(FNumberField, { field, onChange })));
+        const { container } = mount(createElement(FNumberField, { field, onChange }));
         type(container.querySelector("input")!, "42");
 
         expect(onChange).toHaveBeenCalledWith(42);
-        act(() => root.unmount());
     });
 
     it("shows a blank box for an unanswered field", () => {
@@ -57,13 +51,9 @@ describe("FNumberField", () => {
 
     it("hands back null when the box is cleared", () => {
         const onChange = vi.fn();
-        const container = document.createElement("div");
-        const root = createRoot(container);
-
-        act(() => root.render(createElement(FNumberField, { field: field.setValue(42), onChange })));
+        const { container } = mount(createElement(FNumberField, { field: field.setValue(42), onChange }));
         type(container.querySelector("input")!, "");
 
         expect(onChange).toHaveBeenCalledWith(null);
-        act(() => root.unmount());
     });
 });

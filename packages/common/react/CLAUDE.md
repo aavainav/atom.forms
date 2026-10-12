@@ -45,7 +45,7 @@ it, or every `useService` call inside throws `"useService must be used within a 
 
 `yarn test` runs under `jsdom` (it creates a real `react-dom` root and, in `use-service.test.ts`, mounts components
 with `act`), on `pool: "vmThreads"` per the base config described in
-[../../forms/CLAUDE.md](../../forms/CLAUDE.md). `react-module.test.ts` drives `ReactModule` directly against stubbed
+[../../forms/CLAUDE.md](../../forms/CLAUDE.md). `react-module.test.ts` drives `ReactModule` directly against fake
 `IModuleInitializer`/`IModuleConfigurator`/`IServiceRegistration` objects rather than a real shrub container.
 Both files set `globalThis.IS_REACT_ACT_ENVIRONMENT = true` since no testing-library is installed here — mounting
 and rendering goes through `react-dom`'s `act` by hand.

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { getFieldControl, getFieldId } from "../../src/utils/field-control";
 
@@ -13,10 +13,6 @@ function drawControl(fieldId: string): HTMLElement {
 
     return control;
 }
-
-afterEach(() => {
-    document.body.innerHTML = "";
-});
 
 describe("getFieldControl", () => {
     it("finds the control drawing a field", () => {

@@ -1,14 +1,13 @@
 import { act, createElement } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { mount } from "@common/testing";
 import type { FormModel } from "@forms/core";
 
 import { ReviewThread } from "../../src/components/review-thread";
 import type { IReviewComment } from "../../src/models/review-comment";
 import { firstName, lastName, osei, review } from "../fixtures/review-form";
 import type { IReviewOptions } from "../fixtures/review-form";
-import { click, findButton, mount, type, unmountAll } from "../fixtures/mount";
-
-afterEach(unmountAll);
+import { click, findButton, type } from "../fixtures/mount";
 
 const held: IReviewComment = { at: 1_700_000_000_000, author: osei, id: "held-1", isResolved: false, target: firstName, text: "Wrong date." };
 
@@ -17,7 +16,7 @@ function thread(options: IReviewOptions = {}, comments: ReadonlyArray<IReviewCom
     const reviewed = review(options);
     reviewed.controller.load(comments);
 
-    return { ...reviewed, container: mount(createElement(ReviewThread, { controllers: reviewed.controllers, target: firstName })) };
+    return { ...reviewed, container: mount(createElement(ReviewThread, { controllers: reviewed.controllers, target: firstName })).container };
 }
 
 describe("ReviewThread", () => {

@@ -1,29 +1,20 @@
 import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import type { IServiceCollection } from "@shrub/core";
 
 import NotificationManager from "../../src/components/notification/manager";
 import { maxNotifications } from "../../src/components/notification/notification-items";
-import { NotificationService } from "../../src/services/notification";
+import { INotificationService, NotificationService } from "../../src/services/notification";
 
 // without AnimationEvent react-dom takes jsdom for an old browser and listens for the webkit-prefixed event
 vi.hoisted(() => { (globalThis as { AnimationEvent?: unknown }).AnimationEvent = class extends Event { }; });
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-const mounted: Array<() => void> = [];
-
 /** Mounts the real manager, and the real notification it renders, against a real service. */
 function mount(): { readonly container: HTMLElement; readonly service: NotificationService } {
     const service = new NotificationService();
-    const services = { get: () => service } as unknown as IServiceCollection;
-    const container = document.createElement("div");
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(NotificationManager))));
-    mounted.push(() => act(() => root.unmount()));
+    const services = fakeServices([[INotificationService, service]]);
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(NotificationManager)));
 
     return { container, service };
 }
@@ -40,10 +31,6 @@ function countdown(container: HTMLElement): Element | null {
 function endCountdown(container: HTMLElement): void {
     act(() => { countdown(container)!.dispatchEvent(new Event("animationend", { bubbles: true })); });
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("NotificationManager", () => {
     it("closes a notification when its countdown ends", () => {

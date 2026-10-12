@@ -1,10 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { VehicleSection } from "../../../src/components/record-page/vehicle-section";
 import { VehicleSectionModel } from "../../../src/models/record-page/vehicle-section";
-import { click, getControl, getFieldIds, getInput, mountRecordSection, type, unmountAll } from "../../fixtures/mount";
-
-afterEach(unmountAll);
+import { click, getControl, getFieldIds, getInput, mountRecordSection, type } from "../../fixtures/mount";
 
 const withMake = (section: VehicleSectionModel): VehicleSectionModel => section.set(section.make, section.getMake().setValue({ value: "TOYT", description: "Toyota" }));
 

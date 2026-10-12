@@ -1,9 +1,7 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import OwnerSection from "../../../src/components/front-page/owner-section";
-import { getFieldIds, getInput, mountFrontSection, type, unmountAll } from "../../fixtures/mount";
-
-afterEach(unmountAll);
+import { getFieldIds, getInput, mountFrontSection, type } from "../../fixtures/mount";
 
 describe("OwnerSection", () => {
     it("draws a box for every field in the section", async () => {

@@ -1,17 +1,15 @@
 import { act, createElement, useState } from "react";
-import { createRoot } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import { IReportData } from "@forms/core";
 
 import { emptySaveRequest, getSaveBlocker, PresetSaveForm } from "../../src/components/panel/preset-save-form";
 import { ISaveRequest, PresetService } from "../../src/services/preset";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
 /** A report as it stands: its identity, and whatever else has been answered. */
 function report(answers: Record<string, unknown> = {}): IReportData {
-    return { id: "report-1", name: "Stub Form", revision: 3, status: "draft", type: "none", version: "1.0", ...answers };
+    return { id: "report-1", name: "Fake Form", revision: 3, status: "draft", type: "none", version: "1.0", ...answers };
 }
 
 const answers = {
@@ -29,8 +27,6 @@ interface IMountOptions {
     readonly onChange?: (value: ISaveRequest) => void;
 }
 
-const mounted: Array<() => void> = [];
-
 const service = new PresetService();
 
 /** Holds what the user has chosen, as the panel does, and hands the form what the service works out of the report, so that the form shows what it is told. */
@@ -43,12 +39,7 @@ function Harness({ current, initial, locked, onChange }: Required<Omit<IMountOpt
 }
 
 function mount({ current = report(answers), initial = emptySaveRequest, locked, onChange = () => undefined }: IMountOptions = {}): HTMLElement {
-    const container = document.createElement("div");
-    document.body.append(container);
-    const root = createRoot(container);
-
-    act(() => root.render(createElement(Harness, { current, initial, locked, onChange })));
-    mounted.push(() => { act(() => root.unmount()); container.remove(); });
+    const { container } = mountElement(createElement(Harness, { current, initial, locked, onChange }));
 
     return container;
 }
@@ -70,10 +61,6 @@ function name(container: HTMLElement, value: string): void {
         input.dispatchEvent(new Event("input", { bubbles: true }));
     });
 }
-
-afterEach(() => {
-    mounted.splice(0).forEach(unmount => unmount());
-});
 
 describe("PresetSaveForm", () => {
     describe("what it offers", () => {
