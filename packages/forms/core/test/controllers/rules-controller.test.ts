@@ -3,7 +3,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { IRulesController } from "../../src/controllers/rules-controller";
 import { RuleCollection } from "../../src/validation/rule-collection";
+import { FieldConditionRule } from "../../src/validation/rules/field-condition-rule";
 import { RequiredFieldRule } from "../../src/validation/rules/required-field-rule";
+import { Rule } from "../../src/validation/rule";
 import { SectionFilledCondition } from "../../src/validation/conditions/section-filled-condition";
 import {
     addCitationPage,
@@ -129,7 +131,7 @@ describe("RulesController", () => {
 
     describe("a section collection's rows", () => {
         /** Validates a rows form, whose second row names Bea, against the rules given. */
-        async function validateRows(...rules: Array<RequiredFieldRule>) {
+        async function validateRows(...rules: Array<Rule>) {
             const controllers = new ControllerManager();
             controllers.loadForm(setRowValue(await createRowsForm(), 1, rowFields.name, "Bea"));
             const controller = controllers.getRulesController(new RuleCollection(rules));
@@ -147,6 +149,13 @@ describe("RulesController", () => {
 
         it("leaves an empty row alone when the rule is gated on the row being filled", async () => {
             const issues = await validateRows(new RequiredFieldRule(rowFields.seat).when(new SectionFilledCondition(rowsDefinition)));
+
+            expect(issues.map(issue => issue.sectionOrdinal)).toEqual([1]);
+        });
+
+        /** A field condition rule binds one field, as a field rule does, though it is not one. */
+        it("checks a field condition rule against each row too, saying which row it is in", async () => {
+            const issues = await validateRows(FieldConditionRule.blank(rowFields.name));
 
             expect(issues.map(issue => issue.sectionOrdinal)).toEqual([1]);
         });

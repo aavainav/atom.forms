@@ -184,6 +184,15 @@ The rules follow **SCDPS's Crash Data Dictionary (Approved V1.1, 2023-09-13)**: 
 "Warning" a `RuleIssueSeverity.warning`, which does not stop a submit. Almost every rule there opens "IF Pending
 Investigation = 'N'"; the report has no such field, so that clause is left out and the rest kept.
 
+**Passenger and witness rows are checked row by row** (core's row rules), each gated on the row holding anyone
+(`SectionFilledCondition`, ignoring a passenger row's own numbers), so an empty row raises nothing. A passenger is the
+dictionary's person type 2: `passengerRules` holds a person page's rows and the narrative page's additional passengers
+to the same rules -- an injury status, air bag and ejection always, a name and date of birth once injured, the address
+parts as warnings -- and only the person page's rows follow the person's unit (hit and run drops who they are; a
+motorcycle refuses seat belts and asks for a head injury). An additional passenger rides in no unit the report can
+tell, so those rules apply regardless and its Unit # is required. A filled witness row needs its type (W or P, either
+case) and a last name.
+
 `tr310-rules.ts` opens with the code constants the conditions compare against — `yes = "1"`, `no = "2"`,
 `driver = "1"`, `nonMotorist = "3"`, and `motorVehicleTypes` (unit types 01-30) — plus the patterns, the ones worth
 testing exported: `agencyCodePattern`, `coordinatePattern` (two degrees and 5 to 7 decimals, as the masks take them), `interstatePattern`, `laneNumberPattern`, `postedSpeedPattern`,

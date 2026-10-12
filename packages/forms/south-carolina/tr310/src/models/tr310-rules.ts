@@ -15,8 +15,11 @@ import {
     NumberRangeFieldRule,
     PatternFieldRule,
     RequiredFieldRule,
+    Rule,
     RuleCollection,
-    RuleIssueSeverity
+    RuleIssueSeverity,
+    SectionCollectionDefinition,
+    SectionFilledCondition
 } from "@forms/core";
 import type { TR310FormSchema } from "./tr310-form-schema";
 
@@ -59,6 +62,12 @@ const southCarolinaZipPattern = /^29/;
 /** Matches the driver's own seat. */
 const driverSeatPattern = /^1L$/i;
 
+/** Matches any seat but the driver's own, which a passenger cannot have. */
+const notDriverSeatPattern = /^(?!1L$)/i;
+
+/** Matches a witness row's type of person: W, a witness, or P, a property owner. */
+const witnessTypePattern = /^[WP]$/i;
+
 /** The code the report uses for a yes answer on its yes/no/unknown boxes. */
 const yes = "1";
 
@@ -91,6 +100,16 @@ const helmetNonMotoristTypes = ["62", "63", "64", "65", "66", "67", "68", "69"];
 
 /** The unit types the dictionary holds to a year, make, model, VIN, plate and insurance. */
 const motorVehicleTypes = ["01", "02", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "23", "24", "25", "26", "27", "28", "29", "30"];
+
+/** The fields a passenger row carries, the same on a person page and among the narrative page's additional passengers. */
+type PassengerFields = TR310FormSchema["passengersFields"] | TR310FormSchema["additionalPassengersFields"];
+
+/** What a passenger row learns from the unit it rides in; the narrative page's rows ride in none they can be told from. */
+interface IPassengerUnit {
+    readonly isNotHitAndRun: Condition;
+    readonly isOnHeadInjuryUnit: Condition;
+    readonly isOnMotorcycle: Condition;
+}
 
 /** Builds the validation rules for the SC TR-310 traffic collision report, from SCDPS's crash data dictionary. */
 export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
@@ -127,6 +146,7 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
     const roadway = schema.roadwayFields;
 
     const narrative = schema.narrativeFields;
+    const witness = schema.witnessFields;
     const trafficControlDevices = [
         roadway.roadwayTrafficControlDeviceFirst,
         roadway.roadwayTrafficControlDeviceSecond,
@@ -218,6 +238,49 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
     /** Satisfied by a motor vehicle, whatever happened to it. */
     const isMotorVehicle = new FieldValueCondition(unitType.unitTypeUnit, ComparisonOperator.in, motorVehicleTypes);
 
+    /** Satisfied by a witness row with anyone in it. */
+    const isWitnessFilled = new SectionFilledCondition(schema.witnessSection);
+
+    /** The rules a passenger row is held to once it holds anyone: a passenger, person type 2 in the dictionary. Without a unit, what the unit would decide is asked regardless. */
+    const passengerRules = (rows: SectionCollectionDefinition, fields: PassengerFields, unit?: IPassengerUnit): Array<Rule> => {
+        // the row's own numbers are written for it, so they say nothing about whether anyone is in it
+        const isFilled = new SectionFilledCondition(rows, [fields.personNumber, fields.unitNumber]);
+        const isInjured = CompositeCondition.all(
+            new FieldValueCondition(fields.injuryStatus, ComparisonOperator.isNotEmpty),
+            new FieldValueCondition(fields.injuryStatus, ComparisonOperator.notEquals, "0")
+        );
+        const whenFilled = (...conditions: Array<Condition>) => CompositeCondition.all(isFilled, ...conditions);
+        const isKnown = unit ? [unit.isNotHitAndRun] : [];
+
+        return [
+            new RequiredFieldRule(fields.injuryStatus, "Injury Status is required").when(whenFilled()),
+            new RequiredFieldRule(fields.dateOfBirth, "Person's Date of Birth is required").when(whenFilled(isInjured, ...isKnown)),
+            new RequiredFieldRule(fields.firstName, "Injured Person First Name is required").when(whenFilled(isInjured, ...isKnown)),
+            new RequiredFieldRule(fields.lastName, "Injured Person Last Name is required").when(whenFilled(isInjured, ...isKnown)),
+            new RequiredFieldRule(fields.address, "Injured Person Address is missing", RuleIssueSeverity.warning).when(whenFilled(isInjured, ...isKnown)),
+            new RequiredFieldRule(fields.city, "Injured Person Address City is missing", RuleIssueSeverity.warning).when(whenFilled(isInjured, ...isKnown)),
+            new RequiredFieldRule(fields.state, "Injured Person Address State is missing", RuleIssueSeverity.warning).when(whenFilled(isInjured, ...isKnown)),
+            new RequiredFieldRule(fields.zipCode, "Injured Person Address Zip is missing", RuleIssueSeverity.warning).when(whenFilled(isInjured, ...isKnown)),
+            new RequiredFieldRule(fields.sex, "Person Gender is missing", RuleIssueSeverity.warning).when(whenFilled(...isKnown)),
+            new RequiredFieldRule(fields.race, "Person Race is missing", RuleIssueSeverity.warning).when(whenFilled(...isKnown)),
+            new RequiredFieldRule(fields.seatingLocation, "Seating Position is missing", RuleIssueSeverity.warning).when(whenFilled()),
+            new PatternFieldRule(fields.seatingLocation, notDriverSeatPattern, "MV Passenger cannot be in Driver Location").when(whenFilled()),
+            new RequiredFieldRule(fields.restraintDevice, "Restraint Device is missing", RuleIssueSeverity.warning).when(whenFilled()),
+            new RequiredFieldRule(fields.airBagDeployment, "Air Bag Deployment is required").when(whenFilled()),
+            new RequiredFieldRule(fields.ejection, "Ejection Status is required").when(whenFilled()),
+            new RequiredFieldRule(fields.medicalFacilityTransport, "Transported to Medical Facility is required").when(whenFilled(isInjured)),
+            FieldConditionRule.noneOf(fields.headInjury, [yes], "Head Injury indicated with No Apparent Injury noted").when(
+                whenFilled(new FieldValueCondition(fields.injuryStatus, ComparisonOperator.equals, "0"))
+            ),
+            // what only the unit can say: whether its riders wear seat belts, have air bags, or are asked about a head injury
+            ...(unit ? [
+                new RequiredFieldRule(fields.headInjury, "Head Injury is required").when(whenFilled(unit.isNotHitAndRun, unit.isOnHeadInjuryUnit)),
+                FieldConditionRule.noneOf(fields.restraintDevice, ["11", "12", "13"], "Regular Motorcycle and Moped do not have Seat Belts, check Restraint Type or Unit Type").when(whenFilled(unit.isOnMotorcycle)),
+                FieldConditionRule.oneOf(fields.airBagDeployment, ["7"], "Motorcycle or Moped Air Bag Deployment is not 7-Not Applicable", RuleIssueSeverity.warning).when(whenFilled(unit.isOnMotorcycle))
+            ] : [])
+        ];
+    };
+
     return new RuleCollection([
         // header
         new RequiredFieldRule(header.headerUnitCount, "Number of Units is required"),
@@ -297,6 +360,11 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         new RequiredFieldRule(workZone.workZoneWorkerPresent, "Workers Present is missing", RuleIssueSeverity.warning).when(isWorkZoneRelated),
         new RequiredFieldRule(workZone.workZoneLawEnforcement, "Law Enforcement Present in Work Zone is missing", RuleIssueSeverity.warning).when(isWorkZoneRelated),
 
+        // witnesses and property owners: each filled row says which it is, and whose name it is
+        new RequiredFieldRule(witness.type, "Type of Person, Witness or Property Owner is required").when(isWitnessFilled),
+        new PatternFieldRule(witness.type, witnessTypePattern, "Type of Person must be W, a witness, or P, a property owner").when(isWitnessFilled),
+        new RequiredFieldRule(witness.lastName, "Witness/Property Owner Last Name OR Business Name is required").when(isWitnessFilled),
+
         // investigating officer
         new RequiredFieldRule(collisionOfficer.collisionOfficerName, "Investigating Officer is required"),
         new MaxLengthFieldRule(collisionOfficer.collisionOfficerName, 0, 100, "Investigating Officer cannot be more than 100 characters"),
@@ -356,6 +424,15 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         FieldConditionRule.noneOf(occupant.occupantRestraintDevice, ["11", "12", "13"], "Regular Motorcycle and Moped do not have Seat Belts, check Restraint Type or Unit Type").when(isOnMotorcycle),
         FieldConditionRule.oneOf(occupant.occupantAirBagDeployment, ["7"], "Motorcycle or Moped Air Bag Deployment is not 7-Not Applicable", RuleIssueSeverity.warning).when(isOnMotorcycle),
         new PatternFieldRule(occupant.occupantSeatingLocation, driverSeatPattern, "MV Driver not listed in normal Driver Position", RuleIssueSeverity.warning).when(isDriver),
+
+        // passengers: each filled row on a person page, in that person's unit
+        ...passengerRules(schema.passengersSection, schema.passengersFields, { isNotHitAndRun: isUnitNotHitAndRun, isOnHeadInjuryUnit, isOnMotorcycle }),
+
+        // additional passengers: the same, but with no unit to follow, so its unit is the officer's to say
+        ...passengerRules(schema.additionalPassengersSection, schema.additionalPassengersFields),
+        new RequiredFieldRule(schema.additionalPassengersFields.unitNumber, "Unit Number is required").when(
+            new SectionFilledCondition(schema.additionalPassengersSection, [schema.additionalPassengersFields.personNumber, schema.additionalPassengersFields.unitNumber])
+        ),
 
         // a driver owes a licence and their actions, a non-motorist a unit type and theirs; neither owes the other's
         new RequiredFieldRule(driverLicense.driverLicenseNumber, "Driver License Number is required for a driver").when(isLicenseOwed),

@@ -52,6 +52,7 @@ export class FieldConditionRule extends Rule implements IFieldConditionRule {
         return this.fieldDefinition.getPageDefinition();
     }
 
+
     public isShared(): boolean {
         return this.fieldDefinition.getSectionDefinition().isShared;
     }

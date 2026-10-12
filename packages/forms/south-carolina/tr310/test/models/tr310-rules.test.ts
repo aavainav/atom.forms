@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { IOptionValue, ControllerManager, RuleIssueSeverity } from "@forms/core";
 
-import { ITR310Data, ITR310PersonData, ITR310UnitData } from "../../src/mapping/tr310-data";
+import { ITR310Data, ITR310PassengerData, ITR310PersonData, ITR310UnitData } from "../../src/mapping/tr310-data";
 import { TR310Mapper } from "../../src/mapping/tr310-mapper";
 import {
     agencyCodePattern,
@@ -16,6 +16,8 @@ import { createForm } from "../fixtures/form";
 
 interface IIssue {
     readonly message: string;
+    /** The row of a section collection the issue is in; undefined outside a row. */
+    readonly sectionOrdinal?: number;
     readonly severity: RuleIssueSeverity;
 }
 
@@ -32,7 +34,7 @@ async function validate(data: ITR310Data = {}): Promise<Array<IIssue>> {
     const rules = controllers.getRulesController();
     rules.validate();
 
-    return rules.getIssueCollection().getIssues().map(issue => ({ message: issue.message, severity: issue.severity }));
+    return rules.getIssueCollection().getIssues().map(issue => ({ message: issue.message, sectionOrdinal: issue.sectionOrdinal, severity: issue.severity }));
 }
 
 /** Validates a report holding the one person given. */
@@ -373,6 +375,120 @@ describe("the TR-310 rules", () => {
             }));
 
             expect(issues).toContain("Regular Motorcycle and Moped do not have Seat Belts, check Restraint Type or Unit Type");
+        });
+    });
+
+    describe("passenger, additional passenger and witness rows", () => {
+        /** A passenger answered enough to raise nothing of their own: uninjured, seated behind the driver, belted, no air bag. */
+        const seated: ITR310PassengerData = {
+            airBagDeployment: code("00"), ejection: code("1"), injuryStatus: code("0"), race: "W", restraintDevice: code("13"), seatingLocation: "22", sex: code("F")
+        };
+
+        /** An injured passenger with nothing about who they are. */
+        const injured: ITR310PassengerData = { ...seated, injuryStatus: code("2") };
+
+        /** Validates a report whose one person carries the passengers given, in a unit holding what is given. */
+        const validatePassengers = (passengers: ReadonlyArray<ITR310PassengerData>, unit: ITR310UnitData = {}) => validate({ persons: [{ passengers }], units: [unit] });
+
+        /** The rows an issue with this message was raised on. */
+        const rowsOf = (issues: Array<IIssue>, message: string) => issues.filter(issue => issue.message === message).map(issue => issue.sectionOrdinal);
+
+        /** Every message that only a passenger, additional passenger or witness row raises. */
+        const rowMessages = [
+            "Injury Status is required", "Air Bag Deployment is required", "Ejection Status is required", "Seating Position is missing", "Restraint Device is missing",
+            "Unit Number is required", "Type of Person, Witness or Property Owner is required", "Witness/Property Owner Last Name OR Business Name is required"
+        ];
+
+        it("raises nothing for rows nobody is in", async () => {
+            const issues = messages(await validate({ persons: [{}], additionalPassengers: [], witnesses: [] }));
+
+            // the person page itself owes an Injury Status, so only the rows' own issues are counted
+            const rowIssues = (await validate()).filter(issue => issue.sectionOrdinal !== undefined);
+            expect(rowIssues).toEqual([]);
+            expect(issues.filter(message => rowMessages.includes(message) && message !== "Injury Status is required")).toEqual([]);
+        });
+
+        it("holds a filled passenger row to its injury, air bag and ejection, and warns of a missing seat, restraint, sex and race, naming its row", async () => {
+            const issues = await validatePassengers([{}, { firstName: "Alice" }]);
+
+            expect(rowsOf(issues, "Injury Status is required")).toContain(1);
+            expect(rowsOf(issues, "Air Bag Deployment is required")).toEqual([1]);
+            expect(rowsOf(issues, "Ejection Status is required")).toEqual([1]);
+            expect(severityOf(issues, "Seating Position is missing")).toBe(RuleIssueSeverity.warning);
+            expect(severityOf(issues, "Restraint Device is missing")).toBe(RuleIssueSeverity.warning);
+            expect(rowsOf(issues, "Person Gender is missing")).toContain(1);
+            expect(rowsOf(issues, "Person Race is missing")).toContain(1);
+        });
+
+        it("asks an injured passenger for who they are and where they went", async () => {
+            const issues = await validatePassengers([injured]);
+
+            expect(severityOf(issues, "Person's Date of Birth is required")).toBe(RuleIssueSeverity.error);
+            expect(severityOf(issues, "Injured Person First Name is required")).toBe(RuleIssueSeverity.error);
+            expect(severityOf(issues, "Injured Person Last Name is required")).toBe(RuleIssueSeverity.error);
+            expect(severityOf(issues, "Transported to Medical Facility is required")).toBe(RuleIssueSeverity.error);
+            for (const part of ["Address", "Address City", "Address State", "Address Zip"]) {
+                expect(severityOf(issues, `Injured Person ${part} is missing`)).toBe(RuleIssueSeverity.warning);
+            }
+        });
+
+        it("asks an uninjured passenger for none of that", async () => {
+            const issues = messages(await validatePassengers([seated]));
+
+            expect(issues).not.toContain("Injured Person First Name is required");
+            expect(issues).not.toContain("Transported to Medical Facility is required");
+        });
+
+        it("refuses a head injury beside no apparent injury, and a passenger in the driver's seat", async () => {
+            const issues = messages(await validatePassengers([{ ...seated, headInjury: code("1"), seatingLocation: "1l" }]));
+
+            expect(issues).toContain("Head Injury indicated with No Apparent Injury noted");
+            expect(issues).toContain("MV Passenger cannot be in Driver Location");
+        });
+
+        it("holds a passenger on a motorcycle to no seat belt and no air bag, and asks about a head injury", async () => {
+            const issues = await validatePassengers([{ ...seated, airBagDeployment: code("01"), restraintDevice: code("13") }], { unitTypeUnit: code("15") });
+
+            expect(severityOf(issues, "Regular Motorcycle and Moped do not have Seat Belts, check Restraint Type or Unit Type")).toBe(RuleIssueSeverity.error);
+            expect(rowsOf(issues, "Motorcycle or Moped Air Bag Deployment is not 7-Not Applicable")).toEqual([0]);
+            expect(rowsOf(issues, "Head Injury is required")).toContain(0);
+        });
+
+        it("asks a passenger in a car none of the motorcycle's questions", async () => {
+            const issues = await validatePassengers([seated], { unitTypeUnit: code("01") });
+
+            expect(rowsOf(issues, "Regular Motorcycle and Moped do not have Seat Belts, check Restraint Type or Unit Type")).toEqual([]);
+            expect(rowsOf(issues, "Head Injury is required")).toEqual([]);
+        });
+
+        /** Much about the people in a unit that hit and ran is unknown. */
+        it("drops who a passenger is when their unit hit and ran", async () => {
+            const issues = await validatePassengers([injured], { vehicleHitAndRun: code("1") });
+
+            expect(rowsOf(issues, "Injured Person First Name is required")).toEqual([]);
+            expect(rowsOf(issues, "Person's Date of Birth is required")).toEqual([]);
+            expect(rowsOf(issues, "Person Gender is missing")).toEqual([]);
+            expect(rowsOf(issues, "Injured Person Address is missing")).toEqual([]);
+        });
+
+        it("holds an additional passenger to the same, and to the Unit # the officer types, whatever any unit did", async () => {
+            const issues = await validate({ additionalPassengers: [{ ...injured, firstName: "Sam" }], units: [{ vehicleHitAndRun: code("1") }] });
+
+            expect(rowsOf(issues, "Unit Number is required")).toEqual([0]);
+            expect(rowsOf(issues, "Injured Person Last Name is required")).toContain(0);
+            expect(rowsOf(issues, "Person's Date of Birth is required")).toContain(0);
+        });
+
+        it("asks a filled witness row which it is and whose name it is, and takes W or P in either case", async () => {
+            const blank = messages(await validate({ witnesses: [{ firstName: "Jo" }] }));
+            const typed = messages(await validate({ witnesses: [{ firstName: "Jo", lastName: "Reyes", type: "p" }] }));
+            const wrong = messages(await validate({ witnesses: [{ lastName: "Reyes", type: "X" }] }));
+
+            expect(blank).toContain("Type of Person, Witness or Property Owner is required");
+            expect(blank).toContain("Witness/Property Owner Last Name OR Business Name is required");
+            expect(typed).not.toContain("Type of Person must be W, a witness, or P, a property owner");
+            expect(typed).not.toContain("Witness/Property Owner Last Name OR Business Name is required");
+            expect(wrong).toContain("Type of Person must be W, a witness, or P, a property owner");
         });
     });
 });
