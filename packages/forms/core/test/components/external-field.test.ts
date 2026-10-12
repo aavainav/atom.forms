@@ -8,6 +8,7 @@ import { ControllerManager } from "../../src/controllers/controller-manager";
 import { IExternalEditorInfo, OpenExternalEditor } from "../../src/controllers/external-editor-controller";
 import { ExternalFieldModel } from "../../src/models/external-field";
 import { IExternalContent } from "../../src/models/field";
+import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 
 const easyStreetDraw: IExternalEditorInfo = { kind: "diagram", title: "Easy Street Draw", vendor: "easy-street-draw" };
 const crashDesigner: IExternalEditorInfo = { kind: "diagram", title: "Crash Designer", vendor: "crash-designer" };
@@ -17,6 +18,7 @@ interface IMountOptions {
     readonly content?: IExternalContent;
     readonly editors?: ReadonlyArray<IExternalEditorInfo>;
     readonly isEnabled?: boolean;
+    readonly issueSeverity?: RuleIssueSeverity;
     readonly open?: OpenExternalEditor;
 }
 
@@ -24,7 +26,7 @@ interface IMountOptions {
 function mount(options: IMountOptions = {}) {
     const { editors = [easyStreetDraw], isEnabled = true, open = async () => undefined } = options;
     const controller = new ControllerManager().getExternalEditorController();
-    let field = new ExternalFieldModel({ label: "Diagram", name: "diagram", value: null }).setIsEnabled(isEnabled);
+    let field = new ExternalFieldModel({ label: "Diagram", name: "diagram", value: null }).setIsEnabled(isEnabled).setIssueSeverity(options.issueSeverity);
 
     if (options.content) {
         field = field.setValue(options.content);
@@ -101,5 +103,14 @@ describe("FExternalField", () => {
 
         expect(button()).toBeNull();
         expect(container.textContent).toContain("Only the editor that made this drawing can change it.");
+    });
+
+    it("is marked by the worst issue on its field, whether it can open or not", () => {
+        const box = (options: IMountOptions) => mount(options).container.querySelector(".f-external-field")!.classList;
+
+        expect(box({ issueSeverity: RuleIssueSeverity.error }).contains("is-invalid")).toBe(true);
+        expect(box({ issueSeverity: RuleIssueSeverity.warning }).contains("is-warning")).toBe(true);
+        expect(box({ isEnabled: false, issueSeverity: RuleIssueSeverity.error }).contains("is-invalid")).toBe(true);
+        expect(box({}).contains("is-invalid") || box({}).contains("is-warning")).toBe(false);
     });
 });

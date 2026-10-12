@@ -156,7 +156,7 @@ describe("FormModel", () => {
     });
 
     describe("validate", () => {
-        it("marks only the fields carrying an error-severity issue", async () => {
+        it("marks only the fields carrying an issue", async () => {
             let withTwo = await addCitationPage(form);
             withTwo = setFieldValue(withTwo, chargeSection, chargeFields.offenseDescription, "Speeding", 0);
 
@@ -169,17 +169,29 @@ describe("FormModel", () => {
                 { field: emptyOnSecondPage, section: chargeSection, message: "This field is required.", severity: RuleIssueSeverity.error }
             ]));
 
-            expect(readAll(chargeFields.offenseDescription).map(field => field.getHasError())).toEqual([false, true]);
+            expect(readAll(chargeFields.offenseDescription).map(field => field.getIssueSeverity())).toEqual([undefined, RuleIssueSeverity.error]);
         });
 
-        it("leaves a warning-severity issue without marking the field", () => {
+        it("marks a field carrying only a warning as a warning", () => {
             const field = getFieldValue(form, violatorSection, violatorFields.firstName);
 
             const validated = form.validate(new RuleIssueCollection([
                 { field, section: violatorSection, message: "Check this.", severity: RuleIssueSeverity.warning }
             ]));
 
-            expect(getFieldValue(validated, violatorSection, violatorFields.firstName).getHasError()).toBe(false);
+            expect(getFieldValue(validated, violatorSection, violatorFields.firstName).getIssueSeverity()).toBe(RuleIssueSeverity.warning);
+        });
+
+        it("marks a field carrying both an error and a warning as an error, whichever comes first", () => {
+            const field = getFieldValue(form, violatorSection, violatorFields.firstName);
+            const warning = { field, section: violatorSection, message: "Check this.", severity: RuleIssueSeverity.warning };
+            const error = { field, section: violatorSection, message: "This field is required.", severity: RuleIssueSeverity.error };
+
+            for (const issues of [[warning, error], [error, warning]]) {
+                const validated = form.validate(new RuleIssueCollection(issues));
+
+                expect(getFieldValue(validated, violatorSection, violatorFields.firstName).getIssueSeverity()).toBe(RuleIssueSeverity.error);
+            }
         });
 
         it("clears an error once the issue is gone", () => {
@@ -190,7 +202,7 @@ describe("FormModel", () => {
 
             const cleared = errored.validate(new RuleIssueCollection());
 
-            expect(getFieldValue(cleared, violatorSection, violatorFields.firstName).getHasError()).toBe(false);
+            expect(getFieldValue(cleared, violatorSection, violatorFields.firstName).getIssueSeverity()).toBeUndefined();
         });
     });
 

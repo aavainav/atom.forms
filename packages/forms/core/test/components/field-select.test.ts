@@ -5,6 +5,7 @@ import { mount as mountElement, settle, waitFor } from "@common/testing";
 
 import FFieldSelect from "../../src/components/field-select/field-select";
 import { IOptionValue } from "../../src/models/field";
+import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 
 // popper measures layout, which jsdom does not have, so it is replaced by something that records how it was used
 const popper = vi.hoisted(() => {
@@ -71,11 +72,12 @@ describe("FFieldSelect", () => {
             expect(mount({ value: { value: "", description: "" } }).toggle().textContent).toBe("Select...");
         });
 
-        it("has the id it is given, and can be marked invalid", () => {
-            const { toggle } = mount({ id: "make", invalid: true });
+        it("has the id it is given, and is marked by the worst issue on its field", () => {
+            const { toggle } = mount({ id: "make", issueSeverity: RuleIssueSeverity.error });
 
             expect(toggle().id).toBe("make");
             expect(toggle().classList.contains("is-invalid")).toBe(true);
+            expect(mount({ issueSeverity: RuleIssueSeverity.warning }).toggle().classList.contains("is-warning")).toBe(true);
         });
 
         it("shows nothing while it is disabled, so that a locked field shows no prompt", () => {

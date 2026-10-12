@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import FFieldTextArea from "../../src/components/field-textarea/field-textarea";
+import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 
 const render = (props: Parameters<typeof FFieldTextArea>[0] = {}): string => renderToStaticMarkup(createElement(FFieldTextArea, props));
 
@@ -24,9 +25,10 @@ describe("FFieldTextArea", () => {
         expect(render({ label: "Add a comment" })).toContain('aria-label="Add a comment"');
     });
 
-    it("marks itself invalid", () => {
-        expect(render({ invalid: true })).toContain("is-invalid");
-        expect(render()).not.toContain("is-invalid");
+    it("is marked by the worst issue on its field", () => {
+        expect(render({ issueSeverity: RuleIssueSeverity.error })).toContain("is-invalid");
+        expect(render({ issueSeverity: RuleIssueSeverity.warning })).toContain("is-warning");
+        expect(render()).not.toMatch(/is-invalid|is-warning/);
     });
 
     it("limits how much can be typed, and takes a margin", () => {

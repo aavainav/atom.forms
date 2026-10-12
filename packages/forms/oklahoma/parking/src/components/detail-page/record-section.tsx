@@ -31,7 +31,7 @@ export const RecordSection = ({ binding }: IRecordSectionProps): React.JSX.Eleme
                         id={citationNumber.id}
                         alphanumeric
                         disabled={!citationNumber.getIsEnabled()}
-                        invalid={citationNumber.getHasError()}
+                        issueSeverity={citationNumber.getIssueSeverity()}
                         value={citationNumber.getValue()}
                         onChange={(value) => binding.setValue(section.citationNumber, value)}
                     />
@@ -41,7 +41,7 @@ export const RecordSection = ({ binding }: IRecordSectionProps): React.JSX.Eleme
                         id={county.id}
                         disabled={!county.getIsEnabled()}
                         format="descriptionOnly"
-                        invalid={county.getHasError()}
+                        issueSeverity={county.getIssueSeverity()}
                         options={loadCountyOptions}
                         searchable
                         value={county.getValue()}
@@ -55,7 +55,7 @@ export const RecordSection = ({ binding }: IRecordSectionProps): React.JSX.Eleme
                         id={beat.id}
                         alphanumeric
                         disabled={!beat.getIsEnabled()}
-                        invalid={beat.getHasError()}
+                        issueSeverity={beat.getIssueSeverity()}
                         value={beat.getValue()}
                         onChange={(value) => binding.setValue(section.beat, value)}
                     />
@@ -64,7 +64,7 @@ export const RecordSection = ({ binding }: IRecordSectionProps): React.JSX.Eleme
                     <FFieldInput
                         id={tribe.id}
                         disabled={!tribe.getIsEnabled()}
-                        invalid={tribe.getHasError()}
+                        issueSeverity={tribe.getIssueSeverity()}
                         value={tribe.getValue()}
                         onChange={(value) => binding.setValue(section.tribe, value)}
                     />
@@ -74,7 +74,7 @@ export const RecordSection = ({ binding }: IRecordSectionProps): React.JSX.Eleme
                         <FFieldInput
                             id={voidReason.id}
                             disabled={!voidReason.getIsEnabled()}
-                            invalid={voidReason.getHasError()}
+                            issueSeverity={voidReason.getIssueSeverity()}
                             value={voidReason.getValue()}
                             onChange={(value) => binding.setValue(section.voidReason, value)}
                         />

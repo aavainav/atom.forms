@@ -52,7 +52,7 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
                         id={state.id}
                         disabled={!state.getIsEnabled()}
                         format="valueOnly"
-                        invalid={state.getHasError()}
+                        issueSeverity={state.getIssueSeverity()}
                         options={loadStateOptions}
                         searchable
                         value={state.getValue()}
@@ -87,7 +87,7 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
                         id={make.id}
                         disabled={!make.getIsEnabled()}
                         format="valueOnly"
-                        invalid={make.getHasError()}
+                        issueSeverity={make.getIssueSeverity()}
                         options={loadMakeOptions}
                         searchable
                         value={make.getValue()}
@@ -101,7 +101,7 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
                         // shut until a make is chosen, which also defers the model list's load
                         disabled={!makeCode || !model.getIsEnabled()}
                         format="descriptionOnly"
-                        invalid={model.getHasError()}
+                        issueSeverity={model.getIssueSeverity()}
                         options={loadModelOptions}
                         placeholder={makeCode ? "Select..." : "Select a make first"}
                         showPlaceholderWhenDisabled={model.getIsEnabled()}

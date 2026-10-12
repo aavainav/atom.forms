@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from "react";
+import { RuleIssueSeverity } from "../../validation/rule-issue";
 import { buildClasses } from "../../utils/class-names";
+import { getIssueClass } from "../../utils/issue-class";
 import { getMarginStyle, getPaddingStyle, FMarginSize, FPaddingSize, IFMargin, IFPadding } from "../../utils/spacing";
 
 export type FCheckboxLabelTextCase = "uppercase" | "capitalize" | "none";
@@ -14,8 +16,8 @@ interface IFFieldCheckboxProps {
     readonly disabled?: boolean;
     /** Renders the input in the indeterminate visual state, independent of `checked`. Default false. */
     readonly indeterminate?: boolean;
-    /** Whether the input is marked as invalid. */
-    readonly invalid?: boolean;
+    /** The worst issue validation found on the field: an error draws it red, a warning amber. */
+    readonly issueSeverity?: RuleIssueSeverity;
     /** Text shown next to the input; ignored when `children` is given instead. */
     readonly label?: string;
     /** The margin applied to the label. A bare size applies to all four sides. */
@@ -43,7 +45,7 @@ export default function FFieldCheckbox({
     checked = false,
     disabled = false,
     indeterminate = false,
-    invalid = false,
+    issueSeverity,
     label,
     labelMargin,
     labelPadding,
@@ -88,7 +90,7 @@ export default function FFieldCheckbox({
                     "f-field-checkbox__input",
                     "form-check-input",
                     "border-2",
-                    invalid ? "is-invalid" : "",
+                    getIssueClass(issueSeverity),
                     "rounded-0",
                     !labelContent ? "ms-0" : ""
                 )}

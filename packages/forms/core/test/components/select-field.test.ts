@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import FSelectField from "../../src/components/fields/select-field";
 import { IOptionValue } from "../../src/models/field";
 import { OptionFieldModel } from "../../src/models/option-field";
+import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 
 describe("FSelectField", () => {
     type Props = Parameters<typeof FSelectField>[0];
@@ -23,10 +24,17 @@ describe("FSelectField", () => {
     });
 
     it("reflects the field's enabled and error state", () => {
-        const markup = render({ field: field.setIsEnabled(false).setHasError(true) });
+        const markup = render({ field: field.setIsEnabled(false).setIssueSeverity(RuleIssueSeverity.error) });
 
         expect(markup).toContain("disabled=\"\"");
         expect(markup).toContain("is-invalid");
+    });
+
+    it("marks a field with only a warning on it as a warning, not an error", () => {
+        const markup = render({ field: field.setIssueSeverity(RuleIssueSeverity.warning) });
+
+        expect(markup).toContain("is-warning");
+        expect(markup).not.toContain("is-invalid");
     });
 
     it("closes the box when told to, on top of whatever the field itself says", () => {

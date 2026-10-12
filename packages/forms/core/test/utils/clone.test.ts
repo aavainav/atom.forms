@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { StringFieldModel } from "../../src/models/string-field";
 import { withChanges } from "../../src/utils/clone";
+import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 
 /** The raw shape a `FieldModel` is constructed from. */
 const spec = { label: "First name", name: "first-name", value: "" };
@@ -22,13 +23,13 @@ describe("withChanges", () => {
     });
 
     it("carries across every property the change does not name", () => {
-        const field = new StringFieldModel(spec).setHasError(true);
+        const field = new StringFieldModel(spec).setIssueSeverity(RuleIssueSeverity.error);
 
         const changed = withChanges(field, { value: "Dana" });
 
         expect(changed.label).toBe("First name");
         expect(changed.name).toBe("first-name");
-        expect(changed.getHasError()).toBe(true);
+        expect(changed.getIssueSeverity()).toBe(RuleIssueSeverity.error);
     });
 
     /** A field's uuid is its DOM id, so it survives an edit. */

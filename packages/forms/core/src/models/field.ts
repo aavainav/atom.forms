@@ -1,4 +1,5 @@
 import { withChanges } from "../utils/clone";
+import { RuleIssueSeverity } from "../validation/rule-issue";
 
 export type FieldModelConstructor<T> = new (field: IField) => T;
 
@@ -31,10 +32,10 @@ export interface IField {
     /** The current value of the field. */
     readonly value: TValueType;
 
-    /** Whether the field has a validation error or not. */
-    readonly hasError?: boolean;
     /** Whether the field is enabled for editing. */
     readonly isEnabled?: boolean;
+    /** The worst issue validation found on the field -- an error or a warning -- or none. */
+    readonly issueSeverity?: RuleIssueSeverity;
 }
 
 /** Defines the model of a form field. */
@@ -44,23 +45,23 @@ export interface IFieldModel<TValue extends TValueType> extends IField {
     readonly name: string;
     readonly value: TValueType;
 
-    readonly hasError?: boolean;
     readonly isEnabled?: boolean;
+    readonly issueSeverity?: RuleIssueSeverity;
 
-    /** Returns whether the field has a validation error or not. */
-    getHasError(): boolean;
     /** Returns whether the field's value is empty. */
     getIsEmpty(): boolean;
     /** Returns whether the field is enabled for editing. */
     getIsEnabled(): boolean;
+    /** Returns the worst issue validation found on the field, or none. */
+    getIssueSeverity(): RuleIssueSeverity | undefined;
     /** Returns the field's current value. */
     getValue(): TValue;
     /** Returns a new field with its value reset to the type's default. */
     setDefaultValue(): this;
-    /** Returns a new field with the given has error state. */
-    setHasError(hasError: boolean): this;
     /** Returns a new field with the given enabled state. */
     setIsEnabled(isEnabled: boolean): this;
+    /** Returns a new field marked with the worst issue validation found on it, or with none. */
+    setIssueSeverity(issueSeverity: RuleIssueSeverity | undefined): this;
     /** Returns a new field with the given value. */
     setValue(value: TValue): this;
 }
@@ -73,18 +74,14 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
 
     public readonly value: TValue;
 
-    public readonly hasError?: boolean = false;
     public readonly isEnabled?: boolean = true;
+    public readonly issueSeverity?: RuleIssueSeverity;
 
     constructor(field: IField) {
         this.name = field.name;
         this.label = field.label;
 
         this.value = <TValue>field.value;
-    }
-
-    public getHasError(): boolean {
-        return this.hasError!;
     }
 
     public getIsEmpty(): boolean {
@@ -95,18 +92,22 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
         return this.isEnabled!;
     }
 
+    public getIssueSeverity(): RuleIssueSeverity | undefined {
+        return this.issueSeverity;
+    }
+
     public getValue(): TValue {
         return <TValue>this.value;
     }
 
     abstract setDefaultValue(): this;
 
-    public setHasError(hasError: boolean): this {
-        return withChanges(this, { hasError });
-    }
-
     public setIsEnabled(isEnabled: boolean): this {
         return withChanges(this, { isEnabled });
+    }
+
+    public setIssueSeverity(issueSeverity: RuleIssueSeverity | undefined): this {
+        return withChanges(this, { issueSeverity });
     }
 
     public setValue(value: TValue): this {

@@ -30,7 +30,7 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
                         <FFieldInput
                             id={licenseNumber.id}
                             disabled={!licenseNumber.getIsEnabled()}
-                            invalid={licenseNumber.getHasError()}
+                            issueSeverity={licenseNumber.getIssueSeverity()}
                             value={licenseNumber.getValue()}
                             onChange={(value) => binding.setValue(section.licenseNumber, value)}
                         />
@@ -43,7 +43,7 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
                         id={make.id}
                         disabled={!make.getIsEnabled()}
                         format="descriptionOnly"
-                        invalid={make.getHasError()}
+                        issueSeverity={make.getIssueSeverity()}
                         options={loadMakeOptions}
                         searchable
                         value={make.getValue()}
@@ -54,7 +54,7 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
                     <FFieldInput
                         id={meterNumber.id}
                         disabled={!meterNumber.getIsEnabled()}
-                        invalid={meterNumber.getHasError()}
+                        issueSeverity={meterNumber.getIssueSeverity()}
                         value={meterNumber.getValue()}
                         onChange={(value) => binding.setValue(section.meterNumber, value)}
                     />

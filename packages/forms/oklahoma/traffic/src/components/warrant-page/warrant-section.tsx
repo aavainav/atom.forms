@@ -25,7 +25,7 @@ export const WarrantSection = ({ binding }: IWarrantSectionProps): React.JSX.Ele
                         label={approved.label}
                         checked={approved.getValue() as boolean}
                         disabled={!approved.getIsEnabled()}
-                        invalid={approved.getHasError()}
+                        issueSeverity={approved.getIssueSeverity()}
                         onChange={(checked) => binding.setValue(section.approved, checked)}
                     />
                 </div>

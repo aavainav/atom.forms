@@ -42,7 +42,7 @@ export const TextBox = ({ field, borderEdges, height, label, maxlength, type, wi
             id={field.id}
             type={type}
             disabled={!field.getIsEnabled()}
-            invalid={field.getHasError()}
+            issueSeverity={field.getIssueSeverity()}
             maxlength={maxlength}
             value={field.getValue()}
             onChange={onChange}
@@ -70,7 +70,7 @@ export const NumberBox = ({ field, borderEdges, label, width, onChange }: INumbe
             id={field.id}
             type="number"
             disabled={!field.getIsEnabled()}
-            invalid={field.getHasError()}
+            issueSeverity={field.getIssueSeverity()}
             value={field.getValue()}
             onChange={(value) => onChange(value === "" ? null : Number(value))}
         />
@@ -103,7 +103,7 @@ export const SelectBox = ({ field, load, borderEdges, format = "descriptionOnly"
             id={field.id}
             disabled={!field.getIsEnabled()}
             format={format}
-            invalid={field.getHasError()}
+            issueSeverity={field.getIssueSeverity()}
             options={load}
             parentValue={parentValue}
             searchable

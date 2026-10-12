@@ -1,0 +1,12 @@
+@use "sass:color";
+@use "../variables";
+
+.f-field-textarea.form-control.is-invalid {
+    box-shadow: 0 0 0 0.25rem color.change(variables.$danger, $alpha: 0.25);
+}
+
+// bootstrap only knows is-invalid, so a warning draws its own amber border as well as the glow
+.f-field-textarea.form-control.is-warning {
+    border-color: variables.$warning;
+    box-shadow: 0 0 0 0.25rem color.change(variables.$warning, $alpha: 0.5);
+}

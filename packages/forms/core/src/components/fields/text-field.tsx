@@ -48,7 +48,7 @@ export default function FTextField({ field, border, borderEdges, disabled, heigh
                 id={field.id}
                 type={type}
                 disabled={disabled || !field.getIsEnabled()}
-                invalid={field.getHasError()}
+                issueSeverity={field.getIssueSeverity()}
                 margin={inputMargin}
                 formatter={formatter}
                 inputMode={mask?.inputMode}

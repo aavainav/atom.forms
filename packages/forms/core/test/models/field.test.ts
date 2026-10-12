@@ -5,6 +5,7 @@ import { ExternalFieldModel } from "../../src/models/external-field";
 import { NumberFieldModel } from "../../src/models/number-field";
 import { OptionFieldModel } from "../../src/models/option-field";
 import { StringFieldModel } from "../../src/models/string-field";
+import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 
 /** Every concrete field overrides `value` with its own default, so the value given here is never the one that lands. */
 const spec = { label: "Field", name: "field", value: "" };
@@ -97,21 +98,28 @@ describe("ExternalFieldModel", () => {
 });
 
 describe("field state", () => {
-    it("defaults to enabled and without an error", () => {
+    it("defaults to enabled and without an issue", () => {
         const field = new StringFieldModel(spec);
 
         expect(field.getIsEnabled()).toBe(true);
-        expect(field.getHasError()).toBe(false);
+        expect(field.getIssueSeverity()).toBeUndefined();
+    });
+
+    it("is marked with an issue's severity, and cleared again", () => {
+        const warned = new StringFieldModel(spec).setIssueSeverity(RuleIssueSeverity.warning);
+
+        expect(warned.getIssueSeverity()).toBe(RuleIssueSeverity.warning);
+        expect(warned.setIssueSeverity(undefined).getIssueSeverity()).toBeUndefined();
     });
 
     it("returns a new field from every setter", () => {
         const field = new StringFieldModel(spec);
 
-        expect(field.setHasError(true)).not.toBe(field);
+        expect(field.setIssueSeverity(RuleIssueSeverity.error)).not.toBe(field);
         expect(field.setIsEnabled(false)).not.toBe(field);
         expect(field.setValue("Dana")).not.toBe(field);
 
-        expect(field.getHasError()).toBe(false);
+        expect(field.getIssueSeverity()).toBeUndefined();
         expect(field.getIsEnabled()).toBe(true);
         expect(field.getValue()).toBe("");
     });

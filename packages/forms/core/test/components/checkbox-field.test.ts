@@ -6,6 +6,7 @@ import { mount } from "@common/testing";
 
 import FCheckboxField from "../../src/components/fields/checkbox-field";
 import { BooleanFieldModel } from "../../src/models/boolean-field";
+import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 
 describe("FCheckboxField", () => {
     type Props = Parameters<typeof FCheckboxField>[0];
@@ -32,10 +33,17 @@ describe("FCheckboxField", () => {
     });
 
     it("reflects the field's enabled and error state", () => {
-        const markup = render({ field: field.setIsEnabled(false).setHasError(true) });
+        const markup = render({ field: field.setIsEnabled(false).setIssueSeverity(RuleIssueSeverity.error) });
 
         expect(markup).toContain("disabled=\"\"");
         expect(markup).toContain("is-invalid");
+    });
+
+    it("marks a field with only a warning on it as a warning, not an error", () => {
+        const markup = render({ field: field.setIssueSeverity(RuleIssueSeverity.warning) });
+
+        expect(markup).toContain("is-warning");
+        expect(markup).not.toContain("is-invalid");
     });
 
     it("hands back the new answer when it is clicked", () => {

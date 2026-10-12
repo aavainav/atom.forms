@@ -23,7 +23,7 @@ export const OfficerSection = ({ binding }: IOfficerSectionProps): React.JSX.Ele
                         <FFieldInput
                             id={officerName.id}
                             disabled={!officerName.getIsEnabled()}
-                            invalid={officerName.getHasError()}
+                            issueSeverity={officerName.getIssueSeverity()}
                             value={officerName.getValue()}
                             onChange={(value) => binding.setValue(section.officerName, value)}
                         />
@@ -34,7 +34,7 @@ export const OfficerSection = ({ binding }: IOfficerSectionProps): React.JSX.Ele
                         id={commissionNumber.id}
                         alphanumeric
                         disabled={!commissionNumber.getIsEnabled()}
-                        invalid={commissionNumber.getHasError()}
+                        issueSeverity={commissionNumber.getIssueSeverity()}
                         value={commissionNumber.getValue()}
                         onChange={(value) => binding.setValue(section.commissionNumber, value)}
                     />

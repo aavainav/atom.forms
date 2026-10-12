@@ -3,7 +3,9 @@ import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef,
 import { FTooltip } from "../tooltip";
 
 import { TValueType } from "../../models/field";
+import { RuleIssueSeverity } from "../../validation/rule-issue";
 import { buildClasses } from "../../utils/class-names";
+import { getIssueClass } from "../../utils/issue-class";
 import { IFilterable, IFilterRef, Filter } from "../../utils/filterable";
 import { getMarginStyle, getPaddingStyle, FMarginSize, FPaddingSize, IFMargin, IFPadding } from "../../utils/spacing";
 
@@ -138,8 +140,8 @@ interface IFFieldInputProps {
     readonly id?: string;
     /** The keypad a touch screen offers the input; the browser's own choice by default. */
     readonly inputMode?: "numeric" | "text";
-    /** Whether the input is marked as invalid. */
-    readonly invalid?: boolean;
+    /** The worst issue validation found on the field: an error draws it red, a warning amber. */
+    readonly issueSeverity?: RuleIssueSeverity;
     /** The margin applied to the input. A bare size applies to all four sides. */
     readonly margin?: FMarginSize | IFMargin;
     /** The maximum value accepted by the input. */
@@ -197,7 +199,7 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
     iconTooltip,
     id,
     inputMode,
-    invalid = false,
+    issueSeverity,
     margin,
     max,
     maxlength,
@@ -403,7 +405,7 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
                 "f-field-input", "form-control", "border-0", "bg-transparent", "rounded-0",
                 fontWeight === "bold" ? "fw-bold" : "",
                 fontWeight === "normal" ? "fw-normal" : "",
-                invalid ? "is-invalid" : "",
+                getIssueClass(issueSeverity),
                 valid ? "is-valid" : "",
                 placeholderItalic ? "italic" : "",
                 className

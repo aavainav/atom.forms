@@ -27,7 +27,7 @@ export default function FNumberField({ field, borderEdges, label, showLabel = tr
                 id={field.id}
                 type="number"
                 disabled={!field.getIsEnabled()}
-                invalid={field.getHasError()}
+                issueSeverity={field.getIssueSeverity()}
                 value={field.getValue() ?? ""}
                 onChange={(value) => onChange(value === "" ? null : Number(value))}
             />

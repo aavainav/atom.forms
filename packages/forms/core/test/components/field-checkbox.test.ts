@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 
 import FFieldCheckbox from "../../src/components/field-checkbox/field-checkbox";
+import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 
 type Props = Parameters<typeof FFieldCheckbox>[0];
 
@@ -32,10 +33,11 @@ describe("FFieldCheckbox", () => {
         expect(render()).not.toContain("form-switch");
     });
 
-    it("can be disabled, and can be marked invalid", () => {
+    it("can be disabled, and is marked by the worst issue on its field", () => {
         expect(render({ disabled: true })).toContain("disabled");
-        expect(render({ invalid: true })).toContain("is-invalid");
-        expect(render()).not.toContain("is-invalid");
+        expect(render({ issueSeverity: RuleIssueSeverity.error })).toContain("is-invalid");
+        expect(render({ issueSeverity: RuleIssueSeverity.warning })).toContain("is-warning");
+        expect(render()).not.toMatch(/is-invalid|is-warning/);
     });
 
     it("is identified as the control of its field by the id it is given", () => {

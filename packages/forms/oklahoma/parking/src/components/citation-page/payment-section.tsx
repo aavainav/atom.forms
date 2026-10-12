@@ -25,7 +25,7 @@ export const PaymentSection = ({ binding }: IPaymentSectionProps): React.JSX.Ele
                         id={dueDate.id}
                         type="date"
                         disabled={!dueDate.getIsEnabled()}
-                        invalid={dueDate.getHasError()}
+                        issueSeverity={dueDate.getIssueSeverity()}
                         value={dueDate.getValue()}
                         onChange={(value) => binding.setValue(section.dueDate, value)}
                     />
@@ -35,7 +35,7 @@ export const PaymentSection = ({ binding }: IPaymentSectionProps): React.JSX.Ele
                         id={amountDue.id}
                         type="number"
                         disabled={!amountDue.getIsEnabled()}
-                        invalid={amountDue.getHasError()}
+                        issueSeverity={amountDue.getIssueSeverity()}
                         value={amountDue.getValue()}
                         onChange={(value) => binding.setValue(section.amountDue, value === "" ? null : Number(value))}
                     />
@@ -48,7 +48,7 @@ export const PaymentSection = ({ binding }: IPaymentSectionProps): React.JSX.Ele
                         id={increasedDueDate.id}
                         type="date"
                         disabled={!increasedDueDate.getIsEnabled()}
-                        invalid={increasedDueDate.getHasError()}
+                        issueSeverity={increasedDueDate.getIssueSeverity()}
                         value={increasedDueDate.getValue()}
                         onChange={(value) => binding.setValue(section.increasedDueDate, value)}
                     />
@@ -58,7 +58,7 @@ export const PaymentSection = ({ binding }: IPaymentSectionProps): React.JSX.Ele
                         id={increasedAmountDue.id}
                         type="number"
                         disabled={!increasedAmountDue.getIsEnabled()}
-                        invalid={increasedAmountDue.getHasError()}
+                        issueSeverity={increasedAmountDue.getIssueSeverity()}
                         value={increasedAmountDue.getValue()}
                         onChange={(value) => binding.setValue(section.increasedAmountDue, value === "" ? null : Number(value))}
                     />

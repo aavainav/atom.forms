@@ -66,7 +66,7 @@ export default function FSelectField({
                 id={field.id}
                 disabled={disabled || !field.getIsEnabled()}
                 format={format}
-                invalid={field.getHasError()}
+                issueSeverity={field.getIssueSeverity()}
                 options={load}
                 padding={inputPadding}
                 parentValue={parentValue}

@@ -47,7 +47,7 @@ export const PersonSection = ({ binding }: IPersonSectionProps): React.JSX.Eleme
                         id={state.id}
                         disabled={!state.getIsEnabled()}
                         format="valueOnly"
-                        invalid={state.getHasError()}
+                        issueSeverity={state.getIssueSeverity()}
                         options={loadStateOptions}
                         searchable
                         value={state.getValue()}

@@ -23,7 +23,7 @@ export const ComplaintSection = ({ binding }: IComplaintSectionProps): React.JSX
                         id={citationNumber.id}
                         alphanumeric
                         disabled={!citationNumber.getIsEnabled()}
-                        invalid={citationNumber.getHasError()}
+                        issueSeverity={citationNumber.getIssueSeverity()}
                         value={citationNumber.getValue()}
                         onChange={(value) => binding.setValue(section.citationNumber, value)}
                     />
@@ -40,7 +40,7 @@ export const ComplaintSection = ({ binding }: IComplaintSectionProps): React.JSX
                         <FFieldInput
                             id={counselor.id}
                             disabled={!counselor.getIsEnabled()}
-                            invalid={counselor.getHasError()}
+                            issueSeverity={counselor.getIssueSeverity()}
                             value={counselor.getValue()}
                             onChange={(value) => binding.setValue(section.counselor, value)}
                         />
@@ -51,7 +51,7 @@ export const ComplaintSection = ({ binding }: IComplaintSectionProps): React.JSX
                         id={date.id}
                         type="date"
                         disabled={!date.getIsEnabled()}
-                        invalid={date.getHasError()}
+                        issueSeverity={date.getIssueSeverity()}
                         value={date.getValue()}
                         onChange={(value) => binding.setValue(section.date, value)}
                     />

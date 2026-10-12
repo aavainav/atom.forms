@@ -28,7 +28,7 @@ export const VehicleDetailSection = ({ binding }: IVehicleDetailSectionProps): R
                         id={vin.id}
                         alphanumeric
                         disabled={!vin.getIsEnabled()}
-                        invalid={vin.getHasError()}
+                        issueSeverity={vin.getIssueSeverity()}
                         value={vin.getValue()}
                         onChange={(value) => binding.setValue(section.vin, value)}
                     />
@@ -38,7 +38,7 @@ export const VehicleDetailSection = ({ binding }: IVehicleDetailSectionProps): R
                         id={registrationExpires.id}
                         type="date"
                         disabled={!registrationExpires.getIsEnabled()}
-                        invalid={registrationExpires.getHasError()}
+                        issueSeverity={registrationExpires.getIssueSeverity()}
                         value={registrationExpires.getValue()}
                         onChange={(value) => binding.setValue(section.registrationExpires, value)}
                     />
@@ -50,7 +50,7 @@ export const VehicleDetailSection = ({ binding }: IVehicleDetailSectionProps): R
                         id={year.id}
                         type="number"
                         disabled={!year.getIsEnabled()}
-                        invalid={year.getHasError()}
+                        issueSeverity={year.getIssueSeverity()}
                         value={year.getValue()}
                         onChange={(value) => binding.setValue(section.year, value === "" ? null : Number(value))}
                     />
@@ -59,7 +59,7 @@ export const VehicleDetailSection = ({ binding }: IVehicleDetailSectionProps): R
                     <FFieldInput
                         id={type.id}
                         disabled={!type.getIsEnabled()}
-                        invalid={type.getHasError()}
+                        issueSeverity={type.getIssueSeverity()}
                         value={type.getValue()}
                         onChange={(value) => binding.setValue(section.type, value)}
                     />
@@ -68,7 +68,7 @@ export const VehicleDetailSection = ({ binding }: IVehicleDetailSectionProps): R
                     <FFieldInput
                         id={color.id}
                         disabled={!color.getIsEnabled()}
-                        invalid={color.getHasError()}
+                        issueSeverity={color.getIssueSeverity()}
                         value={color.getValue()}
                         onChange={(value) => binding.setValue(section.color, value)}
                     />
@@ -78,7 +78,7 @@ export const VehicleDetailSection = ({ binding }: IVehicleDetailSectionProps): R
                         <FFieldInput
                             id={model.id}
                             disabled={!model.getIsEnabled()}
-                            invalid={model.getHasError()}
+                            issueSeverity={model.getIssueSeverity()}
                             value={model.getValue()}
                             onChange={(value) => binding.setValue(section.model, value)}
                         />
@@ -91,7 +91,7 @@ export const VehicleDetailSection = ({ binding }: IVehicleDetailSectionProps): R
                     label={noLicensePlate.label}
                     checked={noLicensePlate.getValue() as boolean}
                     disabled={!noLicensePlate.getIsEnabled()}
-                    invalid={noLicensePlate.getHasError()}
+                    issueSeverity={noLicensePlate.getIssueSeverity()}
                     onChange={(checked) => binding.setValue(section.noLicensePlate, checked)}
                 />
             </div>

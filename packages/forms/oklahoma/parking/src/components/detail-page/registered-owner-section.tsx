@@ -35,7 +35,7 @@ export const RegisteredOwnerSection = ({ binding }: IRegisteredOwnerSectionProps
                         <FFieldInput
                             id={firstName.id}
                             disabled={!firstName.getIsEnabled()}
-                            invalid={firstName.getHasError()}
+                            issueSeverity={firstName.getIssueSeverity()}
                             value={firstName.getValue()}
                             onChange={(value) => binding.setValue(section.firstName, value)}
                         />
@@ -46,7 +46,7 @@ export const RegisteredOwnerSection = ({ binding }: IRegisteredOwnerSectionProps
                         <FFieldInput
                             id={middleName.id}
                             disabled={!middleName.getIsEnabled()}
-                            invalid={middleName.getHasError()}
+                            issueSeverity={middleName.getIssueSeverity()}
                             value={middleName.getValue()}
                             onChange={(value) => binding.setValue(section.middleName, value)}
                         />
@@ -59,7 +59,7 @@ export const RegisteredOwnerSection = ({ binding }: IRegisteredOwnerSectionProps
                         <FFieldInput
                             id={lastName.id}
                             disabled={!lastName.getIsEnabled()}
-                            invalid={lastName.getHasError()}
+                            issueSeverity={lastName.getIssueSeverity()}
                             value={lastName.getValue()}
                             onChange={(value) => binding.setValue(section.lastName, value)}
                         />
@@ -69,7 +69,7 @@ export const RegisteredOwnerSection = ({ binding }: IRegisteredOwnerSectionProps
                     <FFieldInput
                         id={suffix.id}
                         disabled={!suffix.getIsEnabled()}
-                        invalid={suffix.getHasError()}
+                        issueSeverity={suffix.getIssueSeverity()}
                         value={suffix.getValue()}
                         onChange={(value) => binding.setValue(section.suffix, value)}
                     />
@@ -81,7 +81,7 @@ export const RegisteredOwnerSection = ({ binding }: IRegisteredOwnerSectionProps
                         <FFieldInput
                             id={address.id}
                             disabled={!address.getIsEnabled()}
-                            invalid={address.getHasError()}
+                            issueSeverity={address.getIssueSeverity()}
                             value={address.getValue()}
                             onChange={(value) => binding.setValue(section.address, value)}
                         />
@@ -94,7 +94,7 @@ export const RegisteredOwnerSection = ({ binding }: IRegisteredOwnerSectionProps
                         <FFieldInput
                             id={city.id}
                             disabled={!city.getIsEnabled()}
-                            invalid={city.getHasError()}
+                            issueSeverity={city.getIssueSeverity()}
                             value={city.getValue()}
                             onChange={(value) => binding.setValue(section.city, value)}
                         />
@@ -105,7 +105,7 @@ export const RegisteredOwnerSection = ({ binding }: IRegisteredOwnerSectionProps
                         id={state.id}
                         disabled={!state.getIsEnabled()}
                         format="valueOnly"
-                        invalid={state.getHasError()}
+                        issueSeverity={state.getIssueSeverity()}
                         options={loadStateOptions}
                         searchable
                         value={state.getValue()}
@@ -116,7 +116,7 @@ export const RegisteredOwnerSection = ({ binding }: IRegisteredOwnerSectionProps
                     <FFieldInput
                         id={zipCode.id}
                         disabled={!zipCode.getIsEnabled()}
-                        invalid={zipCode.getHasError()}
+                        issueSeverity={zipCode.getIssueSeverity()}
                         value={zipCode.getValue()}
                         onChange={(value) => binding.setValue(section.zipCode, value)}
                     />

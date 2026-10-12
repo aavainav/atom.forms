@@ -70,7 +70,10 @@ FormModel      ── PageCollection ── PageModel ── SectionModel ──
 `FieldModelFor` maps each contract value type to the one model that holds it, so a contract's `IExternalContent` key is
 written from an `ExternalFieldModel`.
 
-Every field also carries `hasError`, `isEnabled`, and a uuid `id` used as the DOM id.
+Every field also carries `issueSeverity`, `isEnabled`, and a uuid `id` used as the DOM id. `FormModel.validate`
+marks each field with the worst issue on it (an error outranks a warning) or with none. The raw controls take it as
+`issueSeverity` (`FExternalField` reads it off its field) and `getIssueClass` (`utils/issue-class.ts`) turns it into `is-invalid` (red) or `is-warning`
+(amber). The select toggle has no border, so its glow is styled on `.f-field-select__toggle`.
 
 ## Controllers — where mutable state lives
 
@@ -416,7 +419,7 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
 - `src/components/fields/` holds `FTextField`, `FNumberField`, `FSelectField` and `FCheckboxField` (a tick box with
   its label beside it, taking an optional `label` override rather than `showLabel`, and `type="radio"` for one of a set)
   -- one file each -- the compound
-  boxes bound directly to a field model (`field.label`/`getIsEnabled()`/`getHasError()`/`getValue()`/`id` read
+  boxes bound directly to a field model (`field.label`/`getIsEnabled()`/`getIssueSeverity()`/`getValue()`/`id` read
   straight off it, `FFieldControl` and the raw control wired together underneath) rather than a caller wiring
   `FFieldControl` and `FFieldInput`/`FFieldSelect` by hand. Each takes `showLabel` (default true) so a caller can
   suppress the label for a row inside a table that prints its column labels once, in a header row above it, instead

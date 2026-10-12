@@ -22,7 +22,7 @@ export default function FCheckboxField({ field, label, type, onChange }: IFCheck
             label={label ?? field.label}
             checked={field.getValue() === true}
             disabled={!field.getIsEnabled()}
-            invalid={field.getHasError()}
+            issueSeverity={field.getIssueSeverity()}
             type={type}
             onChange={onChange}
         />

@@ -32,7 +32,7 @@ export const CollisionSection = ({ binding }: ICollisionSectionProps): React.JSX
                         id={county.id}
                         disabled={!county.getIsEnabled()}
                         format="descriptionOnly"
-                        invalid={county.getHasError()}
+                        issueSeverity={county.getIssueSeverity()}
                         options={loadCountyOptions}
                         searchable
                         value={county.getValue()}
@@ -75,7 +75,7 @@ export const CollisionSection = ({ binding }: ICollisionSectionProps): React.JSX
                         label={picturesTaken.label}
                         checked={picturesTaken.getValue() as boolean}
                         disabled={!picturesTaken.getIsEnabled()}
-                        invalid={picturesTaken.getHasError()}
+                        issueSeverity={picturesTaken.getIssueSeverity()}
                         onChange={(checked) => binding.setValue(section.picturesTaken, checked)}
                     />
                 </FBorder>

@@ -22,7 +22,7 @@ export const NotesSection = ({ binding }: INotesSectionProps): React.JSX.Element
                         <FFieldInput
                             id={officerNotes.id}
                             disabled={!officerNotes.getIsEnabled()}
-                            invalid={officerNotes.getHasError()}
+                            issueSeverity={officerNotes.getIssueSeverity()}
                             value={officerNotes.getValue()}
                             onChange={(value) => binding.setValue(section.officerNotes, value)}
                         />
@@ -35,7 +35,7 @@ export const NotesSection = ({ binding }: INotesSectionProps): React.JSX.Element
                         <FFieldInput
                             id={offenseNotes.id}
                             disabled={!offenseNotes.getIsEnabled()}
-                            invalid={offenseNotes.getHasError()}
+                            issueSeverity={offenseNotes.getIssueSeverity()}
                             value={offenseNotes.getValue()}
                             onChange={(value) => binding.setValue(section.offenseNotes, value)}
                         />

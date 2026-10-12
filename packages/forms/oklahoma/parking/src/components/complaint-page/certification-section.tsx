@@ -23,7 +23,7 @@ export const CertificationSection = ({ binding }: ICertificationSectionProps): R
                         <FFieldInput
                             id={clerkSignature.id}
                             disabled={!clerkSignature.getIsEnabled()}
-                            invalid={clerkSignature.getHasError()}
+                            issueSeverity={clerkSignature.getIssueSeverity()}
                             value={clerkSignature.getValue()}
                             onChange={(value) => binding.setValue(section.clerkSignature, value)}
                         />
@@ -34,7 +34,7 @@ export const CertificationSection = ({ binding }: ICertificationSectionProps): R
                         id={date.id}
                         type="date"
                         disabled={!date.getIsEnabled()}
-                        invalid={date.getHasError()}
+                        issueSeverity={date.getIssueSeverity()}
                         value={date.getValue()}
                         onChange={(value) => binding.setValue(section.date, value)}
                     />

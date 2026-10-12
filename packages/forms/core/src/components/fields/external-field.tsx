@@ -5,6 +5,8 @@ import { IExternalEditorController } from "../../controllers/external-editor-con
 import { useEventValue } from "../../hooks/use-event-value";
 import { ExternalFieldModel } from "../../models/external-field";
 import { IExternalContent } from "../../models/field";
+import { buildClasses } from "../../utils/class-names";
+import { getIssueClass } from "../../utils/issue-class";
 
 interface IFExternalFieldProps {
     /** Whether the box's border is drawn at all; visible by default. */
@@ -35,6 +37,8 @@ export default function FExternalField({ border, borderEdges, controller, emptyT
     const canEdit = useEventValue(controller.onChanged, () => controller.canEdit(kind, content?.vendor));
     const isOpen = field.getIsEnabled() && canEdit;
 
+    const issueClass = getIssueClass(field.getIssueSeverity());
+
     const [isOpening, setIsOpening] = useState(false);
 
     const edit = async (): Promise<void> => {
@@ -57,9 +61,9 @@ export default function FExternalField({ border, borderEdges, controller, emptyT
     return (
         <FFieldControl border={border} borderEdges={borderEdges} height={height} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id}>
             {isOpen
-                ? <button type="button" id={field.id} className="f-external-field f-external-field--open" disabled={isOpening} onClick={edit}>{picture}</button>
+                ? <button type="button" id={field.id} className={buildClasses("f-external-field f-external-field--open", issueClass)} disabled={isOpening} onClick={edit}>{picture}</button>
                 : (
-                    <div id={field.id} className="f-external-field">
+                    <div id={field.id} className={buildClasses("f-external-field", issueClass)}>
                         {picture}
                         {/* a drawing the field could change, but its vendor isn't here */}
                         {content && field.getIsEnabled() && !canEdit && controller.editors.length > 0 && (

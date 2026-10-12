@@ -6,7 +6,9 @@ import FFieldControl from "../field-control/field-control";
 import FFieldInput, { IFieldInputComponent } from "../field-input/field-input";
 import { IOptionValue } from "../../models/field";
 
+import { RuleIssueSeverity } from "../../validation/rule-issue";
 import { buildClasses } from "../../utils/class-names";
+import { getIssueClass } from "../../utils/issue-class";
 import { getMarginStyle, getPaddingStyle, FMarginSize, FPaddingSize, IFMargin, IFPadding } from "../../utils/spacing";
 
 export type { Placement };
@@ -53,8 +55,8 @@ interface IFFieldSelectProps {
     readonly format?: FSelectFormat;
     /** The `id` attribute applied to the toggle button. */
     readonly id?: string;
-    /** Applies invalid styling to the toggle button. Default false. */
-    readonly invalid?: boolean;
+    /** The worst issue validation found on the field, drawn around the toggle: an error red, a warning amber. */
+    readonly issueSeverity?: RuleIssueSeverity;
     /** The margin applied to the toggle button. A bare size applies to all four sides. */
     readonly margin?: FMarginSize | IFMargin;
     /** The number of matching options shown at once, the rest being reached by searching; default 50. */
@@ -87,7 +89,7 @@ export default function FFieldSelect({
     disabled = false,
     format = "valueAndDescription",
     id,
-    invalid = false,
+    issueSeverity,
     margin,
     maxVisibleItems = defaultMaxVisibleItems,
     menuPlacement = "bottom-start",
@@ -248,7 +250,7 @@ export default function FFieldSelect({
                 <FButton
                     id={id}
                     type="button"
-                    className={buildClasses("f-field-select__toggle form-select", invalid ? "is-invalid" : "", "rounded-0")}
+                    className={buildClasses("f-field-select__toggle form-select", getIssueClass(issueSeverity), "rounded-0")}
                     disabled={disabled}
                     variant="none"
                     onClick={toggleMenu}

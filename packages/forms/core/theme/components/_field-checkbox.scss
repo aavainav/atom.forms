@@ -9,6 +9,10 @@
         border-color: variables.$danger;
     }
 
+    .f-field-checkbox__input.is-warning {
+        border-color: variables.$warning;
+    }
+
     .f-field-checkbox__label {
         font-size: variables.$font-size-6 !important;
     }

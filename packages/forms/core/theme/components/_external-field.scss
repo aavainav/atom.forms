@@ -1,3 +1,6 @@
+@use "sass:color";
+@use "../variables";
+
 // the box itself, a button only while it opens an editor, so it looks the same either way
 .f-external-field {
     position: relative;
@@ -9,6 +12,14 @@
     border: 0;
     background: transparent;
     color: inherit;
+}
+
+.f-external-field.is-invalid {
+    box-shadow: 0 0 0 0.25rem color.change(variables.$danger, $alpha: 0.25);
+}
+
+.f-external-field.is-warning {
+    box-shadow: 0 0 0 0.25rem color.change(variables.$warning, $alpha: 0.5);
 }
 
 .f-external-field--open {

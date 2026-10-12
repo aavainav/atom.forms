@@ -34,7 +34,7 @@ export const OwnerSection = ({ binding }: IOwnerSectionProps): React.JSX.Element
                         id={state.id}
                         disabled={!state.getIsEnabled()}
                         format="valueOnly"
-                        invalid={state.getHasError()}
+                        issueSeverity={state.getIssueSeverity()}
                         options={loadStateOptions}
                         searchable
                         value={state.getValue()}

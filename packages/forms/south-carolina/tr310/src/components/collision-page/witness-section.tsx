@@ -51,7 +51,7 @@ export const WitnessSection = ({ binding }: IWitnessSectionProps): React.JSX.Ele
                                 id={state.id}
                                 disabled={!state.getIsEnabled()}
                                 format="valueOnly"
-                                invalid={state.getHasError()}
+                                issueSeverity={state.getIssueSeverity()}
                                 options={loadStateOptions}
                                 searchable
                                 value={state.getValue()}

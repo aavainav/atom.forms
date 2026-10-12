@@ -1,6 +1,8 @@
 import React from "react";
 
+import { RuleIssueSeverity } from "../../validation/rule-issue";
 import { buildClasses } from "../../utils/class-names";
+import { getIssueClass } from "../../utils/issue-class";
 import { getMarginStyle, FMarginSize, IFMargin } from "../../utils/spacing";
 
 interface IFFieldTextAreaProps {
@@ -8,8 +10,8 @@ interface IFFieldTextAreaProps {
     readonly disabled?: boolean;
     /** The id attribute applied to the text area. */
     readonly id?: string;
-    /** Whether the text area is marked as invalid. */
-    readonly invalid?: boolean;
+    /** The worst issue validation found on the field: an error draws it red, a warning amber. */
+    readonly issueSeverity?: RuleIssueSeverity;
     /** Names the text area for assistive technology, since it is drawn without a visible label. */
     readonly label?: string;
     /** Sets the margin of the text area. A bare size applies to all four sides. */
@@ -28,13 +30,13 @@ interface IFFieldTextAreaProps {
 }
 
 /** A multi-line text input. */
-export default function FFieldTextArea({ disabled = false, id, invalid = false, label, margin, maxlength, placeholder, rows = 3, value, onChange }: IFFieldTextAreaProps): React.JSX.Element {
+export default function FFieldTextArea({ disabled = false, id, issueSeverity, label, margin, maxlength, placeholder, rows = 3, value, onChange }: IFFieldTextAreaProps): React.JSX.Element {
     return (
         <textarea
             id={id}
             aria-label={label}
             style={getMarginStyle(undefined, margin)}
-            className={buildClasses("f-field-textarea", "form-control", invalid ? "is-invalid" : "")}
+            className={buildClasses("f-field-textarea", "form-control", getIssueClass(issueSeverity))}
             disabled={disabled}
             maxLength={maxlength}
             placeholder={disabled ? undefined : placeholder}

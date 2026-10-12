@@ -5,6 +5,7 @@ import { mount as mountElement, settle } from "@common/testing";
 
 import FFieldInput from "../../src/components/field-input/field-input";
 import { IFieldInputComponent } from "../../src/components/field-input/field-input";
+import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 
 type Props = Parameters<typeof FFieldInput>[0];
 
@@ -86,9 +87,10 @@ describe("FFieldInput", () => {
             expect(mount({ disabled: true, placeholder: "Last name" }).input().placeholder).toBe("");
         });
 
-        it("can be disabled, and can be marked valid or invalid", () => {
+        it("can be disabled, marked valid, or marked by the worst issue on its field", () => {
             expect(mount({ disabled: true }).input().disabled).toBe(true);
-            expect(mount({ invalid: true }).input().classList.contains("is-invalid")).toBe(true);
+            expect(mount({ issueSeverity: RuleIssueSeverity.error }).input().classList.contains("is-invalid")).toBe(true);
+            expect(mount({ issueSeverity: RuleIssueSeverity.warning }).input().classList.contains("is-warning")).toBe(true);
             expect(mount({ valid: true }).input().classList.contains("is-valid")).toBe(true);
         });
 

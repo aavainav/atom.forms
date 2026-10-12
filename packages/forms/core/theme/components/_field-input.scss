@@ -12,3 +12,7 @@
 .f-field-input.form-control.is-invalid {
     box-shadow: 0 0 0 0.25rem color.change(variables.$danger, $alpha: 0.25);
 }
+
+.f-field-input.form-control.is-warning {
+    box-shadow: 0 0 0 0.25rem color.change(variables.$warning, $alpha: 0.5);
+}

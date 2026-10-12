@@ -25,7 +25,7 @@ export const ViolationSection = ({ binding }: IViolationSectionProps): React.JSX
                         id={date.id}
                         type="date"
                         disabled={!date.getIsEnabled()}
-                        invalid={date.getHasError()}
+                        issueSeverity={date.getIssueSeverity()}
                         value={date.getValue()}
                         onChange={(value) => binding.setValue(section.date, value)}
                     />
@@ -34,7 +34,7 @@ export const ViolationSection = ({ binding }: IViolationSectionProps): React.JSX
                     <FFieldInput
                         id={time.id}
                         disabled={!time.getIsEnabled()}
-                        invalid={time.getHasError()}
+                        issueSeverity={time.getIssueSeverity()}
                         value={time.getValue()}
                         onChange={(value) => binding.setValue(section.time, value)}
                     />
@@ -44,7 +44,7 @@ export const ViolationSection = ({ binding }: IViolationSectionProps): React.JSX
                         <FFieldInput
                             id={location.id}
                             disabled={!location.getIsEnabled()}
-                            invalid={location.getHasError()}
+                            issueSeverity={location.getIssueSeverity()}
                             value={location.getValue()}
                             onChange={(value) => binding.setValue(section.location, value)}
                         />
@@ -57,7 +57,7 @@ export const ViolationSection = ({ binding }: IViolationSectionProps): React.JSX
                         id={code.id}
                         alphanumeric
                         disabled={!code.getIsEnabled()}
-                        invalid={code.getHasError()}
+                        issueSeverity={code.getIssueSeverity()}
                         value={code.getValue()}
                         onChange={(value) => binding.setValue(section.code, value)}
                     />
@@ -67,7 +67,7 @@ export const ViolationSection = ({ binding }: IViolationSectionProps): React.JSX
                         <FFieldInput
                             id={description.id}
                             disabled={!description.getIsEnabled()}
-                            invalid={description.getHasError()}
+                            issueSeverity={description.getIssueSeverity()}
                             value={description.getValue()}
                             onChange={(value) => binding.setValue(section.description, value)}
                         />

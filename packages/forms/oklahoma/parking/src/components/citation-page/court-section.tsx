@@ -22,7 +22,7 @@ export const CourtSection = ({ binding }: ICourtSectionProps): React.JSX.Element
                         id={date.id}
                         type="date"
                         disabled={!date.getIsEnabled()}
-                        invalid={date.getHasError()}
+                        issueSeverity={date.getIssueSeverity()}
                         value={date.getValue()}
                         onChange={(value) => binding.setValue(section.date, value)}
                     />
@@ -31,7 +31,7 @@ export const CourtSection = ({ binding }: ICourtSectionProps): React.JSX.Element
                     <FFieldInput
                         id={time.id}
                         disabled={!time.getIsEnabled()}
-                        invalid={time.getHasError()}
+                        issueSeverity={time.getIssueSeverity()}
                         value={time.getValue()}
                         onChange={(value) => binding.setValue(section.time, value)}
                     />

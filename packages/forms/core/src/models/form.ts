@@ -1,6 +1,6 @@
 import { Definition } from "./definition";
 import { Entity, EntityConstructor, IEntity } from "./entity";
-import { FieldModel, TValueType } from "./field";
+import { IField, FieldModel, TValueType } from "./field";
 import { FieldDefinition } from "./field-definition";
 import { IFieldPlacement } from "./field-placement";
 import { IFormVariant } from "./form-variant";
@@ -145,7 +145,7 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     setMode(mode: FormMode): this;
     /** Returns a form with the given status, which determines the watermark stamped across its pages. */
     setStatus(status: FormStatus): this;
-    /** Applies the given issue collection, setting the has error state for every field on the form. */
+    /** Applies the given issue collection, marking every field on the form with the worst issue found on it -- an error outranks a warning -- or with none. */
     validate(issueCollection: RuleIssueCollection): this;
     /** Releases resources held by the form model, such as registered schemas and definitions. */
     dispose(): void;
@@ -432,14 +432,16 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     public validate(issueCollection: RuleIssueCollection): this {
-        const erroredFields = new Set(
-            issueCollection
-                .getIssues()
-                .filter(issue => issue.severity === RuleIssueSeverity.error)
-                .map(issue => issue.field)
-        );
+        const worst = new Map<IField, RuleIssueSeverity>();
 
-        return this.mapFields(field => field.setHasError(erroredFields.has(field)));
+        // an error outranks a warning on the same field
+        for (const issue of issueCollection.getIssues()) {
+            if (worst.get(issue.field) !== RuleIssueSeverity.error) {
+                worst.set(issue.field, issue.severity);
+            }
+        }
+
+        return this.mapFields(field => field.setIssueSeverity(worst.get(field)));
     }
 
     public dispose(): void {

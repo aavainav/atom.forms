@@ -24,7 +24,7 @@ export const WarrantSection = ({ binding }: IWarrantSectionProps): React.JSX.Ele
                         label={approved.label}
                         checked={approved.getValue() as boolean}
                         disabled={!approved.getIsEnabled()}
-                        invalid={approved.getHasError()}
+                        issueSeverity={approved.getIssueSeverity()}
                         onChange={(checked) => binding.setValue(section.approved, checked)}
                     />
                 </div>
@@ -34,7 +34,7 @@ export const WarrantSection = ({ binding }: IWarrantSectionProps): React.JSX.Ele
                             <FFieldInput
                                 id={counselor.id}
                                 disabled={!counselor.getIsEnabled()}
-                                invalid={counselor.getHasError()}
+                                issueSeverity={counselor.getIssueSeverity()}
                                 value={counselor.getValue()}
                                 onChange={(value) => binding.setValue(section.counselor, value)}
                             />

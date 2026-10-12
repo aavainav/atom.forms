@@ -31,7 +31,7 @@ export const DriverLicenseSection = ({ binding }: IDriverLicenseSectionProps): R
                             id={state.id}
                             disabled={!state.getIsEnabled()}
                             format="valueOnly"
-                            invalid={state.getHasError()}
+                            issueSeverity={state.getIssueSeverity()}
                             options={loadStateOptions}
                             searchable
                             value={state.getValue()}
