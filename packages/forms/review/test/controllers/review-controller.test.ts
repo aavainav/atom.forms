@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { IControllerManager, ControllerActivity, FormModel } from "@forms/core";
+import { IControllerManager, ControllerActivity } from "@forms/core";
 
 import type { IReviewComment } from "../../src/models/review-comment";
 import { firstName, lastName, osei, person, personPage, placement, report, review, rivera, vehicle } from "../fixtures/review-form";
@@ -38,7 +38,7 @@ describe("ReviewController", () => {
         it("follows the report out of review", () => {
             const { controller, controllers } = review();
 
-            controllers.getFormController().setForm({ ...controllers.getFormController().form, status: "rejected" } as FormModel<any>);
+            controllers.getFormController().setForm(controllers.getFormController().form.setStatus("rejected"));
 
             expect(controller.canComment).toBe(false);
         });

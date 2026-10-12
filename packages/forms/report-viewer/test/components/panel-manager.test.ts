@@ -1,8 +1,8 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement, settle, waitFor } from "@common/testing";
+import { fake, fakeServices, mount as mountElement, settle, waitFor } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager, FormMode, FormModel, FormType, ReportRole } from "@forms/core";
+import { ControllerManager, FormMode, FormModel, FormType, PageModel, ReportRole } from "@forms/core";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { IViolationSelectorService, IViolationService, ViolationSelectorService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
@@ -17,6 +17,7 @@ import { IReportViewerDataManager, IReportViewerOptionRegistrationService, IRepo
 import { IReviewService, ReviewService } from "../../src/services/review";
 import { IValidationService, ValidationService } from "../../src/services/validation";
 import { issue, IFakePage } from "../fixtures/validation-issues";
+import { fakeForm } from "../fixtures/fake-form";
 
 const record: IFakePage = { ids: ["record-1"], title: "Record Page" };
 const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
@@ -28,22 +29,15 @@ interface IFakeFormOptions {
     readonly violationListId?: string;
 }
 
-/** A form on the real form's prototype, so it is a form without a cast: the panels read its mode, its violation list, what extracting it gives, and where an issue is. */
-function fakeForm({ mode = "editable", type = "crash", violationListId }: IFakeFormOptions = {}): FormModel<any> {
-    return Object.assign(Object.create(FormModel.prototype), {
-        history: [],
-        id: "form-1",
+/** The form the panels read: its mode, its violation list, what extracting it gives, and where an issue is. */
+function panelForm({ mode = "editable", type = "crash", violationListId }: IFakeFormOptions = {}): FormModel<any> {
+    return fakeForm({
         mode,
-        name: "Fake Form",
-        status: "draft",
         type,
-        version: "1.0",
         violationListId,
         extractData: () => ({ name: "Fake Form", status: "draft", type, version: "1.0" }),
-        getIsDirty: () => false,
         getPageIdForIssue: () => "record-1",
-        getPagesFor: () => [{ id: "record-1" }],
-        mapper: undefined
+        getPagesFor: () => [fake(PageModel, { id: "record-1" })]
     });
 }
 
@@ -62,7 +56,7 @@ const host: Partial<IReportViewerDataManager<any>> = { read: async () => undefin
 function mount({ comments = [comment], dataManager = host, role = "author", ...form }: IMountOptions = {}) {
     const controllers = new ControllerManager();
     controllers.setRole(role);
-    controllers.loadForm(fakeForm(form));
+    controllers.loadForm(panelForm(form));
     getReviewController(controllers).load(comments);
 
     const presetSelector = new PresetSelectorService();

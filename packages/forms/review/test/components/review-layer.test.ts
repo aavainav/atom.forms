@@ -1,7 +1,6 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount } from "@common/testing";
-import type { FormModel } from "@forms/core";
 
 import { ReviewLayer } from "../../src/components/review-layer";
 import { ReviewThread } from "../../src/components/review-thread";
@@ -131,7 +130,7 @@ describe("ReviewLayer", () => {
 
         expect(markers()).toHaveLength(2);
 
-        act(() => controllers.getFormController().setForm({ ...controllers.getFormController().form, status: "rejected" } as FormModel<any>));
+        act(() => controllers.getFormController().setForm(controllers.getFormController().form.setStatus("rejected")));
 
         expect(markers()).toHaveLength(1);
         expect(control("field-1").querySelector(".f-comment-marker")).not.toBeNull();

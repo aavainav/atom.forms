@@ -22,32 +22,23 @@ import { IReportViewerOptionRegistrationService, IReportViewerService, ReportVie
 import type { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionProps } from "../../src/services/report-viewer";
 import { IReviewService, ReviewService } from "../../src/services/review";
 import { IValidationService, ValidationService } from "../../src/services/validation";
+import { fakeForm } from "../fixtures/fake-form";
 
 const rivera: IActor = { agency: "Riverside Police Department", badgeId: "4471", id: "4471", name: "Sgt. Rivera", rank: "Sergeant" };
 const loadedRecord: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };
 const heldComment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "held-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
 
-/** Stands in for a form: the viewer, the controllers and the audit read only its identity, its mode and what extracting it gives. */
-function fakeForm(mode: FormMode = "editable", status: FormStatus = "draft"): FormModel<any> {
-    const form = {
-        id: "form-1",
+/** The form the viewer shows: the viewer, the controllers and the audit read only its identity, its mode and what extracting it gives. */
+function viewerForm(mode: FormMode = "editable", status: FormStatus = "draft"): FormModel<any> {
+    return fakeForm({
         mode,
-        name: "Fake Form",
         status,
-        type: "crash",
-        version: "1.0",
-        mapper: undefined,
         extractData: () => ({ name: "Fake Form", status, type: "crash", version: "1.0" }),
         getFieldPlacements: () => new Map(),
-        getIsDirty: () => false,
         getPages: () => [],
         getPagesFor: () => [],
-        history: [],
-        numberPages() { return this; },
-        setMode: (next: FormMode) => ({ ...form, mode: next })
-    };
-
-    return form as unknown as FormModel<any>;
+        setMode: next => viewerForm(next, status)
+    });
 }
 
 interface IMountOptions {
@@ -114,7 +105,7 @@ function mount(options: IMountOptions = {}) {
         audit,
         catalogItem: { name: "Fake Form", version: "1.0" } as never,
         comments,
-        form: fakeForm("editable", options.status),
+        form: viewerForm("editable", options.status),
         hasRecord: options.hasRecord ?? false,
         reason: "open",
         Component: () => createElement("div", { id: "fake-form" })
@@ -610,7 +601,7 @@ describe("ReportViewerForm", () => {
 
     describe("a new form swapped in after it was mounted", () => {
         /** A different form, as the New form option swaps one in: it has an id of its own. */
-        const startedForm = (): FormModel<any> => Object.assign(fakeForm(), { id: "form-2" });
+        const startedForm = (): FormModel<any> => Object.assign(viewerForm(), { id: "form-2" });
 
         it("stays when the viewer renders again with the form it began with, as it does whenever its host does", () => {
             const { controllers, initialForm, render } = mount();
@@ -640,7 +631,7 @@ describe("ReportViewerForm", () => {
             const { controllers, initialForm, render } = mount();
             render(initialForm());
             act(() => controllers.getFormController().setForm(startedForm()));
-            const handed = { ...initialForm(), form: Object.assign(fakeForm(), { id: "form-3" }) };
+            const handed = { ...initialForm(), form: Object.assign(viewerForm(), { id: "form-3" }) };
 
             render(handed);
 

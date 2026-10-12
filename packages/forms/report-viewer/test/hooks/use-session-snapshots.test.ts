@@ -4,7 +4,7 @@ import { fakeServices, mount as mountElement, settle, unmountAll } from "@common
 import { sealJson } from "@common/crypto";
 import { ServicesContext } from "@common/react";
 import { getAuditController } from "@forms/audit";
-import { ControllerManager, FormModel } from "@forms/core";
+import { ControllerManager } from "@forms/core";
 import type { IModalOptions } from "@forms/core";
 
 import { snapshotQuietPeriod, snapshotSealDelay, useSessionSnapshots } from "../../src/hooks/use-session-snapshots";
@@ -12,6 +12,7 @@ import { IModalService } from "../../src/services/modal";
 import { INotificationService } from "../../src/services/notification";
 import { IReportViewerService } from "../../src/services/report-viewer";
 import type { IInitialForm, IReportViewerDataManager, ISessionSnapshot, ISessionSnapshotStore, SnapshotMatch } from "../../src/services/report-viewer";
+import { fakeForm } from "../fixtures/fake-form";
 
 // plain JSON in place of the cipher, which @common/crypto tests on its own, so these stay about when and what is kept
 vi.mock("@common/crypto", () => ({
@@ -59,8 +60,7 @@ function store(held?: ISessionSnapshot, maxAge = Infinity) {
 function mount(snapshots?: ISessionSnapshotStore, match: SnapshotMatch = "same") {
     let isDirty = false;
     const controllers = new ControllerManager();
-    // a form on the real prototype, so it is a form without a cast
-    controllers.loadForm(Object.assign(Object.create(FormModel.prototype), { history: [], id: "form-1", mapper: undefined, mode: "editable", name: "Fake Form", status: "draft", version: "1.0", getIsDirty: () => isDirty }));
+    controllers.loadForm(fakeForm({ getIsDirty: () => isDirty }));
 
     const modals: Array<IModalOptions> = [];
     const modalService = { showModal: vi.fn((options: IModalOptions) => { modals.push(options); }) };

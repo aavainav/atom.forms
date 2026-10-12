@@ -1,5 +1,6 @@
-import { RuleCollection } from "@forms/core";
-import type { FormMode, FormModel, FormStatus, IWorkflowEntry, Rule } from "@forms/core";
+import { fake } from "@common/testing";
+import { FormMapper, FormModel, PageDefinition, PageModel, Rule, RuleCollection, RuleIssueSeverity, SectionDefinition } from "@forms/core";
+import type { FormMode, FormStatus, IWorkflowEntry } from "@forms/core";
 
 export interface IFakeFormOptions {
     readonly hasMapper?: boolean;
@@ -17,7 +18,7 @@ export interface IFakeFormOptions {
 export function fakeForm(data: object = {}, options: IFakeFormOptions = {}): FormModel<any> {
     const { hasMapper = true, history = [], id = "form-1", isDirty = false, mode = "editable", name = "Fake Form", revision = 0, status = "draft", version = "1.0" } = options;
 
-    return {
+    return fake(FormModel<any>, {
         history,
         id,
         mode,
@@ -25,21 +26,18 @@ export function fakeForm(data: object = {}, options: IFakeFormOptions = {}): For
         revision,
         status,
         version,
-        mapper: hasMapper ? { extract: () => data, populate: () => { throw new Error("not used"); } } : undefined,
+        mapper: hasMapper ? fake(FormMapper<FormModel<any>, object>, { extract: () => data }) : undefined,
         getIsDirty: () => isDirty,
         getRuleCollection: () => new RuleCollection([]),
-        getPagesFor: () => [{}],
-        // a form with no numbers hands itself back, as the controller asks after every update
-        numberPages() { return this; }
-    } as unknown as FormModel<any>;
+        getPagesFor: () => [fake(PageModel)]
+    });
 }
 
 /** A rule that reports an issue against each of the named fields. */
 export function failingRule(...fieldNames: Array<string>): Rule {
-    return {
-        getPageDefinition: () => ({}),
-        getSectionCollection: () => undefined,
+    return fake(Rule, {
+        getPageDefinition: () => fake(PageDefinition),
         isShared: () => true,
-        validate: () => fieldNames.map(name => ({ field: { name, label: name, value: "" }, section: {}, message: "Invalid.", severity: 0 }))
-    } as unknown as Rule;
+        validate: () => fieldNames.map(name => ({ field: { name, label: name, value: "" }, section: fake(SectionDefinition), message: "Invalid.", severity: RuleIssueSeverity.error }))
+    });
 }

@@ -1,7 +1,6 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount } from "@common/testing";
-import type { FormModel } from "@forms/core";
 
 import { ReviewContents } from "../../src/components/review-contents";
 import { ReviewThread } from "../../src/components/review-thread";
@@ -108,7 +107,7 @@ describe("ReviewContents", () => {
 
         expect(findButton(container, "Comment on the report")).toBeDefined();
 
-        act(() => controllers.getFormController().setForm({ ...controllers.getFormController().form, status: "rejected" } as FormModel<any>));
+        act(() => controllers.getFormController().setForm(controllers.getFormController().form.setStatus("rejected")));
 
         expect(findButton(container, "Comment on the report")).toBeUndefined();
     });

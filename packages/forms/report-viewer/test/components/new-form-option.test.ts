@@ -12,12 +12,14 @@ import { IModalService } from "../../src/services/modal";
 import { INotificationService } from "../../src/services/notification";
 import { IReportViewerService } from "../../src/services/report-viewer";
 import type { IReportTemplate, IReportViewerDataManager } from "../../src/services/report-viewer";
+import { fakeForm } from "../fixtures/fake-form";
 
-function fakeForm(id: string, isDirty: boolean, revision = 0, variants: ReadonlyArray<IFormVariant> = []): FormModel<any> {
-    return {
-        history: [], id, mode: "editable", name: "Fake Form", revision, status: "draft", variants, version: "1.0",
-        clean() { return this; }, getDefaultVariant: () => variants.find(variant => variant.isDefault), getIsDirty: () => isDirty, incrementRevision() { return fakeForm(id, isDirty, revision + 1, variants); }
-    } as unknown as FormModel<any>;
+/** A form with the given id, dirtiness, revision and variants, whose next revision is the same form one on. */
+function formAt(id: string, isDirty: boolean, revision = 0, variants: ReadonlyArray<IFormVariant> = []): FormModel<any> {
+    return fakeForm({
+        id, revision, variants,
+        clean(this: FormModel<any>) { return this; }, getDefaultVariant: () => variants.find(variant => variant.isDefault), getIsDirty: () => isDirty, incrementRevision: () => formAt(id, isDirty, revision + 1, variants)
+    });
 }
 
 const previousAudit: AuditRecord = { at: 1, form: { id: "form-2", name: "Fake Form", revision: 0, version: "1.0" }, id: "old-1", kind: "saved", role: "author" };
@@ -38,9 +40,9 @@ interface IMountOptions {
 function mount(options: IMountOptions = {}) {
     const { canSave = false, isDirty = false, readTemplates, variants } = options;
     const controllers = new ControllerManager();
-    controllers.loadForm(fakeForm("form-1", isDirty, 0, variants));
+    controllers.loadForm(formAt("form-1", isDirty, 0, variants));
 
-    const newForm = fakeForm("form-2", false);
+    const newForm = formAt("form-2", false);
     const loaded = { audit: [previousAudit], comments: [previousComment], form: newForm };
     const loadForm = vi.fn(async () => loaded);
     // the service seats the form and tells the audit; what it is asked, and what it answers, is all the option sees
@@ -149,7 +151,7 @@ describe("NewFormOption", () => {
             const { click, loadForm, save, showSaveChangesModal } = mount({ canSave: true, isDirty: true });
             const order: Array<string> = [];
             save.mockImplementationOnce(async () => { order.push("save"); });
-            loadForm.mockImplementationOnce(async () => { order.push("load"); return { audit: [], comments: [], form: fakeForm("form-2", false) }; });
+            loadForm.mockImplementationOnce(async () => { order.push("load"); return { audit: [], comments: [], form: formAt("form-2", false) }; });
 
             await click();
             await act(async () => { await showSaveChangesModal.mock.calls[0][0].onSave(); });

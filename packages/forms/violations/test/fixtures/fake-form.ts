@@ -1,4 +1,6 @@
-import type { FormMode, FormModel } from "@forms/core";
+import { fake } from "@common/testing";
+import { FormModel, PageDefinition } from "@forms/core";
+import type { FormMode } from "@forms/core";
 
 import type { IViolationBinding } from "../../src/models/violation-binding";
 
@@ -11,16 +13,14 @@ interface IFakeFormOptions {
 
 /** A form answering only what the violations package asks: its mode, pages and locks; every fake has the same id. */
 export function createFakeForm({ lockedPageSets = [], mode = "editable" }: IFakeFormOptions = {}): FormModel<any> {
-    const definitions = [{ name: "citation" }, { name: "notice" }];
+    const definitions = [fake(PageDefinition, { name: "citation" }), fake(PageDefinition, { name: "notice" })];
 
-    return {
+    return fake(FormModel<any>, {
         getChildDefinitions: () => definitions,
         id: "form-1",
-        isPageSetLocked: (definition: { name: string }) => lockedPageSets.includes(definition.name),
-        mode,
-        // a form with no numbers hands itself back, as the controller asks after every update
-        numberPages() { return this; }
-    } as unknown as FormModel<any>;
+        isPageSetLocked: definition => lockedPageSets.includes(definition.name),
+        mode
+    });
 }
 
 /** A binding that lands violations on the page named "citation". */

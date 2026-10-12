@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement, unmountAll } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager } from "@forms/core";
-import type { FormMode, FormModel } from "@forms/core";
+import type { FormMode } from "@forms/core";
 import { getReviewController } from "@forms/review";
 import type { IReviewComment, ReviewTarget } from "@forms/review";
 
@@ -11,6 +11,7 @@ import ReviewManager from "../../src/components/review/manager";
 import type { IReportViewerDataManager } from "../../src/services/report-viewer";
 import { IModalService } from "../../src/services/modal";
 import { IReviewService, ReviewService } from "../../src/services/review";
+import { fakeForm } from "../fixtures/fake-form";
 
 const rivera = { id: "4471", name: "Sgt. Rivera" };
 const report: ReviewTarget = { level: "form" };
@@ -27,15 +28,7 @@ interface IMountOptions {
 function mount(options: IMountOptions = {}) {
     const { mode = "reviewable" } = options;
     const controllers = new ControllerManager();
-    controllers.loadForm({
-        id: "form-1",
-        mode,
-        status: "inReview",
-        getFieldPlacements: () => new Map(),
-        getPages: () => [],
-        getPagesFor: () => [],
-        numberPages() { return this; }
-    } as unknown as FormModel<any>);
+    controllers.loadForm(fakeForm({ mode, status: "inReview", getFieldPlacements: () => new Map(), getPages: () => [], getPagesFor: () => [] }));
 
     // the report viewer form holds the user and the comments on the controller before this mounts
     controllers.setUser(rivera);

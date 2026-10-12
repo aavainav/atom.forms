@@ -1,7 +1,6 @@
 import { act, createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { mount } from "@common/testing";
-import type { FormModel } from "@forms/core";
 
 import { ReviewThread } from "../../src/components/review-thread";
 import type { IReviewComment } from "../../src/models/review-comment";
@@ -69,7 +68,7 @@ describe("ReviewThread", () => {
 
             expect(container.querySelector("textarea")).not.toBeNull();
 
-            act(() => controllers.getFormController().setForm({ ...controllers.getFormController().form, status: "approved" } as FormModel<any>));
+            act(() => controllers.getFormController().setForm(controllers.getFormController().form.setStatus("approved")));
 
             expect(container.querySelector("textarea")).toBeNull();
         });

@@ -5,7 +5,7 @@ import { ControllerManager, FormModel, IReportData } from "@forms/core";
 
 import { IReportPreset, IReportViewerDataManager } from "../../src/services/report-viewer";
 import { ISaveRequest, PresetService } from "../../src/services/preset";
-import { blankFields, identity, populated, fakeForm, variantForm } from "../fixtures/preset-form";
+import { blankFields, identity, populated, presetForm, variantForm } from "../fixtures/preset-form";
 
 /** A report as it stands: its identity, every field the fake form has, and whatever of them has been answered. */
 function report(answers: Record<string, unknown> = {}): IReportData {
@@ -324,7 +324,7 @@ describe("PresetService", () => {
         const forTrial = preset({ agencyCity: "Columbia" });
 
         it("fits every preset to a form with no variants", () => {
-            expect(service.fitsVariant({ ...forTrial, variants: ["trial"] }, fakeForm())).toBe(true);
+            expect(service.fitsVariant({ ...forTrial, variants: ["trial"] }, presetForm())).toBe(true);
         });
 
         it("fits a preset naming the variant the form is in, and not one naming only another", () => {
@@ -578,7 +578,7 @@ describe("PresetService", () => {
     });
     describe("the actions", () => {
         /** A report held by real controllers, with the real audit watching it. */
-        function open(answers: Record<string, unknown> = {}, readOnlyFields?: Record<string, unknown>, form: FormModel<any> = fakeForm(answers, readOnlyFields)) {
+        function open(answers: Record<string, unknown> = {}, readOnlyFields?: Record<string, unknown>, form: FormModel<any> = presetForm(answers, readOnlyFields)) {
             const controllers = new ControllerManager();
             controllers.loadForm(form);
 
@@ -687,7 +687,7 @@ describe("PresetService", () => {
             });
 
             it("changes nothing, asks the form for nothing and records nothing when the preset would do nothing", async () => {
-                const held = fakeForm({ agencyCity: "Columbia", agencyName: "Columbia PD" });
+                const held = presetForm({ agencyCity: "Columbia", agencyName: "Columbia PD" });
                 const { controllers, form$, kinds } = open({}, undefined, held);
 
                 const plan = await service.apply(controllers, columbia, false);
@@ -699,7 +699,7 @@ describe("PresetService", () => {
             });
 
             it("changes nothing and records nothing when the preset only leaves fields alone", async () => {
-                const held = fakeForm({ agencyCity: "Charleston", agencyName: "Charleston PD" });
+                const held = presetForm({ agencyCity: "Charleston", agencyName: "Charleston PD" });
                 const { controllers, form$, kinds } = open({}, undefined, held);
 
                 const plan = await service.apply(controllers, columbia, false);
@@ -746,7 +746,7 @@ describe("PresetService", () => {
 
             describe("when it goes wrong", () => {
                 it("rejects with what went wrong, and changes and records nothing, when populating fails", async () => {
-                    const failing = fakeForm({}, undefined, async () => { throw new Error("Pages of units cannot be added while they are locked."); });
+                    const failing = presetForm({}, undefined, async () => { throw new Error("Pages of units cannot be added while they are locked."); });
                     const { controllers, form$, kinds } = open({}, undefined, failing);
 
                     await expect(service.apply(controllers, columbia, false)).rejects.toThrow("Pages of units cannot be added while they are locked.");
@@ -757,9 +757,9 @@ describe("PresetService", () => {
 
                 it("rejects, and applies and records nothing, when the report changed while populating was awaited", async () => {
                     let release: () => void = () => undefined;
-                    const slow = fakeForm({}, undefined, () => new Promise(resolve => { release = () => resolve(fakeForm({ agencyCity: "Columbia" })); }));
+                    const slow = presetForm({}, undefined, () => new Promise(resolve => { release = () => resolve(presetForm({ agencyCity: "Columbia" })); }));
                     const { controllers, form$, kinds } = open({}, undefined, slow);
-                    const edited = fakeForm({ notes: "typed while it waited" });
+                    const edited = presetForm({ notes: "typed while it waited" });
 
                     const pending = service.apply(controllers, columbia, false);
                     controllers.getFormController().setForm(edited);
@@ -815,7 +815,7 @@ describe("PresetService", () => {
 
             it("keeps what the report holds when it is saved, not what it held before", async () => {
                 const { controllers } = open(answers);
-                controllers.getFormController().setForm(fakeForm({ agencyCity: "Charleston" }));
+                controllers.getFormController().setForm(presetForm({ agencyCity: "Charleston" }));
 
                 const saved = await service.save(controllers, host(), request(["agencyCity"]));
 

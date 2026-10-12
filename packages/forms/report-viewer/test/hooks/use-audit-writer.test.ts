@@ -1,13 +1,13 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { mount as mountElement, unmountAll } from "@common/testing";
+import { fake, mount as mountElement, unmountAll } from "@common/testing";
 import { getAuditController } from "@forms/audit";
 import type { AuditRecord } from "@forms/audit";
-import { ControllerManager } from "@forms/core";
-import type { FormModel } from "@forms/core";
+import { ControllerManager, PageModel, RuleCollection } from "@forms/core";
 
 import { useAuditWriter } from "../../src/hooks/use-audit-writer";
 import type { IReportViewerDataManager } from "../../src/services/report-viewer";
+import { fakeForm } from "../fixtures/fake-form";
 
 const loaded: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };
 
@@ -20,7 +20,7 @@ function Harness({ controllers, dataManager, onError }: { readonly controllers: 
 /** Mounts the hook over a form the audit controller records, with the data manager given. */
 function mount(dataManager?: Partial<IReportViewerDataManager<any>>) {
     const controllers = new ControllerManager();
-    controllers.loadForm({ id: "form-1", mode: "editable", name: "Fake Form", status: "draft", version: "1.0", getIsDirty: () => false, getRuleCollection: () => ({ getRules: () => [] }), getPagesFor: () => [{}] } as unknown as FormModel<any>);
+    controllers.loadForm(fakeForm({ getRuleCollection: () => new RuleCollection([]), getPagesFor: () => [fake(PageModel)] }));
 
     const audit = getAuditController(controllers);
     const onError = vi.fn();

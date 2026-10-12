@@ -1,3 +1,4 @@
+export { fake } from "./fake";
 export { mount } from "./mount";
 export { unmountAll } from "./mounted";
 export { renderHook } from "./render-hook";

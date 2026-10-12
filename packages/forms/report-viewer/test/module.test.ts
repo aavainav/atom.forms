@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { fakeServices } from "@common/testing";
-import { ControllerManager, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
+import { fake, fakeServices } from "@common/testing";
+import { ControllerManager, FormMapper, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportViewerModule } from "../src/module";
 import { IReportViewerDataManager, IReportViewerOptionRegistrationService, IReportViewerService, ReportViewerOptionRuleOverrides, ReportViewerService } from "../src/services/report-viewer";
+import { fakeForm } from "./fixtures/fake-form";
 
 const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
 
@@ -29,9 +30,7 @@ function shown({ comments = [], optionRules, role = "author", status = "draft", 
 
     const controllers = new ControllerManager();
     controllers.setRole(role);
-    controllers.loadForm(Object.assign(Object.create(FormModel.prototype), {
-        history: [], id: "form-1", mapper: { extract: () => ({}) }, mode: "editable", name: "Fake", status, type, version: "1.0", violationListId: "list"
-    }));
+    controllers.loadForm(fakeForm({ mapper: fake(FormMapper<FormModel<any>, object>, { extract: () => ({}) }), name: "Fake", status, type, violationListId: "list" }));
     getReviewController(controllers).load(comments);
 
     return service.getOptions(service.getOptionContext(controllers, host), optionRules).map(option => option.id);

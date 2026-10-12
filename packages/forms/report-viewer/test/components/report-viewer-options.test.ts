@@ -9,21 +9,11 @@ import { WorkflowService } from "@forms/workflow";
 
 import { ReportViewerOptions } from "../../src/components/report-viewer-options";
 import { IModalService, IReportViewerOption, IReportViewerService, ReportViewerService } from "../../src/services";
+import { fakeForm } from "../fixtures/fake-form";
 
-/** A form on the real form's prototype, so it is a form without a cast: the bar reads only its mode. */
-function fakeForm(mode: FormMode = "editable"): FormModel<any> {
-    return Object.assign(Object.create(FormModel.prototype), {
-        history: [],
-        id: "form-1",
-        mode,
-        name: "Fake Form",
-        status: "draft",
-        type: "none",
-        version: "1.0",
-        extractData: () => ({ name: "Fake Form", status: "draft", type: "none", version: "1.0" }),
-        getIsDirty: () => false,
-        mapper: undefined
-    });
+/** A form in the given mode, which is all the bar reads. */
+function formIn(mode: FormMode = "editable"): FormModel<any> {
+    return fakeForm({ mode, type: "none", extractData: () => ({ name: "Fake Form", status: "draft", type: "none", version: "1.0" }) });
 }
 
 /** An option whose component renders nothing but its own id, so a mount can be checked for which options showed up, and in what order. */
@@ -43,7 +33,7 @@ function fakeOption(id: string): IReportViewerOption {
 /** Mounts the bar over a fake form, against a service offering the given options -- or against the service given. */
 function mount(options: ReadonlyArray<IReportViewerOption>, reportViewerService: IReportViewerService = fakeService(options)) {
     const controllers = new ControllerManager();
-    controllers.loadForm(fakeForm());
+    controllers.loadForm(formIn());
 
     const modalService = { showModal: vi.fn() } as unknown as IModalService;
     const services = fakeServices([[IReportViewerService, reportViewerService], [IModalService, modalService]]);

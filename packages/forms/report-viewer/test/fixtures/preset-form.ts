@@ -21,7 +21,7 @@ export interface IPopulateInput {
 export const populated = vi.fn<(input: IPopulateInput) => void>();
 
 /** A form on the real prototype that keeps what it is given; `populate` can be swapped for a slow or failing one. */
-export function fakeForm(answers: Record<string, unknown> = {}, readOnlyFields?: Record<string, unknown>, populate?: (input: IPopulateInput) => Promise<FormModel<any>>): FormModel<any> {
+export function presetForm(answers: Record<string, unknown> = {}, readOnlyFields?: Record<string, unknown>, populate?: (input: IPopulateInput) => Promise<FormModel<any>>): FormModel<any> {
     return Object.assign(Object.create(FormModel.prototype), {
         ...identity,
         answers,
@@ -43,12 +43,12 @@ export function fakeForm(answers: Record<string, unknown> = {}, readOnlyFields?:
 
             const kept = Object.fromEntries(Object.entries(input.data).filter(([key]) => !(key in identity)));
 
-            return fakeForm({ ...answers, ...kept }, { ...readOnlyFields, ...input.readOnlyFields });
+            return presetForm({ ...answers, ...kept }, { ...readOnlyFields, ...input.readOnlyFields });
         }
     });
 }
 
 /** A fake form that comes in two variants, Court and Trial, and is in the one given. */
 export function variantForm(current: string, answers: Record<string, unknown> = {}): FormModel<any> {
-    return Object.assign(fakeForm(answers), { variants, getVariant: () => current });
+    return Object.assign(presetForm(answers), { variants, getVariant: () => current });
 }

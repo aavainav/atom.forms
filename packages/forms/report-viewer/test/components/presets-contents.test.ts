@@ -10,7 +10,7 @@ import { IModalService } from "../../src/services/modal";
 import { IPresetService, PresetService } from "../../src/services/preset";
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
 import { IReportPreset, IReportViewerDataManager } from "../../src/services/report-viewer";
-import { identity, populated, fakeForm, variantForm } from "../fixtures/preset-form";
+import { identity, populated, presetForm, variantForm } from "../fixtures/preset-form";
 
 const columbia: IReportPreset<any> = { data: { agencyCity: "Columbia", agencyName: "Columbia PD" }, id: "columbia-pd", readOnlyFields: { agencyName: true }, title: "Columbia PD" };
 const twoPersons: IReportPreset<any> = { data: { persons: [{ first: "A" }, { first: "B" }] }, id: "two-persons", title: "Two persons" };
@@ -45,7 +45,7 @@ function Shell({ controllers, dataManager, selector, onError }: IShellProps) {
 }
 
 /** Mounts the real contents, as the panel manager does, over a fake form, against the real selector service and audit. */
-function mount({ answers, dataManager, form = fakeForm(answers), presets = [columbia, twoPersons, twoUnits, mine] }: IMountOptions = {}) {
+function mount({ answers, dataManager, form = presetForm(answers), presets = [columbia, twoPersons, twoUnits, mine] }: IMountOptions = {}) {
     const controllers = new ControllerManager();
     controllers.loadForm(form);
 
@@ -234,7 +234,7 @@ describe("PresetsContents", () => {
             choose("columbia-pd");
             expect($("#preset-preview")!.textContent).toContain("agencyCity");
 
-            act(() => controllers.getFormController().setForm(fakeForm({ agencyCity: "Charleston" })));
+            act(() => controllers.getFormController().setForm(presetForm({ agencyCity: "Charleston" })));
 
             expect($("#preset-preview")!.textContent).toContain("agencyCity Answered");
         });
@@ -267,7 +267,7 @@ describe("PresetsContents", () => {
 
     describe("when applying goes wrong", () => {
         it("says so, and changes nothing, when populating fails", async () => {
-            const failing = fakeForm({}, undefined, async () => { throw new Error("Pages of units cannot be added while they are locked."); });
+            const failing = presetForm({}, undefined, async () => { throw new Error("Pages of units cannot be added while they are locked."); });
             const { apply, choose, form$, kinds, onError, open } = mount({ form: failing });
             await open();
             choose("columbia-pd");
@@ -281,13 +281,13 @@ describe("PresetsContents", () => {
 
         it("says so, and applies nothing, when the report changed while populating was awaited", async () => {
             let release: () => void = () => undefined;
-            const slow = fakeForm({}, undefined, () => new Promise(resolve => { release = () => resolve(fakeForm({ agencyCity: "Columbia" })); }));
+            const slow = presetForm({}, undefined, () => new Promise(resolve => { release = () => resolve(presetForm({ agencyCity: "Columbia" })); }));
             const { $, byId, controllers, form$, kinds, onError, open } = mount({ form: slow });
             await open();
             act(() => byId("preset-columbia-pd")!.click());
 
             act(() => { $("#presets-apply-button")!.click(); });
-            const edited = fakeForm({ notes: "typed while it waited" });
+            const edited = presetForm({ notes: "typed while it waited" });
             act(() => controllers.getFormController().setForm(edited));
             await act(async () => { release(); await Promise.resolve(); await Promise.resolve(); });
 
@@ -298,7 +298,7 @@ describe("PresetsContents", () => {
 
         it("cannot apply twice at once", async () => {
             let release: () => void = () => undefined;
-            const slow = fakeForm({}, undefined, () => new Promise(resolve => { release = () => resolve(fakeForm({ agencyCity: "Columbia" })); }));
+            const slow = presetForm({}, undefined, () => new Promise(resolve => { release = () => resolve(presetForm({ agencyCity: "Columbia" })); }));
             const { $, byId, open } = mount({ form: slow });
             await open();
             act(() => byId("preset-columbia-pd")!.click());

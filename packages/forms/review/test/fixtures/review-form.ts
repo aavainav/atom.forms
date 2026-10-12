@@ -1,6 +1,7 @@
 import { vi } from "vitest";
-import { ControllerManager } from "@forms/core";
-import type { IActor, IFieldPlacement, FormMode, FormModel, FormStatus } from "@forms/core";
+import { fake } from "@common/testing";
+import { ControllerManager, FormModel, PageModel } from "@forms/core";
+import type { IActor, IFieldPlacement, FormMode, FormStatus } from "@forms/core";
 
 import { getReviewController } from "../../src/controllers/review-controller";
 import type { ReviewTarget } from "../../src/models/review-comment";
@@ -61,16 +62,14 @@ export function review(options: IReviewOptions = {}) {
     const { mode = "reviewable", pageCount = 1, status = "inReview", user = rivera } = options;
     const pageIds = ["page-1"];
     const getFieldPlacements = vi.fn(() => new Map(options.placements ?? placements));
-    const form = {
+    const form = fake(FormModel<any>, {
         id: "form-1",
         mode,
         status,
         getFieldPlacements,
-        getPages: () => pageIds.map(id => ({ id })),
-        getPagesFor: () => Array.from({ length: pageCount }, (_, index) => ({ id: `page-${index + 1}` })),
-        // a form with no numbers hands itself back, as the controller asks after every update
-        numberPages() { return this; }
-    } as unknown as FormModel<any>;
+        getPages: () => pageIds.map(id => fake(PageModel, { id })),
+        getPagesFor: () => Array.from({ length: pageCount }, (_, index) => fake(PageModel, { id: `page-${index + 1}` }))
+    });
 
     const manager = new ControllerManager();
 

@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { mount, unmountAll } from "@common/testing";
-import type { FormModel } from "@forms/core";
+import { FormStatus } from "@forms/core";
 
 import { useCanComment } from "../../src/hooks/use-can-comment";
 import { osei, review } from "../fixtures/review-form";
@@ -19,10 +19,10 @@ describe("useCanComment", () => {
     }
 
     /** Puts the form in the given status, as a transition does. */
-    function moveTo(controllers: ReturnType<typeof review>["controllers"], status: string): void {
+    function moveTo(controllers: ReturnType<typeof review>["controllers"], status: FormStatus): void {
         const controller = controllers.getFormController();
 
-        act(() => controller.setForm({ ...controller.form, status } as FormModel<any>));
+        act(() => controller.setForm(controller.form.setStatus(status)));
     }
 
     it("hands back whether a comment can be added", () => {

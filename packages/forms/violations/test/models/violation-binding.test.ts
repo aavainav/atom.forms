@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+// the fake form is built on the real FormModel, and the @forms/core barrel needs a document
 import { describe, expect, it } from "vitest";
 
 import { isViolationsClosed } from "../../src/models/violation-binding";
