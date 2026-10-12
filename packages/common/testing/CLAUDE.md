@@ -10,7 +10,7 @@ Shared support for the packages' tests. Dev-only: a package lists it under `devD
 | `mount(element)` | Draws a React element into a container attached to the document and answers `{ container, render, unmount }`. Taken down after the test. |
 | `renderHook(hook, wrap?)` | Calls a hook inside a component, answering `{ result, renders, rerender, unmount }`; `wrap` puts the component inside what the hook needs, such as a provider. Taken down after the test. |
 | `settle()` | Lets pending work finish inside `act`: three rounds of promises, which covers effects and option loads. |
-| `waitFor(check, message?, timeout?)` | Settles until `check()` passes, failing with `message` after `timeout` ms (1000 by default). For what arrives at no fixed moment, such as a lazy panel; never a fixed sleep. |
+| `waitFor(check, message?, timeout?)` | Settles until `check()` passes, failing with `message` after `timeout` ms (1000 by default), then settles once more so what the change set off lands inside `act`. For what arrives at no fixed moment, such as a lazy panel; never a fixed sleep. |
 | `unmountAll()` | Takes down everything mounted and clears the document. The setup file calls it after every test; call it yourself only to take things down mid-test. |
 
 **The setup file** (`src/setup.ts`) is in every forms package's vitest config (`vitest.config.base.mts`) and

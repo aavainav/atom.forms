@@ -134,6 +134,14 @@ afterEach(() => {
     sessionStorage.clear();
 });
 
+/** Asks a question that opens a modal, inside act since the modal is drawn as it opens, and hands back the answer to come. */
+function ask(question: () => Promise<boolean>): Promise<boolean> {
+    let answer: Promise<boolean> | undefined;
+    act(() => { answer = question(); });
+
+    return answer!;
+}
+
 describe("ReportViewerForm", () => {
     it("renders the form it was given", () => {
         expect(mount().container.querySelector("#fake-form")).not.toBeNull();
@@ -482,7 +490,8 @@ describe("ReportViewerForm", () => {
         it("asks about the page alone when nothing goes with it", async () => {
             const showConfirmModal = vi.spyOn(ModalService.prototype, "showConfirmModal");
 
-            const answer = confirmation()(pageTitled("Citation Page"), []);
+            const confirm = confirmation();
+            const answer = ask(() => confirm(pageTitled("Citation Page"), []));
             const options = showConfirmModal.mock.lastCall![0];
             await act(async () => { await options.onConfirm(); });
 
@@ -494,7 +503,8 @@ describe("ReportViewerForm", () => {
         it("names the page linked to it, which goes too", async () => {
             const showConfirmModal = vi.spyOn(ModalService.prototype, "showConfirmModal");
 
-            const answer = confirmation()(pageTitled("Unit Page"), [pageTitled("Person Page")]);
+            const confirm = confirmation();
+            const answer = ask(() => confirm(pageTitled("Unit Page"), [pageTitled("Person Page")]));
             const options = showConfirmModal.mock.lastCall![0];
             await act(async () => { await options.onCancel(); });
 
@@ -535,7 +545,7 @@ describe("ReportViewerForm", () => {
             const showConfirmModal = vi.spyOn(ModalService.prototype, "showConfirmModal");
             const { controllers } = mount();
 
-            const answer = controllers.getDragAndDropController().confirmReplace({ current: "James Whitfield", next: "Dana Price", type: "person" });
+            const answer = ask(() => controllers.getDragAndDropController().confirmReplace({ current: "James Whitfield", next: "Dana Price", type: "person" }));
             const options = showConfirmModal.mock.lastCall![0];
             await act(async () => { await options.onConfirm(); });
 
@@ -548,7 +558,7 @@ describe("ReportViewerForm", () => {
             const showConfirmModal = vi.spyOn(ModalService.prototype, "showConfirmModal");
             const { controllers } = mount();
 
-            const answer = controllers.getDragAndDropController().confirmReplace({ next: "2021 Toyota Camry", type: "vehicle" });
+            const answer = ask(() => controllers.getDragAndDropController().confirmReplace({ next: "2021 Toyota Camry", type: "vehicle" }));
             const options = showConfirmModal.mock.lastCall![0];
             await act(async () => { await options.onCancel(); });
 
