@@ -1,12 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IWorkflowEntry, Controller, ControllerManager, FormActivity, FormArrival, RegisterController, RuleCollection } from "@forms/core";
 
-import { AuditController, editQuietPeriod, getAuditController, maxPendingRecords } from "../../src/controllers/audit-controller";
-import type { IAuditController } from "../../src/controllers/audit-controller";
+import { editQuietPeriod, getAuditController, maxPendingRecords, IAuditController, AuditController } from "../../src/controllers/audit-controller";
 
-import type { AuditRecord } from "../../src/models/audit-record";
-import { failingRule, fakeForm } from "../fixtures/fake-form";
-import type { IFakeFormOptions } from "../fixtures/fake-form";
+import { AuditRecord } from "../../src/models/audit-record";
+import { failingRule, fakeForm, IFakeFormOptions } from "../fixtures/fake-form";
 
 const now = 1_700_000_000_000;
 

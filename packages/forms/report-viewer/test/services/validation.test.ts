@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { RuleIssueCollection } from "@forms/core";
-import type { IControllerManager, IRuleIssue } from "@forms/core";
+import { IControllerManager, IRuleIssue, RuleIssueCollection } from "@forms/core";
 
 import { ValidationService } from "../../src/services/validation";
 

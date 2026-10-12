@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IControllerManager, ControllerActivity } from "@forms/core";
 
-import type { IReviewComment } from "../../src/models/review-comment";
+import { IReviewComment } from "../../src/models/review-comment";
 import { firstName, lastName, osei, person, personPage, placement, report, review, rivera, vehicle } from "../fixtures/review-form";
 
 const now = 1_700_000_000_000;

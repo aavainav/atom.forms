@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { FieldModel, TValueType } from "../../src/models/field";
-import type { PageCollection } from "../../src/models/page-collection";
+import { FieldModel, TValueType } from "../../src/models/field";
+import { PageCollection } from "../../src/models/page-collection";
 import { DefinitionFactory, defineFields } from "../../src/models/definition-factory";
 import { FormModel } from "../../src/models/form";
 import { PageModel } from "../../src/models/page";

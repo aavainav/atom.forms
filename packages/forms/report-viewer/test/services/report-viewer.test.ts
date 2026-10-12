@@ -1,12 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getAuditController } from "@forms/audit";
-import type { AuditRecord } from "@forms/audit";
-import type { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
-import { withChanges, ControllerManager, FormDefinition, FormModel, IFormMapper, IReportData, RuleIssueCollection, RuleIssueSeverity, Schema } from "@forms/core";
-import type { IActor, IRuleIssue, IWorkflowEntry, IWorkflowStamp } from "@forms/core";
-import { getReviewController } from "@forms/review";
-import type { IReviewComment } from "@forms/review";
+import { getAuditController, AuditRecord } from "@forms/audit";
+import { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
+import { withChanges, IActor, IFormMapper, IReportData, IRuleIssue, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, RuleIssueSeverity, Schema } from "@forms/core";
+import { getReviewController, IReviewComment } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
 import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ISessionSnapshot, ISessionSnapshotStore, ReportViewerService } from "../../src/services/report-viewer";

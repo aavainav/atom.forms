@@ -1,11 +1,10 @@
-// @vitest-environment jsdom
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import type { IControllerManager, IPageBinding } from "@forms/core";
+import { IControllerManager, IPageBinding } from "@forms/core";
 
 import CollisionPage from "../../../src/components/collision-page/collision-page";
-import type { CollisionPageModel } from "../../../src/models/collision-page/collision-page";
+import { CollisionPageModel } from "../../../src/models/collision-page/collision-page";
 
 // sections are replaced with named markers to check the composition
 function marker(name: string) {

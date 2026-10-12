@@ -1,10 +1,9 @@
 import { vi } from "vitest";
 import { fake } from "@common/testing";
-import { ControllerManager, FormModel, PageModel } from "@forms/core";
-import type { IActor, IFieldPlacement, FormMode, FormStatus } from "@forms/core";
+import { IActor, IFieldPlacement, ControllerManager, FormMode, FormModel, FormStatus, PageModel } from "@forms/core";
 
 import { getReviewController } from "../../src/controllers/review-controller";
-import type { ReviewTarget } from "../../src/models/review-comment";
+import { ReviewTarget } from "../../src/models/review-comment";
 
 const fieldLabels: Readonly<Record<string, string>> = { "first-name": "First name", "last-name": "Last name", make: "Make" };
 const sectionTitles: Readonly<Record<string, string>> = { person: "Person details", vehicle: "Vehicle" };

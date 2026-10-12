@@ -1,12 +1,11 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fake, mount as mountElement, unmountAll } from "@common/testing";
-import { getAuditController } from "@forms/audit";
-import type { AuditRecord } from "@forms/audit";
+import { getAuditController, AuditRecord } from "@forms/audit";
 import { ControllerManager, PageModel, RuleCollection } from "@forms/core";
 
 import { useAuditWriter } from "../../src/hooks/use-audit-writer";
-import type { IReportViewerDataManager } from "../../src/services/report-viewer";
+import { IReportViewerDataManager } from "../../src/services/report-viewer";
 import { fakeForm } from "../fixtures/fake-form";
 
 const loaded: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };

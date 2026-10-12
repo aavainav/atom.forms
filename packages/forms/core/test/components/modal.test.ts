@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount as mountElement, settle } from "@common/testing";
 
 import FModal from "../../src/components/modal/modal";
-import type { IFModal, IModalAction } from "../../src/components/modal/modal";
+import { IFModal, IModalAction } from "../../src/components/modal/modal";
 
 type Props = Parameters<typeof FModal>[0];
 

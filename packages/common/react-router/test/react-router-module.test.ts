@@ -1,20 +1,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { IServiceRegistration } from "@shrub/core";
-import type { RouteObject } from "react-router";
+import { fake } from "@common/testing";
+import { ServiceMap } from "@shrub/core";
+import { RouteObject } from "react-router";
 
-import { IReactRouterService, ReactRouterModule } from "../src/index";
-import type { IReactRouterService as ReactRouterService } from "../src/index";
+import { IReactRouterService, IReactRouterService as ReactRouterService, ReactRouterModule } from "../src/index";
 
 /** Configures the module against a registration that keeps the service it is given, and hands that service back. */
 function configure(): ReactRouterService {
-    let service: ReactRouterService | undefined;
-    const registration = {
-        registerInstance: vi.fn((_token: unknown, instance: ReactRouterService) => { service = instance; })
-    } as unknown as IServiceRegistration;
+    const registerInstance = vi.fn();
 
-    new ReactRouterModule().configureServices(registration);
+    new ReactRouterModule().configureServices(fake(ServiceMap, { registerInstance }));
 
-    return service!;
+    return registerInstance.mock.calls[0][1] as ReactRouterService;
 }
 
 const home: RouteObject = { id: "home", path: "/" };
@@ -32,7 +29,7 @@ describe("ReactRouterModule", () => {
     it("registers the service it provides, under its own token", () => {
         const registerInstance = vi.fn();
 
-        new ReactRouterModule().configureServices({ registerInstance } as unknown as IServiceRegistration);
+        new ReactRouterModule().configureServices(fake(ServiceMap, { registerInstance }));
 
         expect(registerInstance).toHaveBeenCalledTimes(1);
         expect(registerInstance.mock.calls[0][0]).toBe(IReactRouterService);

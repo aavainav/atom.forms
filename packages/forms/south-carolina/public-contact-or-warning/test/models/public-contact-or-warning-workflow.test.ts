@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { RuleIssueCollection } from "@forms/core";
-import type { IActor } from "@forms/core";
+import { IActor, RuleIssueCollection } from "@forms/core";
 import { WorkflowService } from "@forms/workflow";
 
 import { PublicContactOrWarningFormModel } from "../../src/models/public-contact-or-warning-form";

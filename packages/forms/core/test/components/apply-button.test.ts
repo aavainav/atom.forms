@@ -5,8 +5,8 @@ import { mount as mountElement } from "@common/testing";
 
 import FApplyButton from "../../src/components/apply-button/apply-button";
 import { ControllerManager } from "../../src/controllers/controller-manager";
-import type { IDropTarget } from "../../src/controllers/drag-and-drop-controller";
-import type { IDraggableItem } from "../../src/models/import/draggable-item";
+import { IDropTarget } from "../../src/controllers/drag-and-drop-controller";
+import { IDraggableItem } from "../../src/models/import/draggable-item";
 
 const person: IDraggableItem = { id: "person-1", type: "person", data: { firstName: "Dana", lastName: "Reyes" } };
 

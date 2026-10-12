@@ -1,14 +1,21 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { IActor } from "../../src/models/actor";
-import type { IFormMapper } from "../../src/mapping/form-mapper";
-import type { IWorkflowEntry } from "../../src/models/workflow";
+import { IActor } from "../../src/models/actor";
+import { IFormMapper } from "../../src/mapping/form-mapper";
+import { IWorkflowEntry } from "../../src/models/workflow";
 import { FormModel } from "../../src/models/form";
 import { withChanges } from "../../src/utils/clone";
 import {
-    addRecordPage, chargeFields, chargeSection, createWorkflowForm, headerFields, headerSection, isFieldEnabled, recordPage
+    addRecordPage, 
+    chargeFields, 
+    chargeSection, 
+    createWorkflowForm, 
+    headerFields, 
+    headerSection, 
+    isFieldEnabled, 
+    recordPage, 
+    WorkflowForm
 } from "../fixtures/workflow-form";
-import type { WorkflowForm } from "../fixtures/workflow-form";
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };
 

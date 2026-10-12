@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { citationWorkflow, RuleIssueCollection } from "@forms/core";
-import type { IActor } from "@forms/core";
+import { citationWorkflow, IActor, RuleIssueCollection } from "@forms/core";
 import { WorkflowService } from "@forms/workflow";
 
-import type { OKParkingFormModel } from "../../src/models/parking-form";
+import { OKParkingFormModel } from "../../src/models/parking-form";
 import { createForm } from "../fixtures/form";
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };

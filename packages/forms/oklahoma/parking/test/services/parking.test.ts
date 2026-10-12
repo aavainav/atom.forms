@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fake } from "@common/testing";
 import { ControllerManager, FormModel, PageCollection } from "@forms/core";
-import type { IValueListService } from "@forms/value-lists";
-import type { IViolation } from "@forms/violations";
+import { IValueListService, ValueListService } from "@forms/value-lists";
+import { IViolation } from "@forms/violations";
 
-import type { CitationPageModel } from "../../src/models/citation-page/citation-page";
+import { CitationPageModel } from "../../src/models/citation-page/citation-page";
 import { CitationPageVehicleDropzone } from "../../src/models/citation-page/dropzones/citation-page-vehicle-dropzone";
 import { OKParkingFormModel } from "../../src/models/parking-form";
 import { OKParkingFormSchema } from "../../src/models/parking-form-schema";
@@ -90,10 +91,10 @@ describe("OKParkingService", () => {
     describe("resolveVehicleDropzone", () => {
         /** The dropzone stores the name as an option value; reading a plain string once blanked every dropped make. */
         it("resolves the dropped make to its stored code", async () => {
-            const valueListService: IValueListService = {
+            const valueListService = fake(ValueListService, {
                 findByDescription: vi.fn(async (_listId: string, description: string) =>
                     description === "TOYOTA" ? { value: "TOYT", description: "TOYOTA" } : undefined)
-            } as unknown as IValueListService;
+            });
 
             const dropzone = getCitationPage().getDropzone(CitationPageVehicleDropzone)
                 .onDrop({ make: "TOYOTA", model: "CAMRY", year: 2021 });
@@ -104,7 +105,7 @@ describe("OKParkingService", () => {
         });
 
         it("clears make when the dropped name isn't found in the list", async () => {
-            const valueListService: IValueListService = { findByDescription: vi.fn(async () => undefined) } as unknown as IValueListService;
+            const valueListService = fake(ValueListService, { findByDescription: vi.fn(async () => undefined) });
 
             const dropzone = getCitationPage().getDropzone(CitationPageVehicleDropzone)
                 .onDrop({ make: "NOT A REAL MAKE", model: "CAMRY", year: 2021 });

@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fake } from "@common/testing";
 import { ControllerManager, FormModel, PageCollection } from "@forms/core";
-import type { IValueListService } from "@forms/value-lists";
-import type { IViolation } from "@forms/violations";
+import { IValueListService, ValueListService } from "@forms/value-lists";
+import { IViolation } from "@forms/violations";
 
-import type { ComplaintPageModel } from "../../src/models/complaint-page/complaint-page";
+import { ComplaintPageModel } from "../../src/models/complaint-page/complaint-page";
 import { ComplaintPageVehicleDropzone } from "../../src/models/complaint-page/dropzones/complaint-page-vehicle-dropzone";
 import { OKTrafficFormModel } from "../../src/models/traffic-form";
 import { OKTrafficFormSchema } from "../../src/models/traffic-form-schema";
@@ -90,11 +91,11 @@ describe("OKTrafficService", () => {
     describe("resolveVehicleDropzone", () => {
         /** The dropzone stores the name as an option value; reading a plain string once blanked every dropped make and model. */
         it("resolves the dropped make and model to their stored codes", async () => {
-            const valueListService: IValueListService = {
+            const valueListService = fake(ValueListService, {
                 findByDescription: vi.fn(async (_listId: string, description: string) =>
                     description === "TOYOTA" ? { value: "TOYT", description: "TOYOTA" } :
                     description === "CAMRY" ? { value: "CAM", description: "CAMRY" } : undefined)
-            } as unknown as IValueListService;
+            });
 
             const dropzone = getComplaintPage().getDropzone(ComplaintPageVehicleDropzone)
                 .onDrop({ make: "TOYOTA", model: "CAMRY", year: 2021 });
@@ -106,7 +107,7 @@ describe("OKTrafficService", () => {
         });
 
         it("clears make and model when the dropped name isn't found in either list", async () => {
-            const valueListService: IValueListService = { findByDescription: vi.fn(async () => undefined) } as unknown as IValueListService;
+            const valueListService = fake(ValueListService, { findByDescription: vi.fn(async () => undefined) });
 
             const dropzone = getComplaintPage().getDropzone(ComplaintPageVehicleDropzone)
                 .onDrop({ make: "NOT A REAL MAKE", model: "NOT A REAL MODEL", year: 2021 });

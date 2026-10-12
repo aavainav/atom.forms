@@ -3,11 +3,10 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager } from "@forms/core";
-import type { FormModel } from "@forms/core";
+import { ControllerManager, FormModel } from "@forms/core";
 
 import { ViolationsContents } from "../../src/components/violations-contents";
-import type { IViolation } from "../../src/models/violation";
+import { IViolation } from "../../src/models/violation";
 import { IViolationService } from "../../src/services";
 import { createBinding, createFakeForm } from "../fixtures/fake-form";
 

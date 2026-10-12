@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mount as mountElement, settle } from "@common/testing";
 
 import FFieldInput from "../../src/components/field-input/field-input";
-import type { IFieldInputComponent } from "../../src/components/field-input/field-input";
+import { IFieldInputComponent } from "../../src/components/field-input/field-input";
 
 type Props = Parameters<typeof FFieldInput>[0];
 

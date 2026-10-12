@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addNotification, defaultDurations, maxNotifications } from "../../src/components/notification/notification-items";
-import type { IReportViewerNotificationItem } from "../../src/components/notification/notification-items";
+import { addNotification, defaultDurations, maxNotifications, IReportViewerNotificationItem } from "../../src/components/notification/notification-items";
 
 describe("addNotification", () => {
     it("adds a notification once, with its type's default duration", () => {

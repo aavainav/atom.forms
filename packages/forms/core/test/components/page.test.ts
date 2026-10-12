@@ -22,7 +22,7 @@ function sizeElements(size: { readonly containerWidth: number; readonly pageWidt
         const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, property);
         Object.defineProperty(HTMLElement.prototype, property, { configurable: true, get: () => size[key] });
 
-        return () => original ? Object.defineProperty(HTMLElement.prototype, property, original) : delete (HTMLElement.prototype as unknown as Record<string, unknown>)[property];
+        return () => original ? Object.defineProperty(HTMLElement.prototype, property, original) : Reflect.deleteProperty(HTMLElement.prototype, property);
     });
 
     return () => restore.forEach(undo => undo());
@@ -152,7 +152,7 @@ describe("FPage", () => {
             let size = { containerWidth: 1024, pageWidth: 1024 };
             const restore = ([["clientWidth", "containerWidth"], ["offsetWidth", "pageWidth"]] as const).map(([property, key]) => {
                 Object.defineProperty(HTMLElement.prototype, property, { configurable: true, get: () => size[key] });
-                return () => delete (HTMLElement.prototype as unknown as Record<string, unknown>)[property];
+                return () => Reflect.deleteProperty(HTMLElement.prototype, property);
             });
 
             try {
@@ -200,7 +200,7 @@ describe("FPage", () => {
             let size = { containerWidth: 800, pageWidth: 1024 };
             const restore = ([["clientWidth", "containerWidth"], ["offsetWidth", "pageWidth"]] as const).map(([property, key]) => {
                 Object.defineProperty(HTMLElement.prototype, property, { configurable: true, get: () => size[key] });
-                return () => delete (HTMLElement.prototype as unknown as Record<string, unknown>)[property];
+                return () => Reflect.deleteProperty(HTMLElement.prototype, property);
             });
 
             try {

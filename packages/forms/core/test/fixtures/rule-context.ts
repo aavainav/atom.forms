@@ -1,7 +1,7 @@
 import { fake } from "@common/testing";
 
-import type { FieldModel, TValueType } from "../../src/models/field";
-import type { FieldDefinition } from "../../src/models/field-definition";
+import { FieldModel, TValueType } from "../../src/models/field";
+import { FieldDefinition } from "../../src/models/field-definition";
 import { IRuleContext, RuleContext } from "../../src/validation/rule-context";
 
 type AnyFieldDefinition = FieldDefinition<FieldModel<TValueType>>;

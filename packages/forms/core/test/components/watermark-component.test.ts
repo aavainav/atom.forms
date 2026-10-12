@@ -14,7 +14,7 @@ function sizeElements(size: { readonly clientHeight: number; readonly clientWidt
         const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, name);
         Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get: () => size[name] });
 
-        return () => original ? Object.defineProperty(HTMLElement.prototype, name, original) : delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name];
+        return () => original ? Object.defineProperty(HTMLElement.prototype, name, original) : Reflect.deleteProperty(HTMLElement.prototype, name);
     });
 
     return () => restore.forEach(undo => undo());
@@ -94,7 +94,7 @@ describe("FWatermark", () => {
         let size = { clientHeight: 400, clientWidth: 300, offsetWidth: 150 };
         const restore = (["clientHeight", "clientWidth", "offsetWidth"] as const).map(name => {
             Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get: () => size[name] });
-            return () => delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name];
+            return () => Reflect.deleteProperty(HTMLElement.prototype, name);
         });
 
         try {

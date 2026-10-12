@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FormModel, IImportablePerson, PageCollection } from "@forms/core";
 
-import type { PersonPageModel } from "../../../../src/models/person-page/person-page";
+import { PersonPageModel } from "../../../../src/models/person-page/person-page";
 import { PersonPagePersonDropzone } from "../../../../src/models/person-page/dropzones/person-page-person-dropzone";
 import { TR310FormModel } from "../../../../src/models/tr310-form";
 import { TR310FormSchema } from "../../../../src/models/tr310-form-schema";

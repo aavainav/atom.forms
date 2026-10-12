@@ -1,7 +1,6 @@
-import type { IField } from "../../src/models/field";
-import type { FieldDefinition } from "../../src/models/field-definition";
-import type { FieldModel, TValueType } from "../../src/models/field";
-import type { SectionDefinition } from "../../src/models/section-definition";
+import { IField, FieldModel, TValueType } from "../../src/models/field";
+import { FieldDefinition } from "../../src/models/field-definition";
+import { SectionDefinition } from "../../src/models/section-definition";
 import { DefinitionFactory, defineFields } from "../../src/models/definition-factory";
 import { FormModel } from "../../src/models/form";
 import { PageCollection } from "../../src/models/page-collection";
@@ -10,8 +9,7 @@ import { SectionModel } from "../../src/models/section";
 import { StringFieldModel } from "../../src/models/string-field";
 import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 import { RuleIssueCollection } from "../../src/validation/rule-issue-collection";
-import { defineWorkflow } from "../../src/models/workflow";
-import type { IWorkflow } from "../../src/models/workflow";
+import { defineWorkflow, IWorkflow } from "../../src/models/workflow";
 
 /** A form with a workflow over one repeating page of a header and a charge section. */
 export class WorkflowForm extends FormModel<any> {

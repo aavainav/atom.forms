@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { IOKParkingData, IOKParkingViolationData } from "../../src/mapping/parking-data";
+import { IOKParkingData, IOKParkingViolationData } from "../../src/mapping/parking-data";
 import { OKParkingFormModel } from "../../src/models/parking-form";
 import { OKParkingMapper } from "../../src/mapping/parking-mapper";
 import { createForm } from "../fixtures/form";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FormModel, IImportablePerson, PageCollection } from "@forms/core";
 
-import type { DetailPageModel } from "../../../../src/models/detail-page/detail-page";
+import { DetailPageModel } from "../../../../src/models/detail-page/detail-page";
 import { DetailPageOwnerDropzone } from "../../../../src/models/detail-page/dropzones/detail-page-owner-dropzone";
 import { OKParkingFormModel } from "../../../../src/models/parking-form";
 import { OKParkingFormSchema } from "../../../../src/models/parking-form-schema";

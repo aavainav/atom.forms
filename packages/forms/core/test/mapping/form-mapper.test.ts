@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { PageCollection } from "../../src/models/page-collection";
-import type { SectionModel } from "../../src/models/section";
+import { PageCollection } from "../../src/models/page-collection";
+import { SectionModel } from "../../src/models/section";
 import { BooleanFieldModel } from "../../src/models/boolean-field";
 import { FormMapper, IPopulateData } from "../../src/mapping/form-mapper";
 import { NumberFieldModel } from "../../src/models/number-field";

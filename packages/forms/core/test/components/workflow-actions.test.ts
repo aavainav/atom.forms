@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 
 import FWorkflowActions from "../../src/components/workflow-actions/workflow-actions";
-import type { IActor } from "../../src/models/actor";
-import type { IAvailableTransition } from "../../src/models/workflow";
+import { IActor } from "../../src/models/actor";
+import { IAvailableTransition } from "../../src/models/workflow";
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };
 

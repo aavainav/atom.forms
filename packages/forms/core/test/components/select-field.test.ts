@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import FSelectField from "../../src/components/fields/select-field";
-import type { IOptionValue } from "../../src/models/field";
+import { IOptionValue } from "../../src/models/field";
 import { OptionFieldModel } from "../../src/models/option-field";
 
 describe("FSelectField", () => {

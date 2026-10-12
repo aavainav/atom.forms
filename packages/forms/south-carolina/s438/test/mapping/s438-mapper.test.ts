@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { IS438Data, IS438TrialViolationData, IS438ViolationData, S438CitationType } from "../../src/mapping/s438-data";
+import { IS438Data, IS438TrialViolationData, IS438ViolationData, S438CitationType } from "../../src/mapping/s438-data";
 import { S438Mapper } from "../../src/mapping/s438-mapper";
 import { S438FormModel } from "../../src/models/s438-form";
 import { createForm, createTrialForm } from "../fixtures/form";

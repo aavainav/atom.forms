@@ -2,13 +2,11 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement, unmountAll } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager } from "@forms/core";
-import type { FormMode } from "@forms/core";
-import { getReviewController } from "@forms/review";
-import type { IReviewComment, ReviewTarget } from "@forms/review";
+import { ControllerManager, FormMode } from "@forms/core";
+import { getReviewController, IReviewComment, ReviewTarget } from "@forms/review";
 
 import ReviewManager from "../../src/components/review/manager";
-import type { IReportViewerDataManager } from "../../src/services/report-viewer";
+import { IReportViewerDataManager } from "../../src/services/report-viewer";
 import { IModalService } from "../../src/services/modal";
 import { IReviewService, ReviewService } from "../../src/services/review";
 import { fakeForm } from "../fixtures/fake-form";

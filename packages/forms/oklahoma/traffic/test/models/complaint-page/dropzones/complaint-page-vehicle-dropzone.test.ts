@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FormModel, IImportableVehicle, PageCollection } from "@forms/core";
 
-import type { ComplaintPageModel } from "../../../../src/models/complaint-page/complaint-page";
+import { ComplaintPageModel } from "../../../../src/models/complaint-page/complaint-page";
 import { ComplaintPageVehicleDropzone } from "../../../../src/models/complaint-page/dropzones/complaint-page-vehicle-dropzone";
 import { OKTrafficFormModel } from "../../../../src/models/traffic-form";
 import { OKTrafficFormSchema } from "../../../../src/models/traffic-form-schema";

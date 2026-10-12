@@ -1,4 +1,4 @@
-import type { ITR310Data, ITR310PassengerData, ITR310PersonData, ITR310UnitData, ITR310WitnessData } from "../../src/mapping/tr310-data";
+import { ITR310Data, ITR310PassengerData, ITR310PersonData, ITR310UnitData, ITR310WitnessData } from "../../src/mapping/tr310-data";
 
 /** Generated values for every field, each distinct; `Required<...>` makes a forgotten one fail `yarn test-types`. */
 export const passenger: Required<ITR310PassengerData> = {

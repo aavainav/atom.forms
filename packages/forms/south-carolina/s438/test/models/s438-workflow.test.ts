@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { citationWorkflow, FormModel, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
-import type { FieldDefinition, FieldModel, IActor, IRuleIssue, SectionDefinition, SectionModel, TValueType } from "@forms/core";
+import { citationWorkflow, IActor, IRuleIssue, FieldDefinition, FieldModel, FormModel, RuleIssueCollection, RuleIssueSeverity, SectionDefinition, SectionModel, TValueType } from "@forms/core";
 import { WorkflowService } from "@forms/workflow";
 
 import { S438FormModel } from "../../src/models/s438-form";

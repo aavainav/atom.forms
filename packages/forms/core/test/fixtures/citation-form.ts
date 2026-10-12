@@ -1,6 +1,6 @@
-import type { FieldDefinition } from "../../src/models/field-definition";
-import type { FieldModel, TValueType } from "../../src/models/field";
-import type { SectionDefinition } from "../../src/models/section-definition";
+import { FieldDefinition } from "../../src/models/field-definition";
+import { FieldModel, TValueType } from "../../src/models/field";
+import { SectionDefinition } from "../../src/models/section-definition";
 import { DefinitionFactory, defineFields } from "../../src/models/definition-factory";
 import { FormModel } from "../../src/models/form";
 import { BooleanFieldModel } from "../../src/models/boolean-field";

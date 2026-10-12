@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FormModel, IImportablePerson, PageCollection } from "@forms/core";
 
-import type { FrontPageModel } from "../../../../src/models/front-page/front-page";
+import { FrontPageModel } from "../../../../src/models/front-page/front-page";
 import { FrontPageViolatorDropzone } from "../../../../src/models/front-page/dropzones/front-page-violator-dropzone";
 import { S438FormModel } from "../../../../src/models/s438-form";
 import { S438FormSchema } from "../../../../src/models/s438-form-schema";

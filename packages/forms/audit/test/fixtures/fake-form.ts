@@ -1,6 +1,5 @@
 import { fake } from "@common/testing";
-import { FormMapper, FormModel, PageDefinition, PageModel, Rule, RuleCollection, RuleIssueSeverity, SectionDefinition } from "@forms/core";
-import type { FormMode, FormStatus, IWorkflowEntry } from "@forms/core";
+import { IWorkflowEntry, FormMapper, FormMode, FormModel, FormStatus, PageDefinition, PageModel, Rule, RuleCollection, RuleIssueSeverity, SectionDefinition } from "@forms/core";
 
 export interface IFakeFormOptions {
     readonly hasMapper?: boolean;

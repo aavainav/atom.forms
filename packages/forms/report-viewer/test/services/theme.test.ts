@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { Theme } from "../../src/services/theme";
-import { ThemeService } from "../../src/services/theme";
+import { Theme, ThemeService } from "../../src/services/theme";
 
 describe("ThemeService", () => {
     let service: ThemeService;

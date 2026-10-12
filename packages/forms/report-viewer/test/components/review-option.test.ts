@@ -2,10 +2,8 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager } from "@forms/core";
-import type { FormModel } from "@forms/core";
-import { getReviewController } from "@forms/review";
-import type { IReviewComment } from "@forms/review";
+import { ControllerManager, FormModel } from "@forms/core";
+import { getReviewController, IReviewComment } from "@forms/review";
 
 import { ReviewOption } from "../../src/components/options/review-option";
 import { IReviewService, ReviewService } from "../../src/services/review";

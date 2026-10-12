@@ -1,5 +1,4 @@
-import { defineWorkflow, withChanges, FormDefinition, FormModel } from "@forms/core";
-import type { IWorkflow } from "@forms/core";
+import { defineWorkflow, withChanges, IWorkflow, FormDefinition, FormModel } from "@forms/core";
 
 /** A form with no pages and one transition of each kind: an effect, needs a comment, needs none open, and another mode. */
 export class WorkflowFakeForm extends FormModel<any> {

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { ControllerManager } from "../../src/controllers/controller-manager";
-import type { IDropTarget, IReplaceRecord } from "../../src/controllers/drag-and-drop-controller";
+import { IDropTarget, IReplaceRecord } from "../../src/controllers/drag-and-drop-controller";
 
 const replacing: IReplaceRecord = { current: "James Whitfield", next: "Dana Price", type: "person" };
 

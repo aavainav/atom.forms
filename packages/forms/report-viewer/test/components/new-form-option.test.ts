@@ -2,16 +2,14 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import type { AuditRecord } from "@forms/audit";
-import { ControllerManager } from "@forms/core";
-import type { FormModel, IFormVariant } from "@forms/core";
-import type { IReviewComment } from "@forms/review";
+import { AuditRecord } from "@forms/audit";
+import { IFormVariant, ControllerManager, FormModel } from "@forms/core";
+import { IReviewComment } from "@forms/review";
 
 import { NewFormOption } from "../../src/components/options/new-form-option";
 import { IModalService } from "../../src/services/modal";
 import { INotificationService } from "../../src/services/notification";
-import { IReportViewerService } from "../../src/services/report-viewer";
-import type { IReportTemplate, IReportViewerDataManager } from "../../src/services/report-viewer";
+import { IReportTemplate, IReportViewerDataManager, IReportViewerService } from "../../src/services/report-viewer";
 import { fakeForm } from "../fixtures/fake-form";
 
 /** A form with the given id, dirtiness, revision and variants, whose next revision is the same form one on. */

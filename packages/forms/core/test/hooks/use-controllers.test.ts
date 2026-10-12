@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { renderHook } from "@common/testing";
 
 import { ControllerManager } from "../../src/controllers/controller-manager";
-import type { IPrintState } from "../../src/controllers/print-controller";
+import { IPrintState } from "../../src/controllers/print-controller";
 import { useControllers } from "../../src/hooks/use-controllers";
 
 const state: IPrintState = { layout: "top-down", pageNames: ["citation"] };

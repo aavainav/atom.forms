@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { citationWorkflow, crashWorkflow, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
-import type { IActor, IRuleIssue } from "@forms/core";
+import { citationWorkflow, crashWorkflow, IActor, IRuleIssue, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 
 import { WorkflowService } from "../../src/services/workflow";
 import { PresetCitationForm, PresetCrashForm } from "../fixtures/preset-forms";

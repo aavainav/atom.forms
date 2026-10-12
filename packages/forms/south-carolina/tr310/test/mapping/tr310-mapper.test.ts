@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { PageCollection } from "@forms/core";
+import { PageCollection } from "@forms/core";
 import { TR310FormModel } from "../../src/models/tr310-form";
 import { TR310Mapper } from "../../src/mapping/tr310-mapper";
 import { createForm } from "../fixtures/form";

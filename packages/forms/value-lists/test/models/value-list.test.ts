@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { IChildValueListOption, IValueListOption } from "../../src/models/value-list-option";
-import type { IValueListDefinition } from "../../src/models/value-list-definition";
+import { IValueListDefinition } from "../../src/models/value-list-definition";
 import { ValueList } from "../../src/models/value-list";
-import { toOptions } from "../../src/models/value-list-option";
+import { toOptions, IChildValueListOption, IValueListOption } from "../../src/models/value-list-option";
 
 function definition(id: string, parentId?: string): IValueListDefinition {
     return { id, parentId, load: () => Promise.resolve([]) };

@@ -3,15 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { getAuditController } from "@forms/audit";
-import { ControllerManager } from "@forms/core";
-import type { FormModel, IModalOptions } from "@forms/core";
+import { IModalOptions, ControllerManager, FormModel } from "@forms/core";
 
 import { ReportDataOption } from "../../src/components/options/report-data-option";
-import type { IReportDataTab } from "../../src/components/options/report-data-dialog";
+import { IReportDataTab } from "../../src/components/options/report-data-dialog";
 import { IModalService } from "../../src/services/modal";
 import { INotificationService } from "../../src/services/notification";
-import { IReportViewerService } from "../../src/services/report-viewer";
-import type { IReportBundle } from "../../src/services/report-viewer";
+import { IReportBundle, IReportViewerService } from "../../src/services/report-viewer";
 
 const bundle: IReportBundle = {
     audit: [{ at: 1, form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, id: "a-1", kind: "saved", role: "author" }],

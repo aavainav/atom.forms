@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FormModel, IImportableVehicle, PageCollection } from "@forms/core";
 
-import type { UnitPageModel } from "../../../../src/models/unit-page/unit-page";
+import { UnitPageModel } from "../../../../src/models/unit-page/unit-page";
 import { UnitPageVehicleDropzone } from "../../../../src/models/unit-page/dropzones/unit-page-vehicle-dropzone";
 import { TR310FormModel } from "../../../../src/models/tr310-form";
 import { TR310FormSchema } from "../../../../src/models/tr310-form-schema";

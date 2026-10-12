@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import FForm from "../../src/components/form/form";
-import type { FormModel } from "../../src/models/form";
+import { FormModel } from "../../src/models/form";
 
 describe("FForm", () => {
     const form = { id: "form-1" } as FormModel<any>;

@@ -4,9 +4,8 @@ import { mount } from "@common/testing";
 
 import { ReviewLayer } from "../../src/components/review-layer";
 import { ReviewThread } from "../../src/components/review-thread";
-import type { IReviewComment } from "../../src/models/review-comment";
-import { firstName, osei, placement, review } from "../fixtures/review-form";
-import type { IReviewOptions } from "../fixtures/review-form";
+import { IReviewComment } from "../../src/models/review-comment";
+import { firstName, osei, placement, review, IReviewOptions } from "../fixtures/review-form";
 import { click } from "../fixtures/mount";
 
 const held: IReviewComment = { at: 1_700_000_000_000, author: osei, id: "held-1", isResolved: false, target: firstName, text: "Wrong date." };

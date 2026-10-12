@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { IChildValueListOption, IValueListOption } from "../../src/models/value-list-option";
-import type { IValueListDefinition } from "../../src/models/value-list-definition";
+import { IChildValueListOption, IValueListOption } from "../../src/models/value-list-option";
+import { IValueListDefinition } from "../../src/models/value-list-definition";
 import { ValueListService } from "../../src/services/value-list";
 
 const states: ReadonlyArray<IValueListOption> = [

@@ -1,10 +1,10 @@
 import { act, createElement } from "react";
-import type { Root } from "react-dom/client";
+import { Root } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
-import type { IModuleConfigurator, IModuleInitializer, IServiceRegistration } from "@shrub/core";
+import { fake } from "@common/testing";
+import { IModuleConfigurator, IModuleInitializer, ServiceMap } from "@shrub/core";
 
-import { IReactConfiguration, IReactRootService, ReactModule } from "../src/index";
-import type { IReactConfiguration as ReactConfiguration, IReactRootService as ReactRootService } from "../src/index";
+import { IReactConfiguration, IReactConfiguration as ReactConfiguration, IReactRootService, IReactRootService as ReactRootService, ReactModule } from "../src/index";
 
 /** Initializes the module against a config that keeps the factory it registers, and gives back the configuration it makes. */
 function initialize(module: ReactModule) {
@@ -20,7 +20,7 @@ function initialize(module: ReactModule) {
 function registerServices(module: ReactModule) {
     const registerInstance = vi.fn();
 
-    module.configureServices({ registerInstance } as unknown as IServiceRegistration);
+    module.configureServices(fake(ServiceMap, { registerInstance }));
 
     return { registerInstance, rootService: registerInstance.mock.calls[0][1] as ReactRootService };
 }

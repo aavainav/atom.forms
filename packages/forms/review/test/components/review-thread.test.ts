@@ -3,9 +3,8 @@ import { describe, expect, it } from "vitest";
 import { mount } from "@common/testing";
 
 import { ReviewThread } from "../../src/components/review-thread";
-import type { IReviewComment } from "../../src/models/review-comment";
-import { firstName, lastName, osei, review } from "../fixtures/review-form";
-import type { IReviewOptions } from "../fixtures/review-form";
+import { IReviewComment } from "../../src/models/review-comment";
+import { firstName, lastName, osei, review, IReviewOptions } from "../fixtures/review-form";
 import { click, findButton, type } from "../fixtures/mount";
 
 const held: IReviewComment = { at: 1_700_000_000_000, author: osei, id: "held-1", isResolved: false, target: firstName, text: "Wrong date." };

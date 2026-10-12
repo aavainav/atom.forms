@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { IImportableVehicle } from "@forms/core";
 
-import type { RecordPageModel } from "../../../../src/models/record-page/record-page";
+import { RecordPageModel } from "../../../../src/models/record-page/record-page";
 import { RecordPageVehicleDropzone } from "../../../../src/models/record-page/dropzones/record-page-vehicle-dropzone";
 import { createForm } from "../../../fixtures/form";
 

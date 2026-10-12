@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { SectionModel } from "../../src/models/section";
-import type { StringFieldModel } from "../../src/models/string-field";
+import { SectionModel } from "../../src/models/section";
+import { StringFieldModel } from "../../src/models/string-field";
 import {
     chargeFields,
     chargeSection,

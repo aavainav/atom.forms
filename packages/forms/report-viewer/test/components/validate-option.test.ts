@@ -2,8 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { RuleIssueCollection } from "@forms/core";
-import type { IControllerManager, IRuleIssue } from "@forms/core";
+import { IControllerManager, IRuleIssue, RuleIssueCollection } from "@forms/core";
 
 import { ValidateOption } from "../../src/components/options/validate-option";
 import { INotificationService } from "../../src/services/notification";

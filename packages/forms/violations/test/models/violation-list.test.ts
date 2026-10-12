@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { IViolation } from "../../src/models/violation";
-import type { IViolationListDefinition } from "../../src/models/violation-list-definition";
+import { IViolationListDefinition } from "../../src/models/violation-list-definition";
 import { ViolationList } from "../../src/models/violation-list";
-import { toViolations } from "../../src/models/violation";
+import { toViolations, IViolation } from "../../src/models/violation";
 
 const definition: IViolationListDefinition = { id: "sc-s438:violation", load: () => Promise.resolve([]) };
 

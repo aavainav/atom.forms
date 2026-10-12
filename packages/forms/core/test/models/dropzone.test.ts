@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { PageCollection } from "../../src/models/page-collection";
-import type { PageModel } from "../../src/models/page";
-import type { SectionModel } from "../../src/models/section";
+import { PageCollection } from "../../src/models/page-collection";
+import { PageModel } from "../../src/models/page";
+import { SectionModel } from "../../src/models/section";
 import { BooleanFieldModel } from "../../src/models/boolean-field";
 import { NumberFieldModel } from "../../src/models/number-field";
 import { OptionFieldModel } from "../../src/models/option-field";

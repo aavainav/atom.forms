@@ -4,14 +4,12 @@ import { fakeServices, mount as mountElement, settle, unmountAll } from "@common
 import { sealJson } from "@common/crypto";
 import { ServicesContext } from "@common/react";
 import { getAuditController } from "@forms/audit";
-import { ControllerManager } from "@forms/core";
-import type { IModalOptions } from "@forms/core";
+import { IModalOptions, ControllerManager } from "@forms/core";
 
 import { snapshotQuietPeriod, snapshotSealDelay, useSessionSnapshots } from "../../src/hooks/use-session-snapshots";
 import { IModalService } from "../../src/services/modal";
 import { INotificationService } from "../../src/services/notification";
-import { IReportViewerService } from "../../src/services/report-viewer";
-import type { IInitialForm, IReportViewerDataManager, ISessionSnapshot, ISessionSnapshotStore, SnapshotMatch } from "../../src/services/report-viewer";
+import { IInitialForm, IReportViewerDataManager, IReportViewerService, ISessionSnapshot, ISessionSnapshotStore, SnapshotMatch } from "../../src/services/report-viewer";
 import { fakeForm } from "../fixtures/fake-form";
 
 // plain JSON in place of the cipher, which @common/crypto tests on its own, so these stay about when and what is kept

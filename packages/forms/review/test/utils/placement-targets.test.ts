@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { IFieldPlacement } from "@forms/core";
+import { IFieldPlacement } from "@forms/core";
 
 import { getPlacementTargets } from "../../src/utils/placement-targets";
 

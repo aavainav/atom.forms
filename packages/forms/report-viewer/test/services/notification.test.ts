@@ -1,8 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { IRuleIssue } from "@forms/core";
-import type { IReportViewerNotification } from "../../src/services/notification";
-import { NotificationService } from "../../src/services/notification";
+import { IRuleIssue } from "@forms/core";
+import { IReportViewerNotification, NotificationService } from "../../src/services/notification";
 import { ValidationService } from "../../src/services/validation";
 
 describe("NotificationService", () => {

@@ -1,4 +1,3 @@
-// @vitest-environment jsdom
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";

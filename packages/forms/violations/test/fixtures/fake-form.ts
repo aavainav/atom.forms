@@ -1,8 +1,7 @@
 import { fake } from "@common/testing";
-import { FormModel, PageDefinition } from "@forms/core";
-import type { FormMode } from "@forms/core";
+import { FormMode, FormModel, PageDefinition } from "@forms/core";
 
-import type { IViolationBinding } from "../../src/models/violation-binding";
+import { IViolationBinding } from "../../src/models/violation-binding";
 
 /** What a fake form is told about itself. */
 interface IFakeFormOptions {

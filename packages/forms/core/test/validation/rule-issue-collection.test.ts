@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { IRuleIssue } from "../../src/validation/rule-issue";
-import { RuleIssueSeverity } from "../../src/validation/rule-issue";
+import { IRuleIssue, RuleIssueSeverity } from "../../src/validation/rule-issue";
 import { RuleIssueCollection } from "../../src/validation/rule-issue-collection";
-import type { ISectionDefinition } from "../../src/models/section-definition";
+import { ISectionDefinition } from "../../src/models/section-definition";
 import { StringFieldModel } from "../../src/models/string-field";
 
 // this suite only exercises collection ordering/copy semantics, so the section is never inspected

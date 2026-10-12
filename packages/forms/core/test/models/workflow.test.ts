@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { defineWorkflow } from "../../src/models/workflow";
-import type { IWorkflowDefinition, WorkflowStep } from "../../src/models/workflow";
+import { defineWorkflow, IWorkflowDefinition, WorkflowStep } from "../../src/models/workflow";
 
 const definition: IWorkflowDefinition = {
     id: "citation",

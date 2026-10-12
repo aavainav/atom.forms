@@ -1,5 +1,4 @@
-import { citationWorkflow, crashWorkflow, withChanges, CitationForm, CrashForm, DefinitionFactory } from "@forms/core";
-import type { ICrash, IWorkflow } from "@forms/core";
+import { citationWorkflow, crashWorkflow, withChanges, ICrash, IWorkflow, CitationForm, CrashForm, DefinitionFactory } from "@forms/core";
 
 /** The citation and crash families made concrete over no pages; their effect setters only note they were called. */
 export class PresetCitationForm extends CitationForm<any> {

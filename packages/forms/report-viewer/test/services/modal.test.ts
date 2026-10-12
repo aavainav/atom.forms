@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { IModalEvent } from "../../src/services/modal";
-import { ModalService } from "../../src/services/modal";
+import { IModalEvent, ModalService } from "../../src/services/modal";
 
 describe("ModalService", () => {
     let service: ModalService;

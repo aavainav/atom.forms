@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { IOKTrafficData, IOKTrafficViolationData } from "../../src/mapping/traffic-data";
+import { IOKTrafficData, IOKTrafficViolationData } from "../../src/mapping/traffic-data";
 import { OKTrafficFormModel } from "../../src/models/traffic-form";
 import { OKTrafficMapper } from "../../src/mapping/traffic-mapper";
 import { createForm } from "../fixtures/form";

@@ -1,8 +1,7 @@
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { renderHook } from "@common/testing";
-import { createService } from "@shrub/core";
-import type { IServiceCollection } from "@shrub/core";
+import { fake, renderHook } from "@common/testing";
+import { createService, IService, IServiceCollection, ServiceMap } from "@shrub/core";
 
 import { ServicesContext, useService, useServices } from "../src/index";
 
@@ -23,9 +22,10 @@ const clock: IClock = { now: () => 42 };
 /** A service collection holding what it is given, watching what is asked of it. */
 function collection(...entries: Array<[unknown, unknown]>) {
     const registry = new Map<unknown, unknown>(entries);
-    const get = vi.fn((service: unknown) => registry.get(service));
+    const get = vi.fn((serviceOrKey: unknown) => registry.get(serviceOrKey));
 
-    return { get, services: { get } as unknown as IServiceCollection };
+    // the spy loses get's generic signature, so the fake calls it rather than being it
+    return { get, services: fake(ServiceMap, { get: <T>(serviceOrKey: IService<T> | string) => get(serviceOrKey) as T }) };
 }
 
 /** Calls the hook from inside a component, within a services provider unless told otherwise. */

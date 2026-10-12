@@ -1,12 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { Controller, ControllerKey } from "../../src/controllers/controller";
-import type { ControllerConstructor } from "../../src/controllers/controller";
+import { Controller, ControllerConstructor, ControllerKey } from "../../src/controllers/controller";
 import { ActivityEventArgs, ControllerActivity } from "../../src/controllers/controller-activity";
-import { ControllerManager } from "../../src/controllers/controller-manager";
-import type { IControllerChangedEventArgs, IControllerManager } from "../../src/controllers/controller-manager";
+import { IControllerChangedEventArgs, IControllerManager, ControllerManager } from "../../src/controllers/controller-manager";
 import { ControllerRegistry, RegisterController } from "../../src/controllers/controller-registry";
-import type { IFormController } from "../../src/controllers/form-controller";
+import { IFormController } from "../../src/controllers/form-controller";
 import { createTestForm } from "../fixtures/citation-form";
 
 /** Each fixture controller has its own key, since the registry is static; the manager's calls are logged in order. */

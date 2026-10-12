@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { mount as mountElement, settle, waitFor } from "@common/testing";
 
 import FFieldSelect from "../../src/components/field-select/field-select";
-import type { IOptionValue } from "../../src/models/field";
+import { IOptionValue } from "../../src/models/field";
 
 // popper measures layout, which jsdom does not have, so it is replaced by something that records how it was used
 const popper = vi.hoisted(() => {

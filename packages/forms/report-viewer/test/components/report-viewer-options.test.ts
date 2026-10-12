@@ -1,14 +1,13 @@
-// @vitest-environment jsdom
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement } from "@common/testing";
+import { fake, fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, FormMode, FormModel } from "@forms/core";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportViewerOptions } from "../../src/components/report-viewer-options";
-import { IModalService, IReportViewerOption, IReportViewerService, ReportViewerService } from "../../src/services";
+import { IModalService, IReportViewerOption, IReportViewerService, ModalService, ReportViewerService } from "../../src/services";
 import { fakeForm } from "../fixtures/fake-form";
 
 /** A form in the given mode, which is all the bar reads. */
@@ -19,7 +18,7 @@ function formIn(mode: FormMode = "editable"): FormModel<any> {
 /** An option whose component renders nothing but its own id, so a mount can be checked for which options showed up, and in what order. */
 /** A service that offers the given options whatever the context. */
 function fakeService(options: ReadonlyArray<IReportViewerOption>): IReportViewerService {
-    return { getOptionContext: () => ({}), getOptions: () => options } as unknown as IReportViewerService;
+    return fake(ReportViewerService, { getOptions: () => [...options] });
 }
 
 function fakeOption(id: string): IReportViewerOption {
@@ -35,7 +34,7 @@ function mount(options: ReadonlyArray<IReportViewerOption>, reportViewerService:
     const controllers = new ControllerManager();
     controllers.loadForm(formIn());
 
-    const modalService = { showModal: vi.fn() } as unknown as IModalService;
+    const modalService = fake(ModalService, { showModal: vi.fn() });
     const services = fakeServices([[IReportViewerService, reportViewerService], [IModalService, modalService]]);
 
     const { container } = mountElement(createElement(

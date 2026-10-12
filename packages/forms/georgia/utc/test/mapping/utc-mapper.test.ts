@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { IGAUTCData, IGAUTCViolationData } from "../../src/mapping/utc-data";
+import { IGAUTCData, IGAUTCViolationData } from "../../src/mapping/utc-data";
 import { GAUTCFormModel } from "../../src/models/utc-form";
 import { GAUTCMapper } from "../../src/mapping/utc-mapper";
 import { createForm } from "../fixtures/form";

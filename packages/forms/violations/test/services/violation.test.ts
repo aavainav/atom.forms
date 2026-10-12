@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { IViolation } from "../../src/models/violation";
-import type { IViolationBinding } from "../../src/models/violation-binding";
+import { IViolation } from "../../src/models/violation";
+import { IViolationBinding } from "../../src/models/violation-binding";
 import { ViolationService } from "../../src/services/violation";
 
 const violations: ReadonlyArray<IViolation> = [

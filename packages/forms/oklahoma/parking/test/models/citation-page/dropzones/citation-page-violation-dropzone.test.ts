@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FormModel, IImportableViolation, PageCollection } from "@forms/core";
 
-import type { CitationPageModel } from "../../../../src/models/citation-page/citation-page";
+import { CitationPageModel } from "../../../../src/models/citation-page/citation-page";
 import { CitationPageViolationDropzone } from "../../../../src/models/citation-page/dropzones/citation-page-violation-dropzone";
 import { OKParkingFormModel } from "../../../../src/models/parking-form";
 import { OKParkingFormSchema } from "../../../../src/models/parking-form-schema";

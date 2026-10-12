@@ -2,18 +2,14 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { withChanges, ControllerManager, FormModel, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
-import type { IActor, IRuleIssue, ReportRole } from "@forms/core";
-import { getReviewController } from "@forms/review";
-import type { IReviewComment } from "@forms/review";
+import { withChanges, IActor, IRuleIssue, ControllerManager, FormModel, ReportRole, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
+import { getReviewController, IReviewComment } from "@forms/review";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
 import { WorkflowActions } from "../../src/components/workflow/workflow-actions";
-import { IModalService } from "../../src/services/modal";
-import type { IConfirmOptions } from "../../src/services/modal";
+import { IConfirmOptions, IModalService } from "../../src/services/modal";
 import { INotificationService } from "../../src/services/notification";
-import { IReportViewerService } from "../../src/services/report-viewer";
-import type { IReportViewerDataManager } from "../../src/services/report-viewer";
+import { IReportViewerDataManager, IReportViewerService } from "../../src/services/report-viewer";
 import { IValidationService } from "../../src/services/validation";
 import { WorkflowFakeForm } from "../fixtures/workflow-form";
 

@@ -1,11 +1,10 @@
 // @vitest-environment jsdom
-import { act, createElement } from "react";
-import type { ReactNode } from "react";
+import { act, createElement, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement, settle } from "@common/testing";
 
 import FAsyncLoader from "../../src/components/async-loader/async-loader";
-import type { IAsyncLoaderController } from "../../src/components/async-loader/async-loader";
+import { IAsyncLoaderController } from "../../src/components/async-loader/async-loader";
 
 interface IMountOptions {
     readonly children?: (result: string, controller: IAsyncLoaderController) => ReactNode;

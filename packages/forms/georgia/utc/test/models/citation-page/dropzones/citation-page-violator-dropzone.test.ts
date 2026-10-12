@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FormModel, IImportablePerson, PageCollection } from "@forms/core";
 
-import type { CitationPageModel } from "../../../../src/models/citation-page/citation-page";
+import { CitationPageModel } from "../../../../src/models/citation-page/citation-page";
 import { CitationPageViolatorDropzone } from "../../../../src/models/citation-page/dropzones/citation-page-violator-dropzone";
 import { GAUTCFormModel } from "../../../../src/models/utc-form";
 import { GAUTCFormSchema } from "../../../../src/models/utc-form-schema";

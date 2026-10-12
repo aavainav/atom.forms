@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { IPublicContactOrWarningData } from "../../src/mapping/public-contact-or-warning-data";
+import { IPublicContactOrWarningData } from "../../src/mapping/public-contact-or-warning-data";
 import { PublicContactOrWarningFormModel } from "../../src/models/public-contact-or-warning-form";
 import { PublicContactOrWarningMapper } from "../../src/mapping/public-contact-or-warning-mapper";
 import { RecordPageModel } from "../../src/models/record-page/record-page";

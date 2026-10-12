@@ -6,10 +6,9 @@ import { ControllerManager } from "@forms/core";
 
 import { useAuditRecorder } from "../../src/hooks/use-audit-recorder";
 import { getAuditController } from "../../src/controllers/audit-controller";
-import type { AuditRecord } from "../../src/models/audit-record";
+import { AuditRecord } from "../../src/models/audit-record";
 import { AuditService, IAuditService } from "../../src/services/audit";
-import { fakeForm } from "../fixtures/fake-form";
-import type { IFakeFormOptions } from "../fixtures/fake-form";
+import { fakeForm, IFakeFormOptions } from "../fixtures/fake-form";
 
 interface IMount {
     readonly manager: ControllerManager;

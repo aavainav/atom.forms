@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { IResolvedFormCatalogItem } from "@forms/catalog";
-import type { FormMode, FormModel, IControllerManager } from "@forms/core";
-import type { IPrintProfile } from "../../src/models/print-profile";
+import { IResolvedFormCatalogItem } from "@forms/catalog";
+import { IControllerManager, FormMode, FormModel } from "@forms/core";
+import { IPrintProfile } from "../../src/models/print-profile";
 import { allPagesProfileId, PrintService } from "../../src/services/print";
 
 /** The service reads only `getChildDefinitions()` and the name off a catalog item, so a fake with those will do. */

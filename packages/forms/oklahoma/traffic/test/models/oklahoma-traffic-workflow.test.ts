@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { citationWorkflow, RuleIssueCollection } from "@forms/core";
-import type { IActor } from "@forms/core";
+import { citationWorkflow, IActor, RuleIssueCollection } from "@forms/core";
 import { WorkflowService } from "@forms/workflow";
 
-import type { OKTrafficFormModel } from "../../src/models/traffic-form";
+import { OKTrafficFormModel } from "../../src/models/traffic-form";
 import { createForm } from "../fixtures/form";
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };

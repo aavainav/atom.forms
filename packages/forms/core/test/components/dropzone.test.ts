@@ -5,11 +5,11 @@ import { mount as mountElement } from "@common/testing";
 
 import FDropzone from "../../src/components/dropzone/dropzone";
 import { ControllerManager } from "../../src/controllers/controller-manager";
-import type { IPageBinding } from "../../src/controllers/form-controller";
-import type { FormMode } from "../../src/models/form";
-import type { PageDefinition } from "../../src/models/page-definition";
-import type { IDraggableItem } from "../../src/models/import/draggable-item";
-import type { Dropzone } from "../../src/models/import/dropzone";
+import { IPageBinding } from "../../src/controllers/form-controller";
+import { FormMode } from "../../src/models/form";
+import { PageDefinition } from "../../src/models/page-definition";
+import { IDraggableItem } from "../../src/models/import/draggable-item";
+import { Dropzone } from "../../src/models/import/dropzone";
 
 const person: IDraggableItem = { id: "person-1", type: "person", data: { firstName: "Dana", lastName: "Reyes" } };
 const vehicle: IDraggableItem = { id: "vehicle-1", type: "vehicle", data: { make: "Ford" } as never };

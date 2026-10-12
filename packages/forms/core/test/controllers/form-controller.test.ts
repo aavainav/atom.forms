@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ActivityEventArgs } from "../../src/controllers/controller-activity";
 import { ControllerManager } from "../../src/controllers/controller-manager";
-import type { IFormController } from "../../src/controllers/form-controller";
-import type { OptionFieldModel } from "../../src/models/option-field";
-import type { PageCollection } from "../../src/models/page-collection";
+import { IFormController } from "../../src/controllers/form-controller";
+import { OptionFieldModel } from "../../src/models/option-field";
+import { PageCollection } from "../../src/models/page-collection";
 import { PageModel } from "../../src/models/page";
 import { SectionModel } from "../../src/models/section";
 import { StringFieldModel } from "../../src/models/string-field";

@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
-import type { IActor, IRuleIssue, IWorkflowStamp } from "@forms/core";
+import { IActor, IRuleIssue, IWorkflowStamp, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 
 import { WorkflowService } from "../../src/services/workflow";
 import { createForm, WorkflowFakeForm } from "../fixtures/workflow-form";
