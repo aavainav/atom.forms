@@ -13,7 +13,13 @@ export class PassengersSectionModel extends SectionModel implements IPassengersS
 
     public readonly personNumber: FieldDefinition<StringFieldModel> = this.schema.passengersFields.personNumber;
     public readonly unitNumber: FieldDefinition<StringFieldModel> = this.schema.passengersFields.unitNumber;
-    public readonly nameAndAddress: FieldDefinition<StringFieldModel> = this.schema.passengersFields.nameAndAddress;
+    public readonly firstName: FieldDefinition<StringFieldModel> = this.schema.passengersFields.firstName;
+    public readonly middleInitial: FieldDefinition<StringFieldModel> = this.schema.passengersFields.middleInitial;
+    public readonly lastName: FieldDefinition<StringFieldModel> = this.schema.passengersFields.lastName;
+    public readonly address: FieldDefinition<StringFieldModel> = this.schema.passengersFields.address;
+    public readonly city: FieldDefinition<StringFieldModel> = this.schema.passengersFields.city;
+    public readonly state: FieldDefinition<OptionFieldModel> = this.schema.passengersFields.state;
+    public readonly zipCode: FieldDefinition<StringFieldModel> = this.schema.passengersFields.zipCode;
     public readonly dateOfBirth: FieldDefinition<StringFieldModel> = this.schema.passengersFields.dateOfBirth;
     public readonly injuryStatus: FieldDefinition<OptionFieldModel> = this.schema.passengersFields.injuryStatus;
     public readonly sex: FieldDefinition<OptionFieldModel> = this.schema.passengersFields.sex;
@@ -28,7 +34,13 @@ export class PassengersSectionModel extends SectionModel implements IPassengersS
 
     public getPersonNumber(): StringFieldModel { return this.get<StringFieldModel>(this.personNumber); }
     public getUnitNumber(): StringFieldModel { return this.get<StringFieldModel>(this.unitNumber); }
-    public getNameAndAddress(): StringFieldModel { return this.get<StringFieldModel>(this.nameAndAddress); }
+    public getFirstName(): StringFieldModel { return this.get<StringFieldModel>(this.firstName); }
+    public getMiddleInitial(): StringFieldModel { return this.get<StringFieldModel>(this.middleInitial); }
+    public getLastName(): StringFieldModel { return this.get<StringFieldModel>(this.lastName); }
+    public getAddress(): StringFieldModel { return this.get<StringFieldModel>(this.address); }
+    public getCity(): StringFieldModel { return this.get<StringFieldModel>(this.city); }
+    public getState(): OptionFieldModel { return this.get<OptionFieldModel>(this.state); }
+    public getZipCode(): StringFieldModel { return this.get<StringFieldModel>(this.zipCode); }
     public getDateOfBirth(): StringFieldModel { return this.get<StringFieldModel>(this.dateOfBirth); }
     public getInjuryStatus(): OptionFieldModel { return this.get<OptionFieldModel>(this.injuryStatus); }
     public getSex(): OptionFieldModel { return this.get<OptionFieldModel>(this.sex); }

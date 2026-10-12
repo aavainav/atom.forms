@@ -146,7 +146,12 @@ export const mockTR310Records: Record<string, ITR310Data> = {
                     {
                         personNumber: "2",
                         unitNumber: "1",
-                        nameAndAddress: "Whitfield, Alice - 902 Rosewood Dr, Columbia SC",
+                        firstName: "Alice",
+                        lastName: "Whitfield",
+                        address: "902 Rosewood Dr",
+                        city: "Columbia",
+                        state: { value: "SC", description: "SOUTH CAROLINA" },
+                        zipCode: "29205",
                         dateOfBirth: "1990-11-02",
                         injuryStatus: { value: "1", description: "POSSIBLE INJURY" },
                         sex: { value: "F", description: "FEMALE" },

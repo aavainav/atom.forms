@@ -28,7 +28,8 @@ async function mount(canTypeUnitNumber?: boolean) {
         getInjuryStatusOptions: noOptions,
         getMedicalFacilityTransportOptions: noOptions,
         getRestraintDeviceOptions: noOptions,
-        getSafetyEquipmentUseOptions: noOptions
+        getSafetyEquipmentUseOptions: noOptions,
+        getStateOptions: noOptions
     });
 
     return { container, headerSection: sections[0], sections };
@@ -41,13 +42,19 @@ describe("PassengerRows", () => {
     it("prints each column's label once, in a header row, instead of repeating it on every passenger row", async () => {
         const { container, headerSection } = await mount();
 
-        const rows = container.querySelectorAll(".f-form-stackpanel.flex-row");
+        const rows = container.querySelectorAll(":scope > .f-form-stackpanel.flex-row");
         const headerLabels = Array.from(rows[0].querySelectorAll(".f-label")).map(element => element.textContent);
 
         expect(headerLabels).toEqual([
             headerSection.get<StringFieldModel>(headerSection.personNumber).label,
             headerSection.get<StringFieldModel>(headerSection.unitNumber).label,
-            headerSection.get<StringFieldModel>(headerSection.nameAndAddress).label,
+            headerSection.get<StringFieldModel>(headerSection.firstName).label,
+            headerSection.get<StringFieldModel>(headerSection.middleInitial).label,
+            headerSection.get<StringFieldModel>(headerSection.lastName).label,
+            headerSection.get<StringFieldModel>(headerSection.address).label,
+            headerSection.get<StringFieldModel>(headerSection.city).label,
+            headerSection.get<OptionFieldModel>(headerSection.state).label,
+            headerSection.get<StringFieldModel>(headerSection.zipCode).label,
             headerSection.get<StringFieldModel>(headerSection.dateOfBirth).label,
             headerSection.get<OptionFieldModel>(headerSection.injuryStatus).label,
             headerSection.get<OptionFieldModel>(headerSection.sex).label,
@@ -65,7 +72,16 @@ describe("PassengerRows", () => {
     it("renders one header row plus one row per passenger", async () => {
         const { container } = await mount();
 
-        expect(container.querySelectorAll(".f-form-stackpanel.flex-row")).toHaveLength(5);
+        // the name and address column nests two lines of its own in each, which are not rows
+        expect(container.querySelectorAll(":scope > .f-form-stackpanel.flex-row")).toHaveLength(5);
+    });
+
+    /** A passenger's name and address are kept in parts, as a person's and a witness's are. */
+    it("gives each row a box for every part of the passenger's name and address", async () => {
+        const { sections } = await mount();
+        const parts = (row: PassengersSectionModel) => [row.getFirstName(), row.getMiddleInitial(), row.getLastName(), row.getAddress(), row.getCity(), row.getState(), row.getZipCode()];
+
+        expect(sections.flatMap(row => parts(row).map(field => document.getElementById(field.id!) !== null))).not.toContain(false);
     });
 
     it("renders none of the four data rows with their own label", async () => {

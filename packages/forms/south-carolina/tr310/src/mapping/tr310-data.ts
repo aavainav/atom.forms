@@ -2,20 +2,28 @@ import { IExternalContent, IOptionValue } from "@forms/core";
 
 /** Represents one passenger row, shared by the person page's passenger rows and the narrative page's additional passenger rows. */
 export interface ITR310PassengerData {
+    /** "Address" */
+    readonly address?: string;
     /** "ABD" */
     readonly airBagDeployment?: IOptionValue;
+    /** "City" */
+    readonly city?: string;
     /** "DOB" */
     readonly dateOfBirth?: string;
     /** "EJECT" */
     readonly ejection?: IOptionValue;
+    /** "First Name" */
+    readonly firstName?: string;
     /** "HI" */
     readonly headInjury?: IOptionValue;
     /** "INJ" */
     readonly injuryStatus?: IOptionValue;
+    /** "Last Name" */
+    readonly lastName?: string;
     /** "TRANS" */
     readonly medicalFacilityTransport?: IOptionValue;
-    /** "Name & Address" */
-    readonly nameAndAddress?: string;
+    /** "MI" */
+    readonly middleInitial?: string;
     /** "Person #" */
     readonly personNumber?: string;
     /** "Race" */
@@ -28,8 +36,12 @@ export interface ITR310PassengerData {
     readonly seatingLocation?: string;
     /** "Sex" */
     readonly sex?: IOptionValue;
+    /** "State" */
+    readonly state?: IOptionValue;
     /** "Unit #" */
     readonly unitNumber?: string;
+    /** "Zip Code" */
+    readonly zipCode?: string;
 }
 
 /** Represents one person page of the report - a driver or a non-motorist, together with the passengers riding with them. */

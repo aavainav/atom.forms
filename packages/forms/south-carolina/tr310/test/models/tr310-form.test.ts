@@ -95,12 +95,12 @@ describe("TR310FormModel", () => {
         async function load() {
             const controller = new ControllerManager().loadForm(await createForm());
 
-            /** Types a passenger's name into a row on the person page at `index`. */
+            /** Types a passenger's first name into a row on the person page at `index`. */
             const fillPassenger = (index: number, row: number, name: string): void => {
                 const page = controller.form.getPersonPages()[index];
                 controller.getPageBinding(page.getDefinition<PageDefinition<PersonPageModel>>(), page.id!)
                     .getSectionCollection(page.passengersSection).getSection(row)
-                    .setValue(page.getPassengersSection().getSections<PassengersSectionModel>()[row].nameAndAddress, name);
+                    .setValue(page.getPassengersSection().getSections<PassengersSectionModel>()[row].firstName, name);
             };
 
             return { controller, fillPassenger };
@@ -131,7 +131,7 @@ describe("TR310FormModel", () => {
             const { controller, fillPassenger } = await load();
             await controller.addPage(controller.form.personPage);
 
-            fillPassenger(0, 0, "Alice Whitfield");
+            fillPassenger(0, 0, "Alice");
 
             expect(passengers(controller.form, 0)).toEqual([["2", "1"], ["", ""], ["", ""], ["", ""]]);
             expect(persons(controller.form)).toEqual([["1", "1"], ["3", "2"]]);
@@ -140,7 +140,7 @@ describe("TR310FormModel", () => {
         it("blanks a passenger row's numbers when it is emptied, moving the next person back", async () => {
             const { controller, fillPassenger } = await load();
             await controller.addPage(controller.form.personPage);
-            fillPassenger(0, 0, "Alice Whitfield");
+            fillPassenger(0, 0, "Alice");
 
             fillPassenger(0, 0, "");
 
@@ -171,8 +171,8 @@ describe("TR310FormModel", () => {
 
         it("numbers the additional passengers after everyone, keeping the Unit # the officer typed", async () => {
             const form = await populate({
-                    persons: [{ passengers: [{ nameAndAddress: "Alice Whitfield" }] }],
-                    additionalPassengers: [{ nameAndAddress: "Sam Rivera", unitNumber: "1" }]
+                    persons: [{ passengers: [{ firstName: "Alice", lastName: "Whitfield" }] }],
+                    additionalPassengers: [{ firstName: "Sam", lastName: "Rivera", unitNumber: "1" }]
                 });
             const [row] = form.getNarrativePage().getAdditionalPassengersSection().getSections<AdditionalPassengersSectionModel>();
 

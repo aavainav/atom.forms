@@ -695,20 +695,26 @@ export class TR310Mapper extends FormMapper<TR310FormModel, ITR310Data> {
         return passengers.getSections<PassengersSectionModel>().map(section => {
             const data: FormValues<ITR310PassengerData> = {};
 
+            this.read(data, "address", section.getAddress());
             this.read(data, "airBagDeployment", section.getAirBagDeployment());
+            this.read(data, "city", section.getCity());
             this.read(data, "dateOfBirth", section.getDateOfBirth());
             this.read(data, "ejection", section.getEjection());
+            this.read(data, "firstName", section.getFirstName());
             this.read(data, "headInjury", section.getHeadInjury());
             this.read(data, "injuryStatus", section.getInjuryStatus());
+            this.read(data, "lastName", section.getLastName());
             this.read(data, "medicalFacilityTransport", section.getMedicalFacilityTransport());
-            this.read(data, "nameAndAddress", section.getNameAndAddress());
+            this.read(data, "middleInitial", section.getMiddleInitial());
             this.read(data, "personNumber", section.getPersonNumber());
             this.read(data, "race", section.getRace());
             this.read(data, "restraintDevice", section.getRestraintDevice());
             this.read(data, "safetyEquipment", section.getSafetyEquipment());
             this.read(data, "seatingLocation", section.getSeatingLocation());
             this.read(data, "sex", section.getSex());
+            this.read(data, "state", section.getState());
             this.read(data, "unitNumber", section.getUnitNumber());
+            this.read(data, "zipCode", section.getZipCode());
 
             return data as ITR310PassengerData;
         });
@@ -731,21 +737,27 @@ export class TR310Mapper extends FormMapper<TR310FormModel, ITR310Data> {
 
     /** Returns a new passenger row with the given record applied to it. */
     private populatePassenger(section: PassengersSectionModel, data: ITR310PassengerData): PassengersSectionModel {
-        let updated = this.write(section, section.airBagDeployment, data, "airBagDeployment");
+        let updated = this.write(section, section.address, data, "address");
+        updated = this.write(updated, section.airBagDeployment, data, "airBagDeployment");
+        updated = this.write(updated, section.city, data, "city");
         updated = this.write(updated, section.dateOfBirth, data, "dateOfBirth");
         updated = this.write(updated, section.ejection, data, "ejection");
+        updated = this.write(updated, section.firstName, data, "firstName");
         updated = this.write(updated, section.headInjury, data, "headInjury");
         updated = this.write(updated, section.injuryStatus, data, "injuryStatus");
+        updated = this.write(updated, section.lastName, data, "lastName");
         updated = this.write(updated, section.medicalFacilityTransport, data, "medicalFacilityTransport");
-        updated = this.write(updated, section.nameAndAddress, data, "nameAndAddress");
+        updated = this.write(updated, section.middleInitial, data, "middleInitial");
         updated = this.write(updated, section.personNumber, data, "personNumber");
         updated = this.write(updated, section.race, data, "race");
         updated = this.write(updated, section.restraintDevice, data, "restraintDevice");
         updated = this.write(updated, section.safetyEquipment, data, "safetyEquipment");
         updated = this.write(updated, section.seatingLocation, data, "seatingLocation");
         updated = this.write(updated, section.sex, data, "sex");
+        updated = this.write(updated, section.state, data, "state");
+        updated = this.write(updated, section.unitNumber, data, "unitNumber");
 
-        return this.write(updated, section.unitNumber, data, "unitNumber");
+        return this.write(updated, section.zipCode, data, "zipCode");
     }
 
     private extractPersonOfficer(section: PersonOfficerSectionModel, data: FormValues<ITR310PersonData>): void {
@@ -1020,20 +1032,26 @@ export class TR310Mapper extends FormMapper<TR310FormModel, ITR310Data> {
         return passengers.getSections<AdditionalPassengersSectionModel>().map(section => {
             const data: FormValues<ITR310PassengerData> = {};
 
+            this.read(data, "address", section.getAddress());
             this.read(data, "airBagDeployment", section.getAirBagDeployment());
+            this.read(data, "city", section.getCity());
             this.read(data, "dateOfBirth", section.getDateOfBirth());
             this.read(data, "ejection", section.getEjection());
+            this.read(data, "firstName", section.getFirstName());
             this.read(data, "headInjury", section.getHeadInjury());
             this.read(data, "injuryStatus", section.getInjuryStatus());
+            this.read(data, "lastName", section.getLastName());
             this.read(data, "medicalFacilityTransport", section.getMedicalFacilityTransport());
-            this.read(data, "nameAndAddress", section.getNameAndAddress());
+            this.read(data, "middleInitial", section.getMiddleInitial());
             this.read(data, "personNumber", section.getPersonNumber());
             this.read(data, "race", section.getRace());
             this.read(data, "restraintDevice", section.getRestraintDevice());
             this.read(data, "safetyEquipment", section.getSafetyEquipment());
             this.read(data, "seatingLocation", section.getSeatingLocation());
             this.read(data, "sex", section.getSex());
+            this.read(data, "state", section.getState());
             this.read(data, "unitNumber", section.getUnitNumber());
+            this.read(data, "zipCode", section.getZipCode());
 
             return data as ITR310PassengerData;
         });
@@ -1056,21 +1074,27 @@ export class TR310Mapper extends FormMapper<TR310FormModel, ITR310Data> {
 
     /** Returns a new additional passenger row with the given record applied to it. */
     private populateAdditionalPassenger(section: AdditionalPassengersSectionModel, data: ITR310PassengerData): AdditionalPassengersSectionModel {
-        let updated = this.write(section, section.airBagDeployment, data, "airBagDeployment");
+        let updated = this.write(section, section.address, data, "address");
+        updated = this.write(updated, section.airBagDeployment, data, "airBagDeployment");
+        updated = this.write(updated, section.city, data, "city");
         updated = this.write(updated, section.dateOfBirth, data, "dateOfBirth");
         updated = this.write(updated, section.ejection, data, "ejection");
+        updated = this.write(updated, section.firstName, data, "firstName");
         updated = this.write(updated, section.headInjury, data, "headInjury");
         updated = this.write(updated, section.injuryStatus, data, "injuryStatus");
+        updated = this.write(updated, section.lastName, data, "lastName");
         updated = this.write(updated, section.medicalFacilityTransport, data, "medicalFacilityTransport");
-        updated = this.write(updated, section.nameAndAddress, data, "nameAndAddress");
+        updated = this.write(updated, section.middleInitial, data, "middleInitial");
         updated = this.write(updated, section.personNumber, data, "personNumber");
         updated = this.write(updated, section.race, data, "race");
         updated = this.write(updated, section.restraintDevice, data, "restraintDevice");
         updated = this.write(updated, section.safetyEquipment, data, "safetyEquipment");
         updated = this.write(updated, section.seatingLocation, data, "seatingLocation");
         updated = this.write(updated, section.sex, data, "sex");
+        updated = this.write(updated, section.state, data, "state");
+        updated = this.write(updated, section.unitNumber, data, "unitNumber");
 
-        return this.write(updated, section.unitNumber, data, "unitNumber");
+        return this.write(updated, section.zipCode, data, "zipCode");
     }
 
     private extractNarrativeOfficer(section: NarrativeOfficerSectionModel, data: FormValues<ITR310Data>): void {

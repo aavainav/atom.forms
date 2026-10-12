@@ -2,20 +2,26 @@ import { ITR310Data, ITR310PassengerData, ITR310PersonData, ITR310UnitData, ITR3
 
 /** Generated values for every field, each distinct; `Required<...>` makes a forgotten one fail `yarn test-types`. */
 export const passenger: Required<ITR310PassengerData> = {
+    address: "address",
     airBagDeployment: { value: "airBagDeployment-v", description: "airBagDeployment-d" },
+    city: "city",
     dateOfBirth: "dateOfBirth",
     ejection: { value: "ejection-v", description: "ejection-d" },
+    firstName: "firstName",
     headInjury: { value: "headInjury-v", description: "headInjury-d" },
     injuryStatus: { value: "injuryStatus-v", description: "injuryStatus-d" },
+    lastName: "lastName",
     medicalFacilityTransport: { value: "medicalFacilityTransport-v", description: "medicalFacilityTransport-d" },
-    nameAndAddress: "nameAndAddress",
+    middleInitial: "middleInitial",
     personNumber: "personNumber",
     race: "race",
     restraintDevice: { value: "restraintDevice-v", description: "restraintDevice-d" },
     safetyEquipment: { value: "safetyEquipment-v", description: "safetyEquipment-d" },
     seatingLocation: "seatingLocation",
     sex: { value: "sex-v", description: "sex-d" },
-    unitNumber: "unitNumber"
+    state: { value: "state-v", description: "state-d" },
+    unitNumber: "unitNumber",
+    zipCode: "zipCode"
 };
 
 export const person: Required<ITR310PersonData> = {

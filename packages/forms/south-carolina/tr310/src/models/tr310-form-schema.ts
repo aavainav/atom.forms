@@ -296,7 +296,13 @@ export interface ITR310FormSchema extends ISchema {
     readonly passengersFields: {
         readonly personNumber: FieldDefinition<StringFieldModel>;
         readonly unitNumber: FieldDefinition<StringFieldModel>;
-        readonly nameAndAddress: FieldDefinition<StringFieldModel>;
+        readonly firstName: FieldDefinition<StringFieldModel>;
+        readonly middleInitial: FieldDefinition<StringFieldModel>;
+        readonly lastName: FieldDefinition<StringFieldModel>;
+        readonly address: FieldDefinition<StringFieldModel>;
+        readonly city: FieldDefinition<StringFieldModel>;
+        readonly state: FieldDefinition<OptionFieldModel>;
+        readonly zipCode: FieldDefinition<StringFieldModel>;
         readonly dateOfBirth: FieldDefinition<StringFieldModel>;
         readonly injuryStatus: FieldDefinition<OptionFieldModel>;
         readonly sex: FieldDefinition<OptionFieldModel>;
@@ -455,7 +461,13 @@ export interface ITR310FormSchema extends ISchema {
     readonly additionalPassengersFields: {
         readonly personNumber: FieldDefinition<StringFieldModel>;
         readonly unitNumber: FieldDefinition<StringFieldModel>;
-        readonly nameAndAddress: FieldDefinition<StringFieldModel>;
+        readonly firstName: FieldDefinition<StringFieldModel>;
+        readonly middleInitial: FieldDefinition<StringFieldModel>;
+        readonly lastName: FieldDefinition<StringFieldModel>;
+        readonly address: FieldDefinition<StringFieldModel>;
+        readonly city: FieldDefinition<StringFieldModel>;
+        readonly state: FieldDefinition<OptionFieldModel>;
+        readonly zipCode: FieldDefinition<StringFieldModel>;
         readonly dateOfBirth: FieldDefinition<StringFieldModel>;
         readonly injuryStatus: FieldDefinition<OptionFieldModel>;
         readonly sex: FieldDefinition<OptionFieldModel>;
@@ -720,7 +732,13 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
     readonly passengersFields = defineFields(this.passengersSection, {
         personNumber: { label: "Person #", ctor: StringFieldModel },
         unitNumber: { label: "Unit #", ctor: StringFieldModel },
-        nameAndAddress: { label: "Name & Address", ctor: StringFieldModel },
+        firstName: { label: "First Name", ctor: StringFieldModel },
+        middleInitial: { label: "MI", ctor: StringFieldModel },
+        lastName: { label: "Last Name", ctor: StringFieldModel },
+        address: { label: "Address", ctor: StringFieldModel },
+        city: { label: "City", ctor: StringFieldModel },
+        state: { label: "State", ctor: OptionFieldModel },
+        zipCode: { label: "Zip Code", ctor: StringFieldModel },
         dateOfBirth: { label: "DOB", ctor: StringFieldModel },
         injuryStatus: { label: "INJ", ctor: OptionFieldModel },
         sex: { label: "Sex", ctor: OptionFieldModel },
@@ -885,7 +903,13 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
     readonly additionalPassengersFields = defineFields(this.additionalPassengersSection, {
         personNumber: { label: "Person #", ctor: StringFieldModel },
         unitNumber: { label: "Unit #", ctor: StringFieldModel },
-        nameAndAddress: { label: "Name & Address", ctor: StringFieldModel },
+        firstName: { label: "First Name", ctor: StringFieldModel },
+        middleInitial: { label: "MI", ctor: StringFieldModel },
+        lastName: { label: "Last Name", ctor: StringFieldModel },
+        address: { label: "Address", ctor: StringFieldModel },
+        city: { label: "City", ctor: StringFieldModel },
+        state: { label: "State", ctor: OptionFieldModel },
+        zipCode: { label: "Zip Code", ctor: StringFieldModel },
         dateOfBirth: { label: "DOB", ctor: StringFieldModel },
         injuryStatus: { label: "INJ", ctor: OptionFieldModel },
         sex: { label: "Sex", ctor: OptionFieldModel },
