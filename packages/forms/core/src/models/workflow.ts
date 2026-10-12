@@ -1,7 +1,7 @@
-import type { IActor } from "./actor";
-import type { ReportRole } from "./report-role";
-import type { FormMode, FormModel, FormStatus } from "./form";
-import type { RuleIssueCollection } from "../validation/rule-issue-collection";
+import { IActor } from "./actor";
+import { ReportRole } from "./report-role";
+import { FormMode, FormModel, FormStatus } from "./form";
+import { RuleIssueCollection } from "../validation/rule-issue-collection";
 
 /** A check, beyond the form being valid, that a transition needs before it can be made. */
 export type WorkflowGuard = "hasOpenComments" | "noOpenComments";

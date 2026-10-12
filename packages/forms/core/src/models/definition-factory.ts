@@ -4,7 +4,7 @@ import { FormDefinition } from "./form-definition";
 import { FormModel, FormModelConstructor } from "./form";
 import { IPageDefinitionOptions, PageDefinition } from "./page-definition";
 import { PageModel, PageModelConstructor } from "./page";
-import type { ISchema } from "./schema";
+import { ISchema } from "./schema";
 import { ISectionCollectionDefinitionOptions, SectionCollectionDefinition } from "./section-collection-definition";
 import { ISectionDefinitionOptions, SectionDefinition } from "./section-definition";
 import { SectionModel, SectionModelConstructor } from "./section";

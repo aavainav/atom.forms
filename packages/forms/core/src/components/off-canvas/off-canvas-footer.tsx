@@ -1,6 +1,6 @@
 import * as React from "react";
 
-import type { FBorderContentAlignment, FBorderContentJustify, FBorderVisibility } from "../border/border";
+import { FBorderContentAlignment, FBorderContentJustify, FBorderVisibility } from "../border/border";
 
 import { buildClasses } from "../../utils/class-names";
 import { FPaddingSize, IFPadding, getPaddingStyle } from "../../utils/spacing";

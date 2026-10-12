@@ -1,5 +1,5 @@
-import type { FieldModel, TValueType } from "./field";
-import type { FieldDefinition } from "./field-definition";
+import { FieldModel, TValueType } from "./field";
+import { FieldDefinition } from "./field-definition";
 
 /** Where a field instance sits in a form: the definition it was made from, and the page it is on. */
 export interface IFieldPlacement {

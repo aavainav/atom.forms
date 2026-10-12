@@ -1,7 +1,7 @@
-import type { FieldModel, TValueType } from "../../models/field";
-import type { FieldDefinition } from "../../models/field-definition";
-import type { IRuleContext } from "../rule-context";
-import type { PageDefinition } from "../../models/page-definition";
+import { FieldModel, TValueType } from "../../models/field";
+import { FieldDefinition } from "../../models/field-definition";
+import { IRuleContext } from "../rule-context";
+import { PageDefinition } from "../../models/page-definition";
 import { IRule, Rule } from "../rule";
 import { LogicalOperator } from "../logical-operator";
 import { RegisterRule } from "../rule-registry";

@@ -1,4 +1,4 @@
-import type { IRuleContext } from "../rule-context";
+import { IRuleContext } from "../rule-context";
 import { Condition, ICondition } from "../condition";
 import { LogicalOperator } from "../logical-operator";
 

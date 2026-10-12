@@ -1,7 +1,7 @@
 import { EventEmitter, IEvent } from "@common/event-emitter";
 
 import { ControllerActivity } from "./controller-activity";
-import type { IControllerManager } from "./controller-manager";
+import { IControllerManager } from "./controller-manager";
 
 /** The keys identifying the controllers this package registers; a controller from another package brings a key of its own. */
 export const ControllerKey = {

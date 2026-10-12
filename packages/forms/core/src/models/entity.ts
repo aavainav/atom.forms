@@ -1,5 +1,5 @@
 import { Definition, IDefinition } from "./definition";
-import type { ISchema } from "./schema";
+import { ISchema } from "./schema";
 import { withChanges } from "../utils/clone";
 
 export type EntityConstructor<TChildDefinition extends Definition> = new (id?: string, revision?: number, definition?: Definition) => Entity<TChildDefinition>;

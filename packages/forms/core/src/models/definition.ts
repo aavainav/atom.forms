@@ -1,5 +1,5 @@
 import { IEntity } from "./entity";
-import type { ISchema } from "./schema";
+import { ISchema } from "./schema";
 
 /** Constructs the model instance that values conforming to a definition resolve to. */
 export type ValueTypeConstructor = new (...args: any[]) => unknown;

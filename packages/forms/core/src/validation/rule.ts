@@ -1,9 +1,9 @@
 import { Condition } from "./condition";
-import type { IRuleContext } from "./rule-context";
+import { IRuleContext } from "./rule-context";
 import { FieldModel, TValueType } from "../models/field";
 import { FieldDefinition } from "../models/field-definition";
 import { IPageLink } from "../models/page-link";
-import type { PageDefinition } from "../models/page-definition";
+import { PageDefinition } from "../models/page-definition";
 import { SectionCollectionDefinition } from "../models/section-collection-definition";
 import { IRuleIssue, RuleIssueSeverity } from "./rule-issue";
 import { withChanges } from "../utils/clone";

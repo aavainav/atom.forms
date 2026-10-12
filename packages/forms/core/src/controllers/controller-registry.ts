@@ -1,4 +1,4 @@
-import type { ControllerConstructor } from "./controller";
+import { ControllerConstructor } from "./controller";
 
 /** Options for registering a controller. */
 export interface IRegisterControllerOptions {

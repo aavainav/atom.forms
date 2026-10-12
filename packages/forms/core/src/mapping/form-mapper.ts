@@ -7,7 +7,7 @@ import { NumberFieldModel } from "../models/number-field";
 import { OptionFieldModel } from "../models/option-field";
 import { SectionModel } from "../models/section";
 import { StringFieldModel } from "../models/string-field";
-import type { IWorkflowStamp } from "../models/workflow";
+import { IWorkflowStamp } from "../models/workflow";
 
 /** Maps a contract field's own value type to the one concrete `FieldModel` capable of holding it. */
 export type FieldModelFor<T> =

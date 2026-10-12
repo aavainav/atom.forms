@@ -1,7 +1,7 @@
-import type { BooleanFieldModel } from "../../models/boolean-field";
-import type { FieldDefinition } from "../../models/field-definition";
-import type { IRuleContext } from "../rule-context";
-import type { PageDefinition } from "../../models/page-definition";
+import { BooleanFieldModel } from "../../models/boolean-field";
+import { FieldDefinition } from "../../models/field-definition";
+import { IRuleContext } from "../rule-context";
+import { PageDefinition } from "../../models/page-definition";
 import { IRule, Rule } from "../rule";
 import { RegisterRule } from "../rule-registry";
 import { IRuleIssue, RuleIssueSeverity } from "../rule-issue";

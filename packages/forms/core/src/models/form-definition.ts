@@ -1,7 +1,7 @@
 import { IDefinition, Definition } from "./definition";
 import { FormModel, FormModelConstructor } from "./form";
 import { IPageDefinition } from "./page-definition";
-import type { ISchema } from "./schema";
+import { ISchema } from "./schema";
 
 export type FormDefinitionConstructor<
     TForm extends FormModel<any>,

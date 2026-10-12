@@ -1,4 +1,4 @@
-import type { IRuleContext } from "./rule-context";
+import { IRuleContext } from "./rule-context";
 
 /** A condition deciding whether a rule applies, read against the rule's own context. */
 export interface ICondition {

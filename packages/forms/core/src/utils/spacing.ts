@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { CSSProperties } from "react";
 
 /** An exact padding value in pixels; `0` removes the padding entirely. */
 export type FPaddingSize = number;

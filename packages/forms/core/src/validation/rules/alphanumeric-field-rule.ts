@@ -1,5 +1,5 @@
-import type { FieldModel, TValueType } from "../../models/field";
-import type { FieldDefinition } from "../../models/field-definition";
+import { FieldModel, TValueType } from "../../models/field";
+import { FieldDefinition } from "../../models/field-definition";
 import { IPatternFieldRule, PatternFieldRule } from "./pattern-field-rule";
 import { RegisterRule } from "../rule-registry";
 import { RuleIssueSeverity } from "../rule-issue";

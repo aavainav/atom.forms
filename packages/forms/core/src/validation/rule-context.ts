@@ -1,9 +1,9 @@
-import type { FieldModel, TValueType } from "../models/field";
-import type { FieldDefinition } from "../models/field-definition";
-import type { FormModel } from "../models/form";
-import type { PageDefinition } from "../models/page-definition";
-import type { PageModel } from "../models/page";
-import type { SectionModel } from "../models/section";
+import { FieldModel, TValueType } from "../models/field";
+import { FieldDefinition } from "../models/field-definition";
+import { FormModel } from "../models/form";
+import { PageDefinition } from "../models/page-definition";
+import { PageModel } from "../models/page";
+import { SectionModel } from "../models/section";
 import { SectionCollection } from "../models/section-collection";
 import { SectionCollectionDefinition } from "../models/section-collection-definition";
 
