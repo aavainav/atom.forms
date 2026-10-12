@@ -303,6 +303,14 @@ reopen them.
 `Rule` (abstract) → `FieldRule` (bound to one `FieldDefinition`) → the concrete rules. `Rule.when(condition)`
 returns a copy gated by a `Condition`.
 
+**A rule on a field in a section collection checks each row in turn.** `Rule.getSectionCollection()` answers the
+collection whose rows it checks (`FieldRule` does, for a field in one), and `RulesController` then runs it once per
+row on each page, with a `RuleContext` bound to that row (`sectionOrdinal`). `getField` reads a field in that
+collection from the row, and every other field as before, so a condition reads the row it is checking. Each issue
+carries its row (`IRuleIssue.sectionOrdinal`), which the validation panel names. Gate a row's rules on
+`SectionFilledCondition(collection, except?)` -- satisfied once the row holds any answer apart from the fields named
+(its own numbers, say) -- so an empty row stays quiet.
+
 | Rule | Notes |
 | --- | --- |
 | `RequiredFieldRule` | Fires on an empty value. |

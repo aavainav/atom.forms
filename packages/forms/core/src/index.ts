@@ -249,6 +249,7 @@ export { RegisterRule } from "./validation/rule-registry";
 export { CompositeCondition } from "./validation/conditions/composite-condition";
 export { ComparisonOperator, FieldValueCondition } from "./validation/conditions/field-value-condition";
 export { LinkedPageCondition } from "./validation/conditions/linked-page-condition";
+export { SectionFilledCondition } from "./validation/conditions/section-filled-condition";
 
 export { AlphanumericFieldRule } from "./validation/rules/alphanumeric-field-rule";
 export { CompositeRule } from "./validation/rules/composite-rule";

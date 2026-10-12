@@ -1,6 +1,7 @@
 import type { Condition } from "./condition";
 import type { IRuleContext } from "./rule-context";
 import type { PageDefinition } from "../models/page-definition";
+import { SectionCollectionDefinition } from "../models/section-collection-definition";
 import { IRuleIssue, RuleIssueSeverity } from "./rule-issue";
 import { withChanges } from "../utils/clone";
 
@@ -17,6 +18,8 @@ export interface IRule {
 
     /** Returns the page definition whose page instances this rule is evaluated against. */
     getPageDefinition(): PageDefinition;
+    /** The section collection whose rows this rule checks one at a time; none for a rule outside one. */
+    getSectionCollection(): SectionCollectionDefinition | undefined;
     /** Returns whether every field this rule reads belongs to a shared section, and so is evaluated once for the form rather than once per page. */
     isShared(): boolean;
     /** Validates the given context, returning any resulting issues. */
@@ -47,6 +50,10 @@ export abstract class Rule implements IRule {
         }
 
         return this.evaluate(context);
+    }
+
+    public getSectionCollection(): SectionCollectionDefinition | undefined {
+        return undefined;
     }
 
     /** Whether the rule reads only shared sections, so it is evaluated against the first page alone. */

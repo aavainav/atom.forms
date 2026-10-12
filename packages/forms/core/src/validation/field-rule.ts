@@ -1,7 +1,9 @@
-import type { FieldModel, TValueType } from "../models/field";
-import type { FieldDefinition } from "../models/field-definition";
-import type { IRuleContext } from "./rule-context";
-import type { PageDefinition } from "../models/page-definition";
+import { FieldModel, TValueType } from "../models/field";
+import { FieldDefinition } from "../models/field-definition";
+import { PageDefinition } from "../models/page-definition";
+import { SectionCollectionDefinition } from "../models/section-collection-definition";
+
+import { IRuleContext } from "./rule-context";
 import { IRule, Rule } from "./rule";
 import { IRuleIssue, RuleIssueSeverity } from "./rule-issue";
 
@@ -25,6 +27,11 @@ export abstract class FieldRule extends Rule implements IFieldRule {
         return this.fieldDefinition.getPageDefinition();
     }
 
+    public getSectionCollection(): SectionCollectionDefinition | undefined {
+        const section = this.fieldDefinition.getSectionDefinition();
+        return section instanceof SectionCollectionDefinition ? section : undefined;
+    }
+
     public isShared(): boolean {
         return this.fieldDefinition.getSectionDefinition().isShared;
     }
@@ -36,7 +43,8 @@ export abstract class FieldRule extends Rule implements IFieldRule {
         }
 
         const section = this.fieldDefinition.getSectionDefinition();
-        return this.validateField(field).map(issue => ({ ...issue, section }));
+        // the issue says which row it came from
+        return this.validateField(field).map(issue => ({ ...issue, section, sectionOrdinal: context.sectionOrdinal }));
     }
 
     /** Validates the field this rule is bound to, returning any resulting issues; `evaluate` attaches `section` once this returns. */

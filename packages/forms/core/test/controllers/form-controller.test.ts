@@ -5,8 +5,6 @@ import { ControllerManager } from "../../src/controllers/controller-manager";
 import type { IFormController } from "../../src/controllers/form-controller";
 import type { OptionFieldModel } from "../../src/models/option-field";
 import type { PageCollection } from "../../src/models/page-collection";
-import { DefinitionFactory, defineFields } from "../../src/models/definition-factory";
-import { FormModel } from "../../src/models/form";
 import { PageModel } from "../../src/models/page";
 import { SectionModel } from "../../src/models/section";
 import { StringFieldModel } from "../../src/models/string-field";
@@ -20,23 +18,8 @@ import {
     violatorSection
 } from "../fixtures/citation-form";
 import { createLinkedForm, personFields, personPage, unitFields, unitPage } from "../fixtures/linked-form";
+import { createRowsForm, rowFields, rowsDefinition, rowsPage, TestRowsForm } from "../fixtures/rows-form";
 import { HiddenFieldModel } from "../../src/models/hidden-field";
-
-/** The smallest tree with a section collection: one page of three rows, each with a name field. */
-class TestRowsForm extends FormModel<any> { }
-class TestRowsPage extends PageModel { }
-class TestRowSection extends SectionModel { }
-
-const rowsForm = DefinitionFactory.form("test-rows-form", TestRowsForm, {});
-const rowsPage = DefinitionFactory.page("rows-page", rowsForm, TestRowsPage);
-const rowsDefinition = DefinitionFactory.sectionCollection("rows", rowsPage, TestRowSection, 3);
-const rowFields = defineFields(rowsDefinition, {
-    name: { label: "Name", ctor: StringFieldModel }
-});
-
-function createRowsForm(): Promise<TestRowsForm> {
-    return new TestRowsForm().initialize();
-}
 
 describe("FormController", () => {
     let controller: IFormController<TestCitationForm>;

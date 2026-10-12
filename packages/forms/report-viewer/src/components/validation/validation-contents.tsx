@@ -19,7 +19,7 @@ interface IIssueGroup {
     readonly issues: ReadonlyArray<IRuleIssue>;
 }
 
-/** Groups the issues by page and section, in the order raised; a repeating page is numbered unless the section is shared. */
+/** Groups the issues by page and section, in the order raised; a repeating page is numbered unless the section is shared, and a row of a section collection is named by its number. */
 function toGroups(issues: ReadonlyArray<IRuleIssue>, form: FormModel<any>): ReadonlyArray<IIssueGroup> {
     const groups = new Map<string, Array<IRuleIssue>>();
 
@@ -28,7 +28,8 @@ function toGroups(issues: ReadonlyArray<IRuleIssue>, form: FormModel<any>): Read
         const pages = form.getPagesFor(page);
         const ordinal = pages.findIndex(entry => entry.id === form.getPageIdForIssue(issue));
         const pageTitle = pages.length > 1 && ordinal >= 0 && !issue.section.isShared ? `${page.title} ${ordinal + 1}` : page.title;
-        const heading = `${pageTitle} · ${issue.section.title}`;
+        const section = issue.sectionOrdinal === undefined ? issue.section.title : `${issue.section.title}, Row ${issue.sectionOrdinal + 1}`;
+        const heading = `${pageTitle} · ${section}`;
 
         groups.set(heading, [...(groups.get(heading) ?? []), issue]);
     }

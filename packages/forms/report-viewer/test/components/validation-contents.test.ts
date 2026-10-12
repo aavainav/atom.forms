@@ -69,6 +69,16 @@ describe("ValidationContents", () => {
         expect(listed(mount([name], [front]))).toEqual(["Front Page · Violator Section (1)", "First Name"]);
     });
 
+    /** A section collection's rows are checked one at a time, so each row's issues are told apart. */
+    it("names the row of a section collection an issue is in", () => {
+        const injury = (row: number) => ({ ...issue({ field: { id: `i${row}`, label: "Injury", name: "injury-status" }, message: "Injury Status is required", page: record, pageId: "record-1", section: "Passengers Section" }), sectionOrdinal: row });
+
+        expect(listed(mount([injury(0), injury(1)]))).toEqual([
+            "Record Page · Passengers Section, Row 1 (1)", "Injury",
+            "Record Page · Passengers Section, Row 2 (1)", "Injury"
+        ]);
+    });
+
     it("counts the issues of each severity under the header", () => {
         expect(mount([firstName, lastName, unusual]).querySelector("#validation-summary")!.textContent).toBe("2 errors · 1 warning");
     });

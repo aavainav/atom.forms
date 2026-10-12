@@ -14,6 +14,8 @@ export interface IRuleIssue {
     readonly field: IField;
     /** The section, or section collection, the field belongs to; its own `getPageDefinition()` reaches the page. */
     readonly section: ISectionDefinition | ISectionCollectionDefinition;
+    /** The row of a section collection the issue is in, counting from zero; undefined outside a row. */
+    readonly sectionOrdinal?: number;
 
     /** The rule issue message. */
     readonly message: string;

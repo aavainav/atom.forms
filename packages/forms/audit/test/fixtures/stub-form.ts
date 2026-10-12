@@ -38,6 +38,7 @@ export function stubForm(data: object = {}, options: IStubFormOptions = {}): For
 export function failingRule(...fieldNames: Array<string>): Rule {
     return {
         getPageDefinition: () => ({}),
+        getSectionCollection: () => undefined,
         isShared: () => true,
         validate: () => fieldNames.map(name => ({ field: { name, label: name, value: "" }, section: {}, message: "Invalid.", severity: 0 }))
     } as unknown as Rule;

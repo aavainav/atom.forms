@@ -71,8 +71,17 @@ export class RulesController extends Controller implements IRulesController {
 
             // once per page so fields compare within one page; a shared rule runs once
             for (const page of rule.isShared() ? pages.slice(0, 1) : pages) {
-                for (const issue of rule.validate(new RuleContext(form, page))) {
-                    issueCollection = issueCollection.addIssue(issue);
+                const rows = rule.getSectionCollection()?.count;
+
+                // a row rule is checked against each row on the page in turn
+                const contexts = rows === undefined
+                    ? [new RuleContext(form, page)]
+                    : Array.from({ length: rows }, (_, index) => new RuleContext(form, page, index));
+
+                for (const context of contexts) {
+                    for (const issue of rule.validate(context)) {
+                        issueCollection = issueCollection.addIssue(issue);
+                    }
                 }
             }
         }

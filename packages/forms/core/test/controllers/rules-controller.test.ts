@@ -4,6 +4,7 @@ import { ControllerManager } from "../../src/controllers/controller-manager";
 import { IRulesController } from "../../src/controllers/rules-controller";
 import { RuleCollection } from "../../src/validation/rule-collection";
 import { RequiredFieldRule } from "../../src/validation/rules/required-field-rule";
+import { SectionFilledCondition } from "../../src/validation/conditions/section-filled-condition";
 import {
     addCitationPage,
     chargeFields,
@@ -14,6 +15,7 @@ import {
     violatorFields,
     violatorSection
 } from "../fixtures/citation-form";
+import { createRowsForm, rowFields, rowsDefinition, setRowValue, titleFields } from "../fixtures/rows-form";
 
 /** Loads the form into a manager and answers its rules controller, holding the given rules in place of the form's own. */
 function rulesFor(form: TestCitationForm, rules?: RuleCollection): IRulesController {
@@ -123,5 +125,37 @@ describe("RulesController", () => {
         controller.dispose();
 
         expect(controller.getIssueCollection().getIssues()).toHaveLength(0);
+    });
+
+    describe("a section collection's rows", () => {
+        /** Validates a rows form, whose second row names Bea, against the rules given. */
+        async function validateRows(...rules: Array<RequiredFieldRule>) {
+            const controllers = new ControllerManager();
+            controllers.loadForm(setRowValue(await createRowsForm(), 1, rowFields.name, "Bea"));
+            const controller = controllers.getRulesController(new RuleCollection(rules));
+
+            controller.validate();
+
+            return controller.getIssueCollection().getIssues();
+        }
+
+        it("checks a row rule against each row in turn, saying which row each issue is in", async () => {
+            const issues = await validateRows(new RequiredFieldRule(rowFields.name));
+
+            expect(issues.map(issue => issue.sectionOrdinal)).toEqual([0, 2]);
+        });
+
+        it("leaves an empty row alone when the rule is gated on the row being filled", async () => {
+            const issues = await validateRows(new RequiredFieldRule(rowFields.seat).when(new SectionFilledCondition(rowsDefinition)));
+
+            expect(issues.map(issue => issue.sectionOrdinal)).toEqual([1]);
+        });
+
+        it("still checks a rule on an ordinary section once, in no row", async () => {
+            const issues = await validateRows(new RequiredFieldRule(titleFields.title));
+
+            expect(issues).toHaveLength(1);
+            expect(issues[0].sectionOrdinal).toBeUndefined();
+        });
     });
 });
