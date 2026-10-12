@@ -95,5 +95,5 @@ export default function FormRoutePage(): React.JSX.Element {
     }
 
     // keyed on "Load test data"'s load, so nothing else in the query string remounts it
-    return <ReportViewer key={searchParams.get("load") ?? undefined} ref={reportViewerRef} identity={route.identity} dataManager={dataManager} role="author" settings={{ showOptions: true, user: fry }} template={searchParams.get("template") ?? undefined} />;
+    return <ReportViewer key={searchParams.get("load") ?? undefined} ref={reportViewerRef} identity={route.identity} dataManager={dataManager} role="author" settings={{ optionRules: { "report-data": { enabled: true } }, showOptions: true, user: fry }} template={searchParams.get("template") ?? undefined} />;
 }
