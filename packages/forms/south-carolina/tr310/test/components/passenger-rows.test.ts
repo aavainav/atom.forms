@@ -15,7 +15,7 @@ import { createForm } from "../fixtures/form";
 const mounted: Array<() => void> = [];
 
 /** Binds the four passenger rows of a real, freshly-built form's first person page. */
-async function mount() {
+async function mount(canTypeUnitNumber?: boolean) {
     const form = await createForm();
     const page = form.getPersonPages()[0];
     const sections = page.getPassengersSection().getSections<PassengersSectionModel>();
@@ -42,13 +42,16 @@ async function mount() {
     document.body.append(container);
     const root = createRoot(container);
 
-    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(PassengerRows, { rows }))));
+    act(() => root.render(createElement(ServicesContext.Provider, { value: services }, createElement(PassengerRows, { canTypeUnitNumber, rows }))));
     // the coded fields' options load after the first render, even from a load() that resolves synchronously
     await act(async () => { await Promise.resolve(); });
     mounted.push(() => { act(() => root.unmount()); container.remove(); });
 
-    return { container, headerSection: sections[0] };
+    return { container, headerSection: sections[0], sections };
 }
+
+/** The input rendered for a field, by its id. */
+const inputFor = (id: string | undefined) => document.getElementById(id!) as HTMLInputElement;
 
 afterEach(() => {
     mounted.splice(0).forEach(unmount => unmount());
@@ -89,5 +92,21 @@ describe("PassengerRows", () => {
         const { container } = await mount();
 
         expect(container.querySelectorAll("label")).toHaveLength(0);
+    });
+
+    /** The form numbers every passenger, in their person's unit. */
+    it("closes each row's Person # and Unit # to typing", async () => {
+        const { sections } = await mount();
+
+        expect(sections.map(row => inputFor(row.getPersonNumber().id).disabled)).toEqual([true, true, true, true]);
+        expect(sections.map(row => inputFor(row.getUnitNumber().id).disabled)).toEqual([true, true, true, true]);
+    });
+
+    /** On the narrative page a row's unit can't be told from where it sits. */
+    it("leaves each row's Unit # open when the officer types it, its Person # still closed", async () => {
+        const { sections } = await mount(true);
+
+        expect(sections.map(row => inputFor(row.getUnitNumber().id).disabled)).toEqual([false, false, false, false]);
+        expect(sections.map(row => inputFor(row.getPersonNumber().id).disabled)).toEqual([true, true, true, true]);
     });
 });

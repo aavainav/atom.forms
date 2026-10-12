@@ -16,7 +16,7 @@ export const AdditionalPassengersSection = ({ binding }: IAdditionalPassengersSe
     return (
         <FSection>
             <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">ADDITIONAL PASSENGERS</span></FLabel>
-            <PassengerRows rows={rows} />
+            <PassengerRows canTypeUnitNumber rows={rows} />
         </FSection>
     );
 };

@@ -67,7 +67,9 @@ export function review(options: IReviewOptions = {}) {
         status,
         getFieldPlacements,
         getPages: () => pageIds.map(id => ({ id })),
-        getPagesFor: () => Array.from({ length: pageCount }, (_, index) => ({ id: `page-${index + 1}` }))
+        getPagesFor: () => Array.from({ length: pageCount }, (_, index) => ({ id: `page-${index + 1}` })),
+        // a form with no numbers hands itself back, as the controller asks after every update
+        numberPages() { return this; }
     } as unknown as FormModel<any>;
 
     const manager = new ControllerManager();

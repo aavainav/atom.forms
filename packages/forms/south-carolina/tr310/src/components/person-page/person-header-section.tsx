@@ -21,8 +21,8 @@ export const PersonHeaderSection = ({ binding }: IPersonHeaderSectionProps): Rea
         <FSection>
             <FFormStackPanel direction="horizontal">
                 <FFormStackPanel height={44} direction="horizontal">
-                    <FTextField field={section.getPersonNumber()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.personNumber, value)} />
-                    <FTextField field={section.getUnitNumber()} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.unitNumber, value)} />
+                    <FTextField field={section.getPersonNumber()} width={90} borderEdges={["top", "left"]} disabled onChange={(value) => binding.setValue(section.personNumber, value)} />
+                    <FTextField field={section.getUnitNumber()} width={80} borderEdges={["top", "left"]} disabled onChange={(value) => binding.setValue(section.unitNumber, value)} />
                     <FTextField field={section.getCrashReportNumber()} width={240} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
                 </FFormStackPanel>
                 <FBorder borderEdges={["top", "left", "right"]}>

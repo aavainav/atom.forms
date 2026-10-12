@@ -48,6 +48,7 @@ function stubForm(mode: FormMode = "editable", status: FormStatus = "draft"): Fo
         getPages: () => [],
         getPagesFor: () => [],
         history: [],
+        numberPages() { return this; },
         setMode: (next: FormMode) => ({ ...form, mode: next })
     };
 

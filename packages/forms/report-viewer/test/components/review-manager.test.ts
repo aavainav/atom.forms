@@ -38,7 +38,8 @@ function mount(options: IMountOptions = {}) {
         status: "inReview",
         getFieldPlacements: () => new Map(),
         getPages: () => [],
-        getPagesFor: () => []
+        getPagesFor: () => [],
+        numberPages() { return this; }
     } as unknown as FormModel<any>);
 
     // the report viewer form holds the user and the comments on the controller before this mounts

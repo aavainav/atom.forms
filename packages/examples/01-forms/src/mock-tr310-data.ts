@@ -144,7 +144,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
 
                 passengers: [
                     {
-                        personNumber: "3",
+                        personNumber: "2",
                         unitNumber: "1",
                         nameAndAddress: "Whitfield, Alice - 902 Rosewood Dr, Columbia SC",
                         dateOfBirth: "1990-11-02",
@@ -164,7 +164,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
                 personOfficerCjaNumber: "0000"
             },
             {
-                personHeaderPersonNumber: "2",
+                personHeaderPersonNumber: "3",
                 personHeaderUnitId: "unit-2",
                 personHeaderUnitNumber: "2",
                 personHeaderPersonType: { value: "1", description: "MV DRIVER" },

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { FieldModel, TValueType } from "../../src/models/field";
 import type { PageCollection } from "../../src/models/page-collection";
@@ -54,6 +54,25 @@ describe("FormModel", () => {
         it("creates every field on every section, at its type's default", () => {
             expect(getFieldValue(form, violatorSection, violatorFields.firstName).getValue()).toBe("");
             expect(getFieldValue(form, chargeSection, chargeFields.fineAmount).getValue()).toBeNull();
+        });
+    });
+
+    describe("numberPages", () => {
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        /** A form whose pages carry no numbers has nothing to write. */
+        it("hands back the same form, numbering nothing", () => {
+            expect(form.numberPages()).toBe(form);
+        });
+
+        it("is asked once the pages are made, so a new form opens numbered", async () => {
+            const numberPages = vi.spyOn(FormModel.prototype, "numberPages");
+
+            const created = await createTestForm();
+
+            expect(numberPages.mock.contexts.at(-1)).toBe(created);
         });
     });
 

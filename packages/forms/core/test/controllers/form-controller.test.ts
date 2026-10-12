@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ActivityEventArgs } from "../../src/controllers/controller-activity";
 import { ControllerManager } from "../../src/controllers/controller-manager";
@@ -413,6 +413,17 @@ describe("FormController", () => {
 
             expect(controller.form).not.toBe(before);
             expect(raised).toBe(1);
+        });
+
+        /** An answer can move the numbers after it, so every change is numbered before it is published. */
+        it("numbers the form each update produces, and publishes what that answers", () => {
+            const numbered = controller.form.setStatus("issued");
+            const numberPages = vi.spyOn(TestCitationForm.prototype, "numberPages").mockReturnValue(numbered);
+
+            setFirstName("Dana");
+            numberPages.mockRestore();
+
+            expect(controller.form).toBe(numbered);
         });
 
         /** The models are immutable, so an update that changed nothing returns the same instance and publishes nothing. */

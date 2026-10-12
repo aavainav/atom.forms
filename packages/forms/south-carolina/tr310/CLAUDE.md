@@ -154,7 +154,15 @@ builds the link once as `personUnitLink` (`isPaired`: every person has a unit), 
 the rules follow it from either side through core's `getLinkedPages` (see core's *Page links*). `initialize()` links the
 first person to the first unit, as a new report opens with one of each. Adding a person adds their unit, linked, and
 deleting either removes both; only the person page offers Add Page. A person page added from data with no link is
-unlinked, and the rule says so. Auto-numbering is still to come.
+unlinked, and the rule says so.
+
+**Person # and Unit # are numbered by the form** (`TR310FormModel.numberPages`, core's hook), and their boxes are
+closed. Each person page takes the next person number, then its filled passenger rows do (a row counts once any answer
+but its numbers is given), all in that page's unit: driver 1 in unit 1, their passengers 2, 3 and 4, then the next
+person 5 in unit 2. A unit takes its pair's place, in person order, so the numbers rise along the woven tabs even for a
+record that lists its units out of step; a unit linked to no one comes after the pairs. The narrative page's additional
+passengers are numbered after everyone, and their Unit # stays the officer's to type (`PassengerRows`'
+`canTypeUnitNumber`), since their unit can't be told from where they sit. Deleting a pair closes the gap.
 
 ## `getCrashData()` vs `ITR310Data`
 

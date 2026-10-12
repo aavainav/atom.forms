@@ -33,6 +33,9 @@ async function mount() {
     return { container, section };
 }
 
+/** The input rendered for a field, by its id. */
+const inputFor = (id: string | undefined) => document.getElementById(id!) as HTMLInputElement;
+
 afterEach(() => {
     mounted.splice(0).forEach(unmount => unmount());
 });
@@ -43,5 +46,12 @@ describe("UnitHeaderSection", () => {
         const { container, section } = await mount();
 
         expect(getRenderedHiddenFieldIds(container, section)).toEqual([]);
+    });
+
+    /** The form numbers its units. */
+    it("shows the Unit # closed to typing", async () => {
+        const { section } = await mount();
+
+        expect(inputFor(section.getUnitNumber().id).disabled).toBe(true);
     });
 });

@@ -28,7 +28,9 @@ export function stubForm(data: object = {}, options: IStubFormOptions = {}): For
         mapper: hasMapper ? { extract: () => data, populate: () => { throw new Error("not used"); } } : undefined,
         getIsDirty: () => isDirty,
         getRuleCollection: () => new RuleCollection([]),
-        getPagesFor: () => [{}]
+        getPagesFor: () => [{}],
+        // a form with no numbers hands itself back, as the controller asks after every update
+        numberPages() { return this; }
     } as unknown as FormModel<any>;
 }
 

@@ -290,6 +290,14 @@ Rules follow it with `LinkedPageCondition(link, condition)`, which reads its con
 linked page, so a unit field is that unit's and not the first unit page's (`RuleContext.getField`'s fallback). A page
 linked to nothing never satisfies it, so its gated rules stay quiet until `LinkedPageRule` has had the link put right.
 
+**Numbered pages.** `FormModel.numberPages()` writes the numbers a form gives its pages and people from where they sit
+now -- a crash report's Person # and Unit #. It does nothing here; a form whose pages carry numbers overrides it (the
+TR-310 does), since each form counts differently. Core asks it after `initialize`, after `populate` (so numbers in a
+saved record or a preset never stick) and after every `FormController.update` (since an answer can move the numbers
+after it). An override must write only a number that changes and hand back the same instance otherwise, or every update
+would publish. The number boxes are closed in the components (`FTextField`'s `disabled`), so no section unlock can
+reopen them.
+
 ## Validation
 
 `Rule` (abstract) → `FieldRule` (bound to one `FieldDefinition`) → the concrete rules. `Rule.when(condition)`

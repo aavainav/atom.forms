@@ -17,7 +17,9 @@ export function createStubForm({ lockedPageSets = [], mode = "editable" }: IStub
         getChildDefinitions: () => definitions,
         id: "form-1",
         isPageSetLocked: (definition: { name: string }) => lockedPageSets.includes(definition.name),
-        mode
+        mode,
+        // a form with no numbers hands itself back, as the controller asks after every update
+        numberPages() { return this; }
     } as unknown as FormModel<any>;
 }
 

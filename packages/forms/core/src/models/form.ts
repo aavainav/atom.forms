@@ -135,6 +135,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     lockPageSet(pageDefinition: PageDefinition): this;
     /** Returns a form in which the section's fields are closed on every page, including a page added later, and stay closed. */
     lockSection(sectionDefinition: SectionDefinition | SectionCollectionDefinition): this;
+    /** Writes the numbers a form gives its pages and people, from where they sit now. Does nothing here; a form whose pages carry numbers overrides it, writing only a number that changes, so a form already numbered comes back as itself. Called after `initialize`, after `populate`, and after every form controller update. */
+    numberPages(): this;
     /** Returns a new form with the given data applied through its own mapper. A form without a mapper returns itself unchanged. */
     populate(input: IPopulateData<IReportData>): FormModel<TData> | Promise<FormModel<TData>>;
     /** Removes the page at the specified index from the page collection for the specified page definition. */
@@ -180,7 +182,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
             form = form.addPage(page, pageDefinition);
         }
 
-        return form;
+        return form.numberPages();
     }
 
     public async applyVariant(id: string): Promise<this> {
@@ -386,6 +388,10 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return withChanges(closed, { lockedSections: new Set([...this.lockedSections, sectionDefinition.id]) });
     }
 
+    public numberPages(): this {
+        return this;
+    }
+
     public populate(input: IPopulateData<IReportData>): FormModel<TData> | Promise<FormModel<TData>> {
         if (!this.mapper) {
             return this;
@@ -397,7 +403,10 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
             ? withChanges(form, { readOnlyFields: mergeReadOnlyFields(this.readOnlyFields, <ReadOnlyFields<TData>>input.readOnlyFields) })
             : form;
 
-        return populated instanceof Promise ? populated.then(remember) : remember(populated);
+        // numbered last, so numbers in the data never stick
+        const finish = (form: FormModel<TData>): FormModel<TData> => remember(form).numberPages();
+
+        return populated instanceof Promise ? populated.then(finish) : finish(populated);
     }
 
     public removePage(index: number, pageDefinition: PageDefinition): this {

@@ -393,7 +393,8 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
 
     public update({ reason, update }: IFormUpdateOptions<TForm>): void {
         const current = this.form;
-        const form = update(current);
+        // numbered after every change, since an answer can move the numbers after it
+        const form = update(current).numberPages();
 
         // the models are immutable, so an update that changed nothing returns the same instance and need not be published
         if (form === current) {

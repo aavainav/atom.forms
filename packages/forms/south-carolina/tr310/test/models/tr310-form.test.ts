@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
+import { ControllerManager, PageDefinition } from "@forms/core";
 
+import { ITR310Data } from "../../src/mapping/tr310-data";
 import { TR310Mapper } from "../../src/mapping/tr310-mapper";
+import { AdditionalPassengersSectionModel } from "../../src/models/narrative-page/additional-passengers-section";
+import { PassengersSectionModel } from "../../src/models/person-page/passengers-section";
+import { PersonPageModel } from "../../src/models/person-page/person-page";
+import { TR310FormModel } from "../../src/models/tr310-form";
 import { createForm } from "../fixtures/form";
 
 describe("TR310FormModel", () => {
@@ -62,6 +68,129 @@ describe("TR310FormModel", () => {
             const [person] = form.getPersonPages();
 
             expect(form.getLinkedPages(form.pageLinks[0], person)).toEqual([form.getUnitPages()[0]]);
+        });
+    });
+
+    describe("numbering", () => {
+        /** Each person page's Person # and Unit #, in page order. */
+        const persons = (form: TR310FormModel) => form.getPersonPages().map(page => {
+            const header = page.getPersonHeaderSection();
+            return [header.getPersonNumber().getValue(), header.getUnitNumber().getValue()];
+        });
+
+        /** Each unit page's Unit #, in page order. */
+        const units = (form: TR310FormModel) => form.getUnitPages().map(page => page.getUnitHeaderSection().getUnitNumber().getValue());
+
+        /** Each passenger row's Person # and Unit # on the person page at `index`. */
+        const passengers = (form: TR310FormModel, index: number) => form.getPersonPages()[index].getPassengersSection().getSections<PassengersSectionModel>()
+            .map(row => [row.getPersonNumber().getValue(), row.getUnitNumber().getValue()]);
+
+        /** Populates a new report with the data, laid over what the report itself holds, as a saved record or a preset would be. */
+        async function populate(data: ITR310Data): Promise<TR310FormModel> {
+            const form = await createForm();
+            return await form.populate({ data: { ...form.extractData(), ...data } }) as TR310FormModel;
+        }
+
+        /** Loads a new report into controllers, as the viewer does, so every change is numbered. */
+        async function load() {
+            const controller = new ControllerManager().loadForm(await createForm());
+
+            /** Types a passenger's name into a row on the person page at `index`. */
+            const fillPassenger = (index: number, row: number, name: string): void => {
+                const page = controller.form.getPersonPages()[index];
+                controller.getPageBinding(page.getDefinition<PageDefinition<PersonPageModel>>(), page.id!)
+                    .getSectionCollection(page.passengersSection).getSection(row)
+                    .setValue(page.getPassengersSection().getSections<PassengersSectionModel>()[row].nameAndAddress, name);
+            };
+
+            return { controller, fillPassenger };
+        }
+
+        it("opens a new report as Person 1 in Unit 1", async () => {
+            const form = await createForm();
+
+            expect(persons(form)).toEqual([["1", "1"]]);
+            expect(units(form)).toEqual(["1"]);
+        });
+
+        it("numbers a pair as it is added, and closes the gap when one is removed", async () => {
+            const { controller } = await load();
+            await controller.addPage(controller.form.personPage);
+            await controller.addPage(controller.form.personPage);
+
+            expect(persons(controller.form)).toEqual([["1", "1"], ["2", "2"], ["3", "3"]]);
+
+            await controller.removePage(controller.form.personPage, controller.form.getPersonPages()[1].id!);
+
+            expect(persons(controller.form)).toEqual([["1", "1"], ["2", "2"]]);
+            expect(units(controller.form)).toEqual(["1", "2"]);
+        });
+
+        /** Passengers are people too, numbered after their own person, in their person's unit. */
+        it("numbers a filled passenger row after its person, moving the next person up", async () => {
+            const { controller, fillPassenger } = await load();
+            await controller.addPage(controller.form.personPage);
+
+            fillPassenger(0, 0, "Alice Whitfield");
+
+            expect(passengers(controller.form, 0)).toEqual([["2", "1"], ["", ""], ["", ""], ["", ""]]);
+            expect(persons(controller.form)).toEqual([["1", "1"], ["3", "2"]]);
+        });
+
+        it("blanks a passenger row's numbers when it is emptied, moving the next person back", async () => {
+            const { controller, fillPassenger } = await load();
+            await controller.addPage(controller.form.personPage);
+            fillPassenger(0, 0, "Alice Whitfield");
+
+            fillPassenger(0, 0, "");
+
+            expect(passengers(controller.form, 0)[0]).toEqual(["", ""]);
+            expect(persons(controller.form)).toEqual([["1", "1"], ["2", "2"]]);
+        });
+
+        /** A record from elsewhere can list its units out of step with its persons. */
+        it("numbers units by their pairs, not by where they are kept", async () => {
+            const form = await populate({
+                    persons: [{ personHeaderUnitId: "unit-b" }, { personHeaderUnitId: "unit-a" }],
+                    units: [{ unitHeaderUnitId: "unit-a" }, { unitHeaderUnitId: "unit-b" }]
+                });
+
+            expect(persons(form)).toEqual([["1", "1"], ["2", "2"]]);
+            expect(units(form)).toEqual(["2", "1"]);
+        });
+
+        it("numbers a unit linked to no one after the pairs, and leaves an unlinked person's Unit # blank", async () => {
+            const form = await populate({
+                    persons: [{ personHeaderUnitId: "unit-b" }, { personHeaderUnitId: "" }],
+                    units: [{ unitHeaderUnitId: "unit-a" }, { unitHeaderUnitId: "unit-b" }]
+                });
+
+            expect(persons(form)).toEqual([["1", "1"], ["2", ""]]);
+            expect(units(form)).toEqual(["2", "1"]);
+        });
+
+        it("numbers the additional passengers after everyone, keeping the Unit # the officer typed", async () => {
+            const form = await populate({
+                    persons: [{ passengers: [{ nameAndAddress: "Alice Whitfield" }] }],
+                    additionalPassengers: [{ nameAndAddress: "Sam Rivera", unitNumber: "1" }]
+                });
+            const [row] = form.getNarrativePage().getAdditionalPassengersSection().getSections<AdditionalPassengersSectionModel>();
+
+            expect(row.getPersonNumber().getValue()).toBe("3");
+            expect(row.getUnitNumber().getValue()).toBe("1");
+        });
+
+        it("writes over numbers a record or preset brings", async () => {
+            const form = await populate({ persons: [{ personHeaderPersonNumber: "9", personHeaderUnitNumber: "7" }], units: [{ unitHeaderUnitNumber: "7" }] });
+
+            expect(persons(form)).toEqual([["1", "1"]]);
+            expect(units(form)).toEqual(["1"]);
+        });
+
+        it("hands back the same form when nothing has moved", async () => {
+            const form = await createForm();
+
+            expect(form.numberPages()).toBe(form);
         });
     });
 });
