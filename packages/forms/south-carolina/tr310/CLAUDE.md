@@ -240,7 +240,15 @@ dynamic-`load` definition in `tr310ValueLists` → `get*Options` on `ITR310Servi
 
 **Add a section**: schema section + fields → `src/models/<page>/<name>-section.ts` → the page model
 (`readonly xSection` + `getXSection()`) → `src/components/<page>/<name>-section.tsx` → render it in the page
-component → an `extract`/`populate` pair in the mapper's per-page block.
+component → an `extract`/`populate` pair in the mapper's per-page block → a component test.
+
+**Test a section component** with [test/fixtures/section.ts](test/fixtures/section.ts): `mountSection` (or
+`mountRows` for a collection, `mountPage` for a page) draws it over a real form through a real form controller, with
+every coded box offered one option (`lists` names others by service method). `expectEveryBoxWritesItsField` then
+fills in each box in field order and checks it changed its own field and no other, so a box wired to the wrong field
+fails; a number box the form writes goes in `closed`. Add a test of its own only for behavior beyond the boxes, such
+as a box shut until another is answered. The fixture raises the test timeout, since a whole section re-renders for
+every box.
 
 **Add a page type**: page model + its sections → `DefinitionFactory.page` in the schema → `TR310FormModel`
 (`readonly xPage`, `getXPageCollection()`, and `getXPages()` if it repeats) → a group in `tr310-form.tsx` → for a

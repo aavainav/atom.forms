@@ -2,68 +2,70 @@ import {
     defineFields,
     IPageLink,
     ISchema,
+    BooleanFieldModel,
     DefinitionFactory,
+    ExternalFieldModel,
     FieldDefinition,
     FormDefinition,
+    HiddenFieldModel,
+    NumberFieldModel,
+    OptionFieldModel,
     PageDefinition,
     RuleCollection,
     Schema,
     SectionCollectionDefinition,
     SectionDefinition,
-    BooleanFieldModel,
-    ExternalFieldModel,
-    HiddenFieldModel,
-    NumberFieldModel,
-    OptionFieldModel,
     StringFieldModel
 } from "@forms/core";
-import { createRuleCollection } from "./tr310-rules";
+
 import { TR310FormModel } from "./tr310-form";
-import { CollisionPageModel } from "./collision-page/collision-page";
-import { HeaderSectionModel } from "./collision-page/header-section";
-import { CollisionSectionModel } from "./collision-page/collision-section";
-import { RouteSectionModel } from "./collision-page/route-section";
-import { BaseIntersectionSectionModel } from "./collision-page/base-intersection-section";
-import { SecondIntersectionSectionModel } from "./collision-page/second-intersection-section";
-import { CoordinatesSectionModel } from "./collision-page/coordinates-section";
-import { TrafficwaySectionModel } from "./collision-page/trafficway-section";
+import { createRuleCollection } from "./tr310-rules";
+
 import { BarrierSectionModel } from "./collision-page/barrier-section";
-import { ConditionsSectionModel } from "./collision-page/conditions-section";
-import { HarmfulEventSectionModel } from "./collision-page/harmful-event-section";
-import { JunctionSectionModel } from "./collision-page/junction-section";
-import { WorkZoneSectionModel } from "./collision-page/work-zone-section";
-import { WitnessSectionModel } from "./collision-page/witness-section";
+import { BaseIntersectionSectionModel } from "./collision-page/base-intersection-section";
 import { CollisionOfficerSectionModel } from "./collision-page/collision-officer-section";
-import { PersonPageModel } from "./person-page/person-page";
-import { PersonHeaderSectionModel } from "./person-page/person-header-section";
-import { PersonSectionModel } from "./person-page/person-section";
-import { DriverLicenseSectionModel } from "./person-page/driver-license-section";
-import { DriverActionsSectionModel } from "./person-page/driver-actions-section";
-import { OccupantSectionModel } from "./person-page/occupant-section";
-import { NonMotoristSectionModel } from "./person-page/non-motorist-section";
-import { InjurySectionModel } from "./person-page/injury-section";
-import { SafetyEquipmentSectionModel } from "./person-page/safety-equipment-section";
+import { CollisionPageModel } from "./collision-page/collision-page";
+import { CollisionSectionModel } from "./collision-page/collision-section";
+import { ConditionsSectionModel } from "./collision-page/conditions-section";
+import { CoordinatesSectionModel } from "./collision-page/coordinates-section";
+import { HarmfulEventSectionModel } from "./collision-page/harmful-event-section";
+import { HeaderSectionModel } from "./collision-page/header-section";
+import { JunctionSectionModel } from "./collision-page/junction-section";
+import { RouteSectionModel } from "./collision-page/route-section";
+import { SecondIntersectionSectionModel } from "./collision-page/second-intersection-section";
+import { TrafficwaySectionModel } from "./collision-page/trafficway-section";
+import { WitnessSectionModel } from "./collision-page/witness-section";
+import { WorkZoneSectionModel } from "./collision-page/work-zone-section";
+import { AdditionalPassengersSectionModel } from "./narrative-page/additional-passengers-section";
+import { DiagramSectionModel } from "./narrative-page/diagram-section";
+import { NarrativeHeaderSectionModel } from "./narrative-page/narrative-header-section";
+import { NarrativeOfficerSectionModel } from "./narrative-page/narrative-officer-section";
+import { NarrativePageModel } from "./narrative-page/narrative-page";
+import { NarrativeSectionModel } from "./narrative-page/narrative-section";
 import { AlcoholDrugsSectionModel } from "./person-page/alcohol-drugs-section";
+import { DriverActionsSectionModel } from "./person-page/driver-actions-section";
+import { DriverLicenseSectionModel } from "./person-page/driver-license-section";
+import { InjurySectionModel } from "./person-page/injury-section";
+import { NonMotoristSectionModel } from "./person-page/non-motorist-section";
+import { OccupantSectionModel } from "./person-page/occupant-section";
 import { PassengersSectionModel } from "./person-page/passengers-section";
+import { PersonHeaderSectionModel } from "./person-page/person-header-section";
 import { PersonOfficerSectionModel } from "./person-page/person-officer-section";
-import { UnitPageModel } from "./unit-page/unit-page";
-import { UnitHeaderSectionModel } from "./unit-page/unit-header-section";
-import { VehicleSectionModel } from "./unit-page/vehicle-section";
+import { PersonPageModel } from "./person-page/person-page";
+import { PersonSectionModel } from "./person-page/person-section";
+import { SafetyEquipmentSectionModel } from "./person-page/safety-equipment-section";
+import { DamageSectionModel } from "./unit-page/damage-section";
+import { EventsSectionModel } from "./unit-page/events-section";
 import { InsuranceSectionModel } from "./unit-page/insurance-section";
 import { OwnerSectionModel } from "./unit-page/owner-section";
-import { TravelSectionModel } from "./unit-page/travel-section";
-import { DamageSectionModel } from "./unit-page/damage-section";
-import { UnitTypeSectionModel } from "./unit-page/unit-type-section";
-import { EventsSectionModel } from "./unit-page/events-section";
 import { RoadwaySectionModel } from "./unit-page/roadway-section";
-import { ViolationsSectionModel } from "./unit-page/violations-section";
+import { TravelSectionModel } from "./unit-page/travel-section";
+import { UnitHeaderSectionModel } from "./unit-page/unit-header-section";
 import { UnitOfficerSectionModel } from "./unit-page/unit-officer-section";
-import { NarrativePageModel } from "./narrative-page/narrative-page";
-import { NarrativeHeaderSectionModel } from "./narrative-page/narrative-header-section";
-import { NarrativeSectionModel } from "./narrative-page/narrative-section";
-import { DiagramSectionModel } from "./narrative-page/diagram-section";
-import { AdditionalPassengersSectionModel } from "./narrative-page/additional-passengers-section";
-import { NarrativeOfficerSectionModel } from "./narrative-page/narrative-officer-section";
+import { UnitPageModel } from "./unit-page/unit-page";
+import { UnitTypeSectionModel } from "./unit-page/unit-type-section";
+import { VehicleSectionModel } from "./unit-page/vehicle-section";
+import { ViolationsSectionModel } from "./unit-page/violations-section";
 
 export interface ITR310FormSchema extends ISchema {
     readonly collisionPage: PageDefinition<CollisionPageModel>;

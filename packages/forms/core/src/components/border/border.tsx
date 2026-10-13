@@ -32,6 +32,7 @@ function getBorderEdges(edges: FBorderEdges): Record<FBorderEdge, boolean> {
     return map;
 }
 
+/** Defines the forms border component. */
 export default function FBorder({ 
     border = "visible", 
     borderEdges = "all", 
