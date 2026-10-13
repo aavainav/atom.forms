@@ -316,7 +316,7 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
                 onResult?.(result);
             }
         });
-    }, [converter, onChange, onInput, applyFilter, async, onResult, onClear]);
+    }, [applyFilter, async, converter, onChange, onClear, onInput, onResult]);
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
         const target = event.target;

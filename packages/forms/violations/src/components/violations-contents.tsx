@@ -55,7 +55,7 @@ export function ViolationsContents({ catalogItem, controllers, onClose, onError 
             onError?.("The violations could not be loaded.");
             return [];
         }
-    }, [binding, violationService, onError]);
+    }, [binding, onError, violationService]);
 
     const toggle = useCallback((id: string, applied: ReadonlySet<string>) => {
         // a violation already on the citation is ticked and locked, and is taken off only by deleting its page

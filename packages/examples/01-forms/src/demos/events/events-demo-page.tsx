@@ -79,7 +79,7 @@ export default function EventsDemoPage(): React.JSX.Element {
         // keeping the history brings the audit and comment writes, and the review panel with them
         const manager = createExampleDataManager(identity, searchParams, setSearchParams, true);
         return manager && logDataManager(manager, (name, payload) => log("Data manager", name, payload));
-    }, [searchParams, log]);
+    }, [log, searchParams]);
 
     // the controllers: whole-form events, what each change was, and the controllers that make them up
     useEffect(() => {
@@ -112,7 +112,7 @@ export default function EventsDemoPage(): React.JSX.Element {
         ];
 
         return () => listeners.forEach(listener => listener.remove());
-    }, [auditService, modalService, notificationService, presetSelectorService, reviewService, themeService, validationService, log]);
+    }, [auditService, log, modalService, notificationService, presetSelectorService, reviewService, themeService, validationService]);
 
     // the component handle, once the form has loaded; the audit controller can be reached only then too
     useEffect(() => {

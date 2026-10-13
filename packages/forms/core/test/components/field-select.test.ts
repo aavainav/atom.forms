@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, MockInstance } from "vitest";
 import { mount as mountElement, settle, waitFor } from "@common/testing";
 
 import FFieldSelect from "../../src/components/field-select/field-select";
@@ -212,6 +212,76 @@ describe("FFieldSelect", () => {
             await settle();
 
             expect(load).toHaveBeenLastCalledWith("GA");
+        });
+    });
+
+    describe("a list that fails to load", () => {
+        const offline = new Error("offline");
+        let consoleError: MockInstance<typeof console.error>;
+
+        /** The menu's failure message, if it shows one. */
+        const failure = (select: ReturnType<typeof mount>) => select.container.querySelector(".f-field-select__load-failed");
+        const tryAgain = (select: ReturnType<typeof mount>) => failure(select)!.querySelector("button")!;
+
+        beforeEach(() => {
+            consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
+        });
+
+        afterEach(() => {
+            consoleError.mockRestore();
+        });
+
+        it("says it couldn't load, rather than loading for good, and logs why", async () => {
+            const select = mount({ options: vi.fn(async () => { throw offline; }) });
+
+            await open(select);
+
+            expect(failure(select)?.textContent).toContain("Couldn't load options.");
+            expect(select.menu().textContent).not.toContain("Loading...");
+            expect(consoleError).toHaveBeenCalledWith(expect.any(String), offline);
+        });
+
+        it("loads again when asked to try again", async () => {
+            const load = vi.fn<() => Promise<IOptionValue[]>>().mockRejectedValueOnce(offline).mockResolvedValue(options);
+            const select = mount({ options: load });
+            await open(select);
+
+            act(() => tryAgain(select).click());
+            await settle();
+
+            expect(load).toHaveBeenCalledTimes(2);
+            expect(failure(select)).toBeNull();
+            expect(select.optionTexts()).toEqual(["A - Alpha", "B - Bravo", "C - Charlie"]);
+        });
+
+        it("loads again when the menu is closed and opened again", async () => {
+            const load = vi.fn<() => Promise<IOptionValue[]>>().mockRejectedValueOnce(offline).mockResolvedValue(options);
+            const select = mount({ options: load });
+            await open(select);
+
+            await open(select); // closes it
+            await open(select);
+
+            expect(load).toHaveBeenCalledTimes(2);
+            expect(select.optionTexts()).toEqual(["A - Alpha", "B - Bravo", "C - Charlie"]);
+        });
+
+        it("shows the failure, not the last parent's list, when a dependent list fails to reload", async () => {
+            const load = vi.fn(async (parentValue?: string) => {
+                if (parentValue === "GA") {
+                    throw offline;
+                }
+
+                return options;
+            });
+            const select = mount({ options: load, parentValue: "SC" });
+            await open(select);
+
+            select.render({ options: load, parentValue: "GA" });
+            await settle();
+
+            expect(select.optionTexts()).toEqual([]);
+            expect(failure(select)).not.toBeNull();
         });
     });
 

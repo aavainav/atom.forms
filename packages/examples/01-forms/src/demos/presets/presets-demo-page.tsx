@@ -88,7 +88,7 @@ export default function PresetsDemoPage(): React.JSX.Element {
                 setPresetChanges(current => current + 1);
             }
         };
-    }, [demoForm, start, session]);
+    }, [demoForm, session, start]);
 
     useEffect(() => {
         let isCurrent = true;

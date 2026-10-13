@@ -111,6 +111,8 @@ export default function FFieldSelect({
     const [hasOpened, setHasOpened] = useState(false);
     const [loadedOptions, setLoadedOptions] = useState<Array<IOptionValue>>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [loadFailed, setLoadFailed] = useState(false);
+    const [loadAttempt, setLoadAttempt] = useState(0);
     const [searchTerm, setSearchTerm] = useState("");
 
     const toggleRef = useRef<HTMLDivElement>(null);
@@ -125,6 +127,7 @@ export default function FFieldSelect({
 
         let isMounted = true;
         setIsLoading(true);
+        setLoadFailed(false);
 
         const loadOptions = Array.isArray(options) ? Promise.resolve(options) : options(parentValue);
 
@@ -133,10 +136,19 @@ export default function FFieldSelect({
                 setLoadedOptions(resolved);
                 setIsLoading(false);
             }
+        }, error => {
+            console.error("The select's options failed to load.", error);
+
+            if (isMounted) {
+                // a list loaded for another parent value is not this one's
+                setLoadedOptions([]);
+                setLoadFailed(true);
+                setIsLoading(false);
+            }
         });
 
         return () => { isMounted = false; };
-    }, [hasOpened, options, parentValue]);
+    }, [hasOpened, loadAttempt, options, parentValue]);
 
     const destroyPopper = useCallback((): void => {
         if (popperRef.current) {
@@ -158,9 +170,14 @@ export default function FFieldSelect({
     }, [destroyPopper]);
 
     const toggleMenu = useCallback((): void => {
+        // opening again after a failed load tries it again
+        if (!isOpen && loadFailed) {
+            setLoadAttempt(attempt => attempt + 1);
+        }
+
         setHasOpened(true);
         setIsOpen(current => !current);
-    }, []);
+    }, [isOpen, loadFailed]);
 
     // create the popper instance once the menu is open and its elements exist
     useEffect(() => {
@@ -201,7 +218,7 @@ export default function FFieldSelect({
             document.removeEventListener("click", onDocumentClick, eventListenerOptions);
             document.removeEventListener("focusin", onFocusIn, eventListenerOptions);
         };
-    }, [isOpen, closeMenu]);
+    }, [closeMenu, isOpen]);
 
     const filteredOptions = useMemo(() => {
         const query = searchTerm.trim().toLowerCase();
@@ -255,7 +272,7 @@ export default function FFieldSelect({
                     variant="none"
                     onClick={toggleMenu}
                 >
-                    <span className={buildClasses("fw-bold", selectedOptions.length === 0 ? "text-muted f-field-select__placeholder" : "")}>{title}</span>
+                    <span className={selectedOptions.length === 0 ? "text-muted f-field-select__placeholder" : "fw-bold"}>{title}</span>
                 </FButton>
             </div>
             <div
@@ -282,6 +299,11 @@ export default function FFieldSelect({
                 <div className="f-field-select__options">
                     {isLoading ? (
                         <small className="text-muted fst-italic px-2">Loading...</small>
+                    ) : loadFailed ? (
+                        <div className="f-field-select__load-failed">
+                            <small className="text-danger">Couldn't load options.</small>
+                            <FButton variant="outline-secondary" size="small" text="Try again" onClick={() => setLoadAttempt(attempt => attempt + 1)} />
+                        </div>
                     ) : visibleOptions.length > 0 ? (
                         visibleOptions.map((option, index) => (
                             <a

@@ -9,6 +9,11 @@
     box-shadow: 0 0 0 0.25rem color.change(variables.$primary, $alpha: 0.25) !important;
 }
 
+// a hint, not an answer, so it stays out of the input's bold
+.f-field-input.form-control::placeholder {
+    font-weight: normal;
+}
+
 .f-field-input.form-control.is-invalid {
     box-shadow: 0 0 0 0.25rem color.change(variables.$danger, $alpha: 0.25);
 }

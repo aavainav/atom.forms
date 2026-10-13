@@ -56,4 +56,13 @@
     .f-field-select__more {
         font-size: variables.$font-size-6;
     }
+
+    // the message over its button
+    .f-field-select__load-failed {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: variables.$padding-xs;
+        padding: variables.$padding-xs variables.$padding-md;
+    }
 }

@@ -149,7 +149,7 @@ export default function WorkflowDemoPage(): React.JSX.Element {
                 setSavedComments(next.length);
             }
         };
-    }, [demoForm, arrival, session]);
+    }, [arrival, demoForm, session]);
 
     /** Puts the report back as it first arrived, forgetting what was kept for it. */
     const startOver = (nextForm: DemoForm = formKey, nextArrival: FormStatus = arrival): void => {

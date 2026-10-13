@@ -87,7 +87,7 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
         const active = activeEntry && { formId: form.id, page: activeEntry.group.pageDefinition.name, pageOrdinal: form.getPagesFor(activeEntry.group.pageDefinition).indexOf(activeEntry.page) };
 
         navigationController.setActivePage(printState ? undefined : activePageId, active);
-    }, [navigationController, activePageId, printState]);
+    }, [activePageId, navigationController, printState]);
 
     React.useEffect(() => {
         if (!navigationTarget) {
@@ -104,7 +104,7 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
         }
 
         navigationController.clear();
-    }, [navigationTarget, navigationController]);
+    }, [navigationController, navigationTarget]);
 
     if (printState) {
         // rendered flat so a print has every page at once; add and delete stay with the tabs

@@ -53,7 +53,7 @@ export default function ReviewManager({ controllers, dataManager, onError }: IRe
         const listener = review.onChanged(() => void save());
 
         return () => listener.remove();
-    }, [review, onError]);
+    }, [onError, review]);
 
     return <ReviewLayer controllers={controllers} showModal={options => modalService.showModal(options)} />;
 }

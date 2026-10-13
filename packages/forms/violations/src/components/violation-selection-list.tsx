@@ -72,7 +72,7 @@ export function ViolationSelectionList({ applied, controller, favorites, maxSele
 
     const matches = useMemo(
         () => sortFavoritesFirst(filter(violations, searchTerm, category), favorites),
-        [violations, searchTerm, category, favorites]);
+        [category, favorites, searchTerm, violations]);
     const visible = matches.slice(0, maxVisibleItems);
     const isSelectionFull = applied.size + selected.size >= maxSelected;
 

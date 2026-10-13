@@ -63,14 +63,14 @@ export function PresetsContents({ controllers, dataManager, onClose, onError }: 
     // what the report holds, read once for each form it is, since the save step lists all of it and is rendered for every keystroke of a name
     const current = useMemo(() => form.extractData(), [form]);
     const preset = presets.find(entry => entry.id === selected);
-    const plan = useMemo(() => preset && presetService.plan(preset, current, form.readOnlyFields, overwrite), [preset, presetService, current, form, overwrite]);
+    const plan = useMemo(() => preset && presetService.plan(preset, current, form.readOnlyFields, overwrite), [current, form, overwrite, preset, presetService]);
     // what the save step lists is worked out only while it is showing, since on a large report it runs to hundreds of rows
-    const groups = useMemo(() => isSaving ? presetService.getSavableGroups(current, form.readOnlyFields) : [], [isSaving, presetService, current, form]);
-    const lists = useMemo(() => isSaving ? presetService.getPageLists(current) : [], [isSaving, presetService, current]);
+    const groups = useMemo(() => isSaving ? presetService.getSavableGroups(current, form.readOnlyFields) : [], [current, form, isSaving, presetService]);
+    const lists = useMemo(() => isSaving ? presetService.getPageLists(current) : [], [current, isSaving, presetService]);
     // a preset for another variant of the form is listed but cannot be chosen, and says which it is for
     const unavailable = useMemo(() => new Map(presets
         .filter(entry => !presetService.fitsVariant(entry, form))
-        .map(entry => [entry.id, describeVariants(entry, form)])), [presets, presetService, form]);
+        .map(entry => [entry.id, describeVariants(entry, form)])), [form, presets, presetService]);
     const blocker = getSaveBlocker(draft);
     const canApply = !!plan && (plan.fields.length > 0 || plan.pages.length > 0) && !isApplying;
 

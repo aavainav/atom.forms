@@ -178,7 +178,7 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
     useEffect(() => {
         controller.setConfirmDeletePage(confirmDeletePage);
         return () => controller.setConfirmDeletePage(undefined);
-    }, [controller, confirmDeletePage]);
+    }, [confirmDeletePage, controller]);
 
     // a drop replaces the whole record, so the officer is asked before one already there is replaced
     const confirmDropReplace = useCallback(({ current, next, type }: IReplaceRecord) => new Promise<boolean>(resolve =>
@@ -194,7 +194,7 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
 
         dragAndDrop.setConfirmReplace(confirmDropReplace);
         return () => dragAndDrop.setConfirmReplace(undefined);
-    }, [formControllers, confirmDropReplace]);
+    }, [confirmDropReplace, formControllers]);
 
     // the host's third-party editors open for the form's external fields; with none, those fields show their picture only
     useEffect(() => {
@@ -202,7 +202,7 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
 
         externalEditor.setOpener(request => externalEditorService.open(request), externalEditorService.editors);
         return () => externalEditor.setOpener(undefined);
-    }, [formControllers, externalEditorService]);
+    }, [externalEditorService, formControllers]);
 
     return (
         <>

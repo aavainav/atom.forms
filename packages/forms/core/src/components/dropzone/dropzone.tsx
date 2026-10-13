@@ -135,7 +135,7 @@ export default function FDropzone({ binding, controller, dropzone, title, childr
         title: title ?? sectionDefinition.title,
         type: dropzone.type,
         fill: item => fillRef.current(item)
-    }), [controller, id, isClosed, binding.pageId, title, sectionDefinition, dropzone.type]);
+    }), [binding.pageId, controller, dropzone.type, id, isClosed, sectionDefinition, title]);
 
     const handleDrop = async (event: React.DragEvent): Promise<void> => {
         event.preventDefault();

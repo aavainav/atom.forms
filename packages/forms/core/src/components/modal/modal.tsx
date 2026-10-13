@@ -149,7 +149,7 @@ const FModal = forwardRef<IFModal, React.PropsWithChildren<IFModalProps>>(functi
                 backdropElementRef.current = backdropElement;
             }
         }
-    }, [isShown, backdrop, modalIndex, persistent, dismiss]);
+    }, [backdrop, dismiss, isShown, modalIndex, persistent]);
 
     useImperativeHandle(ref, () => ({ hideModal, showModal }), [hideModal, showModal]);
 
@@ -159,7 +159,7 @@ const FModal = forwardRef<IFModal, React.PropsWithChildren<IFModalProps>>(functi
         } else {
             hideModal();
         }
-    }, [show, showModal, hideModal]);
+    }, [hideModal, show, showModal]);
 
     useEffect(() => {
         return () => {
