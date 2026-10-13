@@ -31,6 +31,12 @@ describe("FFieldTextArea", () => {
         expect(render()).not.toMatch(/is-invalid|is-warning/);
     });
 
+    it("announces an error as invalid, and a warning or no issue not", () => {
+        expect(render({ issueSeverity: RuleIssueSeverity.error })).toContain('aria-invalid="true"');
+        expect(render({ issueSeverity: RuleIssueSeverity.warning })).not.toContain("aria-invalid");
+        expect(render()).not.toContain("aria-invalid");
+    });
+
     it("limits how much can be typed, and takes a margin", () => {
         const markup = render({ margin: { bottom: 8 }, maxlength: 200 });
 

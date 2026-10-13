@@ -63,13 +63,13 @@ beforeEach(() => {
 
 describe("FFieldSelect", () => {
     describe("the toggle", () => {
-        it("shows the placeholder while nothing is selected", () => {
-            expect(mount().toggle().textContent).toBe("Select...");
+        it("is blank while nothing is selected, unless it is given a placeholder", () => {
+            expect(mount().toggle().textContent).toBe("");
             expect(mount({ placeholder: "Choose a make" }).toggle().textContent).toBe("Choose a make");
         });
 
         it("counts a pair with neither half filled in as no selection at all", () => {
-            expect(mount({ value: { value: "", description: "" } }).toggle().textContent).toBe("Select...");
+            expect(mount({ placeholder: "Choose a make", value: { value: "", description: "" } }).toggle().textContent).toBe("Choose a make");
         });
 
         it("has the id it is given, and is marked by the worst issue on its field", () => {
@@ -81,14 +81,14 @@ describe("FFieldSelect", () => {
         });
 
         it("shows nothing while it is disabled, so that a locked field shows no prompt", () => {
-            const { toggle } = mount({ disabled: true });
+            const { toggle } = mount({ disabled: true, placeholder: "Choose a make" });
 
             expect(toggle().textContent).toBe("");
             expect((toggle() as HTMLButtonElement).disabled).toBe(true);
         });
 
         it("keeps showing the placeholder while disabled when it is disabled for want of another field, if asked to", () => {
-            expect(mount({ disabled: true, showPlaceholderWhenDisabled: true }).toggle().textContent).toBe("Select...");
+            expect(mount({ disabled: true, placeholder: "Select a make first", showPlaceholderWhenDisabled: true }).toggle().textContent).toBe("Select a make first");
         });
 
         it("shows a selection that is disabled all the same", () => {

@@ -2,7 +2,7 @@ import React from "react";
 
 import { RuleIssueSeverity } from "../../validation/rule-issue";
 import { buildClasses } from "../../utils/class-names";
-import { getIssueClass } from "../../utils/issue-class";
+import { getIssueClass, getIsInvalid } from "../../utils/issue-class";
 import { getMarginStyle, FMarginSize, IFMargin } from "../../utils/spacing";
 
 interface IFFieldTextAreaProps {
@@ -34,6 +34,7 @@ export default function FFieldTextArea({ disabled = false, id, issueSeverity, la
     return (
         <textarea
             id={id}
+            aria-invalid={getIsInvalid(issueSeverity) || undefined}
             aria-label={label}
             style={getMarginStyle(undefined, margin)}
             className={buildClasses("f-field-textarea", "form-control", getIssueClass(issueSeverity))}

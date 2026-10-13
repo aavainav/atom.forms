@@ -255,6 +255,10 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         return [
             new RequiredFieldRule(fields.injuryStatus, "Injury Status is required").when(whenFilled()),
             new RequiredFieldRule(fields.dateOfBirth, "Person's Date of Birth is required").when(whenFilled(isInjured, ...isKnown)),
+            // only a date that is there is checked, so an empty row raises none of these
+            DateRangeFieldRule.notBefore(fields.dateOfBirth, earliestDateOfBirth, "Date of Birth cannot be before 01/01/1900"),
+            DateRangeFieldRule.notInFuture(fields.dateOfBirth, "Date of Birth cannot be a Future Date"),
+            DateComparisonRule.notAfter(fields.dateOfBirth, collision.collisionDate, "Person Date of Birth after Collision Date"),
             new RequiredFieldRule(fields.firstName, "Injured Person First Name is required").when(whenFilled(isInjured, ...isKnown)),
             new RequiredFieldRule(fields.lastName, "Injured Person Last Name is required").when(whenFilled(isInjured, ...isKnown)),
             new RequiredFieldRule(fields.address, "Injured Person Address is missing", RuleIssueSeverity.warning).when(whenFilled(isInjured, ...isKnown)),

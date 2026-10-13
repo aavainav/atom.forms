@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { RuleIssueSeverity } from "../../validation/rule-issue";
 import { buildClasses } from "../../utils/class-names";
-import { getIssueClass } from "../../utils/issue-class";
+import { getIssueClass, getIsInvalid } from "../../utils/issue-class";
 import { getMarginStyle, getPaddingStyle, FMarginSize, FPaddingSize, IFMargin, IFPadding } from "../../utils/spacing";
 
 export type FCheckboxLabelTextCase = "uppercase" | "capitalize" | "none";
@@ -86,6 +86,7 @@ export default function FFieldCheckbox({
                 ref={inputRef}
                 id={id}
                 type={type}
+                aria-invalid={getIsInvalid(issueSeverity) || undefined}
                 className={buildClasses(
                     "f-field-checkbox__input",
                     "form-check-input",

@@ -479,6 +479,50 @@ describe("the TR-310 rules", () => {
             expect(rowsOf(issues, "Person's Date of Birth is required")).toContain(0);
         });
 
+        describe("a passenger's date of birth", () => {
+            const beforeCutoff = "Date of Birth cannot be before 01/01/1900";
+            const inFuture = "Date of Birth cannot be a Future Date";
+            const afterCollision = "Person Date of Birth after Collision Date";
+
+            /** Validates a report whose passenger and additional passenger rows each hold the dates of birth given, on the collision date given. */
+            const validateBirths = (dates: ReadonlyArray<string>, collisionDate = "2026-03-01") => {
+                const passengers = dates.map(dateOfBirth => ({ ...seated, dateOfBirth }));
+
+                return validate({ collisionDate, persons: [{ passengers }], additionalPassengers: passengers, units: [{}] });
+            };
+
+            /** A row's issue from the passenger and additional passenger rows alike, each on the row it came from. */
+            const rowsRaising = (issues: Array<IIssue>, message: string) => rowsOf(issues, message).sort();
+
+            it("refuses one before 01/01/1900, naming its row", async () => {
+                const issues = await validateBirths(["1990-01-01", "1899-12-31"]);
+
+                expect(rowsRaising(issues, beforeCutoff)).toEqual([1, 1]);
+                expect(severityOf(issues, beforeCutoff)).toBe(RuleIssueSeverity.error);
+            });
+
+            it("refuses one in the future", async () => {
+                const issues = await validateBirths(["2999-01-01"], "2999-06-01");
+
+                expect(rowsRaising(issues, inFuture)).toEqual([0, 0]);
+            });
+
+            /** The collision date is on the collision page; each row reads it from there. */
+            it("refuses one after the collision", async () => {
+                const issues = await validateBirths(["1990-03-02", "2026-03-02"]);
+
+                expect(rowsRaising(issues, afterCollision)).toEqual([1, 1]);
+            });
+
+            it("raises none of these for a date of birth that is in order, or for a row without one", async () => {
+                const issues = messages(await validateBirths(["1990-03-02", ""]));
+
+                expect(issues).not.toContain(beforeCutoff);
+                expect(issues).not.toContain(inFuture);
+                expect(issues).not.toContain(afterCollision);
+            });
+        });
+
         it("asks a filled witness row which it is and whose name it is, and takes W or P in either case", async () => {
             const blank = messages(await validate({ witnesses: [{ firstName: "Jo" }] }));
             const typed = messages(await validate({ witnesses: [{ firstName: "Jo", lastName: "Reyes", type: "p" }] }));

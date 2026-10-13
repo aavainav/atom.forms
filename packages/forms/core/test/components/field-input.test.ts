@@ -94,6 +94,12 @@ describe("FFieldInput", () => {
             expect(mount({ valid: true }).input().classList.contains("is-valid")).toBe(true);
         });
 
+        it("announces an error as invalid, and a warning or no issue not", () => {
+            expect(mount({ issueSeverity: RuleIssueSeverity.error }).input().getAttribute("aria-invalid")).toBe("true");
+            expect(mount({ issueSeverity: RuleIssueSeverity.warning }).input().hasAttribute("aria-invalid")).toBe(false);
+            expect(mount().input().hasAttribute("aria-invalid")).toBe(false);
+        });
+
         it("is bold by default, and can be normal weight or take a class of its own", () => {
             expect(mount().input().classList.contains("fw-bold")).toBe(true);
             expect(mount({ fontWeight: "normal" }).input().classList.contains("fw-normal")).toBe(true);

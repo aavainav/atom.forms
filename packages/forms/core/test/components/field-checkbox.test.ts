@@ -40,6 +40,12 @@ describe("FFieldCheckbox", () => {
         expect(render()).not.toMatch(/is-invalid|is-warning/);
     });
 
+    it("announces an error as invalid, and a warning or no issue not", () => {
+        expect(render({ issueSeverity: RuleIssueSeverity.error })).toContain('aria-invalid="true"');
+        expect(render({ issueSeverity: RuleIssueSeverity.warning })).not.toContain("aria-invalid");
+        expect(render()).not.toContain("aria-invalid");
+    });
+
     it("is identified as the control of its field by the id it is given", () => {
         expect(render({ id: "agree" })).toContain('data-field-id="agree"');
         expect(render({ id: "agree" })).toContain('id="agree"');

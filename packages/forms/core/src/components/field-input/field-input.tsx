@@ -5,7 +5,7 @@ import { FTooltip } from "../tooltip";
 import { TValueType } from "../../models/field";
 import { RuleIssueSeverity } from "../../validation/rule-issue";
 import { buildClasses } from "../../utils/class-names";
-import { getIssueClass } from "../../utils/issue-class";
+import { getIssueClass, getIsInvalid } from "../../utils/issue-class";
 import { IFilterable, IFilterRef, Filter } from "../../utils/filterable";
 import { getMarginStyle, getPaddingStyle, FMarginSize, FPaddingSize, IFMargin, IFPadding } from "../../utils/spacing";
 
@@ -393,6 +393,7 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
             type={inputType}
             inputMode={inputMode}
             disabled={disabled}
+            aria-invalid={getIsInvalid(issueSeverity) || undefined}
             // turn autocomplete off when async
             autoComplete={async ? "off" : autocomplete}
             autoFocus={autofocus}

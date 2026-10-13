@@ -11,3 +11,8 @@ export function getIssueClass(issueSeverity: RuleIssueSeverity | undefined): str
             return "";
     }
 }
+
+/** Whether a control announces itself as invalid: only for an error, since ARIA has no warning. */
+export function getIsInvalid(issueSeverity: RuleIssueSeverity | undefined): boolean {
+    return issueSeverity === RuleIssueSeverity.error;
+}

@@ -54,7 +54,7 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
                     // shut until a make is chosen, which also defers the model list's load
                     disabled={!makeCode}
                     parentValue={makeCode}
-                    placeholder={makeCode ? "Select..." : "Select a make first"}
+                    placeholder={makeCode ? undefined : "Select a make first"}
                     showPlaceholderWhenDisabled={model.getIsEnabled()}
                     width={588}
                     onChange={(value) => binding.setValue(section.model, value)}

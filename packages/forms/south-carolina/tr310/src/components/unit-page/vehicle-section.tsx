@@ -103,7 +103,7 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
                         format="descriptionOnly"
                         issueSeverity={model.getIssueSeverity()}
                         options={loadModelOptions}
-                        placeholder={makeCode ? "Select..." : "Select a make first"}
+                        placeholder={makeCode ? undefined : "Select a make first"}
                         showPlaceholderWhenDisabled={model.getIsEnabled()}
                         searchable
                         value={model.getValue()}

@@ -73,7 +73,10 @@ written from an `ExternalFieldModel`.
 Every field also carries `issueSeverity`, `isEnabled`, and a uuid `id` used as the DOM id. `FormModel.validate`
 marks each field with the worst issue on it (an error outranks a warning) or with none. The raw controls take it as
 `issueSeverity` (`FExternalField` reads it off its field) and `getIssueClass` (`utils/issue-class.ts`) turns it into `is-invalid` (red) or `is-warning`
-(amber). The select toggle has no border, so its glow is styled on `.f-field-select__toggle`.
+(amber). The select toggle has no border, so its glow is styled on `.f-field-select__toggle`. Bootstrap's validation
+icons are off (`$enable-validation-icons: false`), since the icon and its padding crowded narrow boxes, so the glow is
+the only mark. `getIsInvalid` sets `aria-invalid` for an error on the input, checkbox and text area (ARIA has no
+warning, and it doesn't apply to the buttons the select and external field are).
 
 ## Controllers — where mutable state lives
 

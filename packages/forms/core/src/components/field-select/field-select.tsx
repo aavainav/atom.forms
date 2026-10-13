@@ -71,7 +71,7 @@ interface IFFieldSelectProps {
     readonly padding?: FPaddingSize | IFPadding;
     /** The parent option's value a dependent list hangs off; a change reloads the list. */
     readonly parentValue?: string;
-    /** Text shown when nothing is selected; default "Select...". */
+    /** A hint shown while nothing is selected, e.g. "Select a make first"; none by default. */
     readonly placeholder?: string;
     /** Shows a search box to filter options by value/description; recommended for long option lists. Default false. */
     readonly searchable?: boolean;
@@ -97,7 +97,7 @@ export default function FFieldSelect({
     options,
     padding,
     parentValue,
-    placeholder = "Select...",
+    placeholder,
     searchable = false,
     showPlaceholderWhenDisabled = false,
     value,

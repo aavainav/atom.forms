@@ -190,7 +190,9 @@ dictionary's person type 2: `passengerRules` holds a person page's rows and the 
 to the same rules -- an injury status, air bag and ejection always, a name and date of birth once injured, the address
 parts as warnings -- and only the person page's rows follow the person's unit (hit and run drops who they are; a
 motorcycle refuses seat belts and asks for a head injury). An additional passenger rides in no unit the report can
-tell, so those rules apply regardless and its Unit # is required. A filled witness row needs its type (W or P, either
+tell, so those rules apply regardless and its Unit # is required. A passenger's date of birth, when given, is held to
+the person page's three date checks (not before 01/01/1900, not in the future, not after the Date of Collision). These
+need no gate, since only a date that is there is checked. A filled witness row needs its type (W or P, either
 case) and a last name.
 
 `tr310-rules.ts` opens with the code constants the conditions compare against — `yes = "1"`, `no = "2"`,
