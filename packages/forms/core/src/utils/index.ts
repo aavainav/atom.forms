@@ -2,7 +2,6 @@ export * from "./class-names";
 export * from "./clone";
 export * from "./date-time-format";
 export * from "./dependent-fields";
-export * from "./field-location";
 export * from "./disposable";
 export * from "./filterable";
 export * from "./mutable";

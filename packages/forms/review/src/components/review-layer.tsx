@@ -44,6 +44,7 @@ const FieldMarker = ({ controllers, fieldId, showModal }: IFieldMarkerProps): Re
 /** The comment markers over a form, one portaled into each field's control on the page showing; none while printing. */
 export const ReviewLayer = ({ controllers, showModal }: IReviewLayerProps): React.JSX.Element | null => {
     const review = getReviewController(controllers);
+    const locator = controllers.getFormController().locator;
     const activePageId = useActivePageId(controllers.getNavigationController());
     const printState = usePrintState(controllers.getPrintController());
 
@@ -58,7 +59,7 @@ export const ReviewLayer = ({ controllers, showModal }: IReviewLayerProps): Reac
 
     return (
         <>
-            {review.getFieldIds(activePageId).map(fieldId => (
+            {locator.getFieldIds(activePageId).map(fieldId => (
                 <FieldMarker key={fieldId} controllers={controllers} fieldId={fieldId} showModal={showModal} />
             ))}
         </>

@@ -4,6 +4,7 @@ import { RegisterController } from "./controller-registry";
 
 import { FieldModel, TValueType } from "../models/field";
 import { FieldDefinition } from "../models/field-definition";
+import { IFieldLocator, FieldLocator } from "../models/field-locator";
 import { FormMode, FormModel } from "../models/form";
 import { HiddenFieldModel } from "../models/hidden-field";
 import { PageCollection } from "../models/page-collection";
@@ -101,7 +102,8 @@ export interface IPageBinding<TPage extends PageModel = PageModel> {
 export interface IFormController<TForm extends FormModel<any> = FormModel<any>> extends IController {
     /** The form as it currently stands. A new instance replaces it on every edit, after which `onChanged` is raised. */
     readonly form: TForm;
-
+    /** Finds the fields on the form this controller holds, by id or by where they sit. */
+    readonly locator: IFieldLocator;
 
     /** Creates, initializes and appends a page for the given definition. */
     addPage(pageDefinition: PageDefinition): Promise<void>;
@@ -289,6 +291,8 @@ class PageBinding<TPage extends PageModel> implements IPageBinding<TPage> {
 
 @RegisterController(ControllerKey.form)
 export class FormController<TForm extends FormModel<any> = FormModel<any>> extends Controller implements IFormController<TForm> {
+    public readonly locator: IFieldLocator = new FieldLocator(() => this.form);
+
     private readonly bindings: Map<string, IPageBinding<any>> = new Map<string, IPageBinding<any>>();
 
     private readonly confirmDeletePage?: ConfirmPageDelete;

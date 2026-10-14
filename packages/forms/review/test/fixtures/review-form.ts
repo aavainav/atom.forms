@@ -1,4 +1,3 @@
-import { vi } from "vitest";
 import { fake } from "@common/testing";
 import { IActor, IFieldPlacement, ControllerManager, FormMode, FormModel, FormStatus, PageModel } from "@forms/core";
 
@@ -59,14 +58,12 @@ export interface IReviewOptions {
 /** Loads a fake form into a manager and gets its review controller, counting the changes it raises. */
 export function review(options: IReviewOptions = {}) {
     const { mode = "reviewable", pageCount = 1, status = "inReview", user = rivera } = options;
-    const pageIds = ["page-1"];
-    const getFieldPlacements = vi.fn(() => new Map(options.placements ?? placements));
     const form = fake(FormModel<any>, {
         id: "form-1",
         mode,
         status,
-        getFieldPlacements,
-        getPages: () => pageIds.map(id => fake(PageModel, { id })),
+        getFieldPlacements: () => new Map(options.placements ?? placements),
+        getPages: () => [fake(PageModel, { id: "page-1" })],
         getPagesFor: () => Array.from({ length: pageCount }, (_, index) => fake(PageModel, { id: `page-${index + 1}` }))
     });
 
@@ -83,5 +80,5 @@ export function review(options: IReviewOptions = {}) {
     let changes = 0;
     controller.onChanged(() => { changes += 1; });
 
-    return { controller, controllers: manager, getChanges: () => changes, getFieldPlacements, pageIds };
+    return { controller, controllers: manager, getChanges: () => changes };
 }

@@ -250,27 +250,6 @@ describe("ReviewController", () => {
         });
     });
 
-    describe("getFieldIds", () => {
-        it("gets the ids of a page's fields, in the order the form defines them", () => {
-            expect(review().controller.getFieldIds("page-1")).toEqual(["field-1", "field-2", "field-3"]);
-        });
-
-        it("leaves out the fields on other pages", () => {
-            const { controller } = review({
-                placements: new Map([
-                    ["field-1", placement("first-name")],
-                    ["field-2", placement("first-name", { pageId: "page-2", pageOrdinal: 1 })]
-                ])
-            });
-
-            expect(controller.getFieldIds("page-2")).toEqual(["field-2"]);
-        });
-
-        it("gets nothing for a page the form does not hold", () => {
-            expect(review().controller.getFieldIds("page-9")).toEqual([]);
-        });
-    });
-
     describe("describeTarget", () => {
         it("names the whole form the report", () => {
             expect(review().controller.describeTarget(report)).toBe("Report");
@@ -376,18 +355,17 @@ describe("ReviewController", () => {
             expect(review().controller.locateField("missing")).toBeUndefined();
         });
 
-        it("walks the form once for repeated lookups, and again only when a page is added", () => {
-            const { controller, getFieldPlacements, pageIds } = review();
+        /** A shared section holds the same values on every page, so a comment on it is about all of them. */
+        it("counts a shared section's field as on the first page", () => {
+            const { controller } = review({ placements: new Map([["field-1", placement("first-name", { isShared: true, pageId: "page-3", pageOrdinal: 2 })]]) });
 
-            controller.locateField("field-1");
-            controller.locateField("field-2");
+            expect(controller.locateField("field-1")).toEqual({ ...firstName, pageOrdinal: 0 });
+        });
 
-            expect(getFieldPlacements).toHaveBeenCalledTimes(1);
+        it("carries a section collection's ordinal straight through", () => {
+            const { controller } = review({ placements: new Map([["field-1", placement("first-name", { isCollection: true, sectionOrdinal: 2 })]]) });
 
-            pageIds.push("page-2");
-            controller.locateField("field-1");
-
-            expect(getFieldPlacements).toHaveBeenCalledTimes(2);
+            expect(controller.locateField("field-1")).toEqual({ ...firstName, sectionOrdinal: 2 });
         });
     });
 
@@ -401,6 +379,20 @@ describe("ReviewController", () => {
 
             expect(controller.getNavigationTarget(vehicle)).toEqual({ fieldId: "field-3", pageId: "page-1" });
             expect(controller.getNavigationTarget(personPage)).toEqual({ fieldId: "field-1", pageId: "page-1" });
+        });
+
+        it("finds a shared section on its first page, but its page by the page's own ordinal", () => {
+            const { controller } = review({ placements: new Map([["field-1", placement("first-name", { isShared: true, pageId: "page-3", pageOrdinal: 2 })]]) });
+
+            expect(controller.getNavigationTarget(person)).toEqual({ fieldId: "field-1", pageId: "page-3" });
+            expect(controller.getNavigationTarget({ level: "page", page: "person-page", pageOrdinal: 2 })).toEqual({ fieldId: "field-1", pageId: "page-3" });
+        });
+
+        it("finds a section collection's instance by its ordinal", () => {
+            const { controller } = review({ placements: new Map([["field-1", placement("first-name", { isCollection: true, sectionOrdinal: 2 })]]) });
+
+            expect(controller.getNavigationTarget({ level: "section", page: "person-page", pageOrdinal: 0, section: "person", sectionOrdinal: 2 })).toEqual({ fieldId: "field-1", pageId: "page-1" });
+            expect(controller.getNavigationTarget(person)).toBeUndefined();
         });
 
         it("has nowhere to send the whole form", () => {

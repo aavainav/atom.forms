@@ -20,7 +20,6 @@ contract and never in a field's value.
 | --- | --- |
 | [src/controllers/review-controller.ts](src/controllers/review-controller.ts) | **The heart.** `IReviewController`, `ReviewController`, `getReviewController`. It keeps the comments in a session snapshot (`IControllerSnapshotMap["review"]`) and puts them back with `restore`. |
 | [src/models/review-comment.ts](src/models/review-comment.ts) | `ReviewTarget`, `IReviewComment`, and `getTargetKey`, which names a target so equal ones match. |
-| [src/utils/placement-targets.ts](src/utils/placement-targets.ts) | `getPlacementTargets(placement)`: the targets a field can be commented on as -- itself, its section, its page. |
 | [src/hooks/use-review-comments.ts](src/hooks/use-review-comments.ts) | `useReviewComments(controller)`: the comments, as a `useSyncExternalStore` snapshot. |
 | [src/hooks/use-can-comment.ts](src/hooks/use-can-comment.ts) | `useCanComment(controllers)`: whether a comment can be added, as a `useSyncExternalStore` snapshot over the form, so a change of status redraws what offers one. Not exported. |
 | [src/components/review-layer.tsx](src/components/review-layer.tsx) | `ReviewLayer`: a `FCommentMarker` portaled into the control of each field on the page showing. |
@@ -35,14 +34,15 @@ be a `useSyncExternalStore` snapshot. `getComments(target)` builds a new array o
 
 - **A target names definitions, not ids.** Below the form it carries the page, section and field *names* their
   definitions have, plus `pageOrdinal` for a page that repeats. A model instance's id is a new uuid on every load, so
-  it can never be saved; definition names are stable. Core's `FormModel.getFieldPlacements()` is the one query the
+  it can never be saved; definition names are stable. The form controller's `locator.placements` is the one query the
   package needs -- which definition, and which page instance, each field id belongs to -- and the names come from
   walking the definition chain (`getSectionDefinition()`, `getPageDefinition()`).
 - **A shared section is one thing.** Its fields hold the same values on every page, so a comment on one of them, or on
   the section, is stored against page ordinal 0 and applies to every page's copy. A *page* target keeps its real
-  ordinal.
-- **Locating is cached by page structure.** `locateField` builds the id-to-placement map with one walk of the form and
-  reuses it until the set of page ids changes, since field ids survive edits.
+  ordinal. This is why the controller builds its targets itself (the private `toTarget`) rather than taking the locator's
+  `IFieldLocation`, which keeps the real ordinal so a snapshot can refocus the right page's copy.
+- **Locating is cached by core.** The form controller's locator walks the form once and keeps the placements until a
+  page is added or removed; the review controller keeps no cache of its own.
 - **Jumping to a comment** is `getNavigationTarget`, which answers the `{ pageId, fieldId }` core's navigation
   controller wants. The placement map is in definition order, so a page or a section resolves to its first field. The
   whole form, and a comment whose page has since gone, answer `undefined`.
@@ -75,8 +75,8 @@ be a `useSyncExternalStore` snapshot. `getComments(target)` builds a new array o
 None of them takes a form, a context or a store -- each takes the **controller manager** and finds the review
 controller (and, for the layer, the navigation and print controllers) through it.
 
-- **Markers are portaled, and follow the page showing.** `ReviewLayer` asks the controller for the ids of the fields
-  on the active page (`getFieldIds`) and, for each one, portals an `FCommentMarker` into the control found by
+- **Markers are portaled, and follow the page showing.** `ReviewLayer` asks the form controller's locator for the ids of
+  the fields on the active page (`getFieldIds`) and, for each one, portals an `FCommentMarker` into the control found by
   `getFieldControl`. Only the active page's controls are in the document, so it reads `useActivePageId` -- core's
   `FPageCollection` reports it after each commit -- and draws nothing until there is one. It also draws nothing while
   the form is printing, so markers can never reach paper. An officer reading a report sees a marker only where a
@@ -115,8 +115,8 @@ controller (and, for the layer, the navigation and print controllers) through it
 `yarn test` runs under `jsdom`, since the controller extends core's `Controller` and so loads the barrel. The
 controller tests use a real `ControllerManager` with a **fake form** carrying only `mode`, `getPages`, `getPagesFor`
 and `getFieldPlacements` (built in [test/fixtures/review-form.ts](test/fixtures/review-form.ts), with placements
-whose definitions carry only names and titles), and `getPlacementTargets` is tested with plain fake definitions -- no
-real form tree is needed, because the walk over one lives in core, where it is tested against the shared fixtures.
+whose definitions carry only names and titles), so the shared-section and section-collection rules are tested through
+`locateField` and `getNavigationTarget` -- no real form tree is needed, because the walk over one lives in core, where it is tested against the shared fixtures.
 
 The component tests are `.ts` files that render through `createElement` and [test/fixtures/mount.ts](test/fixtures/mount.ts),
 which mounts into a container attached to the document (a portal, and `getFieldControl`, need that), and provides

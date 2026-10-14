@@ -94,7 +94,7 @@ export type { IPageLink } from "./models/page-link";
 export type { IEntity, EntityConstructor } from "./models/entity";
 export type { IExternalContent, IFieldModel, IField, IOptionValue, TValueType } from "./models/field";
 export type { IExternalField } from "./models/external-field";
-export type { IFieldPlacement } from "./models/field-placement";
+export type { IFieldLocation, IFieldLocator, IFieldPlacement, IFieldTarget } from "./models/field-locator";
 export type { IOptionField } from "./models/option-field";
 export type { ISectionModel, ISection, SectionModelConstructor } from "./models/section";
 export type { IUserPreferences } from "./models/user-preferences";

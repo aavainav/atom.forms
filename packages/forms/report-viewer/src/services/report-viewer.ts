@@ -1,7 +1,7 @@
 import { ComponentType } from "react";
 import { getAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogService, IFormComponentProps, IResolvedFormCatalogItem } from "@forms/catalog";
-import { findField, locateField, IActor, IControllerManager, IFieldLocation, IFormIdentity, IModalOptions, IPopulateData, IReportData, IUserPreferences, ControllerSnapshots, FormArrival, FormModel, FormStatus, FormType, ReadOnlyFields, ReportRole, RuleIssueCollection } from "@forms/core";
+import { IActor, IControllerManager, IFieldLocation, IFormIdentity, IModalOptions, IPopulateData, IReportData, IUserPreferences, ControllerSnapshots, FormArrival, FormModel, FormStatus, FormType, ReadOnlyFields, ReportRole, RuleIssueCollection } from "@forms/core";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { IWorkflowService } from "@forms/workflow";
 import { createService, Singleton } from "@shrub/core";
@@ -396,7 +396,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         formController.update({ reason: { kind: "session-restored", takenAt: snapshot.takenAt }, update: () => resumed });
         controllers.restoreSnapshot(snapshot.controllers);
 
-        const target = snapshot.focus && findField(resumed, snapshot.focus);
+        const target = snapshot.focus && formController.locator.find(snapshot.focus);
 
         if (target) {
             controllers.getNavigationController().goTo(target);
@@ -419,12 +419,13 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
     }
 
     takeSnapshot(controllers: IControllerManager, focusedFieldId?: string): ISessionSnapshot {
-        const form = controllers.getFormController().form;
+        const formController = controllers.getFormController();
+        const form = formController.form;
 
         return {
             controllers: controllers.takeSnapshot(),
             data: this.extractData(form),
-            focus: focusedFieldId ? locateField(form, focusedFieldId) : undefined,
+            focus: focusedFieldId ? formController.locator.locate(focusedFieldId) : undefined,
             takenAt: Date.now(),
             variant: form.getVariant(),
             version: 1

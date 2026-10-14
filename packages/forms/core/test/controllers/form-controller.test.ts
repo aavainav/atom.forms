@@ -172,6 +172,17 @@ describe("FormController", () => {
         });
     });
 
+    describe("locator", () => {
+        it("locates fields on the form the controller holds now", async () => {
+            await controller.addPage(citationPage);
+            const added = controller.form.get<PageCollection>(citationPage).findPageByIndex(1);
+            const description = added.get<SectionModel>(chargeSection).get<StringFieldModel>(chargeFields.offenseDescription);
+
+            expect(controller.locator.find({ field: "offense-description", page: "citation", pageOrdinal: 1, section: "charge", sectionOrdinal: 0 }))
+                .toEqual({ fieldId: description.id, pageId: added.id });
+        });
+    });
+
     describe("addPage", () => {
         /** A page arrives from `createPage` empty, so without seeding it would show blank shared sections. */
         it("seeds a new page's shared sections from the first page, field by field", async () => {

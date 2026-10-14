@@ -2,7 +2,7 @@ import { Definition } from "./definition";
 import { Entity, EntityConstructor, IEntity } from "./entity";
 import { IField, FieldModel, TValueType } from "./field";
 import { FieldDefinition } from "./field-definition";
-import { IFieldPlacement } from "./field-placement";
+import { IFieldPlacement } from "./field-locator";
 import { IFormVariant } from "./form-variant";
 import { HiddenFieldModel } from "./hidden-field";
 

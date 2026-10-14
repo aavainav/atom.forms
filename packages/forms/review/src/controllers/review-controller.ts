@@ -1,7 +1,6 @@
-import { IControllerManager, IFieldPlacement, INavigationTarget, ISnapshotController, Controller, FormModel, RegisterController } from "@forms/core";
+import { IControllerManager, IFieldLocator, IFieldPlacement, IFieldTarget, INavigationTarget, ISnapshotController, Controller, FormModel, RegisterController } from "@forms/core";
 
 import { IReviewComment, ReviewTarget, getTargetKey } from "../models/review-comment";
-import { getPlacementTargets } from "../utils/placement-targets";
 
 declare module "@forms/core" {
     interface IControllerActivityMap {
@@ -38,8 +37,6 @@ export interface IReviewController extends ISnapshotController<"review"> {
     getComments(target: ReviewTarget): Array<IReviewComment>;
     /** Gets the comments made on the field a control draws, from the field's id. */
     getFieldComments(fieldId: string): Array<IReviewComment>;
-    /** Gets the ids of the fields on a page, in the order the form defines them. */
-    getFieldIds(pageId: string): Array<string>;
     /** Gets where to send the user to see a target, or undefined for the whole form, or for a page that has since been removed. */
     getNavigationTarget(target: ReviewTarget): INavigationTarget | undefined;
     /** Replaces the comments with those the host holds for the report. */
@@ -71,7 +68,6 @@ function getTargetNames(target: Exclude<ReviewTarget, { readonly level: "form" }
 @RegisterController("review")
 export class ReviewController extends Controller implements IReviewController {
     private _comments: ReadonlyArray<IReviewComment> = [];
-    private placements?: { readonly placements: ReadonlyMap<string, IFieldPlacement>; readonly signature: string };
 
     get canComment(): boolean {
         return this.isInReview && !!this.manager.user;
@@ -95,6 +91,10 @@ export class ReviewController extends Controller implements IReviewController {
 
     private get isInReview(): boolean {
         return this.form.mode === "reviewable" && this.form.status === "inReview";
+    }
+
+    private get locator(): IFieldLocator {
+        return this.manager.getFormController().locator;
     }
 
     public add(target: ReviewTarget, text: string): IReviewComment {
@@ -125,7 +125,8 @@ export class ReviewController extends Controller implements IReviewController {
             return "Report";
         }
 
-        const placement = this.findPlacement(target)?.placement;
+        const found = this.find(target);
+        const placement = found && this.locator.placements.get(found.fieldId);
 
         if (!placement) {
             // the definitions have gone, but the names the comment was made with can still say where it was
@@ -152,7 +153,6 @@ export class ReviewController extends Controller implements IReviewController {
 
     public dispose(): void {
         this._comments = [];
-        this.placements = undefined;
     }
 
     public getComments(target: ReviewTarget): Array<IReviewComment> {
@@ -167,14 +167,8 @@ export class ReviewController extends Controller implements IReviewController {
         return target ? this.getComments(target) : [];
     }
 
-    public getFieldIds(pageId: string): Array<string> {
-        return [...this.getPlacements()].filter(([, placement]) => placement.pageId === pageId).map(([fieldId]) => fieldId);
-    }
-
     public getNavigationTarget(target: ReviewTarget): INavigationTarget | undefined {
-        const found = this.findPlacement(target);
-
-        return found && { fieldId: found.fieldId, pageId: found.placement.pageId };
+        return this.find(target);
     }
 
     public load(comments: ReadonlyArray<IReviewComment>): void {
@@ -182,9 +176,9 @@ export class ReviewController extends Controller implements IReviewController {
     }
 
     public locateField(fieldId: string): ReviewTarget | undefined {
-        const placement = this.getPlacements().get(fieldId);
+        const placement = this.locator.placements.get(fieldId);
 
-        return placement && getPlacementTargets(placement).field;
+        return placement && this.toTarget(placement, "field");
     }
 
     public restore(comments: ReadonlyArray<IReviewComment>): void {
@@ -211,7 +205,7 @@ export class ReviewController extends Controller implements IReviewController {
         return this._comments.length > 0 ? this._comments : undefined;
     }
 
-    private findPlacement(target: ReviewTarget): { readonly fieldId: string; readonly placement: IFieldPlacement } | undefined {
+    private find(target: ReviewTarget): IFieldTarget | undefined {
         if (target.level === "form") {
             return undefined;
         }
@@ -219,28 +213,34 @@ export class ReviewController extends Controller implements IReviewController {
         const key = getTargetKey(target);
 
         // the map is in definition order, so a page or a section resolves to its first field
-        for (const [fieldId, placement] of this.getPlacements()) {
-            if (getTargetKey(getPlacementTargets(placement)[target.level]) === key) {
-                return { fieldId, placement };
+        for (const [fieldId, placement] of this.locator.placements) {
+            if (getTargetKey(this.toTarget(placement, target.level)) === key) {
+                return { fieldId, pageId: placement.pageId };
             }
         }
 
         return undefined;
     }
 
-    private getPlacements(): ReadonlyMap<string, IFieldPlacement> {
-        // field ids survive edits, so the walk is only redone when a page is added or removed
-        const signature = this.form.getPages().map(page => page.id).join(",");
-
-        if (this.placements?.signature !== signature) {
-            this.placements = { placements: this.form.getFieldPlacements(), signature };
-        }
-
-        return this.placements.placements;
-    }
-
     private replace(comments: ReadonlyArray<IReviewComment>): void {
         this._comments = comments;
         this.emitChanged();
+    }
+
+    /** The target a field is as itself, its section, or its page. */
+    private toTarget(placement: IFieldPlacement, level: "field" | "page" | "section"): ReviewTarget {
+        const section = placement.definition.getSectionDefinition();
+        const page = section.getPageDefinition();
+        // a shared section holds the same values on every page, so a comment on it is about all of them
+        const pageOrdinal = section.isShared ? 0 : placement.pageOrdinal;
+
+        switch (level) {
+            case "field":
+                return { field: placement.definition.name, level, page: page.name, pageOrdinal, section: section.name, sectionOrdinal: placement.sectionOrdinal };
+            case "page":
+                return { level, page: page.name, pageOrdinal: placement.pageOrdinal };
+            case "section":
+                return { level, page: page.name, pageOrdinal, section: section.name, sectionOrdinal: placement.sectionOrdinal };
+        }
     }
 }

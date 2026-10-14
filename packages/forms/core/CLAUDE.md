@@ -207,10 +207,13 @@ it does `IControllerActivityMap`. `manager.takeSnapshot()` gathers what each cre
 out one with nothing to keep; `restoreSnapshot(snapshots)` hands each back once the form is loaded, creating it if need
 be. Navigation keeps the page showing by name and position (`IActivePage` without the form id), since page ids change
 on every load, and restores it as a page-only target: `INavigationTarget.fieldId` is optional, and the page collection
-shows the page without focusing anything when it is left out. `locateField(form, fieldId)` and `findField(form,
-location)` ([utils/field-location.ts](src/utils/field-location.ts)) turn a field id into an `IFieldLocation` -- page,
-section and field names and positions -- and back, for whatever has to name a field across a reload.
-`@forms/review` resolves comment targets with near-identical logic of its own.
+shows the page without focusing anything when it is left out.
+
+The form controller's `locator` ([models/field-locator.ts](src/models/field-locator.ts)) is the source of truth for
+where fields sit: `placements` (each field's `IFieldPlacement`, by id), `locate(fieldId)` to an `IFieldLocation` --
+page, section and field names and positions -- and `find(location)` back to an `IFieldTarget`, for whatever has to name
+a field across a reload; `getFieldIds(pageId)` lists a page's fields. The walk is cached until a page is added or
+removed, since field ids survive edits. `@forms/review` still resolves comment targets with its own cache.
 
 ## Shared sections
 
