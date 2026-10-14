@@ -1,6 +1,8 @@
 import { SetURLSearchParams } from "react-router";
 import { importKey } from "@common/crypto";
 import { userPreferenceSchema, IFormIdentity, IReportData, IUserPreferences, FormType, ReadOnlyFields } from "@forms/core";
+import { IDemoCitationData } from "@forms/demo-citation";
+import { IDemoCrashData } from "@forms/demo-crash";
 import { IGAUTCData } from "@forms/ga-utc";
 import { IPublicContactOrWarningData } from "@forms/public-contact-or-warning";
 import { AuditRecord, IReadDataResult, IReportPreset, IReportTemplate, IReportViewerDataManager, IReviewComment } from "@forms/report-viewer";
@@ -9,6 +11,8 @@ import { ITR310Data } from "@forms/tr310";
 
 import { getCitationReport, getCrashReport, getDraftCitationReport, getWarningReport, IHeldReport } from "./example-held-reports";
 import { mockCitations } from "./mock-citation-data";
+import { mockDemoCitationRecords } from "./mock-demo-citation-data";
+import { mockDemoCrashRecords } from "./mock-demo-crash-data";
 import { mockGAUTCRecords } from "./mock-ga-utc-data";
 import { mockPublicContactOrWarningRecords } from "./mock-public-contact-or-warning-data";
 import { mockTR310Records } from "./mock-tr310-data";
@@ -49,6 +53,24 @@ function defineForm<TData extends object>(form: IExampleForm<TData>): IExampleFo
 
 /** The fixtures each form is served from; a form with none gets no data manager. */
 const forms: ReadonlyArray<IExampleForm<any>> = [
+    defineForm<IDemoCitationData>({
+        identity: { name: "Demo Citation", version: "1.0" },
+        type: "citation",
+        records: mockDemoCitationRecords,
+        templates: [
+            { id: "standard", title: "Citation", description: "A blank demo citation, sent to the demo court.", isDefault: true, data: { courtName: "Demo Municipal Court" } }
+        ],
+        // deals the next citation number, locked, as a host keeping its own sequence would
+        assign: identity => ({ data: { headerCitationNumber: nextTicketNumber(identity) }, readOnlyFields: { headerCitationNumber: true } })
+    }),
+    defineForm<IDemoCrashData>({
+        identity: { name: "Demo Crash Report", version: "1.0" },
+        type: "crash",
+        records: mockDemoCrashRecords,
+        templates: [
+            { id: "standard", title: "Crash report", description: "A blank demo crash report, investigated by the demo officer.", isDefault: true, data: { officerName: "Sgt. Rivera", officerBadgeNumber: "4471" } }
+        ]
+    }),
     defineForm<IGAUTCData>({
         identity: { name: "GA Uniform Traffic Citation", version: "1.0" },
         type: "citation",

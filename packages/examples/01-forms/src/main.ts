@@ -1,4 +1,6 @@
 import { WorkbenchBootstrapper } from "@forms/workbench";
+import { DemoCitationFormBootstrapper } from "@forms/demo-citation";
+import { DemoCrashFormBootstrapper } from "@forms/demo-crash";
 import { GAUTCFormBootstrapper } from "@forms/ga-utc";
 import { OKParkingFormBootstrapper } from "@forms/ok-parking";
 import { OKTrafficFormBootstrapper } from "@forms/ok-traffic";
@@ -23,6 +25,8 @@ await WorkbenchBootstrapper.start({
     // kept alphabetical
     bootstrappers: [
         AuditDemoBootstrapper,
+        DemoCitationFormBootstrapper,
+        DemoCrashFormBootstrapper,
         DropzoneDemoBootstrapper,
         EventsDemoBootstrapper,
         FormModeDemoBootstrapper,

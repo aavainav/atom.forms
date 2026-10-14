@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+import { citationWorkflow, formatIsoDate, IActor, RuleIssueCollection } from "@forms/core";
+import { WorkflowService } from "@forms/workflow";
+
+import { DemoCitationFormModel } from "../../src/models/demo-citation-form";
+import { createForm } from "../fixtures/form";
+
+const officer: IActor = { id: "officer-1", name: "Officer One" };
+
+describe("DemoCitationFormModel", () => {
+    it("starts with one citation page and the notice page", async () => {
+        const form = await createForm();
+
+        expect(form.getCitationPages()).toHaveLength(1);
+        expect(form.getNoticePage()).toBeDefined();
+    });
+
+    it("stamps today's date on the violation and closes it, and the time, which stays open", async () => {
+        const charge = (await createForm()).getCitationPages()[0].getChargeSection();
+
+        expect(charge.getViolationDate().getValue()).toBe(formatIsoDate(new Date()));
+        expect(charge.getViolationDate().getIsEnabled()).toBe(false);
+        expect(charge.getViolationTime().getValue()).toMatch(/^\d{4}$/);
+        expect(charge.getViolationTime().getIsEnabled()).toBe(true);
+    });
+
+    /** The host deals the number, so a new form leaves it blank. */
+    it("leaves the citation number to the host", async () => {
+        expect((await createForm()).getCitationPages()[0].getHeaderSection().getCitationNumber().getValue()).toBe("");
+    });
+
+    describe("its workflow", () => {
+        const service = new WorkflowService();
+
+        it("is the citation workflow", async () => {
+            expect((await createForm()).workflow).toBe(citationWorkflow);
+        });
+
+        it("closes the citation once it is issued", async () => {
+            const issued: DemoCitationFormModel = service.transition(await createForm(), "issue", officer, { issues: new RuleIssueCollection(), role: "author" });
+
+            expect(issued.status).toBe("issued");
+            expect(issued.mode).toBe("viewable");
+        });
+    });
+});

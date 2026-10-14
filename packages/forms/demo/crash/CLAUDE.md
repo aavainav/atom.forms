@@ -1,0 +1,33 @@
+# `@forms/demo-crash`
+
+A small crash report that exists to **try new functionality on before it goes into a real form**. Build a cross-form
+feature here first, see it working and tested, then bring it to the state crash reports (TR-310). Keep it current with
+core: a demo that lags core is no longer a fair place to try things.
+
+It is deliberately small, but it carries every feature a crash family has once:
+
+| Feature | Where |
+| --- | --- |
+| Person and unit pages paired by a page link (hidden ids) | `personUnitLink` in the schema; `personHeaderUnitId` → `unitHeaderUnitId`, stamped as a unit page initializes; `linkFirstPerson` on start |
+| Paired pages woven in the tab strip and print, added and removed together | `components/demo-crash-form.tsx` (core's `FPageCollection` does the weaving) |
+| Auto-numbered Person # and Unit #, passengers numbered as persons | `isAutoNumbered` field specs; `DemoCrashFormModel.numberPages` |
+| A section collection (passenger rows) with per-row rules | `passengersSection` (3 rows), rules gated on `SectionFilledCondition` |
+| Link rules, and a rule reading across pages | `LinkedPageRule.linked/unique`; date of birth vs the collision date |
+| Date and time of the crash stamped on start (`CrashForm`) | `setDateOfCrash` (closed) / `setTimeOfCrash` (open) |
+| An external field (a diagram drawn in a third-party editor) | `narrative-page/diagram-section` |
+| Person and vehicle drop zones, own and national value lists | `models/*/dropzones/`, `value-lists.ts` |
+| A print copy, `crashWorkflow`, and the common `getCrashData` export | `module.ts`, `DemoCrashFormModel` |
+
+Layout: the crash page is 1024px wide and about 974px inside; each row has one box that fills the rest and every row
+is `height={44}`.
+
+The sandbox renders it at `/demo-forms/crash` (`?record=full` or `?record=minimal`). The sandbox loads form packages
+from `dist/`, so rebuild (`yarn build`) to see a change there.
+
+## Tests
+
+`yarn test`, `yarn test-types`. Every component has a test file. Sections use
+[test/fixtures/section.ts](test/fixtures/section.ts) (`mountSection`, `mountRows` for the passenger rows, `mountPage`),
+with `expectEveryBoxWritesItsField` checking each box writes its own field and no other; a closed box goes in
+`closed`. Numbering is checked through `FormModel.populate` or the form controller, since the mapper's own `populate`
+does not number. The mapper round trip's fixture carries the numbers the form would give.

@@ -11,12 +11,18 @@ export type TValueType = string | number | boolean | string[] | number[] | boole
 /** The definition a field belongs to: an ordinary section holding one instance, or a section collection holding a fixed number of them. */
 export type FieldParentDefinition = SectionDefinition<SectionModel> | SectionCollectionDefinition<SectionModel>;
 
+/** What a field definition can be told beyond its name, label and type. */
+export interface IFieldDefinitionOptions {
+    /** Whether the form numbers the field itself; false by default. */
+    readonly isAutoNumbered?: boolean;
+}
+
 /** Defines the definition of a field within a section. */
 export interface IFieldDefinition extends IDefinition {
     /** The display label for the field. */
     readonly label: string;
-    /** Whether the field is deprecated and should no longer be used. */
-    readonly isDeprecated?: boolean;
+    /** Whether the form numbers the field itself (`FormModel.numberPages`), so it says nothing about whether its section holds anything. */
+    readonly isAutoNumbered: boolean;
 
     /** Returns the section, or section collection, definition that this field belongs to. */
     getSectionDefinition(): FieldParentDefinition;
@@ -29,13 +35,14 @@ export interface IFieldDefinition extends IDefinition {
 /** Represents the definition of a field within a section. */
 export class FieldDefinition<TField extends FieldModel<TValueType>> extends Definition implements IFieldDefinition {
     public readonly label: string;
-    public readonly isDeprecated: boolean = false;
+    public readonly isAutoNumbered: boolean;
 
     constructor(
         name: string,
         label: string,
         sectionDefinition: FieldParentDefinition,
-        ctor: FieldModelConstructor<TField>) {
+        ctor: FieldModelConstructor<TField>,
+        options: IFieldDefinitionOptions = {}) {
         super(
             name,
             ctor,
@@ -43,6 +50,7 @@ export class FieldDefinition<TField extends FieldModel<TValueType>> extends Defi
         );
 
         this.label = label;
+        this.isAutoNumbered = options.isAutoNumbered ?? false;
         sectionDefinition.registerField(this);
     }
 

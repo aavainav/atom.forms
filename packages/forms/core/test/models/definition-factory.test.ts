@@ -22,7 +22,8 @@ const fields = defineFields(sectionDefinition, {
     driverLicenseNumber: { label: "Driver license number", ctor: StringFieldModel },
     make: { label: "Make", ctor: StringFieldModel },
     modelYear: { label: "Model year", ctor: NumberFieldModel },
-    vin: { label: "VIN", ctor: StringFieldModel, name: "vehicle-identification-number" }
+    vin: { label: "VIN", ctor: StringFieldModel, name: "vehicle-identification-number" },
+    unitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true }
 });
 
 describe("DefinitionFactory", () => {
@@ -63,13 +64,18 @@ describe("defineFields", () => {
 
     /** The returned map is keyed by the spec key, while the definition carries the kebab-cased wire name. */
     it("keys the result by the spec key rather than the wire name", () => {
-        expect(Object.keys(fields)).toEqual(["driverLicenseNumber", "make", "modelYear", "vin"]);
+        expect(Object.keys(fields)).toEqual(["driverLicenseNumber", "make", "modelYear", "vin", "unitNumber"]);
     });
 
     it("carries the label through and registers each field on its section", () => {
         expect(fields.modelYear.label).toBe("Model year");
-        expect(sectionDefinition.children).toHaveLength(4);
+        expect(sectionDefinition.children).toHaveLength(5);
         expect(sectionDefinition.children).toContain(fields.vin);
+    });
+
+    it("marks a field the form numbers, and no other", () => {
+        expect(fields.unitNumber.isAutoNumbered).toBe(true);
+        expect(fields.make.isAutoNumbered).toBe(false);
     });
 
     it("builds a field of the type its spec named", () => {

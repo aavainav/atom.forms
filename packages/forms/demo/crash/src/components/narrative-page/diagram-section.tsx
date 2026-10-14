@@ -1,0 +1,33 @@
+import React from "react";
+import { IExternalEditorController, ISectionBinding, FExternalField, FFormStackPanel, FLabel, FSection } from "@forms/core";
+
+import { DiagramSectionModel } from "../../models/narrative-page/diagram-section";
+
+interface IDiagramSectionProps {
+    /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
+    readonly binding: ISectionBinding<DiagramSectionModel>;
+    /** Opens the host's diagram editor. */
+    readonly controller: IExternalEditorController;
+}
+
+/** The diagram of the collision, drawn in whichever third-party editor the host offers. */
+export const DiagramSection = ({ binding, controller }: IDiagramSectionProps): React.JSX.Element => {
+    const section = binding.get();
+
+    return (
+        <FSection>
+            <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">DIAGRAM</span></FLabel>
+            <FFormStackPanel direction="vertical">
+                <FExternalField
+                    borderEdges={["top", "left", "right", "bottom"]}
+                    controller={controller}
+                    emptyText="No diagram. Click to draw."
+                    field={section.getContent()}
+                    height={320}
+                    kind="diagram"
+                    showLabel={false}
+                    onChange={content => binding.setValue(section.content, content, { kind: "external-edited", vendor: content.vendor })} />
+            </FFormStackPanel>
+        </FSection>
+    );
+};

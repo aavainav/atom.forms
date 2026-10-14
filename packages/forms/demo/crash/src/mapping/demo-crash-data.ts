@@ -1,0 +1,95 @@
+import { IExternalContent, IOptionValue } from "@forms/core";
+
+/** One passenger row on a person page. */
+export interface IDemoCrashPassengerData {
+    /** "Date of Birth". Held as `YYYY-MM-DD`. */
+    readonly dateOfBirth?: string;
+    /** "First Name". */
+    readonly firstName?: string;
+    /** "Injury". */
+    readonly injuryStatus?: IOptionValue;
+    /** "Last Name". */
+    readonly lastName?: string;
+    /** "Person #", which the form numbers; one in a record is written over. */
+    readonly personNumber?: string;
+    /** "Seat". */
+    readonly seatingPosition?: string;
+    /** "Unit #", which the form numbers; one in a record is written over. */
+    readonly unitNumber?: string;
+}
+
+/** One person page. */
+export interface IDemoCrashPersonData {
+    /** The passengers riding with this person, a row each. */
+    readonly passengers?: ReadonlyArray<IDemoCrashPassengerData>;
+    /** "Address", from the person section. */
+    readonly personAddress?: string;
+    /** "City", from the person section. */
+    readonly personCity?: string;
+    /** "Date of Birth", from the person section. Held as `YYYY-MM-DD`. */
+    readonly personDateOfBirth?: string;
+    /** "First Name", from the person section. */
+    readonly personFirstName?: string;
+    /** "Person #", which the form numbers; one in a record is written over. */
+    readonly personHeaderPersonNumber?: string;
+    /** The unit page this person is linked to, by that page's `unitHeaderUnitId`. */
+    readonly personHeaderUnitId?: string;
+    /** "Unit #", which the form numbers; one in a record is written over. */
+    readonly personHeaderUnitNumber?: string;
+    /** "Injury", from the person section. */
+    readonly personInjuryStatus?: IOptionValue;
+    /** "Last Name", from the person section. */
+    readonly personLastName?: string;
+    /** "State", from the person section. */
+    readonly personState?: IOptionValue;
+    /** "Zip", from the person section. */
+    readonly personZipCode?: string;
+}
+
+/** One unit page. */
+export interface IDemoCrashUnitData {
+    /** The unit page's own id, which its person's `personHeaderUnitId` holds. */
+    readonly unitHeaderUnitId?: string;
+    /** "Unit #", which the form numbers; one in a record is written over. */
+    readonly unitHeaderUnitNumber?: string;
+    /** "Make", from the vehicle section. */
+    readonly vehicleMake?: IOptionValue;
+    /** "Model", from the vehicle section. */
+    readonly vehicleModel?: IOptionValue;
+    /** "Plate #", from the vehicle section. */
+    readonly vehiclePlate?: string;
+    /** "Plate State", from the vehicle section. */
+    readonly vehiclePlateState?: IOptionValue;
+    /** "Year", from the vehicle section. */
+    readonly vehicleYear?: number | null;
+}
+
+/** The demo crash report's data contract: the collision and narrative flat, and a record per person page and per unit page. */
+export interface IDemoCrashData {
+    /** "City", from the collision section. */
+    readonly collisionCity?: string;
+    /** "Date", from the collision section. Held as `YYYY-MM-DD`. */
+    readonly collisionDate?: string;
+    /** "Location", from the collision section. */
+    readonly collisionLocation?: string;
+    /** "Time", from the collision section. Held as `HHmm`. */
+    readonly collisionTime?: string;
+    /** "Light", from the conditions section. */
+    readonly conditionsLight?: IOptionValue;
+    /** "Weather", from the conditions section. */
+    readonly conditionsWeather?: IOptionValue;
+    /** The diagram a third-party editor drew, from the narrative page. */
+    readonly diagramContent?: IExternalContent | null;
+    /** "Report #", from the header section. */
+    readonly headerReportNumber?: string;
+    /** "Narrative", from the narrative section. */
+    readonly narrativeText?: string;
+    /** "Badge #", from the officer section. */
+    readonly officerBadgeNumber?: string;
+    /** "Officer", from the officer section. */
+    readonly officerName?: string;
+    /** A record per person page, in page order. */
+    readonly persons?: ReadonlyArray<IDemoCrashPersonData>;
+    /** A record per unit page, in page order. */
+    readonly units?: ReadonlyArray<IDemoCrashUnitData>;
+}

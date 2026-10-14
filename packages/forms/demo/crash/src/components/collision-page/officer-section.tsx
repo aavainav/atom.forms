@@ -1,0 +1,23 @@
+import React from "react";
+import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+
+import { OfficerSectionModel } from "../../models/collision-page/officer-section";
+
+interface IOfficerSectionProps {
+    /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
+    readonly binding: ISectionBinding<OfficerSectionModel>;
+}
+
+/** The officer investigating the collision; the last row of the page, so it closes the border. */
+export const OfficerSection = ({ binding }: IOfficerSectionProps): React.JSX.Element => {
+    const section = binding.get();
+
+    return (
+        <FSection>
+            <FFormStackPanel height={44} direction="horizontal">
+                <div className="w-100"><FTextField height={44} field={section.getOfficerName()} borderEdges={["top", "left", "bottom"]} onChange={(value) => binding.setValue(section.officerName, value)} /></div>
+                <FTextField field={section.getBadgeNumber()} width={200} borderEdges={["top", "left", "right", "bottom"]} onChange={(value) => binding.setValue(section.badgeNumber, value)} />
+            </FFormStackPanel>
+        </FSection>
+    );
+};

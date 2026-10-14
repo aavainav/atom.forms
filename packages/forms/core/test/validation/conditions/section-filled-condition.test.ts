@@ -32,6 +32,13 @@ describe("SectionFilledCondition", () => {
         expect(filled.isSatisfied(rowContext(form, 0))).toBe(true);
     });
 
+    /** The form numbers a row's position, so a row holding only that holds no one. */
+    it("ignores a field the form numbers without being told to", async () => {
+        const form = setRowValue(await createRowsForm(), 0, rowFields.position, "2");
+
+        expect(filled.isSatisfied(rowContext(form, 0))).toBe(false);
+    });
+
     it("counts an option box left at its blank pair as empty, and one chosen as an answer", async () => {
         const blank = setRowValue(await createRowsForm(), 0, rowFields.seat, { value: "", description: "" });
         const chosen = setRowValue(await createRowsForm(), 0, rowFields.seat, { value: "22", description: "SECOND ROW, MIDDLE" });

@@ -1,0 +1,26 @@
+import React from "react";
+import { dateMask, timeMask, ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+
+import { CollisionSectionModel } from "../../models/collision-page/collision-section";
+
+interface ICollisionSectionProps {
+    /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
+    readonly binding: ISectionBinding<CollisionSectionModel>;
+}
+
+/** When and where the collision happened; the form stamps today's date, closed, and the time, which the officer may correct. */
+export const CollisionSection = ({ binding }: ICollisionSectionProps): React.JSX.Element => {
+    const section = binding.get();
+
+    return (
+        <FSection>
+            <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">COLLISION</span></FLabel>
+            <FFormStackPanel height={44} direction="horizontal">
+                <FTextField field={section.getDate()} mask={dateMask("yyyy-MM-dd")} width={140} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.date, value)} />
+                <FTextField field={section.getTime()} mask={timeMask("HHmm")} width={100} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.time, value)} />
+                <div className="w-100"><FTextField height={44} field={section.getLocation()} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.location, value)} /></div>
+                <FTextField field={section.getCity()} width={240} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.city, value)} />
+            </FFormStackPanel>
+        </FSection>
+    );
+};

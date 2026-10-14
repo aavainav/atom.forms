@@ -523,6 +523,13 @@ describe("the TR-310 rules", () => {
             });
         });
 
+        it("holds an additional passenger row holding only its Unit # to the passenger rules, since the officer said someone was there", async () => {
+            const issues = await validate({ additionalPassengers: [{ unitNumber: "2" }] });
+
+            expect(rowsOf(issues, "Injury Status is required")).toContain(0);
+            expect(rowsOf(issues, "Unit Number is required")).toEqual([]);
+        });
+
         it("asks a filled witness row which it is and whose name it is, and takes W or P in either case", async () => {
             const blank = messages(await validate({ witnesses: [{ firstName: "Jo" }] }));
             const typed = messages(await validate({ witnesses: [{ firstName: "Jo", lastName: "Reyes", type: "p" }] }));

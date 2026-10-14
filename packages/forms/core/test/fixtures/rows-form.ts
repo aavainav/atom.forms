@@ -10,7 +10,7 @@ import { SectionCollection } from "../../src/models/section-collection";
 import { SectionModel } from "../../src/models/section";
 import { StringFieldModel } from "../../src/models/string-field";
 
-/** The smallest tree with a section collection: one page with an ordinary title section, three rows -- each with a name, a number, a seat and whether they were belted -- and a second collection of two seat rows. */
+/** The smallest tree with a section collection: one page with an ordinary title section, three rows -- each with a name, a number, a seat, whether they were belted and a position the form numbers -- and a second collection of two seat rows. */
 export class TestRowsForm extends FormModel<any> { }
 export class TestRowsPage extends PageModel { }
 export class TestRowSection extends SectionModel { }
@@ -31,7 +31,8 @@ export const rowFields = defineFields(rowsDefinition, {
     name: { label: "Name", ctor: StringFieldModel },
     number: { label: "Number", ctor: StringFieldModel },
     seat: { label: "Seat", ctor: OptionFieldModel },
-    belted: { label: "Belted", ctor: BooleanFieldModel }
+    belted: { label: "Belted", ctor: BooleanFieldModel },
+    position: { label: "Position", ctor: StringFieldModel, isAutoNumbered: true }
 });
 
 export const seatFields = defineFields(seatsDefinition, {
@@ -40,6 +41,11 @@ export const seatFields = defineFields(seatsDefinition, {
 
 export function createRowsForm(): Promise<TestRowsForm> {
     return new TestRowsForm().initialize();
+}
+
+/** The row at `index` on the form's only page. */
+export function getRow(form: TestRowsForm, index: number): TestRowSection {
+    return form.get<PageCollection>(rowsPage).pages[0].get<SectionCollection<TestRowSection>>(rowsDefinition).getSections()[index];
 }
 
 /** Sets one field of the row at `index` on the form's only page. */

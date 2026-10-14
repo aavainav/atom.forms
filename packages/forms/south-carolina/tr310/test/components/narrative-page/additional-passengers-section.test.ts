@@ -13,16 +13,11 @@ describe("AdditionalPassengersSection", () => {
         expect(rows).toHaveLength(4);
     });
 
-    /**
-     * An additional passenger rides in no unit the report can tell, so the officer types its Unit #; the form still numbers the person.
-     * A name goes in first: a row counts as filled only once it holds an answer other than its numbers, and the numbering clears an empty row's Unit #.
-     */
+    /** An additional passenger rides in no unit the report can tell, so the officer types its Unit #; the form still numbers the person. */
     it("draws every box in a row, each writing to its own field, with only the Person # closed", async () => {
         const [row] = (await mount()).rows;
-        const { lastName, personNumber } = row.section();
 
-        await row.enter(lastName);
-        await expectEveryBoxWritesItsField(row, { closed: [personNumber] });
+        await expectEveryBoxWritesItsField(row, { closed: [row.section().personNumber] });
     });
 
     it("writes each row's boxes to that row and no other", async () => {

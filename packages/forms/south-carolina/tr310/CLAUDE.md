@@ -157,12 +157,17 @@ deleting either removes both; only the person page offers Add Page. A person pag
 unlinked, and the rule says so.
 
 **Person # and Unit # are numbered by the form** (`TR310FormModel.numberPages`, core's hook), and their boxes are
-closed. Each person page takes the next person number, then its filled passenger rows do (a row counts once any answer
-but its numbers is given), all in that page's unit: driver 1 in unit 1, their passengers 2, 3 and 4, then the next
-person 5 in unit 2. A unit takes its pair's place, in person order, so the numbers rise along the woven tabs even for a
+closed. Each person page takes the next person number, then its filled passenger rows do (a row counts once it holds
+an answer outside the fields the form numbers), all in that page's unit: driver 1 in unit 1, their passengers 2, 3 and
+4, then the next person 5 in unit 2. A unit takes its pair's place, in person order, so the numbers rise along the woven tabs even for a
 record that lists its units out of step; a unit linked to no one comes after the pairs. The narrative page's additional
 passengers are numbered after everyone, and their Unit # stays the officer's to type (`PassengerRows`'
-`canTypeUnitNumber`), since their unit can't be told from where they sit. Deleting a pair closes the gap.
+`canTypeUnitNumber`), since their unit can't be told from where they sit. That typed Unit # is an answer, so a row
+holding only it is filled and numbered, and the numbering never blanks it. Every field the form numbers is flagged
+`isAutoNumbered` in the schema -- both numbers on a person page's row and in the page headers, only the Person # on an
+additional passenger's -- and core's `getIsFilled` and `SectionFilledCondition` both leave flagged fields out, so the
+numbering and the rules always agree on whether a row holds anyone.
+Deleting a pair closes the gap.
 
 ## `getCrashData()` vs `ITR310Data`
 
@@ -185,7 +190,8 @@ The rules follow **SCDPS's Crash Data Dictionary (Approved V1.1, 2023-09-13)**: 
 Investigation = 'N'"; the report has no such field, so that clause is left out and the rest kept.
 
 **Passenger and witness rows are checked row by row** (core's row rules), each gated on the row holding anyone
-(`SectionFilledCondition`, ignoring a passenger row's own numbers), so an empty row raises nothing. A passenger is the
+(`SectionFilledCondition`, which leaves out the fields flagged `isAutoNumbered`), so an empty row
+raises nothing, and an additional passenger row holding only its typed Unit # is held to the passenger rules. A passenger is the
 dictionary's person type 2: `passengerRules` holds a person page's rows and the narrative page's additional passengers
 to the same rules -- an injury status, air bag and ejection always, a name and date of birth once injured, the address
 parts as warnings -- and only the person page's rows follow the person's unit (hit and run drops who they are; a

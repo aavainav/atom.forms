@@ -8,7 +8,6 @@ import {
     IWorkflow, 
     CrashForm, 
     FieldDefinition, 
-    FieldModel, 
     FormModel, 
     NumberFieldModel, 
     PageCollection, 
@@ -18,8 +17,7 @@ import {
     SectionCollectionDefinition, 
     SectionDefinition,
     SectionModel, 
-    StringFieldModel, 
-    TValueType 
+    StringFieldModel 
 } from "@forms/core";
 
 import { TR310FormSchema } from "./tr310-form-schema";
@@ -49,12 +47,6 @@ const yes = "1";
 
 /** The code `personHeaderPersonType` carries for a driver, matching `tr310-rules.ts`'s own constant. */
 const driver = "1";
-
-/** The two number boxes a passenger row carries. */
-interface IRowNumbers {
-    readonly personNumber: FieldDefinition<StringFieldModel>;
-    readonly unitNumber: FieldDefinition<StringFieldModel>;
-}
 
 /** Reads a string field as the single value it holds. */
 function text(field: StringFieldModel): string {
@@ -194,7 +186,7 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
             const header = page.getPersonHeaderSection();
             const numbered = this.setSection(page, page.personHeaderSection, this.setText(this.setText(header, header.personNumber, String(++person)), header.unitNumber, unitNumber));
 
-            return this.setSection(numbered, numbered.passengersSection, this.numberRows(numbered.getPassengersSection(), this.schema.passengersFields, row => {
+            return this.setSection(numbered, numbered.passengersSection, this.numberRows(numbered.getPassengersSection(), row => {
                 person++;
                 return this.setText(this.setText(row, row.personNumber, String(person)), row.unitNumber, unitNumber);
             }));
@@ -209,7 +201,7 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
 
         // the overflow rows' unit can't be told from where they sit, so the officer types it
         const narrative = this.getNarrativePage();
-        const numberedNarrative = this.setSection(narrative, narrative.additionalPassengersSection, this.numberRows(narrative.getAdditionalPassengersSection(), this.schema.additionalPassengersFields, row => {
+        const numberedNarrative = this.setSection(narrative, narrative.additionalPassengersSection, this.numberRows(narrative.getAdditionalPassengersSection(), row => {
             person++;
             return this.setText(row, row.personNumber, String(person));
         }));
@@ -282,13 +274,6 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
             .filter(entry => entry.firstName || entry.lastName);
     }
 
-    /** Whether a passenger row holds anyone: any answer but its own numbers. */
-    private isRowFilled(row: SectionModel, { personNumber, unitNumber }: IRowNumbers): boolean {
-        return row.getDefinition<SectionCollectionDefinition>().children
-            .filter((child): child is FieldDefinition<FieldModel<TValueType>> => child instanceof FieldDefinition && child !== personNumber && child !== unitNumber)
-            .some(child => !row.get<FieldModel<TValueType>>(child).getIsEmpty());
-    }
-
     /** Returns a form whose first person is linked to its first unit, as a new report opens with one of each. */
     private linkFirstPerson(): this {
         const unitId = this.getUnitPages()[0].getUnitHeaderSection().getUnitId().getValue();
@@ -299,10 +284,10 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
         return this.set(this.personPage, collection.replace(0, page.set(page.personHeaderSection, header.set(header.unitId, header.getUnitId().setValue(unitId)))));
     }
 
-    /** Numbers each filled row with `number`, and blanks an empty row's numbers. */
-    private numberRows<TRow extends SectionModel>(rows: SectionCollection<TRow>, numbers: IRowNumbers, number: (row: TRow) => TRow): SectionCollection<TRow> {
+    /** Numbers each filled row with `number`, and clears the numbers from an empty one. */
+    private numberRows<TRow extends SectionModel>(rows: SectionCollection<TRow>, number: (row: TRow) => TRow): SectionCollection<TRow> {
         return rows.getSections<TRow>().reduce((collection, row, index) => {
-            const numbered = this.isRowFilled(row, numbers) ? number(row) : this.setText(this.setText(row, numbers.personNumber, ""), numbers.unitNumber, "");
+            const numbered = row.getIsFilled() ? number(row) : row.clearAutoNumbered();
             return numbered === row ? collection : collection.replace(index, numbered);
         }, rows);
     }

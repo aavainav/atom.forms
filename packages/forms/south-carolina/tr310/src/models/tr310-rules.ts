@@ -243,8 +243,8 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
 
     /** The rules a passenger row is held to once it holds anyone: a passenger, person type 2 in the dictionary. Without a unit, what the unit would decide is asked regardless. */
     const passengerRules = (rows: SectionCollectionDefinition, fields: PassengerFields, unit?: IPassengerUnit): Array<Rule> => {
-        // the row's own numbers are written for it, so they say nothing about whether anyone is in it
-        const isFilled = new SectionFilledCondition(rows, [fields.personNumber, fields.unitNumber]);
+        // the numbers the form writes are left out by the condition itself, as the numbering leaves them out
+        const isFilled = new SectionFilledCondition(rows);
         const isInjured = CompositeCondition.all(
             new FieldValueCondition(fields.injuryStatus, ComparisonOperator.isNotEmpty),
             new FieldValueCondition(fields.injuryStatus, ComparisonOperator.notEquals, "0")
@@ -435,7 +435,7 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         // additional passengers: the same, but with no unit to follow, so its unit is the officer's to say
         ...passengerRules(schema.additionalPassengersSection, schema.additionalPassengersFields),
         new RequiredFieldRule(schema.additionalPassengersFields.unitNumber, "Unit Number is required").when(
-            new SectionFilledCondition(schema.additionalPassengersSection, [schema.additionalPassengersFields.personNumber, schema.additionalPassengersFields.unitNumber])
+            new SectionFilledCondition(schema.additionalPassengersSection)
         ),
 
         // a driver owes a licence and their actions, a non-motorist a unit type and theirs; neither owes the other's

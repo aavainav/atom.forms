@@ -36,7 +36,7 @@ FormModel      ── PageCollection ── PageModel ── SectionModel ──
 | Path | Contents |
 | --- | --- |
 | [src/models/definition.ts](src/models/definition.ts) | `Definition` base: `id` (uuid), `name`, `valueType` ctor, `parent`, `children`. |
-| [src/models/form-definition.ts](src/models/form-definition.ts) · [page-definition.ts](src/models/page-definition.ts) · [section-definition.ts](src/models/section-definition.ts) · [field-definition.ts](src/models/field-definition.ts) | The four definition types. Each registers itself with its parent in its constructor. `FieldDefinition` also carries `label` and `isDeprecated`. |
+| [src/models/form-definition.ts](src/models/form-definition.ts) · [page-definition.ts](src/models/page-definition.ts) · [section-definition.ts](src/models/section-definition.ts) · [field-definition.ts](src/models/field-definition.ts) | The four definition types. Each registers itself with its parent in its constructor. `FieldDefinition` also carries `label` and `isAutoNumbered`. |
 | [src/models/definition-factory.ts](src/models/definition-factory.ts) | `DefinitionFactory.form/page/section` and `defineFields(section, specs)`. `defineFields` derives the wire name by camel→kebab unless `name` overrides it. `section` takes an optional `ISectionDefinitionOptions` — today just `isShared`. |
 | [src/models/schema.ts](src/models/schema.ts) | `Schema` base — an empty constructor; a schema is found through the definition tree it builds, not by registering itself. |
 | [src/models/entity.ts](src/models/entity.ts) | `Entity` base and the definition registry. |
@@ -302,7 +302,10 @@ TR-310 does), since each form counts differently. Core asks it after `initialize
 saved record or a preset never stick) and after every `FormController.update` (since an answer can move the numbers
 after it). An override must write only a number that changes and hand back the same instance otherwise, or every update
 would publish. The number boxes are closed in the components (`FTextField`'s `disabled`), so no section unlock can
-reopen them.
+reopen them. A field the form numbers says so in its spec (`defineFields(section, { personNumber: { ..., isAutoNumbered:
+true } })`), and what asks whether a section or row holds anyone leaves it out: `SectionModel.getIsFilled()`, and
+`SectionFilledCondition`, which needs no `except` for it. `clearAutoNumbered()` sets those fields back on an empty row
+and hands back the same section when there is nothing to clear, so an override can use it and still publish nothing.
 
 ## Validation
 
@@ -320,8 +323,8 @@ that collection from the row, so a condition reads the row it is checking. `Rule
 row (`IRuleIssue.sectionOrdinal`), which the validation panel names. The members a rule may keep are `RuleMember` in
 rule.ts; a member of another kind is skipped, and `rule.test.ts` fails for any core rule keeping one, so adding a kind
 means adding it there. Gate a row's rules on
-`SectionFilledCondition(collection, except?)` -- satisfied once the row holds any answer apart from the fields named
-(its own numbers, say) -- so an empty row stays quiet.
+`SectionFilledCondition(collection, except?)` -- satisfied once the row holds any answer apart from the fields the form
+numbers (`isAutoNumbered`) and any named -- so an empty row stays quiet.
 
 | Rule | Notes |
 | --- | --- |

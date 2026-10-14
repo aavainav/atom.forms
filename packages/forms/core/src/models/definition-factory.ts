@@ -15,6 +15,8 @@ export interface FieldDescriptor<TField extends FieldModel<TValueType> = FieldMo
     readonly label: string;
     /** The constructor used to construct a new field instance. */
     readonly ctor: FieldModelConstructor<TField>;
+    /** Whether the form numbers the field itself (`FormModel.numberPages`), as a crash report numbers its people and units. */
+    readonly isAutoNumbered?: boolean;
     /** Overrides the field's wire name when it can't be mechanically derived from the spec's key. */
     readonly name?: string;
 }
@@ -54,7 +56,7 @@ export function defineFields<TSpecs extends Record<string, FieldDescriptor>>(sec
     for (const key of Object.keys(specs) as (keyof TSpecs & string)[]) {
         const spec = specs[key];
         const name = spec.name ?? camelToKebab(key);
-        (result as Record<string, FieldDefinition<FieldModel<TValueType>>>)[key] = new FieldDefinition(name, spec.label, section, spec.ctor);
+        (result as Record<string, FieldDefinition<FieldModel<TValueType>>>)[key] = new FieldDefinition(name, spec.label, section, spec.ctor, { isAutoNumbered: spec.isAutoNumbered });
     }
 
     return result;

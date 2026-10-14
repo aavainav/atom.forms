@@ -180,6 +180,22 @@ describe("TR310FormModel", () => {
             expect(row.getUnitNumber().getValue()).toBe("1");
         });
 
+        /** The officer types an overflow passenger's Unit #, often first, as it is the leftmost box. */
+        it("keeps a Unit # typed into an otherwise empty additional passenger row, and numbers the person", async () => {
+            const form = await populate({ additionalPassengers: [{ unitNumber: "2" }] });
+            const [row] = form.getNarrativePage().getAdditionalPassengersSection().getSections<AdditionalPassengersSectionModel>();
+
+            expect(row.getPersonNumber().getValue()).toBe("2");
+            expect(row.getUnitNumber().getValue()).toBe("2");
+        });
+
+        it("leaves an empty additional passenger row without a Person #", async () => {
+            const [, empty] = (await populate({ additionalPassengers: [{ unitNumber: "2" }, {}] }))
+                .getNarrativePage().getAdditionalPassengersSection().getSections<AdditionalPassengersSectionModel>();
+
+            expect(empty.getPersonNumber().getValue()).toBe("");
+        });
+
         it("writes over numbers a record or preset brings", async () => {
             const form = await populate({ persons: [{ personHeaderPersonNumber: "9", personHeaderUnitNumber: "7" }], units: [{ unitHeaderUnitNumber: "7" }] });
 

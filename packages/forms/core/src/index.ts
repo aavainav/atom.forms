@@ -116,7 +116,7 @@ export type { ICitationForm } from "./models/citation-form";
 export type { ICrashForm } from "./models/crash-form";
 
 export type { IDefinition } from "./models/definition";
-export type { IFieldDefinition } from "./models/field-definition";
+export type { IFieldDefinition, IFieldDefinitionOptions } from "./models/field-definition";
 export type { ISectionDefinition, ISectionDefinitionOptions } from "./models/section-definition";
 export type { ISectionCollectionDefinition, ISectionCollectionDefinitionOptions } from "./models/section-collection-definition";
 export type { IPageDefinition } from "./models/page-definition";

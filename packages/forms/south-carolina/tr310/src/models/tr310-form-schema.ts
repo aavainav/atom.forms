@@ -641,8 +641,8 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
 
     readonly personHeaderSection: SectionDefinition<PersonHeaderSectionModel> = DefinitionFactory.section<PersonHeaderSectionModel>("person-header-section", this.personPage, PersonHeaderSectionModel);
     readonly personHeaderFields = defineFields(this.personHeaderSection, {
-        personHeaderPersonNumber: { label: "Person #", ctor: StringFieldModel },
-        personHeaderUnitNumber: { label: "Unit #", ctor: StringFieldModel },
+        personHeaderPersonNumber: { label: "Person #", ctor: StringFieldModel, isAutoNumbered: true },
+        personHeaderUnitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true },
         personHeaderPersonType: { label: "Person Type", ctor: OptionFieldModel },
         personHeaderCrashReportNumber: { label: "SCDPS Crash Report Number", ctor: StringFieldModel },
         // stamped once in PersonPageModel.initialize() so a person keeps the same id across every save
@@ -732,8 +732,8 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
     // four rows, matching the four the paper form prints; see PassengersSectionModel for why this is a collection, not a page
     readonly passengersSection: SectionCollectionDefinition<PassengersSectionModel> = DefinitionFactory.sectionCollection<PassengersSectionModel>("passengers-section", this.personPage, PassengersSectionModel, 4);
     readonly passengersFields = defineFields(this.passengersSection, {
-        personNumber: { label: "Person #", ctor: StringFieldModel },
-        unitNumber: { label: "Unit #", ctor: StringFieldModel },
+        personNumber: { label: "Person #", ctor: StringFieldModel, isAutoNumbered: true },
+        unitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true },
         firstName: { label: "First Name", ctor: StringFieldModel },
         middleInitial: { label: "MI", ctor: StringFieldModel },
         lastName: { label: "Last Name", ctor: StringFieldModel },
@@ -766,7 +766,7 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
 
     readonly unitHeaderSection: SectionDefinition<UnitHeaderSectionModel> = DefinitionFactory.section<UnitHeaderSectionModel>("unit-header-section", this.unitPage, UnitHeaderSectionModel);
     readonly unitHeaderFields = defineFields(this.unitHeaderSection, {
-        unitHeaderUnitNumber: { label: "Unit #", ctor: StringFieldModel },
+        unitHeaderUnitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true },
         unitHeaderFr10Number: { label: "FR-10 #", ctor: StringFieldModel },
         unitHeaderCrashReportNumber: { label: "SCDPS Crash Report Number", ctor: StringFieldModel },
         // stamped once in UnitPageModel.initialize() so a unit keeps the same id across every save
@@ -903,7 +903,8 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
     // four rows, matching the four the paper form prints, exactly like the person page's own passenger rows
     readonly additionalPassengersSection: SectionCollectionDefinition<AdditionalPassengersSectionModel> = DefinitionFactory.sectionCollection<AdditionalPassengersSectionModel>("additional-passengers-section", this.narrativePage, AdditionalPassengersSectionModel, 4);
     readonly additionalPassengersFields = defineFields(this.additionalPassengersSection, {
-        personNumber: { label: "Person #", ctor: StringFieldModel },
+        personNumber: { label: "Person #", ctor: StringFieldModel, isAutoNumbered: true },
+        // the overflow rows' unit can't be told from where they sit, so the officer types it, and a typed one says someone is there
         unitNumber: { label: "Unit #", ctor: StringFieldModel },
         firstName: { label: "First Name", ctor: StringFieldModel },
         middleInitial: { label: "MI", ctor: StringFieldModel },
