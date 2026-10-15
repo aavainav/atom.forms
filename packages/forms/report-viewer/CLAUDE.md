@@ -615,10 +615,10 @@ whole dark palette, so `ThemeService.setTheme` stamps the attribute on `document
 is needed. It goes on the document rather than on an element the viewer renders because the viewer never owns the
 document, and the host's own chrome should follow the toggle too.
 
-**`FPage` pins itself back to `data-bs-theme="light"`.** A page is a printed document: it is white paper with a
-dark border in either mode, and letting the attribute cascade into it would leave every input, select and checkbox
-on the page rendered dark against white. Bootstrap supports nesting color modes, so pinning the page converges on
-dark chrome around light paper, and leaves the print branch unaffected whichever mode the app is in.
+**The page follows the mode too**, so at night an officer is not looking at a block of white: core's form colour tokens
+(`--f-page-bg`, `--f-page-text` and the palette; see core's `CLAUDE.md`) switch with the attribute, and the page, its lines, its
+labels and its title bands draw from them. Only the **print layout** is pinned to `data-bs-theme="light"` -- Bootstrap
+supports nesting color modes -- so a report printed at night still comes out as white paper.
 
 The theme is **not persisted** — it survives in-app navigation, since the service is a singleton living as long as
 the app's runtime, but a reload starts light again.

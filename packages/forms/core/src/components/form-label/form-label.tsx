@@ -4,8 +4,8 @@ import { getMarginStyle, getPaddingStyle, FMarginSize, FPaddingSize, IFMargin, I
 
 export type FLabelSize = "1" | "2" | "3" | "4" | "5" | "6";
 export type FLabelTextAlignment = "start" | "center" | "end";
-/** A text colour Bootstrap has a `text-*` class for. */
-export type FLabelTextColor = "primary" | "secondary" | "success" | "info" | "warning" | "danger" | "light" | "dark" | "body" | "black" | "white";
+/** A text colour from the form's own palette; each colour has a day and a night value, so all stay readable. The values are the `$texts` map in theme/components/_form-colors.scss. */
+export type FLabelTextColor = "black" | "white" | "gray" | "primary" | "secondary" | "success" | "info" | "warning" | "danger";
 
 interface IFLabelProps {
     /** Sets the size of the label font; default to `6`. Label sizes go in asc order from largest `(1)` to smallest `(6)`. */
@@ -16,7 +16,7 @@ interface IFLabelProps {
     readonly padding?: FPaddingSize | IFPadding;
     /** Sets the alignment of the text; default to start. */
     readonly textAlignment?: FLabelTextAlignment;
-    /** Sets the colour of the text; defaults to secondary. White goes on a filled border, as a form's black bands have. */
+    /** Sets the colour of the text; defaults to secondary. A title on a black band takes white. */
     readonly textColor?: FLabelTextColor;
 }
 
@@ -33,7 +33,7 @@ export default function FLabel({ fontSize = "6", margin, padding, textAlignment 
             "d-block",
             `fs-${fontSize}`,
             `text-${textAlignment}`,
-            `text-${textColor}`
+            `f-label--${textColor}`
         )}>{children}</span>
     );
 }

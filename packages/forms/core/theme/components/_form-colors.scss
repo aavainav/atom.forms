@@ -1,0 +1,86 @@
+@use "sass:color";
+@use "sass:list";
+@use "../variables" as v;
+
+// the form's own colours, switched with the viewer's day/night theme; the page, its lines and its words draw with these
+// rather than bootstrap's body colours or fixed classes, so they change together
+
+// each name's fill, (day, night): a black or white fill gives way to the page at night; a theme colour keeps a faint tint.
+// the names are FBorderBackground's, in border.tsx
+$backgrounds: (
+    "black": (#000, transparent),
+    "white": (#fff, transparent),
+    "gray": (#e9ecef, rgba(255, 255, 255, 0.06)),
+    "primary": (v.$primary, color.change(v.$primary, $alpha: 0.2)),
+    "secondary": (v.$secondary, color.change(v.$secondary, $alpha: 0.2)),
+    "success": (v.$success, color.change(v.$success, $alpha: 0.2)),
+    "info": (v.$info, color.change(v.$info, $alpha: 0.2)),
+    "warning": (v.$warning, color.change(v.$warning, $alpha: 0.2)),
+    "danger": (v.$danger, color.change(v.$danger, $alpha: 0.2))
+);
+
+// each name's text, (day, night): light enough at night to read on the dark page. the names are FLabelTextColor's, in
+// form-label.tsx
+$texts: (
+    "black": (#262626, #dee2e6),
+    "white": (#fff, #dee2e6),
+    "gray": (#6c757d, #adb5bd),
+    "primary": (v.$primary, color.mix(#fff, v.$primary, 40%)),
+    // FLabel's default, so every title on the page: navy is too dark to lift far enough by mixing, so it is given its own
+    "secondary": (v.$secondary, #ced4da),
+    "success": (v.$success, color.mix(#fff, v.$success, 40%)),
+    "info": (v.$info, color.mix(#fff, v.$info, 40%)),
+    "warning": (v.$warning, color.mix(#fff, v.$warning, 40%)),
+    "danger": (v.$danger, color.mix(#fff, v.$danger, 40%))
+);
+
+:root,
+[data-bs-theme="light"] {
+    // the page itself, and its lines, field labels and what is typed
+    --f-page-bg: #fff;
+    --f-page-text: #{v.$dark};
+    --f-watermark: #{v.$watermark-color};
+
+    @each $name, $pair in $backgrounds {
+        --f-bg-#{$name}: #{list.nth($pair, 1)};
+    }
+
+    @each $name, $pair in $texts {
+        --f-text-#{$name}: #{list.nth($pair, 1)};
+    }
+}
+
+// at night the page takes the dark, so an officer writing in the dark is not looking at a block of white
+[data-bs-theme="dark"] {
+    --f-page-bg: #{v.$dark};
+    --f-page-text: #dee2e6;
+    --f-watermark: rgba(255, 255, 255, 0.12);
+
+    @each $name, $pair in $backgrounds {
+        --f-bg-#{$name}: #{list.nth($pair, 2)};
+    }
+
+    @each $name, $pair in $texts {
+        --f-text-#{$name}: #{list.nth($pair, 2)};
+    }
+}
+
+@each $name, $pair in $backgrounds {
+    .f-border--#{$name} {
+        background-color: var(--f-bg-#{$name});
+    }
+}
+
+@each $name, $pair in $texts {
+    .f-label--#{$name} {
+        color: var(--f-text-#{$name});
+    }
+}
+
+// the form's lines are the page's text colour: bootstrap's border utilities draw with --bs-border-color, so the form's
+// blocks set it
+.f-page,
+.f-border,
+.f-field-control {
+    --bs-border-color: var(--f-page-text);
+}

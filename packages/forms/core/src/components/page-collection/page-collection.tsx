@@ -107,9 +107,10 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
     }, [navigationController, navigationTarget]);
 
     if (printState) {
-        // rendered flat so a print has every page at once; add and delete stay with the tabs
+        // rendered flat so a print has every page at once; add and delete stay with the tabs. it is for paper, so it is
+        // always the day theme, whatever the screen is set to
         return (
-            <div className={buildClasses("f-print", `f-print--${printState.layout}`)} style={getPrintStyle(printState.scale)}>
+            <div className={buildClasses("f-print", `f-print--${printState.layout}`)} data-bs-theme="light" style={getPrintStyle(printState.scale)}>
                 {toEntries(selectPrintGroups(groups, printState.pageNames)).map((entry) => (
                     <FPage key={entry.page.id} formType={form.type} watermark={pageWatermark}>
                         {entry.group.children(entry.binding)}

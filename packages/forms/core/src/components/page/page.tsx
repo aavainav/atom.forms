@@ -27,7 +27,7 @@ function getPageClassNames(formType: FormType): Array<string> {
         warning: "f-page--warning"
     };
 
-    return ["f-page", pageTypesByFormType[formType] ?? "f-page--none", "bg-white", "border", "border-dark", "mb-3"];
+    return ["f-page", pageTypesByFormType[formType] ?? "f-page--none", "border", "mb-3"];
 }
 
 /** Defines the page component. This component wraps the actual page of a form, allowing for functionality to modify pages. */
@@ -36,10 +36,9 @@ export const FPage = ({ formType, watermark, children, onAddPage, onDeletePage }
     const scale = usePageScale(pageRef);
 
     return (
-        // pinned light: the page is paper whichever theme the chrome is in
+        // follows the viewer's theme, so a page at night is not a block of white; a print is pinned light where it is laid out
         <div
             ref={pageRef}
-            data-bs-theme="light"
             className={buildClasses(...getPageClassNames(formType))}
             style={{ "--f-page-scale": scale } as React.CSSProperties}
         >

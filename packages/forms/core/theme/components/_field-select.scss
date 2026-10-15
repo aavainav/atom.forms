@@ -16,6 +16,11 @@
         height: 100%;
     }
 
+    // the toggle takes the page's colour, where bootstrap would give it its own body colour
+    .f-field-select__toggle:not(:disabled) {
+        background-color: transparent;
+    }
+
     // bootstrap's disabled .form-select only dims its colors, it never drops the chevron -- a disabled toggle
     // should not invite a click it can't act on
     .f-field-select__toggle:disabled {

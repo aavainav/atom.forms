@@ -1,6 +1,7 @@
 @use "../variables";
 
 .f-field-control__label {
+    color: var(--f-page-text);
     font-size: variables.$font-size-6 !important;
 }
 

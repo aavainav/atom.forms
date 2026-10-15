@@ -37,15 +37,17 @@ afterEach(() => {
 });
 
 describe("FPage", () => {
-    it("is a white, bordered sheet around its content", () => {
+    /** Its paper and ink colours come from the form colour tokens, which follow the viewer's theme. */
+    it("is a bordered sheet around its content", () => {
         const markup = render({ formType: "citation" });
 
-        expect(markup).toContain("f-page f-page--citation bg-white border border-dark mb-3");
+        expect(markup).toContain("f-page f-page--citation border mb-3");
         expect(markup).toContain("<p>Fields</p>");
     });
 
-    it("keeps to the light colour mode whichever mode the app is in, being a printed document", () => {
-        expect(render({ formType: "citation" })).toContain('data-bs-theme="light"');
+    /** At night a page is not a block of white; a print is pinned light where it is laid out, not here. */
+    it("follows the viewer's colour mode on screen", () => {
+        expect(render({ formType: "citation" })).not.toContain("data-bs-theme");
     });
 
     it.each([

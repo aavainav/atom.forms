@@ -62,8 +62,8 @@ describe("FSelectField", () => {
     });
 
     it("hides the box's border when told to", () => {
-        expect(render({ border: "hidden" })).toContain("f-field-control position-relative border-dark border-0");
-        expect(render()).not.toContain("f-field-control position-relative border-dark border-0");
+        expect(render({ border: "hidden" })).toContain("f-field-control position-relative border-0");
+        expect(render()).not.toContain("f-field-control position-relative border-0");
     });
 
     it("shows just the value when told to", () => {

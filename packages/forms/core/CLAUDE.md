@@ -430,9 +430,14 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
   `FFormHeader` (title, optional subtitle, optional `borderVisibility`, and `children` as an actions slot -- no
   knowledge of what fills it).
 - **A form's black bands** are an `FBorder` with `background="black"` holding an `FLabel` with `textColor="white"`.
-  `background` adds `f-border--filled`, whose `print-color-adjust: exact` keeps the fill on paper; browsers leave
-  backgrounds off a printout otherwise, which would leave white text on white. `FLabel`'s `textColor` takes only
-  colours Bootstrap has a `text-*` class for, and defaults to `secondary`.
+  `FBorder`'s `background` and `FLabel`'s `textColor` (default `secondary`) take colours from the form's **own palette**
+  (black, white, gray, and the theme's primary to danger), not Bootstrap's `bg-*`/`text-*` classes: each name is a
+  `f-border--{name}` or `f-label--{name}` class reading a token with a day and a night value, so none glares or vanishes at
+  night. A black or white fill gives way to the page at night, a theme colour keeps a faint tint, and text turns light
+  enough to read. Any `background` adds `f-border--filled`, whose `print-color-adjust: exact` keeps the fill on paper.
+  **Adding a colour** is a `(day, night)` pair in the `$backgrounds` or `$texts` map in `_form-colors.scss`, which
+  generates the token and the class, and the name in `FBorderBackground` or `FLabelTextColor` -- both, or it compiles and
+  draws nothing.
 - `FWorkflowActions` renders an icon button (its `transition.icon`, no text) for each `IAvailableTransition` it is
   given (`transitions`, `openComments`, `user`), always tooltipped -- with its title while enabled, with a blocker
   it computes itself while not -- and reports a click as `onSelect(transition, user)`. Purely presentational, like
@@ -519,10 +524,15 @@ depends on animations running: if something suppresses them the notification sim
 animation must not be disabled under `prefers-reduced-motion`, or nothing would ever close it. An omitted or `0`
 `duration` shows no bar and never closes on its own.
 
-`FPage` pins `data-bs-theme="light"` on itself. A page is a printed document — white paper with a dark border in
-either color mode — so when the host flips the document to dark, the attribute stops at the page and every field
-rendered on it stays legible. Anything painting page chrome should keep that in mind rather than reaching for a
-theme-aware color.
+**The form has its own colours, which follow the day/night theme**
+([theme/components/_form-colors.scss](theme/components/_form-colors.scss)): `--f-page-bg`, `--f-page-text` (lines,
+field labels, what is typed), `--f-watermark`, and the palette's `--f-bg-{name}` and `--f-text-{name}`, each set for
+`[data-bs-theme="light"]` and `[data-bs-theme="dark"]`. At night the page is `$dark`, so an officer writing in the
+dark is not looking at a block of white. The form's lines are the page's text colour because `.f-page`, `.f-border` and
+`.f-field-control` set `--bs-border-color` to it, which Bootstrap's border utilities draw with -- so don't put `border-dark` or `bg-white` on
+a form part; paint it from the tokens. **A print is always day**: `FPageCollection`'s print layout carries
+`data-bs-theme="light"`, and Bootstrap nests colour modes, so paper comes out white with black lines and bands whatever
+the screen is set to. (A page printed straight from the browser, without the viewer's Print, is not covered.)
 
 **`FPage` also auto-fits itself to whatever width it's given**, since every state form's page is a fixed pixel width
 (`.f-page.f-page--crash { width: 1024px !important; }` etc. in `theme/components/_page.scss`) built to match the printed

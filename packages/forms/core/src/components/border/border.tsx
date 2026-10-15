@@ -1,8 +1,8 @@
 import React from "react";
 import { buildClasses } from "../../utils/class-names";
 
-/** A background Bootstrap has a `bg-*` class for. */
-export type FBorderBackground = "primary" | "secondary" | "success" | "info" | "warning" | "danger" | "light" | "dark" | "body" | "black" | "white" | "transparent";
+/** A fill from the form's own palette; each colour has a day and a night value, so none glares in the dark. The values are the `$backgrounds` map in theme/components/_form-colors.scss. */
+export type FBorderBackground = "black" | "white" | "gray" | "primary" | "secondary" | "success" | "info" | "warning" | "danger";
 export type FBorderContentAlignment = "start" | "center" | "end" | "baseline" | "stretch";
 export type FBorderContentJustify = "start" | "center" | "end" | "between" | "around" | "evenly";
 export type FBorderEdge = "all" | "top" | "right" | "bottom" | "left";
@@ -10,7 +10,7 @@ export type FBorderEdges = FBorderEdge | FBorderEdge[];
 export type FBorderVisibility = "visible" | "hidden";
 
 interface IFBorderProps {
-    /** Fills the box, as a form's black bands are filled; the text drawn in it sets its own colour (FLabel's textColor). */
+    /** Fills the box, as a form's black bands are filled; the text drawn in it sets its own colour (FLabel's textColor). At night a black or white fill gives way to the page, and a colour keeps a faint tint. */
     readonly background?: FBorderBackground;
     /** Determines whether or not to show the border; default to `visible`. */
     readonly border?: FBorderVisibility;
@@ -68,8 +68,7 @@ export default function FBorder({
     return (
         <div style={style} className={buildClasses(
             "f-border",
-            background ? `f-border--filled bg-${background}` : "",
-            "border-dark",
+            background ? `f-border--filled f-border--${background}` : "",
             border === "hidden" ? "border-0" : "",
             border === "visible" && edges.top ? "border-top" : "",
             border === "visible" && edges.right ? "border-end" : "",

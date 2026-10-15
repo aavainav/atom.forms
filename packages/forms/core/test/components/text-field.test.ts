@@ -46,8 +46,8 @@ describe("FTextField", () => {
 
     /** The input itself is always borderless, so it is the box around it that is checked. */
     it("hides the box's border when told to", () => {
-        expect(render({ border: "hidden" })).toContain("f-field-control position-relative border-dark border-0");
-        expect(render()).not.toContain("f-field-control position-relative border-dark border-0");
+        expect(render({ border: "hidden" })).toContain("f-field-control position-relative border-0");
+        expect(render()).not.toContain("f-field-control position-relative border-0");
     });
 
     it("applies the input's own padding and margin", () => {

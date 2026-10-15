@@ -2,7 +2,7 @@
 
 .f-field-checkbox {
     .f-field-checkbox__input {
-        border-color: variables.$dark;
+        border-color: var(--f-page-text);
     }
 
     .f-field-checkbox__input.is-invalid {

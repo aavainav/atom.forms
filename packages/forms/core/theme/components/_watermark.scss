@@ -11,7 +11,7 @@
 }
 
 .f-watermark__content {
-    color: variables.$watermark-color;
+    color: var(--f-watermark);
     // the base size only anchors the measurement; the component scales the text to span the page's diagonal
     font-size: 4rem;
     font-weight: variables.$font-weight-bold;

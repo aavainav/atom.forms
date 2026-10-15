@@ -258,6 +258,15 @@ describe("FPageCollection", () => {
             expect(container.textContent).not.toContain("Add Page");
         });
 
+        /** A print is for paper, so it is the day theme even while the screen is at night. */
+        it("pins the print layout to the light colour mode", async () => {
+            const { container, controllers } = await mount();
+
+            act(() => controllers.getPrintController().begin({ layout: "top-down" }));
+
+            expect(container.querySelector(".f-print")!.getAttribute("data-bs-theme")).toBe("light");
+        });
+
         it("lays the pages out the way the print asks", async () => {
             const { container, controllers } = await mount();
 

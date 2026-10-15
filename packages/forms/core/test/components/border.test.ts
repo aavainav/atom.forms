@@ -55,9 +55,12 @@ describe("FBorder", () => {
         expect(render()).not.toContain("style=");
     });
 
-    /** A filled box prints as it shows, which the modifier's print-color-adjust rule sees to. */
-    it("fills its box with the background it is given, marked as filled", () => {
-        expect(render({ background: "black" })).toContain("f-border f-border--filled bg-black");
+    /** A filled box prints as it shows, which the filled modifier's print-color-adjust rule sees to; its colour is the palette's, with a day and a night value. */
+    it.each(["black", "white", "gray", "danger"] as const)("fills its box %s from the form's own palette, marked as filled", background => {
+        const markup = render({ background });
+
+        expect(markup).toContain(`f-border f-border--filled f-border--${background}`);
+        expect(markup).not.toContain("bg-");
     });
 
     it("leaves its box unfilled when it is given no background", () => {
