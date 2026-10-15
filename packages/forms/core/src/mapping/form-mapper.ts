@@ -50,11 +50,8 @@ export interface IFormMapper<TForm extends FormModel<any>, TData extends object>
     populate(form: TForm, input: IPopulateData<TData>): TForm | Promise<TForm>;
 }
 
-/** Base for a form's hand-written mapper, supplying the `read`/`write` field primitives. */
-export abstract class FormMapper<TForm extends FormModel<any>, TData extends object> implements IFormMapper<TForm, TData> {
-    abstract extract(form: TForm): TData;
-    abstract populate(form: TForm, input: IPopulateData<TData>): TForm | Promise<TForm>;
-
+/** Reads fields into a record and writes a record into a section's fields; the base of form and page mappers. */
+export abstract class FieldMapper {
     /** Assigns the field's value to `key`, answered or not; the field type must match the key's value type. */
     protected read<TTarget extends object, TKey extends keyof TTarget>(
         data: FormValues<TTarget>,
@@ -85,4 +82,10 @@ export abstract class FormMapper<TForm extends FormModel<any>, TData extends obj
 
         return section.set(definition, field);
     }
+}
+
+/** Base for a form's hand-written mapper, supplying the `read`/`write` field primitives. */
+export abstract class FormMapper<TForm extends FormModel<any>, TData extends object> extends FieldMapper implements IFormMapper<TForm, TData> {
+    abstract extract(form: TForm): TData;
+    abstract populate(form: TForm, input: IPopulateData<TData>): TForm | Promise<TForm>;
 }

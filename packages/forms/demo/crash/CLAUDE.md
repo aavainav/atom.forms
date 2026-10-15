@@ -21,6 +21,12 @@ It is deliberately small, but it carries every feature a crash family has once:
 Layout: the crash page is 1024px wide and about 974px inside; each row has one box that fills the rest and every row
 is `height={44}`.
 
+**Editions.** `src/` is Rev. 07/2024, version `2024-07`, the base a later edition reuses. Its behaviour lives in the
+abstract `DemoCrashFormBase<TData>`; `DemoCrashFormModel` adds only the version and mapper. The mapper is a shell over
+a page mapper per page (`mapping/pages/`, each a core `FieldMapper`), so an edition swaps only the page whose contract
+changed, and the contract is split the same way (`IDemoCrashCollisionData`, `IDemoCrashNarrativeData`). The rules take
+`IDemoCrashRuleSchema`, only the fields they read, so an edition's schema passes as long as it keeps those.
+
 The sandbox renders it at `/demo-forms/crash` (`?record=full` or `?record=minimal`). The sandbox loads form packages
 from `dist/`, so rebuild (`yarn build`) to see a change there.
 
@@ -30,4 +36,5 @@ from `dist/`, so rebuild (`yarn build`) to see a change there.
 [test/fixtures/section.ts](test/fixtures/section.ts) (`mountSection`, `mountRows` for the passenger rows, `mountPage`),
 with `expectEveryBoxWritesItsField` checking each box writes its own field and no other; a closed box goes in
 `closed`. Numbering is checked through `FormModel.populate` or the form controller, since the mapper's own `populate`
-does not number. The mapper round trip's fixture carries the numbers the form would give.
+does not number. The full-value records live in [test/fixtures/data.ts](test/fixtures/data.ts), carrying the numbers
+the form would give; the mapper round trip uses the whole report, and each page mapper's test its own slice.

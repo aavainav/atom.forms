@@ -64,7 +64,7 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
         assign: identity => ({ data: { headerCitationNumber: nextTicketNumber(identity) }, readOnlyFields: { headerCitationNumber: true } })
     }),
     defineForm<IDemoCrashData>({
-        identity: { name: "Demo Crash Report", version: "1.0" },
+        identity: { name: "Demo Crash Report", version: "2024-07" },
         type: "crash",
         records: mockDemoCrashRecords,
         templates: [

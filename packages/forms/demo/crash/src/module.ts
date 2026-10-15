@@ -8,7 +8,7 @@ import { DemoCrashService, IDemoCrashService } from "./services";
 export const CATALOG_IDENTITY = {
     name: "Demo Crash Report",
     description: "A small crash report built to try new functionality on before it goes into a real form: the collision, a person and unit page for each vehicle, linked and numbered, and the narrative with its diagram.",
-    version: "1.0"
+    version: "2024-07"
 } as const;
 
 /** Defines the demo crash report module. */

@@ -32,6 +32,43 @@ describe("DemoCrashFormModel", () => {
         expect(collision.getTime().getIsEnabled()).toBe(true);
     });
 
+    describe("ensurePageCount", () => {
+        it("adds the pages a definition is short of, each one initialized", async () => {
+            const form = await createForm();
+            const unitIds = (await form.ensurePageCount(form.unitPage, 3)).getUnitPages().map(page => page.getUnitHeaderSection().getUnitId().getValue());
+
+            expect(unitIds).toHaveLength(3);
+            // a unit page stamps its own id as it initializes, so every added page carries one of its own
+            expect(new Set(unitIds).size).toBe(3);
+        });
+
+        it("hands back the form as it was when it already has enough pages", async () => {
+            const form = await createForm();
+
+            expect(await form.ensurePageCount(form.unitPage, 1)).toBe(form);
+        });
+    });
+
+    describe("mapPages", () => {
+        it("maps every page of the definition, telling each its index", async () => {
+            const form = await createForm();
+            const indexes: Array<number> = [];
+
+            (await form.ensurePageCount(form.unitPage, 2)).mapPages(form.unitPage, (page, index) => {
+                indexes.push(index);
+                return page;
+            });
+
+            expect(indexes).toEqual([0, 1]);
+        });
+
+        it("hands back the form as it was when no page changed", async () => {
+            const form = await createForm();
+
+            expect(form.mapPages(form.unitPage, page => page)).toBe(form);
+        });
+    });
+
     describe("numbering", () => {
         it("numbers a pair as it is added", async () => {
             const controller = new ControllerManager().loadForm(await createForm());

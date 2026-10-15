@@ -163,7 +163,7 @@ export { PageModel } from "./models/page";
 export { knownStatuses, FormModel } from "./models/form";
 export { FormMigration } from "./models/form-migration";
 export { emptyPreferences } from "./models/user-preferences";
-export { FormMapper } from "./mapping/form-mapper";
+export { FieldMapper, FormMapper } from "./mapping/form-mapper";
 
 export { Dropzone } from "./models/import/dropzone";
 export { PersonDropzone, PersonDropzoneFields } from "./models/import/person-dropzone";

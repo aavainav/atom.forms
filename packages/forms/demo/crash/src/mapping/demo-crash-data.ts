@@ -64,8 +64,8 @@ export interface IDemoCrashUnitData {
     readonly vehicleYear?: number | null;
 }
 
-/** The demo crash report's data contract: the collision and narrative flat, and a record per person page and per unit page. */
-export interface IDemoCrashData {
+/** The collision page's values, which sit flat on the report. */
+export interface IDemoCrashCollisionData {
     /** "City", from the collision section. */
     readonly collisionCity?: string;
     /** "Date", from the collision section. Held as `YYYY-MM-DD`. */
@@ -78,16 +78,24 @@ export interface IDemoCrashData {
     readonly conditionsLight?: IOptionValue;
     /** "Weather", from the conditions section. */
     readonly conditionsWeather?: IOptionValue;
-    /** The diagram a third-party editor drew, from the narrative page. */
-    readonly diagramContent?: IExternalContent | null;
     /** "Report #", from the header section. */
     readonly headerReportNumber?: string;
-    /** "Narrative", from the narrative section. */
-    readonly narrativeText?: string;
     /** "Badge #", from the officer section. */
     readonly officerBadgeNumber?: string;
     /** "Officer", from the officer section. */
     readonly officerName?: string;
+}
+
+/** The narrative page's values, which sit flat on the report. */
+export interface IDemoCrashNarrativeData {
+    /** The diagram a third-party editor drew, from the narrative page. */
+    readonly diagramContent?: IExternalContent | null;
+    /** "Narrative", from the narrative section. */
+    readonly narrativeText?: string;
+}
+
+/** The demo crash report's data contract: the collision and narrative flat, and a record per person page and per unit page. */
+export interface IDemoCrashData extends IDemoCrashCollisionData, IDemoCrashNarrativeData {
     /** A record per person page, in page order. */
     readonly persons?: ReadonlyArray<IDemoCrashPersonData>;
     /** A record per unit page, in page order. */

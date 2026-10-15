@@ -10,7 +10,12 @@ import {
     RuleIssueSeverity,
     SectionFilledCondition
 } from "@forms/core";
-import { DemoCrashFormSchema } from "./demo-crash-schema";
+import { IDemoCrashFormSchema } from "./demo-crash-schema";
+
+/** What the rules read from a schema, which every edition of the report carries. */
+export interface IDemoCrashRuleSchema extends Pick<IDemoCrashFormSchema, "collisionFields" | "narrativeFields" | "officerFields" | "passengersFields" | "passengersSection" | "personFields" | "personHeaderFields" | "personUnitLink"> {
+    readonly vehicleFields: Pick<IDemoCrashFormSchema["vehicleFields"], "vehiclePlate" | "vehicleYear">;
+}
 
 /** The earliest date of birth the report accepts. */
 const earliestDateOfBirth = new Date(Date.UTC(1900, 0, 1));
@@ -22,7 +27,7 @@ const earliestVehicleYear = 1886;
 export const platePattern = /^[A-Za-z0-9 -]*$/;
 
 /** Builds the demo crash report's validation rules: some of every kind, across pages, through the person-to-unit link, and row by row. */
-export function createRuleCollection(schema: DemoCrashFormSchema): RuleCollection {
+export function createRuleCollection(schema: IDemoCrashRuleSchema): RuleCollection {
     const collision = schema.collisionFields;
     const officer = schema.officerFields;
     const personHeader = schema.personHeaderFields;
