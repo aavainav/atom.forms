@@ -25,6 +25,7 @@ import {
     violatorSection
 } from "../fixtures/citation-form";
 import { pageDefinition as foreignPageDefinition, foreignField } from "../fixtures/foreign-form";
+import { savedOn, TestEditionForm } from "../fixtures/edition-form";
 import { createLinkedForm, personPage, unitFields, unitPage, LinkedTestForm } from "../fixtures/linked-form";
 
 describe("FormModel", () => {
@@ -363,5 +364,41 @@ describe("FormModel.getLinkedPages", () => {
         const unitToUnit = { from: unitFields.unitId, to: unitFields.unitId };
 
         expect(form.getLinkedPages(unitToUnit, form.getPagesFor(personPage)[0])).toEqual([]);
+    });
+
+    describe("migrate", () => {
+        const form = new TestEditionForm();
+
+        it("brings a report two editions behind up to the form's, a step at a time", async () => {
+            const result = await form.migrate(savedOn("2024-07", { plate: "ABC123", plateState: "SC" }));
+
+            expect(result.data).toEqual(savedOn("2028-01", { plateNumber: "ABC123" }));
+            expect(result.steps.map(step => step.to)).toEqual(["2026-10", "2028-01"]);
+            expect(result.from).toBe("2024-07");
+        });
+
+        it("starts a report one edition behind from the step for its edition", async () => {
+            const result = await form.migrate(savedOn("2026-10", { plate: "ABC123" }));
+
+            expect(result.steps.map(step => step.from)).toEqual(["2026-10"]);
+        });
+
+        it("hands back a report already on the form's edition as it was, with no steps", async () => {
+            const report = savedOn("2028-01", { plateNumber: "ABC123" });
+
+            expect(await form.migrate(report)).toEqual({ data: report, from: "2028-01", steps: [] });
+        });
+
+        /** A template or preset names no edition, and is taken as the form's own. */
+        it("hands back a report naming no edition as it was", async () => {
+            const template = savedOn("", { plateNumber: "ABC123" });
+
+            expect((await form.migrate(template)).data).toBe(template);
+        });
+
+        it("throws for a report from an edition the form has no step for", async () => {
+            await expect(form.migrate(savedOn("2020-01", { plate: "ABC123" })))
+                .rejects.toThrowError(`"Edition Form" 2028-01 has no step bringing a report from 2020-01.`);
+        });
     });
 });

@@ -5,27 +5,27 @@ import { PlateNumberMigration, PlateTypeMigration, plate, plateState, savedOn } 
 describe("FormMigration", () => {
     describe("migrate", () => {
         it("stamps the report with the edition it moves to", async () => {
-            const migrated = await new PlateTypeMigration().migrate(savedOn("07-2024", { plate: "ABC123", plateState: "SC" }));
+            const migrated = await new PlateTypeMigration().migrate(savedOn("2024-07", { plate: "ABC123", plateState: "SC" }));
 
-            expect(migrated.version).toBe("10-2026");
+            expect(migrated.version).toBe("2026-10");
         });
 
         it("keeps the step's report whole, so a key the step dropped stays dropped", async () => {
-            const migrated = await new PlateTypeMigration().migrate(savedOn("07-2024", { plate: "ABC123", plateState: "SC" }));
+            const migrated = await new PlateTypeMigration().migrate(savedOn("2024-07", { plate: "ABC123", plateState: "SC" }));
 
-            expect(migrated).toEqual(savedOn("10-2026", { plate: "ABC123" }));
+            expect(migrated).toEqual(savedOn("2026-10", { plate: "ABC123" }));
             expect(migrated).not.toHaveProperty("plateState");
         });
 
         it("waits for a step that works asynchronously", async () => {
-            const migrated = await new PlateNumberMigration().migrate(savedOn("10-2026", { plate: "ABC123", plateType: "PC" }));
+            const migrated = await new PlateNumberMigration().migrate(savedOn("2026-10", { plate: "ABC123", plateType: "PC" }));
 
-            expect(migrated).toEqual(savedOn("01-2028", { plateNumber: "ABC123", plateType: "PC" }));
+            expect(migrated).toEqual(savedOn("2028-01", { plateNumber: "ABC123", plateType: "PC" }));
         });
 
         it("refuses a report saved on an edition other than the one it moves from", async () => {
-            await expect(new PlateNumberMigration().migrate(savedOn("07-2024", { plate: "ABC123" })))
-                .rejects.toThrowError("A step from 10-2026 cannot migrate a report on 07-2024.");
+            await expect(new PlateNumberMigration().migrate(savedOn("2024-07", { plate: "ABC123" })))
+                .rejects.toThrowError("A step from 2026-10 cannot migrate a report on 2024-07.");
         });
     });
 

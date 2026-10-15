@@ -25,6 +25,9 @@ const issuedWorkflow: IWorkflowStamp = {
 class FakeFormModel extends FormModel<IReportData> {
     static mapper: IFormMapper<FakeFormModel, IReportData> | undefined = undefined;
     public readonly mapper: IFormMapper<FakeFormModel, IReportData> | undefined = FakeFormModel.mapper;
+    // the catalog item's identity, which a record saved on it carries, so it opens without migrating
+    public readonly name: string = "Fake";
+    public readonly version: string = "1.0";
 }
 
 class FakeSchema extends Schema {

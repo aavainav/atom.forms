@@ -90,6 +90,8 @@ function summarize(record: AuditRecord): string {
         case "report-data-copied":
         case "report-data-viewed":
             return record.tab;
+        case "report-migrated":
+            return `${record.from} → ${record.to}`;
         case "session-discarded":
             return `kept at ${new Date(record.takenAt).toLocaleTimeString()}, ${record.reason}`;
         case "session-restored":

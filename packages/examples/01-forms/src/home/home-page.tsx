@@ -30,6 +30,11 @@ const demoRoutes: ReadonlyArray<{ readonly description: string; readonly path: s
         title: "Form Mode"
     },
     {
+        description: "A demo crash report saved on Rev. 07/2024 opens on Rev. 10/2026: brought forward while it is still in progress, kept as filed once it is finished, with what changed, what the audit records, and where its comments went.",
+        path: "/demo/migration",
+        title: "Migration"
+    },
+    {
         description: "Star a violation in the S438's selector and see the value IReportViewerComponent.onPreferencesChanged raises, listed live beside it.",
         path: "/demo/preferences",
         title: "Preferences"

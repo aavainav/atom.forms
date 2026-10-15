@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement, settle, unmountAll } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { getAuditController, IAuditService, AuditRecord, AuditService } from "@forms/audit";
-import { IActor, IUserPreferences, ControllerManager, FormController, FormMode, FormModel, FormStatus, ReportRole } from "@forms/core";
+import { IActor, IMigrationResult, IUserPreferences, ControllerManager, FormController, FormMode, FormModel, FormStatus, ReportRole } from "@forms/core";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { IViolationSelectorService, ViolationSelectorService } from "@forms/violations";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
@@ -17,6 +17,7 @@ import { IPresetSelectorService, PresetSelectorService } from "../../src/service
 import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionProps, IReportViewerOptionRegistrationService, IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
 import { IReviewService, ReviewService } from "../../src/services/review";
 import { IValidationService, ValidationService } from "../../src/services/validation";
+import { PlateNumberMigration } from "../fixtures/edition-forms";
 import { fakeForm } from "../fixtures/fake-form";
 
 const rivera: IActor = { agency: "Riverside Police Department", badgeId: "4471", id: "4471", name: "Sgt. Rivera", rank: "Sergeant" };
@@ -46,6 +47,8 @@ interface IMountOptions {
     readonly hasRecord?: boolean;
     /** Registers the report viewer's own options, whose rules decide which panels open. */
     readonly hasBuiltInOptions?: boolean;
+    /** How the record was brought up to the form's edition when it was read. */
+    readonly migration?: IMigrationResult;
     /** Renders under `StrictMode`, which in development sets every effect up, cleans it up and sets it up again. */
     readonly isStrict?: boolean;
     readonly mode?: FormMode;
@@ -102,6 +105,7 @@ function mount(options: IMountOptions = {}) {
         comments,
         form: viewerForm("editable", options.status),
         hasRecord: options.hasRecord ?? false,
+        migration: options.migration,
         reason: "open",
         Component: () => createElement("div", { id: "fake-form" })
     });
@@ -145,6 +149,38 @@ function ask(question: () => Promise<boolean>): Promise<boolean> {
 describe("ReportViewerForm", () => {
     it("renders the form it was given", () => {
         expect(mount().container.querySelector("#fake-form")).not.toBeNull();
+    });
+
+    describe("a report brought up to the current form", () => {
+        /** Mounts with the notifications the form gives as it opens caught, since they go out before a test could listen. */
+        function mountWatched(migration?: IMigrationResult, isStrict = false) {
+            const showNotification = vi.spyOn(NotificationService.prototype, "showNotification");
+
+            try {
+                mount({ hasRecord: true, isStrict, migration });
+                return showNotification.mock.calls.map(([notification]) => notification);
+            }
+            finally {
+                showNotification.mockRestore();
+            }
+        }
+
+        it("tells the officer it was moved, and what changed", () => {
+            const notifications = mountWatched({ data: { name: "Fake Form", status: "draft", type: "none", version: "2026-10" }, from: "2024-07", steps: [new PlateNumberMigration()] });
+
+            expect(notifications).toEqual([{ type: "info", message: "This report was moved to the current form. Plate was renamed Plate Number. Plate State was removed." }]);
+        });
+
+        /** StrictMode sets every effect up twice in development, as the sandbox runs it. */
+        it("tells the officer once, even when its effects are set up twice", () => {
+            const migrated: IMigrationResult = { data: { name: "Fake Form", status: "draft", type: "none", version: "2026-10" }, from: "2024-07", steps: [new PlateNumberMigration()] };
+
+            expect(mountWatched(migrated, true)).toHaveLength(1);
+        });
+
+        it("says nothing of a report that was already on the current form", () => {
+            expect(mountWatched({ data: { name: "Fake Form", status: "draft", type: "none", version: "1.0" }, from: "1.0", steps: [] })).toEqual([]);
+        });
     });
 
     describe("what the host held", () => {

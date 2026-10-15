@@ -25,6 +25,7 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | [src/demos/dropzone/](src/demos/dropzone/) | `/demo/dropzone` — puts mock person, vehicle and violation records onto the S438's dropzones, by dragging or with each record's apply button. |
 | [src/demos/events/](src/demos/events/) | `/demo/events` — every hook and event the report viewer offers a host, logged as each is raised: the data manager's calls (`log-data-manager.ts`), the handle's `onPreferencesChanged`, the controllers' events, and the services'. Turns on the report-data option. |
 | [src/demos/form-mode/](src/demos/form-mode/) | `/demo/form-mode` — how a form's `FormMode` changes what's on screen: fields disabling, placeholders disappearing, and the watermark each `FormStatus` stamps. |
+| [src/demos/migration/](src/demos/migration/) | `/demo/migration` — demo crash reports saved on Rev. 07/2024 opened on Rev. 10/2026: one in progress, brought forward with a notice; one approved, kept on its own edition; one already current. The page keeps its own store (the sandbox's example data holds 2026-10 records), and a panel shows the record as held beside what the viewer opened, and where each comment went. |
 | [src/demos/preferences/](src/demos/preferences/) | `/demo/preferences` — `onPreferencesChanged`: star a violation in the S438's selector and the new preferences appear in the log beside it. |
 | [src/demos/presets/](src/demos/presets/) | `/demo/presets` — a form opened in a chosen state beside the presets the host gives for it and a live audit log narrowed to what a preset raises. See *The presets demo* below. |
 | [src/demos/workflow/](src/demos/workflow/) | `/demo/workflow` — a crash report (TR-310) moved from draft to approved by an officer and then a reviewer, and a citation (S438) from draft to issued. See *The workflow demo* below. |
@@ -38,7 +39,7 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | --- | --- | --- |
 | `/` | `HomePage` — the index route | [src/home/home-module.ts](src/home/home-module.ts) |
 | `/ga/utc` · `/ok/parking` · `/ok/traffic` · `/sc/432` · `/sc/s438` · `/sc/tr310` | **one** `FormRoutePage`, resolving its identity from the matched path | [src/forms/forms-module.ts](src/forms/forms-module.ts) |
-| `/demo/audit` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/snapshots` · `/demo/workflow` | the demo pages | [src/demos/](src/demos/) |
+| `/demo/audit` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/migration` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/snapshots` · `/demo/workflow` | the demo pages | [src/demos/](src/demos/) |
 | `*` | `NotFound` | `@forms/workbench` |
 
 Every route is a **child** of the workbench's `"app"` root route, registered through

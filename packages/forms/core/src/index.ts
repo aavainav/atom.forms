@@ -89,7 +89,7 @@ export type { IActor } from "./models/actor";
 export type { IForm, IFormIdentity, IFormModel, FormMode, FormModelConstructor, FormStatus, FormType } from "./models/form";
 export type { FormArrival } from "./models/form-arrival";
 export type { FormFactory, FormFactoryConstructor } from "./models/form-factory";
-export type { IFormMigration } from "./models/form-migration";
+export type { IFormMigration, IMigrationResult } from "./models/form-migration";
 export type { IFormVariant } from "./models/form-variant";
 export type { IPageLink } from "./models/page-link";
 export type { IEntity, IEntityCreateOptions, EntityConstructor } from "./models/entity";

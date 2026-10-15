@@ -3,7 +3,7 @@ import { Entity, EntityConstructor, IEntity, IEntityCreateOptions } from "./enti
 import { IField, FieldModel, TValueType } from "./field";
 import { FieldDefinition } from "./field-definition";
 import { IFieldPlacement } from "./field-locator";
-import { IFormMigration } from "./form-migration";
+import { IFormMigration, IMigrationResult } from "./form-migration";
 import { IFormVariant } from "./form-variant";
 import { HiddenFieldModel } from "./hidden-field";
 
@@ -138,6 +138,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     lockPageSet(pageDefinition: PageDefinition): this;
     /** Returns a form in which the section's fields are closed on every page, including a page added later, and stay closed. */
     lockSection(sectionDefinition: SectionDefinition | SectionCollectionDefinition): this;
+    /** Brings a report saved on an earlier edition up to this one, step by step; one already on it, or naming none, comes back as it was, with no steps. Throws for an edition it has no step from. */
+    migrate(data: IReportData): Promise<IMigrationResult>;
     /** Writes the numbers a form gives its pages and people, from where they sit now. Does nothing here; a form whose pages carry numbers overrides it, writing only a number that changes, so a form already numbered comes back as itself. Called after `initialize`, after `populate`, and after every form controller update. */
     numberPages(): this;
     /** Returns a new form with the given data applied through its own mapper. A form without a mapper returns itself unchanged. */
@@ -390,6 +392,25 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         const closed = this.mapSectionFields(sectionDefinition, field => field.setIsEnabled(false));
 
         return withChanges(closed, { lockedSections: new Set([...this.lockedSections, sectionDefinition.id]) });
+    }
+
+    public async migrate(data: IReportData): Promise<IMigrationResult> {
+        const steps: Array<IFormMigration> = [];
+        let migrated = data;
+
+        // a template or preset names no edition, and is taken as the form's own
+        while (migrated.version && migrated.version !== this.version) {
+            const step = this.migrations.find(candidate => candidate.from === migrated.version);
+
+            if (!step) {
+                throw new Error(`"${this.name}" ${this.version} has no step bringing a report from ${migrated.version}.`);
+            }
+
+            migrated = await step.migrate(migrated);
+            steps.push(step);
+        }
+
+        return { data: migrated, from: data.version, steps };
     }
 
     public numberPages(): this {

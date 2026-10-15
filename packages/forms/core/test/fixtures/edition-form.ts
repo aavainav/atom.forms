@@ -25,8 +25,8 @@ export interface IThirdEditionData {
 /** Drops the plate state, which has no place on Rev. 10/2026. */
 export class PlateTypeMigration extends FormMigration<IFirstEditionData, ISecondEditionData> {
     public readonly changes = ["Plate State was removed from the vehicle.", "Plate Type was added to the vehicle."];
-    public readonly from = "07-2024";
-    public readonly to = "10-2026";
+    public readonly from = "2024-07";
+    public readonly to = "2026-10";
 
     public relocate(location: IFieldLocation): IFieldLocation | undefined {
         return location.field === "plate-state" ? undefined : location;
@@ -40,8 +40,8 @@ export class PlateTypeMigration extends FormMigration<IFirstEditionData, ISecond
 /** Renames the plate to the plate number; async, as a step that looks values up would be. */
 export class PlateNumberMigration extends FormMigration<ISecondEditionData, IThirdEditionData> {
     public readonly changes = ["Plate was renamed Plate Number."];
-    public readonly from = "10-2026";
-    public readonly to = "01-2028";
+    public readonly from = "2026-10";
+    public readonly to = "2028-01";
 
     public relocate(location: IFieldLocation): IFieldLocation | undefined {
         return location.field === "plate" ? { ...location, field: "plate-number" } : location;
@@ -56,7 +56,7 @@ export class PlateNumberMigration extends FormMigration<ISecondEditionData, IThi
 export class TestEditionForm extends FormModel<IThirdEditionData> {
     public readonly migrations = [new PlateTypeMigration(), new PlateNumberMigration()];
     public readonly name = "Edition Form";
-    public readonly version = "01-2028";
+    public readonly version = "2028-01";
 }
 
 DefinitionFactory.form("edition-form", TestEditionForm, {});

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ControllerManager, IFieldLocation, IReportData } from "@forms/core";
+import { IFieldLocation, IReportData } from "@forms/core";
 
 import { PlateTypeMigration } from "../../../../src/revisions/2026-10/migrations/plate-type-migration";
 import { data as baseData } from "../../../fixtures/data";
@@ -29,13 +29,13 @@ describe("PlateTypeMigration", () => {
         expect(migration.relocate(onVehicle("vehicle-plate"))).toEqual(onVehicle("vehicle-plate"));
     });
 
-    /** Run as the viewer will run it: by the migration controller, over a Rev. 10/2026 form. */
+    /** Run as the viewer runs it: the Rev. 10/2026 form brings the report forward, then is populated from what it hands back. */
     it("brings a saved Rev. 07/2024 report onto a Rev. 10/2026 form, the plate type empty", async () => {
-        const controllers = new ControllerManager();
-        const formController = controllers.loadForm(await createForm());
+        const blank = await createForm();
+        const { data, steps } = await blank.migrate(saved);
+        const form = await blank.populate({ data });
 
-        const migrated = await controllers.getMigrationController().migrate(saved);
-        const form = await formController.form.populate({ data: migrated });
+        expect(steps).toHaveLength(1);
         const { units } = form.extractData();
 
         expect(units).toEqual([expect.objectContaining({ vehiclePlate: "ABC 123", vehiclePlateType: { value: "", description: "" } })]);

@@ -1,7 +1,7 @@
 import { ComponentType } from "react";
 import { getAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogService, IFormComponentProps, IResolvedFormCatalogItem } from "@forms/catalog";
-import { IActor, IControllerManager, IFieldLocation, IFormIdentity, IModalOptions, IPopulateData, IReportData, IUserPreferences, ControllerSnapshots, FormArrival, FormModel, FormStatus, FormType, ReadOnlyFields, ReportRole, RuleIssueCollection } from "@forms/core";
+import { IActor, IControllerManager, IFieldLocation, IFormIdentity, IMigrationController, IMigrationResult, IModalOptions, IPopulateData, IReportData, IUserPreferences, ControllerSnapshots, FormArrival, FormModel, FormStatus, FormType, ReadOnlyFields, ReportRole, RuleIssueCollection } from "@forms/core";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { IWorkflowService } from "@forms/workflow";
 import { createService, Singleton } from "@shrub/core";
@@ -156,6 +156,8 @@ export interface IInitialForm {
     readonly form: FormModel<any>;
     /** Whether the host had a record to give, or the form was built without one. */
     readonly hasRecord: boolean;
+    /** How the record was brought up to the form's edition when it was read; undefined when there was no record. */
+    readonly migration?: IMigrationResult;
     /** Why the host was asked: `open` for a first load, `new` for starting a new form. */
     readonly reason: ReadReason;
     /** The template a new form was started from, if the user picked one. */
@@ -343,24 +345,28 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
     }
 
     async loadForm<TData extends object>(identity: IFormIdentity, dataManager?: IReportViewerDataManager<TData>, reason: ReadReason = "open", template?: string, variant?: string): Promise<IInitialForm> {
-        const catalogItem = await this.formCatalogService.get(identity);
+        // read first: the record decides which edition a finished report opens on
         const result = await dataManager?.read(reason, template);
         const record = result?.data as IReportData | undefined;
+        const catalogItem = await this.resolveEdition(identity, record, result?.status);
         let form = await new catalogItem.ctor({ id: record?.id, revision: record?.revision }).initialize();
+        let migration: IMigrationResult | undefined;
 
         // the variant shapes the blank before the host's data goes in, so a record naming its own shape still wins
         if (variant) {
             form = await form.applyVariant(variant);
         }
 
-        if (result) {
-            form = await form.populate(<IPopulateData<IReportData>>result);
+        if (result && record) {
+            // brought up to this edition before it is mapped, so the mapper only ever sees its own contract
+            migration = await form.migrate(record);
+            form = await form.populate({ ...<IPopulateData<IReportData>>result, data: migration.data });
 
             // restores the record's status and history, and the lock its status carries
             form = this.workflowService.restoreWorkflow(form, result.status, result.workflow);
         }
 
-        return { audit: result?.audit, catalogItem, comments: result?.comments, form: form.clean(), hasRecord: !!result, reason, template, variant, Component: catalogItem.component };
+        return { audit: result?.audit, catalogItem, comments: result?.comments, form: form.clean(), hasRecord: !!result, migration, reason, template, variant, Component: catalogItem.component };
     }
 
     openForm(controllers: IControllerManager, initialForm: IInitialForm): void {
@@ -379,9 +385,13 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
     }
 
     restoreHistory(controllers: IControllerManager, initialForm: IInitialForm): void {
+        const migration = controllers.getMigrationController();
+
         // what was held for the last report goes with it
         getAuditController(controllers).load(initialForm.audit ?? []);
-        getReviewController(controllers).load(initialForm.comments ?? []);
+        // after the history, so the audit lists the edition moves after what came before them
+        migration.load(initialForm.migration ?? { data: initialForm.form.extractData(), from: undefined, steps: [] });
+        getReviewController(controllers).load(this.relocateComments(initialForm.comments ?? [], migration));
     }
 
     async resumeSnapshot(controllers: IControllerManager, snapshot: ISessionSnapshot): Promise<void> {
@@ -470,6 +480,36 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
 
         // saved, so nothing is left to resume; a clear that fails is tried again as the snapshot hook sees the form clean
         await dataManager?.snapshots?.clear().catch(() => undefined);
+    }
+
+    /** Moves each comment on a field to where that field lives now; one on a field a step dropped, or above field level, stays as it was made, so review names it where it was. */
+    private relocateComments(comments: ReadonlyArray<IReviewComment>, migration: IMigrationController): ReadonlyArray<IReviewComment> {
+        if (!migration.isMigrated) {
+            return comments;
+        }
+
+        return comments.map(comment => {
+            if (comment.target.level !== "field") {
+                return comment;
+            }
+
+            const moved = migration.relocate(comment.target);
+            return moved ? { ...comment, target: { ...moved, level: "field" } } : comment;
+        });
+    }
+
+    /** The edition a report opens on: a finished one stays on the edition it was saved on, anything else opens on the edition asked for. */
+    private async resolveEdition(identity: IFormIdentity, record?: IReportData, status?: FormStatus): Promise<IResolvedFormCatalogItem> {
+        const asked = await this.formCatalogService.get(identity);
+
+        if (!record?.version || record.version === asked.version || !status) {
+            return asked;
+        }
+
+        // a status carrying a workflow lock is a filed record, which keeps the edition it was filed on
+        const isFinished = !!new asked.ctor().workflow?.locks?.[status];
+
+        return isFinished ? this.formCatalogService.get({ name: identity.name, version: record.version }) : asked;
     }
 
     /** Applies an option's rules, the host's over its own one key at a time, then its canShow. */

@@ -1,28 +1,30 @@
 import { Controller, ControllerKey, IController } from "./controller";
 import { RegisterController } from "./controller-registry";
 
-import { IReportData } from "../mapping/data/report-data";
 import { IFieldLocation } from "../models/field-locator";
-import { IFormMigration } from "../models/form-migration";
+import { IFormMigration, IMigrationResult } from "../models/form-migration";
 
-/** Defines the controller that brings a report saved on an earlier edition up to the loaded form's, and follows its fields there. */
+/** Defines the controller that holds how the open report was brought up to the form's edition, and follows its fields there. */
 export interface IMigrationController extends IController {
     /** What changed on the way, a line per change; empty when the report was already on this edition. */
     readonly changes: ReadonlyArray<string>;
-    /** The edition the report was saved on; undefined until a report is migrated. */
+    /** The edition the report was saved on; undefined until a report is loaded, or when it named none. */
     readonly from: string | undefined;
+    /** Whether any step ran: the report was saved on an earlier edition than the form's. */
+    readonly isMigrated: boolean;
 
-    /** Runs the loaded form's steps from the report's edition to the form's, remembering them; a report already on it, or naming none, comes back as it was. */
-    migrate(data: IReportData): Promise<IReportData>;
+    /** Takes what the form ran when the report was opened, reporting each step for the audit; a result with no steps clears what was held, and the same result handed again is ignored. */
+    load(result: IMigrationResult): void;
     /** Follows a field through the steps that ran; undefined once a step dropped it. */
     relocate(location: IFieldLocation): IFieldLocation | undefined;
 }
 
-/** Brings reports forward through the loaded form's migrations, and remembers the steps so what points at fields can follow them. */
+/** Holds the steps the form ran to bring the open report forward, so what points at fields can follow them and the officer can be told. */
 @RegisterController(ControllerKey.migration)
 export class MigrationController extends Controller implements IMigrationController {
     private applied: ReadonlyArray<IFormMigration> = [];
     private _from?: string;
+    private loaded?: IMigrationResult;
 
     get changes(): ReadonlyArray<string> {
         return this.applied.flatMap(step => step.changes);
@@ -32,29 +34,23 @@ export class MigrationController extends Controller implements IMigrationControl
         return this._from;
     }
 
-    public async migrate(data: IReportData): Promise<IReportData> {
-        const form = this.manager.getFormController().form;
-        const applied: Array<IFormMigration> = [];
-        let migrated = data;
+    get isMigrated(): boolean {
+        return this.applied.length > 0;
+    }
 
-        // a template or preset names no edition, and is taken as the form's own
-        while (migrated.version && migrated.version !== form.version) {
-            const step = form.migrations.find(candidate => candidate.from === migrated.version);
-
-            if (!step) {
-                throw new Error(`"${form.name}" ${form.version} has no step bringing a report from ${migrated.version}.`);
-            }
-
-            migrated = await step.migrate(migrated);
-            applied.push(step);
-            this.emitActivity({ kind: "report-migrated", from: step.from, to: step.to });
+    public load(result: IMigrationResult): void {
+        // handed the same result again, as a host's effect set up twice hands it, there is nothing new to report
+        if (result === this.loaded) {
+            return;
         }
 
-        this.applied = applied;
-        this._from = data.version;
-        this.emitChanged();
+        const { from, steps } = result;
 
-        return migrated;
+        this.loaded = result;
+        this.applied = steps;
+        this._from = from;
+        steps.forEach(step => this.emitActivity({ kind: "report-migrated", from: step.from, to: step.to }));
+        this.emitChanged();
     }
 
     public relocate(location: IFieldLocation): IFieldLocation | undefined {
@@ -64,5 +60,6 @@ export class MigrationController extends Controller implements IMigrationControl
     public dispose(): void {
         this.applied = [];
         this._from = undefined;
+        this.loaded = undefined;
     }
 }

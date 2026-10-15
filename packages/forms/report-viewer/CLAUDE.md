@@ -140,11 +140,16 @@ interface IReadDataResult<TData extends object = IReportData> extends IPopulateD
 ## Load and save
 
 `loadForm(identity, dataManager?)`:
-1. `formCatalogService.get(identity)` — resolves and caches the catalog item, calling its `load()` at most once per
-   identity, ever.
+1. `await dataManager?.read(reason, template)` first, since the record decides the edition. `resolveEdition` asks
+   `formCatalogService.get(identity)` -- resolved and cached, its `load()` called at most once per identity, ever -- and
+   **a finished report stays on the edition it was saved on**: when the record names another edition and its status
+   carries a workflow lock (`form.workflow?.locks?.[status]`), that edition is resolved instead. Anything else opens on
+   the edition asked for -- the latest when the identity names no version.
 2. `let form = await new catalogItem.ctor().initialize()` — builds the form and every one of its pages; then, for a
    new form started as one of the form's `variants`, `form = await form.applyVariant(variant)`.
-3. `await dataManager?.read(reason, template)`; if it answered, `form = await form.populate(result)` -- the form's own `populate`
+3. If the read answered, the form brings the record up to its edition first, `migration = await form.migrate(record)`, so
+   the mapper only ever sees its own contract, and the result travels on `IInitialForm.migration`; then
+   `form = await form.populate({ ...result, data: migration.data })` -- the form's own `populate`
    decides for itself whether it has a mapper to run (awaited either way, since a repeating-page mapper must create
    pages, which is async; a form with no mapper just returns itself unchanged) -- then
    `form = workflowService.restoreWorkflow(form, result.status, result.workflow)`, the explicit second step that
@@ -576,7 +581,10 @@ only once there is a comment to read.
 (`settings.user`) and the role to the manager, and how the form arrived (`getArrival`) -- **before the form is loaded**, since the
 audit records `form-loaded` or `form-started` as the load creates it and reads both then. It also has
 `IReportViewerService.restoreHistory` load what the host held -- `initialForm.audit` into the audit controller,
-`initialForm.comments` into the review controller -- once for each form it is given, in a **layout effect**. That is
+`initialForm.migration` into the migration controller (after the history, so the audit lists the `report-migrated`
+steps after it), and `initialForm.comments` into the review controller, a field comment moved to where its field lives
+now and one on a field a step dropped left as made -- once for each form it is given, in a **layout effect**. A report
+that was migrated also tells the officer, once, in an `info` notification listing the `changes`. That is
 not during render, because a mounted component subscribed to the comments (the workflow actions count the open ones)
 would be updated while `ReportViewerForm` renders, which React warns about whenever a viewer is handed a different form.
 It is not in an ordinary effect either: the manager's writer subscribes in an effect that runs *before* the parent's,

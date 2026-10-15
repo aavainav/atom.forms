@@ -16,6 +16,13 @@ export interface IFormMigration {
     relocate(location: IFieldLocation): IFieldLocation | undefined;
 }
 
+/** A report brought up to a form's edition: its data, the edition it was saved on, and the steps that ran, in order. */
+export interface IMigrationResult {
+    readonly data: IReportData;
+    readonly from: string | undefined;
+    readonly steps: ReadonlyArray<IFormMigration>;
+}
+
 /** A step as a form writes it, typed by the two editions' data contracts; one class per step, in the newer edition's folder. */
 export abstract class FormMigration<TFrom extends object, TTo extends object> implements IFormMigration {
     public abstract readonly changes: ReadonlyArray<string>;

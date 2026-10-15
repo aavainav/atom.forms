@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo } from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from "react";
 import { useService } from "@common/react";
 import { EventEmitter, IEvent } from "@common/event-emitter";
 import { useAuditRecorder } from "@forms/audit";
@@ -93,6 +93,19 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
     useLayoutEffect(() => {
         reportViewerService.restoreHistory(formControllers, initialForm);
     }, [formControllers, initialForm, reportViewerService]);
+
+    // a report brought up to the current form says so, and what changed, once for each report it is handed
+    const toldOfMigration = useRef<IInitialForm>(undefined);
+
+    // an ordinary effect, since the notification manager below starts listening in its own, which runs first
+    useEffect(() => {
+        const migration = formControllers.getMigrationController();
+
+        if (migration.isMigrated && toldOfMigration.current !== initialForm) {
+            toldOfMigration.current = initialForm;
+            notificationService.showNotification({ type: "info", message: `This report was moved to the current form. ${migration.changes.join(" ")}` });
+        }
+    }, [formControllers, initialForm, notificationService]);
 
     useAuditRecorder(formControllers);
 
