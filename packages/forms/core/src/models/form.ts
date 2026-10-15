@@ -3,6 +3,7 @@ import { Entity, EntityConstructor, IEntity, IEntityCreateOptions } from "./enti
 import { IField, FieldModel, TValueType } from "./field";
 import { FieldDefinition } from "./field-definition";
 import { IFieldPlacement } from "./field-locator";
+import { IFormMigration } from "./form-migration";
 import { IFormVariant } from "./form-variant";
 import { HiddenFieldModel } from "./hidden-field";
 
@@ -68,6 +69,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     readonly history: ReadonlyArray<IWorkflowEntry>;
     /** Translates this form to and from the data contract it publishes. A form without one can be neither extracted nor saved. */
     readonly mapper?: IFormMapper<any, TData>;
+    /** How a report from an earlier edition is brought up to this one, a step per edition; empty on a form's first edition. */
+    readonly migrations: ReadonlyArray<IFormMigration>;
     /** How the form renders. Defaults to "editable". */
     readonly mode: FormMode;
     /** The ways one of the form's pages points at another, as a person page at its unit. Empty for a form whose pages stand alone. */
@@ -156,6 +159,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     public readonly description?: string;
     public readonly history: ReadonlyArray<IWorkflowEntry> = [];
     public readonly mapper?: IFormMapper<FormModel<TData>, TData>;
+    public readonly migrations: ReadonlyArray<IFormMigration> = [];
     public readonly mode: FormMode = "editable";
     public readonly name: string;
     public readonly pageLinks: ReadonlyArray<IPageLink> = [];

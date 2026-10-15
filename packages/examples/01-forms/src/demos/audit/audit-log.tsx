@@ -30,6 +30,7 @@ const kindColours: Record<AuditRecord["kind"], string> = {
     "print-started": "info",
     "report-data-copied": "warning",
     "report-data-viewed": "light",
+    "report-migrated": "warning",
     "save-failed": "danger",
     "saved": "success",
     "session-discarded": "danger",

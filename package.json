@@ -17,7 +17,7 @@
         "clean": "lerna run clean --stream --parallel",
         "dev-forms": "cd ./packages/examples/01-forms && yarn run dev",
         "preview": "cd ./packages/examples/01-forms && yarn run preview",
-        "test": "lerna run test --stream",
+        "test": "lerna run test --stream --concurrency 2",
         "test-types": "lerna run test-types --stream"
     },
     "dependencies": {

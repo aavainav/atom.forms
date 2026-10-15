@@ -7,6 +7,7 @@ import { isSnapshotController, ControllerSnapshots, IControllerSnapshotMap } fro
 import { IDragAndDropController } from "./drag-and-drop-controller";
 import { IExternalEditorController } from "./external-editor-controller";
 import { FormController, IFormController } from "./form-controller";
+import { IMigrationController } from "./migration-controller";
 import { INavigationController } from "./navigation-controller";
 import { IPrintController } from "./print-controller";
 
@@ -22,6 +23,7 @@ import { IRulesController, RulesController } from "./rules-controller";
 import "./drag-and-drop-controller";
 import "./external-editor-controller";
 import "./form-controller";
+import "./migration-controller";
 import "./navigation-controller";
 import "./print-controller";
 import "./rules-controller";
@@ -64,6 +66,8 @@ export interface IControllerManager {
     getDragAndDropController(): IDragAndDropController;
     /** Gets the controller holding the host's opener for third-party editors. */
     getExternalEditorController(): IExternalEditorController;
+    /** Gets the controller that brings reports from earlier editions up to the loaded form's. */
+    getMigrationController(): IMigrationController;
     /** Gets the navigation controller, which carries a one-shot instruction to show a specific page and focus a specific field on it. */
     getNavigationController(): INavigationController;
     /** Gets the print controller, which puts the form into its print layout. */
@@ -227,6 +231,10 @@ export class ControllerManager implements IControllerManager {
 
     public getExternalEditorController(): IExternalEditorController {
         return this.getController<IExternalEditorController>(ControllerKey.externalEditor);
+    }
+
+    public getMigrationController(): IMigrationController {
+        return this.getController<IMigrationController>(ControllerKey.migration);
     }
 
     public getNavigationController(): INavigationController {

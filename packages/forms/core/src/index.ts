@@ -89,6 +89,7 @@ export type { IActor } from "./models/actor";
 export type { IForm, IFormIdentity, IFormModel, FormMode, FormModelConstructor, FormStatus, FormType } from "./models/form";
 export type { FormArrival } from "./models/form-arrival";
 export type { FormFactory, FormFactoryConstructor } from "./models/form-factory";
+export type { IFormMigration } from "./models/form-migration";
 export type { IFormVariant } from "./models/form-variant";
 export type { IPageLink } from "./models/page-link";
 export type { IEntity, IEntityCreateOptions, EntityConstructor } from "./models/entity";
@@ -160,6 +161,7 @@ export type { ISectionCollection } from "./models/section-collection";
 export { SectionCollection } from "./models/section-collection";
 export { PageModel } from "./models/page";
 export { knownStatuses, FormModel } from "./models/form";
+export { FormMigration } from "./models/form-migration";
 export { emptyPreferences } from "./models/user-preferences";
 export { FormMapper } from "./mapping/form-mapper";
 
@@ -168,7 +170,7 @@ export { PersonDropzone, PersonDropzoneFields } from "./models/import/person-dro
 export { VehicleDropzone, VehicleDropzoneFields } from "./models/import/vehicle-dropzone";
 export { ViolationDropzone, ViolationDropzoneFields } from "./models/import/violation-dropzone";
 
-export { isSnapshotController, Controller, ControllerKey, ControllerManager, DragAndDropController, ExternalEditorController, FormController, NavigationController, PrintController, RegisterController, RulesController } from "./controllers";
+export { isSnapshotController, Controller, ControllerKey, ControllerManager, DragAndDropController, ExternalEditorController, FormController, MigrationController, NavigationController, PrintController, RegisterController, RulesController } from "./controllers";
 export type { 
     IActivePage, 
     IController, 
@@ -185,6 +187,7 @@ export type {
     IFormActivityMap, 
     IFormController, 
     IFormUpdateOptions, 
+    IMigrationController,
     INavigationController, 
     INavigationTarget, 
     IPageBinding, 

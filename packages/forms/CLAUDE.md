@@ -159,7 +159,10 @@ Value-list packages also have `yarn generate`.
 
 ## Test
 
-`yarn test` and `yarn test-types` from the repo root (lerna, one run per package). Per package: `yarn test`,
+`yarn test` and `yarn test-types` from the repo root (lerna, one run per package). The root `yarn test` runs two
+packages at a time (`--concurrency 2`): each package's vitest already uses every core, so lerna's default of a
+package per core oversubscribed the machine and pushed TR-310's whole-form tests past their timeout, for no gain in
+total time. Per package: `yarn test`,
 `yarn test-watch`, `yarn test-types` — Vitest strips types without checking them, so the typecheck is a separate
 script, and it is the one that enforces the mapper fixtures described below.
 

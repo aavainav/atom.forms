@@ -5,6 +5,8 @@ import { DraggableItemType } from "../models/import/draggable-item";
 export interface IControllerActivityMap {
     /** A different page came into view. `page` is the page definition's name and `pageOrdinal` which of its pages, counting from zero. */
     "page-focused": { readonly page: string; readonly pageOrdinal: number };
+    /** A report was brought forward one edition when it was opened. */
+    "report-migrated": { readonly from: string; readonly to: string };
 }
 
 /** Every kind of activity that comes with a change to the form, and what each carries. A package adds its own kinds by declaration merging. */
