@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { OKTrafficFormSchema } from "../traffic-form-schema";
 
 export interface IOffenseSection extends ISection {
@@ -9,7 +9,7 @@ export interface IOffenseSectionModel extends IOffenseSection {
 
 /** Represents the model for the offense notes and the amount due on the traffic citation form's complaint page. */
 export class OffenseSectionModel extends SectionModel implements IOffenseSectionModel {
-    private schema: OKTrafficFormSchema = FormModel.getSchema<OKTrafficFormSchema>(OffenseSectionModel);
+    private schema: OKTrafficFormSchema = this.getSchema<OKTrafficFormSchema>();
 
     public readonly notes: FieldDefinition<StringFieldModel> = this.schema.offenseFields.offenseNotes;
     public readonly dueDate: FieldDefinition<StringFieldModel> = this.schema.offenseFields.offenseDueDate;

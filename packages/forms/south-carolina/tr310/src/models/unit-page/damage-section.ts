@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface IDamageSection extends ISection {
@@ -9,7 +9,7 @@ export interface IDamageSectionModel extends IDamageSection {
 
 /** Represents the model for where the unit was damaged: the initial point of contact and the twelve other areas the form prints boxes for, all drawn from the same list of clock positions and named areas. */
 export class DamageSectionModel extends SectionModel implements IDamageSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(DamageSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly initialPointOfContact: FieldDefinition<OptionFieldModel> = this.schema.damageFields.damageInitialPointOfContact;
     public readonly areaOne: FieldDefinition<OptionFieldModel> = this.schema.damageFields.damageAreaOne;

@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { OKParkingFormSchema } from "../parking-form-schema";
 
 export interface ICertificationSection extends ISection {
@@ -9,7 +9,7 @@ export interface ICertificationSectionModel extends ICertificationSection {
 
 /** Represents the model for the clerk's certification that the record is a true and correct copy. */
 export class CertificationSectionModel extends SectionModel implements ICertificationSectionModel {
-    private schema: OKParkingFormSchema = FormModel.getSchema<OKParkingFormSchema>(CertificationSectionModel);
+    private schema: OKParkingFormSchema = this.getSchema<OKParkingFormSchema>();
 
     public readonly clerkSignature: FieldDefinition<StringFieldModel> = this.schema.certificationFields.certificationClerkSignature;
     public readonly date: FieldDefinition<StringFieldModel> = this.schema.certificationFields.certificationDate;

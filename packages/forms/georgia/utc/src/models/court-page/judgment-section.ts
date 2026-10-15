@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { GAUTCFormSchema } from "../utc-form-schema";
 
 export interface IJudgmentSection extends ISection {
@@ -9,7 +9,7 @@ export interface IJudgmentSectionModel extends IJudgmentSection {
 
 /** Model for the "Upon Trial, the Defendant is Adjudged" block. The confinement term is one box, printed "for a term of ____ (days) (months)" with the unit circled rather than entered, so it's held as the single string the court writes. */
 export class JudgmentSectionModel extends SectionModel implements IJudgmentSectionModel {
-    private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(JudgmentSectionModel);
+    private schema: GAUTCFormSchema = this.getSchema<GAUTCFormSchema>();
 
     public readonly fineAmount: FieldDefinition<StringFieldModel> = this.schema.judgmentFields.judgmentFineAmount;
     public readonly confinementTerm: FieldDefinition<StringFieldModel> = this.schema.judgmentFields.judgmentConfinementTerm;

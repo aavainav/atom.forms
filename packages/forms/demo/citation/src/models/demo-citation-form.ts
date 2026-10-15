@@ -1,4 +1,4 @@
-import { citationWorkflow, formatIsoDate, formatMilitaryTime, IForm, IWorkflow, CitationForm, FieldDefinition, FormModel, PageCollection, PageDefinition, StringFieldModel } from "@forms/core";
+import { citationWorkflow, formatIsoDate, formatMilitaryTime, IForm, IWorkflow, CitationForm, FieldDefinition, PageCollection, PageDefinition, StringFieldModel } from "@forms/core";
 
 import { CATALOG_IDENTITY } from "../module";
 import { DemoCitationMapper, IDemoCitationData } from "../mapping";
@@ -27,7 +27,7 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
     public readonly violationListId: string = DemoCitationViolationListId.violation;
     public readonly workflow: IWorkflow = citationWorkflow;
 
-    private schema: DemoCitationFormSchema = FormModel.getSchema<DemoCitationFormSchema>(DemoCitationFormModel);
+    private schema: DemoCitationFormSchema = this.getSchema<DemoCitationFormSchema>();
 
     public readonly citationPage: PageDefinition<CitationPageModel> = this.schema.citationPage;
     public readonly noticePage: PageDefinition<NoticePageModel> = this.schema.noticePage;

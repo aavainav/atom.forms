@@ -1,4 +1,4 @@
-import { ISection, FieldDefinition, FormModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { ISection, FieldDefinition, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { DemoCitationFormSchema } from "../demo-citation-schema";
 
 export interface IViolatorSection extends ISection {
@@ -9,7 +9,7 @@ export interface IViolatorSectionModel extends IViolatorSection {
 
 /** The person cited, the same on every page. */
 export class ViolatorSectionModel extends SectionModel implements IViolatorSectionModel {
-    private schema: DemoCitationFormSchema = FormModel.getSchema<DemoCitationFormSchema>(ViolatorSectionModel);
+    private schema: DemoCitationFormSchema = this.getSchema<DemoCitationFormSchema>();
 
     public readonly firstName: FieldDefinition<StringFieldModel> = this.schema.violatorFields.violatorFirstName;
     public readonly lastName: FieldDefinition<StringFieldModel> = this.schema.violatorFields.violatorLastName;

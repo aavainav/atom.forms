@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionDefinition } from "@forms/core";
+import { PageModel, SectionDefinition } from "@forms/core";
 import { OKTrafficFormSchema } from "../traffic-form-schema";
 import { ComplaintPageDefendantDropzone } from "./dropzones/complaint-page-defendant-dropzone";
 import { ComplaintPageVehicleDropzone } from "./dropzones/complaint-page-vehicle-dropzone";
@@ -23,7 +23,7 @@ export interface IComplaintPageModel extends IComplaintPage {
 
 /** Represents the complaint page of the traffic citation form, the complaint and information sworn by the issuing officer. */
 export class ComplaintPageModel extends PageModel implements IComplaintPageModel {
-    private schema: OKTrafficFormSchema = FormModel.getSchema<OKTrafficFormSchema>(ComplaintPageModel);
+    private schema: OKTrafficFormSchema = this.getSchema<OKTrafficFormSchema>();
 
     public readonly headerSection: SectionDefinition<HeaderSectionModel> = this.schema.headerSection;
     public readonly defendantSection: SectionDefinition<DefendantSectionModel> = this.schema.defendantSection;

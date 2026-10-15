@@ -43,7 +43,7 @@ export class DemoCrashMapper extends FormMapper<DemoCrashFormModel, IDemoCrashDa
 
         // initialize must be awaited, since it is what creates the page's sections and stamps a unit's id
         while (updated.get<PageCollection>(pageDefinition).pages.length < count) {
-            updated = updated.addPage(await pageDefinition.createPage(updated).initialize(), pageDefinition);
+            updated = updated.addPage(await pageDefinition.createPage().initialize(), pageDefinition);
         }
 
         return updated;

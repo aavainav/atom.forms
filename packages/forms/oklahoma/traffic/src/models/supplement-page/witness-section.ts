@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { OKTrafficFormSchema } from "../traffic-form-schema";
 
 export interface IWitnessSection extends ISection {
@@ -9,7 +9,7 @@ export interface IWitnessSectionModel extends IWitnessSection {
 
 /** Model for the witness/complainant section of the supplement page. The witness's name field is `witnessName`, not `name`, since `SectionModel` already declares `name` for the section's own name. */
 export class WitnessSectionModel extends SectionModel implements IWitnessSectionModel {
-    private schema: OKTrafficFormSchema = FormModel.getSchema<OKTrafficFormSchema>(WitnessSectionModel);
+    private schema: OKTrafficFormSchema = this.getSchema<OKTrafficFormSchema>();
 
     public readonly type: FieldDefinition<StringFieldModel> = this.schema.witnessFields.witnessType;
     public readonly witnessName: FieldDefinition<StringFieldModel> = this.schema.witnessFields.witnessName;

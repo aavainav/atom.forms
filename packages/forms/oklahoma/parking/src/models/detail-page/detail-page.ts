@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionDefinition } from "@forms/core";
+import { PageModel, SectionDefinition } from "@forms/core";
 import { OKParkingFormSchema } from "../parking-form-schema";
 import { DetailPageOwnerDropzone } from "./dropzones/detail-page-owner-dropzone";
 import { NotesSectionModel } from "./notes-section";
@@ -14,7 +14,7 @@ export interface IDetailPageModel extends IDetailPage {
 
 /** Represents the detail page of the parking violation form, carrying the registered owner and the vehicle's description. */
 export class DetailPageModel extends PageModel implements IDetailPageModel {
-    private schema: OKParkingFormSchema = FormModel.getSchema<OKParkingFormSchema>(DetailPageModel);
+    private schema: OKParkingFormSchema = this.getSchema<OKParkingFormSchema>();
 
     public readonly recordSection: SectionDefinition<RecordSectionModel> = this.schema.recordSection;
     public readonly registeredOwnerSection: SectionDefinition<RegisteredOwnerSectionModel> = this.schema.registeredOwnerSection;

@@ -1,4 +1,4 @@
-import { ISection, FieldDefinition, FormModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { ISection, FieldDefinition, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { DemoCrashFormSchema } from "../demo-crash-schema";
 
 export interface IPassengersSection extends ISection {
@@ -9,7 +9,7 @@ export interface IPassengersSectionModel extends IPassengersSection {
 
 /** One passenger row, of the few riding with the person on the page; the form numbers each filled row. */
 export class PassengersSectionModel extends SectionModel implements IPassengersSectionModel {
-    private schema: DemoCrashFormSchema = FormModel.getSchema<DemoCrashFormSchema>(PassengersSectionModel);
+    private schema: DemoCrashFormSchema = this.getSchema<DemoCrashFormSchema>();
 
     public readonly personNumber: FieldDefinition<StringFieldModel> = this.schema.passengersFields.personNumber;
     public readonly unitNumber: FieldDefinition<StringFieldModel> = this.schema.passengersFields.unitNumber;

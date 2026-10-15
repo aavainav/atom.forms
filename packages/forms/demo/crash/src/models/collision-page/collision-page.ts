@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionDefinition } from "@forms/core";
+import { PageModel, SectionDefinition } from "@forms/core";
 import { DemoCrashFormSchema } from "../demo-crash-schema";
 import { CollisionSectionModel } from "./collision-section";
 import { ConditionsSectionModel } from "./conditions-section";
@@ -13,7 +13,7 @@ export interface ICollisionPageModel extends ICollisionPage {
 
 /** The demo crash report's collision page, once per report: the report number, when and where, the conditions, and the officer. */
 export class CollisionPageModel extends PageModel implements ICollisionPageModel {
-    private schema: DemoCrashFormSchema = FormModel.getSchema<DemoCrashFormSchema>(CollisionPageModel);
+    private schema: DemoCrashFormSchema = this.getSchema<DemoCrashFormSchema>();
 
     public readonly headerSection: SectionDefinition<HeaderSectionModel> = this.schema.headerSection;
     public readonly collisionSection: SectionDefinition<CollisionSectionModel> = this.schema.collisionSection;

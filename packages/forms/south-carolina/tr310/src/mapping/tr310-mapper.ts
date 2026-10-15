@@ -102,7 +102,7 @@ export class TR310Mapper extends FormMapper<TR310FormModel, ITR310Data> {
 
         // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
         while (updated.get<PageCollection>(pageDefinition).pages.length < count) {
-            updated = updated.addPage(await pageDefinition.createPage(updated).initialize(), pageDefinition);
+            updated = updated.addPage(await pageDefinition.createPage().initialize(), pageDefinition);
         }
 
         return updated;

@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface IPersonOfficerSection extends ISection {
@@ -9,7 +9,7 @@ export interface IPersonOfficerSectionModel extends IPersonOfficerSection {
 
 /** Represents the model for the person page's officer footer. */
 export class PersonOfficerSectionModel extends SectionModel implements IPersonOfficerSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(PersonOfficerSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly officerName: FieldDefinition<StringFieldModel> = this.schema.personOfficerFields.personOfficerName;
     public readonly rank: FieldDefinition<StringFieldModel> = this.schema.personOfficerFields.personOfficerRank;

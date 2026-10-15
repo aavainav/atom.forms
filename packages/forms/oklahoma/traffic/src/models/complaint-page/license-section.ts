@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { OKTrafficFormSchema } from "../traffic-form-schema";
 
 export interface ILicenseSection extends ISection {
@@ -9,7 +9,7 @@ export interface ILicenseSectionModel extends ILicenseSection {
 
 /** Model for the driver license section of the complaint page. The license number is `identifier`, not `id`, since `Entity` already declares `id` for the section's own identity. */
 export class LicenseSectionModel extends SectionModel implements ILicenseSectionModel {
-    private schema: OKTrafficFormSchema = FormModel.getSchema<OKTrafficFormSchema>(LicenseSectionModel);
+    private schema: OKTrafficFormSchema = this.getSchema<OKTrafficFormSchema>();
 
     public readonly identifier: FieldDefinition<StringFieldModel> = this.schema.licenseFields.licenseIdentifier;
     public readonly licenseClass: FieldDefinition<StringFieldModel> = this.schema.licenseFields.licenseClass;

@@ -1,4 +1,4 @@
-import { BooleanFieldModel, FieldDefinition, FormModel, ISection, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { BooleanFieldModel, FieldDefinition, ISection, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { S438FormSchema } from "../s438-form-schema";
 
 export interface IVehicleSection extends ISection {
@@ -9,7 +9,7 @@ export interface IVehicleSectionModel extends IVehicleSection {
 
 /** Represents the model for the vehicle section of the s438 form's front page. */
 export class VehicleSectionModel extends SectionModel implements IVehicleSectionModel {
-    private schema: S438FormSchema = FormModel.getSchema<S438FormSchema>(VehicleSectionModel);
+    private schema: S438FormSchema = this.getSchema<S438FormSchema>();
 
     public readonly licenseNumber: FieldDefinition<StringFieldModel> = this.schema.vehicleFields.vehicleLicenseNumber;
     public readonly licenseState: FieldDefinition<StringFieldModel> = this.schema.vehicleFields.vehicleLicenseState;

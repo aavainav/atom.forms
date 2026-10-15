@@ -24,7 +24,7 @@ const fields = defineFields(sectionDefinition, {
 
 /** A real section, with its hidden field already populated -- synchronous, since building the tree needs no await. */
 function createSection(): TestSection {
-    return new TestPage().get<TestSection>(sectionDefinition);
+    return new TestPage({ definition: pageDefinition }).get<TestSection>(sectionDefinition);
 }
 
 describe("getRenderedHiddenFieldIds", () => {

@@ -1,5 +1,5 @@
 import { Definition } from "./definition";
-import { Entity, EntityConstructor, IEntity } from "./entity";
+import { Entity, EntityConstructor, IEntity, IEntityCreateOptions } from "./entity";
 import { IField, FieldModel, TValueType } from "./field";
 import { FieldDefinition } from "./field-definition";
 import { IFieldPlacement } from "./field-locator";
@@ -27,7 +27,7 @@ import { withChanges } from "../utils/clone";
 
 /** How a form renders: "editable" allows edits and the add/delete/import affordances; "viewable" is a locked snapshot, styled like a printed record; "reviewable" is viewable that a reviewer can also comment on. */
 export type FormMode = "editable" | "reviewable" | "viewable";
-export type FormModelConstructor<TForm extends FormModel<any>> = new (id?: string, revision?: number) => TForm;
+export type FormModelConstructor<TForm extends FormModel<any>> = new (options?: IEntityCreateOptions) => TForm;
 export type FormStatus = "approved" | "canceled" | "draft" | "inProgress" | "inReview" | "issued" | "rejected" | "voided";
 export type FormType = "crash" | "citation" | "tow" | "warning" | "none";
 
@@ -178,7 +178,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         let form = this;
 
         for (const pageDefinition of form.getChildDefinitions()) {
-            const page = await pageDefinition.createPage(form).initialize();
+            const page = await pageDefinition.createPage().initialize();
             form = form.addPage(page, pageDefinition);
         }
 

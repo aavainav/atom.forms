@@ -1,4 +1,4 @@
-import { ISection, FieldDefinition, FormModel, SectionModel, StringFieldModel } from "@forms/core";
+import { ISection, FieldDefinition, SectionModel, StringFieldModel } from "@forms/core";
 import { DemoCitationFormSchema } from "../demo-citation-schema";
 
 export interface IOfficerSection extends ISection {
@@ -9,7 +9,7 @@ export interface IOfficerSectionModel extends IOfficerSection {
 
 /** The officer issuing the citation, the same on every page. */
 export class OfficerSectionModel extends SectionModel implements IOfficerSectionModel {
-    private schema: DemoCitationFormSchema = FormModel.getSchema<DemoCitationFormSchema>(OfficerSectionModel);
+    private schema: DemoCitationFormSchema = this.getSchema<DemoCitationFormSchema>();
 
     public readonly officerName: FieldDefinition<StringFieldModel> = this.schema.officerFields.officerName;
     public readonly badgeNumber: FieldDefinition<StringFieldModel> = this.schema.officerFields.officerBadgeNumber;

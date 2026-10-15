@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface IPersonSection extends ISection {
@@ -9,7 +9,7 @@ export interface IPersonSectionModel extends IPersonSection {
 
 /** Represents the model for the person the page records. The form prints one name box; the name is held as three fields so a person dropped onto the page lands in the right part of it. */
 export class PersonSectionModel extends SectionModel implements IPersonSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(PersonSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly firstName: FieldDefinition<StringFieldModel> = this.schema.personFields.personFirstName;
     public readonly middleName: FieldDefinition<StringFieldModel> = this.schema.personFields.personMiddleName;

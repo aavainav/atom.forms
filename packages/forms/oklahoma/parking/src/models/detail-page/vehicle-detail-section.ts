@@ -1,4 +1,4 @@
-import { BooleanFieldModel, FieldDefinition, FormModel, ISection, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { BooleanFieldModel, FieldDefinition, ISection, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { OKParkingFormSchema } from "../parking-form-schema";
 
 export interface IVehicleDetailSection extends ISection {
@@ -9,7 +9,7 @@ export interface IVehicleDetailSectionModel extends IVehicleDetailSection {
 
 /** Model for the vehicle detail section of the detail page. Make lives on the citation page, so this carries the rest of the description; model is free text since the model list hangs off make, and a dependent select needs both fields on one section. */
 export class VehicleDetailSectionModel extends SectionModel implements IVehicleDetailSectionModel {
-    private schema: OKParkingFormSchema = FormModel.getSchema<OKParkingFormSchema>(VehicleDetailSectionModel);
+    private schema: OKParkingFormSchema = this.getSchema<OKParkingFormSchema>();
 
     public readonly vin: FieldDefinition<StringFieldModel> = this.schema.vehicleDetailFields.vehicleVin;
     public readonly registrationExpires: FieldDefinition<StringFieldModel> = this.schema.vehicleDetailFields.vehicleRegistrationExpires;

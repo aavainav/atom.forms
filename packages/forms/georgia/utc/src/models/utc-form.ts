@@ -1,4 +1,4 @@
-import { citationWorkflow, IForm, IWorkflow, BooleanFieldModel, CitationForm, FieldDefinition, FormModel, PageCollection, PageDefinition, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
+import { citationWorkflow, IForm, IWorkflow, BooleanFieldModel, CitationForm, FieldDefinition, PageCollection, PageDefinition, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
 import { CATALOG_IDENTITY } from "../module";
 import { IGAUTCData, GAUTCMapper } from "../mapping";
 import { gaUtcValueLists } from "../value-lists";
@@ -34,7 +34,7 @@ export class GAUTCFormModel extends CitationForm<IGAUTCData> implements IGAUTCFo
     public readonly violationListId: string = GAUTCValueViolationListId.violation;
     public readonly workflow: IWorkflow = citationWorkflow;
 
-    private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(GAUTCFormModel);
+    private schema: GAUTCFormSchema = this.getSchema<GAUTCFormSchema>();
 
     public readonly citationPage: PageDefinition<CitationPageModel> = this.schema.citationPage;
     public readonly courtPage: PageDefinition<CourtPageModel> = this.schema.courtPage;

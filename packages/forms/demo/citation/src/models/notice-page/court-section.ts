@@ -1,4 +1,4 @@
-import { ISection, FieldDefinition, FormModel, SectionModel, StringFieldModel } from "@forms/core";
+import { ISection, FieldDefinition, SectionModel, StringFieldModel } from "@forms/core";
 import { DemoCitationFormSchema } from "../demo-citation-schema";
 
 export interface ICourtSection extends ISection {
@@ -9,7 +9,7 @@ export interface ICourtSectionModel extends ICourtSection {
 
 /** The court the violator answers to, and when. */
 export class CourtSectionModel extends SectionModel implements ICourtSectionModel {
-    private schema: DemoCitationFormSchema = FormModel.getSchema<DemoCitationFormSchema>(CourtSectionModel);
+    private schema: DemoCitationFormSchema = this.getSchema<DemoCitationFormSchema>();
 
     public readonly courtName: FieldDefinition<StringFieldModel> = this.schema.courtFields.courtName;
     public readonly courtDate: FieldDefinition<StringFieldModel> = this.schema.courtFields.courtDate;

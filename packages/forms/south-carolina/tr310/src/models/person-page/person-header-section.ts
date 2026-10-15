@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, HiddenFieldModel, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, HiddenFieldModel, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface IPersonHeaderSection extends ISection {
@@ -9,7 +9,7 @@ export interface IPersonHeaderSectionModel extends IPersonHeaderSection {
 
 /** Represents the model for the person page's header, identifying which person of which unit the page records. */
 export class PersonHeaderSectionModel extends SectionModel implements IPersonHeaderSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(PersonHeaderSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly personNumber: FieldDefinition<StringFieldModel> = this.schema.personHeaderFields.personHeaderPersonNumber;
     public readonly unitNumber: FieldDefinition<StringFieldModel> = this.schema.personHeaderFields.personHeaderUnitNumber;

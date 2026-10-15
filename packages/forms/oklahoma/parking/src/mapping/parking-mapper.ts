@@ -76,7 +76,7 @@ export class OKParkingMapper extends FormMapper<OKParkingFormModel, IOKParkingDa
 
         // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
         while (result.getCitationPageCollection().pages.length < additional.length + 1) {
-            result = result.addPage(await result.citationPage.createPage(result).initialize(), result.citationPage);
+            result = result.addPage(await result.citationPage.createPage().initialize(), result.citationPage);
         }
 
         let collection = result.getCitationPageCollection();

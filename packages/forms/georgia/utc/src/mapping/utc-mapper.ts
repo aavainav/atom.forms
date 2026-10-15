@@ -546,7 +546,7 @@ export class GAUTCMapper extends FormMapper<GAUTCFormModel, IGAUTCData> {
 
         // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
         while (form2.getCitationPageCollection().pages.length < additional.length + 1) {
-            form2 = form2.addPage(await form2.citationPage.createPage(form2).initialize(), form2.citationPage);
+            form2 = form2.addPage(await form2.citationPage.createPage().initialize(), form2.citationPage);
         }
 
         let collection = form2.getCitationPageCollection();

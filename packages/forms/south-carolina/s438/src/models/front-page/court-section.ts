@@ -1,9 +1,9 @@
-import { 
+import {
     ISection,
     FieldDefinition,
-    FormModel,
-    SectionModel, 
-    StringFieldModel } from "@forms/core";
+    SectionModel,
+    StringFieldModel
+} from "@forms/core";
 import { S438FormSchema } from "../s438-form-schema";
 
 export interface ICourtSection extends ISection {
@@ -14,7 +14,7 @@ export interface ICourtSectionModel extends ICourtSection {
 
 /** Represents the model for the court section of the s438 form's front page. */
 export class CourtSectionModel extends SectionModel implements ICourtSectionModel {
-    private schema: S438FormSchema = FormModel.getSchema<S438FormSchema>(CourtSectionModel);
+    private schema: S438FormSchema = this.getSchema<S438FormSchema>();
 
     public readonly courtName: FieldDefinition<StringFieldModel> = this.schema.courtFields.courtName;
     public readonly streetAddress: FieldDefinition<StringFieldModel> = this.schema.courtFields.courtStreetAddress;

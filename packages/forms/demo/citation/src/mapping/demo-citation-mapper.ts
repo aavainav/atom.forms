@@ -51,7 +51,7 @@ export class DemoCitationMapper extends FormMapper<DemoCitationFormModel, IDemoC
 
         // a mapper creates its pages itself, so it writes the shared sections onto every one rather than relying on the controller to copy them
         while (result.getCitationPageCollection().pages.length < additional.length + 1) {
-            result = result.addPage(await result.citationPage.createPage(result).initialize(), result.citationPage);
+            result = result.addPage(await result.citationPage.createPage().initialize(), result.citationPage);
         }
 
         let collection = result.getCitationPageCollection();

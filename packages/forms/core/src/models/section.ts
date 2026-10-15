@@ -1,10 +1,10 @@
 import { Definition } from "./definition";
-import { Entity, EntityConstructor, IEntity } from "./entity";
+import { Entity, IEntity, IEntityCreateOptions } from "./entity";
 import { FieldModel, TValueType } from "./field";
 import { FieldDefinition } from "./field-definition";
 import { withChanges } from "../utils/clone";
 
-export type SectionModelConstructor<T> = new () => T;
+export type SectionModelConstructor<T> = new (options: IEntityCreateOptions) => T;
 
 /** Describes the raw shape of a section. */
 export interface ISection extends IEntity<Definition> {
@@ -48,7 +48,4 @@ export class SectionModel extends Entity<FieldDefinition<FieldModel<TValueType>>
         return withChanges(this, { name });
     }
 
-    public static registerDefinition<TDefinition extends Definition>(ctor: EntityConstructor<TDefinition>, definition: Definition): void {
-        Entity.registerDefinition(ctor, definition);
-    }
 }

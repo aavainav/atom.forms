@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionCollection, SectionCollectionDefinition, SectionDefinition } from "@forms/core";
+import { PageModel, SectionCollection, SectionCollectionDefinition, SectionDefinition } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 import { HeaderSectionModel } from "./header-section";
 import { CollisionSectionModel } from "./collision-section";
@@ -23,7 +23,7 @@ export interface ICollisionPageModel extends ICollisionPage {
 
 /** Represents the collision page of the TR-310, the one page describing the collision itself rather than a person or a unit. */
 export class CollisionPageModel extends PageModel implements ICollisionPageModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(CollisionPageModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly headerSection: SectionDefinition<HeaderSectionModel> = this.schema.headerSection;
     public readonly collisionSection: SectionDefinition<CollisionSectionModel> = this.schema.collisionSection;

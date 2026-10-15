@@ -1,5 +1,4 @@
 import { IDefinition, Definition } from "./definition";
-import { Entity } from "./entity";
 import { IFieldDefinition } from "./field-definition";
 import { PageModel } from "./page";
 import { PageDefinition } from "./page-definition";
@@ -13,7 +12,7 @@ export interface ISectionDefinition extends IDefinition {
     readonly title: string;
 
     /** Creates a new section model instance from this definition. */
-    createNew(parent: Entity<Definition>): SectionModel;
+    createNew(): SectionModel;
     /** Returns the page definition that this section belongs to. */
     getPageDefinition(): PageDefinition<PageModel>;
     /** Registers a field definition as a child of this section. */
@@ -31,7 +30,7 @@ export class SectionDefinition<TSection extends SectionModel = SectionModel> ext
     constructor(
         name: string,
         pageDefinition: PageDefinition<PageModel>,
-        ctor: SectionModelConstructor<TSection>,
+        private readonly ctor: SectionModelConstructor<TSection>,
         options?: ISectionDefinitionOptions
     ) {
         super(
@@ -45,11 +44,11 @@ export class SectionDefinition<TSection extends SectionModel = SectionModel> ext
 
         pageDefinition.registerSection(this);
 
-        SectionModel.registerDefinition(ctor, this);
     }
 
-    public createNew(parent: Entity<Definition>): TSection {
-        return Entity.create(this.valueType as SectionModelConstructor<TSection>, parent);
+    public createNew(): TSection {
+        // the section carries this definition, so the same model class can serve two schemas
+        return new this.ctor({ definition: this });
     }
 
     public getPageDefinition(): PageDefinition<PageModel> {

@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface IPassengersSection extends ISection {
@@ -9,7 +9,7 @@ export interface IPassengersSectionModel extends IPassengersSection {
 
 /** Represents the model for one passenger row. The person page carries a fixed four of these, matching the four rows the paper form prints; a section collection instantiates one independent instance per row. */
 export class PassengersSectionModel extends SectionModel implements IPassengersSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(PassengersSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly personNumber: FieldDefinition<StringFieldModel> = this.schema.passengersFields.personNumber;
     public readonly unitNumber: FieldDefinition<StringFieldModel> = this.schema.passengersFields.unitNumber;

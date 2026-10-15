@@ -98,7 +98,7 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
 
         // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
         while (updated.getFrontPageCollection().pages.length < additional.length + 1) {
-            updated = updated.addPage(await updated.frontPage.createPage(updated).initialize(), updated.frontPage);
+            updated = updated.addPage(await updated.frontPage.createPage().initialize(), updated.frontPage);
         }
 
         let collection = updated.getFrontPageCollection();
@@ -133,7 +133,7 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
 
         // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
         while (updated.getTrialPageCollection().pages.length < additional.length + 1) {
-            updated = updated.addPage(await updated.trialPage.createPage(updated).initialize(), updated.trialPage);
+            updated = updated.addPage(await updated.trialPage.createPage().initialize(), updated.trialPage);
         }
 
         let collection = updated.getTrialPageCollection();

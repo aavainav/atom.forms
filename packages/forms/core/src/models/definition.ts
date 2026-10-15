@@ -1,4 +1,3 @@
-import { IEntity } from "./entity";
 import { ISchema } from "./schema";
 
 /** Constructs the model instance that values conforming to a definition resolve to. */
@@ -47,7 +46,7 @@ export abstract class Definition implements IDefinition {
         return this._children;
     }
 
-    public abstract createNew(parent: IEntity<Definition>): Object;
+    public abstract createNew(): Object;
 
     /** Turns this definition's kebab-case name into a display title, e.g. "violator-section" -> "Violator Section". Used as the fallback for a definition that hasn't been given an explicit title. */
     protected getDisplayName(): string {

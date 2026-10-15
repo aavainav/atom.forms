@@ -1,4 +1,4 @@
-import { BooleanFieldModel, FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { BooleanFieldModel, FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { GAUTCFormSchema } from "../utc-form-schema";
 import { selectExclusive } from "../exclusive-group";
 
@@ -10,7 +10,7 @@ export interface IDispositionSectionModel extends IDispositionSection {
 
 /** The disposition block: three exclusive groups, with the schools and assessment as independent flags. */
 export class DispositionSectionModel extends SectionModel implements IDispositionSectionModel {
-    private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(DispositionSectionModel);
+    private schema: GAUTCFormSchema = this.getSchema<GAUTCFormSchema>();
 
     public readonly pleadsGuilty: FieldDefinition<BooleanFieldModel> = this.schema.dispositionFields.dispositionPleadsGuilty;
     public readonly pleadsNotGuilty: FieldDefinition<BooleanFieldModel> = this.schema.dispositionFields.dispositionPleadsNotGuilty;

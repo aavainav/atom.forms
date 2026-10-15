@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface IViolationsSection extends ISection {
@@ -9,7 +9,7 @@ export interface IViolationsSectionModel extends IViolationsSection {
 
 /** Represents the model for the two violation rows the unit page carries. The form prints a fixed two rows, so they are two numbered groups of fields rather than a collection. */
 export class ViolationsSectionModel extends SectionModel implements IViolationsSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(ViolationsSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly oneStatuteNumber: FieldDefinition<StringFieldModel> = this.schema.violationsFields.violationOneStatuteNumber;
     public readonly oneCharge: FieldDefinition<StringFieldModel> = this.schema.violationsFields.violationOneCharge;

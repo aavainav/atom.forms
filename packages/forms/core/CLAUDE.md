@@ -19,16 +19,17 @@ FormModel      ── PageCollection ── PageModel ── SectionModel ──
 
 - `Entity` holds a `Map<ChildDefinition, value>`. `entity.get(definition)` reads it; `entity.set(definition, value)`
   returns a **new** entity. `Entity.set` throws if the definition is not a child of this entity's definition.
-- A definition's constructor registers the model constructor → definition in `Entity.definitionRegistry`, which is
-  how `new SomePageModel()` resolves its own definition with no arguments. This registry is **static and global**,
-  so a model constructor may back exactly one definition. It is the one registry considered legitimate to keep,
-  since it resolves an entity's own identity — needed because `Entity.create()` does a bare `new ctor()` with
-  nothing else to go on — rather than data *about* an already-known identity.
-- **There is no separate schema registry.** `FormModel.getSchema<TSchema>(ctor)` resolves a schema by walking the
-  *definition* tree: `Entity.resolveDefinition(ctor)` finds the constructor's own definition in
-  `Entity.definitionRegistry`, then walks its `.parent` chain up to the root `FormDefinition`, which carries a
-  `schema` field set when it was constructed. `Schema`'s own constructor does nothing — a schema is discoverable
-  because the definition tree it built already leads back to it, not because it registered itself anywhere.
+- An entity is made with `IEntityCreateOptions` (`{ id?, revision?, definition? }`). **Pages and sections carry their
+  definition:** a page or section definition keeps its model constructor and builds with
+  `new this.ctor({ definition: this })`, so the same model class can serve two schemas -- a form revision reuses its
+  base's page and section models. Only a form is given an `id` and `revision`, those of the report it holds.
+- **Forms still resolve by class.** `FormDefinition` registers the form constructor → definition in
+  `Entity.definitionRegistry`, which is how `new SomeFormModel()` finds its definition with no arguments. Each edition
+  of a form has its own form class, so the key stays unique. Page and section classes are not registered.
+- **There is no separate schema registry.** A model reads its schema with `this.getSchema<TSchema>()`, which walks
+  its own definition's `.parent` chain up to the root `FormDefinition`, whose `schema` was set when it was
+  constructed. `FormModel.getSchema<TSchema>(formCtor)` does the same from a form class, for services that hold the
+  class and not an instance. `Schema`'s own constructor does nothing.
 - `FormModel.dispose()` clears `Entity.definitionRegistry` — it tears down every form in the process, not just one.
 
 ## File map
@@ -394,7 +395,8 @@ workflow that runs an effect, needs an open comment and locks the charge) and th
 | --- | --- |
 | Import deep source paths, never `src/index.ts` or `src/utils/index.ts` | The barrel re-exports `src/utils`, which pulls in `disposable.ts` and with it a value import of react |
 | Build a fixture's definition tree once, at module scope | `Entity.set` validates by reference identity, so a tree rebuilt per test throws for any entity still holding the old definitions |
-| Give each fixture its own model subclasses | `Entity.definitionRegistry` is keyed by model constructor, so a constructor backs exactly one definition |
+| Give each fixture its own form subclass | `Entity.definitionRegistry` is keyed by form constructor, so a form class backs exactly one definition; page and section classes may be shared |
+| Build a page with its definition (`new TestPage({ definition })` or `createPage`) | Pages and sections are not registered, so a bare `new TestPage()` has no definition to find |
 | Give each fixture controller its own key | `ControllerRegistry` is static and throws when a different class claims a key that is taken |
 | Build a controller through a `ControllerManager`, never `new` | A controller's constructor takes the manager and finds its key from the decorator; `manager.loadForm(form)` is how a `FormController` gets its form |
 | Seed field values with `setValue`, never a field model's constructor | A concrete field's `value` class-field initializer runs after the base constructor and overwrites it — see Gotchas |

@@ -1,4 +1,4 @@
-import { ISection, BooleanFieldModel, FieldDefinition, FormModel, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { ISection, BooleanFieldModel, FieldDefinition, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { PublicContactOrWarningFormSchema } from "../public-contact-or-warning-form-schema";
 
 export interface IVehicleSection extends ISection {
@@ -9,7 +9,7 @@ export interface IVehicleSectionModel extends IVehicleSection {
 
 /** Represents the model for the vehicle section of the public contact/warning record. */
 export class VehicleSectionModel extends SectionModel implements IVehicleSectionModel {
-    private schema: PublicContactOrWarningFormSchema = FormModel.getSchema<PublicContactOrWarningFormSchema>(VehicleSectionModel);
+    private schema: PublicContactOrWarningFormSchema = this.getSchema<PublicContactOrWarningFormSchema>();
 
     public readonly licenseNumber: FieldDefinition<StringFieldModel> = this.schema.vehicleFields.vehicleLicenseNumber;
     public readonly state: FieldDefinition<OptionFieldModel> = this.schema.vehicleFields.vehicleState;

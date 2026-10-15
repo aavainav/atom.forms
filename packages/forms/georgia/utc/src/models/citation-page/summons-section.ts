@@ -1,4 +1,4 @@
-import { BooleanFieldModel, FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { BooleanFieldModel, FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { GAUTCFormSchema } from "../utc-form-schema";
 import { selectExclusive } from "../exclusive-group";
 
@@ -10,7 +10,7 @@ export interface ISummonsSectionModel extends ISummonsSection {
 
 /** Model for Section IV (Summons). As in the header, the court date is separate day/month/year boxes, not one date. Three exclusive pairs sit here: appearance time AM/PM, the copy/jail pair, and the licence-displayed YES/NO. */
 export class SummonsSectionModel extends SectionModel implements ISummonsSectionModel {
-    private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(SummonsSectionModel);
+    private schema: GAUTCFormSchema = this.getSchema<GAUTCFormSchema>();
 
     public readonly appearanceDay: FieldDefinition<StringFieldModel> = this.schema.summonsFields.summonsAppearanceDay;
     public readonly appearanceMonth: FieldDefinition<StringFieldModel> = this.schema.summonsFields.summonsAppearanceMonth;

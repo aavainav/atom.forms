@@ -67,7 +67,7 @@ describe("the S438 workflow", () => {
         });
 
         it("closes the set of front pages, so a violation cannot be moved onto a page added or taken off one removed", async () => {
-            const page = await schema.frontPage.createPage(issued).initialize();
+            const page = await schema.frontPage.createPage().initialize();
 
             expect(issued.isPageSetLocked(schema.frontPage)).toBe(true);
             expect(() => issued.addPage(page, schema.frontPage)).toThrowError("cannot be added while they are locked");
@@ -103,7 +103,7 @@ describe("the S438 workflow", () => {
     });
 
     it("closes the violations on every front page of a citation that has more than one", async () => {
-        const two = form.addPage(await schema.frontPage.createPage(form).initialize(), schema.frontPage);
+        const two = form.addPage(await schema.frontPage.createPage().initialize(), schema.frontPage);
 
         const issued = service.transition(two, "issue", officer, { issues: noIssues, role: "author" });
 

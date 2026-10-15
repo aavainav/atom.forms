@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { S438FormSchema } from "../s438-form-schema";
 
 export interface ITrialOwnerSection extends ISection {
@@ -9,7 +9,7 @@ export interface ITrialOwnerSectionModel extends ITrialOwnerSection {
 
 /** Represents the model for the owner section of the s438 form's trial page. */
 export class TrialOwnerSectionModel extends SectionModel implements ITrialOwnerSectionModel {
-    private schema: S438FormSchema = FormModel.getSchema<S438FormSchema>(TrialOwnerSectionModel);
+    private schema: S438FormSchema = this.getSchema<S438FormSchema>();
 
     public readonly firstName: FieldDefinition<StringFieldModel> = this.schema.trialOwnerFields.trialOwnerFirstName;
     public readonly middleName: FieldDefinition<StringFieldModel> = this.schema.trialOwnerFields.trialOwnerMiddleName;

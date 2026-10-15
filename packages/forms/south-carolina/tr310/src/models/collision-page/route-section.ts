@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface IRouteSection extends ISection {
@@ -9,7 +9,7 @@ export interface IRouteSectionModel extends IRouteSection {
 
 /** Represents the model for the route the collision occurred on, together with the lane and the offset from the base intersection. */
 export class RouteSectionModel extends SectionModel implements IRouteSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(RouteSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly category: FieldDefinition<StringFieldModel> = this.schema.routeFields.routeCategory;
     public readonly auxiliary: FieldDefinition<StringFieldModel> = this.schema.routeFields.routeAuxiliary;

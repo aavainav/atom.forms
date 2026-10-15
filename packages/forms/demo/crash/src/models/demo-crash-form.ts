@@ -8,7 +8,6 @@ import {
     IWorkflow,
     CrashForm,
     FieldDefinition,
-    FormModel,
     NumberFieldModel,
     PageCollection,
     PageDefinition,
@@ -49,7 +48,7 @@ export class DemoCrashFormModel extends CrashForm<IDemoCrashData> implements IDe
     public readonly valueListIds: ReadonlyArray<string> = demoCrashValueLists.map(definition => definition.id);
     public readonly workflow: IWorkflow = crashWorkflow;
 
-    private schema: DemoCrashFormSchema = FormModel.getSchema<DemoCrashFormSchema>(DemoCrashFormModel);
+    private schema: DemoCrashFormSchema = this.getSchema<DemoCrashFormSchema>();
 
     public readonly collisionPage: PageDefinition<CollisionPageModel> = this.schema.collisionPage;
     public readonly personPage: PageDefinition<PersonPageModel> = this.schema.personPage;

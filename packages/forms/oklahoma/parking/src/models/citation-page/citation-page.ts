@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionDefinition } from "@forms/core";
+import { PageModel, SectionDefinition } from "@forms/core";
 import { OKParkingFormSchema } from "../parking-form-schema";
 import { CitationPageVehicleDropzone } from "./dropzones/citation-page-vehicle-dropzone";
 import { CitationPageViolationDropzone } from "./dropzones/citation-page-violation-dropzone";
@@ -16,7 +16,7 @@ export interface ICitationPageModel extends ICitationPage {
 
 /** Represents the citation page of the parking violation form, the copy left on the vehicle. */
 export class CitationPageModel extends PageModel implements ICitationPageModel {
-    private schema: OKParkingFormSchema = FormModel.getSchema<OKParkingFormSchema>(CitationPageModel);
+    private schema: OKParkingFormSchema = this.getSchema<OKParkingFormSchema>();
 
     public readonly violationSection: SectionDefinition<ViolationSectionModel> = this.schema.violationSection;
     public readonly paymentSection: SectionDefinition<PaymentSectionModel> = this.schema.paymentSection;

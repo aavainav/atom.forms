@@ -1,4 +1,4 @@
-import { BooleanFieldModel, FieldDefinition, FormModel, ISection, SectionModel } from "@forms/core";
+import { BooleanFieldModel, FieldDefinition, ISection, SectionModel } from "@forms/core";
 import { GAUTCFormSchema } from "../utc-form-schema";
 import { selectExclusive } from "../exclusive-group";
 
@@ -10,7 +10,7 @@ export interface IStatusSectionModel extends IStatusSection {
 
 /** Model for the CDL, accident, injuries and fatalities row of Section I. Each is a printed YES/NO pair, held as two boolean fields moved through its own `select*` method; leaving both clear records an unanswered question. */
 export class StatusSectionModel extends SectionModel implements IStatusSectionModel {
-    private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(StatusSectionModel);
+    private schema: GAUTCFormSchema = this.getSchema<GAUTCFormSchema>();
 
     public readonly cdlYes: FieldDefinition<BooleanFieldModel> = this.schema.statusFields.statusCdlYes;
     public readonly cdlNo: FieldDefinition<BooleanFieldModel> = this.schema.statusFields.statusCdlNo;

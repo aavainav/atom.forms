@@ -1,4 +1,4 @@
-import { warningWorkflow, IForm, IWorkflow, FormModel, PageCollection, PageDefinition, WarningForm } from "@forms/core";
+import { warningWorkflow, IForm, IWorkflow, PageCollection, PageDefinition, WarningForm } from "@forms/core";
 
 import { CATALOG_IDENTITY } from "../module";
 import { PublicContactOrWarningFormSchema } from "./public-contact-or-warning-form-schema";
@@ -24,7 +24,7 @@ export class PublicContactOrWarningFormModel extends WarningForm<IPublicContactO
     public readonly valueListIds: ReadonlyArray<string> = publicContactOrWarningValueLists.map(definition => definition.id);
     public readonly workflow: IWorkflow = warningWorkflow;
 
-    private schema: PublicContactOrWarningFormSchema = FormModel.getSchema<PublicContactOrWarningFormSchema>(PublicContactOrWarningFormModel);
+    private schema: PublicContactOrWarningFormSchema = this.getSchema<PublicContactOrWarningFormSchema>();
     public readonly recordPage: PageDefinition<RecordPageModel> = this.schema.recordPage;
 
     public async initialize(): Promise<this> {

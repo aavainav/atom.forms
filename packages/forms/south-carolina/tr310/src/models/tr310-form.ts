@@ -1,23 +1,22 @@
-import { 
-    crashWorkflow, 
-    formatIsoDate, 
-    formatMilitaryTime, 
-    ICrash, 
-    IForm, 
-    IPageLink, 
-    IWorkflow, 
-    CrashForm, 
-    FieldDefinition, 
-    FormModel, 
-    NumberFieldModel, 
-    PageCollection, 
-    PageDefinition, 
-    PageModel, 
-    SectionCollection, 
-    SectionCollectionDefinition, 
+import {
+    crashWorkflow,
+    formatIsoDate,
+    formatMilitaryTime,
+    ICrash,
+    IForm,
+    IPageLink,
+    IWorkflow,
+    CrashForm,
+    FieldDefinition,
+    NumberFieldModel,
+    PageCollection,
+    PageDefinition,
+    PageModel,
+    SectionCollection,
+    SectionCollectionDefinition,
     SectionDefinition,
-    SectionModel, 
-    StringFieldModel 
+    SectionModel,
+    StringFieldModel
 } from "@forms/core";
 
 import { TR310FormSchema } from "./tr310-form-schema";
@@ -72,7 +71,7 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
     public readonly valueListIds: ReadonlyArray<string> = tr310ValueLists.map(definition => definition.id);
     public readonly workflow: IWorkflow = crashWorkflow;
 
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(TR310FormModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly collisionPage: PageDefinition<CollisionPageModel> = this.schema.collisionPage;
     public readonly personPage: PageDefinition<PersonPageModel> = this.schema.personPage;

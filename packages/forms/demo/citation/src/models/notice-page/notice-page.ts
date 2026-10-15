@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionDefinition } from "@forms/core";
+import { PageModel, SectionDefinition } from "@forms/core";
 import { DemoCitationFormSchema } from "../demo-citation-schema";
 import { CourtSectionModel } from "./court-section";
 
@@ -10,7 +10,7 @@ export interface INoticePageModel extends INoticePage {
 
 /** The demo citation's notice page, once per citation: what the violator must do, and the court they answer to. */
 export class NoticePageModel extends PageModel implements INoticePageModel {
-    private schema: DemoCitationFormSchema = FormModel.getSchema<DemoCitationFormSchema>(NoticePageModel);
+    private schema: DemoCitationFormSchema = this.getSchema<DemoCitationFormSchema>();
 
     public readonly courtSection: SectionDefinition<CourtSectionModel> = this.schema.courtSection;
 

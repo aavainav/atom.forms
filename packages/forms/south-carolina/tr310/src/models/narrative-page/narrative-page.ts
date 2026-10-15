@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionCollection, SectionCollectionDefinition, SectionDefinition } from "@forms/core";
+import { PageModel, SectionCollection, SectionCollectionDefinition, SectionDefinition } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 import { NarrativeHeaderSectionModel } from "./narrative-header-section";
 import { NarrativeSectionModel } from "./narrative-section";
@@ -14,7 +14,7 @@ export interface INarrativePageModel extends INarrativePage {
 
 /** Represents the narrative page of the TR-310, carrying the officer's account of the collision, the diagram, and the passengers that did not fit on a person page. */
 export class NarrativePageModel extends PageModel implements INarrativePageModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(NarrativePageModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly narrativeHeaderSection: SectionDefinition<NarrativeHeaderSectionModel> = this.schema.narrativeHeaderSection;
     public readonly narrativeSection: SectionDefinition<NarrativeSectionModel> = this.schema.narrativeSection;

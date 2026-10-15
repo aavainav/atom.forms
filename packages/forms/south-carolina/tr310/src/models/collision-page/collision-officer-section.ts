@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface ICollisionOfficerSection extends ISection {
@@ -9,7 +9,7 @@ export interface ICollisionOfficerSectionModel extends ICollisionOfficerSection 
 
 /** Represents the model for the collision page's officer footer, which carries the reviewer as well as the investigating officer. */
 export class CollisionOfficerSectionModel extends SectionModel implements ICollisionOfficerSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(CollisionOfficerSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly officerName: FieldDefinition<StringFieldModel> = this.schema.collisionOfficerFields.collisionOfficerName;
     public readonly rank: FieldDefinition<StringFieldModel> = this.schema.collisionOfficerFields.collisionOfficerRank;

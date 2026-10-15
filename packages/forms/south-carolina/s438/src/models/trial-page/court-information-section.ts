@@ -1,4 +1,4 @@
-import { BooleanFieldModel, FieldDefinition, FormModel, ISection, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { BooleanFieldModel, FieldDefinition, ISection, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { S438FormSchema } from "../s438-form-schema";
 
 export interface ITrialCourtInformationSection extends ISection {
@@ -9,7 +9,7 @@ export interface ITrialCourtInformationSectionModel extends ITrialCourtInformati
 
 /** Represents the model for the court information section of the s438 form's trial page: the court the case went before, the trial, its disposition and the sentence. */
 export class TrialCourtInformationSectionModel extends SectionModel implements ITrialCourtInformationSectionModel {
-    private schema: S438FormSchema = FormModel.getSchema<S438FormSchema>(TrialCourtInformationSectionModel);
+    private schema: S438FormSchema = this.getSchema<S438FormSchema>();
 
     public readonly caseBeforeMagistrate: FieldDefinition<BooleanFieldModel> = this.schema.trialCourtInformationFields.trialCourtInformationCaseBeforeMagistrate;
     public readonly caseBeforeMunicipalCourt: FieldDefinition<BooleanFieldModel> = this.schema.trialCourtInformationFields.trialCourtInformationCaseBeforeMunicipalCourt;

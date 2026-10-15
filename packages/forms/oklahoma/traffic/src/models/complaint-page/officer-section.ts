@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { OKTrafficFormSchema } from "../traffic-form-schema";
 
 export interface IOfficerSection extends ISection {
@@ -9,7 +9,7 @@ export interface IOfficerSectionModel extends IOfficerSection {
 
 /** Model for the officer section of the complaint page. The issuing officer's name field is `officerName`, not `name`, since `SectionModel` already declares `name` for the section's own name. */
 export class OfficerSectionModel extends SectionModel implements IOfficerSectionModel {
-    private schema: OKTrafficFormSchema = FormModel.getSchema<OKTrafficFormSchema>(OfficerSectionModel);
+    private schema: OKTrafficFormSchema = this.getSchema<OKTrafficFormSchema>();
 
     public readonly complainantSignature: FieldDefinition<StringFieldModel> = this.schema.officerFields.officerComplainantSignature;
     public readonly officerName: FieldDefinition<StringFieldModel> = this.schema.officerFields.officerName;

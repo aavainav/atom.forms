@@ -1,4 +1,4 @@
-import { ISection, FieldDefinition, FormModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { ISection, FieldDefinition, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { PublicContactOrWarningFormSchema } from "../public-contact-or-warning-form-schema";
 
 export interface IPersonSection extends ISection {
@@ -9,7 +9,7 @@ export interface IPersonSectionModel extends IPersonSection {
 
 /** Represents the model for the person section (the person contacted) of the public contact/warning record. */
 export class PersonSectionModel extends SectionModel implements IPersonSectionModel {
-    private schema: PublicContactOrWarningFormSchema = FormModel.getSchema<PublicContactOrWarningFormSchema>(PersonSectionModel);
+    private schema: PublicContactOrWarningFormSchema = this.getSchema<PublicContactOrWarningFormSchema>();
 
     public readonly firstName: FieldDefinition<StringFieldModel> = this.schema.personFields.personFirstName;
     public readonly middleInitial: FieldDefinition<StringFieldModel> = this.schema.personFields.personMiddleInitial;

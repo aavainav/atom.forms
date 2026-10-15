@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { GAUTCFormSchema } from "../utc-form-schema";
 
 export interface IOfficerSection extends ISection {
@@ -9,7 +9,7 @@ export interface IOfficerSectionModel extends IOfficerSection {
 
 /** Model for the officer boxes at the foot of Section III. The issuing officer's name field is `officerName`, not `name`, since `SectionModel` already declares `name` for the section's own name. */
 export class OfficerSectionModel extends SectionModel implements IOfficerSectionModel {
-    private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(OfficerSectionModel);
+    private schema: GAUTCFormSchema = this.getSchema<GAUTCFormSchema>();
 
     public readonly officerName: FieldDefinition<StringFieldModel> = this.schema.officerFields.officerName;
     public readonly apdIdNumber: FieldDefinition<StringFieldModel> = this.schema.officerFields.officerApdIdNumber;

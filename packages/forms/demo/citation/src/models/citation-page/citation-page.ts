@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionDefinition } from "@forms/core";
+import { PageModel, SectionDefinition } from "@forms/core";
 import { DemoCitationFormSchema } from "../demo-citation-schema";
 import { ChargeSectionModel } from "./charge-section";
 import { CitationChargeDropzone } from "./dropzones/citation-charge-dropzone";
@@ -17,7 +17,7 @@ export interface ICitationPageModel extends ICitationPage {
 
 /** One page of the demo citation, a page per violation: the charge differs page to page, everything else is shared. */
 export class CitationPageModel extends PageModel implements ICitationPageModel {
-    private schema: DemoCitationFormSchema = FormModel.getSchema<DemoCitationFormSchema>(CitationPageModel);
+    private schema: DemoCitationFormSchema = this.getSchema<DemoCitationFormSchema>();
 
     public readonly headerSection: SectionDefinition<HeaderSectionModel> = this.schema.headerSection;
     public readonly violatorSection: SectionDefinition<ViolatorSectionModel> = this.schema.violatorSection;

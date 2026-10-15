@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface ISafetyEquipmentSection extends ISection {
@@ -9,7 +9,7 @@ export interface ISafetyEquipmentSectionModel extends ISafetyEquipmentSection {
 
 /** Represents the model for the safety equipment the person was using, every box of which takes the same yes/no/unknown/not-applicable answer. */
 export class SafetyEquipmentSectionModel extends SectionModel implements ISafetyEquipmentSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(SafetyEquipmentSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly helmetUse: FieldDefinition<OptionFieldModel> = this.schema.safetyEquipmentFields.safetyEquipmentHelmetUse;
     public readonly protectivePadsUse: FieldDefinition<OptionFieldModel> = this.schema.safetyEquipmentFields.safetyEquipmentProtectivePadsUse;

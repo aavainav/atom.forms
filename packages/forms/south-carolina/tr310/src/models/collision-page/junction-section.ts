@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface IJunctionSection extends ISection {
@@ -9,7 +9,7 @@ export interface IJunctionSectionModel extends IJunctionSection {
 
 /** Represents the model for the collision's relation to a junction, the roadway and environmental factors contributing to it, and whether a school bus was involved. */
 export class JunctionSectionModel extends SectionModel implements IJunctionSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(JunctionSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly relation: FieldDefinition<OptionFieldModel> = this.schema.junctionFields.junctionRelation;
     public readonly contributingFactorFirst: FieldDefinition<OptionFieldModel> = this.schema.junctionFields.junctionContributingFactorFirst;

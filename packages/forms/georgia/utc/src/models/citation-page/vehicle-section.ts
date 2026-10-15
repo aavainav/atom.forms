@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { GAUTCFormSchema } from "../utc-form-schema";
 
 export interface IVehicleSection extends ISection {
@@ -9,7 +9,7 @@ export interface IVehicleSectionModel extends IVehicleSection {
 
 /** Model for the vehicle boxes of Section I. Make/model are option fields from the national code sets, so a dropped vehicle must resolve from the names it arrives with to the codes stored here -- see `IGAUTCService.resolveVehicleDropzone`. */
 export class VehicleSectionModel extends SectionModel implements IVehicleSectionModel {
-    private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(VehicleSectionModel);
+    private schema: GAUTCFormSchema = this.getSchema<GAUTCFormSchema>();
 
     public readonly year: FieldDefinition<NumberFieldModel> = this.schema.vehicleFields.vehicleYear;
     public readonly make: FieldDefinition<OptionFieldModel> = this.schema.vehicleFields.vehicleMake;

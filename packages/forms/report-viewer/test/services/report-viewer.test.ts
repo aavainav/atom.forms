@@ -975,7 +975,7 @@ describe("session snapshots", () => {
 
         /** A loaded form, of the given record and revision. */
         function loaded(id: string, revision: number, hasRecord = true): IInitialForm {
-            return { catalogItem: {} as never, form: new FakeFormModel(id, revision), hasRecord, reason: "open", Component: () => null };
+            return { catalogItem: {} as never, form: new FakeFormModel({ id, revision }), hasRecord, reason: "open", Component: () => null };
         }
 
         it("matches a snapshot of the same record, from the revision loaded", () => {

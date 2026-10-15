@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionDefinition } from "@forms/core";
+import { PageModel, SectionDefinition } from "@forms/core";
 import { DemoCrashFormSchema } from "../demo-crash-schema";
 import { UnitPageVehicleDropzone } from "./dropzones/unit-page-vehicle-dropzone";
 import { UnitHeaderSectionModel } from "./unit-header-section";
@@ -12,7 +12,7 @@ export interface IUnitPageModel extends IUnitPage {
 
 /** One unit page, paired with the person page that links to it: the vehicle involved. */
 export class UnitPageModel extends PageModel implements IUnitPageModel {
-    private schema: DemoCrashFormSchema = FormModel.getSchema<DemoCrashFormSchema>(UnitPageModel);
+    private schema: DemoCrashFormSchema = this.getSchema<DemoCrashFormSchema>();
 
     public readonly unitHeaderSection: SectionDefinition<UnitHeaderSectionModel> = this.schema.unitHeaderSection;
     public readonly vehicleSection: SectionDefinition<VehicleSectionModel> = this.schema.vehicleSection;

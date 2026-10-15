@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionDefinition } from "@forms/core";
+import { PageModel, SectionDefinition } from "@forms/core";
 import { OKParkingFormSchema } from "../parking-form-schema";
 import { CertificationSectionModel } from "./certification-section";
 import { ComplaintSectionModel } from "./complaint-section";
@@ -12,7 +12,7 @@ export interface IComplaintPageModel extends IComplaintPage {
 
 /** The complaint page. Carries no officer data of its own -- it's what the municipal counselor and court clerk endorse once the citation on page one has been filed. */
 export class ComplaintPageModel extends PageModel implements IComplaintPageModel {
-    private schema: OKParkingFormSchema = FormModel.getSchema<OKParkingFormSchema>(ComplaintPageModel);
+    private schema: OKParkingFormSchema = this.getSchema<OKParkingFormSchema>();
 
     public readonly complaintSection: SectionDefinition<ComplaintSectionModel> = this.schema.complaintSection;
     public readonly certificationSection: SectionDefinition<CertificationSectionModel> = this.schema.certificationSection;

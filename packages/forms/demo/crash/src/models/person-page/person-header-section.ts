@@ -1,4 +1,4 @@
-import { ISection, FieldDefinition, FormModel, HiddenFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { ISection, FieldDefinition, HiddenFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { DemoCrashFormSchema } from "../demo-crash-schema";
 
 export interface IPersonHeaderSection extends ISection {
@@ -9,7 +9,7 @@ export interface IPersonHeaderSectionModel extends IPersonHeaderSection {
 
 /** Which person of which unit the page records; the form numbers both, and the hidden link names the unit page. */
 export class PersonHeaderSectionModel extends SectionModel implements IPersonHeaderSectionModel {
-    private schema: DemoCrashFormSchema = FormModel.getSchema<DemoCrashFormSchema>(PersonHeaderSectionModel);
+    private schema: DemoCrashFormSchema = this.getSchema<DemoCrashFormSchema>();
 
     public readonly personNumber: FieldDefinition<StringFieldModel> = this.schema.personHeaderFields.personHeaderPersonNumber;
     public readonly unitNumber: FieldDefinition<StringFieldModel> = this.schema.personHeaderFields.personHeaderUnitNumber;

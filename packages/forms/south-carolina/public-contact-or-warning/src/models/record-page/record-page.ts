@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionDefinition } from "@forms/core";
+import { PageModel, SectionDefinition } from "@forms/core";
 import { PublicContactOrWarningFormSchema } from "../public-contact-or-warning-form-schema";
 import { AgencySectionModel } from "./agency-section";
 import { PersonSectionModel } from "./person-section";
@@ -20,7 +20,7 @@ export interface IRecordPageModel extends IRecordPage {
 
 /** Represents the single page of the public contact/warning record, providing access to all of its sections. */
 export class RecordPageModel extends PageModel implements IRecordPageModel {
-    private schema: PublicContactOrWarningFormSchema = FormModel.getSchema<PublicContactOrWarningFormSchema>(RecordPageModel);
+    private schema: PublicContactOrWarningFormSchema = this.getSchema<PublicContactOrWarningFormSchema>();
 
     public readonly agencySection: SectionDefinition<AgencySectionModel> = this.schema.agencySection;
     public readonly personSection: SectionDefinition<PersonSectionModel> = this.schema.personSection;

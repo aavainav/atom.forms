@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionDefinition } from "@forms/core";
+import { PageModel, SectionDefinition } from "@forms/core";
 import { OKTrafficFormSchema } from "../traffic-form-schema";
 import { CertificationSectionModel } from "./certification-section";
 import { ComplaintSectionModel } from "./complaint-section";
@@ -12,7 +12,7 @@ export interface IWarrantPageModel extends IWarrantPage {
 
 /** The warrant page. Carries no officer data of its own -- it's what the municipal counselor and court clerk endorse once the complaint on page one has been filed. */
 export class WarrantPageModel extends PageModel implements IWarrantPageModel {
-    private schema: OKTrafficFormSchema = FormModel.getSchema<OKTrafficFormSchema>(WarrantPageModel);
+    private schema: OKTrafficFormSchema = this.getSchema<OKTrafficFormSchema>();
 
     public readonly complaintSection: SectionDefinition<ComplaintSectionModel> = this.schema.complaintSection;
     public readonly certificationSection: SectionDefinition<CertificationSectionModel> = this.schema.certificationSection;

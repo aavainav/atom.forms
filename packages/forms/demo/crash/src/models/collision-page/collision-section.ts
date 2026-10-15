@@ -1,4 +1,4 @@
-import { ISection, FieldDefinition, FormModel, SectionModel, StringFieldModel } from "@forms/core";
+import { ISection, FieldDefinition, SectionModel, StringFieldModel } from "@forms/core";
 import { DemoCrashFormSchema } from "../demo-crash-schema";
 
 export interface ICollisionSection extends ISection {
@@ -9,7 +9,7 @@ export interface ICollisionSectionModel extends ICollisionSection {
 
 /** When and where the collision happened. */
 export class CollisionSectionModel extends SectionModel implements ICollisionSectionModel {
-    private schema: DemoCrashFormSchema = FormModel.getSchema<DemoCrashFormSchema>(CollisionSectionModel);
+    private schema: DemoCrashFormSchema = this.getSchema<DemoCrashFormSchema>();
 
     public readonly date: FieldDefinition<StringFieldModel> = this.schema.collisionFields.collisionDate;
     public readonly time: FieldDefinition<StringFieldModel> = this.schema.collisionFields.collisionTime;

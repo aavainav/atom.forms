@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionCollection, SectionCollectionDefinition, SectionDefinition } from "@forms/core";
+import { PageModel, SectionCollection, SectionCollectionDefinition, SectionDefinition } from "@forms/core";
 import { DemoCrashFormSchema } from "../demo-crash-schema";
 import { PersonPagePersonDropzone } from "./dropzones/person-page-person-dropzone";
 import { PassengersSectionModel } from "./passengers-section";
@@ -13,7 +13,7 @@ export interface IPersonPageModel extends IPersonPage {
 
 /** One person page, paired with the unit page it links to: the driver or person, and the passengers riding with them. */
 export class PersonPageModel extends PageModel implements IPersonPageModel {
-    private schema: DemoCrashFormSchema = FormModel.getSchema<DemoCrashFormSchema>(PersonPageModel);
+    private schema: DemoCrashFormSchema = this.getSchema<DemoCrashFormSchema>();
 
     public readonly personHeaderSection: SectionDefinition<PersonHeaderSectionModel> = this.schema.personHeaderSection;
     public readonly personSection: SectionDefinition<PersonSectionModel> = this.schema.personSection;

@@ -346,7 +346,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         const catalogItem = await this.formCatalogService.get(identity);
         const result = await dataManager?.read(reason, template);
         const record = result?.data as IReportData | undefined;
-        let form = await new catalogItem.ctor(record?.id, record?.revision).initialize();
+        let form = await new catalogItem.ctor({ id: record?.id, revision: record?.revision }).initialize();
 
         // the variant shapes the blank before the host's data goes in, so a record naming its own shape still wins
         if (variant) {

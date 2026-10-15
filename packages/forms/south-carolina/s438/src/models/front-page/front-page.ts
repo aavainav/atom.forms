@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionDefinition } from "@forms/core";
+import { PageModel, SectionDefinition } from "@forms/core";
 import { S438FormSchema } from "../s438-form-schema";
 import { FrontPageOwnerDropzone } from "./dropzones/front-page-owner-dropzone";
 import { FrontPageVehicleDropzone } from "./dropzones/front-page-vehicle-dropzone";
@@ -22,7 +22,7 @@ export interface IFrontPageModel extends IFrontPage {
 
 /** Represents the front page of the s438 form, providing access to its sections and their dropzones. */
 export class FrontPageModel extends PageModel implements IFrontPageModel {
-    private schema: S438FormSchema = FormModel.getSchema<S438FormSchema>(FrontPageModel);
+    private schema: S438FormSchema = this.getSchema<S438FormSchema>();
     public readonly headerSection: SectionDefinition<HeaderSectionModel> = this.schema.headerSection;
     public readonly violatorSection: SectionDefinition<ViolatorSectionModel> = this.schema.violatorSection;
     public readonly violationSection: SectionDefinition<ViolationSectionModel> = this.schema.violationSection;

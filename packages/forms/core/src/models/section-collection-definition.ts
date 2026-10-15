@@ -1,5 +1,4 @@
 import { IDefinition, Definition } from "./definition";
-import { Entity } from "./entity";
 import { IFieldDefinition } from "./field-definition";
 import { PageModel } from "./page";
 import { PageDefinition } from "./page-definition";
@@ -16,7 +15,7 @@ export interface ISectionCollectionDefinition extends IDefinition {
     readonly title: string;
 
     /** Creates a new section collection from this definition, with `count` fresh instances. */
-    createNew(parent: Entity<Definition>): SectionCollection<SectionModel>;
+    createNew(): SectionCollection<SectionModel>;
     /** Returns the page definition that this section collection belongs to. */
     getPageDefinition(): PageDefinition<PageModel>;
     /** Registers a field definition as a child of every section in the collection. */
@@ -35,7 +34,7 @@ export class SectionCollectionDefinition<TSection extends SectionModel = Section
     constructor(
         name: string,
         pageDefinition: PageDefinition<PageModel>,
-        ctor: SectionModelConstructor<TSection>,
+        private readonly ctor: SectionModelConstructor<TSection>,
         count: number,
         options?: ISectionCollectionDefinitionOptions
     ) {
@@ -50,11 +49,11 @@ export class SectionCollectionDefinition<TSection extends SectionModel = Section
 
         pageDefinition.registerSection(this);
 
-        SectionModel.registerDefinition(ctor, this);
     }
 
-    public createNew(parent: Entity<Definition>): SectionCollection<TSection> {
-        const create = (): TSection => Entity.create(this.valueType as SectionModelConstructor<TSection>, parent);
+    public createNew(): SectionCollection<TSection> {
+        // each section carries this definition, so the same model class can serve two schemas
+        const create = (): TSection => new this.ctor({ definition: this });
 
         return new SectionCollection(Array.from({ length: this.count }, create));
     }

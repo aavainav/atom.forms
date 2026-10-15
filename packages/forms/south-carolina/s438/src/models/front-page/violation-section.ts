@@ -1,4 +1,4 @@
-import { BooleanFieldModel, FieldDefinition, FormModel, ISection, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { BooleanFieldModel, FieldDefinition, ISection, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { S438FormSchema } from "../s438-form-schema";
 
 export interface IViolationSection extends ISection {
@@ -9,7 +9,7 @@ export interface IViolationSectionModel extends IViolationSection {
 
 /** Represents the model for the violation section of the s438 form's front page. */
 export class ViolationSectionModel extends SectionModel implements IViolationSectionModel {
-    private schema: S438FormSchema = FormModel.getSchema<S438FormSchema>(ViolationSectionModel);
+    private schema: S438FormSchema = this.getSchema<S438FormSchema>();
 
     public readonly sectionNumber: FieldDefinition<StringFieldModel> = this.schema.violationFields.violationSectionNumber;
     public readonly description: FieldDefinition<StringFieldModel> = this.schema.violationFields.violationDescription;

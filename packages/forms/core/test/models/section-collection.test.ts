@@ -21,7 +21,7 @@ const fields = defineFields(rowsDefinition, {
 
 /** A real page, with its three rows already populated -- synchronous, since building the tree needs no await. */
 function createPage(): TestPage {
-    return new TestPage();
+    return new TestPage({ definition: pageDefinition });
 }
 
 function nameOf(section: TestRowSection): string | Array<string> {

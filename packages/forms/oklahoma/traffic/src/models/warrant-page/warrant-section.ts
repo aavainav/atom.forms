@@ -1,4 +1,4 @@
-import { BooleanFieldModel, FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { BooleanFieldModel, FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { OKTrafficFormSchema } from "../traffic-form-schema";
 
 export interface IWarrantSection extends ISection {
@@ -9,7 +9,7 @@ export interface IWarrantSectionModel extends IWarrantSection {
 
 /** Represents the model for the counselor's recommendation that a warrant be issued. */
 export class WarrantSectionModel extends SectionModel implements IWarrantSectionModel {
-    private schema: OKTrafficFormSchema = FormModel.getSchema<OKTrafficFormSchema>(WarrantSectionModel);
+    private schema: OKTrafficFormSchema = this.getSchema<OKTrafficFormSchema>();
 
     public readonly approved: FieldDefinition<BooleanFieldModel> = this.schema.warrantFields.warrantApproved;
     public readonly counselor: FieldDefinition<StringFieldModel> = this.schema.warrantFields.warrantCounselor;

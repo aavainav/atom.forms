@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionDefinition } from "@forms/core";
+import { PageModel, SectionDefinition } from "@forms/core";
 import { GAUTCFormSchema } from "../utc-form-schema";
 import { CitationPageVehicleDropzone } from "./dropzones/citation-page-vehicle-dropzone";
 import { CitationPageViolationDropzone } from "./dropzones/citation-page-violation-dropzone";
@@ -24,7 +24,7 @@ export interface ICitationPageModel extends ICitationPage {
 
 /** The citation page, the face of the printed form. Its twelve sections are the five the paper numbers I through V, split where a printed section holds more than one block of boxes. */
 export class CitationPageModel extends PageModel implements ICitationPageModel {
-    private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(CitationPageModel);
+    private schema: GAUTCFormSchema = this.getSchema<GAUTCFormSchema>();
 
     public readonly headerSection: SectionDefinition<HeaderSectionModel> = this.schema.headerSection;
     public readonly violatorSection: SectionDefinition<ViolatorSectionModel> = this.schema.violatorSection;

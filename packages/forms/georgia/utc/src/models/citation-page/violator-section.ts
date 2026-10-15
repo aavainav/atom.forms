@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { GAUTCFormSchema } from "../utc-form-schema";
 
 export interface IViolatorSection extends ISection {
@@ -9,7 +9,7 @@ export interface IViolatorSectionModel extends IViolatorSection {
 
 /** Model for Section I (Violator). The paper prints race/sex as one slashed box; held as two fields here, since a record with only one has nowhere to go in a single box. Race, hair and eye colour are free text -- write-in on paper, with no code set published. */
 export class ViolatorSectionModel extends SectionModel implements IViolatorSectionModel {
-    private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(ViolatorSectionModel);
+    private schema: GAUTCFormSchema = this.getSchema<GAUTCFormSchema>();
 
     public readonly licenseClass: FieldDefinition<StringFieldModel> = this.schema.violatorFields.violatorLicenseClass;
     public readonly licenseState: FieldDefinition<OptionFieldModel> = this.schema.violatorFields.violatorLicenseState;

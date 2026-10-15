@@ -1,4 +1,4 @@
-import { BooleanFieldModel, FieldDefinition, FormModel, ISection, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { BooleanFieldModel, FieldDefinition, ISection, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { GAUTCFormSchema } from "../utc-form-schema";
 import { selectExclusive } from "../exclusive-group";
 
@@ -10,7 +10,7 @@ export interface IViolationSectionModel extends IViolationSection {
 
 /** Model for the speeding boxes of Section II. VASCAR/laser/radar are one exclusive group and patrol-vehicle/other is another -- a speed is clocked one way. 2-lane-road and accuracy-check stay independent flags, asked as their own questions. */
 export class ViolationSectionModel extends SectionModel implements IViolationSectionModel {
-    private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(ViolationSectionModel);
+    private schema: GAUTCFormSchema = this.getSchema<GAUTCFormSchema>();
 
     public readonly twoLaneRoad: FieldDefinition<BooleanFieldModel> = this.schema.violationFields.violationTwoLaneRoad;
     public readonly driverRequestedAccuracyCheck: FieldDefinition<BooleanFieldModel> = this.schema.violationFields.violationDriverRequestedAccuracyCheck;

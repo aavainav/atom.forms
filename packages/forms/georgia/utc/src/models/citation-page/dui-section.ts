@@ -1,4 +1,4 @@
-import { BooleanFieldModel, FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { BooleanFieldModel, FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { GAUTCFormSchema } from "../utc-form-schema";
 import { selectExclusive } from "../exclusive-group";
 
@@ -10,7 +10,7 @@ export interface IDuiSectionModel extends IDuiSection {
 
 /** Model for the DUI boxes of Section II. The DUI box is an independent flag; the blood/breath/urine/other boxes beside it are one exclusive group naming the single test administered. */
 export class DuiSectionModel extends SectionModel implements IDuiSectionModel {
-    private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(DuiSectionModel);
+    private schema: GAUTCFormSchema = this.getSchema<GAUTCFormSchema>();
 
     public readonly charged: FieldDefinition<BooleanFieldModel> = this.schema.duiFields.duiCharged;
     public readonly testBlood: FieldDefinition<BooleanFieldModel> = this.schema.duiFields.duiTestBlood;

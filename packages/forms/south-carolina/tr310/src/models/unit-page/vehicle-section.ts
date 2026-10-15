@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface IVehicleSection extends ISection {
@@ -9,7 +9,7 @@ export interface IVehicleSectionModel extends IVehicleSection {
 
 /** Represents the model for the vehicle the unit page records, from its plate and VIN through to how badly it was damaged. */
 export class VehicleSectionModel extends SectionModel implements IVehicleSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(VehicleSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly status: FieldDefinition<OptionFieldModel> = this.schema.vehicleFields.vehicleStatus;
     public readonly plateNumber: FieldDefinition<StringFieldModel> = this.schema.vehicleFields.vehiclePlateNumber;

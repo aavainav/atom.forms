@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface IRoadwaySection extends ISection {
@@ -9,7 +9,7 @@ export interface IRoadwaySectionModel extends IRoadwaySection {
 
 /** Represents the model for the roadway the unit was on, what the vehicle was doing before the impact, the traffic control devices in place, and the vehicle conditions contributing to the collision. */
 export class RoadwaySectionModel extends SectionModel implements IRoadwaySectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(RoadwaySectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly grade: FieldDefinition<OptionFieldModel> = this.schema.roadwayFields.roadwayGrade;
     public readonly alignment: FieldDefinition<OptionFieldModel> = this.schema.roadwayFields.roadwayAlignment;

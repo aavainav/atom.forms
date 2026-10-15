@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionDefinition } from "@forms/core";
+import { PageModel, SectionDefinition } from "@forms/core";
 import { S438FormSchema } from "../s438-form-schema";
 import { TrialPageOwnerDropzone } from "./dropzones/trial-page-owner-dropzone";
 import { TrialPageVehicleDropzone } from "./dropzones/trial-page-vehicle-dropzone";
@@ -23,7 +23,7 @@ export interface ITrialPageModel extends ITrialPage {
 
 /** Represents the trial page of the s438 form -- the court's copy of the ticket -- providing access to its sections and their dropzones. */
 export class TrialPageModel extends PageModel implements ITrialPageModel {
-    private schema: S438FormSchema = FormModel.getSchema<S438FormSchema>(TrialPageModel);
+    private schema: S438FormSchema = this.getSchema<S438FormSchema>();
     public readonly headerSection: SectionDefinition<TrialHeaderSectionModel> = this.schema.trialHeaderSection;
     public readonly violatorSection: SectionDefinition<TrialViolatorSectionModel> = this.schema.trialViolatorSection;
     public readonly vehicleSection: SectionDefinition<TrialVehicleSectionModel> = this.schema.trialVehicleSection;

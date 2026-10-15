@@ -1,4 +1,4 @@
-import { ISection, BooleanFieldModel, FieldDefinition, FormModel, SectionModel } from "@forms/core";
+import { ISection, BooleanFieldModel, FieldDefinition, SectionModel } from "@forms/core";
 import { GAUTCFormSchema } from "../utc-form-schema";
 import { selectExclusive } from "../exclusive-group";
 
@@ -10,7 +10,7 @@ export interface IConditionsSectionModel extends IConditionsSection {
 
 /** The conditions bar: five exclusive columns, plus three independent commercial flags. */
 export class ConditionsSectionModel extends SectionModel implements IConditionsSectionModel {
-    private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(ConditionsSectionModel);
+    private schema: GAUTCFormSchema = this.getSchema<GAUTCFormSchema>();
 
     public readonly weatherClear: FieldDefinition<BooleanFieldModel> = this.schema.conditionsFields.conditionsWeatherClear;
     public readonly weatherCloudy: FieldDefinition<BooleanFieldModel> = this.schema.conditionsFields.conditionsWeatherCloudy;

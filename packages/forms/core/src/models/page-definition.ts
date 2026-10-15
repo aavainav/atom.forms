@@ -1,5 +1,4 @@
 import { IDefinition, Definition } from "./definition";
-import { Entity } from "./entity";
 import { FormDefinition } from "./form-definition";
 import { FormModel } from "./form";
 import { PageModel, PageModelConstructor } from "./page";
@@ -16,8 +15,8 @@ export interface IPageDefinition extends IDefinition {
     registerSection(sectionDefinition: ISectionDefinition | ISectionCollectionDefinition): void;
     /** Creates a new, empty page collection for this definition. */
     createNew(): PageCollection;
-    /** Creates a new page model instance from this definition. */
-    createPage(parent: Entity<Definition>): PageModel;
+    /** Creates a new page model instance for this definition. */
+    createPage(): PageModel;
 }
 
 /** The page properties a caller may set when declaring a page; everything else is resolved from `name` or defaulted. */
@@ -30,7 +29,7 @@ export class PageDefinition<TPage extends PageModel = PageModel> extends Definit
     constructor(
         name: string,
         formDefinition: FormDefinition<FormModel<any>>,
-        ctor: PageModelConstructor<TPage>,
+        private readonly ctor: PageModelConstructor<TPage>,
         options?: IPageDefinitionOptions) {
         super(
             name,
@@ -42,7 +41,6 @@ export class PageDefinition<TPage extends PageModel = PageModel> extends Definit
 
         formDefinition?.registerPage(this);
 
-        PageModel.registerDefinition(ctor, this);
     }
 
     public registerSection(sectionDefinition: ISectionDefinition | ISectionCollectionDefinition): void {
@@ -53,9 +51,8 @@ export class PageDefinition<TPage extends PageModel = PageModel> extends Definit
         return new PageCollection();
     }
 
-    public createPage(parent: Entity<Definition>): TPage {
-        const page = <TPage>Entity.create(this.valueType as PageModelConstructor<TPage>, parent);
-
-        return page.setName(this.name);
+    public createPage(): TPage {
+        // the page carries this definition, so the same model class can serve two schemas
+        return new this.ctor({ definition: this }).setName(this.name);
     }
 }

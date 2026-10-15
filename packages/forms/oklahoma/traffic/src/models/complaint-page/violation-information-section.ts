@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { OKTrafficFormSchema } from "../traffic-form-schema";
 
 export interface IViolationInformationSection extends ISection {
@@ -9,7 +9,7 @@ export interface IViolationInformationSectionModel extends IViolationInformation
 
 /** Model for the violation information section of the complaint page. Offense level and speed detection method are free text, not option fields, since Oklahoma City's code sets for them aren't published. */
 export class ViolationInformationSectionModel extends SectionModel implements IViolationInformationSectionModel {
-    private schema: OKTrafficFormSchema = FormModel.getSchema<OKTrafficFormSchema>(ViolationInformationSectionModel);
+    private schema: OKTrafficFormSchema = this.getSchema<OKTrafficFormSchema>();
 
     public readonly incidentNumber: FieldDefinition<StringFieldModel> = this.schema.violationInformationFields.violationInformationIncidentNumber;
     public readonly offenseLevel: FieldDefinition<StringFieldModel> = this.schema.violationInformationFields.violationInformationOffenseLevel;

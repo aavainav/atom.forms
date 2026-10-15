@@ -2,7 +2,17 @@ import { Definition, IDefinition } from "./definition";
 import { ISchema } from "./schema";
 import { withChanges } from "../utils/clone";
 
-export type EntityConstructor<TChildDefinition extends Definition> = new (id?: string, revision?: number, definition?: Definition) => Entity<TChildDefinition>;
+export type EntityConstructor<TChildDefinition extends Definition> = new (options?: IEntityCreateOptions) => Entity<TChildDefinition>;
+
+/** What an entity is made with; all optional, since a new one gets a fresh id and revision 0. */
+export interface IEntityCreateOptions {
+    /** The saved id; only a form is given one, for the report it holds. */
+    readonly id?: string;
+    /** The saved revision; only a form is given one. */
+    readonly revision?: number;
+    /** The definition it is made from; pages and sections are always given theirs. */
+    readonly definition?: Definition;
+}
 
 /** Represents an entity defined by a specific definition type. */
 export interface IEntity<TChildDefinition extends Definition> {
@@ -34,7 +44,7 @@ export abstract class Entity<TChildDefinition extends Definition> implements IEn
     private static definitionRegistry: Map<EntityConstructor<Definition>, Definition> = new Map<EntityConstructor<Definition>, Definition>();
     private readonly values: Map<TChildDefinition, any> = new Map<TChildDefinition, any>();
 
-    constructor(id?: string, revision?: number, definition?: Definition) {
+    constructor({ id, revision, definition }: IEntityCreateOptions = {}) {
         this.id = id ?? crypto.randomUUID();
         this.revision = revision ?? 0;
         this.definition = definition ?? Entity.resolveDefinition<TChildDefinition>(this.constructor as EntityConstructor<TChildDefinition>);
@@ -71,10 +81,6 @@ export abstract class Entity<TChildDefinition extends Definition> implements IEn
         Entity.definitionRegistry.clear();
     }
 
-    public static create<TDefinition extends Definition, TEntity extends Entity<TDefinition>>(ctor: EntityConstructor<TDefinition>, _parent: Entity<TDefinition>): TEntity {
-        return new ctor() as TEntity;
-    }
-
     protected get<TValue>(definition: TChildDefinition): TValue;
     protected get<TValue>(definition: TChildDefinition): Array<TValue>;
     protected get<TValue>(definition: TChildDefinition): TValue | Array<TValue> {
@@ -89,6 +95,11 @@ export abstract class Entity<TChildDefinition extends Definition> implements IEn
 
             return value;
         }
+    }
+
+    /** The schema this entity's definition was built from, so a model shared by two schemas reads the one it belongs to. */
+    protected getSchema<TSchema extends ISchema>(): TSchema {
+        return Entity.resolveSchema(this.definition) as TSchema;
     }
 
     protected static registerDefinition<TDefinition extends Definition>(type: EntityConstructor<TDefinition>, definition: Definition): void {
@@ -121,7 +132,7 @@ export abstract class Entity<TChildDefinition extends Definition> implements IEn
 
     private initializeDefinitionValues(): void {
         this.getChildDefinitions().forEach((definition) => {
-            this.values.set(definition, definition.createNew(this));
+            this.values.set(definition, definition.createNew());
         });
     }
 

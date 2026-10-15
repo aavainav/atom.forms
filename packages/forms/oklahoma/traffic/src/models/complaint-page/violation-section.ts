@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { OKTrafficFormSchema } from "../traffic-form-schema";
 
 export interface IViolationSection extends ISection {
@@ -9,7 +9,7 @@ export interface IViolationSectionModel extends IViolationSection {
 
 /** Represents the model for the violation section of the traffic citation form's complaint page. */
 export class ViolationSectionModel extends SectionModel implements IViolationSectionModel {
-    private schema: OKTrafficFormSchema = FormModel.getSchema<OKTrafficFormSchema>(ViolationSectionModel);
+    private schema: OKTrafficFormSchema = this.getSchema<OKTrafficFormSchema>();
 
     public readonly date: FieldDefinition<StringFieldModel> = this.schema.violationFields.violationDate;
     public readonly time: FieldDefinition<StringFieldModel> = this.schema.violationFields.violationTime;

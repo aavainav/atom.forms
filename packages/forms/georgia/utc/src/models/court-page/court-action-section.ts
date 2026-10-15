@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { GAUTCFormSchema } from "../utc-form-schema";
 
 export interface ICourtActionSection extends ISection {
@@ -9,7 +9,7 @@ export interface ICourtActionSectionModel extends ICourtActionSection {
 
 /** Model for the "Court Action and Other Orders" block. Every box, even the ones reading as yes/no questions, is a write-in line -- the clerk writes a date or note on the warrant lines rather than ticking them -- so all are string fields. */
 export class CourtActionSectionModel extends SectionModel implements ICourtActionSectionModel {
-    private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(CourtActionSectionModel);
+    private schema: GAUTCFormSchema = this.getSchema<GAUTCFormSchema>();
 
     public readonly date: FieldDefinition<StringFieldModel> = this.schema.courtActionFields.courtActionDate;
     public readonly complaintFiled: FieldDefinition<StringFieldModel> = this.schema.courtActionFields.courtActionComplaintFiled;

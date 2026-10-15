@@ -1,4 +1,4 @@
-import { ISection, BooleanFieldModel, FieldDefinition, FormModel, SectionModel, StringFieldModel } from "@forms/core";
+import { ISection, BooleanFieldModel, FieldDefinition, SectionModel, StringFieldModel } from "@forms/core";
 import { PublicContactOrWarningFormSchema } from "../public-contact-or-warning-form-schema";
 
 export interface INatureOfContactSection extends ISection {
@@ -9,7 +9,7 @@ export interface INatureOfContactSectionModel extends INatureOfContactSection {
 
 /** Represents the model for the "Nature of Contact" section (check only one) of the public contact/warning record. */
 export class NatureOfContactSectionModel extends SectionModel implements INatureOfContactSectionModel {
-    private schema: PublicContactOrWarningFormSchema = FormModel.getSchema<PublicContactOrWarningFormSchema>(NatureOfContactSectionModel);
+    private schema: PublicContactOrWarningFormSchema = this.getSchema<PublicContactOrWarningFormSchema>();
 
     public readonly speeding: FieldDefinition<BooleanFieldModel> = this.schema.natureOfContactFields.natureSpeeding;
     public readonly contactOnly: FieldDefinition<BooleanFieldModel> = this.schema.natureOfContactFields.natureContactOnly;

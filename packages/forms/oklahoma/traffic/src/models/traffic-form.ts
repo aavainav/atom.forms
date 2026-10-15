@@ -1,4 +1,4 @@
-import { citationWorkflow, formatIsoDate, IForm, IWorkflow, CitationForm, FieldDefinition, FormModel, PageCollection, PageDefinition, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
+import { citationWorkflow, formatIsoDate, IForm, IWorkflow, CitationForm, FieldDefinition, PageCollection, PageDefinition, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
 import { CATALOG_IDENTITY } from "../module";
 import { IOKTrafficData, OKTrafficMapper } from "../mapping";
 import { okTrafficValueLists } from "../value-lists";
@@ -28,7 +28,7 @@ export class OKTrafficFormModel extends CitationForm<IOKTrafficData> implements 
     public readonly violationListId: string = OKTrafficViolationListId.violation;
     public readonly workflow: IWorkflow = citationWorkflow;
 
-    private schema: OKTrafficFormSchema = FormModel.getSchema<OKTrafficFormSchema>(OKTrafficFormModel);
+    private schema: OKTrafficFormSchema = this.getSchema<OKTrafficFormSchema>();
 
     public readonly complaintPage: PageDefinition<ComplaintPageModel> = this.schema.complaintPage;
     public readonly warrantPage: PageDefinition<WarrantPageModel> = this.schema.warrantPage;

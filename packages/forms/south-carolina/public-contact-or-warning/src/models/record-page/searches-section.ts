@@ -1,4 +1,4 @@
-import { ISection, BooleanFieldModel, FieldDefinition, FormModel, SectionModel, StringFieldModel } from "@forms/core";
+import { ISection, BooleanFieldModel, FieldDefinition, SectionModel, StringFieldModel } from "@forms/core";
 import { PublicContactOrWarningFormSchema } from "../public-contact-or-warning-form-schema";
 
 export interface ISearchesSection extends ISection {
@@ -9,7 +9,7 @@ export interface ISearchesSectionModel extends ISearchesSection {
 
 /** Represents the model for the "Searches" section of the public contact/warning record. */
 export class SearchesSectionModel extends SectionModel implements ISearchesSectionModel {
-    private schema: PublicContactOrWarningFormSchema = FormModel.getSchema<PublicContactOrWarningFormSchema>(SearchesSectionModel);
+    private schema: PublicContactOrWarningFormSchema = this.getSchema<PublicContactOrWarningFormSchema>();
 
     public readonly ofDriver: FieldDefinition<BooleanFieldModel> = this.schema.searchesFields.searchesOfDriver;
     public readonly ofPedestrian: FieldDefinition<BooleanFieldModel> = this.schema.searchesFields.searchesOfPedestrian;

@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface IAlcoholDrugsSection extends ISection {
@@ -9,7 +9,7 @@ export interface IAlcoholDrugsSectionModel extends IAlcoholDrugsSection {
 
 /** Represents the model for what the officer suspected the person had used and what the alcohol and drug tests found. */
 export class AlcoholDrugsSectionModel extends SectionModel implements IAlcoholDrugsSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(AlcoholDrugsSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly suspectedUse: FieldDefinition<OptionFieldModel> = this.schema.alcoholDrugsFields.alcoholDrugsSuspectedUse;
     public readonly alcoholTestStatus: FieldDefinition<OptionFieldModel> = this.schema.alcoholDrugsFields.alcoholDrugsAlcoholTestStatus;

@@ -1,9 +1,9 @@
-import { 
+import {
     ISection,
     FieldDefinition,
-    FormModel,
-    SectionModel, 
-    StringFieldModel } from "@forms/core";
+    SectionModel,
+    StringFieldModel
+} from "@forms/core";
 import { S438FormSchema } from "../s438-form-schema";
 
 export interface IArrestingOfficerSection extends ISection {
@@ -14,7 +14,7 @@ export interface IArrestingOfficerSectionModel extends IArrestingOfficerSection 
 
 /** Represents the model for the arresting officer section of the s438 form's front page. */
 export class ArrestingOfficerSectionModel extends SectionModel implements IArrestingOfficerSectionModel {
-    private schema: S438FormSchema = FormModel.getSchema<S438FormSchema>(ArrestingOfficerSectionModel);
+    private schema: S438FormSchema = this.getSchema<S438FormSchema>();
 
     public readonly officerName: FieldDefinition<StringFieldModel> = this.schema.arrestingOfficerFields.arrestingOfficerName;
     public readonly officerRank: FieldDefinition<StringFieldModel> = this.schema.arrestingOfficerFields.arrestingOfficerRank;

@@ -1,4 +1,4 @@
-import { ISection, BooleanFieldModel, FieldDefinition, FormModel, SectionModel, StringFieldModel } from "@forms/core";
+import { ISection, BooleanFieldModel, FieldDefinition, SectionModel, StringFieldModel } from "@forms/core";
 import { PublicContactOrWarningFormSchema } from "../public-contact-or-warning-form-schema";
 
 export interface IPrimaryReasonSection extends ISection {
@@ -9,7 +9,7 @@ export interface IPrimaryReasonSectionModel extends IPrimaryReasonSection {
 
 /** Represents the model for the "Primary Reason for Contact" section (check only one) of the public contact/warning record. */
 export class PrimaryReasonSectionModel extends SectionModel implements IPrimaryReasonSectionModel {
-    private schema: PublicContactOrWarningFormSchema = FormModel.getSchema<PublicContactOrWarningFormSchema>(PrimaryReasonSectionModel);
+    private schema: PublicContactOrWarningFormSchema = this.getSchema<PublicContactOrWarningFormSchema>();
 
     public readonly movingViolation: FieldDefinition<BooleanFieldModel> = this.schema.primaryReasonFields.primaryReasonMovingViolation;
     public readonly nonMovingViolation: FieldDefinition<BooleanFieldModel> = this.schema.primaryReasonFields.primaryReasonNonMovingViolation;

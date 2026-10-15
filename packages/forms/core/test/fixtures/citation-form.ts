@@ -43,7 +43,7 @@ export function createTestForm(): Promise<TestCitationForm> {
 
 /** Returns a form with a second citation page appended, which is what makes per-page behaviour observable. */
 export async function addCitationPage(form: TestCitationForm): Promise<TestCitationForm> {
-    return form.addPage(await citationPage.createPage(form).initialize(), citationPage);
+    return form.addPage(await citationPage.createPage().initialize(), citationPage);
 }
 
 /** Sets one field on the page at `index`, walking the tree by hand rather than through `FormController`. */

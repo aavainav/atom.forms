@@ -1,4 +1,4 @@
-import { BooleanFieldModel, FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { BooleanFieldModel, FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { GAUTCFormSchema } from "../utc-form-schema";
 import { selectExclusive } from "../exclusive-group";
 
@@ -10,7 +10,7 @@ export interface IHeaderSectionModel extends IHeaderSection {
 
 /** Model for the citation's header. Date/time are held as the separate month/day/year/hour/minute boxes the paper prints, rather than one date and one time, matching what an officer fills in and what the paper has room for. */
 export class HeaderSectionModel extends SectionModel implements IHeaderSectionModel {
-    private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(HeaderSectionModel);
+    private schema: GAUTCFormSchema = this.getSchema<GAUTCFormSchema>();
 
     public readonly cicaNumber: FieldDefinition<StringFieldModel> = this.schema.headerFields.headerCicaNumber;
     public readonly ncicNumber: FieldDefinition<StringFieldModel> = this.schema.headerFields.headerNcicNumber;

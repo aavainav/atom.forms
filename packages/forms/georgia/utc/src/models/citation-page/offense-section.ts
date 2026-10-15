@@ -1,4 +1,4 @@
-import { BooleanFieldModel, FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { BooleanFieldModel, FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { GAUTCFormSchema } from "../utc-form-schema";
 import { selectExclusive } from "../exclusive-group";
 
@@ -10,7 +10,7 @@ export interface IOffenseSectionModel extends IOffenseSection {
 
 /** Model for the offense, companion case and remarks boxes of Section II. The citation holds one offense, so a record with several supplies the one it's issued for. The state law/local ordinance pair and the companion case YES/NO pair each hold at most one box. */
 export class OffenseSectionModel extends SectionModel implements IOffenseSectionModel {
-    private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(OffenseSectionModel);
+    private schema: GAUTCFormSchema = this.getSchema<GAUTCFormSchema>();
 
     public readonly description: FieldDefinition<StringFieldModel> = this.schema.offenseFields.offenseDescription;
     public readonly codeSection: FieldDefinition<StringFieldModel> = this.schema.offenseFields.offenseCodeSection;

@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { OKTrafficFormSchema } from "../traffic-form-schema";
 
 export interface IStatusSection extends ISection {
@@ -9,7 +9,7 @@ export interface IStatusSectionModel extends IStatusSection {
 
 /** The supplement page's status flags; its ethnicity box is kept beside the complaint page's. */
 export class StatusSectionModel extends SectionModel implements IStatusSectionModel {
-    private schema: OKTrafficFormSchema = FormModel.getSchema<OKTrafficFormSchema>(StatusSectionModel);
+    private schema: OKTrafficFormSchema = this.getSchema<OKTrafficFormSchema>();
 
     public readonly signed: FieldDefinition<OptionFieldModel> = this.schema.statusFields.statusSigned;
     public readonly requestWarrant: FieldDefinition<OptionFieldModel> = this.schema.statusFields.statusRequestWarrant;

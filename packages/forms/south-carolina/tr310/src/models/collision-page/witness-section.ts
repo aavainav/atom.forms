@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface IWitnessSection extends ISection {
@@ -9,7 +9,7 @@ export interface IWitnessSectionModel extends IWitnessSection {
 
 /** Represents the model for one witness or property owner row. The collision page carries a fixed three of these, matching the three rows the paper form prints; a section collection instantiates one independent instance per row. */
 export class WitnessSectionModel extends SectionModel implements IWitnessSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(WitnessSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly type: FieldDefinition<StringFieldModel> = this.schema.witnessFields.type;
     public readonly firstName: FieldDefinition<StringFieldModel> = this.schema.witnessFields.firstName;

@@ -68,11 +68,11 @@ export async function createLinkedForm(
     let form = await new LinkedTestForm().initialize();
 
     for (let index = 1; index < units.length; index++) {
-        form = form.addPage(await unitPage.createPage(form).initialize(), unitPage);
+        form = form.addPage(await unitPage.createPage().initialize(), unitPage);
     }
 
     for (let index = 1; index < persons.length; index++) {
-        form = form.addPage(await personPage.createPage(form).initialize(), personPage);
+        form = form.addPage(await personPage.createPage().initialize(), personPage);
     }
 
     units.forEach((unit, index) => {

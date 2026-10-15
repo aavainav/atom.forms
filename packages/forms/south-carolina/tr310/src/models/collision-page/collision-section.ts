@@ -1,4 +1,4 @@
-import { BooleanFieldModel, FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { BooleanFieldModel, FieldDefinition, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface ICollisionSection extends ISection {
@@ -9,7 +9,7 @@ export interface ICollisionSectionModel extends ICollisionSection {
 
 /** Represents the model for the collision section, carrying when and where the collision happened and the three yes/no questions asked about it. */
 export class CollisionSectionModel extends SectionModel implements ICollisionSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(CollisionSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly date: FieldDefinition<StringFieldModel> = this.schema.collisionFields.collisionDate;
     public readonly time: FieldDefinition<StringFieldModel> = this.schema.collisionFields.collisionTime;

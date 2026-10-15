@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface IHeaderSection extends ISection {
@@ -9,7 +9,7 @@ export interface IHeaderSectionModel extends IHeaderSection {
 
 /** Represents the model for the header of the TR-310, carrying the page and version numbering and the times the report records. */
 export class HeaderSectionModel extends SectionModel implements IHeaderSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(HeaderSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly pageNumber: FieldDefinition<StringFieldModel> = this.schema.headerFields.headerPageNumber;
     public readonly pageCount: FieldDefinition<StringFieldModel> = this.schema.headerFields.headerPageCount;

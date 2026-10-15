@@ -1,4 +1,4 @@
-import { ISection, FieldDefinition, FormModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { ISection, FieldDefinition, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { DemoCrashFormSchema } from "../demo-crash-schema";
 
 export interface IPersonSection extends ISection {
@@ -9,7 +9,7 @@ export interface IPersonSectionModel extends IPersonSection {
 
 /** The driver or person the page records, and how badly they were hurt. */
 export class PersonSectionModel extends SectionModel implements IPersonSectionModel {
-    private schema: DemoCrashFormSchema = FormModel.getSchema<DemoCrashFormSchema>(PersonSectionModel);
+    private schema: DemoCrashFormSchema = this.getSchema<DemoCrashFormSchema>();
 
     public readonly firstName: FieldDefinition<StringFieldModel> = this.schema.personFields.personFirstName;
     public readonly lastName: FieldDefinition<StringFieldModel> = this.schema.personFields.personLastName;

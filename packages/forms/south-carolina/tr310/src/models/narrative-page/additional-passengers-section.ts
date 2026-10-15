@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface IAdditionalPassengersSection extends ISection {
@@ -9,7 +9,7 @@ export interface IAdditionalPassengersSectionModel extends IAdditionalPassengers
 
 /** Represents the model for one additional passenger row. The narrative page carries a fixed four of these, taking the same columns as the person page's own passenger rows, for passengers past the first four. */
 export class AdditionalPassengersSectionModel extends SectionModel implements IAdditionalPassengersSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(AdditionalPassengersSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly personNumber: FieldDefinition<StringFieldModel> = this.schema.additionalPassengersFields.personNumber;
     public readonly unitNumber: FieldDefinition<StringFieldModel> = this.schema.additionalPassengersFields.unitNumber;

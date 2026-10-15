@@ -54,7 +54,7 @@ describe("the S438 citation type", () => {
 
     it("drops every front page, however many it had, and can go back to court", async () => {
         const form = await createForm();
-        const two = form.addPage(await form.frontPage.createPage(form).initialize(), form.frontPage);
+        const two = form.addPage(await form.frontPage.createPage().initialize(), form.frontPage);
 
         const court = await (await two.setCitationType("trial")).setCitationType("court");
 
@@ -65,7 +65,7 @@ describe("the S438 citation type", () => {
 
     it("keeps the pages it has when set to the copy it is already on", async () => {
         const form = await createForm();
-        const two = form.addPage(await form.frontPage.createPage(form).initialize(), form.frontPage);
+        const two = form.addPage(await form.frontPage.createPage().initialize(), form.frontPage);
 
         expect((await two.setCitationType("court")).getFrontPageCollection().pages).toHaveLength(2);
     });

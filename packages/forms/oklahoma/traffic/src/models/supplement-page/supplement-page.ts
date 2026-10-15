@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionDefinition } from "@forms/core";
+import { PageModel, SectionDefinition } from "@forms/core";
 import { OKTrafficFormSchema } from "../traffic-form-schema";
 import { NotesSectionModel } from "./notes-section";
 import { RegisteredOwnerSectionModel } from "./registered-owner-section";
@@ -13,7 +13,7 @@ export interface ISupplementPageModel extends ISupplementPage {
 
 /** The supplement page. The registered owner is a single name box here, not the first/middle/last the complaint page carries, so this page registers no person dropzone -- a dropped name would lose the distinction between its parts. */
 export class SupplementPageModel extends PageModel implements ISupplementPageModel {
-    private schema: OKTrafficFormSchema = FormModel.getSchema<OKTrafficFormSchema>(SupplementPageModel);
+    private schema: OKTrafficFormSchema = this.getSchema<OKTrafficFormSchema>();
 
     public readonly witnessSection: SectionDefinition<WitnessSectionModel> = this.schema.witnessSection;
     public readonly registeredOwnerSection: SectionDefinition<RegisteredOwnerSectionModel> = this.schema.registeredOwnerSection;

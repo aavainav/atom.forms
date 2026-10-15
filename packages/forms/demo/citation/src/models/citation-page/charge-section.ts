@@ -1,4 +1,4 @@
-import { ISection, FieldDefinition, FormModel, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { ISection, FieldDefinition, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { DemoCitationFormSchema } from "../demo-citation-schema";
 
 export interface IChargeSection extends ISection {
@@ -9,7 +9,7 @@ export interface IChargeSectionModel extends IChargeSection {
 
 /** The one violation a page is for: when and where, and what was charged. */
 export class ChargeSectionModel extends SectionModel implements IChargeSectionModel {
-    private schema: DemoCitationFormSchema = FormModel.getSchema<DemoCitationFormSchema>(ChargeSectionModel);
+    private schema: DemoCitationFormSchema = this.getSchema<DemoCitationFormSchema>();
 
     public readonly violationDate: FieldDefinition<StringFieldModel> = this.schema.chargeFields.chargeViolationDate;
     public readonly violationTime: FieldDefinition<StringFieldModel> = this.schema.chargeFields.chargeViolationTime;

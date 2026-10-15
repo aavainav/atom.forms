@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionCollection, SectionCollectionDefinition, SectionDefinition } from "@forms/core";
+import { PageModel, SectionCollection, SectionCollectionDefinition, SectionDefinition } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 import { PersonHeaderSectionModel } from "./person-header-section";
 import { PersonSectionModel } from "./person-section";
@@ -21,7 +21,7 @@ export interface IPersonPageModel extends IPersonPage {
 
 /** Represents one person page of the TR-310. The report carries a page per driver and non-motorist involved, so the form holds as many of these as the collision had people. */
 export class PersonPageModel extends PageModel implements IPersonPageModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(PersonPageModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly personHeaderSection: SectionDefinition<PersonHeaderSectionModel> = this.schema.personHeaderSection;
     public readonly personSection: SectionDefinition<PersonSectionModel> = this.schema.personSection;

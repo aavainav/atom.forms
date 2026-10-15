@@ -66,7 +66,7 @@ export function createWorkflowForm(): Promise<WorkflowForm> {
 
 /** Returns a form with a second record page appended. */
 export async function addRecordPage(form: WorkflowForm): Promise<WorkflowForm> {
-    return form.addPage(await recordPage.createPage(form).initialize(), recordPage);
+    return form.addPage(await recordPage.createPage().initialize(), recordPage);
 }
 
 /** Whether a field, on the page at the given index, is open to editing. */

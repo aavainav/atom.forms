@@ -314,7 +314,7 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
 
     public async addPage(pageDefinition: PageDefinition): Promise<void> {
         // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
-        const page = await pageDefinition.createPage(this.form).initialize();
+        const page = await pageDefinition.createPage().initialize();
         const link = this.findPairedLink(pageDefinition);
 
         if (!link) {
@@ -324,7 +324,7 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
 
         // the partner is created as well, and the pointing page given the id of the one it points at
         const isFrom = link.from.getPageDefinition() === pageDefinition;
-        const partner = await (isFrom ? link.to : link.from).getPageDefinition().createPage(this.form).initialize();
+        const partner = await (isFrom ? link.to : link.from).getPageDefinition().createPage().initialize();
         const [from, to] = isFrom ? [page, partner] : [partner, page];
         const id = to.getFields<HiddenFieldModel>(link.to)[0].getValue();
 

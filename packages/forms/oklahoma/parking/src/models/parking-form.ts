@@ -1,4 +1,4 @@
-import { citationWorkflow, formatIsoDate, IForm, IWorkflow, CitationForm, FieldDefinition, FormModel, PageCollection, PageDefinition, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
+import { citationWorkflow, formatIsoDate, IForm, IWorkflow, CitationForm, FieldDefinition, PageCollection, PageDefinition, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
 import { CATALOG_IDENTITY } from "../module";
 import { IOKParkingData, OKParkingMapper } from "../mapping";
 import { okParkingValueLists } from "../value-lists";
@@ -28,7 +28,7 @@ export class OKParkingFormModel extends CitationForm<IOKParkingData> implements 
     public readonly violationListId: string = OKParkingViolationListId.violation;
     public readonly workflow: IWorkflow = citationWorkflow;
 
-    private schema: OKParkingFormSchema = FormModel.getSchema<OKParkingFormSchema>(OKParkingFormModel);
+    private schema: OKParkingFormSchema = this.getSchema<OKParkingFormSchema>();
 
     public readonly citationPage: PageDefinition<CitationPageModel> = this.schema.citationPage;
     public readonly complaintPage: PageDefinition<ComplaintPageModel> = this.schema.complaintPage;

@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { GAUTCFormSchema } from "../utc-form-schema";
 
 export interface IPleaSection extends ISection {
@@ -9,7 +9,7 @@ export interface IPleaSectionModel extends IPleaSection {
 
 /** The plea block; punishments are strings, as an unfilled one is unstated, not zero. */
 export class PleaSectionModel extends SectionModel implements IPleaSectionModel {
-    private schema: GAUTCFormSchema = FormModel.getSchema<GAUTCFormSchema>(PleaSectionModel);
+    private schema: GAUTCFormSchema = this.getSchema<GAUTCFormSchema>();
 
     public readonly accusedName: FieldDefinition<StringFieldModel> = this.schema.pleaFields.pleaAccusedName;
     public readonly chargedWith: FieldDefinition<StringFieldModel> = this.schema.pleaFields.pleaChargedWith;

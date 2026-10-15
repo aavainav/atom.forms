@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface IOccupantSection extends ISection {
@@ -9,7 +9,7 @@ export interface IOccupantSectionModel extends IOccupantSection {
 
 /** Represents the model for how the person rode and what happened to them - where they sat, whether they were ejected, and what restrained them. */
 export class OccupantSectionModel extends SectionModel implements IOccupantSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(OccupantSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly seatingLocation: FieldDefinition<StringFieldModel> = this.schema.occupantFields.occupantSeatingLocation;
     public readonly ejection: FieldDefinition<OptionFieldModel> = this.schema.occupantFields.occupantEjection;

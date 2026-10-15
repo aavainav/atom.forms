@@ -1,5 +1,5 @@
 import { Definition } from "./definition";
-import { Entity, EntityConstructor, IEntity } from "./entity";
+import { Entity, IEntity, IEntityCreateOptions } from "./entity";
 import { FieldModel, TValueType } from "./field";
 import { FieldDefinition } from "./field-definition";
 import { SectionCollection } from "./section-collection";
@@ -12,7 +12,7 @@ import { Dropzone, DropzoneConstructor } from "./import/dropzone";
 /** A page's child is either an ordinary section, holding one instance, or a section collection, holding a fixed number of them. */
 type PageChildDefinition = SectionDefinition | SectionCollectionDefinition;
 
-export type PageModelConstructor<T extends PageModel> = new () => T;
+export type PageModelConstructor<T extends PageModel> = new (options: IEntityCreateOptions) => T;
 
 /** Describes the raw shape of a page. */
 export interface IPage extends IEntity<Definition> {
@@ -85,9 +85,6 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
         return withChanges(this, { name });
     }
 
-    public static registerDefinition<TDefinition extends Definition>(ctor: EntityConstructor<TDefinition>, definition: Definition): void {
-        Entity.registerDefinition(ctor, definition);
-    }
 
     private getFieldsInPage<TField>(fieldDefinition: FieldDefinition<FieldModel<TValueType>>): Array<TField> {
         const value = this.get<SectionModel | SectionCollection<SectionModel>>(fieldDefinition.getSectionDefinition());

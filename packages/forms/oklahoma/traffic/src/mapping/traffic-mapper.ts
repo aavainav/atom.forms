@@ -89,7 +89,7 @@ export class OKTrafficMapper extends FormMapper<OKTrafficFormModel, IOKTrafficDa
 
         // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
         while (result.getComplaintPageCollection().pages.length < additional.length + 1) {
-            result = result.addPage(await result.complaintPage.createPage(result).initialize(), result.complaintPage);
+            result = result.addPage(await result.complaintPage.createPage().initialize(), result.complaintPage);
         }
 
         let collection = result.getComplaintPageCollection();

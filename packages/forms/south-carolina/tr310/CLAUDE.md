@@ -44,7 +44,7 @@ Dropzones: `PersonPagePersonDropzone` (person page); `UnitPageVehicleDropzone`, 
 ## Repeating pages — the part that differs from the other forms
 
 **`TR310Mapper.populate` returns a `Promise`.** `addPages(form, pageDefinition, count)` loops
-`await pageDefinition.createPage(form).initialize()` until the collection holds at least `count` pages —
+`await pageDefinition.createPage().initialize()` until the collection holds at least `count` pages —
 `initialize()` is what creates a page's sections and registers its dropzones, so it must be awaited.
 
 Pages **beyond** the end of `data.persons` / `data.units` are **left alone, not removed**, so data mentioning fewer

@@ -1,4 +1,4 @@
-import { ISection, FieldDefinition, FormModel, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { ISection, FieldDefinition, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { DemoCitationFormSchema } from "../demo-citation-schema";
 
 export interface IVehicleSection extends ISection {
@@ -9,7 +9,7 @@ export interface IVehicleSectionModel extends IVehicleSection {
 
 /** The vehicle driven, the same on every page; the model list hangs off the make. */
 export class VehicleSectionModel extends SectionModel implements IVehicleSectionModel {
-    private schema: DemoCitationFormSchema = FormModel.getSchema<DemoCitationFormSchema>(VehicleSectionModel);
+    private schema: DemoCitationFormSchema = this.getSchema<DemoCitationFormSchema>();
 
     public readonly year: FieldDefinition<NumberFieldModel> = this.schema.vehicleFields.vehicleYear;
     public readonly make: FieldDefinition<OptionFieldModel> = this.schema.vehicleFields.vehicleMake;

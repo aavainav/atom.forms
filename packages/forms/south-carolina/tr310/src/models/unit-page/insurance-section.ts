@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 
 export interface IInsuranceSection extends ISection {
@@ -9,7 +9,7 @@ export interface IInsuranceSectionModel extends IInsuranceSection {
 
 /** Represents the model for the unit's insurance, whether it was towed, and the estimated damage to it. */
 export class InsuranceSectionModel extends SectionModel implements IInsuranceSectionModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(InsuranceSectionModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly company: FieldDefinition<StringFieldModel> = this.schema.insuranceFields.insuranceCompany;
     public readonly cdlRequired: FieldDefinition<OptionFieldModel> = this.schema.insuranceFields.insuranceCdlRequired;

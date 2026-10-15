@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { OKParkingFormSchema } from "../parking-form-schema";
 
 export interface IViolationSection extends ISection {
@@ -9,7 +9,7 @@ export interface IViolationSectionModel extends IViolationSection {
 
 /** Represents the model for the violation section of the parking citation page. */
 export class ViolationSectionModel extends SectionModel implements IViolationSectionModel {
-    private schema: OKParkingFormSchema = FormModel.getSchema<OKParkingFormSchema>(ViolationSectionModel);
+    private schema: OKParkingFormSchema = this.getSchema<OKParkingFormSchema>();
 
     public readonly date: FieldDefinition<StringFieldModel> = this.schema.violationFields.violationDate;
     public readonly time: FieldDefinition<StringFieldModel> = this.schema.violationFields.violationTime;

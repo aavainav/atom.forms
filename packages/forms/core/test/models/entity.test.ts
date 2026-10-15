@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { DefinitionFactory, defineFields } from "../../src/models/definition-factory";
+import { FormModel } from "../../src/models/form";
+import { PageModel } from "../../src/models/page";
+import { ISchema } from "../../src/models/schema";
 import { SectionModel } from "../../src/models/section";
 import { StringFieldModel } from "../../src/models/string-field";
 import {
@@ -91,6 +95,52 @@ describe("Entity", () => {
         it("resolves its own definition with no argument", () => {
             expect(violator().definition).toBe(violatorSection);
             expect(form.getPages()[0].get<SectionModel>(chargeSection).definition).toBe(chargeSection);
+        });
+    });
+
+    /** Two editions of a form can build their trees from the same page and section classes, as a revision reuses its base's models. */
+    describe("one model class in two schemas", () => {
+        interface IEditionSchema extends ISchema {
+            readonly edition: string;
+        }
+
+        class FirstEditionForm extends FormModel<any> { }
+        class SecondEditionForm extends FormModel<any> { }
+        class VehiclePage extends PageModel { }
+        class VehicleSection extends SectionModel {
+            public readonly schema = this.getSchema<IEditionSchema>();
+        }
+
+        const firstForm = DefinitionFactory.form("first-edition", FirstEditionForm, { edition: "07-2024" });
+        const firstPage = DefinitionFactory.page("vehicle-page", firstForm, VehiclePage);
+        const firstSection = DefinitionFactory.section("vehicle", firstPage, VehicleSection);
+        defineFields(firstSection, { plateState: { label: "Plate State", ctor: StringFieldModel } });
+
+        const secondForm = DefinitionFactory.form("second-edition", SecondEditionForm, { edition: "10-2026" });
+        const secondPage = DefinitionFactory.page("vehicle-page", secondForm, VehiclePage);
+        const secondSection = DefinitionFactory.section("vehicle", secondPage, VehicleSection);
+        defineFields(secondSection, { plateType: { label: "Plate Type", ctor: StringFieldModel } });
+
+        /** The vehicle section on a page created for the given edition. */
+        function vehicleOf(sectionDefinition: typeof firstSection): VehicleSection {
+            return sectionDefinition.getPageDefinition().createPage().get<VehicleSection>(sectionDefinition);
+        }
+
+        it("gives a created page and section the definitions that created them", () => {
+            const page = firstPage.createPage();
+
+            expect(page.definition).toBe(firstPage);
+            expect(page.get<VehicleSection>(firstSection).definition).toBe(firstSection);
+        });
+
+        it("builds each edition's section with that edition's own fields", () => {
+            expect(vehicleOf(firstSection).getChildDefinitions().map(definition => definition.name)).toEqual(["plate-state"]);
+            expect(vehicleOf(secondSection).getChildDefinitions().map(definition => definition.name)).toEqual(["plate-type"]);
+        });
+
+        it("reads the schema of the edition it belongs to", () => {
+            expect(vehicleOf(firstSection).schema.edition).toBe("07-2024");
+            expect(vehicleOf(secondSection).schema.edition).toBe("10-2026");
         });
     });
 

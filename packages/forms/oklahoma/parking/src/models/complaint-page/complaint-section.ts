@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { OKParkingFormSchema } from "../parking-form-schema";
 
 export interface IComplaintSection extends ISection {
@@ -9,7 +9,7 @@ export interface IComplaintSectionModel extends IComplaintSection {
 
 /** Model for the complaint section of the complaint page. The complaint's text is preprinted and incorporates page one by reference, so only the citation it belongs to and the filing counselor are filled in here. */
 export class ComplaintSectionModel extends SectionModel implements IComplaintSectionModel {
-    private schema: OKParkingFormSchema = FormModel.getSchema<OKParkingFormSchema>(ComplaintSectionModel);
+    private schema: OKParkingFormSchema = this.getSchema<OKParkingFormSchema>();
 
     public readonly citationNumber: FieldDefinition<StringFieldModel> = this.schema.complaintFields.complaintCitationNumber;
     public readonly counselor: FieldDefinition<StringFieldModel> = this.schema.complaintFields.complaintCounselor;

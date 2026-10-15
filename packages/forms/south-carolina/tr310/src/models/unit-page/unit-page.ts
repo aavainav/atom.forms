@@ -1,4 +1,4 @@
-import { FormModel, PageModel, SectionDefinition } from "@forms/core";
+import { PageModel, SectionDefinition } from "@forms/core";
 import { TR310FormSchema } from "../tr310-form-schema";
 import { UnitHeaderSectionModel } from "./unit-header-section";
 import { VehicleSectionModel } from "./vehicle-section";
@@ -22,7 +22,7 @@ export interface IUnitPageModel extends IUnitPage {
 
 /** Represents one unit page of the TR-310. The report carries a page per unit involved, so the form holds as many of these as the collision had units. */
 export class UnitPageModel extends PageModel implements IUnitPageModel {
-    private schema: TR310FormSchema = FormModel.getSchema<TR310FormSchema>(UnitPageModel);
+    private schema: TR310FormSchema = this.getSchema<TR310FormSchema>();
 
     public readonly unitHeaderSection: SectionDefinition<UnitHeaderSectionModel> = this.schema.unitHeaderSection;
     public readonly vehicleSection: SectionDefinition<VehicleSectionModel> = this.schema.vehicleSection;

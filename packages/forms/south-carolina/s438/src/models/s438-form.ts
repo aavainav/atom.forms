@@ -1,4 +1,4 @@
-import { citationWorkflow, formatMilitaryTime, formatUsDate, CitationForm, FieldDefinition, FormModel, IForm, IFormVariant, IWorkflow, PageCollection, PageDefinition, PageModel, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
+import { citationWorkflow, formatMilitaryTime, formatUsDate, CitationForm, FieldDefinition, IForm, IFormVariant, IWorkflow, PageCollection, PageDefinition, PageModel, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
 import { CATALOG_IDENTITY } from "../module";
 import { IS438Data, S438CitationType, S438Mapper } from "../mapping";
 import { S438ViolationListId } from "../violations";
@@ -30,7 +30,7 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
         { id: "trial", title: "Trial", description: "The trial page and notice page." }
     ];
 
-    private schema: S438FormSchema = FormModel.getSchema<S438FormSchema>(S438FormModel);
+    private schema: S438FormSchema = this.getSchema<S438FormSchema>();
     public readonly frontPage: PageDefinition<FrontPageModel> = this.schema.frontPage;
     public readonly trialPage: PageDefinition<TrialPageModel> = this.schema.trialPage;
     public readonly noticePage: PageDefinition<NoticePageModel> = this.schema.noticePage;
@@ -79,7 +79,7 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
 
         // initialize must be awaited, since it is what creates the page's sections
         if (form.get<PageCollection>(keep).pages.length === 0) {
-            form = form.addPage(await keep.createPage(form).initialize(), keep);
+            form = form.addPage(await keep.createPage().initialize(), keep);
             form = form.setDateOfViolation().setTimeOfViolation();
         }
 

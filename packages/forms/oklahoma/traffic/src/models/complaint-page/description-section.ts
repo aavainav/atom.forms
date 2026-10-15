@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { OKTrafficFormSchema } from "../traffic-form-schema";
 
 export interface IDescriptionSection extends ISection {
@@ -9,7 +9,7 @@ export interface IDescriptionSectionModel extends IDescriptionSection {
 
 /** Model for the defendant's physical description on the complaint page. Race and ethnicity are free text, not option fields, since Oklahoma City's code sets for them aren't published -- each becomes coded once a list arrives, via `value-lists.ts` and a schema constructor change. */
 export class DescriptionSectionModel extends SectionModel implements IDescriptionSectionModel {
-    private schema: OKTrafficFormSchema = FormModel.getSchema<OKTrafficFormSchema>(DescriptionSectionModel);
+    private schema: OKTrafficFormSchema = this.getSchema<OKTrafficFormSchema>();
 
     public readonly dateOfBirth: FieldDefinition<StringFieldModel> = this.schema.descriptionFields.descriptionDateOfBirth;
     public readonly race: FieldDefinition<StringFieldModel> = this.schema.descriptionFields.descriptionRace;

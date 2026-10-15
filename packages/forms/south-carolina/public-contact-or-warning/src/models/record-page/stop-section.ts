@@ -1,4 +1,4 @@
-import { ISection, FieldDefinition, FormModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { ISection, FieldDefinition, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { PublicContactOrWarningFormSchema } from "../public-contact-or-warning-form-schema";
 
 export interface IStopSection extends ISection {
@@ -9,7 +9,7 @@ export interface IStopSectionModel extends IStopSection {
 
 /** Represents the model for the stop section (CTY/Date/Time/CAD Call Number) of the public contact/warning record. */
 export class StopSectionModel extends SectionModel implements IStopSectionModel {
-    private schema: PublicContactOrWarningFormSchema = FormModel.getSchema<PublicContactOrWarningFormSchema>(StopSectionModel);
+    private schema: PublicContactOrWarningFormSchema = this.getSchema<PublicContactOrWarningFormSchema>();
 
     public readonly county: FieldDefinition<OptionFieldModel> = this.schema.stopFields.stopCounty;
     public readonly date: FieldDefinition<StringFieldModel> = this.schema.stopFields.stopDate;

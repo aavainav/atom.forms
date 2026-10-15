@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { OKTrafficFormSchema } from "../traffic-form-schema";
 
 export interface IVehicleSection extends ISection {
@@ -9,7 +9,7 @@ export interface IVehicleSectionModel extends IVehicleSection {
 
 /** Model for the vehicle section of the complaint page. The one section carrying a dependent pair: the model list hangs off the make, both sitting here, letting a make change clear the model in the same update. */
 export class VehicleSectionModel extends SectionModel implements IVehicleSectionModel {
-    private schema: OKTrafficFormSchema = FormModel.getSchema<OKTrafficFormSchema>(VehicleSectionModel);
+    private schema: OKTrafficFormSchema = this.getSchema<OKTrafficFormSchema>();
 
     public readonly year: FieldDefinition<NumberFieldModel> = this.schema.vehicleFields.vehicleYear;
     public readonly make: FieldDefinition<OptionFieldModel> = this.schema.vehicleFields.vehicleMake;

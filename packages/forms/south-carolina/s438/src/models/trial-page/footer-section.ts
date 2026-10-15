@@ -1,4 +1,4 @@
-import { FieldDefinition, FormModel, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
 import { S438FormSchema } from "../s438-form-schema";
 
 export interface ITrialFooterSection extends ISection {
@@ -9,7 +9,7 @@ export interface ITrialFooterSectionModel extends ITrialFooterSection {
 
 /** Represents the model for the footer section of the s438 form's trial page. */
 export class TrialFooterSectionModel extends SectionModel implements ITrialFooterSectionModel {
-    private schema: S438FormSchema = FormModel.getSchema<S438FormSchema>(TrialFooterSectionModel);
+    private schema: S438FormSchema = this.getSchema<S438FormSchema>();
 
     public readonly ticketNumber: FieldDefinition<StringFieldModel> = this.schema.trialFooterFields.trialFooterTicketNumber;
 
