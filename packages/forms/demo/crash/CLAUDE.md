@@ -27,7 +27,16 @@ a page mapper per page (`mapping/pages/`, each a core `FieldMapper`), so an edit
 changed, and the contract is split the same way (`IDemoCrashCollisionData`, `IDemoCrashNarrativeData`). The rules take
 `IDemoCrashRuleSchema`, only the fields they read, so an edition's schema passes as long as it keeps those.
 
-The sandbox renders it at `/demo-forms/crash` (`?record=full` or `?record=minimal`). The sandbox loads form packages
+**Rev. 10/2026** (`src/revisions/2026-10/`, version `2026-10`) is the first revision, and holds only what changed: Plate
+State is gone and Plate Type (its own list) is added. Its files are the contract overlay (`Omit` over the base's), the
+`PlateTypeMigration` step, its value lists, its schema (the one file written out whole: definitions belong to their form,
+so it repeats the base's tree with the base's page and section models and its own vehicle section), its vehicle section
+model, a form on `DemoCrashFormBase`, a mapper shell with its own `UnitPageMapper`, its vehicle section component, and
+the unit page and form components, copied only because each imports its child. Its file names and class names match
+the base's. `module.ts` registers one catalog item per edition through `registerEdition`; the latest is `2026-10`, since
+`yyyy-MM` sorts as text. Tests for it sit under `test/revisions/2026-10/`, and the section fixture mounts either edition.
+
+The sandbox renders Rev. 10/2026 at `/demo-forms/crash` (`?record=full` or `?record=minimal`). The sandbox loads form packages
 from `dist/`, so rebuild (`yarn build`) to see a change there.
 
 ## Tests

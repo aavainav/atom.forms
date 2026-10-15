@@ -1,0 +1,150 @@
+import {
+    defineFields,
+    IPageLink,
+    DefinitionFactory,
+    ExternalFieldModel,
+    FieldDefinition,
+    FormDefinition,
+    HiddenFieldModel,
+    NumberFieldModel,
+    OptionFieldModel,
+    PageDefinition,
+    RuleCollection,
+    Schema,
+    SectionCollectionDefinition,
+    SectionDefinition,
+    StringFieldModel
+} from "@forms/core";
+
+import { DemoCrashFormModel } from "./demo-crash-form";
+import { createRuleCollection } from "../../../models/demo-crash-rules";
+import { IDemoCrashFormSchema as IBaseFormSchema } from "../../../models/demo-crash-schema";
+
+import { CollisionPageModel } from "../../../models/collision-page/collision-page";
+import { CollisionSectionModel } from "../../../models/collision-page/collision-section";
+import { ConditionsSectionModel } from "../../../models/collision-page/conditions-section";
+import { HeaderSectionModel } from "../../../models/collision-page/header-section";
+import { OfficerSectionModel } from "../../../models/collision-page/officer-section";
+import { DiagramSectionModel } from "../../../models/narrative-page/diagram-section";
+import { NarrativePageModel } from "../../../models/narrative-page/narrative-page";
+import { NarrativeSectionModel } from "../../../models/narrative-page/narrative-section";
+import { PassengersSectionModel } from "../../../models/person-page/passengers-section";
+import { PersonHeaderSectionModel } from "../../../models/person-page/person-header-section";
+import { PersonPageModel } from "../../../models/person-page/person-page";
+import { PersonSectionModel } from "../../../models/person-page/person-section";
+import { UnitHeaderSectionModel } from "../../../models/unit-page/unit-header-section";
+import { UnitPageModel } from "../../../models/unit-page/unit-page";
+import { VehicleSectionModel } from "./unit-page/vehicle-section";
+
+/** Rev. 10/2026's schema: the base's, with its own vehicle section. */
+export interface IDemoCrashFormSchema extends Omit<IBaseFormSchema, "vehicleFields" | "vehicleSection"> {
+    readonly vehicleSection: SectionDefinition<VehicleSectionModel>;
+    readonly vehicleFields: {
+        readonly vehicleYear: FieldDefinition<NumberFieldModel>;
+        readonly vehicleMake: FieldDefinition<OptionFieldModel>;
+        readonly vehicleModel: FieldDefinition<OptionFieldModel>;
+        readonly vehiclePlate: FieldDefinition<StringFieldModel>;
+        readonly vehiclePlateType: FieldDefinition<OptionFieldModel>;
+    };
+}
+
+/** Rev. 10/2026's definition tree: every page and section from the base's models but the vehicle, which is the edition's own. */
+export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema {
+    readonly formDefinition: FormDefinition<DemoCrashFormModel> = DefinitionFactory.form<DemoCrashFormModel>("demo-crash-form", DemoCrashFormModel, this);
+
+    readonly collisionPage: PageDefinition<CollisionPageModel> = DefinitionFactory.page<CollisionPageModel>("collision-page", this.formDefinition, CollisionPageModel);
+
+    readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.collisionPage, HeaderSectionModel);
+    readonly headerFields = defineFields(this.headerSection, {
+        headerReportNumber: { label: "Report #", ctor: StringFieldModel }
+    });
+
+    readonly collisionSection: SectionDefinition<CollisionSectionModel> = DefinitionFactory.section<CollisionSectionModel>("collision-section", this.collisionPage, CollisionSectionModel);
+    readonly collisionFields = defineFields(this.collisionSection, {
+        collisionDate: { label: "Date", ctor: StringFieldModel },
+        collisionTime: { label: "Time", ctor: StringFieldModel },
+        collisionLocation: { label: "Location", ctor: StringFieldModel },
+        collisionCity: { label: "City", ctor: StringFieldModel }
+    });
+
+    readonly conditionsSection: SectionDefinition<ConditionsSectionModel> = DefinitionFactory.section<ConditionsSectionModel>("conditions-section", this.collisionPage, ConditionsSectionModel);
+    readonly conditionsFields = defineFields(this.conditionsSection, {
+        conditionsLight: { label: "Light", ctor: OptionFieldModel },
+        conditionsWeather: { label: "Weather", ctor: OptionFieldModel }
+    });
+
+    readonly officerSection: SectionDefinition<OfficerSectionModel> = DefinitionFactory.section<OfficerSectionModel>("officer-section", this.collisionPage, OfficerSectionModel);
+    readonly officerFields = defineFields(this.officerSection, {
+        officerName: { label: "Officer", ctor: StringFieldModel },
+        officerBadgeNumber: { label: "Badge #", ctor: StringFieldModel }
+    });
+
+    readonly personPage: PageDefinition<PersonPageModel> = DefinitionFactory.page<PersonPageModel>("person-page", this.formDefinition, PersonPageModel);
+
+    readonly personHeaderSection: SectionDefinition<PersonHeaderSectionModel> = DefinitionFactory.section<PersonHeaderSectionModel>("person-header-section", this.personPage, PersonHeaderSectionModel);
+    readonly personHeaderFields = defineFields(this.personHeaderSection, {
+        personHeaderPersonNumber: { label: "Person #", ctor: StringFieldModel, isAutoNumbered: true },
+        personHeaderUnitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true },
+        // the unit this person belongs to: that unit page's own unitHeaderUnitId
+        personHeaderUnitId: { label: "Unit Link", ctor: HiddenFieldModel }
+    });
+
+    readonly personSection: SectionDefinition<PersonSectionModel> = DefinitionFactory.section<PersonSectionModel>("person-section", this.personPage, PersonSectionModel);
+    readonly personFields = defineFields(this.personSection, {
+        personFirstName: { label: "First Name", ctor: StringFieldModel },
+        personLastName: { label: "Last Name", ctor: StringFieldModel },
+        personDateOfBirth: { label: "Date of Birth", ctor: StringFieldModel },
+        personAddress: { label: "Address", ctor: StringFieldModel },
+        personCity: { label: "City", ctor: StringFieldModel },
+        personState: { label: "State", ctor: OptionFieldModel },
+        personZipCode: { label: "Zip", ctor: StringFieldModel },
+        personInjuryStatus: { label: "Injury", ctor: OptionFieldModel }
+    });
+
+    // the people riding with this person, numbered after them, in their unit
+    readonly passengersSection: SectionCollectionDefinition<PassengersSectionModel> = DefinitionFactory.sectionCollection<PassengersSectionModel>("passengers-section", this.personPage, PassengersSectionModel, 3);
+    readonly passengersFields = defineFields(this.passengersSection, {
+        personNumber: { label: "Person #", ctor: StringFieldModel, isAutoNumbered: true },
+        unitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true },
+        firstName: { label: "First Name", ctor: StringFieldModel },
+        lastName: { label: "Last Name", ctor: StringFieldModel },
+        dateOfBirth: { label: "Date of Birth", ctor: StringFieldModel },
+        seatingPosition: { label: "Seat", ctor: StringFieldModel },
+        injuryStatus: { label: "Injury", ctor: OptionFieldModel }
+    });
+
+    readonly unitPage: PageDefinition<UnitPageModel> = DefinitionFactory.page<UnitPageModel>("unit-page", this.formDefinition, UnitPageModel);
+
+    readonly unitHeaderSection: SectionDefinition<UnitHeaderSectionModel> = DefinitionFactory.section<UnitHeaderSectionModel>("unit-header-section", this.unitPage, UnitHeaderSectionModel);
+    readonly unitHeaderFields = defineFields(this.unitHeaderSection, {
+        unitHeaderUnitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true },
+        // this unit page's own id, which its person's link holds; stamped as the page is created
+        unitHeaderUnitId: { label: "Unit Id", ctor: HiddenFieldModel }
+    });
+
+    readonly vehicleSection: SectionDefinition<VehicleSectionModel> = DefinitionFactory.section<VehicleSectionModel>("vehicle-section", this.unitPage, VehicleSectionModel);
+    readonly vehicleFields = defineFields(this.vehicleSection, {
+        vehicleYear: { label: "Year", ctor: NumberFieldModel },
+        vehicleMake: { label: "Make", ctor: OptionFieldModel },
+        vehicleModel: { label: "Model", ctor: OptionFieldModel },
+        vehiclePlate: { label: "Plate #", ctor: StringFieldModel },
+        vehiclePlateType: { label: "Plate Type", ctor: OptionFieldModel }
+    });
+
+    readonly narrativePage: PageDefinition<NarrativePageModel> = DefinitionFactory.page<NarrativePageModel>("narrative-page", this.formDefinition, NarrativePageModel);
+
+    readonly narrativeSection: SectionDefinition<NarrativeSectionModel> = DefinitionFactory.section<NarrativeSectionModel>("narrative-section", this.narrativePage, NarrativeSectionModel);
+    readonly narrativeFields = defineFields(this.narrativeSection, {
+        narrativeText: { label: "Narrative", ctor: StringFieldModel }
+    });
+
+    readonly diagramSection: SectionDefinition<DiagramSectionModel> = DefinitionFactory.section<DiagramSectionModel>("diagram-section", this.narrativePage, DiagramSectionModel);
+    readonly diagramFields = defineFields(this.diagramSection, {
+        diagramContent: { label: "Diagram", ctor: ExternalFieldModel }
+    });
+
+    readonly personUnitLink: IPageLink = { from: this.personHeaderFields.personHeaderUnitId, isPaired: true, to: this.unitHeaderFields.unitHeaderUnitId };
+
+    // declared last so that every field group above is initialized before the rules referencing them are built.
+    readonly ruleCollection: RuleCollection = createRuleCollection(this);
+}

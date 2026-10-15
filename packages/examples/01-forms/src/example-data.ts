@@ -2,7 +2,7 @@ import { SetURLSearchParams } from "react-router";
 import { importKey } from "@common/crypto";
 import { userPreferenceSchema, IFormIdentity, IReportData, IUserPreferences, FormType, ReadOnlyFields } from "@forms/core";
 import { IDemoCitationData } from "@forms/demo-citation";
-import { IDemoCrashData } from "@forms/demo-crash";
+import { IDemoCrash202610Data } from "@forms/demo-crash";
 import { IGAUTCData } from "@forms/ga-utc";
 import { IPublicContactOrWarningData } from "@forms/public-contact-or-warning";
 import { AuditRecord, IReadDataResult, IReportPreset, IReportTemplate, IReportViewerDataManager, IReviewComment } from "@forms/report-viewer";
@@ -63,8 +63,8 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
         // deals the next citation number, locked, as a host keeping its own sequence would
         assign: identity => ({ data: { headerCitationNumber: nextTicketNumber(identity) }, readOnlyFields: { headerCitationNumber: true } })
     }),
-    defineForm<IDemoCrashData>({
-        identity: { name: "Demo Crash Report", version: "2024-07" },
+    defineForm<IDemoCrash202610Data>({
+        identity: { name: "Demo Crash Report", version: "2026-10" },
         type: "crash",
         records: mockDemoCrashRecords,
         templates: [

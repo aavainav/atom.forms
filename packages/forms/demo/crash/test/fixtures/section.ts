@@ -24,11 +24,19 @@ import {
     TValueType
 } from "@forms/core";
 
-import { DemoCrashFormModel } from "../../src/models/demo-crash-form";
+import { IValueListService } from "@forms/value-lists";
+
+import { DemoCrashFormBase } from "../../src/models/demo-crash-form-base";
 import { IDemoCrashService } from "../../src/services";
 import { createForm } from "./form";
 
 type AnyField = FieldDefinition<FieldModel<TValueType>>;
+
+/** Any edition of the report. */
+type AnyEdition = DemoCrashFormBase<object>;
+
+/** Builds the form a section is mounted over; the base edition unless a test names another. */
+export type CreateForm = () => Promise<AnyEdition>;
 
 // filling in a whole section re-renders it for every box, which can outlast vitest's 5s default while every package runs at once
 vi.setConfig({ testTimeout: 20_000 });
@@ -41,14 +49,14 @@ export const defaultOption: IOptionValue = { value: "1", description: "One" };
 
 /** Which page of the form a section sits on. */
 export interface ISectionPage<TPage extends PageModel> {
-    readonly definition: (form: DemoCrashFormModel) => PageDefinition<TPage>;
-    readonly page: (form: DemoCrashFormModel) => TPage;
+    readonly definition: (form: AnyEdition) => PageDefinition<TPage>;
+    readonly page: (form: AnyEdition) => TPage;
 }
 
-export const collisionPage: ISectionPage<ReturnType<DemoCrashFormModel["getCollisionPage"]>> = { definition: form => form.collisionPage, page: form => form.getCollisionPage() };
-export const narrativePage: ISectionPage<ReturnType<DemoCrashFormModel["getNarrativePage"]>> = { definition: form => form.narrativePage, page: form => form.getNarrativePage() };
-export const personPage: ISectionPage<ReturnType<DemoCrashFormModel["getPersonPages"]>[number]> = { definition: form => form.personPage, page: form => form.getPersonPages()[0] };
-export const unitPage: ISectionPage<ReturnType<DemoCrashFormModel["getUnitPages"]>[number]> = { definition: form => form.unitPage, page: form => form.getUnitPages()[0] };
+export const collisionPage: ISectionPage<ReturnType<AnyEdition["getCollisionPage"]>> = { definition: form => form.collisionPage, page: form => form.getCollisionPage() };
+export const narrativePage: ISectionPage<ReturnType<AnyEdition["getNarrativePage"]>> = { definition: form => form.narrativePage, page: form => form.getNarrativePage() };
+export const personPage: ISectionPage<ReturnType<AnyEdition["getPersonPages"]>[number]> = { definition: form => form.personPage, page: form => form.getPersonPages()[0] };
+export const unitPage: ISectionPage<ReturnType<AnyEdition["getUnitPages"]>[number]> = { definition: form => form.unitPage, page: form => form.getUnitPages()[0] };
 
 /** A section, or one row of a collection, mounted over a real form and bound through a real form controller, so a write lands on the form as it would in the viewer. */
 export interface IMountedSection<TSection extends SectionModel> {
@@ -70,8 +78,9 @@ export async function mountSection<TPage extends PageModel, TSection extends Sec
     page: ISectionPage<TPage>,
     select: (page: TPage) => SectionDefinition<TSection>,
     component: ComponentType<{ binding: ISectionBinding<TSection> }>,
-    lists: ServiceLists = {}): Promise<IMountedSection<TSection> & { readonly container: HTMLElement }> {
-    const { controller, pageModel, pageBinding } = await load(page);
+    lists: ServiceLists = {},
+    create: CreateForm = createForm): Promise<IMountedSection<TSection> & { readonly container: HTMLElement }> {
+    const { controller, pageModel, pageBinding } = await load(page, create);
     const definition = select(pageModel);
     const binding = pageBinding.getSection(definition);
     const container = await draw(controller, () => createElement(component, { binding }), lists);
@@ -84,8 +93,9 @@ export async function mountRows<TPage extends PageModel, TSection extends Sectio
     page: ISectionPage<TPage>,
     select: (page: TPage) => SectionCollectionDefinition<TSection>,
     component: ComponentType<{ binding: ISectionCollectionBinding<TSection> }>,
-    lists: ServiceLists = {}): Promise<{ readonly container: HTMLElement; readonly rows: ReadonlyArray<IMountedSection<TSection>> }> {
-    const { controller, pageModel, pageBinding } = await load(page);
+    lists: ServiceLists = {},
+    create: CreateForm = createForm): Promise<{ readonly container: HTMLElement; readonly rows: ReadonlyArray<IMountedSection<TSection>> }> {
+    const { controller, pageModel, pageBinding } = await load(page, create);
     const definition = select(pageModel);
     const binding = pageBinding.getSectionCollection(definition);
     const container = await draw(controller, () => createElement(component, { binding }), lists);
@@ -97,18 +107,19 @@ export async function mountRows<TPage extends PageModel, TSection extends Sectio
 /** Mounts a page component over the first page of its kind on a freshly built form. */
 export async function mountPage<TPage extends PageModel>(
     page: ISectionPage<TPage>,
-    component: ComponentType<{ binding: IPageBinding<TPage>; controllers: IControllerManager }>): Promise<{ readonly container: HTMLElement; readonly page: TPage }> {
-    const { controllers, controller, pageModel, pageBinding } = await load(page);
+    component: ComponentType<{ binding: IPageBinding<TPage>; controllers: IControllerManager }>,
+    create: CreateForm = createForm): Promise<{ readonly container: HTMLElement; readonly page: TPage }> {
+    const { controllers, controller, pageModel, pageBinding } = await load(page, create);
     const container = await draw(controller, () => createElement(component, { binding: pageBinding, controllers }), {});
 
     return { container, page: pageModel };
 }
 
-async function load<TPage extends PageModel>(page: ISectionPage<TPage>) {
+async function load<TPage extends PageModel>(page: ISectionPage<TPage>, create: CreateForm) {
     const controllers = new ControllerManager();
-    controllers.loadForm(await createForm());
+    controllers.loadForm(await create());
 
-    const controller = controllers.getFormController<DemoCrashFormModel>();
+    const controller = controllers.getFormController<AnyEdition>();
     const pageModel = page.page(controller.form);
 
     return { controllers, controller, pageModel, pageBinding: controller.getPageBinding(page.definition(controller.form), pageModel.id!) };
@@ -130,15 +141,20 @@ export function createService(lists: ServiceLists = {}): IDemoCrashService {
     return new Proxy({} as IDemoCrashService, { get: (_, name) => async () => [...(lists[String(name)] ?? [defaultOption])] });
 }
 
-/** Draws the element with the form's service answering every list, rendering it again on every update as the page holding it does. */
-async function draw(controller: IFormController<DemoCrashFormModel>, render: () => ReactElement, lists: ServiceLists): Promise<HTMLElement> {
+/** The value lists, answering every list with the options named for its id, or the default option; an edition reads its own lists straight from them. */
+export function createValueLists(lists: ServiceLists = {}): IValueListService {
+    return new Proxy({} as IValueListService, { get: (_, name) => name === "getOptions" ? async (listId: string) => [...(lists[listId] ?? [defaultOption])] : undefined });
+}
+
+/** Draws the element with the form's service and the value lists answering every list, rendering it again on every update as the page holding it does. */
+async function draw(controller: IFormController<AnyEdition>, render: () => ReactElement, lists: ServiceLists): Promise<HTMLElement> {
     const service = createService(lists);
     const Host = () => {
         useForm(controller);
         return render();
     };
 
-    const { container } = mount(createElement(ServicesContext.Provider, { value: fakeServices([[IDemoCrashService, service]]) }, createElement(Host)));
+    const { container } = mount(createElement(ServicesContext.Provider, { value: fakeServices([[IDemoCrashService, service], [IValueListService, createValueLists(lists)]]) }, createElement(Host)));
 
     // a coded box loads its options after the first render
     await settle();

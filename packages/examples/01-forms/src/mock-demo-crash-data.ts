@@ -1,7 +1,7 @@
-import { IDemoCrashData } from "@forms/demo-crash";
+import { IDemoCrash202610Data } from "@forms/demo-crash";
 
 /** Mock demo crash records, keyed by `?record=`: `full` is a two-vehicle collision with a passenger, `minimal` only where it happened. */
-export const mockDemoCrashRecords: Record<string, IDemoCrashData> = {
+export const mockDemoCrashRecords: Record<string, IDemoCrash202610Data> = {
     full: {
         headerReportNumber: "DCR-2026-0001",
         collisionDate: "2026-01-31",
@@ -37,8 +37,8 @@ export const mockDemoCrashRecords: Record<string, IDemoCrashData> = {
             }
         ],
         units: [
-            { unitHeaderUnitId: "demo-unit-1", vehicleYear: 2019, vehiclePlate: "ABC 123", vehiclePlateState: { value: "SC", description: "SOUTH CAROLINA" } },
-            { unitHeaderUnitId: "demo-unit-2", vehicleYear: 2016, vehiclePlate: "XYZ 789", vehiclePlateState: { value: "NC", description: "NORTH CAROLINA" } }
+            { unitHeaderUnitId: "demo-unit-1", vehicleYear: 2019, vehiclePlate: "ABC 123", vehiclePlateType: { value: "PC", description: "PASSENGER CAR" } },
+            { unitHeaderUnitId: "demo-unit-2", vehicleYear: 2016, vehiclePlate: "XYZ 789", vehiclePlateType: { value: "TK", description: "TRUCK" } }
         ]
     },
     minimal: {
