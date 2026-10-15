@@ -55,6 +55,18 @@ describe("FBorder", () => {
         expect(render()).not.toContain("style=");
     });
 
+    /** A filled box prints as it shows, which the modifier's print-color-adjust rule sees to. */
+    it("fills its box with the background it is given, marked as filled", () => {
+        expect(render({ background: "black" })).toContain("f-border f-border--filled bg-black");
+    });
+
+    it("leaves its box unfilled when it is given no background", () => {
+        const markup = render();
+
+        expect(markup).not.toContain("f-border--filled");
+        expect(markup).not.toContain("bg-");
+    });
+
     it("lays its content out as a flex row when it is aligned or justified, and not otherwise", () => {
         expect(render()).not.toContain("d-flex");
         expect(render({ contentAlignment: "center" })).toContain("d-flex align-items-center");

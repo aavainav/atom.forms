@@ -4,25 +4,8 @@ import { getMarginStyle, getPaddingStyle, FMarginSize, FPaddingSize, IFMargin, I
 
 export type FLabelSize = "1" | "2" | "3" | "4" | "5" | "6";
 export type FLabelTextAlignment = "start" | "center" | "end";
-export type FLabelVariant =
-    "primary" |
-    "secondary" |
-    "success" |
-    "info" |
-    "warning" |
-    "danger" |
-    "light" |
-    "dark" |
-    "link" |
-    "none" |
-    "outline-primary" |
-    "outline-secondary" |
-    "outline-success" |
-    "outline-info" |
-    "outline-warning" |
-    "outline-danger" |
-    "outline-light" |
-    "outline-dark";
+/** A text colour Bootstrap has a `text-*` class for. */
+export type FLabelTextColor = "primary" | "secondary" | "success" | "info" | "warning" | "danger" | "light" | "dark" | "body" | "black" | "white";
 
 interface IFLabelProps {
     /** Sets the size of the label font; default to `6`. Label sizes go in asc order from largest `(1)` to smallest `(6)`. */
@@ -33,12 +16,12 @@ interface IFLabelProps {
     readonly padding?: FPaddingSize | IFPadding;
     /** Sets the alignment of the text; default to start. */
     readonly textAlignment?: FLabelTextAlignment;
-    /** Sets the color variant of the text; default to secondary. */
-    readonly variant?: FLabelVariant;
+    /** Sets the colour of the text; defaults to secondary. White goes on a filled border, as a form's black bands have. */
+    readonly textColor?: FLabelTextColor;
 }
 
 /** Defines a form label, which is a stand alone label. */
-export default function FLabel({ fontSize = "6", margin, padding, textAlignment = "start", variant = "secondary", children }: React.PropsWithChildren<IFLabelProps>): React.JSX.Element {
+export default function FLabel({ fontSize = "6", margin, padding, textAlignment = "start", textColor = "secondary", children }: React.PropsWithChildren<IFLabelProps>): React.JSX.Element {
     const style: React.CSSProperties = {
         ...getMarginStyle(undefined, margin),
         ...getPaddingStyle(undefined, padding)
@@ -50,7 +33,7 @@ export default function FLabel({ fontSize = "6", margin, padding, textAlignment 
             "d-block",
             `fs-${fontSize}`,
             `text-${textAlignment}`,
-            `text-${variant}`
+            `text-${textColor}`
         )}>{children}</span>
     );
 }

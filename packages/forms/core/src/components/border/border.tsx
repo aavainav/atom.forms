@@ -1,6 +1,8 @@
 import React from "react";
 import { buildClasses } from "../../utils/class-names";
 
+/** A background Bootstrap has a `bg-*` class for. */
+export type FBorderBackground = "primary" | "secondary" | "success" | "info" | "warning" | "danger" | "light" | "dark" | "body" | "black" | "white" | "transparent";
 export type FBorderContentAlignment = "start" | "center" | "end" | "baseline" | "stretch";
 export type FBorderContentJustify = "start" | "center" | "end" | "between" | "around" | "evenly";
 export type FBorderEdge = "all" | "top" | "right" | "bottom" | "left";
@@ -8,6 +10,9 @@ export type FBorderEdges = FBorderEdge | FBorderEdge[];
 export type FBorderVisibility = "visible" | "hidden";
 
 interface IFBorderProps {
+    /** Fills the box, as a form's black bands are filled; the text drawn in it sets its own colour (FLabel's textColor). */
+    readonly background?: FBorderBackground;
+    /** Determines whether or not to show the border; default to `visible`. */
     readonly border?: FBorderVisibility;
     /** The edges to apply the border to; pass an array (e.g. `["top", "bottom"]`) or "all". Defaults to "all". */
     readonly borderEdges?: FBorderEdges;
@@ -34,6 +39,7 @@ function getBorderEdges(edges: FBorderEdges): Record<FBorderEdge, boolean> {
 
 /** Defines the forms border component. */
 export default function FBorder({ 
+    background,
     border = "visible", 
     borderEdges = "all", 
     contentAlignment, 
@@ -62,6 +68,7 @@ export default function FBorder({
     return (
         <div style={style} className={buildClasses(
             "f-border",
+            background ? `f-border--filled bg-${background}` : "",
             "border-dark",
             border === "hidden" ? "border-0" : "",
             border === "visible" && edges.top ? "border-top" : "",

@@ -429,6 +429,10 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
   and `onSelect` reports each tab selected -- `FPageCollection` composes its `Tab` and `Pane` parts directly),
   `FFormHeader` (title, optional subtitle, optional `borderVisibility`, and `children` as an actions slot -- no
   knowledge of what fills it).
+- **A form's black bands** are an `FBorder` with `background="black"` holding an `FLabel` with `textColor="white"`.
+  `background` adds `f-border--filled`, whose `print-color-adjust: exact` keeps the fill on paper; browsers leave
+  backgrounds off a printout otherwise, which would leave white text on white. `FLabel`'s `textColor` takes only
+  colours Bootstrap has a `text-*` class for, and defaults to `secondary`.
 - `FWorkflowActions` renders an icon button (its `transition.icon`, no text) for each `IAvailableTransition` it is
   given (`transitions`, `openComments`, `user`), always tooltipped -- with its title while enabled, with a blocker
   it computes itself while not -- and reports a click as `onSelect(transition, user)`. Purely presentational, like

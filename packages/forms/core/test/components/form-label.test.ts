@@ -17,11 +17,16 @@ describe("FLabel", () => {
     });
 
     it("takes a size, an alignment and a colour", () => {
-        const markup = render({ fontSize: "3", textAlignment: "center", variant: "danger" });
+        const markup = render({ fontSize: "3", textAlignment: "center", textColor: "danger" });
 
         expect(markup).toContain("fs-3");
         expect(markup).toContain("text-center");
         expect(markup).toContain("text-danger");
+    });
+
+    /** A form's black bands carry white text. */
+    it("takes white text, for a filled border", () => {
+        expect(render({ textColor: "white" })).toContain("text-white");
     });
 
     it("sets no spacing of its own by default", () => {

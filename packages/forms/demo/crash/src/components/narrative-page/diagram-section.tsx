@@ -1,5 +1,5 @@
 import React from "react";
-import { IExternalEditorController, ISectionBinding, FExternalField, FFormStackPanel, FLabel, FSection } from "@forms/core";
+import { IExternalEditorController, ISectionBinding, FExternalField, FBorder, FFormStackPanel, FLabel, FSection } from "@forms/core";
 
 import { DiagramSectionModel } from "../../models/narrative-page/diagram-section";
 
@@ -16,7 +16,10 @@ export const DiagramSection = ({ binding, controller }: IDiagramSectionProps): R
 
     return (
         <FSection>
-            <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">DIAGRAM</span></FLabel>
+            {/* the section's title on a black band, as the paper form draws it */}
+            <FBorder background="black" borderEdges={["top", "left", "right"]}>
+                <FLabel fontSize="6" padding={{ bottom: 2, top: 2 }} textAlignment="center" textColor="white"><span className="fw-bold">DIAGRAM</span></FLabel>
+            </FBorder>
             <FFormStackPanel direction="vertical">
                 <FExternalField
                     borderEdges={["top", "left", "right", "bottom"]}

@@ -23,6 +23,7 @@ export { FFormHeader } from "./components/form-header";
 export { FGrid } from "./components/grid";
 export { FIcon } from "./components/icon";
 export { FLabel } from "./components/form-label";
+export type { FLabelSize, FLabelTextAlignment, FLabelTextColor } from "./components/form-label";
 export { FFormStackPanel } from "./components/form-stackpanel";
 export { FListGroup } from "./components/list-group";
 export { FListGroupCheckbox } from "./components/list-group-checkbox";
@@ -45,7 +46,7 @@ export { FWorkflowActions } from "./components/workflow-actions";
 
 export type { IAsyncOperation, IAsyncLoaderController } from "./components/async-loader";
 export type { FBadgeVariant } from "./components/badge";
-export type { FBorderEdge, FBorderEdges, FBorderVisibility } from "./components/border";
+export type { FBorderBackground, FBorderEdge, FBorderEdges, FBorderVisibility } from "./components/border";
 export type { FButtonSize, FButtonStyle, FButtonType, FButtonVariant } from "./components/button";
 export type { FCheckboxType } from "./components/field-checkbox";
 export type { FControlBorderEdge, FControlBorderEdges, FControlBorderStyle, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextCase } from "./components/field-control";

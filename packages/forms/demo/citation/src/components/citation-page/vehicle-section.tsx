@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { setOptionWithDependents, ISectionBinding, FFormStackPanel, FLabel, FNumberField, FSection, FSelectField, FTextField } from "@forms/core";
+import { setOptionWithDependents, ISectionBinding, FBorder, FFormStackPanel, FLabel, FNumberField, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { VehicleSectionModel } from "../../models/citation-page/vehicle-section";
 import { IDemoCitationService } from "../../services";
@@ -27,7 +27,10 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
 
     return (
         <FSection>
-            <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">VEHICLE</span></FLabel>
+            {/* the section's title on a black band, as the paper form draws it */}
+            <FBorder background="black" borderEdges={["top", "left", "right"]}>
+                <FLabel fontSize="6" padding={{ bottom: 2, top: 2 }} textAlignment="center" textColor="white"><span className="fw-bold">VEHICLE</span></FLabel>
+            </FBorder>
             <FFormStackPanel height={44} direction="horizontal">
                 <FNumberField field={section.getYear()} width={70} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.year, value)} />
                 <div className="w-100"><FSelectField height={44} field={section.getMake()} load={loadMakeOptions} borderEdges={["top", "left"]} onChange={setMake} /></div>

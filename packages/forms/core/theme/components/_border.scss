@@ -1,3 +1,10 @@
+// a filled box is part of the form, as the paper's black bands are, so it prints as it shows; browsers leave
+// backgrounds off a printout otherwise, which would leave white text on white
+.f-border--filled {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+}
+
 .f-border__content {
     height: 100%;
 
