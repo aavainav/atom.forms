@@ -1,0 +1,132 @@
+import { act, createElement } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
+import { getAuditController } from "@forms/audit";
+import { ControllerManager, FormModel, RuleCollection } from "@forms/core";
+import { getReviewController, IReviewComment } from "@forms/review";
+
+import StatusBar from "../../src/components/status-bar/status-bar";
+import { fakeForm } from "../fixtures/fake-form";
+
+const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
+
+interface IMountOptions {
+    readonly form?: FormModel<any>;
+    readonly hasReview?: boolean;
+    readonly withDetails?: boolean;
+}
+
+/** Mounts the bar over a fake form in a real controller manager, so what it reads comes from the real controllers. */
+function mount(options: IMountOptions = {}) {
+    const controllers = new ControllerManager();
+    const form = options.form ?? fakeForm();
+    controllers.setArrival({ kind: "started", formId: form.id ?? "", reason: "new" });
+    controllers.loadForm(form);
+
+    const onShowDetails = vi.fn();
+    const onShowIssues = vi.fn();
+    const onShowReview = vi.fn();
+    const { container } = mountElement(createElement(StatusBar, {
+        controllers,
+        hasReview: options.hasReview ?? false,
+        onShowDetails: options.withDetails ? onShowDetails : undefined,
+        onShowIssues,
+        onShowReview
+    }));
+
+    return { container, controllers, onShowDetails, onShowIssues, onShowReview, text: () => container.textContent ?? "" };
+}
+
+describe("StatusBar", () => {
+    describe("what the report is", () => {
+        it("shows the form's name, its status as a badge, and its edition", () => {
+            const { container, text } = mount();
+
+            expect(text()).toContain("Fake Form");
+            expect(container.querySelector(".badge.text-bg-secondary")?.textContent).toBe("Draft");
+            expect(text()).toContain("Rev. 1.0");
+        });
+
+        it("colours the badge by where the report stands", () => {
+            expect(mount({ form: fakeForm({ status: "inReview" }) }).container.querySelector(".badge.text-bg-warning")).not.toBeNull();
+        });
+
+        it("shows the report's number when the form has one, and nothing in its place when it does not", () => {
+            expect(mount({ form: fakeForm({ getReportNumber: () => "DCR-0042" }) }).text()).toContain("#DCR-0042");
+            expect(mount().container.querySelector(".f-status-bar__number")).toBeNull();
+        });
+    });
+
+    describe("how it is saved", () => {
+        it("says a report never saved is not saved yet", () => {
+            expect(mount().text()).toContain("Not saved yet");
+        });
+
+        it("says when it was last saved, from the audit", () => {
+            const { controllers, text } = mount();
+
+            act(() => getAuditController(controllers).recordSaved());
+
+            expect(text()).toMatch(/Saved \d/);
+        });
+
+        it("says there are unsaved changes once the form differs from its last save", () => {
+            expect(mount({ form: fakeForm({ getIsDirty: () => true }) }).text()).toContain("Unsaved changes");
+        });
+    });
+
+    describe("its issues", () => {
+        it("says the report has not been checked until the rules first run", () => {
+            expect(mount().text()).toContain("Not checked");
+        });
+
+        it("shows the last check's result once they have", () => {
+            const { controllers, text } = mount();
+
+            act(() => {
+                controllers.getRulesController(new RuleCollection([]));
+                controllers.getRulesController().validate();
+            });
+
+            expect(text()).toContain("No issues");
+        });
+
+        it("asks for the rules to be run when the count is clicked", () => {
+            const { container, onShowIssues } = mount();
+
+            act(() => container.querySelector<HTMLButtonElement>("#status-bar-issues")!.click());
+
+            expect(onShowIssues).toHaveBeenCalledOnce();
+        });
+    });
+
+    describe("its comments", () => {
+        it("counts the open comments only when the report has review", () => {
+            expect(mount().container.querySelector("#status-bar-review")).toBeNull();
+
+            const { controllers, text } = mount({ hasReview: true });
+            act(() => getReviewController(controllers).load([comment]));
+
+            expect(text()).toContain("1 open");
+        });
+
+        it("opens the review panel when the count is clicked", () => {
+            const { container, onShowReview } = mount({ hasReview: true });
+
+            act(() => container.querySelector<HTMLButtonElement>("#status-bar-review")!.click());
+
+            expect(onShowReview).toHaveBeenCalledOnce();
+        });
+    });
+
+    describe("its details", () => {
+        it("offers the details only once it is given somewhere to show them", () => {
+            expect(mount().container.querySelector("#status-bar-details")).toBeNull();
+
+            const { container, onShowDetails } = mount({ withDetails: true });
+            act(() => container.querySelector<HTMLButtonElement>("#status-bar-details")!.click());
+
+            expect(onShowDetails).toHaveBeenCalledOnce();
+        });
+    });
+});

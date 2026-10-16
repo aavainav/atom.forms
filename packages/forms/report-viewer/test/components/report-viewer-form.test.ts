@@ -57,6 +57,7 @@ interface IMountOptions {
     /** An option to register, which is rendered when the options bar is shown. */
     readonly option?: IReportViewerOption;
     readonly showOptions?: boolean;
+    readonly showStatusBar?: boolean;
     /** Where the report stands, which is what a reviewer's comments depend on: draft when omitted. */
     readonly status?: FormStatus;
     readonly user?: IActor;
@@ -119,6 +120,7 @@ function mount(options: IMountOptions = {}) {
             mode,
             role: options.role ?? "author",
             showOptions: options.showOptions,
+            showStatusBar: options.showStatusBar,
             user: options.user
         }));
 
@@ -149,6 +151,19 @@ function ask(question: () => Promise<boolean>): Promise<boolean> {
 describe("ReportViewerForm", () => {
     it("renders the form it was given", () => {
         expect(mount().container.querySelector("#fake-form")).not.toBeNull();
+    });
+
+    describe("the status bar", () => {
+        it("runs along the bottom of the viewer unless the host turns it off", () => {
+            expect(mount().container.querySelector(".f-status-bar")).not.toBeNull();
+            expect(mount({ showStatusBar: false }).container.querySelector(".f-status-bar")).toBeNull();
+        });
+
+        /** Its details button is offered where the details option is, which only the viewer's own options register. */
+        it("offers the details where the details option is offered", () => {
+            expect(mount({ hasBuiltInOptions: true }).container.querySelector("#status-bar-details")).not.toBeNull();
+            expect(mount().container.querySelector("#status-bar-details")).toBeNull();
+        });
     });
 
     describe("a report brought up to the current form", () => {

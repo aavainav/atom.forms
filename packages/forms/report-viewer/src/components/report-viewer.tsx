@@ -15,6 +15,8 @@ export interface IReportViewerSettings {
     readonly optionRules?: ReportViewerOptionRuleOverrides;
     /** Whether the options bar is rendered beneath the form. */
     readonly showOptions?: boolean;
+    /** Whether the status bar runs along the bottom of the viewer -- what the report is, and how it stands; on unless turned off. */
+    readonly showStatusBar?: boolean;
     /** Who is using the report, which the audit records and review comments are attributed to. */
     readonly user?: IActor;
 }
@@ -52,6 +54,7 @@ function ReportViewerInner<TData extends object = IReportData>({ identity, dataM
                         optionRules={settings?.optionRules}
                         role={role}
                         showOptions={settings?.showOptions}
+                        showStatusBar={settings?.showStatusBar}
                         user={settings?.user}
                     />
                 )}

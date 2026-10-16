@@ -1,0 +1,123 @@
+import { act, createElement } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
+import { getAuditController } from "@forms/audit";
+import { withChanges, ControllerManager, FormModel, IWorkflowEntry, RuleCollection } from "@forms/core";
+import { getReviewController, IReviewComment } from "@forms/review";
+
+import { DetailsContents } from "../../src/components/panel/details-contents";
+import { PlateNumberMigration } from "../fixtures/edition-forms";
+import { fakeForm } from "../fixtures/fake-form";
+import { WorkflowFakeForm } from "../fixtures/workflow-form";
+
+const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
+
+/** The details over a form in a real controller manager, started as a new report so the audit records it. */
+function mount(form: FormModel<any> = fakeForm()) {
+    const controllers = new ControllerManager();
+    controllers.setUser({ id: "fry", name: "Philip J. Fry" });
+    controllers.setArrival({ kind: "started", formId: form.id ?? "", reason: "new" });
+    controllers.loadForm(form);
+
+    const onClose = vi.fn();
+    const { container } = mountElement(createElement(DetailsContents, { controllers, onClose }));
+
+    /** A row's value, by its label. */
+    const row = (label: string): string | undefined => Array.from(container.querySelectorAll(".f-details__row"))
+        .find(candidate => candidate.querySelector(".f-details__label")?.textContent === label)
+        ?.querySelector(".f-details__value")?.textContent ?? undefined;
+
+    return { container, controllers, onClose, row, text: () => container.textContent ?? "" };
+}
+
+describe("DetailsContents", () => {
+    describe("the report", () => {
+        it("shows the form, its edition and its status", () => {
+            const { container, row } = mount();
+
+            expect(row("Form")).toBe("Fake Form");
+            expect(row("Edition")).toBe("Rev. 1.0");
+            expect(container.querySelector(".badge.text-bg-secondary")?.textContent).toBe("Draft");
+        });
+
+        it("shows the report's number when the form has one, and leaves the row out when it does not", () => {
+            expect(mount(fakeForm({ getReportNumber: () => "DCR-0042" })).row("Number")).toBe("DCR-0042");
+            expect(mount().row("Number")).toBeUndefined();
+        });
+
+        it("says how many times the report has been saved", () => {
+            expect(mount().row("Saved")).toBe("Not yet");
+            expect(mount(fakeForm({ revision: 1 })).row("Saved")).toBe("1 time");
+            expect(mount(fakeForm({ revision: 4 })).row("Saved")).toBe("4 times");
+        });
+    });
+
+    describe("its history", () => {
+        it("says when it was created and last saved, and by whom, from the audit", () => {
+            const { controllers, row } = mount();
+
+            act(() => getAuditController(controllers).recordSaved());
+
+            expect(row("Created")).toMatch(/· Philip J\. Fry$/);
+            expect(row("Last saved")).toMatch(/· Philip J\. Fry$/);
+        });
+
+        it("lists each step of the workflow by its transition's title, who made it as what, and the note kept with it", async () => {
+            const entry: IWorkflowEntry = { at: Date.now(), by: { id: "osei", name: "Lt. Osei" }, from: "inReview", note: "Plate state does not match.", role: "reviewer", to: "rejected", transition: "reject" };
+            const form = withChanges(await new WorkflowFakeForm().initialize(), { history: [entry] });
+
+            const value = mount(form).row("Reject");
+
+            expect(value).toContain("Lt. Osei, reviewer");
+            expect(value).toContain("“Plate state does not match.”");
+        });
+    });
+
+    describe("its edition", () => {
+        it("leaves the edition out of a report that was not brought forward", () => {
+            expect(mount().text()).not.toContain("Brought forward");
+        });
+
+        it("says which edition a migrated report came from, and what changed", () => {
+            const { controllers, text } = mount();
+
+            act(() => controllers.getMigrationController().load({ data: { name: "Fake Form", status: "draft", type: "crash", version: "2026-10" }, from: "2024-07", steps: [new PlateNumberMigration()] }));
+
+            expect(text()).toContain("Brought forward from Rev. 2024-07");
+            expect(text()).toContain("Plate was renamed Plate Number.");
+        });
+    });
+
+    describe("its checks", () => {
+        it("says the report has not been checked, then the last check's count and time", () => {
+            const { controllers, row } = mount();
+
+            expect(row("Issues")).toBe("Not checked");
+
+            act(() => {
+                controllers.getRulesController(new RuleCollection([]));
+                controllers.getRulesController().validate();
+            });
+
+            expect(row("Issues")).toMatch(/^0 \(last checked /);
+        });
+
+        it("counts the comments only once there are some", () => {
+            const { controllers, row } = mount();
+
+            expect(row("Comments")).toBeUndefined();
+
+            act(() => getReviewController(controllers).load([comment]));
+
+            expect(row("Comments")).toBe("1 open of 1");
+        });
+    });
+
+    it("closes when its close button is pressed", () => {
+        const { container, onClose } = mount();
+
+        act(() => container.querySelector<HTMLButtonElement>(".btn-close")!.click());
+
+        expect(onClose).toHaveBeenCalledOnce();
+    });
+});

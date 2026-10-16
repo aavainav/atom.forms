@@ -29,6 +29,7 @@
 @use "./components/border";
 @use "./components/code";
 @use "./components/comment";
+@use "./components/details";
 @use "./components/dropzone";
 @use "./components/external-field";
 @use "./components/field-checkbox";
@@ -44,4 +45,5 @@
 @use "./components/notification";
 @use "./components/page";
 @use "./components/print";
+@use "./components/status-bar";
 @use "./components/watermark";

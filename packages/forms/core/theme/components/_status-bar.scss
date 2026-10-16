@@ -1,0 +1,37 @@
+@use "../variables" as v;
+
+// the report viewer's line along the bottom: pinned there, so where the report stands stays in sight however far down
+// the form the officer is. the viewer's chrome, so it follows bootstrap's own day and night colours
+.f-status-bar {
+    align-items: center;
+    background-color: var(--bs-body-bg);
+    border-top: var(--bs-border-width) solid var(--bs-border-color);
+    bottom: 0;
+    display: flex;
+    font-size: v.$font-size-sm;
+    gap: 1rem;
+    justify-content: space-between;
+    padding: 0.25rem 1rem;
+    position: sticky;
+    z-index: 2;
+}
+
+.f-status-bar__identity,
+.f-status-bar__state {
+    align-items: center;
+    display: flex;
+    gap: 0.75rem;
+}
+
+// on a narrow screen the name goes first, then the edition; the status and the saved state stay
+@media (max-width: 767.98px) {
+    .f-status-bar__name {
+        display: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .f-status-bar__edition {
+        display: none;
+    }
+}

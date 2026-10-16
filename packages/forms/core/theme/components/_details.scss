@@ -1,0 +1,26 @@
+// the report viewer's details panel: each fact's label beside its value, the label quieter
+.f-details__row {
+    display: flex;
+    gap: 1rem;
+}
+
+.f-details__label {
+    color: var(--bs-secondary-color);
+    flex: 0 0 6.5rem;
+}
+
+.f-details__value {
+    flex: 1;
+    min-width: 0;
+}
+
+// a workflow step's note, under who made it
+.f-details__note {
+    display: block;
+    font-style: italic;
+}
+
+.f-details__changes {
+    margin: 0.25rem 0 0;
+    padding-inline-start: 1.25rem;
+}

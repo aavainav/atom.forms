@@ -1,0 +1,23 @@
+import { act, createElement } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
+import { ControllerManager } from "@forms/core";
+
+import { DetailsOption } from "../../src/components/options/details-option";
+import { getPanelController } from "../../src/controllers/panel-controller";
+import { fakeForm } from "../fixtures/fake-form";
+
+describe("DetailsOption", () => {
+    it("opens the details panel, and closes it again", () => {
+        const controllers = new ControllerManager();
+        controllers.loadForm(fakeForm());
+        const { container } = mountElement(createElement(DetailsOption, { catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "Report details" }));
+        const button = () => container.querySelector<HTMLButtonElement>("#details-button")!;
+
+        act(() => button().click());
+        expect(getPanelController(controllers).open).toBe("details");
+
+        act(() => button().click());
+        expect(getPanelController(controllers).open).toBeUndefined();
+    });
+});

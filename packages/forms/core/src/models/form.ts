@@ -128,6 +128,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     getPagesFor(pageDefinition: PageDefinition): Array<PageModel>;
     /** Gets the rule collection used to validate the form. */
     getRuleCollection(): RuleCollection;
+    /** The number the report is known by -- a citation's number, a crash report's -- for the viewer to show; undefined for a form without one, or before one is given. */
+    getReportNumber(): string | undefined;
     /** Returns a form with its revision advanced by one, for the record an actual save produces. */
     incrementRevision(): this;
     /** Whether pages of the definition are locked, so that none can be added or removed. */
@@ -366,6 +368,10 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         }
 
         return this.get<PageCollection>(pageDefinition).getPages<PageModel>();
+    }
+
+    public getReportNumber(): string | undefined {
+        return undefined;
     }
 
     public getRuleCollection(): RuleCollection {

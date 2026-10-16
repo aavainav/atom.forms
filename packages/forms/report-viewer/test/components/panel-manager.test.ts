@@ -91,7 +91,7 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
     /** The panel the controller holds open, whether or not its contents have arrived. */
     const open = () => getPanelController(controllers).open;
 
-    return { container, open, opened, panel, panels, presetSelector, readPresets, reviewService, showing, validationService, violationSelector };
+    return { container, controllers, open, opened, panel, panels, presetSelector, readPresets, reviewService, showing, validationService, violationSelector };
 }
 
 describe("PanelManager", () => {
@@ -101,6 +101,15 @@ describe("PanelManager", () => {
         expect(panels()).toHaveLength(1);
         expect(panel().classList).toContain("offcanvas-end");
         expect(showing()).toBeUndefined();
+    });
+
+    it("shows the report's details when their panel is opened", async () => {
+        const { controllers, opened, showing } = mount();
+
+        act(() => getPanelController(controllers).show("details"));
+        await opened("Report details");
+
+        expect(showing()).toBe("Report details");
     });
 
     it("opens the presets panel when its option asks", async () => {

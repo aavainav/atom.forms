@@ -1,0 +1,59 @@
+import React from "react";
+import { getAuditController } from "@forms/audit";
+import { useControllers, useForm, FBadge, FButton, FIcon, IControllerManager } from "@forms/core";
+import { getReviewController, useReviewComments } from "@forms/review";
+
+import { describeStatus, formatWhen, statusVariants } from "./report-status";
+
+interface IStatusBarProps {
+    /** The controllers belonging to the form the bar describes. */
+    readonly controllers: IControllerManager;
+    /** Whether the report has review, which is when its open comments are counted. */
+    readonly hasReview: boolean;
+    /** Opens the panel with everything about the report; the bar offers it only once it is given. */
+    readonly onShowDetails?: () => void;
+    /** Runs the rules and shows what they find. */
+    readonly onShowIssues: () => void;
+    /** Opens the review panel. */
+    readonly onShowReview: () => void;
+}
+
+/** The line along the bottom of the viewer: what the report is, and how it stands right now. */
+export default function StatusBar({ controllers, hasReview, onShowDetails, onShowIssues, onShowReview }: IStatusBarProps): React.JSX.Element {
+    const form = useForm(controllers.getFormController());
+    const reportNumber = form.getReportNumber();
+
+    // the last save the audit knows of: what the host held for the report, then what has been done since
+    const savedAt = useControllers(controllers, current => getAuditController(current).history.filter(record => record.kind === "saved").at(-1)?.at);
+
+    // the rules' last result, not a live one: running every rule as the officer types costs too much on a large form
+    const checkedAt = useControllers(controllers, current => current.getRulesController().checkedAt);
+    const issueCount = useControllers(controllers, current => current.getRulesController().issueCollection.getIssues().length);
+
+    const review = getReviewController(controllers);
+    useReviewComments(review);
+
+    const saved = form.getIsDirty() ? "Unsaved changes" : savedAt ? `Saved ${formatWhen(savedAt)}` : "Not saved yet";
+    const issues = checkedAt === undefined ? "Not checked" : issueCount === 0 ? "No issues" : `${issueCount} issue${issueCount === 1 ? "" : "s"}`;
+
+    return (
+        <footer className="f-status-bar">
+            <div className="f-status-bar__identity">
+                <span className="f-status-bar__name">{form.name}</span>
+                <FBadge variant={statusVariants[form.status]}>{describeStatus(form.status)}</FBadge>
+                <span className="f-status-bar__edition">Rev. {form.version}</span>
+                {reportNumber && <span className="f-status-bar__number">#{reportNumber}</span>}
+            </div>
+            <div className="f-status-bar__state">
+                <span className="f-status-bar__saved">{saved}</span>
+                <FButton id="status-bar-issues" variant="light" size="small" text={issues} onClick={onShowIssues} />
+                {hasReview && <FButton id="status-bar-review" variant="light" size="small" text={`${review.openCount} open`} onClick={onShowReview} />}
+                {onShowDetails && (
+                    <FButton id="status-bar-details" variant="light" size="small" onClick={onShowDetails}>
+                        <FIcon icon="info-circle" />
+                    </FButton>
+                )}
+            </div>
+        </footer>
+    );
+}

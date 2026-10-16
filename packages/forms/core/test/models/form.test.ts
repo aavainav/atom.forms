@@ -366,6 +366,11 @@ describe("FormModel.getLinkedPages", () => {
         expect(form.getLinkedPages(unitToUnit, form.getPagesFor(personPage)[0])).toEqual([]);
     });
 
+    /** A form that has a number says which of its fields holds it; a form in general has none. */
+    it("has no report number of its own", async () => {
+        expect((await createTestForm()).getReportNumber()).toBeUndefined();
+    });
+
     describe("migrate", () => {
         const form = new TestEditionForm();
 

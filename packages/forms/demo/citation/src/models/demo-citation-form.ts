@@ -48,6 +48,12 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
         return this.getCitationPageCollection().getPages<CitationPageModel>();
     }
 
+    /** The citation number in the header, which is shared, so the first page's is every page's; once the host has dealt one. */
+    public getReportNumber(): string | undefined {
+        const value = this.getCitationPages()[0]?.getHeaderSection().getCitationNumber().getValue();
+        return (Array.isArray(value) ? value[0] : value) || undefined;
+    }
+
     /** Retrieves the single notice page of the form. */
     public getNoticePage(): NoticePageModel {
         return this.getNoticePageCollection().getFirstPage<NoticePageModel>();

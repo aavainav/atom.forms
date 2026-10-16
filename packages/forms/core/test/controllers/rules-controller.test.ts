@@ -34,6 +34,27 @@ describe("RulesController", () => {
         form = await createTestForm();
     });
 
+    /** So a report with no issues can be told from one nobody has checked. */
+    it("says when the rules last ran, and nothing before they first do", () => {
+        const controller = rulesFor(form, new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]));
+        const before = Date.now();
+
+        expect(controller.checkedAt).toBeUndefined();
+
+        controller.validate();
+
+        expect(controller.checkedAt).toBeGreaterThanOrEqual(before);
+    });
+
+    it("forgets when the rules last ran once it is disposed", () => {
+        const controller = rulesFor(form, new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]));
+
+        controller.validate();
+        controller.dispose();
+
+        expect(controller.checkedAt).toBeUndefined();
+    });
+
     it("reports an issue for a field left empty", () => {
         const controller = rulesFor(form, new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]));
 

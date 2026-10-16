@@ -106,6 +106,7 @@ export class ReportViewerModule implements IModule {
             canShow: ({ form }) => reportViewerService.canExtractData(form)
         });
 
+        options.registerOption({ id: "details", title: "Report details", Component: lazy(() => import("./components/options").then(m => ({ default: m.DetailsOption }))) });
         options.registerOption({ id: "print", title: "Print", Component: lazy(() => import("@forms/printing").then(m => ({ default: m.PrintOption }))) });
         options.registerOption({ id: "day-night-mode", title: "Toggle day/night mode", Component: lazy(() => import("./components/options").then(m => ({ default: m.DayNightModeOption }))) });
 

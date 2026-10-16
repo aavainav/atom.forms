@@ -29,6 +29,13 @@ describe("DemoCitationFormModel", () => {
         expect((await createForm()).getCitationPages()[0].getHeaderSection().getCitationNumber().getValue()).toBe("");
     });
 
+    it("answers the citation number as its report number, once the host has dealt one", async () => {
+        const form = await createForm();
+
+        expect(form.getReportNumber()).toBeUndefined();
+        expect((await form.mapper.populate(form, { data: { headerCitationNumber: "DC-0042" } })).getReportNumber()).toBe("DC-0042");
+    });
+
     describe("its workflow", () => {
         const service = new WorkflowService();
 

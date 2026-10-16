@@ -203,6 +203,11 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
         return this.replacePages(pageDefinition, this.get<PageCollection>(pageDefinition).getPages<TPage>().map(map));
     }
 
+    /** The report number in the collision page's header, once the state has assigned it. */
+    public getReportNumber(): string | undefined {
+        return this.text(this.getCollisionPage().getHeaderSection().getReportNumber()) || undefined;
+    }
+
     /** Returns the form unchanged, since the state assigns the report number. */
     public setCrashNumber(): this {
         return this;

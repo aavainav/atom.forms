@@ -32,6 +32,13 @@ describe("DemoCrashFormModel", () => {
         expect(collision.getTime().getIsEnabled()).toBe(true);
     });
 
+    it("answers the header's report number as its report number, once the state has assigned it", async () => {
+        const form = await createForm();
+
+        expect(form.getReportNumber()).toBeUndefined();
+        expect((await form.mapper.populate(form, { data: { headerReportNumber: "DCR-2026-0042" } })).getReportNumber()).toBe("DCR-2026-0042");
+    });
+
     describe("ensurePageCount", () => {
         it("adds the pages a definition is short of, each one initialized", async () => {
             const form = await createForm();

@@ -23,9 +23,11 @@ import { NotificationManager } from "./notification";
 import { PanelManager } from "./panel";
 import { ReportViewerOptions } from "./report-viewer-options";
 import { ReviewManager } from "./review";
+import { StatusBar } from "./status-bar";
 import { WorkflowActions } from "./workflow";
+import { getPanelController } from "../controllers";
 import { useAuditWriter, useSessionSnapshots } from "../hooks";
-import { IExternalEditorService, IInitialForm, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService, ReportViewerOptionRuleOverrides } from "../services";
+import { IExternalEditorService, IInitialForm, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../services";
 
 /** What a host can reach through a ref on `ReportViewer`/`ReportViewerForm`; every member but `discardChanges` and `save` is a pure read. */
 export interface IReportViewerComponent {
@@ -63,16 +65,20 @@ interface IReportViewerFormProps {
     readonly role: ReportRole;
     /** Whether the options bar is rendered beneath the form. */
     readonly showOptions?: boolean;
+    /** Whether the status bar runs along the bottom of the viewer; on unless turned off. */
+    readonly showStatusBar?: boolean;
     /** Who is using the report: the audit records and the review comments are attributed to them. A reviewable form without one shows its comments but cannot add any. */
     readonly user?: IActor;
 }
 
 /** Renders a loaded form, owning the controllers that drive it. */
-export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewerFormProps>(function ReportViewerForm({ controllers, initialForm, dataManager, mode, optionRules, role, showOptions, user }, ref) {
+export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewerFormProps>(function ReportViewerForm({ controllers, initialForm, dataManager, mode, optionRules, role, showOptions, showStatusBar, user }, ref) {
     const externalEditorService = useService<IExternalEditorService>(IExternalEditorService);
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
+    const reviewService = useService<IReviewService>(IReviewService);
+    const validationService = useService<IValidationService>(IValidationService);
 
     const ownedControllers = useMemo(() => controllers ? undefined : new ControllerManager(), [controllers, initialForm]);
     const formControllers = controllers ?? ownedControllers!;
@@ -227,6 +233,18 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
             )}
             <WorkflowActions controllers={formControllers} dataManager={dataManager} user={user} />
             <initialForm.Component controllers={formControllers} />
+            {showStatusBar !== false && (
+                <StatusBar
+                    controllers={formControllers}
+                    hasReview={reportViewerService.canReview(controller.form, dataManager)}
+                    // offered where its option is, so a host that turns the details off turns this off too
+                    onShowDetails={reportViewerService.isOptionShown("details", reportViewerService.getOptionContext(formControllers, dataManager), optionRules)
+                        ? () => getPanelController(formControllers).toggle("details")
+                        : undefined}
+                    onShowIssues={() => validationService.validate(formControllers)}
+                    onShowReview={() => reviewService.togglePanel()}
+                />
+            )}
             {showOptions && (
                 <ReportViewerOptions
                     catalogItem={initialForm.catalogItem}

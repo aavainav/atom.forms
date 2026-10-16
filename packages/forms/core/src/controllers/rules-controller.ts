@@ -7,6 +7,8 @@ import { RuleIssueCollection } from "../validation/rule-issue-collection";
 import { RuleConstructor, RuleRegistry } from "../validation/rule-registry";
 
 export interface IRulesController extends IController {
+    /** When the rules last ran, in milliseconds since the epoch; undefined until they first do, so no issues can be told from none looked for. */
+    readonly checkedAt: number | undefined;
     /** The form model that this rules controller is associated with. */
     readonly form: FormModel<any>;
     /** The collection of issues for the form. */
@@ -29,6 +31,7 @@ export interface IRulesController extends IController {
 /** Manages a form's rules and issues, reading the form through the manager each time. */
 @RegisterController(ControllerKey.rules)
 export class RulesController extends Controller implements IRulesController {
+    public checkedAt: number | undefined = undefined;
     public issueCollection: RuleIssueCollection = new RuleIssueCollection();
 
     private _ruleCollection?: RuleCollection;
@@ -87,10 +90,12 @@ export class RulesController extends Controller implements IRulesController {
         }
 
         this.issueCollection = issueCollection;
+        this.checkedAt = Date.now();
         this.emitChanged();
     }
 
     public dispose(): void {
         this.issueCollection = new RuleIssueCollection();
+        this.checkedAt = undefined;
     }
 }

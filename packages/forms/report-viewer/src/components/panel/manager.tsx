@@ -6,6 +6,7 @@ import { ReviewContents } from "@forms/review";
 import { IViolationSelectorService } from "@forms/violations";
 
 import { ValidationContents } from "../validation";
+import { DetailsContents } from "./details-contents";
 import { getPanelController, PanelId } from "../../controllers";
 import { IModalService, IPresetSelectorService, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../../services";
 
@@ -87,6 +88,8 @@ export default function PanelManager({ catalogItem, controllers, dataManager, on
 
     const contents = (): React.ReactNode => {
         switch (openPanel) {
+            case "details":
+                return <DetailsContents controllers={controllers} onClose={close} />;
             case "presets":
                 return dataManager && <PresetsContents controllers={controllers} dataManager={dataManager} onClose={close} onError={onError} />;
             case "review":
