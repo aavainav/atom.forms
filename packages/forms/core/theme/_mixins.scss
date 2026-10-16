@@ -1,0 +1,5 @@
+// the ring a field draws around itself: where the officer is, or an issue on it, in the colour _theme.scss gives that
+// state for day and night. focus passes $important, so the ring of the field being typed in wins over its issue's
+@mixin glow($state, $important: false) {
+    box-shadow: 0 0 0 0.25rem var(--f-glow-#{$state}) if($important, !important, null);
+}

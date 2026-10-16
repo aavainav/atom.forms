@@ -1,5 +1,5 @@
 import React from "react";
-import { ISectionBinding, FCheckboxField, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import { ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { TrialHeaderSectionModel } from "../../models/trial-page/header-section";
 
@@ -18,12 +18,12 @@ export default function TrialHeaderSection({ binding }: ITrialHeaderSectionProps
             <FFormStackPanel direction="horizontal">
                 <FTextField field={section.getNotes()} width={588} borderEdges={[]} onChange={(value) => binding.setValue(section.notes, value)} />
             </FFormStackPanel>
-            <div className="border border-bottom-0 border-dark text-center">
+            <FBorder borderEdges={["top", "left", "right"]} textAlignment="center">
                 <FLabel fontSize="6" textAlignment="start">Form S-438 Rev.08/2017</FLabel>
                 <h4>UNIFORM TRAFFIC TICKET</h4>
                 <h6 className="mb-0">STATE OF SOUTH CAROLINA</h6>
                 <h6 className="mb-0">VERSUS</h6>
-            </div>
+            </FBorder>
         </FSection>
     );
 }

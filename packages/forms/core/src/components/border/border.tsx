@@ -1,12 +1,14 @@
 import React from "react";
 import { buildClasses } from "../../utils/class-names";
+import { getPaddingStyle, FPaddingSize, IFPadding } from "../../utils/spacing";
 
-/** A fill from the form's own palette; each colour has a day and a night value, so none glares in the dark. The values are the `$backgrounds` map in theme/components/_form-colors.scss. */
+/** A fill from the form's own palette; each colour has a day and a night value, so none glares in the dark. The values are the `$backgrounds` map in theme/_theme.scss. */
 export type FBorderBackground = "black" | "white" | "gray" | "primary" | "secondary" | "success" | "info" | "warning" | "danger";
 export type FBorderContentAlignment = "start" | "center" | "end" | "baseline" | "stretch";
 export type FBorderContentJustify = "start" | "center" | "end" | "between" | "around" | "evenly";
 export type FBorderEdge = "all" | "top" | "right" | "bottom" | "left";
 export type FBorderEdges = FBorderEdge | FBorderEdge[];
+export type FBorderTextAlignment = "start" | "center" | "end";
 export type FBorderVisibility = "visible" | "hidden";
 
 interface IFBorderProps {
@@ -22,6 +24,10 @@ interface IFBorderProps {
     readonly contentJustify?: FBorderContentJustify;
     /** Exact height in pixels. The content is stretched to fill this height rather than overflowing it. */
     readonly height?: number;
+    /** The space between the border and its content, in pixels. A bare size applies to all four sides. */
+    readonly padding?: FPaddingSize | IFPadding;
+    /** Aligns the text inside the box, as a heading or a notice centred under a border is. */
+    readonly textAlignment?: FBorderTextAlignment;
     /** Exact width in pixels. */
     readonly width?: number;
 }
@@ -45,11 +51,13 @@ export default function FBorder({
     contentAlignment, 
     contentJustify, 
     height, 
+    padding,
+    textAlignment,
     width, 
     children 
 }: React.PropsWithChildren<IFBorderProps>): React.JSX.Element {
     const edges = getBorderEdges(borderEdges);
-    const style: React.CSSProperties = {};
+    const style: React.CSSProperties = { ...getPaddingStyle(undefined, padding) };
 
     if (width !== undefined) {
         style.width = width;
@@ -73,7 +81,8 @@ export default function FBorder({
             border === "visible" && edges.top ? "border-top" : "",
             border === "visible" && edges.right ? "border-end" : "",
             border === "visible" && edges.bottom ? "border-bottom" : "",
-            border === "visible" && edges.left ? "border-start" : ""
+            border === "visible" && edges.left ? "border-start" : "",
+            textAlignment ? `text-${textAlignment}` : ""
         )}>
             <div className={buildClasses("f-border__content", flexClass, justifyClass, alignClass)}>
                 {children}

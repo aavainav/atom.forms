@@ -1,5 +1,5 @@
 import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import { ISectionBinding, FBorder, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { FooterSectionModel } from "../../models/front-page/footer-section";
 
@@ -16,7 +16,7 @@ export default function FooterSection({ binding }: IFooterSectionProps): React.J
 
     return (
         <FSection>
-            <div className="row border border-dark border-bottom-0 p-3 g-0">
+            <FBorder borderEdges={["top", "left", "right"]} padding={16}>
                 <p className="text-uppercase" style={smallTextStyle}>
                     Present this summons to the trial court shown above <br />
                     be sure you understand from the arresting officer the exact time <br />
@@ -31,7 +31,7 @@ export default function FooterSection({ binding }: IFooterSectionProps): React.J
                     required by law to appear in court for certain offenses.
                 </p>
                 <p className="text-uppercase m-0" style={smallTextStyle}>See important information on the reverse side of this ticket.</p>
-            </div>
+            </FBorder>
             <FFormStackPanel direction="horizontal">
                 <FTextField field={section.getTicketNumber()} width={588} onChange={(value) => binding.setValue(section.ticketNumber, value)} />
             </FFormStackPanel>

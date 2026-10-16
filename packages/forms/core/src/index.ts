@@ -46,7 +46,7 @@ export { FWorkflowActions } from "./components/workflow-actions";
 
 export type { IAsyncOperation, IAsyncLoaderController } from "./components/async-loader";
 export type { FBadgeVariant } from "./components/badge";
-export type { FBorderBackground, FBorderEdge, FBorderEdges, FBorderVisibility } from "./components/border";
+export type { FBorderBackground, FBorderEdge, FBorderEdges, FBorderTextAlignment, FBorderVisibility } from "./components/border";
 export type { FButtonSize, FButtonStyle, FButtonType, FButtonVariant } from "./components/button";
 export type { FCheckboxType } from "./components/field-checkbox";
 export type { FControlBorderEdge, FControlBorderEdges, FControlBorderStyle, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextCase } from "./components/field-control";

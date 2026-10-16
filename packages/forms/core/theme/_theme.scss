@@ -1,9 +1,10 @@
 @use "sass:color";
 @use "sass:list";
-@use "../variables" as v;
+@use "./variables" as v;
 
-// the form's own colours, switched with the viewer's day/night theme; the page, its lines and its words draw with these
-// rather than bootstrap's body colours or fixed classes, so they change together
+// everything that differs between day and night lives here: the form's own colours as custom properties, set once for
+// each theme, and the night values of the bootstrap components the theme's colours would make glare or vanish. a
+// component reads var(--f-...) and carries no [data-bs-theme] selector of its own, so what changes at night is this file
 
 // each name's fill, (day, night): a black or white fill gives way to the page at night; a theme colour keeps a faint tint.
 // the names are FBorderBackground's, in border.tsx
@@ -40,6 +41,14 @@ $texts: (
     --f-page-bg: #fff;
     --f-page-text: #{v.$dark};
     --f-watermark: #{v.$watermark-color};
+    // a wash over something on the page that can be clicked, as the pointer reaches it
+    --f-page-hover: rgba(0, 0, 0, 0.03);
+    // a comment marker once every comment on its field is resolved
+    --f-comment-resolved: #{v.$secondary};
+    // the ring around a field: where the officer is, and what is wrong with it
+    --f-glow-focus: #{color.change(v.$primary, $alpha: 0.25)};
+    --f-glow-invalid: #{color.change(v.$danger, $alpha: 0.25)};
+    --f-glow-warning: #{color.change(v.$warning, $alpha: 0.5)};
 
     @each $name, $pair in $backgrounds {
         --f-bg-#{$name}: #{list.nth($pair, 1)};
@@ -55,6 +64,14 @@ $texts: (
     --f-page-bg: #{v.$dark};
     --f-page-text: #dee2e6;
     --f-watermark: rgba(255, 255, 255, 0.12);
+    --f-page-hover: rgba(255, 255, 255, 0.05);
+    // navy barely shows on the dark page
+    --f-comment-resolved: #{color.mix(#fff, v.$secondary, 40%)};
+    // a soft teal, easy on the eyes and unlike the warning's amber; the issues a little stronger, as a faint tint barely
+    // shows on the dark page
+    --f-glow-focus: rgba(95, 211, 196, 0.45);
+    --f-glow-invalid: #{color.change(v.$danger, $alpha: 0.45)};
+    --f-glow-warning: #{color.change(v.$warning, $alpha: 0.5)};
 
     @each $name, $pair in $backgrounds {
         --f-bg-#{$name}: #{list.nth($pair, 2)};
@@ -62,6 +79,30 @@ $texts: (
 
     @each $name, $pair in $texts {
         --f-text-#{$name}: #{list.nth($pair, 2)};
+    }
+
+    // a light button is a quiet one: the options bar, Save, Add Page. bootstrap's stays near-white, which glares, so it
+    // takes a faint lift of the dark instead. bootstrap draws a button from these variables, so every light button follows
+    .btn-light {
+        --bs-btn-color: #dee2e6;
+        --bs-btn-bg: rgba(255, 255, 255, 0.06);
+        --bs-btn-border-color: transparent;
+        --bs-btn-hover-color: #fff;
+        --bs-btn-hover-bg: rgba(255, 255, 255, 0.12);
+        --bs-btn-hover-border-color: transparent;
+        --bs-btn-active-color: #fff;
+        --bs-btn-active-bg: rgba(255, 255, 255, 0.16);
+        --bs-btn-active-border-color: transparent;
+        --bs-btn-disabled-color: #adb5bd;
+        --bs-btn-disabled-bg: rgba(255, 255, 255, 0.04);
+        --bs-btn-disabled-border-color: transparent;
+    }
+
+    // the theme's secondary is a navy, which bootstrap's text-secondary draws in both modes: text drawn in it -- every
+    // icon by default, and the form header's title -- takes the palette's night secondary. scoped to the utility, so
+    // secondary backgrounds and badges keep their own colours
+    .text-secondary {
+        --bs-secondary-rgb: 206, 212, 218;
     }
 }
 

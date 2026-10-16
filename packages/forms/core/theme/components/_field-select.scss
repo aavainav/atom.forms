@@ -1,4 +1,4 @@
-@use "sass:color";
+@use "../mixins" as m;
 @use "../variables";
 
 .f-field-select {
@@ -27,21 +27,17 @@
         background-image: none;
     }
 
-    .f-field-select__toggle:active {
-        box-shadow: 0 0 0 0.25rem color.change(variables.$primary, $alpha: 0.25) !important;
-    }
-
-    .f-field-select__toggle:focus {
-        box-shadow: 0 0 0 0.25rem color.change(variables.$primary, $alpha: 0.25) !important;
+    .f-field-select__toggle:is(:focus, :active) {
+        @include m.glow(focus, $important: true);
     }
 
     // the toggle has no border of its own, so an issue shows as a glow around it, as an input's does
     .f-field-select__toggle.is-invalid {
-        box-shadow: 0 0 0 0.25rem color.change(variables.$danger, $alpha: 0.25);
+        @include m.glow(invalid);
     }
 
     .f-field-select__toggle.is-warning {
-        box-shadow: 0 0 0 0.25rem color.change(variables.$warning, $alpha: 0.5);
+        @include m.glow(warning);
     }
 }
 

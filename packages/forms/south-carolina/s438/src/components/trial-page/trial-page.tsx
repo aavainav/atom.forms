@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IPageBinding, FDropzone } from "@forms/core";
+import { IControllerManager, IPageBinding, FBorder, FDropzone } from "@forms/core";
 
 import { TrialPageModel } from "../../models/trial-page/trial-page";
 import { TrialPageOwnerDropzone } from "../../models/trial-page/dropzones/trial-page-owner-dropzone";
@@ -60,11 +60,9 @@ export default function TrialPage({ controllers, binding }: ITrialPageProps): Re
             >
                 <TrialOwnerSection binding={binding.getSection(trialPage.ownerSection)} />
             </FDropzone>
-            <div className="row g-0">
-                <div className="col-12 text-center border border-dark border-bottom-0">
-                    <small className="fw-bold">YOU ARE SUMMONED TO APPEAR BEFORE THE TRIAL COURT</small>
-                </div>
-            </div>
+            <FBorder borderEdges={["top", "left", "right"]} textAlignment="center">
+                <small className="fw-bold">YOU ARE SUMMONED TO APPEAR BEFORE THE TRIAL COURT</small>
+            </FBorder>
             <TrialCourtSection binding={binding.getSection(trialPage.courtSection)} />
             <FDropzone
                 binding={binding}

@@ -4,7 +4,7 @@ import { getMarginStyle, getPaddingStyle, FMarginSize, FPaddingSize, IFMargin, I
 
 export type FLabelSize = "1" | "2" | "3" | "4" | "5" | "6";
 export type FLabelTextAlignment = "start" | "center" | "end";
-/** A text colour from the form's own palette; each colour has a day and a night value, so all stay readable. The values are the `$texts` map in theme/components/_form-colors.scss. */
+/** A text colour from the form's own palette; each colour has a day and a night value, so all stay readable. The values are the `$texts` map in theme/_theme.scss. */
 export type FLabelTextColor = "black" | "white" | "gray" | "primary" | "secondary" | "success" | "info" | "warning" | "danger";
 
 interface IFLabelProps {

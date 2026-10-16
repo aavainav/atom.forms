@@ -17,13 +17,14 @@
     $link-decoration: v.$link-decoration,
     $min-contrast-ratio: v.$min-contrast-ratio,
     $tooltip-bg: v.$tooltip-bg,
+    $tooltip-color: v.$tooltip-color,
     // an issue shows as a glow; the icon took room the text needs in a narrow box
     $enable-validation-icons: false
 );
 
 @use "bootstrap-icons/font/bootstrap-icons.css";
 
-@use "./components/form-colors";
+@use "./theme";
 @use "./components/badge";
 @use "./components/border";
 @use "./components/code";

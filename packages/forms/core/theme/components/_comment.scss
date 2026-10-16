@@ -27,7 +27,7 @@
 
 // every comment on it has been dealt with
 .f-comment-marker--commented:not(.f-comment-marker--open) {
-    background: variables.$secondary;
+    background: var(--f-comment-resolved);
 }
 
 .f-comment-marker--open {

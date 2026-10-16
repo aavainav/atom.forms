@@ -70,6 +70,20 @@ describe("FBorder", () => {
         expect(markup).not.toContain("bg-");
     });
 
+    /** A bare size pads all four sides. */
+    it("pads its content by the pixels it is given", () => {
+        const markup = render({ padding: 16 });
+
+        expect(markup).toContain("padding-top:16px");
+        expect(markup).toContain("padding-bottom:16px");
+        expect(render({ padding: { top: 4 } })).toContain("padding-top:4px");
+    });
+
+    it("aligns its text when told to, and not otherwise", () => {
+        expect(render({ textAlignment: "center" })).toContain("text-center");
+        expect(render()).not.toContain("text-center");
+    });
+
     it("lays its content out as a flex row when it is aligned or justified, and not otherwise", () => {
         expect(render()).not.toContain("d-flex");
         expect(render({ contentAlignment: "center" })).toContain("d-flex align-items-center");

@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IPageBinding, FDropzone } from "@forms/core";
+import { IControllerManager, IPageBinding, FBorder, FDropzone } from "@forms/core";
 
 import { FrontPageModel } from "../../models/front-page/front-page";
 import { FrontPageOwnerDropzone } from "../../models/front-page/dropzones/front-page-owner-dropzone";
@@ -67,11 +67,9 @@ export default function FrontPage({ controllers, binding }: IFrontPageProps): Re
             >
                 <OwnerSection binding={binding.getSection(frontPage.ownerSection)} />
             </FDropzone>
-            <div className="row g-0">
-                <div className="col-12 text-center border border-dark border-bottom-0">
-                    <small className="fw-bold">YOU ARE SUMMONED TO APPEAR BEFORE THE TRIAL COURT</small>
-                </div>
-            </div>
+            <FBorder borderEdges={["top", "left", "right"]} textAlignment="center">
+                <small className="fw-bold">YOU ARE SUMMONED TO APPEAR BEFORE THE TRIAL COURT</small>
+            </FBorder>
             <CourtSection binding={binding.getSection(frontPage.courtSection)} />
             <ViolationLocationSection binding={binding.getSection(frontPage.violationLocationSection)} />
             <ArrestingOfficerSection binding={binding.getSection(frontPage.arrestingOfficerSection)} />

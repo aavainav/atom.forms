@@ -55,7 +55,7 @@ FormModel      ── PageCollection ── PageModel ── SectionModel ──
 | [src/mapping/](src/mapping/) | `FormMapper` base and the `FieldMapper` it extends, which holds `read` and `write` alone -- the base of a page mapper, for a form that maps a page at a time so an edition can swap one page's mapper -- `IPopulateData` (`data`, `readOnlyFields?`, `status?`, `workflow?`)/`ReadOnlyFields`, and the common `ICrash` / `IReportData` contracts. `read` and `write` mirror each other — target first, key named once — so every field a mapper writes is lockable by threading `populate`'s optional `readOnlyFields` through its section methods. |
 | [src/components/](src/components/) | The `F*` components. See below. |
 | [src/utils/](src/utils/) | `withChanges` (`clone.ts`), `buildClasses`, `useDisposables`, `IFilterable`, `Mutable`, `setOptionWithDependents`, and the date and time formats a form stamps its own boxes with: `formatIsoDate` (`YYYY-MM-DD`), `formatUsDate` (`MM/DD/YYYY`) -- the two orders `DateRangeFieldRule` parses -- `formatMilitaryTime` (`HHmm`) and `militaryTimePattern`, which a time box's rule checks it against -- and `parseFormDate`, which reads either date order back, for `DateRangeFieldRule` and `DateComparisonRule` alike. |
-| [theme/](theme/) | SCSS. `theme/_main.scss` is the entry a host imports. |
+| [theme/](theme/) | SCSS. `theme/_main.scss` is the entry a host imports. **A Bootstrap setting only applies if `_main.scss` passes it** in its `@use "bootstrap/scss/bootstrap" with (...)`: declaring a same-named variable in `_variables.scss` does nothing on its own, which is how the font size, weight and link settings once sat there unused. |
 | [test/](test/) | Vitest suites, mirroring `src/`. [test/fixtures/](test/fixtures/) holds the in-memory form and the fake rule context. Outside `tsconfig.json`'s `include`, so `tsc -b` never sees it. |
 
 ## Field models
@@ -435,7 +435,7 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
   `f-border--{name}` or `f-label--{name}` class reading a token with a day and a night value, so none glares or vanishes at
   night. A black or white fill gives way to the page at night, a theme colour keeps a faint tint, and text turns light
   enough to read. Any `background` adds `f-border--filled`, whose `print-color-adjust: exact` keeps the fill on paper.
-  **Adding a colour** is a `(day, night)` pair in the `$backgrounds` or `$texts` map in `_form-colors.scss`, which
+  **Adding a colour** is a `(day, night)` pair in the `$backgrounds` or `$texts` map in `theme/_theme.scss`, which
   generates the token and the class, and the name in `FBorderBackground` or `FLabelTextColor` -- both, or it compiles and
   draws nothing.
 - `FWorkflowActions` renders an icon button (its `transition.icon`, no text) for each `IAvailableTransition` it is
@@ -525,7 +525,8 @@ animation must not be disabled under `prefers-reduced-motion`, or nothing would 
 `duration` shows no bar and never closes on its own.
 
 **The form has its own colours, which follow the day/night theme**
-([theme/components/_form-colors.scss](theme/components/_form-colors.scss)): `--f-page-bg`, `--f-page-text` (lines,
+([theme/_theme.scss](theme/_theme.scss)) -- **the one file for everything that differs between day and night**; no
+component stylesheet carries a `[data-bs-theme]` selector, it reads the tokens: `--f-page-bg`, `--f-page-text` (lines,
 field labels, what is typed), `--f-watermark`, and the palette's `--f-bg-{name}` and `--f-text-{name}`, each set for
 `[data-bs-theme="light"]` and `[data-bs-theme="dark"]`. At night the page is `$dark`, so an officer writing in the
 dark is not looking at a block of white. The form's lines are the page's text colour because `.f-page`, `.f-border` and
@@ -533,6 +534,18 @@ dark is not looking at a block of white. The form's lines are the page's text co
 a form part; paint it from the tokens. **A print is always day**: `FPageCollection`'s print layout carries
 `data-bs-theme="light"`, and Bootstrap nests colour modes, so paper comes out white with black lines and bands whatever
 the screen is set to. (A page printed straight from the browser, without the viewer's Print, is not covered.)
+
+**A field's ring is drawn once**: `theme/_mixins.scss`'s `glow($state)` is the only `box-shadow` a field uses, for
+`focus` (blue by day, a soft teal at night, unlike the warning's amber), `invalid` and `warning`, each a `--f-glow-*`
+token in `_theme.scss`. Focus passes `$important: true`, so the ring of the field being typed in wins over its issue's.
+Input, select, textarea and external field each keep their own selectors and call it.
+
+**Two of Bootstrap's own colours are given a night value**, since the theme's would glare or vanish on the dark page:
+`btn-light`, every quiet button from the options bar to Add Page, takes a
+faint lift of the dark through Bootstrap's `--bs-btn-*` variables; and `text-secondary`,
+which draws every `FIcon` by default and the form header's title in the theme's navy, takes a light slate. Both are
+scoped to the class, so secondary badges and backgrounds keep their colours; both sit in `_theme.scss`'s dark block. The tooltip's text is fixed
+(`$tooltip-color`), as its navy background is: Bootstrap's default text is the page background, which turns dark at night.
 
 **`FPage` also auto-fits itself to whatever width it's given**, since every state form's page is a fixed pixel width
 (`.f-page.f-page--crash { width: 1024px !important; }` etc. in `theme/components/_page.scss`) built to match the printed
@@ -626,7 +639,9 @@ name to its base constructor. Written out rather than taken from `YourRule.name`
 the registry throws when a different class claims a name already taken. Give it a `static readonly defaultMessage`, export the class and its interface from `index.ts`.
 
 **Add a component**: `src/components/<name>/<name>.tsx` + `index.ts`, export from `src/index.ts`, add
-`theme/components/_<name>.scss` and reference it from `theme/_main.scss` if it needs styles.
+`theme/components/_<name>.scss` and reference it from `theme/_main.scss` if it needs styles. A colour that should
+differ at night is a token set in both blocks of `theme/_theme.scss` and read with `var(--f-...)`, never a
+`[data-bs-theme]` rule in the component's own file.
 
 **Clear a dependent select when its parent changes**: use `setOptionWithDependents(binding, parentField,
 [dependentFields])` — it moves both in a single update.

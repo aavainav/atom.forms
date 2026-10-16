@@ -1,4 +1,6 @@
 import React from "react";
+import { FBorder } from "@forms/core";
+
 import { NoticePageModel } from "../../models/notice-page/notice-page";
 
 interface INoticePageProps {
@@ -10,7 +12,7 @@ interface INoticePageProps {
 export default function NoticePage(_props: INoticePageProps): React.JSX.Element {
     return (
         <div>
-            <div className="border border-dark p-3">
+            <FBorder padding={16}>
                 <h6 className="text-center">NOTICE</h6>
                 <p className="text-uppercase">
                     The primary aim of traffic law enforcement is to reduce traffic accidents, injuries and deaths through fair, impartial, and reasonable
@@ -61,7 +63,7 @@ export default function NoticePage(_props: INoticePageProps): React.JSX.Element 
                     home state's Motor Vehicle Division will be notified to suspend your license until you have cleared this matter with the trial court.
                     Additionally, a willful failure to appear or post bond is punishable as a separate offense by a fine up to $200.00 or imprisonment for up to 30 days.
                 </p>
-            </div>
+            </FBorder>
         </div>
     );
 }
