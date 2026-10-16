@@ -1,0 +1,70 @@
+@use "../variables";
+
+// one continuous line behind every dot, so the entries read as one history
+.f-timeline {
+    position: relative;
+}
+
+.f-timeline::before {
+    background: var(--bs-border-color);
+    bottom: 0.375rem;
+    content: "";
+    left: 0.312rem;
+    position: absolute;
+    top: 0.375rem;
+    width: 1px;
+}
+
+.f-timeline__entry {
+    padding: 0.25rem 0 0.75rem 1.5rem;
+    position: relative;
+}
+
+.f-timeline__entry::before {
+    border-radius: 50%;
+    content: "";
+    height: 0.625rem;
+    left: 0;
+    position: absolute;
+    top: 0.45rem;
+    width: 0.625rem;
+}
+
+@each $variant in (primary, secondary, success, info, warning, danger) {
+    .f-timeline__entry--#{$variant}::before {
+        background: var(--bs-#{$variant});
+    }
+}
+
+// a heading sits on the line's side of the page, with the page behind it, so it breaks the line
+.f-timeline__heading {
+    background: var(--bs-body-bg);
+    color: var(--bs-secondary-color);
+    font-size: variables.$font-size-sm;
+    font-weight: bold;
+    padding: 0.5rem 0;
+    position: relative;
+    text-transform: uppercase;
+}
+
+.f-timeline__header {
+    align-items: baseline;
+    display: flex;
+    gap: 0.5rem;
+    justify-content: space-between;
+}
+
+.f-timeline__title {
+    font-weight: bold;
+}
+
+.f-timeline__byline,
+.f-timeline__time {
+    color: var(--bs-secondary-color);
+    font-size: variables.$font-size-sm;
+}
+
+.f-timeline__body {
+    font-size: variables.$font-size-sm;
+    margin-top: 0.125rem;
+}

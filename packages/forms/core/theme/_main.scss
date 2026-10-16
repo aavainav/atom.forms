@@ -25,6 +25,7 @@
 @use "bootstrap-icons/font/bootstrap-icons.css";
 
 @use "./theme";
+@use "./components/audit";
 @use "./components/badge";
 @use "./components/border";
 @use "./components/code";
@@ -47,5 +48,6 @@
 @use "./components/print";
 @use "./components/report-viewer";
 @use "./components/status-bar";
+@use "./components/timeline";
 @use "./components/toolbar";
 @use "./components/watermark";

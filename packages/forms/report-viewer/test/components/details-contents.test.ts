@@ -13,14 +13,14 @@ import { WorkflowFakeForm } from "../fixtures/workflow-form";
 const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
 
 /** The details over a form in a real controller manager, started as a new report so the audit records it. */
-function mount(form: FormModel<any> = fakeForm()) {
+function mount(form: FormModel<any> = fakeForm(), onShowHistory?: () => void) {
     const controllers = new ControllerManager();
     controllers.setUser({ id: "fry", name: "Philip J. Fry" });
     controllers.setArrival({ kind: "started", formId: form.id ?? "", reason: "new" });
     controllers.loadForm(form);
 
     const onClose = vi.fn();
-    const { container } = mountElement(createElement(DetailsContents, { controllers, onClose }));
+    const { container } = mountElement(createElement(DetailsContents, { controllers, onClose, onShowHistory }));
 
     /** A row's value, by its label. */
     const row = (label: string): string | undefined => Array.from(container.querySelectorAll(".f-details__row"))
@@ -70,6 +70,22 @@ describe("DetailsContents", () => {
 
             expect(value).toContain("Lt. Osei, reviewer");
             expect(value).toContain("“Plate state does not match.”");
+        });
+    });
+
+    describe("the full history", () => {
+        it("is offered only where whoever mounts the details can open it", () => {
+            expect(mount(fakeForm(), vi.fn()).container.querySelector("#details-full-history")).not.toBeNull();
+            expect(mount().container.querySelector("#details-full-history")).toBeNull();
+        });
+
+        it("opens when its link is pressed", () => {
+            const onShowHistory = vi.fn();
+            const { container } = mount(fakeForm(), onShowHistory);
+
+            act(() => container.querySelector<HTMLButtonElement>("#details-full-history")!.click());
+
+            expect(onShowHistory).toHaveBeenCalledOnce();
         });
     });
 

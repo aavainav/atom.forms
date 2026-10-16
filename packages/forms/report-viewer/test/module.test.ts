@@ -45,6 +45,7 @@ describe("the report viewer's own options", () => {
         void new ReportViewerModule().configure({ next: async () => { }, services } as never);
 
         expect(Object.fromEntries(registered.map(option => [option.id, option.group]))).toEqual({
+            audit: "report",
             "day-night-mode": "display",
             details: "report",
             "new-form": "report",
@@ -58,24 +59,24 @@ describe("the report viewer's own options", () => {
     });
 
     it("offers an author the draft's tools and a new form, leaving review until there is a comment", () => {
-        expect(shown()).toEqual(["validate", "presets", "new-form", "details", "print", "day-night-mode"]);
-        expect(shown({ comments: [comment] })).toEqual(["validate", "review", "presets", "new-form", "details", "print", "day-night-mode"]);
+        expect(shown()).toEqual(["validate", "presets", "new-form", "details", "audit", "print", "day-night-mode"]);
+        expect(shown({ comments: [comment] })).toEqual(["validate", "review", "presets", "new-form", "details", "audit", "print", "day-night-mode"]);
     });
 
     it("offers a reviewer review before there is a comment, but not presets or a new form", () => {
-        expect(shown({ role: "reviewer" })).toEqual(["validate", "review", "details", "print", "day-night-mode"]);
+        expect(shown({ role: "reviewer" })).toEqual(["validate", "review", "details", "audit", "print", "day-night-mode"]);
     });
 
     it("offers a viewer validation, the details, printing and the theme only", () => {
-        expect(shown({ comments: [comment], role: "viewer" })).toEqual(["validate", "details", "print", "day-night-mode"]);
+        expect(shown({ comments: [comment], role: "viewer" })).toEqual(["validate", "details", "audit", "print", "day-night-mode"]);
     });
 
     it("offers violations on a citation and review only on a crash report", () => {
-        expect(shown({ role: "reviewer", type: "citation" })).toEqual(["validate", "violations", "details", "print", "day-night-mode"]);
+        expect(shown({ role: "reviewer", type: "citation" })).toEqual(["validate", "violations", "details", "audit", "print", "day-night-mode"]);
     });
 
     it("offers only what does not change the report once it is past draft", () => {
-        expect(shown({ status: "issued", type: "citation" })).toEqual(["new-form", "details", "print", "day-night-mode"]);
+        expect(shown({ status: "issued", type: "citation" })).toEqual(["new-form", "details", "audit", "print", "day-night-mode"]);
     });
 
     it("offers the report data only once a host turns it on", () => {

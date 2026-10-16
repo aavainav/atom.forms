@@ -1,7 +1,7 @@
 import { IControllerManager, ISnapshotController, Controller, RegisterController } from "@forms/core";
 
 /** The side panels the report viewer offers; at most one is open. */
-export type PanelId = "details" | "presets" | "review" | "validation" | "violations";
+export type PanelId = "audit" | "details" | "presets" | "review" | "validation" | "violations";
 
 declare module "@forms/core" {
     interface IControllerSnapshotMap {

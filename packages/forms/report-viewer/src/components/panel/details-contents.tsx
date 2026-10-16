@@ -1,6 +1,6 @@
 import React from "react";
 import { getAuditController } from "@forms/audit";
-import { describeRole, useControllers, useForm, FBadge, FListGroup, FListGroupHeading, FListGroupItem, FOffCanvas, IControllerManager } from "@forms/core";
+import { describeRole, useControllers, useForm, FBadge, FButton, FListGroup, FListGroupHeading, FListGroupItem, FOffCanvas, IControllerManager } from "@forms/core";
 import { getReviewController, useReviewComments } from "@forms/review";
 
 import { describeStatus, formatWhen, statusVariants } from "../status-bar/report-status";
@@ -10,6 +10,8 @@ interface IDetailsContentsProps {
     readonly controllers: IControllerManager;
     /** Closes the panel the contents are in. */
     readonly onClose: () => void;
+    /** Opens the report's full history; the link is left out without it. */
+    readonly onShowHistory?: () => void;
 }
 
 interface IDetailRowProps {
@@ -28,7 +30,7 @@ const DetailRow = ({ label, children }: React.PropsWithChildren<IDetailRowProps>
 );
 
 /** Everything about the report in one place: what it is, what has been done to it, how it was brought forward, and how it stands. Whoever mounts it supplies the off-canvas around it. */
-export function DetailsContents({ controllers, onClose }: IDetailsContentsProps): React.JSX.Element {
+export function DetailsContents({ controllers, onClose, onShowHistory }: IDetailsContentsProps): React.JSX.Element {
     const form = useForm(controllers.getFormController());
     const reportNumber = form.getReportNumber();
 
@@ -70,6 +72,11 @@ export function DetailsContents({ controllers, onClose }: IDetailsContentsProps)
                     ))}
                     {!created && !lastSaved && form.history.length === 0 && (
                         <FListGroupItem><span className="text-muted fst-italic">Nothing recorded yet.</span></FListGroupItem>
+                    )}
+                    {onShowHistory && (
+                        <FListGroupItem>
+                            <FButton id="details-full-history" variant="link" size="small" text="Full history" onClick={onShowHistory} />
+                        </FListGroupItem>
                     )}
 
                     {migration.isMigrated && (

@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useService } from "@common/react";
+import { AuditContents } from "@forms/audit";
 import { IResolvedFormCatalogItem } from "@forms/catalog";
 import { useControllers, FLoadingIndicator, FOffCanvas, IControllerManager, IRuleIssue } from "@forms/core";
 import { ReviewContents } from "@forms/review";
@@ -88,8 +89,10 @@ export default function PanelManager({ catalogItem, controllers, dataManager, on
 
     const contents = (): React.ReactNode => {
         switch (openPanel) {
+            case "audit":
+                return <AuditContents controllers={controllers} onClose={close} />;
             case "details":
-                return <DetailsContents controllers={controllers} onClose={close} />;
+                return <DetailsContents controllers={controllers} onClose={close} onShowHistory={canOffer("audit") ? () => panel.show("audit") : undefined} />;
             case "presets":
                 return dataManager && <PresetsContents controllers={controllers} dataManager={dataManager} onClose={close} onError={onError} />;
             case "review":

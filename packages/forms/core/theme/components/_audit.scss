@@ -1,0 +1,22 @@
+// the history panel's category toggles, in a row that wraps
+.f-audit__categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+}
+
+.f-audit__fields {
+    color: var(--bs-secondary-color);
+    font-family: var(--bs-font-monospace);
+    word-break: break-word;
+}
+
+.f-audit__fields ul {
+    margin: 0.25rem 0 0;
+    padding-inline-start: 1.25rem;
+}
+
+.f-audit__note {
+    font-style: italic;
+}

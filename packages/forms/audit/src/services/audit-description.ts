@@ -1,6 +1,7 @@
+import { FormStatus } from "@forms/core";
 import { createService, Singleton } from "@shrub/core";
 
-import { AuditDescriber, AuditRecord, AuditRecordDetailKind, AuditRecordOf, IAuditRecordDescription } from "../models";
+import { AuditDescriber, AuditRecord, AuditRecordDetailKind, AuditRecordOf, AuditTone, IAuditRecordDescription } from "../models";
 
 export const IAuditDescriptionService = createService<IAuditDescriptionService>("forms-audit-description-service");
 
@@ -31,9 +32,9 @@ export class AuditDescriptionService implements IAuditDescriptionService {
         // where the report stands
         this.register("form-started", ({ template }) => ({ category: "workflow", title: "Started the report", detail: template && `From the ${template} template` }));
         this.register("saved", () => ({ category: "workflow", title: "Saved" }));
-        this.register("save-failed", () => ({ category: "workflow", title: "Save failed" }));
-        this.register("status-changed", ({ from, to }) => ({ category: "workflow", title: "Status changed", detail: this.describeMove(from, to) }));
-        this.register("workflow-transition", ({ from, note, to, transition }) => ({ category: "workflow", title: this.capitalize(this.toWords(transition)), detail: this.describeMove(from, to), note }));
+        this.register("save-failed", () => ({ category: "workflow", title: "Save failed", tone: "negative" }));
+        this.register("status-changed", ({ from, to }) => ({ category: "workflow", title: "Status changed", detail: this.describeMove(from, to), tone: this.toneOf(to) }));
+        this.register("workflow-transition", ({ from, note, to, transition }) => ({ category: "workflow", title: this.capitalize(this.toWords(transition)), detail: this.describeMove(from, to), note, tone: this.toneOf(to) }));
 
         this.register("validated", ({ fields, issueCount }) => ({ category: "checks", title: issueCount ? `Checked: ${this.count(issueCount, "issue")}` : "Checked: no issues", fields }));
 
@@ -90,6 +91,21 @@ export class AuditDescriptionService implements IAuditDescriptionService {
 
     private describePage(page: string, pageOrdinal: number): string {
         return `${this.capitalize(this.toWords(page))} ${pageOrdinal + 1}`;
+    }
+
+    /** How a move to the status reads: accepted is positive, turned back or ended is negative, anything between is neither. */
+    private toneOf(status: FormStatus): AuditTone | undefined {
+        switch (status) {
+            case "approved":
+            case "issued":
+                return "positive";
+            case "canceled":
+            case "rejected":
+            case "voided":
+                return "negative";
+            default:
+                return undefined;
+        }
     }
 
     /** "inReview" and "session-restored" both read as words. */

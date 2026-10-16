@@ -114,6 +114,26 @@ describe("PanelManager", () => {
         expect(showing()).toBe("Report details");
     });
 
+    it("shows the report's history when its panel is opened", async () => {
+        const { controllers, opened, showing } = mount();
+
+        act(() => getPanelController(controllers).show("audit"));
+        await opened("History");
+
+        expect(showing()).toBe("History");
+    });
+
+    it("goes from the details to the full history", async () => {
+        const { container, controllers, opened, showing } = mount();
+
+        act(() => getPanelController(controllers).show("details"));
+        await opened("Report details");
+        act(() => container.querySelector<HTMLButtonElement>("#details-full-history")!.click());
+        await opened("History");
+
+        expect(showing()).toBe("History");
+    });
+
     it("opens the presets panel when its option asks", async () => {
         const { opened, presetSelector, showing } = mount();
 

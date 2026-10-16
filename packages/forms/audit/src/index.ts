@@ -1,3 +1,4 @@
+export * from "./components";
 export * from "./module";
 export * from "./services";
 
@@ -7,4 +8,4 @@ export type { IAuditController } from "./controllers";
 
 export { useAuditRecorder } from "./hooks";
 
-export type { AuditCategory, AuditDescriber, AuditRecord, AuditRecordDetail, AuditRecordDetailKind, AuditRecordOf, IAuditFormIdentity, IAuditRecordBase, IAuditRecordDescription, IPresetSkip, SessionDiscardReason } from "./models";
+export type { AuditCategory, AuditDescriber, AuditRecord, AuditRecordDetail, AuditRecordDetailKind, AuditRecordOf, AuditTone, IAuditFormIdentity, IAuditRecordBase, IAuditRecordDescription, IPresetSkip, SessionDiscardReason } from "./models";

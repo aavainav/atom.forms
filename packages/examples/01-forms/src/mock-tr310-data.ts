@@ -1,12 +1,26 @@
 import { ITR310Data } from "@forms/tr310";
 
+/** The diagram of the full record: unit 2 running into the back of unit 1 at the signal, drawn as a sketch pad would leave it. */
+const fullDiagram = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160">`
+    + `<rect width="320" height="160" fill="#fff"/>`
+    + `<rect x="0" y="50" width="320" height="60" fill="#e9ecef"/>`
+    + `<line x1="0" y1="80" x2="320" y2="80" stroke="#adb5bd" stroke-dasharray="10 8"/>`
+    + `<rect x="170" y="86" width="44" height="20" rx="3" fill="none" stroke="#212529" stroke-width="2"/>`
+    + `<text x="192" y="100" font-size="11" text-anchor="middle">1</text>`
+    + `<rect x="118" y="86" width="48" height="20" rx="3" fill="none" stroke="#212529" stroke-width="2"/>`
+    + `<text x="142" y="100" font-size="11" text-anchor="middle">2</text>`
+    + `<path d="M60 96 H110" stroke="#212529" stroke-width="2" marker-end="url(#a)"/>`
+    + `<defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z"/></marker></defs>`
+    + `<text x="160" y="140" font-size="11" text-anchor="middle">Gervais St, eastbound</text>`
+    + `</svg>`;
+
 /** Mock TR-310 records, keyed by `?record=`: `full` is a two-unit collision with three people, `minimal` one of each; dates are `YYYY-MM-DD`. */
 export const mockTR310Records: Record<string, ITR310Data> = {
     full: {
         headerPageNumber: "1",
         headerPageCount: "4",
         headerVersion: "1",
-        headerUnitCount: 3,
+        headerUnitCount: 2,
         headerCrashReportNumber: "2026-0004-001947",
         headerOfficerNotified: "07:41",
         headerOfficerArrived: "07:52",
@@ -89,16 +103,19 @@ export const mockTR310Records: Record<string, ITR310Data> = {
         collisionOfficerName: "A Vainavicz",
         collisionOfficerRank: "SGT",
         collisionOfficerCjaNumber: "0000",
-        collisionOfficerJurisdiction: "0004 / South Carolina Police Department",
+        collisionOfficerJurisdiction: "0004",
+        collisionOfficerInternalAgency: "2026-001947",
 
         narrativeHeaderInternalAgencyCode: "0004",
         narrativeHeaderCrashReportNumber: "2026-0004-001947",
         narrativeText: "Unit 1 was stopped at the signal on Gervais St facing east when Unit 2, travelling east behind it, "
-            + "failed to slow for the wet surface and struck Unit 1 in the rear. A pedestrian standing on the sidewalk was "
-            + "struck by debris and declined transport. Both units were driveable and cleared the roadway under their own power.",
+            + "failed to slow for the wet surface and struck Unit 1 in the rear. The passenger of Unit 1 complained of neck pain "
+            + "and was transported by EMS. Unit 2 was disabled and towed from the scene.",
         narrativeOfficerName: "A Vainavicz",
         narrativeOfficerRank: "SGT",
         narrativeOfficerCjaNumber: "0000",
+
+        diagramContent: { image: `data:image/svg+xml,${encodeURIComponent(fullDiagram)}`, vendor: "sandbox-pencil" },
 
         persons: [
             {
@@ -129,7 +146,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
                 driverActionsDistraction: { value: "00", description: "NOT DISTRACTED" },
                 driverActionsFirst: { value: "00", description: "NO CONTRIBUTING ACTION" },
 
-                occupantSeatingLocation: "Front seat, left side",
+                occupantSeatingLocation: "1L",
                 occupantEjection: { value: "1", description: "NOT EJECTED" },
                 occupantMedicalFacilityTransport: { value: "00", description: "NOT TRANSPORTED" },
                 occupantAirBagDeployment: { value: "00", description: "NOT DEPLOYED" },
@@ -176,6 +193,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
                 personHeaderCrashReportNumber: "2026-0004-001947",
 
                 personFirstName: "Teresa",
+                personMiddleName: "K",
                 personLastName: "Nakamura",
                 personPhoneNumber: "803-555-0177",
                 personContributedTo: { value: "1", description: "YES" },
@@ -196,7 +214,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
                 driverActionsFirst: { value: "07", description: "FOLLOWED TOO CLOSELY" },
                 driverActionsSecond: { value: "18", description: "INATTENTIVE, CARELESS, NEGLIGENT" },
 
-                occupantSeatingLocation: "Front seat, left side",
+                occupantSeatingLocation: "1L",
                 occupantEjection: { value: "1", description: "NOT EJECTED" },
                 occupantMedicalFacilityTransport: { value: "11", description: "EMS GROUND" },
                 occupantAirBagDeployment: { value: "01", description: "DEPLOYED FRONT" },
@@ -214,39 +232,6 @@ export const mockTR310Records: Record<string, ITR310Data> = {
                 personOfficerName: "A Vainavicz",
                 personOfficerRank: "SGT",
                 personOfficerCjaNumber: "0000"
-            },
-            {
-                personHeaderPersonNumber: "4",
-                personHeaderUnitId: "unit-3",
-                personHeaderUnitNumber: "3",
-                personHeaderPersonType: { value: "3", description: "NON-MOTORIST" },
-                personHeaderCrashReportNumber: "2026-0004-001947",
-
-                personFirstName: "Owen",
-                personLastName: "Brathwaite",
-                personContributedTo: { value: "2", description: "NO" },
-                personDateOfBirth: "2001-01-19",
-                personAddress: "1400 Gervais St",
-                personCity: "Columbia",
-                personState: { value: "SC", description: "SOUTH CAROLINA" },
-                personZipCode: "29201",
-                personSex: { value: "M", description: "MALE" },
-                personRace: "B",
-
-                nonMotoristUnitType: { value: "64", description: "PEDESTRIAN" },
-                nonMotoristDistraction: { value: "00", description: "NOT DISTRACTED" },
-
-                injuryStatus: { value: "1", description: "POSSIBLE INJURY" },
-                injuryContributingActionFirst: { value: "00", description: "NO IMPROPER ACTION" },
-                injuryActionPriorToImpact: { value: "31", description: "ADJACENT TO ROADWAY (SHOULDER, MEDIAN)" },
-
-                safetyEquipmentReflectiveClothingUse: { value: "N", description: "NO" },
-
-                occupantMedicalFacilityTransport: { value: "00", description: "NOT TRANSPORTED" },
-
-                personOfficerName: "A Vainavicz",
-                personOfficerRank: "SGT",
-                personOfficerCjaNumber: "0000"
             }
         ],
 
@@ -258,7 +243,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
                 unitHeaderCrashReportNumber: "2026-0004-001947",
 
                 vehicleStatus: { value: "1", description: "IN TRANSPORT" },
-                vehiclePlateNumber: "SC 4471 KD",
+                vehiclePlateNumber: "4471KD",
                 vehicleState: { value: "SC", description: "SOUTH CAROLINA" },
                 vehiclePlateExpires: "2027-04-30",
                 vehicleIdentificationNumber: "4T1BF1FK5HU123456",
@@ -317,7 +302,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
                 unitHeaderCrashReportNumber: "2026-0004-001947",
 
                 vehicleStatus: { value: "1", description: "IN TRANSPORT" },
-                vehiclePlateNumber: "SC 9920 BR",
+                vehiclePlateNumber: "9920BR",
                 vehicleState: { value: "SC", description: "SOUTH CAROLINA" },
                 vehiclePlateExpires: "2026-11-30",
                 vehicleIdentificationNumber: "1FTFW1E85MF987654",
@@ -368,16 +353,6 @@ export const mockTR310Records: Record<string, ITR310Data> = {
                 violationOneStatuteNumber: "56-5-1930",
                 violationOneCharge: "Following too closely",
                 violationOneTicketNumber: "20260000001947",
-
-                unitOfficerName: "A Vainavicz",
-                unitOfficerRank: "SGT",
-                unitOfficerCjaNumber: "0000"
-            },
-            // the pedestrian's unit: every person has one, and a non-motorist's type is on the person page
-            {
-                unitHeaderUnitNumber: "3",
-                unitHeaderUnitId: "unit-3",
-                unitHeaderCrashReportNumber: "2026-0004-001947",
 
                 unitOfficerName: "A Vainavicz",
                 unitOfficerRank: "SGT",

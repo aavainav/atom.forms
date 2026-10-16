@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { FormStatus } from "@forms/core";
 
 import { IAuditRecordBase } from "../../src/models";
 import { AuditDescriptionService } from "../../src/services/audit-description";
@@ -45,6 +46,26 @@ describe("AuditDescriptionService", () => {
 
             expect(service.describe({ ...base, kind: "form-started", mode: "editable", reason: "new", status: "draft", template: "speeding" })?.detail).toBe("From the speeding template");
             expect(service.describe({ ...base, kind: "form-started", mode: "editable", reason: "open", status: "draft" })?.detail).toBeUndefined();
+        });
+
+        it("marks a move that turned the report back or ended it as negative, and one that accepted it as positive", () => {
+            const service = new AuditDescriptionService();
+            const move = (to: FormStatus) => service.describe({ ...base, kind: "workflow-transition", from: "inReview", to, transition: "decide" })?.tone;
+
+            expect(move("rejected")).toBe("negative");
+            expect(move("canceled")).toBe("negative");
+            expect(move("voided")).toBe("negative");
+            expect(move("approved")).toBe("positive");
+            expect(move("issued")).toBe("positive");
+            expect(move("draft")).toBeUndefined();
+            expect(service.describe({ ...base, kind: "status-changed", from: "issued", to: "voided" })?.tone).toBe("negative");
+        });
+
+        it("marks a failed save as negative, and a save as neither", () => {
+            const service = new AuditDescriptionService();
+
+            expect(service.describe({ ...base, kind: "save-failed" })?.tone).toBe("negative");
+            expect(service.describe({ ...base, kind: "saved" })?.tone).toBeUndefined();
         });
     });
 

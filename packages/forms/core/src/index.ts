@@ -39,6 +39,7 @@ export type { FOffCanvasPlacement } from "./components/off-canvas";
 export { FPage } from "./components/page";
 export { FPageCollection } from "./components/page-collection";
 export { FSection } from "./components/section";
+export { FTimeline, FTimelineEntry, FTimelineHeading } from "./components/timeline";
 export { FToolbar, FToolbarDivider, FToolbarGroup } from "./components/toolbar";
 export { FTooltip } from "./components/tooltip";
 export { FSpinner } from "./components/spinner";
@@ -53,6 +54,7 @@ export type { FCheckboxType } from "./components/field-checkbox";
 export type { FControlBorderEdge, FControlBorderEdges, FControlBorderStyle, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextCase } from "./components/field-control";
 export type { FSelectFormat, Placement } from "./components/field-select";
 export type { FIconSize } from "./components/icon";
+export type { FTimelineEntryVariant } from "./components/timeline";
 export type { FToolbarGroupAlignment } from "./components/toolbar";
 export type { TooltipPlacement } from "./components/tooltip";
 export type {
