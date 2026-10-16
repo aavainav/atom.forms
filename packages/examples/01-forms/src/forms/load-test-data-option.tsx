@@ -7,7 +7,7 @@ import { clearExampleData } from "../example-data";
 import { findFormRouteByPath } from "../form-routes";
 
 /** Demo-only option loading the report this host holds, a real load as with `?record=held`; form routes only. */
-export const LoadTestDataOption = ({ catalogItem, title }: IReportViewerOptionProps): React.JSX.Element | null => {
+export const LoadTestDataOption = ({ catalogItem, title, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element | null => {
     const { pathname } = useLocation();
     const [, setSearchParams] = useSearchParams();
 
@@ -30,7 +30,7 @@ export const LoadTestDataOption = ({ catalogItem, title }: IReportViewerOptionPr
     };
 
     return (
-        <FTooltip title={title} placement="top">
+        <FTooltip title={title} placement={tooltipPlacement}>
             <FButton id="load-test-data-button" variant="light" type="button" onClick={handleLoad}>
                 <FIcon icon="clipboard-data" />
             </FButton>

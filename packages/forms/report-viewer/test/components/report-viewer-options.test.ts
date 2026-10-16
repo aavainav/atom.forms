@@ -7,7 +7,7 @@ import { getReviewController, IReviewComment } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportViewerOptions } from "../../src/components/report-viewer-options";
-import { IModalService, IReportViewerOption, IReportViewerService, ModalService, ReportViewerService } from "../../src/services";
+import { IModalService, IReportViewerOption, IReportViewerOptionProps, IReportViewerService, ModalService, ReportViewerOptionGroup, ReportViewerService } from "../../src/services";
 import { fakeForm } from "../fixtures/fake-form";
 
 /** A form in the given mode, which is all the bar reads. */
@@ -21,10 +21,11 @@ function fakeService(options: ReadonlyArray<IReportViewerOption>): IReportViewer
     return fake(ReportViewerService, { getOptions: () => [...options] });
 }
 
-function fakeOption(id: string): IReportViewerOption {
+function fakeOption(id: string, group: ReportViewerOptionGroup = "report"): IReportViewerOption {
     return {
         id,
         title: id,
+        group,
         Component: (): React.JSX.Element => createElement("span", { "data-testid": id }, id)
     };
 }
@@ -60,24 +61,37 @@ describe("ReportViewerOptions", () => {
         expect(container.querySelector("#report-viewer-options")!.children).toHaveLength(0);
     });
 
-    it("floats at the bottom left, stacked in a column", () => {
-        const bar = mount([fakeOption("a")]).container.querySelector("#report-viewer-options")!;
-
-        expect(bar.className).toContain("flex-column");
-        expect(bar.className).toContain("position-fixed");
-        expect(bar.className).toContain("bottom-0");
-        expect(bar.className).toContain("start-0");
-        expect(bar.className).not.toContain("end-0");
+    it("sits in the toolbar's options row", () => {
+        expect(mount([fakeOption("a")]).container.querySelector("#report-viewer-options")!.className).toBe("f-toolbar__group");
     });
 
-    it("spaces every option but the first apart vertically, not horizontally", () => {
-        const { container } = mount([fakeOption("a"), fakeOption("b"), fakeOption("c")]);
-        const items = container.querySelectorAll("#report-viewer-options > div");
+    it("puts a divider between groups, and none inside one or at either end", () => {
+        const { container } = mount([fakeOption("a", "checks"), fakeOption("b", "checks"), fakeOption("c", "display")]);
 
-        expect(items[0].className).toBe("");
-        expect(items[1].className).toBe("mt-2");
-        expect(items[2].className).toBe("mt-2");
-        expect(Array.from(items).some(item => item.className.includes("ms-"))).toBe(false);
+        const row = Array.from(container.querySelector("#report-viewer-options")!.children)
+            .map(child => child.getAttribute("data-testid") ?? (child.className === "f-toolbar__divider" ? "|" : "?"));
+        expect(row).toEqual(["a", "b", "|", "c"]);
+    });
+
+    it("lays the groups out in the toolbar's order, whatever order they were registered in", () => {
+        const { container } = mount([fakeOption("theme", "display"), fakeOption("print", "report"), fakeOption("validate", "checks"), fakeOption("violations", "entry")]);
+
+        const ids = Array.from(container.querySelectorAll("[data-testid]")).map(element => element.getAttribute("data-testid"));
+        expect(ids).toEqual(["violations", "validate", "print", "theme"]);
+    });
+
+    it("keeps a host's option registered later with the built-ins of its group", () => {
+        const { container } = mount([fakeOption("details", "report"), fakeOption("theme", "display"), fakeOption("host", "report")]);
+
+        const ids = Array.from(container.querySelectorAll("[data-testid]")).map(element => element.getAttribute("data-testid"));
+        expect(ids).toEqual(["details", "host", "theme"]);
+    });
+
+    it("tells every option to open its tooltip below, out of the way of the bar's top edge", () => {
+        const seen: Array<IReportViewerOptionProps> = [];
+        mount([{ ...fakeOption("a"), Component: props => { seen.push(props); return null; } }]);
+
+        expect(seen.at(-1)!.tooltipPlacement).toBe("bottom");
     });
 
     it("draws itself again when a controller changes, so an option waiting on one shows once it has", () => {
@@ -96,7 +110,7 @@ describe("ReportViewerOptions", () => {
     it("does not draw itself again when a controller changes without changing the options showing", () => {
         let renders = 0;
         const service = new ReportViewerService({} as never, new WorkflowService());
-        service.registerOption({ id: "counted", title: "counted", Component: () => { renders += 1; return null; } });
+        service.registerOption({ id: "counted", title: "counted", group: "report", Component: () => { renders += 1; return null; } });
         const { controllers } = mount([], service);
         const rendersBefore = renders;
 

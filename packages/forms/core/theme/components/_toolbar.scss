@@ -1,0 +1,32 @@
+// a bar of controls: groups at its start, and one at its end. chrome, so it follows bootstrap's colours
+.f-toolbar {
+    align-items: center;
+    background-color: var(--bs-body-bg);
+    border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+}
+
+// no options and nothing to save or move: no bar
+.f-toolbar:empty {
+    display: none;
+}
+
+.f-toolbar__group {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.f-toolbar__group--end {
+    margin-inline-start: auto;
+}
+
+.f-toolbar__divider {
+    align-self: stretch;
+    border-inline-start: var(--bs-border-width) solid var(--bs-border-color);
+    margin-inline: 0.25rem;
+}

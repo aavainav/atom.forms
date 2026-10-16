@@ -7,7 +7,7 @@ import { IValidationService } from "../../services/validation";
 
 
 /** Defines the option for validating the current report. */
-export const ValidateOption = ({ controllers, title }: IReportViewerOptionProps): React.JSX.Element => {
+export const ValidateOption = ({ controllers, title, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
     const notificationService = useService<INotificationService>(INotificationService);
     const validationService = useService<IValidationService>(IValidationService);
 
@@ -22,7 +22,7 @@ export const ValidateOption = ({ controllers, title }: IReportViewerOptionProps)
     };
 
     return (
-        <FTooltip title={title} placement="right">
+        <FTooltip title={title} placement={tooltipPlacement}>
             <FButton id="validate-button" variant="light" type="button" onClick={handleValidate}>
                 <FIcon icon="shield-check" />
             </FButton>

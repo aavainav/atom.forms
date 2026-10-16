@@ -312,10 +312,24 @@ describe("ReportViewerForm", () => {
         });
     });
 
-    describe("the options bar", () => {
+    describe("the toolbar", () => {
+        it("pins the toolbar and the notifications together at the top, the notifications hung below the bar", () => {
+            const top = mount().container.querySelector(".f-report-viewer__top")!;
+
+            expect(Array.from(top.children).map(child => child.className)).toEqual(["f-toolbar", "f-report-viewer__notifications"]);
+        });
+
+        it("holds the options above the form", () => {
+            const { container } = mount({ option: probe([]), showOptions: true });
+            const toolbar = container.querySelector(".f-toolbar")!;
+
+            expect(toolbar.querySelector("#probe")).not.toBeNull();
+            expect(toolbar.compareDocumentPosition(container.querySelector("#fake-form")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        });
+
         /** An option that shows the props it was rendered with. */
         function probe(seen: Array<IReportViewerOptionProps>): IReportViewerOption {
-            return { Component: props => { seen.push(props); return createElement("span", { id: "probe" }); }, id: "probe", title: "Probe" };
+            return { Component: props => { seen.push(props); return createElement("span", { id: "probe" }); }, group: "report", id: "probe", title: "Probe" };
         }
 
         it("hands the user to each option, for the ones that act in their name", () => {

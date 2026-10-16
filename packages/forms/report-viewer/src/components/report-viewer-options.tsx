@@ -1,9 +1,9 @@
-import React, { Suspense } from "react";
+import React, { Fragment, Suspense } from "react";
 import { useService } from "@common/react";
 import { IResolvedFormCatalogItem } from "@forms/catalog";
-import { useControllers, IActor, IControllerManager } from "@forms/core";
+import { useControllers, IActor, IControllerManager, FToolbarDivider, FToolbarGroup } from "@forms/core";
 
-import { IModalService, IReportViewerDataManager, IReportViewerOption, IReportViewerService, ReportViewerOptionRuleOverrides } from "../services";
+import { IModalService, IReportViewerDataManager, IReportViewerOption, IReportViewerService, ReportViewerOptionGroup, ReportViewerOptionRuleOverrides } from "../services";
 
 interface IFormViewerOptionsProps {
     /** The catalog item the form was loaded from; printing/violations options resolve against it. */
@@ -21,11 +21,18 @@ interface IFormViewerOptionsProps {
     readonly onError: (message: string) => void;
 }
 
+/** The toolbar's groups, left to right. */
+const groupOrder: ReadonlyArray<ReportViewerOptionGroup> = ["entry", "checks", "report", "display"];
+
 /** Whether two lists hold the same options, in the same order. */
 const sameOptions = (previous: ReadonlyArray<IReportViewerOption>, next: ReadonlyArray<IReportViewerOption>): boolean =>
     previous.length === next.length && previous.every((option, index) => option === next[index]);
 
-/** The functionality options rendered at the bottom left of the report viewer, stacked vertically rather than in a row. */
+/** The options by group, in the toolbar's order, leaving out the groups with none showing. */
+const groupOptions = (options: ReadonlyArray<IReportViewerOption>): ReadonlyArray<ReadonlyArray<IReportViewerOption>> =>
+    groupOrder.map(group => options.filter(option => option.group === group)).filter(group => group.length > 0);
+
+/** The functionality options on the left of the toolbar, a divider between each group. */
 export const ReportViewerOptions = ({ catalogItem, controllers, dataManager, onError, optionRules, user }: IFormViewerOptionsProps): React.JSX.Element => {
     const modalService = useService<IModalService>(IModalService);
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
@@ -38,22 +45,26 @@ export const ReportViewerOptions = ({ catalogItem, controllers, dataManager, onE
     );
 
     return (
-        <div id="report-viewer-options" className="d-flex flex-column position-fixed bottom-0 start-0 m-4">
-            {options.map(({ id, title, Component }, index) => (
-                <div key={id} className={index === 0 ? "" : "mt-2"}>
-                    <Suspense fallback={null}>
-                        <Component
-                            catalogItem={catalogItem}
-                            controllers={controllers}
-                            dataManager={dataManager}
-                            title={title}
-                            showModal={options => modalService.showModal(options)}
-                            onError={onError}
-                            user={user}
-                        />
-                    </Suspense>
-                </div>
+        <FToolbarGroup id="report-viewer-options">
+            {groupOptions(options).map((group, index) => (
+                <Fragment key={group[0].group}>
+                    {index > 0 && <FToolbarDivider />}
+                    {group.map(({ id, title, Component }) => (
+                        <Suspense key={id} fallback={null}>
+                            <Component
+                                catalogItem={catalogItem}
+                                controllers={controllers}
+                                dataManager={dataManager}
+                                title={title}
+                                tooltipPlacement="bottom"
+                                showModal={options => modalService.showModal(options)}
+                                onError={onError}
+                                user={user}
+                            />
+                        </Suspense>
+                    ))}
+                </Fragment>
             ))}
-        </div>
+        </FToolbarGroup>
     );
 }

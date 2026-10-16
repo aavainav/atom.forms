@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { useForm, IActor, IAvailableTransition, IControllerManager, FButton, FFormHeader, FGrid, FIcon, FTooltip, FWorkflowActions, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
+import { useForm, IActor, IAvailableTransition, IControllerManager, FButton, FIcon, FToolbarGroup, FTooltip, FWorkflowActions, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 import { getReviewController, useReviewComments } from "@forms/review";
 import { IWorkflowService } from "@forms/workflow";
 
@@ -21,7 +21,7 @@ interface IWorkflowActionsProps {
     readonly user?: IActor;
 }
 
-/** The action bar above the form: its name and status, Save, and a button per transition it can make now. */
+/** The right of the toolbar: Save, and a button per transition the form can make now. */
 export const WorkflowActions = ({ controllers, dataManager, user }: IWorkflowActionsProps): React.JSX.Element | null => {
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
@@ -91,22 +91,18 @@ export const WorkflowActions = ({ controllers, dataManager, user }: IWorkflowAct
     }
 
     return (
-        <FGrid>
-            <FFormHeader title={form.name} subtitle={toWords(form.status)}>
-                {canSave && (
-                    <div className={form.workflow ? "me-2" : undefined}>
-                        {/* a disabled button raises no mouse events, so its tooltip wraps it, keyed on what it says */}
-                        <FTooltip key={hasChanges ? "save" : "saved"} title={hasChanges ? "Save" : "No changes to save"} placement="top">
-                            <span className="d-inline-block">
-                                <FButton id="save-button" variant="light" type="button" disabled={!hasChanges} onClick={handleSave}>
-                                    <FIcon icon="floppy" />
-                                </FButton>
-                            </span>
-                        </FTooltip>
-                    </div>
-                )}
-                {form.workflow && <FWorkflowActions transitions={workflowService.getTransitions(form)} openComments={review.openCount} user={user} onSelect={handleSelect} />}
-            </FFormHeader>
-        </FGrid>
+        <FToolbarGroup align="end">
+            {canSave && (
+                // a disabled button raises no mouse events, so its tooltip wraps it, keyed on what it says
+                <FTooltip key={hasChanges ? "save" : "saved"} title={hasChanges ? "Save" : "No changes to save"} placement="bottom">
+                    <span className="d-inline-block">
+                        <FButton id="save-button" variant="light" type="button" disabled={!hasChanges} onClick={handleSave}>
+                            <FIcon icon="floppy" />
+                        </FButton>
+                    </span>
+                </FTooltip>
+            )}
+            {form.workflow && <FWorkflowActions transitions={workflowService.getTransitions(form)} openComments={review.openCount} user={user} onSelect={handleSelect} />}
+        </FToolbarGroup>
     );
 }

@@ -9,7 +9,7 @@ import { WorkflowService } from "@forms/workflow";
 import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ISessionSnapshot, ISessionSnapshotStore, ReportViewerService } from "../../src/services/report-viewer";
 import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
-const noopOption: Pick<IReportViewerOption, "title" | "Component"> = { title: "Fake option", Component: () => null };
+const noopOption: Pick<IReportViewerOption, "group" | "title" | "Component"> = { group: "report", title: "Fake option", Component: () => null };
 
 function record(name: string): IReportData {
     return { name, status: "draft", type: "none", version: "1.0" };

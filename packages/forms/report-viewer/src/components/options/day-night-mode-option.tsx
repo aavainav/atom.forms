@@ -6,7 +6,7 @@ import { IReportViewerOptionProps } from "../../services";
 import { IThemeService, Theme } from "../../services/theme";
 
 /** Defines the day/night mode option. This will change the ui report viewer to dark or light. */
-export const DayNightModeOption = ({ title }: IReportViewerOptionProps): React.JSX.Element => {
+export const DayNightModeOption = ({ title, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
     const themeService = useService<IThemeService>(IThemeService);
 
     const [theme, setTheme] = useState<Theme>(themeService.theme);
@@ -17,7 +17,7 @@ export const DayNightModeOption = ({ title }: IReportViewerOptionProps): React.J
     }, [themeService]);
 
     return (
-        <FTooltip title={title} placement="right">
+        <FTooltip title={title} placement={tooltipPlacement}>
             <FButton id="day-night-mode-button" variant="light" type="button" onClick={() => themeService.toggleTheme()}>
                 <FIcon icon={theme === "dark" ? "sun" : "moon-stars"} />
             </FButton>

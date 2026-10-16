@@ -5,7 +5,7 @@ import { getReviewController, IReviewComment } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportViewerModule } from "../src/module";
-import { IReportViewerDataManager, IReportViewerOptionRegistrationService, IReportViewerService, ReportViewerOptionRuleOverrides, ReportViewerService } from "../src/services/report-viewer";
+import { IReportViewerDataManager, IReportViewerOption, IReportViewerOptionRegistrationService, IReportViewerService, ReportViewerOptionRuleOverrides, ReportViewerService } from "../src/services/report-viewer";
 import { fakeForm } from "./fixtures/fake-form";
 
 const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
@@ -37,6 +37,25 @@ function shown({ comments = [], optionRules, role = "author", status = "draft", 
 }
 
 describe("the report viewer's own options", () => {
+    it("files each option under its toolbar group", () => {
+        const registered: Array<IReportViewerOption> = [];
+        const service = new ReportViewerService({} as never, new WorkflowService());
+        const services = fakeServices([[IReportViewerOptionRegistrationService, { registerOption: (option: IReportViewerOption) => registered.push(option) }], [IReportViewerService, service]]);
+        void new ReportViewerModule().configure({ next: async () => { }, services } as never);
+
+        expect(Object.fromEntries(registered.map(option => [option.id, option.group]))).toEqual({
+            "day-night-mode": "display",
+            details: "report",
+            "new-form": "report",
+            presets: "entry",
+            print: "report",
+            "report-data": "report",
+            review: "checks",
+            validate: "checks",
+            violations: "entry"
+        });
+    });
+
     it("offers an author the draft's tools and a new form, leaving review until there is a comment", () => {
         expect(shown()).toEqual(["validate", "presets", "new-form", "details", "print", "day-night-mode"]);
         expect(shown({ comments: [comment] })).toEqual(["validate", "review", "presets", "new-form", "details", "print", "day-night-mode"]);

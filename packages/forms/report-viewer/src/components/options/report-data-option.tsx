@@ -7,7 +7,7 @@ import { IReportDataTab, ReportDataDialog } from "./report-data-dialog";
 import { IModalService, INotificationService, IReportViewerOptionProps, IReportViewerService } from "../../services";
 
 /** Defines the option for viewing the data held about the current report: what it would be saved as, its audit history, its review comments, its workflow history, and all of it together. */
-export const ReportDataOption = ({ controllers, title }: IReportViewerOptionProps): React.JSX.Element => {
+export const ReportDataOption = ({ controllers, title, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
@@ -67,7 +67,7 @@ export const ReportDataOption = ({ controllers, title }: IReportViewerOptionProp
     };
 
     return (
-        <FTooltip title={title} placement="right">
+        <FTooltip title={title} placement={tooltipPlacement}>
             <FButton id="report-data-button" variant="light" type="button" onClick={showDialog}>
                 <FIcon icon="braces" />
             </FButton>

@@ -1,7 +1,27 @@
 import { ComponentType } from "react";
 import { getAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogService, IFormComponentProps, IResolvedFormCatalogItem } from "@forms/catalog";
-import { IActor, IControllerManager, IFieldLocation, IFormIdentity, IMigrationController, IMigrationResult, IModalOptions, IPopulateData, IReportData, IUserPreferences, ControllerSnapshots, FormArrival, FormModel, FormStatus, FormType, ReadOnlyFields, ReportRole, RuleIssueCollection } from "@forms/core";
+import { 
+    IActor, 
+    IControllerManager, 
+    IFieldLocation, 
+    IFormIdentity, 
+    IMigrationController, 
+    IMigrationResult, 
+    IModalOptions, 
+    IPopulateData, 
+    IReportData, 
+    IUserPreferences, 
+    ControllerSnapshots, 
+    FormArrival, 
+    FormModel, 
+    FormStatus, 
+    FormType, 
+    ReadOnlyFields, 
+    ReportRole, 
+    RuleIssueCollection, 
+    TooltipPlacement 
+} from "@forms/core";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { IWorkflowService } from "@forms/workflow";
 import { createService, Singleton } from "@shrub/core";
@@ -229,11 +249,16 @@ export interface IReportViewerOptionContext {
 /** The host's changes to the report viewer's own rules for its options, by option id. */
 export type ReportViewerOptionRuleOverrides = Readonly<Record<string, IReportViewerOptionRules>>;
 
+/** The groups the toolbar sorts its options into, in the order it shows them. */
+export type ReportViewerOptionGroup = "entry" | "checks" | "report" | "display";
+
 export interface IReportViewerOption {
     /** Identifies the option; registering the same id twice throws. */
     readonly id: string;
     /** What the option is called, shown as its tooltip and by anything listing what a form offers. */
     readonly title: string;
+    /** The toolbar group it sits in, kept apart from the others by a divider. */
+    readonly group: ReportViewerOptionGroup;
     /** The component rendered for the option. Every one of them is loaded lazily, so the bar renders them under a suspense boundary. */
     readonly Component: ComponentType<IReportViewerOptionProps>;
     /** When it is offered, in the terms most options need: role, status, form type. Offered always when omitted. */
@@ -263,12 +288,14 @@ export interface IReportViewerPanelProps {
 export interface IReportViewerOptionProps extends IReportViewerPanelProps {
     /** The name the option is offered under, which it shows as its tooltip. */
     readonly title: string;
+    /** Where its tooltip opens, as the toolbar lays it out. */
+    readonly tooltipPlacement: TooltipPlacement;
     /** The data manager the form was rendered with, if any. Save writes through it. */
     readonly dataManager?: IReportViewerDataManager<any>;
     /** Who is using the report, which a change to it is attributed to. Without one a transition cannot be made. */
     readonly user?: IActor;
 
-    /** Opens a modal at the report viewer's root -- never inside the options bar, which is a stacking context. */
+    /** Opens a modal at the report viewer's root -- never inside the toolbar, which is a stacking context. */
     readonly showModal: (options: IModalOptions) => void;
 }
 

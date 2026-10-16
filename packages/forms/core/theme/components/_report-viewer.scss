@@ -1,0 +1,13 @@
+// the report viewer's top: the toolbar, pinned so it stays in reach however far down the form the officer is
+.f-report-viewer__top {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+// notifications hang from the toolbar's bottom edge over the form, so showing one never moves the page
+.f-report-viewer__notifications {
+    inset-inline: 0;
+    position: absolute;
+    top: 100%;
+}

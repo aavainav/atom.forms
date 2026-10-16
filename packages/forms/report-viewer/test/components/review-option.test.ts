@@ -18,7 +18,7 @@ function mount() {
     const services = fakeServices([[IReviewService, reviewService]]);
     const { container } = mountElement(createElement(ServicesContext.Provider, {
         value: services
-    }, createElement(ReviewOption, { catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "Review comments" })));
+    }, createElement(ReviewOption, { tooltipPlacement: "bottom", catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "Review comments" })));
 
     return { container, review: getReviewController(controllers), reviewService };
 }

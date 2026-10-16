@@ -65,13 +65,12 @@ async function mount(options: IMountOptions = {}) {
         confirm: async () => act(async () => showConfirmModal.mock.calls[0][0].onConfirm()),
         controllers,
         dataManager,
-        header: () => container.querySelector(".f-form-header"),
+        actions: () => container.querySelector(".f-toolbar__group--end"),
         issues,
         save,
         saveButton: () => container.querySelector<HTMLButtonElement>("#save-button"),
         showConfirmModal,
         showNotification,
-        subtitle: () => container.querySelector(".f-form-header__subtitle")?.textContent,
         tooltip: (id: string) => container.querySelector<HTMLElement>(`#workflow-${id}-button`)!.closest("[data-bs-toggle=tooltip]")?.getAttribute("data-bs-original-title") ?? undefined,
         transition,
         validate
@@ -89,30 +88,17 @@ function withoutWorkflow(form: FormModel<any>): FormModel<any> {
 }
 
 describe("WorkflowActions", () => {
-    describe("the header", () => {
-        it("is not rendered for a form that has no workflow and cannot be saved", async () => {
+    describe("the actions", () => {
+        it("are not rendered for a form that has no workflow and cannot be saved", async () => {
             const form = withoutWorkflow(await new WorkflowFakeForm().initialize());
 
-            expect((await mount({ canSave: false, form })).header()).toBeNull();
+            expect((await mount({ canSave: false, form })).actions()).toBeNull();
         });
 
-        it("is rendered for a saveable form even without a workflow", async () => {
+        it("are rendered for a saveable form even without a workflow", async () => {
             const form = withoutWorkflow(await new WorkflowFakeForm().initialize());
 
-            expect((await mount({ form })).header()).not.toBeNull();
-        });
-
-        it("shows the form's status in words", async () => {
-            expect((await mount()).subtitle()).toBe("draft");
-            expect((await mount({ form: await inReview() })).subtitle()).toBe("in review");
-        });
-
-        it("follows the form as it moves, without being remounted", async () => {
-            const { controllers, subtitle } = await mount();
-
-            act(() => controllers.getFormController().update({ update: form => form.setStatus("inReview") }));
-
-            expect(subtitle()).toBe("in review");
+            expect((await mount({ form })).actions()).not.toBeNull();
         });
     });
 

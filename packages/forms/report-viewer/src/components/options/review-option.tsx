@@ -7,7 +7,7 @@ import { IReportViewerOptionProps } from "../../services";
 import { IReviewService } from "../../services/review";
 
 /** Defines the option for opening the review panel, which lists the comments made on the current report. */
-export const ReviewOption = ({ controllers, title }: IReportViewerOptionProps): React.JSX.Element => {
+export const ReviewOption = ({ controllers, title, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
     const reviewService = useService<IReviewService>(IReviewService);
     const review = getReviewController(controllers);
 
@@ -15,7 +15,7 @@ export const ReviewOption = ({ controllers, title }: IReportViewerOptionProps): 
     useReviewComments(review);
 
     return (
-        <FTooltip title={title} placement="right">
+        <FTooltip title={title} placement={tooltipPlacement}>
             <FButton id="review-button" variant="light" type="button" onClick={() => reviewService.togglePanel()}>
                 <FIcon icon="chat-left-text" />
                 {review.openCount > 0 && <FBadge variant="danger" pill overlay label="open">{review.openCount}</FBadge>}

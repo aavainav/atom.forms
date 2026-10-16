@@ -56,7 +56,7 @@ function mount(options: IMountOptions = {}) {
         [IReportViewerService, { canSaveForm: () => canSave, loadForm, openForm, save }]
     ]);
     const dataManager: IReportViewerDataManager<any> = { read: async () => undefined, ...(readTemplates ? { readTemplates } : {}) };
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(NewFormOption, { catalogItem: { name: "Fake Form", version: "1.0" } as never, controllers, dataManager, onError: vi.fn(), showModal: vi.fn(), title: "Start a new form" })));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(NewFormOption, { tooltipPlacement: "bottom", catalogItem: { name: "Fake Form", version: "1.0" } as never, controllers, dataManager, onError: vi.fn(), showModal: vi.fn(), title: "Start a new form" })));
 
     const click = async (): Promise<void> => { await act(async () => { container.querySelector<HTMLElement>("#new-form-button")!.click(); }); };
 

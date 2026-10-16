@@ -6,7 +6,7 @@ import { TemplatePicker, ITemplateChoice } from "./template-picker";
 import { IModalService, INotificationService, IReportTemplate, IReportViewerOptionProps, IReportViewerService } from "../../services";
 
 /** The option resetting the form to a blank one, from a template the user picks when the host offers some. */
-export const NewFormOption = ({ catalogItem, controllers, dataManager, title }: IReportViewerOptionProps): React.JSX.Element => {
+export const NewFormOption = ({ catalogItem, controllers, dataManager, title, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
@@ -114,7 +114,7 @@ export const NewFormOption = ({ catalogItem, controllers, dataManager, title }: 
     };
 
     return (
-        <FTooltip title={title} placement="right">
+        <FTooltip title={title} placement={tooltipPlacement}>
             <FButton id="new-form-button" variant="light" type="button" onClick={handleNewForm}>
                 <FIcon icon="file-earmark-plus" />
             </FButton>

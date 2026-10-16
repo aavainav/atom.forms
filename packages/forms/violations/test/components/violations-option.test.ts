@@ -19,7 +19,7 @@ function mount(form: FormModel<any>, binding: IViolationBinding | null = createB
         [IViolationSelectorService, { openSelector }],
         [IViolationService, { getBinding: () => binding ?? undefined }]
     ]);
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ViolationsOption, { catalogItem: {} as never, controllers, title: "Violations" })));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ViolationsOption, { tooltipPlacement: "bottom", catalogItem: {} as never, controllers, title: "Violations" })));
 
     const button = () => container.querySelector<HTMLButtonElement>("#violations-button")!;
 

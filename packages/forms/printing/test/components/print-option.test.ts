@@ -21,7 +21,7 @@ function open(profiles: ReadonlyArray<IPrintProfile> = [courtCopy, violatorCopy]
     const showModal = vi.fn<(options: IModalOptions) => void>();
     const services = fakeServices([[IPrintService, { getProfiles: () => [...profiles], print }]]);
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services },
-        createElement(PrintOption, { catalogItem, controllers, title: "Print", showModal, onError })));
+        createElement(PrintOption, { tooltipPlacement: "bottom", catalogItem, controllers, title: "Print", showModal, onError })));
 
     act(() => container.querySelector<HTMLElement>("#print-button")!.click());
 

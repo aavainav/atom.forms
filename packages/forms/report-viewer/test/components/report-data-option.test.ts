@@ -32,7 +32,7 @@ function mount(held: IReportBundle = bundle) {
         [INotificationService, { showNotification }],
         [IReportViewerService, { getBundle }]
     ]);
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ReportDataOption, { catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "View report data" })));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ReportDataOption, { tooltipPlacement: "bottom", catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "View report data" })));
 
     act(() => container.querySelector<HTMLElement>("#report-data-button")!.click());
 

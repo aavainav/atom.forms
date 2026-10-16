@@ -1,7 +1,7 @@
 import React from "react";
 import { useService } from "@common/react";
 import { IResolvedFormCatalogItem } from "@forms/catalog";
-import { FButton, FIcon, FTooltip, IControllerManager, IModalOptions } from "@forms/core";
+import { IControllerManager, IModalOptions, FButton, FIcon, FTooltip, TooltipPlacement } from "@forms/core";
 
 import { PrintDialog } from "./print-dialog";
 import { IPrintRequest, IPrintService } from "../services";
@@ -14,14 +14,16 @@ export interface IPrintOptionProps {
     readonly controllers: IControllerManager;
     /** The name the option is offered under, shown as its tooltip. */
     readonly title: string;
-    /** Opens a modal at the root of whatever is hosting this option - never inside the options bar, which is a stacking context. */
+    /** Where its tooltip opens, as whoever renders it lays it out. */
+    readonly tooltipPlacement: TooltipPlacement;
+    /** Opens a modal at the root of whatever is hosting this option - never inside the toolbar, which is a stacking context. */
     readonly showModal: (options: IModalOptions) => void;
     /** Invoked when the report cannot be printed. */
     readonly onError?: (message: string) => void;
 }
 
 /** Defines the option for printing the current report as one of the copies the form publishes. */
-export const PrintOption = ({ catalogItem, controllers, title, showModal, onError }: IPrintOptionProps): React.JSX.Element => {
+export const PrintOption = ({ catalogItem, controllers, title, tooltipPlacement, showModal, onError }: IPrintOptionProps): React.JSX.Element => {
     const printService = useService<IPrintService>(IPrintService);
 
     const print = async (request: IPrintRequest): Promise<void> => {
@@ -66,7 +68,7 @@ export const PrintOption = ({ catalogItem, controllers, title, showModal, onErro
     };
 
     return (
-        <FTooltip title={title} placement="right">
+        <FTooltip title={title} placement={tooltipPlacement}>
             <FButton id="print-button" variant="light" type="button" onClick={showDialog}>
                 <FIcon icon="printer" />
             </FButton>

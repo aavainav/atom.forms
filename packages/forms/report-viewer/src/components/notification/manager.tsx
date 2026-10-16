@@ -23,7 +23,7 @@ export default function NotificationManager(): React.JSX.Element | null {
     };
 
     return (
-        <div className="notification-container report-viewer-notification-container">
+        <div className="f-report-viewer__notifications">
             {notifications.map(notification => (
                 <FNotification
                     count={notification.count}

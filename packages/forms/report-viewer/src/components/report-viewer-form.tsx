@@ -15,6 +15,7 @@ import {
     ReportRole,
     ControllerManager,
     FormMode,
+    FToolbar,
     PageDefinition
 } from "@forms/core";
 
@@ -226,12 +227,26 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
     return (
         <>
             <ModalManager />
-            <NotificationManager />
             <PanelManager catalogItem={initialForm.catalogItem} controllers={formControllers} dataManager={dataManager} onError={onError} optionRules={optionRules} />
             {reportViewerService.canReview(initialState, dataManager) && (
                 <ReviewManager controllers={formControllers} dataManager={dataManager} onError={onError} />
             )}
-            <WorkflowActions controllers={formControllers} dataManager={dataManager} user={user} />
+            <div className="f-report-viewer__top">
+                <FToolbar>
+                    {showOptions && (
+                        <ReportViewerOptions
+                            catalogItem={initialForm.catalogItem}
+                            controllers={formControllers}
+                            dataManager={dataManager}
+                            onError={onError}
+                            optionRules={optionRules}
+                            user={user}
+                        />
+                    )}
+                    <WorkflowActions controllers={formControllers} dataManager={dataManager} user={user} />
+                </FToolbar>
+                <NotificationManager />
+            </div>
             <initialForm.Component controllers={formControllers} />
             {showStatusBar !== false && (
                 <StatusBar
@@ -243,16 +258,6 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
                         : undefined}
                     onShowIssues={() => validationService.validate(formControllers)}
                     onShowReview={() => reviewService.togglePanel()}
-                />
-            )}
-            {showOptions && (
-                <ReportViewerOptions
-                    catalogItem={initialForm.catalogItem}
-                    controllers={formControllers}
-                    dataManager={dataManager}
-                    onError={onError}
-                    optionRules={optionRules}
-                    user={user}
                 />
             )}
         </>

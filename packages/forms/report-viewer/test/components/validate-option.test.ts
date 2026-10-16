@@ -18,7 +18,7 @@ function mount(issues: RuleIssueCollection) {
         [INotificationService, { showNotification }],
         [IValidationService, { validate }]
     ]);
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ValidateOption, { catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "Validate" })));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ValidateOption, { tooltipPlacement: "bottom", catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "Validate" })));
 
     act(() => container.querySelector<HTMLElement>("#validate-button")!.click());
 

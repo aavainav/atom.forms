@@ -60,6 +60,7 @@ export class ReportViewerModule implements IModule {
         options.registerOption({
             id: "validate",
             title: "Validate",
+            group: "checks",
             Component: lazy(() => import("./components/options").then(m => ({ default: m.ValidateOption }))),
             rules: { statuses: ["draft"] }
         });
@@ -67,6 +68,7 @@ export class ReportViewerModule implements IModule {
         options.registerOption({
             id: "review",
             title: "Review comments",
+            group: "checks",
             Component: lazy(() => import("./components/options").then(module => ({ default: module.ReviewOption }))),
             rules: { formTypes: ["crash"], roles: ["author", "reviewer"] },
             // a reviewer is offered it wherever review can be done, to make the first comment; an author only once there is one to read
@@ -77,6 +79,7 @@ export class ReportViewerModule implements IModule {
         options.registerOption({
             id: "violations",
             title: "Violations",
+            group: "entry",
             Component: lazy(() => import("@forms/violations").then(module => ({ default: module.ViolationsOption }))),
             rules: { formTypes: ["citation"], statuses: ["draft"] },
             canShow: ({ form }) => !!form.violationListId
@@ -85,6 +88,7 @@ export class ReportViewerModule implements IModule {
         options.registerOption({
             id: "presets",
             title: "Apply a preset",
+            group: "entry",
             Component: lazy(() => import("./components/options").then(module => ({ default: module.PresetsOption }))),
             rules: { roles: ["author"], statuses: ["draft"] },
             canShow: ({ dataManager, form }) => form.mode === "editable" && !!dataManager?.readPresets
@@ -93,6 +97,7 @@ export class ReportViewerModule implements IModule {
         options.registerOption({
             id: "new-form",
             title: "Start a new form",
+            group: "report",
             Component: lazy(() => import("./components/options").then(module => ({ default: module.NewFormOption }))),
             rules: { roles: ["author"] }
         });
@@ -100,15 +105,16 @@ export class ReportViewerModule implements IModule {
         options.registerOption({
             id: "report-data",
             title: "View report data",
+            group: "report",
             Component: lazy(() => import("./components/options").then(module => ({ default: module.ReportDataOption }))),
             // off unless a host turns it on, for its developers and administrators
             rules: { enabled: false },
             canShow: ({ form }) => reportViewerService.canExtractData(form)
         });
 
-        options.registerOption({ id: "details", title: "Report details", Component: lazy(() => import("./components/options").then(m => ({ default: m.DetailsOption }))) });
-        options.registerOption({ id: "print", title: "Print", Component: lazy(() => import("@forms/printing").then(m => ({ default: m.PrintOption }))) });
-        options.registerOption({ id: "day-night-mode", title: "Toggle day/night mode", Component: lazy(() => import("./components/options").then(m => ({ default: m.DayNightModeOption }))) });
+        options.registerOption({ id: "details", title: "Report details", group: "report", Component: lazy(() => import("./components/options").then(m => ({ default: m.DetailsOption }))) });
+        options.registerOption({ id: "print", title: "Print", group: "report", Component: lazy(() => import("@forms/printing").then(m => ({ default: m.PrintOption }))) });
+        options.registerOption({ id: "day-night-mode", title: "Toggle day/night mode", group: "display", Component: lazy(() => import("./components/options").then(m => ({ default: m.DayNightModeOption }))) });
 
         // lets a host register its own option before anything renders
         await next();
