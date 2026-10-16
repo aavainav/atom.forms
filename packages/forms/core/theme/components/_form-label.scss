@@ -1,25 +1,17 @@
-@use "../variables";
+@use "../variables" as v;
 
-.f-label.fs-1 {
-    font-size: variables.$font-size-1 !important;
-}
+// FLabel's sizes, largest (1) to smallest (6); its own classes, so nothing of bootstrap's has to be beaten
+$sizes: (
+    "1": v.$font-size-1,
+    "2": v.$font-size-2,
+    "3": v.$font-size-3,
+    "4": v.$font-size-4,
+    "5": v.$font-size-5,
+    "6": v.$font-size-6
+);
 
-.f-label.fs-2 {
-    font-size: variables.$font-size-2 !important;
-}
-
-.f-label.fs-3 {
-    font-size: variables.$font-size-3 !important;
-}
-
-.f-label.fs-4 {
-    font-size: variables.$font-size-4 !important;
-}
-
-.f-label.fs-5 {
-    font-size: variables.$font-size-5 !important;
-}
-
-.f-label.fs-6 {
-    font-size: variables.$font-size-6 !important;
+@each $size, $value in $sizes {
+    .f-label--size-#{$size} {
+        font-size: $value;
+    }
 }

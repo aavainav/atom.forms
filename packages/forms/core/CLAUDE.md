@@ -526,10 +526,10 @@ animation must not be disabled under `prefers-reduced-motion`, or nothing would 
 
 **The form has its own colours, which follow the day/night theme**
 ([theme/_theme.scss](theme/_theme.scss)) -- **the one file for everything that differs between day and night**; no
-component stylesheet carries a `[data-bs-theme]` selector, it reads the tokens: `--f-page-bg`, `--f-page-text` (lines,
-field labels, what is typed), `--f-watermark`, and the palette's `--f-bg-{name}` and `--f-text-{name}`, each set for
+component stylesheet carries a `[data-bs-theme]` selector, it reads the tokens: `--f-page-bg`, `--f-page-text` (text and
+field labels), `--f-border-color` (the form's lines, and a modal's edge), `--f-watermark`, and the palette's `--f-bg-{name}` and `--f-text-{name}`, each set for
 `[data-bs-theme="light"]` and `[data-bs-theme="dark"]`. At night the page is `$dark`, so an officer writing in the
-dark is not looking at a block of white. The form's lines are the page's text colour because `.f-page`, `.f-border` and
+dark is not looking at a block of white. The form's lines are `--f-border-color` because `.f-page`, `.f-border` and
 `.f-field-control` set `--bs-border-color` to it, which Bootstrap's border utilities draw with -- so don't put `border-dark` or `bg-white` on
 a form part; paint it from the tokens. **A print is always day**: `FPageCollection`'s print layout carries
 `data-bs-theme="light"`, and Bootstrap nests colour modes, so paper comes out white with black lines and bands whatever

@@ -616,7 +616,7 @@ is needed. It goes on the document rather than on an element the viewer renders 
 document, and the host's own chrome should follow the toggle too.
 
 **The page follows the mode too**, so at night an officer is not looking at a block of white: core's form colour tokens
-(`--f-page-bg`, `--f-page-text` and the palette; see core's `CLAUDE.md`) switch with the attribute, and the page, its lines, its
+(`--f-page-bg`, `--f-page-text`, `--f-border-color` and the palette; see core's `CLAUDE.md`) switch with the attribute, and the page, its lines, its
 labels and its title bands draw from them. Only the **print layout** is pinned to `data-bs-theme="light"` -- Bootstrap
 supports nesting color modes -- so a report printed at night still comes out as white paper.
 

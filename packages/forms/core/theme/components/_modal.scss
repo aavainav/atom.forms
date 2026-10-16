@@ -1,0 +1,5 @@
+// a modal is drawn in the form's line colour, as the page's boxes are: dark by day, light at night, where bootstrap's
+// border-dark stayed dark and vanished against the dark modal. bootstrap draws the border from this variable
+.f-modal__content {
+    --bs-modal-border-color: var(--f-border-color);
+}

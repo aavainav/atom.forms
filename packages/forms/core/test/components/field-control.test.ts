@@ -51,7 +51,7 @@ describe("FFieldControl", () => {
             const markup = render({ label: "Name", labelFor: "name" });
 
             expect(markup).toContain('for="name"');
-            expect(markup).toContain("f-field-control__label form-label position-absolute fs-6 text-uppercase");
+            expect(markup).toContain("f-field-control__label form-label position-absolute text-uppercase");
             expect(markup).toContain("Name");
         });
 

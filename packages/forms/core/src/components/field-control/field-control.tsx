@@ -103,7 +103,7 @@ export default function FFieldControl({
         )}>
             {label && (
                 <label htmlFor={labelFor} style={labelStyle} className={buildClasses(
-                    "f-field-control__label", "form-label", "position-absolute", "fs-6",
+                    "f-field-control__label", "form-label", "position-absolute",
                     labelFontWeight === "bold" ? "fw-bold" : "",
                     labelTextCase === "uppercase" ? "text-uppercase" : "",
                     labelTextCase === "capitalize" ? "text-capitalize" : ""

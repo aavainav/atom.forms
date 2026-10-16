@@ -13,14 +13,14 @@ describe("FLabel", () => {
     it("shows its text as a small, secondary, left aligned block", () => {
         const markup = render();
 
-        expect(markup).toContain("f-label d-block fs-6 text-start f-label--secondary");
+        expect(markup).toContain("f-label d-block f-label--size-6 text-start f-label--secondary");
         expect(markup).toContain(">Owner<");
     });
 
     it("takes a size, an alignment and a colour", () => {
         const markup = render({ fontSize: "3", textAlignment: "center", textColor: "danger" });
 
-        expect(markup).toContain("fs-3");
+        expect(markup).toContain("f-label--size-3");
         expect(markup).toContain("text-center");
         expect(markup).toContain("f-label--danger");
     });

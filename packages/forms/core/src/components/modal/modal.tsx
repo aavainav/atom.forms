@@ -173,7 +173,7 @@ const FModal = forwardRef<IFModal, React.PropsWithChildren<IFModalProps>>(functi
     }, []);
 
     return (
-        <div ref={rootRef} className="modal fade" tabIndex={-1} style={{ display: isShown ? "block" : "none", zIndex: 1060 + modalIndex + 1 }}>
+        <div ref={rootRef} className="f-modal modal fade" tabIndex={-1} style={{ display: isShown ? "block" : "none", zIndex: 1060 + modalIndex + 1 }}>
             <div className={buildClasses(
                 "modal-dialog", "modal-dialog-centered", "modal-dialog-scrollable",
                 fullscreen ? "modal-fullscreen" : "",
@@ -182,7 +182,7 @@ const FModal = forwardRef<IFModal, React.PropsWithChildren<IFModalProps>>(functi
                 size === "xl" ? "modal-xl" : ""
             )}>
                 <span tabIndex={0} />
-                <div className="modal-content rounded-0 border-dark">
+                <div className="f-modal__content modal-content rounded-0">
                     <header className="modal-header">
                         <h5 className="modal-title">{title}</h5>
                         {close && (

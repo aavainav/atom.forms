@@ -37,9 +37,11 @@ $texts: (
 
 :root,
 [data-bs-theme="light"] {
-    // the page itself, and its lines, field labels and what is typed
+    // the page itself, and its text and field labels
     --f-page-bg: #fff;
     --f-page-text: #{v.$dark};
+    // the form's lines: the page, its boxes and fields, a checkbox, a modal's edge
+    --f-border-color: #{v.$dark};
     --f-watermark: #{v.$watermark-color};
     // a wash over something on the page that can be clicked, as the pointer reaches it
     --f-page-hover: rgba(0, 0, 0, 0.03);
@@ -63,6 +65,7 @@ $texts: (
 [data-bs-theme="dark"] {
     --f-page-bg: #{v.$dark};
     --f-page-text: #dee2e6;
+    --f-border-color: #dee2e6;
     --f-watermark: rgba(255, 255, 255, 0.12);
     --f-page-hover: rgba(255, 255, 255, 0.05);
     // navy barely shows on the dark page
@@ -118,10 +121,9 @@ $texts: (
     }
 }
 
-// the form's lines are the page's text colour: bootstrap's border utilities draw with --bs-border-color, so the form's
-// blocks set it
+// bootstrap's border utilities draw with --bs-border-color, so the form's blocks set it to the form's line colour
 .f-page,
 .f-border,
 .f-field-control {
-    --bs-border-color: var(--f-page-text);
+    --bs-border-color: var(--f-border-color);
 }

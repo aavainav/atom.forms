@@ -31,7 +31,7 @@ export default function FLabel({ fontSize = "6", margin, padding, textAlignment 
         <span style={style} className={buildClasses(
             "f-label",
             "d-block",
-            `fs-${fontSize}`,
+            `f-label--size-${fontSize}`,
             `text-${textAlignment}`,
             `f-label--${textColor}`
         )}>{children}</span>

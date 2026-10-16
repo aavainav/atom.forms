@@ -42,6 +42,15 @@ describe("FModal", () => {
             expect(container.querySelector(".modal-body")!.textContent).toBe("Body");
         });
 
+        /** Its border colour comes from the theme through its content class, so it is light at night; bootstrap's border-dark stayed dark. */
+        it("draws its border in the form's line colour, not a fixed dark", () => {
+            const { container } = mount();
+            const content = container.querySelector(".modal-content")!;
+
+            expect(content.classList.contains("f-modal__content")).toBe(true);
+            expect(content.classList.contains("border-dark")).toBe(false);
+        });
+
         it("is shown as a dialog, over a backdrop, when it mounts", () => {
             const { backdrop, modal } = mount();
 
