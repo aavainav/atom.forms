@@ -2,7 +2,7 @@ import { act, createElement, createRef, StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement, settle, unmountAll } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { getAuditController, IAuditService, AuditRecord, AuditService } from "@forms/audit";
+import { getAuditController, IAuditDescriptionService, IAuditService, AuditDescriptionService, AuditRecord, AuditService } from "@forms/audit";
 import { IActor, IMigrationResult, IUserPreferences, ControllerManager, FormController, FormMode, FormModel, FormStatus, ReportRole } from "@forms/core";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { IViolationSelectorService, ViolationSelectorService } from "@forms/violations";
@@ -80,6 +80,7 @@ function mount(options: IMountOptions = {}) {
     options.editors?.forEach(editor => externalEditorService.registerEditor(editor));
 
     const services = fakeServices([
+        [IAuditDescriptionService, new AuditDescriptionService()],
         [IAuditService, new AuditService()],
         [IExternalEditorService, externalEditorService],
         [IModalService, modalService],

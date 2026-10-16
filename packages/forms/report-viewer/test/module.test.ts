@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fake, fakeServices } from "@common/testing";
 import { ControllerManager, FormMapper, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
+import { AuditDescriptionService, IAuditDescriptionService, IAuditRecordBase } from "@forms/audit";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
@@ -24,7 +25,7 @@ interface IShownOptions {
 /** The ids of the report viewer's own options shown to the given role, over an editable form with a violation list and a mapper. */
 function shown({ comments = [], optionRules, role = "author", status = "draft", type = "crash" }: IShownOptions = {}): Array<string> {
     const service = new ReportViewerService({} as never, new WorkflowService());
-    const services = fakeServices([[IReportViewerOptionRegistrationService, service], [IReportViewerService, service]]);
+    const services = fakeServices([[IAuditDescriptionService, new AuditDescriptionService()], [IReportViewerOptionRegistrationService, service], [IReportViewerService, service]]);
     // the options register before configure awaits the host, so they are in place without waiting on it
     void new ReportViewerModule().configure({ next: async () => { }, services } as never);
 
@@ -40,7 +41,7 @@ describe("the report viewer's own options", () => {
     it("files each option under its toolbar group", () => {
         const registered: Array<IReportViewerOption> = [];
         const service = new ReportViewerService({} as never, new WorkflowService());
-        const services = fakeServices([[IReportViewerOptionRegistrationService, { registerOption: (option: IReportViewerOption) => registered.push(option) }], [IReportViewerService, service]]);
+        const services = fakeServices([[IAuditDescriptionService, new AuditDescriptionService()], [IReportViewerOptionRegistrationService, { registerOption: (option: IReportViewerOption) => registered.push(option) }], [IReportViewerService, service]]);
         void new ReportViewerModule().configure({ next: async () => { }, services } as never);
 
         expect(Object.fromEntries(registered.map(option => [option.id, option.group]))).toEqual({
@@ -79,5 +80,22 @@ describe("the report viewer's own options", () => {
 
     it("offers the report data only once a host turns it on", () => {
         expect(shown({ optionRules: { "report-data": { enabled: true } } })).toContain("report-data");
+    });
+});
+
+describe("the descriptions the viewer adds", () => {
+    it("describes the kinds the packages beneath it add, which the audit cannot see", () => {
+        const descriptions = new AuditDescriptionService();
+        const service = new ReportViewerService({} as never, new WorkflowService());
+        const services = fakeServices([[IAuditDescriptionService, descriptions], [IReportViewerOptionRegistrationService, service], [IReportViewerService, service]]);
+        void new ReportViewerModule().configure({ next: async () => { }, services } as never);
+        const base: IAuditRecordBase = { at: 1, form: { id: "form-1", name: "Fake", revision: 0, version: "1.0" }, id: "record-1", role: "author" };
+
+        expect(descriptions.describe({ ...base, kind: "comment-added", commentId: "c-1", target: "Plate Number" })).toEqual({ category: "review", title: "Commented", detail: "Plate Number" });
+        expect(descriptions.describe({ ...base, kind: "comment-resolved", commentId: "c-1", target: "Plate Number" })?.title).toBe("Resolved a comment");
+        expect(descriptions.describe({ ...base, kind: "comment-reopened", commentId: "c-1", target: "Plate Number" })?.title).toBe("Reopened a comment");
+        expect(descriptions.describe({ ...base, kind: "preset-applied", fields: ["courtName"], preset: "speeding" })).toEqual({ category: "changes", title: "Applied preset speeding", fields: ["courtName"] });
+        expect(descriptions.describe({ ...base, kind: "session-restored", fields: ["plate"], takenAt: 1 })?.title).toBe("Restored unsaved work");
+        expect(descriptions.describe({ ...base, kind: "violations-added", codes: ["56-5-1520", "56-5-2920"], fields: [] })).toMatchObject({ title: "Added 2 violations", detail: "56-5-1520, 56-5-2920" });
     });
 });

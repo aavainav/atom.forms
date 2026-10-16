@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { AuditModule } from "@forms/audit";
+import { AuditModule, IAuditDescriptionService } from "@forms/audit";
 import { FormCatalogModule } from "@forms/catalog";
 import { PrintingModule } from "@forms/printing";
 import { ValueListsModule } from "@forms/value-lists";
@@ -116,7 +116,16 @@ export class ReportViewerModule implements IModule {
         options.registerOption({ id: "print", title: "Print", group: "report", Component: lazy(() => import("@forms/printing").then(m => ({ default: m.PrintOption }))) });
         options.registerOption({ id: "day-night-mode", title: "Toggle day/night mode", group: "display", Component: lazy(() => import("./components/options").then(m => ({ default: m.DayNightModeOption }))) });
 
-        // lets a host register its own option before anything renders
+        // the kinds the packages beneath the viewer add, which the audit cannot see
+        const descriptions = services.get<IAuditDescriptionService>(IAuditDescriptionService);
+        descriptions.register("comment-added", ({ target }) => ({ category: "review", title: "Commented", detail: target }));
+        descriptions.register("comment-resolved", ({ target }) => ({ category: "review", title: "Resolved a comment", detail: target }));
+        descriptions.register("comment-reopened", ({ target }) => ({ category: "review", title: "Reopened a comment", detail: target }));
+        descriptions.register("preset-applied", ({ fields, preset }) => ({ category: "changes", title: `Applied preset ${preset}`, fields }));
+        descriptions.register("session-restored", ({ fields }) => ({ category: "changes", title: "Restored unsaved work", fields }));
+        descriptions.register("violations-added", ({ codes, fields }) => ({ category: "changes", title: codes.length === 1 ? "Added a violation" : `Added ${codes.length} violations`, detail: codes.join(", "), fields }));
+
+        // lets a host register its own option, or describe its own kinds, before anything renders
         await next();
     }
 }

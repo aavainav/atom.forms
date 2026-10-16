@@ -2,6 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fake, fakeServices, mount as mountElement, settle, waitFor } from "@common/testing";
 import { ServicesContext } from "@common/react";
+import { AuditDescriptionService, IAuditDescriptionService } from "@forms/audit";
 import { ControllerManager, FormMode, FormModel, FormType, PageModel, ReportRole } from "@forms/core";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { IViolationSelectorService, IViolationService, ViolationSelectorService } from "@forms/violations";
@@ -66,6 +67,7 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
     const readPresets = vi.fn(async () => []);
     const reportViewerService = new ReportViewerService({} as never, new WorkflowService());
     const services = fakeServices([
+        [IAuditDescriptionService, new AuditDescriptionService()],
         [IModalService, { showConfirmModal: vi.fn(), showModal: vi.fn() }],
         [IPresetSelectorService, presetSelector],
         [IPresetService, new PresetService()],

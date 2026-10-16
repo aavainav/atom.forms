@@ -7,4 +7,4 @@ export type { IAuditController } from "./controllers";
 
 export { useAuditRecorder } from "./hooks";
 
-export type { AuditRecord, AuditRecordDetail, IAuditFormIdentity, IAuditRecordBase, IPresetSkip, SessionDiscardReason } from "./models";
+export type { AuditCategory, AuditDescriber, AuditRecord, AuditRecordDetail, AuditRecordDetailKind, AuditRecordOf, IAuditFormIdentity, IAuditRecordBase, IAuditRecordDescription, IPresetSkip, SessionDiscardReason } from "./models";
