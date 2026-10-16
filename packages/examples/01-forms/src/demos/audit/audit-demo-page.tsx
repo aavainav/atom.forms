@@ -79,7 +79,10 @@ export default function AuditDemoPage(): React.JSX.Element {
                     />
                 </div>
                 <div style={{ width: 380, flexShrink: 0 }}>
-                    <AuditLog />
+                    <AuditLog
+                        title="Records sent to the host"
+                        description="What IAuditService.onRecord hands the host, as it happens -- every kind, the ones a person is not shown included. Open History in the toolbar for what a person sees."
+                    />
                 </div>
             </div>
         </div>
