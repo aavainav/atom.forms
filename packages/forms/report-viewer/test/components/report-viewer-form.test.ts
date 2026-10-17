@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement, settle, unmountAll } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { getAuditController, IAuditDescriptionService, IAuditService, AuditDescriptionService, AuditRecord, AuditService } from "@forms/audit";
-import { IActor, IMigrationResult, IUserPreferences, ControllerManager, FormController, FormMode, FormModel, FormStatus, ReportRole } from "@forms/core";
+import { IActor, IMigrationResult, ISpeechRecognizer, IUserPreferences, ControllerManager, FormController, FormMode, FormModel, FormStatus, ReportRole } from "@forms/core";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { IViolationSelectorService, ViolationSelectorService } from "@forms/violations";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
@@ -16,9 +16,11 @@ import { INotificationService, NotificationService } from "../../src/services/no
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
 import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionProps, IReportViewerOptionRegistrationService, IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
 import { IReviewService, ReviewService } from "../../src/services/review";
+import { DictationService, IDictationService } from "../../src/services/dictation";
 import { IValidationService, ValidationService } from "../../src/services/validation";
 import { PlateNumberMigration } from "../fixtures/edition-forms";
 import { fakeForm } from "../fixtures/fake-form";
+import { fakeRecognizer } from "../fixtures/fake-recognizer";
 
 const rivera: IActor = { agency: "Riverside Police Department", badgeId: "4471", id: "4471", name: "Sgt. Rivera", rank: "Sergeant" };
 const loadedRecord: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };
@@ -60,6 +62,8 @@ interface IMountOptions {
     readonly showStatusBar?: boolean;
     /** Where the report stands, which is what a reviewer's comments depend on: draft when omitted. */
     readonly status?: FormStatus;
+    /** What the host registered to hear the officer with, if anything. */
+    readonly recognizer?: ISpeechRecognizer;
     readonly user?: IActor;
 }
 
@@ -79,9 +83,15 @@ function mount(options: IMountOptions = {}) {
     const externalEditorService = new ExternalEditorService(modalService, notificationService);
     options.editors?.forEach(editor => externalEditorService.registerEditor(editor));
 
+    const dictationService = new DictationService();
+    if (options.recognizer) {
+        dictationService.registerRecognizer(options.recognizer);
+    }
+
     const services = fakeServices([
         [IAuditDescriptionService, new AuditDescriptionService()],
         [IAuditService, new AuditService()],
+        [IDictationService, dictationService],
         [IExternalEditorService, externalEditorService],
         [IModalService, modalService],
         [INotificationService, notificationService],
@@ -310,6 +320,22 @@ describe("ReportViewerForm", () => {
             await Promise.resolve();
 
             expect(writeAudit.mock.calls.flatMap(call => (call[0] as ReadonlyArray<AuditRecord>).map(record => record.kind))).toEqual(["form-started", "form-closed"]);
+        });
+    });
+
+    describe("dictation", () => {
+        it("hands the host's recognizer to the report, and takes it back when the viewer goes", () => {
+            const { controllers } = mount({ recognizer: fakeRecognizer().recognizer });
+
+            expect(controllers.getDictationController().canDictate).toBe(true);
+
+            unmountAll();
+
+            expect(controllers.getDictationController().canDictate).toBe(false);
+        });
+
+        it("has nothing to dictate with when the host registered no recognizer", () => {
+            expect(mount().controllers.getDictationController().canDictate).toBe(false);
         });
     });
 

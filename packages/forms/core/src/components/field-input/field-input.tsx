@@ -2,6 +2,7 @@ import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef,
 
 import { FTooltip } from "../tooltip";
 
+import { useDictation } from "../../hooks/use-dictation";
 import { TValueType } from "../../models/field";
 import { RuleIssueSeverity } from "../../validation/rule-issue";
 import { buildClasses } from "../../utils/class-names";
@@ -120,6 +121,8 @@ interface IFFieldInputProps {
     readonly clearOnBlur?: boolean;
     /** Converts between the displayed input string and the bound property value. */
     readonly converter?: IValueConverter;
+    /** Whether the input takes dictation when it holds a field; true by default, false for a box such as a select's search. */
+    readonly dictation?: boolean;
     /** Whether the input is disabled. */
     readonly disabled?: boolean;
     /** Whether a clear affordance (icon and Escape key) is enabled while the input has a value. */
@@ -189,6 +192,7 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
     className,
     clearOnBlur = false,
     converter,
+    dictation = true,
     disabled = false,
     enableClear = false,
     filterFor,
@@ -318,6 +322,27 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
         });
     }, [applyFilter, async, converter, onChange, onClear, onInput, onResult]);
 
+    // spoken dates come later, so a date box is left out for now
+    const takesDictation = dictation && !disabled && type !== "date" && !!id;
+
+    // what was spoken is shaped as a finished typed value would be, and refused when it does not fit
+    useDictation(inputRef, takesDictation, async text => {
+        if (text === undefined) {
+            commitInput("");
+            return true;
+        }
+
+        const formatted = formatter ? formatter(text, { partial: false }) : text;
+        const limit = typeof maxlength === "string" ? parseInt(maxlength, 10) : maxlength;
+
+        if (formatted === undefined || (limit !== undefined && formatted.length > limit)) {
+            return false;
+        }
+
+        commitInput(formatted);
+        return true;
+    });
+
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
         const target = event.target;
 
@@ -390,6 +415,7 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
         <input
             id={id}
             ref={inputRef}
+            data-dictation-target={takesDictation ? id : undefined}
             type={inputType}
             inputMode={inputMode}
             disabled={disabled}

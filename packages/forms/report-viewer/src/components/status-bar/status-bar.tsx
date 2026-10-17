@@ -30,6 +30,15 @@ export default function StatusBar({ controllers, hasReview, onShowDetails, onSho
     const checkedAt = useControllers(controllers, current => current.getRulesController().checkedAt);
     const issueCount = useControllers(controllers, current => current.getRulesController().issueCollection.getIssues().length);
 
+    const isListening = useControllers(controllers, current => current.getDictationController().isListening);
+    const heard = useControllers(controllers, current => current.getDictationController().heard);
+    const message = useControllers(controllers, current => current.getDictationController().message);
+    // the box's own label, from where its field sits on the form
+    const targetLabel = useControllers(controllers, current => {
+        const fieldId = current.getDictationController().targetFieldId;
+        return fieldId && current.getFormController().locator.placements.get(fieldId)?.definition.label;
+    });
+
     const review = getReviewController(controllers);
     useReviewComments(review);
 
@@ -45,6 +54,14 @@ export default function StatusBar({ controllers, hasReview, onShowDetails, onSho
                 {reportNumber && <span className="f-status-bar__number">#{reportNumber}</span>}
             </div>
             <div className="f-status-bar__state">
+                {/* kept after a failure, so the officer learns why it stopped */}
+                {(isListening || message) && (
+                    <span id="status-bar-dictation" className="f-status-bar__dictation" role="status">
+                        <FIcon icon="mic-fill" />
+                        {targetLabel && <span className="f-status-bar__dictation-target">{targetLabel}:</span>}
+                        <span>{heard ?? message ?? "Listening..."}</span>
+                    </span>
+                )}
                 <span className="f-status-bar__saved">{saved}</span>
                 <FButton id="status-bar-issues" variant="light" size="small" text={issues} onClick={onShowIssues} />
                 {hasReview && <FButton id="status-bar-review" variant="light" size="small" text={`${review.openCount} open`} onClick={onShowReview} />}

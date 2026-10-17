@@ -11,6 +11,7 @@
     },
     "dependencies": {
         "@common/crypto": "1.0.0",
+        "@common/event-emitter": "1.0.0",
         "@forms/catalog": "1.0.0",
         "@forms/core": "1.0.0",
         "@forms/demo-citation": "1.0.0",

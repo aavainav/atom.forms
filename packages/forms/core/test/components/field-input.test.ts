@@ -4,10 +4,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mount as mountElement, settle } from "@common/testing";
 
 import FFieldInput from "../../src/components/field-input/field-input";
+import { dictationEvent, IDictationEventDetail } from "../../src/controllers/dictation-controller";
 import { IFieldInputComponent } from "../../src/components/field-input/field-input";
 import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 
 type Props = Parameters<typeof FFieldInput>[0];
+
+/** Sends a box what was spoken, as the dictation controller would; undefined when nothing answered. */
+async function send(element: Element, text?: string): Promise<boolean | undefined> {
+    let answer: Promise<boolean> | undefined;
+    const detail: IDictationEventDetail = { text, respond: isAccepted => { answer = isAccepted; } };
+    act(() => { element.dispatchEvent(new CustomEvent(dictationEvent, { detail })); });
+
+    let result: boolean | undefined;
+    await act(async () => { result = await answer; });
+
+    return result;
+}
 
 function mount(props: Props = {}) {
     const ref = createRef<IFieldInputComponent>();
@@ -489,6 +502,56 @@ describe("FFieldInput", () => {
             act(() => ref.current!.focus());
 
             expect(document.activeElement).toBe(input());
+        });
+    });
+
+    describe("dictation", () => {
+        /** Takes digits only, shaped into groups of two, as a mask would. */
+        const pairs = (value: string, { partial }: { readonly partial: boolean }): string | undefined => {
+            const digits = value.replace(/\s/g, "");
+            return /^\d*$/.test(digits) && (partial || digits.length % 2 === 0) ? digits.replace(/(\d{2})(?=\d)/g, "$1-") : undefined;
+        };
+
+        it("puts what was spoken in, shaped as a finished typed value would be", async () => {
+            const onChange = vi.fn();
+            const { input } = mount({ formatter: pairs, id: "badge", onChange });
+
+            expect(await send(input(), "12 34")).toBe(true);
+
+            expect(onChange).toHaveBeenLastCalledWith("12-34");
+            expect(input().value).toBe("12-34");
+        });
+
+        it("refuses what does not fit its shape or its length", async () => {
+            const onChange = vi.fn();
+            const shaped = mount({ formatter: pairs, id: "badge", onChange });
+            const short = mount({ id: "initial", maxlength: 1, onChange });
+
+            expect(await send(shaped.input(), "twelve")).toBe(false);
+            expect(await send(short.input(), "RJ")).toBe(false);
+            expect(onChange).not.toHaveBeenCalled();
+        });
+
+        it("empties itself when sent nothing", async () => {
+            const onChange = vi.fn();
+            const { input } = mount({ id: "plate", value: "4471KD", onChange });
+
+            expect(await send(input())).toBe(true);
+
+            expect(onChange).toHaveBeenLastCalledWith("");
+        });
+
+        it("is marked with its field id while it takes dictation", () => {
+            expect(mount({ id: "plate" }).input().getAttribute("data-dictation-target")).toBe("plate");
+        });
+
+        it("takes none while disabled, as a date, when told not to, or holding no field", async () => {
+            for (const props of [{ disabled: true, id: "a" }, { id: "b", type: "date" as const }, { dictation: false, id: "c" }, {}]) {
+                const { input } = mount(props);
+
+                expect(input().hasAttribute("data-dictation-target")).toBe(false);
+                expect(await send(input(), "words")).toBeUndefined();
+            }
         });
     });
 });

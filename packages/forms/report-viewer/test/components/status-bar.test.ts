@@ -1,12 +1,13 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { mount as mountElement } from "@common/testing";
+import { mount as mountElement, settle } from "@common/testing";
 import { getAuditController } from "@forms/audit";
 import { ControllerManager, FormModel, RuleCollection } from "@forms/core";
 import { getReviewController, IReviewComment } from "@forms/review";
 
 import StatusBar from "../../src/components/status-bar/status-bar";
 import { fakeForm } from "../fixtures/fake-form";
+import { fakeRecognizer } from "../fixtures/fake-recognizer";
 
 const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
 
@@ -38,6 +39,61 @@ function mount(options: IMountOptions = {}) {
 }
 
 describe("StatusBar", () => {
+    describe("dictation", () => {
+        /** Mounts the bar, listening through a fake recognizer. */
+        function listening() {
+            const mounted = mount();
+            const fake = fakeRecognizer();
+            const dictation = mounted.controllers.getDictationController();
+
+            act(() => {
+                dictation.setRecognizer(fake.recognizer);
+                dictation.start();
+            });
+
+            return { ...mounted, fake, segment: () => mounted.container.querySelector("#status-bar-dictation")?.textContent };
+        }
+
+        it("shows nothing of dictation until it is listening", () => {
+            expect(mount().container.querySelector("#status-bar-dictation")).toBeNull();
+        });
+
+        it("shows the words heard so far while it listens", () => {
+            const { fake, segment } = listening();
+
+            expect(segment()).toBe("Listening...");
+
+            act(() => { fake.hearing("four four"); });
+
+            expect(segment()).toBe("four four");
+        });
+
+        it("shows what the officer should know, such as there being no box to dictate into", async () => {
+            const { fake, segment } = listening();
+
+            fake.hear("hello");
+            await settle();
+
+            expect(segment()).toBe("Click a box to dictate into it.");
+        });
+
+        it("keeps saying what went wrong once the recognizer fails", () => {
+            const { fake, segment } = listening();
+
+            act(() => { fake.fail("The microphone was not allowed."); });
+
+            expect(segment()).toBe("The microphone was not allowed.");
+        });
+
+        it("goes once listening stops", () => {
+            const { container, controllers } = listening();
+
+            act(() => controllers.getDictationController().stop());
+
+            expect(container.querySelector("#status-bar-dictation")).toBeNull();
+        });
+    });
+
     describe("what the report is", () => {
         it("shows the form's name, its status as a badge, and its edition", () => {
             const { container, text } = mount();

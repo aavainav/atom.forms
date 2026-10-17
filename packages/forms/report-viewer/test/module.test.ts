@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fake, fakeServices } from "@common/testing";
-import { ControllerManager, FormMapper, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
+import { ISpeechRecognizer, ControllerManager, FormMapper, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
 import { AuditDescriptionService, IAuditDescriptionService, IAuditRecordBase } from "@forms/audit";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
@@ -8,6 +8,7 @@ import { WorkflowService } from "@forms/workflow";
 import { ReportViewerModule } from "../src/module";
 import { IReportViewerDataManager, IReportViewerOption, IReportViewerOptionRegistrationService, IReportViewerService, ReportViewerOptionRuleOverrides, ReportViewerService } from "../src/services/report-viewer";
 import { fakeForm } from "./fixtures/fake-form";
+import { fakeRecognizer } from "./fixtures/fake-recognizer";
 
 const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
 
@@ -15,6 +16,8 @@ const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Revi
 const host: IReportViewerDataManager<any> = { read: async () => undefined, readPresets: async () => [], writeComments: async () => undefined };
 
 interface IShownOptions {
+    /** What the host registered to hear the officer with, if anything. */
+    readonly recognizer?: ISpeechRecognizer;
     readonly comments?: ReadonlyArray<IReviewComment>;
     readonly optionRules?: ReportViewerOptionRuleOverrides;
     readonly role?: ReportRole;
@@ -23,7 +26,7 @@ interface IShownOptions {
 }
 
 /** The ids of the report viewer's own options shown to the given role, over an editable form with a violation list and a mapper. */
-function shown({ comments = [], optionRules, role = "author", status = "draft", type = "crash" }: IShownOptions = {}): Array<string> {
+function shown({ comments = [], optionRules, recognizer, role = "author", status = "draft", type = "crash" }: IShownOptions = {}): Array<string> {
     const service = new ReportViewerService({} as never, new WorkflowService());
     const services = fakeServices([[IAuditDescriptionService, new AuditDescriptionService()], [IReportViewerOptionRegistrationService, service], [IReportViewerService, service]]);
     // the options register before configure awaits the host, so they are in place without waiting on it
@@ -33,6 +36,7 @@ function shown({ comments = [], optionRules, role = "author", status = "draft", 
     controllers.setRole(role);
     controllers.loadForm(fakeForm({ mapper: fake(FormMapper<FormModel<any>, object>, { extract: () => ({}) }), name: "Fake", status, type, violationListId: "list" }));
     getReviewController(controllers).load(comments);
+    controllers.getDictationController().setRecognizer(recognizer);
 
     return service.getOptions(service.getOptionContext(controllers, host), optionRules).map(option => option.id);
 }
@@ -48,6 +52,7 @@ describe("the report viewer's own options", () => {
             audit: "report",
             "day-night-mode": "display",
             details: "report",
+            dictation: "entry",
             "new-form": "report",
             presets: "entry",
             print: "report",
@@ -77,6 +82,14 @@ describe("the report viewer's own options", () => {
 
     it("offers only what does not change the report once it is past draft", () => {
         expect(shown({ status: "issued", type: "citation" })).toEqual(["new-form", "details", "audit", "print", "day-night-mode"]);
+    });
+
+    it("offers dictation on a draft only where the host gave something to hear the officer with", () => {
+        const recognizer = fakeRecognizer().recognizer;
+
+        expect(shown({ recognizer })).toEqual(["validate", "presets", "dictation", "new-form", "details", "audit", "print", "day-night-mode"]);
+        expect(shown({ recognizer, status: "issued", type: "citation" })).not.toContain("dictation");
+        expect(shown()).not.toContain("dictation");
     });
 
     it("offers the report data only once a host turns it on", () => {

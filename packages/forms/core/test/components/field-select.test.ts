@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, MockInstance } from "v
 import { mount as mountElement, settle, waitFor } from "@common/testing";
 
 import FFieldSelect from "../../src/components/field-select/field-select";
+import { dictationEvent, IDictationEventDetail } from "../../src/controllers/dictation-controller";
 import { IOptionValue } from "../../src/models/field";
 import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 
@@ -17,6 +18,18 @@ const popper = vi.hoisted(() => {
 vi.mock("@popperjs/core", () => ({ createPopper: popper.createPopper }));
 
 type Props = Parameters<typeof FFieldSelect>[0];
+
+/** Sends a box what was spoken, as the dictation controller would; undefined when nothing answered. */
+async function send(element: Element, text?: string): Promise<boolean | undefined> {
+    let answer: Promise<boolean> | undefined;
+    const detail: IDictationEventDetail = { text, respond: isAccepted => { answer = isAccepted; } };
+    act(() => { element.dispatchEvent(new CustomEvent(dictationEvent, { detail })); });
+
+    let result: boolean | undefined;
+    await act(async () => { result = await answer; });
+
+    return result;
+}
 
 const alpha: IOptionValue = { value: "A", description: "Alpha" };
 const bravo: IOptionValue = { value: "B", description: "Bravo" };
@@ -440,6 +453,90 @@ describe("FFieldSelect", () => {
 
             expect(select.optionTexts()).toHaveLength(2);
             expect(select.menu().textContent).toContain("Showing 2 of 5");
+        });
+    });
+
+    describe("dictation", () => {
+        const weather: Array<IOptionValue> = [
+            { value: "01", description: "CLEAR (NO ADVERSE CONDITION)" },
+            { value: "02", description: "RAIN" },
+            { value: "03", description: "CLOUDY" },
+            { value: "20", description: "FRONT TO REAR" },
+            { value: "21", description: "FRONT TO SIDE, SAME DIRECTION" },
+            { value: "22", description: "FRONT TO SIDE, OPPOSITE DIRECTION" }
+        ];
+
+        const root = (select: ReturnType<typeof mount>) => select.container.querySelector(".f-field-select")!;
+
+        it("chooses the option whose code or description was spoken, whatever its case or punctuation", async () => {
+            const onChange = vi.fn();
+            const select = mount({ id: "weather", options: weather, onChange });
+
+            expect(await send(root(select), "Rain.")).toBe(true);
+            expect(onChange).toHaveBeenLastCalledWith(weather[1]);
+
+            await send(root(select), "front-to-rear");
+            expect(onChange).toHaveBeenLastCalledWith(weather[3]);
+
+            await send(root(select), "03");
+            expect(onChange).toHaveBeenLastCalledWith(weather[2]);
+        });
+
+        it("chooses the only option whose description holds every word spoken", async () => {
+            const onChange = vi.fn();
+            const select = mount({ id: "weather", options: weather, onChange });
+
+            await send(root(select), "clear");
+
+            expect(onChange).toHaveBeenLastCalledWith(weather[0]);
+        });
+
+        it("opens its list searched for what was said, when no one option is meant", async () => {
+            const onChange = vi.fn();
+            const select = mount({ id: "weather", options: weather, searchable: true, onChange });
+
+            expect(await send(root(select), "front to side")).toBe(true);
+            await settle();
+
+            expect(onChange).not.toHaveBeenCalled();
+            expect(select.menu().classList).toContain("show");
+            expect(select.container.querySelector<HTMLInputElement>(".f-field-select__search input")!.value).toBe("front to side");
+            expect(select.optionTexts()).toEqual(["21 - FRONT TO SIDE, SAME DIRECTION", "22 - FRONT TO SIDE, OPPOSITE DIRECTION"]);
+        });
+
+        it("chooses an option a list repeats", async () => {
+            const onChange = vi.fn();
+            const select = mount({ id: "letter", options: [alpha, alpha, bravo], onChange });
+
+            await send(root(select), "alpha");
+
+            expect(onChange).toHaveBeenLastCalledWith(alpha);
+        });
+
+        it("loads its list to match against, and refuses what was spoken when it cannot", async () => {
+            const onChange = vi.fn();
+            const loaded = mount({ id: "letter", options: async () => options, onChange });
+            const failing = mount({ id: "broken", options: () => Promise.reject(new Error("offline")), onChange });
+
+            expect(await send(root(loaded), "bravo")).toBe(true);
+            expect(onChange).toHaveBeenLastCalledWith(bravo);
+            expect(await send(root(failing), "bravo")).toBe(false);
+        });
+
+        it("clears itself when sent nothing", async () => {
+            const onChange = vi.fn();
+            const select = mount({ id: "letter", value: alpha, onChange });
+
+            await send(root(select));
+
+            expect(onChange).toHaveBeenLastCalledWith({ value: "", description: "" });
+        });
+
+        it("is marked on its wrapper, and its search box is not marked of its own", () => {
+            const select = mount({ id: "letter", searchable: true });
+
+            expect(Array.from(select.container.querySelectorAll("[data-dictation-target]"))).toEqual([root(select)]);
+            expect(root(select).getAttribute("data-dictation-target")).toBe("letter");
         });
     });
 });

@@ -28,7 +28,7 @@ import { StatusBar } from "./status-bar";
 import { WorkflowActions } from "./workflow";
 import { getPanelController } from "../controllers";
 import { useAuditWriter, useSessionSnapshots } from "../hooks";
-import { IExternalEditorService, IInitialForm, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../services";
+import { IDictationService, IExternalEditorService, IInitialForm, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../services";
 
 /** What a host can reach through a ref on `ReportViewer`/`ReportViewerForm`; every member but `discardChanges` and `save` is a pure read. */
 export interface IReportViewerComponent {
@@ -74,6 +74,7 @@ interface IReportViewerFormProps {
 
 /** Renders a loaded form, owning the controllers that drive it. */
 export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewerFormProps>(function ReportViewerForm({ controllers, initialForm, dataManager, mode, optionRules, role, showOptions, showStatusBar, user }, ref) {
+    const dictationService = useService<IDictationService>(IDictationService);
     const externalEditorService = useService<IExternalEditorService>(IExternalEditorService);
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
@@ -223,6 +224,20 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
         externalEditor.setOpener(request => externalEditorService.open(request), externalEditorService.editors);
         return () => externalEditor.setOpener(undefined);
     }, [externalEditorService, formControllers]);
+
+    // the host's recognizer hears the officer for this report; the last box focused in it is where dictation goes
+    useEffect(() => {
+        const dictation = formControllers.getDictationController();
+        const onFocusIn = (event: FocusEvent): void => dictation.focusIn(event.target);
+
+        dictation.setRecognizer(dictationService.recognizer);
+        document.addEventListener("focusin", onFocusIn);
+
+        return () => {
+            document.removeEventListener("focusin", onFocusIn);
+            dictation.setRecognizer(undefined);
+        };
+    }, [dictationService, formControllers]);
 
     return (
         <>

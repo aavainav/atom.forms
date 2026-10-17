@@ -1,5 +1,6 @@
 export { useActivePageId } from "./use-active-page-id";
 export { useControllers } from "./use-controllers";
+export { useDictation } from "./use-dictation";
 export { useDropTargets } from "./use-drop-targets";
 export { useEventValue } from "./use-event-value";
 export { useForm, useFormController } from "./use-form";

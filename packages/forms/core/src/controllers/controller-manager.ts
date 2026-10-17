@@ -4,6 +4,7 @@ import { ControllerKey, IController } from "./controller";
 import { ActivityEventArgs } from "./controller-activity";
 import { ControllerRegistry } from "./controller-registry";
 import { isSnapshotController, ControllerSnapshots, IControllerSnapshotMap } from "./controller-snapshot";
+import { IDictationController } from "./dictation-controller";
 import { IDragAndDropController } from "./drag-and-drop-controller";
 import { IExternalEditorController } from "./external-editor-controller";
 import { FormController, IFormController } from "./form-controller";
@@ -20,6 +21,7 @@ import { RuleCollection } from "../validation/rule-collection";
 import { IRulesController, RulesController } from "./rules-controller";
 
 // side-effect imports that register this package's controllers
+import "./dictation-controller";
 import "./drag-and-drop-controller";
 import "./external-editor-controller";
 import "./form-controller";
@@ -62,6 +64,8 @@ export interface IControllerManager {
 
     /** Gets the controller registered under `key`, creating it on first ask; throws when none is registered. */
     getController<TController extends IController>(key: string): TController;
+    /** Gets the controller that sends what an officer says to the report's boxes. */
+    getDictationController(): IDictationController;
     /** Gets the drag-and-drop controller for the form. */
     getDragAndDropController(): IDragAndDropController;
     /** Gets the controller holding the host's opener for third-party editors. */
@@ -223,6 +227,10 @@ export class ControllerManager implements IControllerManager {
         }
 
         return <TController>item[0];
+    }
+
+    public getDictationController(): IDictationController {
+        return this.getController<IDictationController>(ControllerKey.dictation);
     }
 
     public getDragAndDropController(): IDragAndDropController {

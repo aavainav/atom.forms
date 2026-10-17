@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { FButton } from "../button";
 import FFieldControl from "../field-control/field-control";
 import FFieldInput, { IFieldInputComponent } from "../field-input/field-input";
+import { useDictation } from "../../hooks/use-dictation";
 import { IOptionValue } from "../../models/field";
 
 import { RuleIssueSeverity } from "../../validation/rule-issue";
@@ -46,6 +47,37 @@ function isSelected(option: IOptionValue, value: IOptionValue | IOptionValue[] |
     }
 
     return Array.isArray(value) ? value.some(selected => selected.value === option.value) : value.value === option.value;
+}
+
+/** Lower case, with punctuation as spaces, so "Front-to-rear." reads as "front to rear". */
+function normalize(text: string): string {
+    return text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+/** The one option among those given, read by its code; none when they are not all the same code. */
+function only(options: ReadonlyArray<IOptionValue>): IOptionValue | undefined {
+    return options.length > 0 && options.every(option => option.value === options[0].value) ? options[0] : undefined;
+}
+
+/** Finds the option spoken words mean: the one whose code or description they are, else the only one whose description holds every word; none when it is not clear which. */
+function matchOption(options: ReadonlyArray<IOptionValue>, spoken: string): IOptionValue | undefined {
+    const words = normalize(spoken);
+
+    if (!words) {
+        return undefined;
+    }
+
+    const exact = options.filter(option => normalize(option.value) === words || normalize(option.description) === words);
+
+    if (exact.length > 0) {
+        return only(exact);
+    }
+
+    const spokenWords = words.split(" ");
+    return only(options.filter(option => {
+        const described = normalize(option.description).split(" ");
+        return spokenWords.every(word => described.includes(word));
+    }));
 }
 
 interface IFFieldSelectProps {
@@ -119,6 +151,7 @@ export default function FFieldSelect({
     const menuRef = useRef<HTMLDivElement>(null);
     const popperRef = useRef<Instance | undefined>(undefined);
     const searchInputRef = useRef<IFieldInputComponent>(null);
+    const rootRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         if (!hasOpened) {
@@ -256,13 +289,39 @@ export default function FFieldSelect({
         }
     };
 
+    const takesDictation = !disabled && !!id;
+
+    // a clear match is chosen; anything else opens the list searched for what was said, for the officer to pick
+    useDictation(rootRef, takesDictation, async text => {
+        if (text === undefined) {
+            onChange?.(multiple ? [] : { value: "", description: "" });
+            return true;
+        }
+
+        try {
+            const match = matchOption(Array.isArray(options) ? options : await options(parentValue), text);
+
+            if (match) {
+                handleSelect(match);
+            } else {
+                setHasOpened(true);
+                setIsOpen(true);
+                setSearchTerm(text);
+            }
+
+            return true;
+        } catch {
+            return false;
+        }
+    });
+
     const toggleStyle: React.CSSProperties = {
         ...getMarginStyle(undefined, margin),
         ...getPaddingStyle(undefined, padding)
     };
 
     return (
-        <div className="f-field-select">
+        <div ref={rootRef} className="f-field-select" data-dictation-target={takesDictation ? id : undefined}>
             <div ref={toggleRef} className={isOpen ? "show" : ""} style={toggleStyle}>
                 <FButton
                     id={id}
@@ -289,6 +348,7 @@ export default function FFieldSelect({
                                 ref={searchInputRef}
                                 id={id ? `${id}-search` : undefined}
                                 autocomplete="off"
+                                dictation={false}
                                 placeholder="Search..."
                                 value={searchTerm}
                                 onChange={value => setSearchTerm(value as string)}

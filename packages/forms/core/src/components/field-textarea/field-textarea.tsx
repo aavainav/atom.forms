@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useRef } from "react";
 
+import { useDictation } from "../../hooks/use-dictation";
 import { RuleIssueSeverity } from "../../validation/rule-issue";
 import { buildClasses } from "../../utils/class-names";
 import { getIssueClass, getIsInvalid } from "../../utils/issue-class";
@@ -31,9 +32,26 @@ interface IFFieldTextAreaProps {
 
 /** A multi-line text input. */
 export default function FFieldTextArea({ disabled = false, id, issueSeverity, label, margin, maxlength, placeholder, rows = 3, value, onChange }: IFFieldTextAreaProps): React.JSX.Element {
+    const textAreaRef = useRef<HTMLTextAreaElement>(null);
+    const takesDictation = !disabled && !!id;
+
+    // what was spoken is added to the end, for a narrative told a sentence at a time
+    useDictation(textAreaRef, takesDictation, async text => {
+        const next = text === undefined ? "" : value ? `${value} ${text}` : text;
+
+        if (maxlength !== undefined && next.length > maxlength) {
+            return false;
+        }
+
+        onChange?.(next);
+        return true;
+    });
+
     return (
         <textarea
             id={id}
+            ref={textAreaRef}
+            data-dictation-target={takesDictation ? id : undefined}
             aria-invalid={getIsInvalid(issueSeverity) || undefined}
             aria-label={label}
             style={getMarginStyle(undefined, margin)}

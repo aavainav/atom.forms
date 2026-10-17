@@ -1,11 +1,12 @@
 import { lazy } from "react";
-import { IExternalEditorService, IReportViewerOptionRegistrationService, ReportViewerModule } from "@forms/report-viewer";
+import { IDictationService, IExternalEditorService, IReportViewerOptionRegistrationService, ReportViewerModule } from "@forms/report-viewer";
 import { IModuleBootstrapper, IWorkbenchConfiguration, WorkbenchModule } from "@forms/workbench";
 import { IModule, IModuleConfigurator } from "@shrub/core";
 
 import { formRoutes } from "../form-routes";
 import { hasExampleHeldReport } from "../example-data";
 import { createSketchPad } from "./sketch-pad-editor";
+import { createWebSpeechRecognizer } from "./web-speech-recognizer";
 
 /** Registers one route per catalog form, all rendered by the same component. */
 export class FormsModule implements IModule {
@@ -36,6 +37,12 @@ export class FormsModule implements IModule {
         const editors = services.get<IExternalEditorService>(IExternalEditorService);
         editors.registerEditor(createSketchPad("sandbox-pencil", "Sketch pad (pencil)", "#212529"));
         editors.registerEditor(createSketchPad("sandbox-marker", "Sketch pad (marker)", "#0d6efd"));
+
+        // a stand-in for whatever engine an agency chooses: the browser's own, where it has one
+        const recognizer = createWebSpeechRecognizer();
+        if (recognizer) {
+            services.get<IDictationService>(IDictationService).registerRecognizer(recognizer);
+        }
     }
 }
 

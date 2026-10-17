@@ -9,6 +9,7 @@ import { WorkflowModule } from "@forms/workflow";
 import { IModule, IModuleConfigurator, IServiceRegistration, SingletonServiceFactory } from "@shrub/core";
 
 import {
+    IDictationService,
     IExternalEditorService,
     IModalService,
     INotificationService,
@@ -28,6 +29,7 @@ import {
     ReviewService,
     ThemeService,
     ValidationService,
+    DictationService,
 } from "./services";
 
 /** The report viewer module: the top of the stack, depending on every package whose capability it offers. */
@@ -36,6 +38,7 @@ export class ReportViewerModule implements IModule {
     readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, WorkflowModule];
 
     configureServices(registration: IServiceRegistration): void {
+        registration.register<IDictationService, DictationService>(IDictationService, DictationService);
         registration.register<IExternalEditorService, ExternalEditorService>(IExternalEditorService, ExternalEditorService);
         registration.register<IModalService, ModalService>(IModalService, ModalService);
         registration.register<INotificationService, NotificationService>(INotificationService, NotificationService);
@@ -92,6 +95,16 @@ export class ReportViewerModule implements IModule {
             Component: lazy(() => import("./components/options").then(module => ({ default: module.PresetsOption }))),
             rules: { roles: ["author"], statuses: ["draft"] },
             canShow: ({ dataManager, form }) => form.mode === "editable" && !!dataManager?.readPresets
+        });
+
+        options.registerOption({
+            id: "dictation",
+            title: "Dictate",
+            group: "entry",
+            Component: lazy(() => import("./components/options").then(module => ({ default: module.DictationOption }))),
+            rules: { statuses: ["draft"] },
+            // offered only where the host gave something to hear the officer with
+            canShow: ({ controllers, form }) => controllers.getDictationController().canDictate && form.mode === "editable"
         });
 
         options.registerOption({

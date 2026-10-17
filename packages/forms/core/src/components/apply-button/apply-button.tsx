@@ -21,6 +21,7 @@ interface IFApplyButtonProps {
 /** Applies a draggable item without dragging: one matching zone on the page is filled straight away, several are listed. */
 export default function FApplyButton({ controllers, item, disabled = false }: IFApplyButtonProps): React.JSX.Element {
     const [isOpen, setIsOpen] = useState(false);
+    
     const activePageId = useActivePageId(controllers.getNavigationController());
     const targets = useDropTargets(controllers.getDragAndDropController())
         .filter(target => target.type === item.type && target.pageId === activePageId);

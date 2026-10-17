@@ -1,9 +1,24 @@
-import { createElement } from "react";
+// @vitest-environment jsdom
+import { act, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
 
 import FFieldTextArea from "../../src/components/field-textarea/field-textarea";
+import { dictationEvent, IDictationEventDetail } from "../../src/controllers/dictation-controller";
 import { RuleIssueSeverity } from "../../src/validation/rule-issue";
+
+/** Sends a box what was spoken, as the dictation controller would; undefined when nothing answered. */
+async function send(element: Element, text?: string): Promise<boolean | undefined> {
+    let answer: Promise<boolean> | undefined;
+    const detail: IDictationEventDetail = { text, respond: isAccepted => { answer = isAccepted; } };
+    act(() => { element.dispatchEvent(new CustomEvent(dictationEvent, { detail })); });
+
+    let result: boolean | undefined;
+    await act(async () => { result = await answer; });
+
+    return result;
+}
 
 const render = (props: Parameters<typeof FFieldTextArea>[0] = {}): string => renderToStaticMarkup(createElement(FFieldTextArea, props));
 
@@ -42,5 +57,36 @@ describe("FFieldTextArea", () => {
 
         expect(markup).toContain('maxLength="200"');
         expect(markup).toContain("margin-bottom:8px");
+    });
+
+    describe("dictation", () => {
+        const mountArea = (props: Parameters<typeof FFieldTextArea>[0]) => mountElement(createElement(FFieldTextArea, props)).container.querySelector("textarea")!;
+
+        it("adds what was spoken to the end, a sentence at a time", async () => {
+            const onChange = vi.fn();
+
+            expect(await send(mountArea({ id: "narrative", value: "Unit 1 was stopped.", onChange }), "Unit 2 struck it.")).toBe(true);
+            expect(onChange).toHaveBeenLastCalledWith("Unit 1 was stopped. Unit 2 struck it.");
+
+            await send(mountArea({ id: "empty", onChange }), "Unit 1 was stopped.");
+            expect(onChange).toHaveBeenLastCalledWith("Unit 1 was stopped.");
+        });
+
+        it("refuses what would run past its length, and empties itself when sent nothing", async () => {
+            const onChange = vi.fn();
+
+            expect(await send(mountArea({ id: "note", maxlength: 10, value: "Short", onChange }), "and too long")).toBe(false);
+            expect(onChange).not.toHaveBeenCalled();
+
+            await send(mountArea({ id: "note", value: "Short", onChange }));
+            expect(onChange).toHaveBeenLastCalledWith("");
+        });
+
+        it("takes none while disabled", async () => {
+            const area = mountArea({ disabled: true, id: "narrative" });
+
+            expect(area.hasAttribute("data-dictation-target")).toBe(false);
+            expect(await send(area, "words")).toBeUndefined();
+        });
     });
 });

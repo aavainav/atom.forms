@@ -175,7 +175,7 @@ export { PersonDropzone, PersonDropzoneFields } from "./models/import/person-dro
 export { VehicleDropzone, VehicleDropzoneFields } from "./models/import/vehicle-dropzone";
 export { ViolationDropzone, ViolationDropzoneFields } from "./models/import/violation-dropzone";
 
-export { isSnapshotController, Controller, ControllerKey, ControllerManager, DragAndDropController, ExternalEditorController, FormController, MigrationController, NavigationController, PrintController, RegisterController, RulesController } from "./controllers";
+export { dictationEvent, dictationTargetAttribute, isSnapshotController, Controller, ControllerKey, ControllerManager, DictationController, DragAndDropController, ExternalEditorController, FormController, MigrationController, NavigationController, PrintController, RegisterController, RulesController } from "./controllers";
 export type { 
     IActivePage, 
     IController, 
@@ -183,6 +183,8 @@ export type {
     IControllerChangedEventArgs, 
     IControllerManager, 
     IControllerSnapshotMap,
+    IDictationController,
+    IDictationEventDetail,
     IDragAndDropController,
     IDropTarget, 
     IExternalEditorController,
@@ -207,6 +209,7 @@ export type {
     ISectionCollectionUpdateOptions,
     ISectionUpdateOptions,
     ISnapshotController,
+    ISpeechRecognizer,
     ActivityEventArgs, 
     ConfirmDropReplace,
     ConfirmPageDelete, 
@@ -218,7 +221,7 @@ export type {
     PrintLayout
 } from "./controllers";
 
-export { useActivePageId, useControllers, useDropTargets, useEventValue, useForm, useFormController, useNavigationTarget, usePrintState } from "./hooks";
+export { useActivePageId, useControllers, useDictation, useDropTargets, useEventValue, useForm, useFormController, useNavigationTarget, usePrintState } from "./hooks";
 
 export { setOptionWithDependents } from "./utils/dependent-fields";
 export { getFieldControl, getFieldId } from "./utils/field-control";

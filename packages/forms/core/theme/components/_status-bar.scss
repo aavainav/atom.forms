@@ -16,6 +16,21 @@
     z-index: 2;
 }
 
+// what dictation is hearing, red as the microphone is while it listens
+.f-status-bar__dictation {
+    align-items: center;
+    color: var(--bs-danger);
+    display: flex;
+    gap: 0.25rem;
+    max-width: 40ch;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.f-status-bar__dictation-target {
+    font-weight: bold;
+}
+
 .f-status-bar__identity,
 .f-status-bar__state {
     align-items: center;
