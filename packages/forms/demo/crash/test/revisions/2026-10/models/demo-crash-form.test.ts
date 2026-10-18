@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { DemoCrashFormBase } from "../../../../src/models/demo-crash-form-base";
 import { DemoCrashValueListId } from "../../../../src/revisions/2026-10/value-lists";
 import { createForm as createBaseForm } from "../../../fixtures/form";
-import { createForm } from "../fixtures/form";
+import { createForm, schema as revisionSchema } from "../fixtures/form";
 
 /** The names of the fields the edition's vehicle section defines. */
 const vehicleFields = (form: DemoCrashFormBase<object>) => form.getUnitPages()[0].vehicleSection.children.map(field => field.name);
@@ -40,5 +40,19 @@ describe("DemoCrashFormModel, Rev. 10/2026", () => {
         expect(form.getPersonPages()).toHaveLength(1);
         expect(form.getUnitPages()).toHaveLength(1);
         expect(form.getCollisionPage().getCollisionSection().getDate().getIsEnabled()).toBe(false);
+    });
+});
+
+describe("its names for dictation", () => {
+    const schema = revisionSchema;
+
+    it("names the passenger rows, so a passenger's box is picked from the person's of the same label", () => {
+        expect(schema.passengersSection.dictationName).toBe("passenger");
+    });
+
+    it("knows the plate, report number and badge by names easier to say", () => {
+        expect(schema.vehicleFields.vehiclePlate.dictationNames).toEqual(["plate", "tag"]);
+        expect(schema.headerFields.headerReportNumber.dictationNames).toEqual(["report"]);
+        expect(schema.officerFields.officerBadgeNumber.dictationNames).toEqual(["badge"]);
     });
 });

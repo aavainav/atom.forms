@@ -186,6 +186,7 @@ export type {
     IDictationCommandInfo,
     IDictationController,
     IDictationEventDetail,
+    IDictationName,
     IDragAndDropController,
     IDropTarget, 
     IExternalEditorController,

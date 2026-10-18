@@ -13,12 +13,16 @@ export type FieldParentDefinition = SectionDefinition<SectionModel> | SectionCol
 
 /** What a field definition can be told beyond its name, label and type. */
 export interface IFieldDefinitionOptions {
+    /** Other names dictation knows the field by, beside its label, such as ["tag"] for "Plate #". */
+    readonly dictationNames?: ReadonlyArray<string>;
     /** Whether the form numbers the field itself; false by default. */
     readonly isAutoNumbered?: boolean;
 }
 
 /** Defines the definition of a field within a section. */
 export interface IFieldDefinition extends IDefinition {
+    /** Other names dictation knows the field by, beside its label; none when its label says it well enough. */
+    readonly dictationNames: ReadonlyArray<string>;
     /** The display label for the field. */
     readonly label: string;
     /** Whether the form numbers the field itself (`FormModel.numberPages`), so it says nothing about whether its section holds anything. */
@@ -34,6 +38,7 @@ export interface IFieldDefinition extends IDefinition {
 
 /** Represents the definition of a field within a section. */
 export class FieldDefinition<TField extends FieldModel<TValueType>> extends Definition implements IFieldDefinition {
+    public readonly dictationNames: ReadonlyArray<string>;
     public readonly label: string;
     public readonly isAutoNumbered: boolean;
 
@@ -49,6 +54,7 @@ export class FieldDefinition<TField extends FieldModel<TValueType>> extends Defi
             sectionDefinition
         );
 
+        this.dictationNames = options.dictationNames ?? [];
         this.label = label;
         this.isAutoNumbered = options.isAutoNumbered ?? false;
         sectionDefinition.registerField(this);

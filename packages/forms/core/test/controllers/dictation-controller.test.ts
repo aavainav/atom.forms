@@ -5,7 +5,12 @@ import { settle } from "@common/testing";
 
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { dictationEvent, dictationTargetAttribute } from "../../src/controllers/dictation-controller";
+import { DefinitionFactory, defineFields } from "../../src/models/definition-factory";
 import { FormModel } from "../../src/models/form";
+import { OptionFieldModel } from "../../src/models/option-field";
+import { PageModel } from "../../src/models/page";
+import { SectionModel } from "../../src/models/section";
+import { StringFieldModel } from "../../src/models/string-field";
 import { addCitationPage, createTestForm } from "../fixtures/citation-form";
 import { createRowsForm } from "../fixtures/rows-form";
 
@@ -42,6 +47,25 @@ function addBox(fieldId: string, answer: (text: string | undefined) => boolean =
 
     return box;
 }
+
+/** A page saying "Sex" twice, for a driver and an owner, each section named for dictation, and a plate known by other names. */
+class NamedTestForm extends FormModel<any> { }
+class NamedTestPage extends PageModel { }
+class NamedDriverSection extends SectionModel { }
+class NamedOwnerSection extends SectionModel { }
+
+const namedForm = DefinitionFactory.form("named-test", NamedTestForm, {});
+const namedPage = DefinitionFactory.page("named", namedForm, NamedTestPage);
+const driverSection = DefinitionFactory.section("driver", namedPage, NamedDriverSection, { dictationName: "driver" });
+const ownerSection = DefinitionFactory.section("owner", namedPage, NamedOwnerSection, { dictationName: "owner" });
+
+defineFields(driverSection, {
+    driverSex: { label: "Sex", ctor: OptionFieldModel },
+    plate: { label: "Plate #", ctor: StringFieldModel, dictationNames: ["plate", "tag"] }
+});
+defineFields(ownerSection, {
+    ownerSex: { label: "Sex", ctor: OptionFieldModel }
+});
 
 /** Where a field sits, for finding it by its label. */
 interface IFieldWhere {
@@ -503,11 +527,66 @@ describe("DictationController", () => {
         it("names the boxes on the page showing, once each, in form order", async () => {
             const { dictation, manager } = await setup(await createRowsForm());
 
-            expect(dictation.getDictationLabels()).toEqual([]);
+            expect(dictation.getDictationNames()).toEqual([]);
 
             manager.getNavigationController().setActivePage(manager.getFormController().form.getPages()[0].id);
 
-            expect(dictation.getDictationLabels()).toEqual(["Title", "Name", "Number", "Seat", "Belted", "Position", "Label"]);
+            expect(dictation.getDictationNames().map(box => box.label)).toEqual(["Title", "Name", "Number", "Seat", "Belted", "Position", "Label"]);
+            expect(dictation.getDictationNames().every(box => box.names.length === 0)).toBe(true);
         });
+    });
+});
+
+describe("names for dictation", () => {
+    /** The named form, every field mounted as a box that records what it was sent, its page showing. */
+    async function named() {
+        const report = await setup(await new NamedTestForm().initialize());
+        const said = new Map<string, string | undefined>();
+        const sexes = report.fieldIds.filter(fieldId => report.manager.getFormController().locator.placements.get(fieldId)!.definition.label === "Sex");
+
+        report.fieldIds.forEach(fieldId => addBox(fieldId, text => {
+            said.set(fieldId, text);
+            return true;
+        }));
+        report.manager.getNavigationController().setActivePage(report.manager.getFormController().form.getPages()[0].id);
+        report.dictation.listen();
+
+        return { ...report, driverSex: sexes[0], ownerSex: sexes[1], said };
+    }
+
+    it("reaches a field by any of its other names, and says its label", async () => {
+        const { dictation, fake, manager, said } = await named();
+        const plate = fieldIdFor(manager, "Plate #");
+
+        await fake.hear("tag 4471 KD");
+
+        expect(said.get(plate)).toBe("4471 KD");
+        expect(dictation.message).toBe("Filled Plate #.");
+    });
+
+    it("picks a repeated label's box by its section's name", async () => {
+        const { driverSex, fake, ownerSex, said } = await named();
+
+        await fake.hear("owner sex female driver sex male");
+
+        expect(said.get(ownerSex)).toBe("female");
+        expect(said.get(driverSex)).toBe("male");
+    });
+
+    it("keeps the repeated label alone to the first box, as before", async () => {
+        const { driverSex, fake, said } = await named();
+
+        await fake.hear("sex male");
+
+        expect(said.get(driverSex)).toBe("male");
+    });
+
+    it("names each box on the page for the help, with its other names and its section's name before them", async () => {
+        const { dictation } = await named();
+
+        expect(dictation.getDictationNames()).toEqual([
+            { label: "Sex", names: ["driver sex", "owner sex"] },
+            { label: "Plate #", names: ["plate", "tag", "driver plate #", "driver plate", "driver tag"] }
+        ]);
     });
 });

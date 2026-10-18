@@ -6,6 +6,8 @@ import { SectionModel, SectionModelConstructor } from "./section";
 
 /** Defines the definition of a section within a form. */
 export interface ISectionDefinition extends IDefinition {
+    /** What dictation calls the section, said before a field's name to pick its box from a repeated label: "owner" for "owner sex". */
+    readonly dictationName?: string;
     /** Whether the section holds the same values on every instance of its page, writing through to all of them. */
     readonly isShared: boolean;
     /** The section's display title, shown wherever a human-readable name is needed. Falls back to a title-cased version of `name` when not given. */
@@ -20,10 +22,11 @@ export interface ISectionDefinition extends IDefinition {
 }
 
 /** The section properties a caller may set when declaring a section; everything else is resolved from `name` or defaulted. */
-export type ISectionDefinitionOptions = Partial<Pick<ISectionDefinition, "isShared" | "title">>;
+export type ISectionDefinitionOptions = Partial<Pick<ISectionDefinition, "dictationName" | "isShared" | "title">>;
 
 /** Represents the definition of a section within a form. */
 export class SectionDefinition<TSection extends SectionModel = SectionModel> extends Definition implements ISectionDefinition {
+    readonly dictationName?: string;
     readonly isShared: boolean;
     readonly title: string;
 
@@ -39,6 +42,7 @@ export class SectionDefinition<TSection extends SectionModel = SectionModel> ext
             pageDefinition
         );
 
+        this.dictationName = options?.dictationName;
         this.isShared = options?.isShared ?? false;
         this.title = options?.title ?? this.getDisplayName();
 

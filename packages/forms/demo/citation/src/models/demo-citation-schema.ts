@@ -91,7 +91,7 @@ export class DemoCitationFormSchema extends Schema implements IDemoCitationFormS
     // one citation number covers every violation on it
     readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.citationPage, HeaderSectionModel, { isShared: true });
     readonly headerFields = defineFields(this.headerSection, {
-        headerCitationNumber: { label: "Citation #", ctor: StringFieldModel }
+        headerCitationNumber: { label: "Citation #", ctor: StringFieldModel, dictationNames: ["citation"] }
     });
 
     readonly violatorSection: SectionDefinition<ViolatorSectionModel> = DefinitionFactory.section<ViolatorSectionModel>("violator-section", this.citationPage, ViolatorSectionModel, { isShared: true });
@@ -111,7 +111,7 @@ export class DemoCitationFormSchema extends Schema implements IDemoCitationFormS
         vehicleYear: { label: "Year", ctor: NumberFieldModel },
         vehicleMake: { label: "Make", ctor: OptionFieldModel },
         vehicleModel: { label: "Model", ctor: OptionFieldModel },
-        vehiclePlate: { label: "Plate #", ctor: StringFieldModel },
+        vehiclePlate: { label: "Plate #", ctor: StringFieldModel, dictationNames: ["plate", "tag"] },
         vehiclePlateState: { label: "Plate State", ctor: OptionFieldModel }
     });
 
@@ -129,7 +129,7 @@ export class DemoCitationFormSchema extends Schema implements IDemoCitationFormS
     readonly officerSection: SectionDefinition<OfficerSectionModel> = DefinitionFactory.section<OfficerSectionModel>("officer-section", this.citationPage, OfficerSectionModel, { isShared: true });
     readonly officerFields = defineFields(this.officerSection, {
         officerName: { label: "Officer", ctor: StringFieldModel },
-        officerBadgeNumber: { label: "Badge #", ctor: StringFieldModel }
+        officerBadgeNumber: { label: "Badge #", ctor: StringFieldModel, dictationNames: ["badge"] }
     });
 
     readonly noticePage: PageDefinition<NoticePageModel> = DefinitionFactory.page<NoticePageModel>("notice-page", this.formDefinition, NoticePageModel);

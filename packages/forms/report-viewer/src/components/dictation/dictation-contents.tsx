@@ -26,8 +26,10 @@ const DictationPhrase = ({ phrase, children }: React.PropsWithChildren<IDictatio
 /** What dictation understands: how to fill boxes, the commands, and the box names on the page showing. Whoever mounts it supplies the off-canvas around it. */
 export function DictationContents({ controllers, onClose }: IDictationContentsProps): React.JSX.Element {
     const dictation = controllers.getDictationController();
-    // joined, so it only redraws when the names change
-    const labels = useControllers(controllers, current => current.getDictationController().getDictationLabels().join("\n")).split("\n").filter(Boolean);
+    // each box as its label and its other names, joined, so it only redraws when the names change
+    const labels = useControllers(controllers, current => current.getDictationController().getDictationNames()
+        .map(box => box.names.length > 0 ? `${box.label} (${box.names.join(", ")})` : box.label)
+        .join("\n")).split("\n").filter(Boolean);
 
     return (
         <>

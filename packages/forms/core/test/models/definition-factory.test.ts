@@ -12,11 +12,13 @@ class FactoryTestForm extends FormModel<any> { }
 class FactoryTestPage extends PageModel { }
 class FactoryTestSection extends SectionModel { }
 class FactoryTestSharedSection extends SectionModel { }
+class FactoryTestRowSection extends SectionModel { }
 
 const formDefinition = DefinitionFactory.form("factory-test", FactoryTestForm, {});
 const pageDefinition = DefinitionFactory.page("details", formDefinition, FactoryTestPage);
 const sectionDefinition = DefinitionFactory.section("vehicle", pageDefinition, FactoryTestSection);
-const sharedSectionDefinition = DefinitionFactory.section("owner", pageDefinition, FactoryTestSharedSection, { isShared: true });
+const sharedSectionDefinition = DefinitionFactory.section("owner", pageDefinition, FactoryTestSharedSection, { dictationName: "owner", isShared: true });
+const rowsDefinition = DefinitionFactory.sectionCollection("passengers", pageDefinition, FactoryTestRowSection, 2, { dictationName: "passenger" });
 
 const fields = defineFields(sectionDefinition, {
     driverLicenseNumber: { label: "Driver license number", ctor: StringFieldModel },
@@ -24,6 +26,10 @@ const fields = defineFields(sectionDefinition, {
     modelYear: { label: "Model year", ctor: NumberFieldModel },
     vin: { label: "VIN", ctor: StringFieldModel, name: "vehicle-identification-number" },
     unitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true }
+});
+
+const ownerFields = defineFields(sharedSectionDefinition, {
+    plate: { label: "Plate #", ctor: StringFieldModel, dictationNames: ["plate", "tag"] }
 });
 
 describe("DefinitionFactory", () => {
@@ -81,5 +87,18 @@ describe("defineFields", () => {
     it("builds a field of the type its spec named", () => {
         expect(fields.modelYear.createNew()).toBeInstanceOf(NumberFieldModel);
         expect(fields.make.createNew()).toBeInstanceOf(StringFieldModel);
+    });
+});
+
+describe("dictation names", () => {
+    it("gives a field the other names it is given, and none by default", () => {
+        expect(ownerFields.plate.dictationNames).toEqual(["plate", "tag"]);
+        expect(fields.make.dictationNames).toEqual([]);
+    });
+
+    it("gives a section, or a collection's rows, the name it is given, and none by default", () => {
+        expect(sharedSectionDefinition.dictationName).toBe("owner");
+        expect(rowsDefinition.dictationName).toBe("passenger");
+        expect(sectionDefinition.dictationName).toBeUndefined();
     });
 });

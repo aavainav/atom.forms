@@ -16,7 +16,7 @@ export type { IControllerActivityMap, IFormActivityEventArgs, IFormActivityMap, 
 export type { IControllerChangedEventArgs, IControllerManager } from "./controller-manager";
 export type { IRegisterControllerOptions } from "./controller-registry";
 export type { ControllerSnapshots, IControllerSnapshotMap, ISnapshotController } from "./controller-snapshot";
-export type { IDictationCommandInfo, IDictationController, IDictationEventDetail, ISpeechRecognizer } from "./dictation-controller";
+export type { IDictationCommandInfo, IDictationController, IDictationName, IDictationEventDetail, ISpeechRecognizer } from "./dictation-controller";
 export type { IDragAndDropController, IDropTarget, IReplaceRecord, ConfirmDropReplace } from "./drag-and-drop-controller";
 export type { IExternalEditorController, IExternalEditorInfo, IExternalEditRequest, OpenExternalEditor } from "./external-editor-controller";
 export type { IFormController, IFormUpdateOptions, IPageBinding, IPageUpdateOptions, ISectionBinding, ISectionCollectionBinding, ISectionCollectionUpdateOptions, ISectionUpdateOptions, ConfirmPageDelete } from "./form-controller";

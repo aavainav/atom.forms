@@ -1,17 +1,17 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { ControllerManager } from "@forms/core";
+import { ControllerManager, IDictationName } from "@forms/core";
 
 import { DictationContents } from "../../src/components/dictation/dictation-contents";
 import { fakeForm } from "../fixtures/fake-form";
 
 /** Mounts the help over a report, its page's box names as given. */
-function mount(labels: Array<string> = []) {
+function mount(names: Array<IDictationName> = []) {
     const controllers = new ControllerManager();
     controllers.loadForm(fakeForm());
     // the names are worked out from a real form's definitions, which the core tests cover
-    vi.spyOn(controllers.getDictationController(), "getDictationLabels").mockReturnValue(labels);
+    vi.spyOn(controllers.getDictationController(), "getDictationNames").mockReturnValue(names);
 
     const onClose = vi.fn();
     const { container } = mountElement(createElement(DictationContents, { controllers, onClose }));
@@ -37,8 +37,10 @@ describe("DictationContents", () => {
         }
     });
 
-    it("names the boxes on the page showing", () => {
-        expect(mount(["First name", "Plate #"]).container.querySelector(".f-dictation-help__labels")?.textContent).toBe("First name · Plate #");
+    it("names the boxes on the page showing, each with its other names", () => {
+        const names: Array<IDictationName> = [{ label: "First name", names: [] }, { label: "Plate #", names: ["plate", "tag"] }];
+
+        expect(mount(names).container.querySelector(".f-dictation-help__labels")?.textContent).toBe("First name · Plate # (plate, tag)");
     });
 
     it("says so when no page is showing", () => {

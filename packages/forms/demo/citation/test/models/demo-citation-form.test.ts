@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { citationWorkflow, formatIsoDate, IActor, RuleIssueCollection } from "@forms/core";
+import { citationWorkflow, formatIsoDate, FormModel, IActor, RuleIssueCollection } from "@forms/core";
 import { WorkflowService } from "@forms/workflow";
 
 import { DemoCitationFormModel } from "../../src/models/demo-citation-form";
+import { DemoCitationFormSchema } from "../../src/models/demo-citation-schema";
 import { createForm } from "../fixtures/form";
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };
@@ -49,5 +50,15 @@ describe("DemoCitationFormModel", () => {
             expect(issued.status).toBe("issued");
             expect(issued.mode).toBe("viewable");
         });
+    });
+});
+
+describe("its names for dictation", () => {
+    const schema = FormModel.getSchema<DemoCitationFormSchema>(DemoCitationFormModel);
+
+    it("knows the citation number, plate and badge by names easier to say", () => {
+        expect(schema.headerFields.headerCitationNumber.dictationNames).toEqual(["citation"]);
+        expect(schema.vehicleFields.vehiclePlate.dictationNames).toEqual(["plate", "tag"]);
+        expect(schema.officerFields.officerBadgeNumber.dictationNames).toEqual(["badge"]);
     });
 });

@@ -55,8 +55,8 @@ export interface IDictationController extends IController {
 
     /** Takes note of where focus went: a box of this report's becomes the target, and anything else leaves it as it was. */
     focusIn(target: EventTarget | null): void;
-    /** The box names it understands on the page showing, in form order. */
-    getDictationLabels(): Array<string>;
+    /** The boxes on the page showing, in form order, each with the names dictation knows it by. */
+    getDictationNames(): Array<IDictationName>;
     /** Starts listening. */
     listen(): void;
     /** Sets how its help is opened, for "dictation help"; the report viewer sets it where dictation is offered. */
@@ -71,6 +71,14 @@ export interface IDictationController extends IController {
 
 /** What the officer says to move about rather than to fill a box. */
 type DictationCommand = "erase" | "help" | "next" | "nextPage" | "previous" | "previousPage" | "stop";
+
+/** A box as the help names it: its label, and what else dictation calls it. */
+export interface IDictationName {
+    /** The label as the form shows it. */
+    readonly label: string;
+    /** Its other names, and its section's name before each, such as ["tag", "passenger date of birth"]. */
+    readonly names: ReadonlyArray<string>;
+}
 
 /** A spoken command, as the help lists it. */
 export interface IDictationCommandInfo {
@@ -179,13 +187,25 @@ export class DictationController extends Controller implements IDictationControl
         }
     }
 
-    getDictationLabels(): Array<string> {
+    getDictationNames(): Array<IDictationName> {
         const pageId = this.manager.getNavigationController().activePageId;
         const locator = this.manager.getFormController().locator;
-        const labels = pageId ? locator.getFieldIds(pageId).map(fieldId => locator.placements.get(fieldId)?.definition.label ?? "") : [];
+        const names = new Map<string, IDictationName>();
 
-        // each named once, though a page may repeat a label in every row
-        return [...new Set(labels.filter(Boolean))];
+        for (const fieldId of pageId ? locator.getFieldIds(pageId) : []) {
+            const definition = locator.placements.get(fieldId)?.definition;
+
+            if (!definition?.label) {
+                continue;
+            }
+
+            // each named once, though a page may repeat a label in every row; its names gathered from each section it is in
+            const known = names.get(definition.label)?.names ?? [];
+            const spoken = this.namesOf(definition).filter(name => name !== definition.label);
+            names.set(definition.label, { label: definition.label, names: [...new Set([...known, ...spoken])] });
+        }
+
+        return [...names.values()];
     }
 
     listen(): void {
@@ -353,6 +373,27 @@ export class DictationController extends Controller implements IDictationControl
         return a.definition.getSectionDefinition() === b.definition.getSectionDefinition() && a.pageId === b.pageId && a.sectionOrdinal === b.sectionOrdinal;
     }
 
+    /** Every name a field is known by: its label and other names, and each again after its section's name. */
+    private namesOf(definition: IFieldPlacement["definition"]): Array<string> {
+        const names = [definition.label, ...definition.dictationNames];
+        const sectionName = definition.getSectionDefinition().dictationName;
+
+        // "sex", and "driver sex" where the section has a name
+        return sectionName ? [...names, ...names.map(name => `${sectionName} ${name.toLowerCase()}`)] : names;
+    }
+
+    /** Offers a field under one of its names: a name another field already has goes to the one in the last target's section, else stays with the first. */
+    private offer(byName: Map<string, ISpokenField>, target: IFieldPlacement | undefined, field: ISpokenField, placement: IFieldPlacement): void {
+        const key = field.words.join(" ");
+        const known = byName.get(key);
+        const knownPlacement = known && this.manager.getFormController().locator.placements.get(known.fieldId);
+        const isCloser = !!target && this.isSameSection(placement, target) && !(knownPlacement && this.isSameSection(knownPlacement, target));
+
+        if (key && (!known || isCloser)) {
+            byName.set(key, field);
+        }
+    }
+
     /** Focuses the box before or after the target, in page order; the focus makes it the target. */
     private move(step: 1 | -1): void {
         const boxes = Array.from(document.querySelectorAll<HTMLElement>(`[${dictationTargetAttribute}]`));
@@ -458,28 +499,22 @@ export class DictationController extends Controller implements IDictationControl
         const locator = this.manager.getFormController().locator;
         const target = this._targetFieldId ? locator.placements.get(this._targetFieldId) : undefined;
         const marked = new Set(Array.from(document.querySelectorAll(`[${dictationTargetAttribute}]`), box => box.getAttribute(dictationTargetAttribute)));
-        const byLabel = new Map<string, ISpokenField>();
+        const byName = new Map<string, ISpokenField>();
 
         for (const fieldId of locator.getFieldIds(pageId)) {
             const placement = locator.placements.get(fieldId);
-            const words = placement ? this.toWords(placement.definition.label) : [];
 
-            if (!placement || !marked.has(fieldId) || words.length === 0) {
+            if (!placement || !marked.has(fieldId)) {
                 continue;
             }
 
-            const key = words.join(" ");
-            const known = byLabel.get(key);
-            const knownPlacement = known && locator.placements.get(known.fieldId);
-            const isCloser = !!target && this.isSameSection(placement, target) && !(knownPlacement && this.isSameSection(knownPlacement, target));
-
-            if (!known || isCloser) {
-                byLabel.set(key, { fieldId, label: placement.definition.label, words });
+            for (const name of this.namesOf(placement.definition)) {
+                this.offer(byName, target, { fieldId, label: placement.definition.label, words: this.toWords(name) }, placement);
             }
         }
 
         // the longest first, so "plate state" is taken before "plate"
-        return [...byLabel.values()].sort((a, b) => b.words.length - a.words.length);
+        return [...byName.values()].sort((a, b) => b.words.length - a.words.length);
     }
 
     /** Splits a phrase at the labels in it, each value running to the next label; none when it does not start with one. */

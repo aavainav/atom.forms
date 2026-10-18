@@ -56,7 +56,7 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
 
     readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.collisionPage, HeaderSectionModel);
     readonly headerFields = defineFields(this.headerSection, {
-        headerReportNumber: { label: "Report #", ctor: StringFieldModel }
+        headerReportNumber: { label: "Report #", ctor: StringFieldModel, dictationNames: ["report"] }
     });
 
     readonly collisionSection: SectionDefinition<CollisionSectionModel> = DefinitionFactory.section<CollisionSectionModel>("collision-section", this.collisionPage, CollisionSectionModel);
@@ -76,7 +76,7 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
     readonly officerSection: SectionDefinition<OfficerSectionModel> = DefinitionFactory.section<OfficerSectionModel>("officer-section", this.collisionPage, OfficerSectionModel);
     readonly officerFields = defineFields(this.officerSection, {
         officerName: { label: "Officer", ctor: StringFieldModel },
-        officerBadgeNumber: { label: "Badge #", ctor: StringFieldModel }
+        officerBadgeNumber: { label: "Badge #", ctor: StringFieldModel, dictationNames: ["badge"] }
     });
 
     readonly personPage: PageDefinition<PersonPageModel> = DefinitionFactory.page<PersonPageModel>("person-page", this.formDefinition, PersonPageModel);
@@ -102,7 +102,7 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
     });
 
     // the people riding with this person, numbered after them, in their unit
-    readonly passengersSection: SectionCollectionDefinition<PassengersSectionModel> = DefinitionFactory.sectionCollection<PassengersSectionModel>("passengers-section", this.personPage, PassengersSectionModel, 3);
+    readonly passengersSection: SectionCollectionDefinition<PassengersSectionModel> = DefinitionFactory.sectionCollection<PassengersSectionModel>("passengers-section", this.personPage, PassengersSectionModel, 3, { dictationName: "passenger" });
     readonly passengersFields = defineFields(this.passengersSection, {
         personNumber: { label: "Person #", ctor: StringFieldModel, isAutoNumbered: true },
         unitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true },
@@ -127,7 +127,7 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
         vehicleYear: { label: "Year", ctor: NumberFieldModel },
         vehicleMake: { label: "Make", ctor: OptionFieldModel },
         vehicleModel: { label: "Model", ctor: OptionFieldModel },
-        vehiclePlate: { label: "Plate #", ctor: StringFieldModel },
+        vehiclePlate: { label: "Plate #", ctor: StringFieldModel, dictationNames: ["plate", "tag"] },
         vehiclePlateType: { label: "Plate Type", ctor: OptionFieldModel }
     });
 

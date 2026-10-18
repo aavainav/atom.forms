@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { crashWorkflow, formatIsoDate, ControllerManager, IActor, RuleIssueCollection } from "@forms/core";
+import { crashWorkflow, formatIsoDate, ControllerManager, FormModel, IActor, RuleIssueCollection } from "@forms/core";
 import { WorkflowService } from "@forms/workflow";
 
 import { DemoCrashMapper } from "../../src/mapping/demo-crash-mapper";
 import { DemoCrashFormModel } from "../../src/models/demo-crash-form";
+import { DemoCrashFormSchema } from "../../src/models/demo-crash-schema";
 import { PassengersSectionModel } from "../../src/models/person-page/passengers-section";
 import { createForm } from "../fixtures/form";
 
@@ -132,5 +133,19 @@ describe("DemoCrashFormModel", () => {
 
         expect(crash.locationStreet).toBe("Main St at 1st Ave");
         expect(crash.units.map(entry => [entry.unitId, entry.driverFirstName])).toEqual([["1", "Dana"]]);
+    });
+});
+
+describe("its names for dictation", () => {
+    const schema = FormModel.getSchema<DemoCrashFormSchema>(DemoCrashFormModel);
+
+    it("names the passenger rows, so a passenger's box is picked from the person's of the same label", () => {
+        expect(schema.passengersSection.dictationName).toBe("passenger");
+    });
+
+    it("knows the plate, report number and badge by names easier to say", () => {
+        expect(schema.vehicleFields.vehiclePlate.dictationNames).toEqual(["plate", "tag"]);
+        expect(schema.headerFields.headerReportNumber.dictationNames).toEqual(["report"]);
+        expect(schema.officerFields.officerBadgeNumber.dictationNames).toEqual(["badge"]);
     });
 });

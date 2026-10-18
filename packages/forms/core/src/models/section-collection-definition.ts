@@ -9,6 +9,8 @@ import { SectionModel, SectionModelConstructor } from "./section";
 export interface ISectionCollectionDefinition extends IDefinition {
     /** How many times the section repeats. */
     readonly count: number;
+    /** What dictation calls the collection's rows, said before a field's name to pick its box from a repeated label: "passenger" for "passenger date of birth". */
+    readonly dictationName?: string;
     /** Always `false` -- a section collection's own sections are never copied across page instances the way a shared section's one value is; there is no cross-page sharing to ask of it. */
     readonly isShared: boolean;
     /** The collection's display title, shown wherever a human-readable name is needed. Falls back to a title-cased version of `name` when not given. */
@@ -23,11 +25,12 @@ export interface ISectionCollectionDefinition extends IDefinition {
 }
 
 /** The section-collection properties a caller may set when declaring one; everything else is resolved from `name` or defaulted. */
-export type ISectionCollectionDefinitionOptions = Partial<Pick<ISectionCollectionDefinition, "title">>;
+export type ISectionCollectionDefinitionOptions = Partial<Pick<ISectionCollectionDefinition, "dictationName" | "title">>;
 
 /** A section repeating a fixed number of times on one page, such as a passenger table's rows. */
 export class SectionCollectionDefinition<TSection extends SectionModel = SectionModel> extends Definition implements ISectionCollectionDefinition {
     readonly count: number;
+    readonly dictationName?: string;
     readonly isShared: boolean = false;
     readonly title: string;
 
@@ -45,6 +48,7 @@ export class SectionCollectionDefinition<TSection extends SectionModel = Section
         );
 
         this.count = count;
+        this.dictationName = options?.dictationName;
         this.title = options?.title ?? this.getDisplayName();
 
         pageDefinition.registerSection(this);
