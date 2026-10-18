@@ -194,4 +194,24 @@ describe("NavigationController", () => {
             expect(manager.getNavigationController().target).toBeUndefined();
         });
     });
+
+    describe("the tab order", () => {
+        it("holds the order the page collection reports, without raising a change", () => {
+            const { controller, getChanges } = navigation();
+
+            controller.setPageIds(["page-1", "page-2"]);
+
+            expect(controller.pageIds).toEqual(["page-1", "page-2"]);
+            expect(getChanges()).toBe(0);
+        });
+
+        it("forgets it when disposed", () => {
+            const { controller } = navigation();
+            controller.setPageIds(["page-1"]);
+
+            controller.dispose();
+
+            expect(controller.pageIds).toEqual([]);
+        });
+    });
 });

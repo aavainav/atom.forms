@@ -200,6 +200,18 @@ describe("FPageCollection", () => {
             expect(navigation.activePageId).toBe(pageIds()[1]);
         });
 
+        it("reports the order its tabs show in, and again once a page is added", async () => {
+            const { container, controllers, pageIds } = await mount();
+
+            expect(controllers.getNavigationController().pageIds).toEqual(pageIds());
+
+            act(() => Array.from(container.querySelectorAll<HTMLElement>(".btn-light")).find(candidate => candidate.textContent?.includes("Add Page"))!.click());
+            await settle();
+
+            expect(controllers.getNavigationController().pageIds).toEqual(pageIds());
+            expect(pageIds()).toHaveLength(2);
+        });
+
         it("reports a page coming into view, naming it, as another tab is selected", async () => {
             const { controllers, tab } = await mount({ form: await addCitationPage(await createTestForm()) });
             const reported: Array<ActivityEventArgs> = [];

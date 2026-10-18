@@ -10,7 +10,7 @@ export const DictationOption = ({ controllers, title, tooltipPlacement }: IRepor
     return (
         // keyed on what it says, so the tooltip follows the state
         <FTooltip key={isListening ? "stop" : "start"} title={isListening ? "Stop dictating" : title} placement={tooltipPlacement}>
-            <FButton id="dictation-button" variant={isListening ? "danger" : "light"} type="button" onClick={() => controllers.getDictationController().toggle()}>
+            <FButton id="dictation-button" variant={isListening ? "danger" : "light"} type="button" onClick={() => controllers.getDictationController().toggleListening()}>
                 <FIcon icon={isListening ? "mic-fill" : "mic"} />
             </FButton>
         </FTooltip>

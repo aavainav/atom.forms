@@ -22,6 +22,8 @@ export interface IActivePage {
 export interface INavigationController extends ISnapshotController<"navigation"> {
     /** The id of the page instance showing, as the page collection reports it, or undefined when none is. */
     readonly activePageId: string | undefined;
+    /** The page instances in the order their tabs show, as the page collection reports them. */
+    readonly pageIds: ReadonlyArray<string>;
     /** The pending navigation target, or undefined when there is none to act on. */
     readonly target: INavigationTarget | undefined;
 
@@ -31,18 +33,25 @@ export interface INavigationController extends ISnapshotController<"navigation">
     clear(): void;
     /** Records which page is showing, raising a change only when it differs. `active` says what the page is, so that a different page coming into view can be reported. */
     setActivePage(pageId: string | undefined, active?: IActivePage): void;
+    /** Records the order the page tabs show in; the page collection calls it as it renders. */
+    setPageIds(pageIds: ReadonlyArray<string>): void;
 }
 
 @RegisterController(ControllerKey.navigation)
 export class NavigationController extends Controller implements INavigationController {
     private _activePage?: Pick<IActivePage, "page" | "pageOrdinal">;
     private _activePageId?: string;
+    private _pageIds: ReadonlyArray<string> = [];
     private _shownFormId?: string;
     private _shownPageId?: string;
     private _target?: INavigationTarget;
 
     get activePageId(): string | undefined {
         return this._activePageId;
+    }
+
+    get pageIds(): ReadonlyArray<string> {
+        return this._pageIds;
     }
 
     get target(): INavigationTarget | undefined {
@@ -95,8 +104,14 @@ export class NavigationController extends Controller implements INavigationContr
         }
     }
 
+    public setPageIds(pageIds: ReadonlyArray<string>): void {
+        // read when asked for, so nothing redraws on it
+        this._pageIds = pageIds;
+    }
+
     public dispose(): void {
         this._activePageId = undefined;
+        this._pageIds = [];
         this._shownFormId = undefined;
         this._shownPageId = undefined;
         this._target = undefined;

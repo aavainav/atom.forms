@@ -5,7 +5,9 @@ import { settle } from "@common/testing";
 
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { dictationEvent, dictationTargetAttribute } from "../../src/controllers/dictation-controller";
-import { createTestForm } from "../fixtures/citation-form";
+import { FormModel } from "../../src/models/form";
+import { addCitationPage, createTestForm } from "../fixtures/citation-form";
+import { createRowsForm } from "../fixtures/rows-form";
 
 /** Stands in for a host's recognizer: it says what it is told it heard. */
 function fakeRecognizer() {
@@ -41,10 +43,27 @@ function addBox(fieldId: string, answer: (text: string | undefined) => boolean =
     return box;
 }
 
+/** Where a field sits, for finding it by its label. */
+interface IFieldWhere {
+    /** Which page, counting from zero; the first by default. */
+    readonly page?: number;
+    /** Which row of a section collection, counting from zero; the first by default. */
+    readonly row?: number;
+}
+
+/** The id of the field with the label, on the page and in the row given. */
+function fieldIdFor(manager: ControllerManager, label: string, { page = 0, row = 0 }: IFieldWhere = {}): string {
+    const pageId = manager.getFormController().form.getPages()[page].id;
+    const found = [...manager.getFormController().locator.placements].find(([, placement]) =>
+        placement.definition.label === label && placement.pageId === pageId && placement.sectionOrdinal === row);
+
+    return found![0];
+}
+
 /** A report with the fake recognizer set, its focus reported as the report viewer reports it. */
-async function setup() {
+async function setup(form?: FormModel<any>) {
     const manager = new ControllerManager();
-    manager.loadForm(await createTestForm());
+    manager.loadForm(form ?? await createTestForm());
 
     const dictation = manager.getDictationController();
     const fake = fakeRecognizer();
@@ -110,18 +129,18 @@ describe("DictationController", () => {
         it("starts and stops the recognizer", async () => {
             const { dictation, fake } = await setup();
 
-            dictation.toggle();
+            dictation.toggleListening();
             expect(dictation.isListening).toBe(true);
             expect(fake.recognizer.start).toHaveBeenCalledOnce();
 
-            dictation.toggle();
+            dictation.toggleListening();
             expect(dictation.isListening).toBe(false);
             expect(fake.recognizer.stop).toHaveBeenCalledOnce();
         });
 
         it("keeps the words heard so far of a phrase still being spoken", async () => {
             const { dictation, fake } = await setup();
-            dictation.start();
+            dictation.listen();
 
             fake.hearing("four four");
 
@@ -130,7 +149,7 @@ describe("DictationController", () => {
 
         it("says what went wrong when the recognizer fails", async () => {
             const { dictation, fake } = await setup();
-            dictation.start();
+            dictation.listen();
 
             fake.fail("The microphone was not allowed.");
 
@@ -144,7 +163,7 @@ describe("DictationController", () => {
             const { dictation, fake, fieldIds } = await setup();
             const answer = vi.fn(() => true);
             addBox(fieldIds[0], answer).focus();
-            dictation.start();
+            dictation.listen();
 
             await fake.hear(" 4471 KD ");
 
@@ -156,7 +175,7 @@ describe("DictationController", () => {
         it("that the box refuses is said not to fit", async () => {
             const { dictation, fake, fieldIds } = await setup();
             addBox(fieldIds[0], () => false).focus();
-            dictation.start();
+            dictation.listen();
 
             await fake.hear("banana");
 
@@ -165,7 +184,7 @@ describe("DictationController", () => {
 
         it("asks for a box when there is none, or the one there was is gone", async () => {
             const { dictation, fake, fieldIds } = await setup();
-            dictation.start();
+            dictation.listen();
 
             await fake.hear("hello");
             expect(dictation.message).toBe("Click a box to dictate into it.");
@@ -184,7 +203,7 @@ describe("DictationController", () => {
             const { dictation, fake, fieldIds } = await setup();
             const answer = vi.fn(() => true);
             addBox(fieldIds[0], answer).focus();
-            dictation.start();
+            dictation.listen();
 
             await fake.hear("Clear field.");
 
@@ -198,7 +217,7 @@ describe("DictationController", () => {
             select.setAttribute(dictationTargetAttribute, fieldIds[1]);
             const toggle = select.appendChild(document.createElement("button"));
             first.focus();
-            dictation.start();
+            dictation.listen();
 
             await fake.hear("next field");
             expect(document.activeElement).toBe(toggle);
@@ -211,7 +230,7 @@ describe("DictationController", () => {
 
         it("stops listening on \"stop listening\"", async () => {
             const { dictation, fake } = await setup();
-            dictation.start();
+            dictation.listen();
 
             await fake.hear("stop listening");
 
@@ -225,7 +244,7 @@ describe("DictationController", () => {
         other.setRecognizer(fake.recognizer);
         const answer = vi.fn(() => true);
         addBox(fieldIds[0], answer).focus();
-        dictation.start();
+        dictation.listen();
 
         await fake.hear("hello");
 
@@ -236,14 +255,179 @@ describe("DictationController", () => {
     it("stops listening when its recognizer is taken away, or it is disposed", async () => {
         const { dictation, fake } = await setup();
 
-        dictation.start();
+        dictation.listen();
         dictation.setRecognizer(undefined);
         expect(fake.recognizer.stop).toHaveBeenCalledOnce();
         expect(dictation.canDictate).toBe(false);
 
         dictation.setRecognizer(fake.recognizer);
-        dictation.start();
+        dictation.listen();
         dictation.dispose();
         expect(fake.recognizer.stop).toHaveBeenCalledTimes(2);
+    });
+
+    it("does not start listening when its manager starts it", () => {
+        const manager = new ControllerManager();
+        const fake = fakeRecognizer();
+        const dictation = manager.getDictationController();
+
+        dictation.setRecognizer(fake.recognizer);
+
+        expect(dictation.isListening).toBe(false);
+        expect(fake.recognizer.start).not.toHaveBeenCalled();
+    });
+
+    describe("values after labels", () => {
+        /** A report with every field mounted as a box, the first page showing, and what each box was sent. */
+        async function labelled(form?: FormModel<any>) {
+            const report = await setup(form);
+            const said = new Map<string, string | undefined>();
+            const refuse = new Set<string>();
+
+            for (const fieldId of report.fieldIds) {
+                addBox(fieldId, text => {
+                    said.set(fieldId, text);
+                    return !refuse.has(fieldId);
+                });
+            }
+
+            report.manager.getNavigationController().setActivePage(report.manager.getFormController().form.getPages()[0].id);
+            report.dictation.listen();
+
+            return { ...report, refuse, said };
+        }
+
+        it("fills each box named in the phrase, says which, and leaves the target on the last", async () => {
+            const { dictation, fake, manager, said } = await labelled();
+
+            await fake.hear("First name Dana offense description following too closely");
+
+            expect(said.get(fieldIdFor(manager, "First name"))).toBe("Dana");
+            expect(said.get(fieldIdFor(manager, "Offense description"))).toBe("following too closely");
+            expect(dictation.message).toBe("Filled First name, Offense description.");
+            expect(dictation.targetFieldId).toBe(fieldIdFor(manager, "Offense description"));
+        });
+
+        it("reads a label whatever its case and punctuation, and # as number", async () => {
+            const { fake, manager, said } = await labelled(await createRowsForm());
+
+            await fake.hear("NAME: Dana # 12");
+
+            expect(said.get(fieldIdFor(manager, "Name"))).toBe("Dana");
+            expect(said.get(fieldIdFor(manager, "Number"))).toBe("12");
+        });
+
+        it("sends a phrase that does not start with a label to the target", async () => {
+            const { fake, manager, said } = await labelled();
+            document.querySelector<HTMLInputElement>(`[${dictationTargetAttribute}="${fieldIdFor(manager, "First name")}"]`)!.focus();
+
+            await fake.hear("Dana first name");
+
+            expect(said.get(fieldIdFor(manager, "First name"))).toBe("Dana first name");
+        });
+
+        it("names the box a value did not fit, and still fills the rest", async () => {
+            const { dictation, fake, manager, refuse, said } = await labelled();
+            refuse.add(fieldIdFor(manager, "First name"));
+
+            await fake.hear("first name 42 offense description speeding");
+
+            expect(dictation.message).toBe("\"42\" doesn't fit First name.");
+            expect(said.get(fieldIdFor(manager, "Offense description"))).toBe("speeding");
+        });
+
+        it("asks for a value when a label has none after it", async () => {
+            const { dictation, fake } = await labelled();
+
+            await fake.hear("first name");
+
+            expect(dictation.message).toBe("Say a value after the box's name.");
+        });
+
+        it("fills the box on the page showing, not the same box on another page", async () => {
+            const { fake, manager, said } = await labelled(await addCitationPage(await createTestForm()));
+            manager.getNavigationController().setActivePage(manager.getFormController().form.getPages()[1].id);
+
+            await fake.hear("first name Dana");
+
+            expect(said.get(fieldIdFor(manager, "First name", { page: 1 }))).toBe("Dana");
+            expect(said.has(fieldIdFor(manager, "First name", { page: 0 }))).toBe(false);
+        });
+
+        it("sends a label repeated on the page to the last target's row, else to the first", async () => {
+            const { fake, manager, said } = await labelled(await createRowsForm());
+
+            await fake.hear("name Dana");
+            expect(said.get(fieldIdFor(manager, "Name", { row: 0 }))).toBe("Dana");
+
+            document.querySelector<HTMLInputElement>(`[${dictationTargetAttribute}="${fieldIdFor(manager, "Number", { row: 2 })}"]`)!.focus();
+            await fake.hear("name Lee");
+            expect(said.get(fieldIdFor(manager, "Name", { row: 2 }))).toBe("Lee");
+        });
+    });
+
+    describe("pages", () => {
+        /** A report of two pages, both reported as tabs, the first showing, with every field mounted as a box. */
+        async function paged() {
+            const report = await setup(await addCitationPage(await createTestForm()));
+            const navigation = report.manager.getNavigationController();
+            const pageIds = report.manager.getFormController().form.getPages().map(page => page.id!);
+
+            report.fieldIds.forEach(fieldId => addBox(fieldId));
+            navigation.setPageIds(pageIds);
+            navigation.setActivePage(pageIds[0]);
+            report.dictation.listen();
+
+            return { ...report, navigation, pageIds };
+        }
+
+        it("goes to the tab asked for by its number, written as a word or a digit", async () => {
+            const { fake, navigation, pageIds } = await paged();
+
+            for (const phrase of ["page two", "go to page 2", "Open page two."]) {
+                navigation.clear();
+                await fake.hear(phrase);
+
+                expect(navigation.target?.pageId).toBe(pageIds[1]);
+            }
+        });
+
+        it("steps to the next and previous tab", async () => {
+            const { fake, navigation, pageIds } = await paged();
+
+            await fake.hear("next page");
+            expect(navigation.target?.pageId).toBe(pageIds[1]);
+
+            navigation.setActivePage(pageIds[1]);
+            await fake.hear("previous page");
+            expect(navigation.target?.pageId).toBe(pageIds[0]);
+        });
+
+        it("says there is no such page", async () => {
+            const { dictation, fake, navigation } = await paged();
+
+            await fake.hear("page seven");
+
+            expect(dictation.message).toBe("There is no page 7.");
+            expect(navigation.target).toBeUndefined();
+        });
+
+        it("focuses the first open box on the page once it shows, making it the target", async () => {
+            const { dictation, fake, manager, navigation, pageIds } = await paged();
+
+            await fake.hear("page two");
+            navigation.setActivePage(pageIds[1]);
+
+            await vi.waitFor(() => expect(dictation.targetFieldId).toBe(manager.getFormController().locator.getFieldIds(pageIds[1])[0]));
+        });
+
+        it("leaves focus alone when a page is opened by its tab", async () => {
+            const { dictation, navigation, pageIds } = await paged();
+
+            navigation.setActivePage(pageIds[1]);
+            await new Promise(resolve => requestAnimationFrame(resolve));
+
+            expect(dictation.targetFieldId).toBeUndefined();
+        });
     });
 });

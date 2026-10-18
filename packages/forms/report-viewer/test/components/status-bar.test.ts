@@ -48,7 +48,7 @@ describe("StatusBar", () => {
 
             act(() => {
                 dictation.setRecognizer(fake.recognizer);
-                dictation.start();
+                dictation.listen();
             });
 
             return { ...mounted, fake, segment: () => mounted.container.querySelector("#status-bar-dictation")?.textContent };
@@ -88,7 +88,7 @@ describe("StatusBar", () => {
         it("goes once listening stops", () => {
             const { container, controllers } = listening();
 
-            act(() => controllers.getDictationController().stop());
+            act(() => controllers.getDictationController().stopListening());
 
             expect(container.querySelector("#status-bar-dictation")).toBeNull();
         });

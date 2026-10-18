@@ -89,6 +89,13 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
         navigationController.setActivePage(printState ? undefined : activePageId, active);
     }, [activePageId, navigationController, printState]);
 
+    // the tabs' order, so a page can be asked for by its number; joined, so it only reports when the order changes
+    const tabOrder = entries.map(entry => entry.page.id ?? "").join(" ");
+
+    React.useEffect(() => {
+        navigationController.setPageIds(tabOrder.split(" "));
+    }, [navigationController, tabOrder]);
+
     React.useEffect(() => {
         if (!navigationTarget) {
             return;

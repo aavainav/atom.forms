@@ -58,7 +58,7 @@ export default function StatusBar({ controllers, hasReview, onShowDetails, onSho
                 {(isListening || message) && (
                     <span id="status-bar-dictation" className="f-status-bar__dictation" role="status">
                         <FIcon icon="mic-fill" />
-                        {targetLabel && <span className="f-status-bar__dictation-target">{targetLabel}:</span>}
+                        {targetLabel && !message && <span className="f-status-bar__dictation-target">{targetLabel}:</span>}
                         <span>{heard ?? message ?? "Listening..."}</span>
                     </span>
                 )}

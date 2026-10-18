@@ -3,6 +3,8 @@ import { IEvent, IEventListener } from "@common/event-emitter";
 import { Controller, ControllerKey, IController } from "./controller";
 import { RegisterController } from "./controller-registry";
 
+import { IFieldPlacement } from "../models/field-locator";
+
 /** The event a box is sent with what was spoken; a box that takes dictation listens for it on its own element. */
 export const dictationEvent = "f-dictation";
 
@@ -37,47 +39,83 @@ export interface ISpeechRecognizer {
     stop(): void;
 }
 
-/** Defines a controller that sends what an officer says to the report's last focused box, or moves between boxes on a spoken command. */
+/** Defines a controller that sends what an officer says to the report's boxes: to a box named in the phrase, or else the last focused; or moves about on a spoken command. */
 export interface IDictationController extends IController {
     /** Whether the host gave a recognizer, without which there is nothing to dictate with. */
     readonly canDictate: boolean;
     /** The words heard so far of the phrase being spoken. */
     readonly heard?: string;
     readonly isListening: boolean;
-    /** What the officer should know, such as a phrase that did not fit its box. */
+    /** What the officer should know, such as the boxes a phrase filled or one it did not fit. */
     readonly message?: string;
     /** The field id of the box dictation goes to. */
     readonly targetFieldId?: string;
 
     /** Takes note of where focus went: a box of this report's becomes the target, and anything else leaves it as it was. */
     focusIn(target: EventTarget | null): void;
+    /** Starts listening. */
+    listen(): void;
     /** Sets what hears the officer; when unset, the report cannot be dictated into, and any listening stops. */
     setRecognizer(recognizer: ISpeechRecognizer | undefined): void;
-    start(): void;
-    stop(): void;
-    toggle(): void;
+    /** Stops listening. */
+    stopListening(): void;
+    /** Starts or stops listening. */
+    toggleListening(): void;
 }
 
 /** What the officer says to move about rather than to fill a box. */
-type DictationCommand = "clear" | "next" | "previous" | "stop";
+type DictationCommand = "clear" | "next" | "nextPage" | "previous" | "previousPage" | "stop";
 
 /** How a box took what it was sent; unanswered when it is gone or no longer takes dictation. */
 type DictationOutcome = "accepted" | "refused" | "unanswered";
+
+/** A field the page showing offers by its spoken label. */
+interface ISpokenField {
+    readonly fieldId: string;
+    /** The label as the form shows it, for the status bar. */
+    readonly label: string;
+    /** The label as words, such as ["plate", "number"] for "Plate #". */
+    readonly words: ReadonlyArray<string>;
+}
+
+/** Where a label was heard in a phrase. */
+interface ILabelStart {
+    readonly field: ISpokenField;
+    /** The word it starts at. */
+    readonly index: number;
+}
+
+/** A value spoken for a field, after its label. */
+interface ILabelledValue {
+    readonly field: ISpokenField;
+    readonly text: string;
+}
 
 /** The spoken commands, by the words that say them. */
 const commands: Readonly<Record<string, DictationCommand>> = {
     "clear field": "clear",
     "next field": "next",
+    "next page": "nextPage",
     "previous field": "previous",
+    "previous page": "previousPage",
     "stop listening": "stop"
+};
+
+/** Numbers as a browser may write them out, for "page two". */
+const numberWords: Readonly<Record<string, number>> = {
+    one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20
 };
 
 /** Holds the host's recognizer for the report, where dictation goes, and what it has heard. */
 @RegisterController(ControllerKey.dictation)
 export class DictationController extends Controller implements IDictationController {
-    private recognizer?: ISpeechRecognizer;
     private listeners: Array<IEventListener> = [];
-    
+    private navigationListener?: IEventListener;
+    /** A page opened by voice, whose first box is focused once it shows. */
+    private pendingPageId?: string;
+    private recognizer?: ISpeechRecognizer;
+
     private _heard?: string;
     private _isListening = false;
     private _message?: string;
@@ -116,8 +154,18 @@ export class DictationController extends Controller implements IDictationControl
         }
     }
 
+    listen(): void {
+        if (this.recognizer && !this._isListening) {
+            this.update(() => {
+                this._isListening = true;
+                this._message = undefined;
+            });
+            this.recognizer.start();
+        }
+    }
+
     setRecognizer(recognizer: ISpeechRecognizer | undefined): void {
-        this.stop();
+        this.stopListening();
         this.listeners.forEach(listener => listener.remove());
         this.recognizer = recognizer;
 
@@ -136,42 +184,89 @@ export class DictationController extends Controller implements IDictationControl
         this.emitChanged();
     }
 
-    start(): void {
-        if (this.recognizer && !this._isListening) {
-            this.update(() => {
-                this._isListening = true;
-                this._message = undefined;
-            });
-            this.recognizer.start();
-        }
-    }
-
-    stop(): void {
+    stopListening(): void {
         if (this.recognizer && this._isListening) {
             this.recognizer.stop();
         }
     }
 
-    toggle(): void {
+    toggleListening(): void {
         if (this._isListening) {
-            this.stop();
+            this.stopListening();
         } else {
-            this.start();
+            this.listen();
         }
     }
 
     public dispose(): void {
-        this.stop();
+        this.stopListening();
         this.listeners.forEach(listener => listener.remove());
         this.listeners = [];
+        this.navigationListener?.remove();
+        this.navigationListener = undefined;
+        this.pendingPageId = undefined;
         this.recognizer = undefined;
         this._targetFieldId = undefined;
     }
 
-    /** A phrase heard to its end: a command, or words for the box. */
+    public start(): void {
+        // a page opened by voice focuses its first open box once it shows, so dictation carries on there
+        const navigation = this.manager.getNavigationController();
+
+        this.navigationListener = navigation.onChanged(() => {
+            const pageId = navigation.activePageId;
+
+            if (pageId && pageId === this.pendingPageId) {
+                this.pendingPageId = undefined;
+                // the active page is reported from an effect, so its boxes are in the document a frame later
+                requestAnimationFrame(() => this.focusFirstBox(pageId));
+            }
+        });
+    }
+
+    /** Sends each value to its box, in the order spoken; the last box filled becomes the target. */
+    private async fill(values: ReadonlyArray<ILabelledValue>): Promise<void> {
+        const filled: Array<ISpokenField> = [];
+        let refused: ILabelledValue | undefined;
+
+        for (const value of values) {
+            if (!value.text) {
+                continue;
+            }
+
+            if (await this.send(value.field.fieldId, value.text) === "accepted") {
+                filled.push(value.field);
+            } else {
+                refused ??= value;
+            }
+        }
+
+        this.update(() => {
+            this._targetFieldId = filled.at(-1)?.fieldId ?? this._targetFieldId;
+            this._message = refused
+                ? `"${refused.text}" doesn't fit ${refused.field.label}.`
+                : filled.length > 0 ? `Filled ${filled.map(field => field.label).join(", ")}.` : "Say a value after the box's name.";
+        });
+    }
+
+    /** Focuses a box: an input or text area itself, a select by its toggle, as its wrapper is what is marked. */
+    private focusBox(box: HTMLElement | undefined): void {
+        (box?.matches("input, textarea") ? box : box?.querySelector<HTMLElement>("button"))?.focus();
+    }
+
+    /** Focuses the first box on the page that takes dictation, in page order. */
+    private focusFirstBox(pageId: string): void {
+        const onPage = new Set(this.manager.getFormController().locator.getFieldIds(pageId));
+        this.focusBox(Array.from(document.querySelectorAll<HTMLElement>(`[${dictationTargetAttribute}]`))
+            .find(box => onPage.has(box.getAttribute(dictationTargetAttribute) ?? "")));
+    }
+
+    /** A phrase heard to its end: a command, a page asked for, values after labels, or words for the box. */
     private async hear(phrase: string): Promise<void> {
         const text = phrase.trim();
-        const command = commands[text.toLowerCase().replace(/[^a-z ]/g, "").trim()];
+        const words = this.toWords(text);
+        const command = commands[words.join(" ")];
+        const pageNumber = this.readPageNumber(words);
 
         this.update(() => { this._heard = undefined; });
 
@@ -180,43 +275,81 @@ export class DictationController extends Controller implements IDictationControl
             return;
         }
 
-        const outcome = await this.send(text);
+        if (pageNumber !== undefined) {
+            this.showTab(pageNumber - 1);
+            return;
+        }
+
+        // "plate 4471 KD state South Carolina" fills both; a phrase without a label at its start goes to the target
+        const labelled = this.splitByLabels(text);
+
+        if (labelled.length > 0) {
+            await this.fill(labelled);
+            return;
+        }
+
+        const outcome = this._targetFieldId ? await this.send(this._targetFieldId, text) : "unanswered";
 
         this.update(() => {
             this._message = outcome === "accepted" ? undefined : outcome === "refused" ? `"${text}" doesn't fit that box.` : "Click a box to dictate into it.";
         });
     }
 
+    /** Whether two fields share a section instance: the same section, on the same page, in the same row. */
+    private isSameSection(a: IFieldPlacement, b: IFieldPlacement): boolean {
+        return a.definition.getSectionDefinition() === b.definition.getSectionDefinition() && a.pageId === b.pageId && a.sectionOrdinal === b.sectionOrdinal;
+    }
+
     /** Focuses the box before or after the target, in page order; the focus makes it the target. */
     private move(step: 1 | -1): void {
         const boxes = Array.from(document.querySelectorAll<HTMLElement>(`[${dictationTargetAttribute}]`));
-        const next = boxes[boxes.findIndex(box => box.getAttribute(dictationTargetAttribute) === this._targetFieldId) + step];
+        this.focusBox(boxes[boxes.findIndex(box => box.getAttribute(dictationTargetAttribute) === this._targetFieldId) + step]);
+    }
 
-        // a select is marked on its wrapper, so its toggle takes the focus
-        (next?.matches("input, textarea") ? next : next?.querySelector<HTMLElement>("button"))?.focus();
+    /** "page two", "go to page 2", "open page two": the tab asked for, counting from one; undefined for anything else. */
+    private readPageNumber(words: ReadonlyArray<string>): number | undefined {
+        const at = words.indexOf("page");
+        const lead = words.slice(0, at).join(" ");
+
+        if (at < 0 || at !== words.length - 2 || !["", "go to", "open"].includes(lead)) {
+            return undefined;
+        }
+
+        const number = numberWords[words[at + 1]] ?? Number(words[at + 1]);
+        return Number.isInteger(number) && number > 0 ? number : undefined;
     }
 
     private async run(command: DictationCommand): Promise<void> {
+        const navigation = this.manager.getNavigationController();
+        const tab = navigation.activePageId ? navigation.pageIds.indexOf(navigation.activePageId) : -1;
+
         switch (command) {
             case "clear":
-                await this.send(undefined);
+                if (this._targetFieldId) {
+                    await this.send(this._targetFieldId, undefined);
+                }
                 break;
             case "next":
                 this.move(1);
                 break;
+            case "nextPage":
+                this.showTab(tab + 1);
+                break;
             case "previous":
                 this.move(-1);
                 break;
+            case "previousPage":
+                this.showTab(tab - 1);
+                break;
             case "stop":
-                this.stop();
+                this.stopListening();
                 break;
         }
     }
 
-    /** Sends the target box the words, or undefined to empty it, and waits for its answer. */
-    private send(text: string | undefined): Promise<DictationOutcome> {
-        const fieldId = this._targetFieldId;
-        const box = fieldId && document.querySelector<HTMLElement>(`[${dictationTargetAttribute}="${CSS.escape(fieldId)}"]`);
+    /** Sends a box the words, or undefined to empty it, and waits for its answer. */
+    private send(fieldId: string, text: string | undefined): Promise<DictationOutcome> {
+        const box = document.querySelector<HTMLElement>(`[${dictationTargetAttribute}="${CSS.escape(fieldId)}"]`);
 
         if (!box) {
             return Promise.resolve("unanswered");
@@ -240,6 +373,83 @@ export class DictationController extends Controller implements IDictationControl
                 resolve("unanswered");
             }
         });
+    }
+
+    /** Shows the tab at the position, counting from zero, and focuses its first open box once it shows. */
+    private showTab(position: number): void {
+        const pageId = this.manager.getNavigationController().pageIds[position];
+
+        this.update(() => { this._message = pageId ? undefined : `There is no page ${position + 1}.`; });
+
+        if (pageId) {
+            this.pendingPageId = pageId;
+            this.manager.getNavigationController().goTo({ pageId });
+        }
+    }
+
+    /** The fields the page showing offers by label: the marked boxes on it, a repeated label kept for the last target's section, else for the first in form order. */
+    private spokenFields(): Array<ISpokenField> {
+        const pageId = this.manager.getNavigationController().activePageId;
+
+        if (!pageId) {
+            return [];
+        }
+
+        const locator = this.manager.getFormController().locator;
+        const target = this._targetFieldId ? locator.placements.get(this._targetFieldId) : undefined;
+        const marked = new Set(Array.from(document.querySelectorAll(`[${dictationTargetAttribute}]`), box => box.getAttribute(dictationTargetAttribute)));
+        const byLabel = new Map<string, ISpokenField>();
+
+        for (const fieldId of locator.getFieldIds(pageId)) {
+            const placement = locator.placements.get(fieldId);
+            const words = placement ? this.toWords(placement.definition.label) : [];
+
+            if (!placement || !marked.has(fieldId) || words.length === 0) {
+                continue;
+            }
+
+            const key = words.join(" ");
+            const known = byLabel.get(key);
+            const knownPlacement = known && locator.placements.get(known.fieldId);
+            const isCloser = !!target && this.isSameSection(placement, target) && !(knownPlacement && this.isSameSection(knownPlacement, target));
+
+            if (!known || isCloser) {
+                byLabel.set(key, { fieldId, label: placement.definition.label, words });
+            }
+        }
+
+        // the longest first, so "plate state" is taken before "plate"
+        return [...byLabel.values()].sort((a, b) => b.words.length - a.words.length);
+    }
+
+    /** Splits a phrase at the labels in it, each value running to the next label; none when it does not start with one. */
+    private splitByLabels(text: string): Array<ILabelledValue> {
+        const fields = this.spokenFields();
+        const spoken = text.split(/\s+/).filter(Boolean);
+        // each spoken word as a label's words read, so "Plate #" and "plate number" meet
+        const read = spoken.map(word => this.toWords(word).join(" "));
+        const starts: Array<ILabelStart> = [];
+
+        for (let index = 0; index < read.length;) {
+            const field = fields.find(candidate => candidate.words.every((word, offset) => read[index + offset] === word));
+
+            if (field) {
+                starts.push({ field, index });
+                index += field.words.length;
+            } else if (starts.length === 0) {
+                return [];
+            } else {
+                index++;
+            }
+        }
+
+        // a label with nothing after it is kept, so the officer is asked for its value
+        return starts.map((start, position) => ({ field: start.field, text: spoken.slice(start.index + start.field.words.length, starts[position + 1]?.index).join(" ") }));
+    }
+
+    /** Lower case words, punctuation dropped and # read as "number", so "Plate #." reads as ["plate", "number"]. */
+    private toWords(text: string): Array<string> {
+        return text.toLowerCase().replace(/#/g, " number ").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
     }
 
     private update(change: () => void): void {
