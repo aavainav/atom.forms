@@ -1,0 +1,7 @@
+// Bootstrap's panel is 400px wide, more than a phone has; on one it fills the screen
+@media (max-width: 575.98px) {
+    .f-off-canvas.offcanvas-start,
+    .f-off-canvas.offcanvas-end {
+        --bs-offcanvas-width: 100vw;
+    }
+}

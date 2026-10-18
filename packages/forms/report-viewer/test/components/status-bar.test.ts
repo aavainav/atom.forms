@@ -129,6 +129,19 @@ describe("StatusBar", () => {
         it("says there are unsaved changes once the form differs from its last save", () => {
             expect(mount({ form: fakeForm({ getIsDirty: () => true }) }).text()).toContain("Unsaved changes");
         });
+
+        it("has an icon for each state, to stand in for the words on a narrow screen, which keep them on hover", () => {
+            const saved = (form?: FormModel<any>) => mount({ form }).container.querySelector(".f-status-bar__saved")!;
+            const icon = (element: Element) => element.querySelector(".f-status-bar__saved-icon i")!.className;
+
+            expect(icon(saved())).toContain("bi-circle");
+            expect(icon(saved(fakeForm({ getIsDirty: () => true })))).toContain("bi-pencil-square");
+            expect(saved().getAttribute("title")).toBe("Not saved yet");
+
+            const { container, controllers } = mount();
+            act(() => getAuditController(controllers).recordSaved());
+            expect(icon(container.querySelector(".f-status-bar__saved")!)).toContain("bi-check2-circle");
+        });
     });
 
     describe("its issues", () => {

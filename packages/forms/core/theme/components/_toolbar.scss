@@ -30,3 +30,25 @@
     border-inline-start: var(--bs-border-width) solid var(--bs-border-color);
     margin-inline: 0.25rem;
 }
+
+// on a phone the bar keeps to one row: the options scroll sideways, and the group at the end stays in reach
+@media (max-width: 575.98px) {
+    .f-toolbar {
+        flex-wrap: nowrap;
+    }
+
+    .f-toolbar__group {
+        flex-wrap: nowrap;
+    }
+
+    .f-toolbar__group:not(.f-toolbar__group--end) {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .f-toolbar__group--end {
+        flex: none;
+    }
+}

@@ -15,6 +15,10 @@ describe("FOffCanvas", () => {
         expect(render({ id: "validation", isOpen: false })).toContain('id="validation__offcanvas"');
     });
 
+    it("carries the class the theme sizes it by", () => {
+        expect(render({ id: "validation", isOpen: false })).toContain("f-off-canvas offcanvas");
+    });
+
     it("shows its content", () => {
         expect(render({ id: "validation", isOpen: false })).toContain("<p>Inside</p>");
     });

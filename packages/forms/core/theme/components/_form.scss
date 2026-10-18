@@ -1,0 +1,15 @@
+
+// the form's pages, one under another
+.f-form__body {
+    display: flex;
+    flex-direction: column;
+}
+
+// centred while it fits; wider than the screen, it is held to the screen and scrolls from its left edge, where
+// centring would push its left side off where nothing can scroll to. held to the screen, its pages can measure the
+// room they have, so they shrink to fit before they scroll
+.f-form__body > * {
+    margin-inline: auto;
+    max-width: 100%;
+    overflow-x: auto;
+}

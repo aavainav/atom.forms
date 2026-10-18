@@ -16,10 +16,9 @@ describe("FForm", () => {
         expect(renderToStaticMarkup(createElement(FForm, { form }))).toContain("f-form container-fluid min-vh-100");
     });
 
-    it("stacks its children in a centred column", () => {
+    it("stacks its children in a column that centres them safely", () => {
         const markup = renderToStaticMarkup(createElement(FForm, { form }, createElement("p", undefined, "Page")));
 
-        expect(markup).toContain("d-flex flex-column align-items-center");
-        expect(markup).toContain("<p>Page</p>");
+        expect(markup).toContain('<div class="f-form__body"><p>Page</p></div>');
     });
 });

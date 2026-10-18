@@ -20,7 +20,7 @@ interface IFOffCanvasProps {
 
 export default function FOffCanvas({ id, isOpen, placement = "start", children }: React.PropsWithChildren<IFOffCanvasProps>): React.JSX.Element {
     return (
-        <div id={`${id}__offcanvas`} className={buildClasses("offcanvas", `offcanvas-${placement}`, isOpen && "show")} tabIndex={-1} aria-labelledby="offcanvasLabel">
+        <div id={`${id}__offcanvas`} className={buildClasses("f-off-canvas", "offcanvas", `offcanvas-${placement}`, isOpen && "show")} tabIndex={-1} aria-labelledby="offcanvasLabel">
             {children}
         </div>
     );

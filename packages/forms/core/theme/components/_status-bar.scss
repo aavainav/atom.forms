@@ -31,6 +31,10 @@
     font-weight: bold;
 }
 
+.f-status-bar__saved-icon {
+    display: none;
+}
+
 .f-status-bar__identity,
 .f-status-bar__state {
     align-items: center;
@@ -48,5 +52,27 @@
 @media (max-width: 575.98px) {
     .f-status-bar__edition {
         display: none;
+    }
+
+    // the saved state's words give way to its icon; still read out, as bootstrap's visually-hidden is, and shown on hover
+    .f-status-bar__saved-icon {
+        display: inline;
+    }
+
+    .f-status-bar__saved-text {
+        border: 0;
+        clip: rect(0, 0, 0, 0);
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        padding: 0;
+        position: absolute;
+        white-space: nowrap;
+        width: 1px;
+    }
+
+    .f-status-bar__dictation {
+        max-width: 18ch;
+        text-overflow: ellipsis;
     }
 }

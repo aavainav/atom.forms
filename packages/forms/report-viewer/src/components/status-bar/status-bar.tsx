@@ -42,7 +42,10 @@ export default function StatusBar({ controllers, hasReview, onShowDetails, onSho
     const review = getReviewController(controllers);
     useReviewComments(review);
 
-    const saved = form.getIsDirty() ? "Unsaved changes" : savedAt ? `Saved ${formatWhen(savedAt)}` : "Not saved yet";
+    const isDirty = form.getIsDirty();
+    const saved = isDirty ? "Unsaved changes" : savedAt ? `Saved ${formatWhen(savedAt)}` : "Not saved yet";
+    // the icon stands in for the words where they will not fit
+    const savedIcon = isDirty ? "pencil-square" : savedAt ? "check2-circle" : "circle";
     const issues = checkedAt === undefined ? "Not checked" : issueCount === 0 ? "No issues" : `${issueCount} issue${issueCount === 1 ? "" : "s"}`;
 
     return (
@@ -62,7 +65,10 @@ export default function StatusBar({ controllers, hasReview, onShowDetails, onSho
                         <span>{heard ?? message ?? "Listening..."}</span>
                     </span>
                 )}
-                <span className="f-status-bar__saved">{saved}</span>
+                <span className="f-status-bar__saved" title={saved}>
+                    <span className="f-status-bar__saved-icon"><FIcon icon={savedIcon} /></span>
+                    <span className="f-status-bar__saved-text">{saved}</span>
+                </span>
                 <FButton id="status-bar-issues" variant="light" size="small" text={issues} onClick={onShowIssues} />
                 {hasReview && <FButton id="status-bar-review" variant="light" size="small" text={`${review.openCount} open`} onClick={onShowReview} />}
                 {onShowDetails && (
