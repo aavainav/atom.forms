@@ -298,6 +298,11 @@ export default function FFieldSelect({
             return true;
         }
 
+        // a box named with nothing after it needs a value, rather than its list opened on nothing
+        if (!text) {
+            return false;
+        }
+
         try {
             const match = matchOption(Array.isArray(options) ? options : await options(parentValue), text);
 

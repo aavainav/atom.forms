@@ -199,13 +199,13 @@ describe("DictationController", () => {
     });
 
     describe("the spoken commands", () => {
-        it("empties the target box on \"clear field\"", async () => {
+        it("empties the target box on \"erase field\"", async () => {
             const { dictation, fake, fieldIds } = await setup();
             const answer = vi.fn(() => true);
             addBox(fieldIds[0], answer).focus();
             dictation.listen();
 
-            await fake.hear("Clear field.");
+            await fake.hear("Erase field.");
 
             expect(answer).toHaveBeenCalledWith(undefined);
         });
@@ -287,7 +287,7 @@ describe("DictationController", () => {
             for (const fieldId of report.fieldIds) {
                 addBox(fieldId, text => {
                     said.set(fieldId, text);
-                    return !refuse.has(fieldId);
+                    return text !== "" && !refuse.has(fieldId);
                 });
             }
 
@@ -341,7 +341,7 @@ describe("DictationController", () => {
 
             await fake.hear("first name");
 
-            expect(dictation.message).toBe("Say a value after the box's name.");
+            expect(dictation.message).toBe("Say a value after First name.");
         });
 
         it("fills the box on the page showing, not the same box on another page", async () => {
@@ -428,6 +428,86 @@ describe("DictationController", () => {
             await new Promise(resolve => requestAnimationFrame(resolve));
 
             expect(dictation.targetFieldId).toBeUndefined();
+        });
+    });
+
+    describe("erasing", () => {
+        /** A report with every field mounted as a box that records what it was sent, the first page showing. */
+        async function erasable() {
+            const report = await setup();
+            const said = new Map<string, string | undefined>();
+
+            report.fieldIds.forEach(fieldId => addBox(fieldId, text => {
+                said.set(fieldId, text);
+                return text !== "";
+            }));
+            report.manager.getNavigationController().setActivePage(report.manager.getFormController().form.getPages()[0].id);
+            report.dictation.listen();
+
+            return { ...report, said };
+        }
+
+        it("empties a box named before or after \"erase\", and says so", async () => {
+            const { dictation, fake, manager, said } = await erasable();
+
+            await fake.hear("first name erase");
+            expect(said.get(fieldIdFor(manager, "First name"))).toBeUndefined();
+            expect(said.has(fieldIdFor(manager, "First name"))).toBe(true);
+            expect(dictation.message).toBe("Erased First name.");
+
+            await fake.hear("erase offense description");
+            expect(said.has(fieldIdFor(manager, "Offense description"))).toBe(true);
+            expect(dictation.message).toBe("Erased Offense description.");
+        });
+
+        it("says both what it filled and what it erased", async () => {
+            const { dictation, fake } = await erasable();
+
+            await fake.hear("first name Dana offense description erase");
+
+            expect(dictation.message).toBe("Filled First name. Erased Offense description.");
+        });
+
+        it("leaves a value that only sounds like clearing to be a value", async () => {
+            const { fake, manager, said } = await erasable();
+
+            await fake.hear("first name clear");
+            expect(said.get(fieldIdFor(manager, "First name"))).toBe("clear");
+
+            await fake.hear("first name Clearfield");
+            expect(said.get(fieldIdFor(manager, "First name"))).toBe("Clearfield");
+        });
+    });
+
+    describe("help", () => {
+        it("lists every command, each with what it does", () => {
+            const { commands } = new ControllerManager().getDictationController();
+
+            expect(commands.map(command => command.phrase)).toEqual(["next field", "previous field", "erase field", "next page", "previous page", "dictation help", "stop listening"]);
+            expect(commands.every(command => command.description.length > 0)).toBe(true);
+        });
+
+        it("opens its help on \"dictation help\", or says there is none", async () => {
+            const { dictation, fake } = await setup();
+            const open = vi.fn();
+            dictation.listen();
+
+            await fake.hear("dictation help");
+            expect(dictation.message).toBe("Help isn't available here.");
+
+            dictation.setHelpOpener(open);
+            await fake.hear("Dictation help.");
+            expect(open).toHaveBeenCalledOnce();
+        });
+
+        it("names the boxes on the page showing, once each, in form order", async () => {
+            const { dictation, manager } = await setup(await createRowsForm());
+
+            expect(dictation.getDictationLabels()).toEqual([]);
+
+            manager.getNavigationController().setActivePage(manager.getFormController().form.getPages()[0].id);
+
+            expect(dictation.getDictationLabels()).toEqual(["Title", "Name", "Number", "Seat", "Belted", "Position", "Label"]);
         });
     });
 });

@@ -332,6 +332,11 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
             return true;
         }
 
+        // a box named with nothing after it needs a value
+        if (!text) {
+            return false;
+        }
+
         const formatted = formatter ? formatter(text, { partial: false }) : text;
         const limit = typeof maxlength === "string" ? parseInt(maxlength, 10) : maxlength;
 

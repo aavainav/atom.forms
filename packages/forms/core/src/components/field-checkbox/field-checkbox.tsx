@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import { useDictation } from "../../hooks/use-dictation";
 import { RuleIssueSeverity } from "../../validation/rule-issue";
 import { buildClasses } from "../../utils/class-names";
 import { getIssueClass, getIsInvalid } from "../../utils/issue-class";
@@ -6,6 +7,10 @@ import { getMarginStyle, getPaddingStyle, FMarginSize, FPaddingSize, IFMargin, I
 
 export type FCheckboxLabelTextCase = "uppercase" | "capitalize" | "none";
 export type FCheckboxType = "checkbox" | "radio";
+
+/** The words that tick a box, and those that untick it. */
+const yesWords = ["yes", "check", "checked", "true", "on"];
+const noWords = ["no", "uncheck", "unchecked", "false", "off"];
 
 interface IFFieldCheckboxProps {
     /** The `id` attribute applied to the input, and linked to the label via `htmlFor`. */
@@ -66,6 +71,20 @@ export default function FFieldCheckbox({
     }, [indeterminate]);
 
     const labelContent = children ?? label ?? "";
+    const takesDictation = !disabled && !!id;
+
+    // its name alone ticks it; a radio is chosen, never unticked, as a click can only choose it
+    useDictation(inputRef, takesDictation, async text => {
+        const word = text?.trim().toLowerCase().replace(/[^a-z]/g, "");
+        const isChecked = text === undefined ? false : !word || yesWords.includes(word) ? true : noWords.includes(word) ? false : undefined;
+
+        if (isChecked === undefined || (type === "radio" && !isChecked)) {
+            return false;
+        }
+
+        onChange?.(isChecked);
+        return true;
+    });
 
     const wrapperStyle: React.CSSProperties = {
         ...getMarginStyle(undefined, margin),
@@ -85,6 +104,7 @@ export default function FFieldCheckbox({
             <input
                 ref={inputRef}
                 id={id}
+                data-dictation-target={takesDictation ? id : undefined}
                 type={type}
                 aria-invalid={getIsInvalid(issueSeverity) || undefined}
                 className={buildClasses(

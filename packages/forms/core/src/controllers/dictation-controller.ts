@@ -43,6 +43,8 @@ export interface ISpeechRecognizer {
 export interface IDictationController extends IController {
     /** Whether the host gave a recognizer, without which there is nothing to dictate with. */
     readonly canDictate: boolean;
+    /** The commands it understands, for help to list. */
+    readonly commands: ReadonlyArray<IDictationCommandInfo>;
     /** The words heard so far of the phrase being spoken. */
     readonly heard?: string;
     readonly isListening: boolean;
@@ -53,8 +55,12 @@ export interface IDictationController extends IController {
 
     /** Takes note of where focus went: a box of this report's becomes the target, and anything else leaves it as it was. */
     focusIn(target: EventTarget | null): void;
+    /** The box names it understands on the page showing, in form order. */
+    getDictationLabels(): Array<string>;
     /** Starts listening. */
     listen(): void;
+    /** Sets how its help is opened, for "dictation help"; the report viewer sets it where dictation is offered. */
+    setHelpOpener(open: (() => void) | undefined): void;
     /** Sets what hears the officer; when unset, the report cannot be dictated into, and any listening stops. */
     setRecognizer(recognizer: ISpeechRecognizer | undefined): void;
     /** Stops listening. */
@@ -64,7 +70,20 @@ export interface IDictationController extends IController {
 }
 
 /** What the officer says to move about rather than to fill a box. */
-type DictationCommand = "clear" | "next" | "nextPage" | "previous" | "previousPage" | "stop";
+type DictationCommand = "erase" | "help" | "next" | "nextPage" | "previous" | "previousPage" | "stop";
+
+/** A spoken command, as the help lists it. */
+export interface IDictationCommandInfo {
+    /** What it does, such as "Go to the next box". */
+    readonly description: string;
+    /** What to say, such as "next field". */
+    readonly phrase: string;
+}
+
+/** A command, by the phrase that says it. */
+interface IDictationCommandEntry extends IDictationCommandInfo {
+    readonly command: DictationCommand;
+}
 
 /** How a box took what it was sent; unanswered when it is gone or no longer takes dictation. */
 type DictationOutcome = "accepted" | "refused" | "unanswered";
@@ -91,15 +110,16 @@ interface ILabelledValue {
     readonly text: string;
 }
 
-/** The spoken commands, by the words that say them. */
-const commands: Readonly<Record<string, DictationCommand>> = {
-    "clear field": "clear",
-    "next field": "next",
-    "next page": "nextPage",
-    "previous field": "previous",
-    "previous page": "previousPage",
-    "stop listening": "stop"
-};
+/** The spoken commands, each heard only as a whole phrase, so they never take a value's place. */
+const commands: ReadonlyArray<IDictationCommandEntry> = [
+    { command: "next", phrase: "next field", description: "Go to the next box" },
+    { command: "previous", phrase: "previous field", description: "Go back to the box before" },
+    { command: "erase", phrase: "erase field", description: "Empty the box you are in" },
+    { command: "nextPage", phrase: "next page", description: "Go to the next page" },
+    { command: "previousPage", phrase: "previous page", description: "Go back a page" },
+    { command: "help", phrase: "dictation help", description: "Show this help" },
+    { command: "stop", phrase: "stop listening", description: "Stop dictating" }
+];
 
 /** Numbers as a browser may write them out, for "page two". */
 const numberWords: Readonly<Record<string, number>> = {
@@ -110,6 +130,7 @@ const numberWords: Readonly<Record<string, number>> = {
 /** Holds the host's recognizer for the report, where dictation goes, and what it has heard. */
 @RegisterController(ControllerKey.dictation)
 export class DictationController extends Controller implements IDictationController {
+    private helpOpener?: () => void;
     private listeners: Array<IEventListener> = [];
     private navigationListener?: IEventListener;
     /** A page opened by voice, whose first box is focused once it shows. */
@@ -123,6 +144,10 @@ export class DictationController extends Controller implements IDictationControl
 
     get canDictate(): boolean {
         return !!this.recognizer;
+    }
+
+    get commands(): ReadonlyArray<IDictationCommandInfo> {
+        return commands;
     }
 
     get heard(): string | undefined {
@@ -154,6 +179,15 @@ export class DictationController extends Controller implements IDictationControl
         }
     }
 
+    getDictationLabels(): Array<string> {
+        const pageId = this.manager.getNavigationController().activePageId;
+        const locator = this.manager.getFormController().locator;
+        const labels = pageId ? locator.getFieldIds(pageId).map(fieldId => locator.placements.get(fieldId)?.definition.label ?? "") : [];
+
+        // each named once, though a page may repeat a label in every row
+        return [...new Set(labels.filter(Boolean))];
+    }
+
     listen(): void {
         if (this.recognizer && !this._isListening) {
             this.update(() => {
@@ -162,6 +196,10 @@ export class DictationController extends Controller implements IDictationControl
             });
             this.recognizer.start();
         }
+    }
+
+    setHelpOpener(open: (() => void) | undefined): void {
+        this.helpOpener = open;
     }
 
     setRecognizer(recognizer: ISpeechRecognizer | undefined): void {
@@ -202,6 +240,7 @@ export class DictationController extends Controller implements IDictationControl
         this.stopListening();
         this.listeners.forEach(listener => listener.remove());
         this.listeners = [];
+        this.helpOpener = undefined;
         this.navigationListener?.remove();
         this.navigationListener = undefined;
         this.pendingPageId = undefined;
@@ -224,28 +263,29 @@ export class DictationController extends Controller implements IDictationControl
         });
     }
 
-    /** Sends each value to its box, in the order spoken; the last box filled becomes the target. */
+    /** Sends each value to its box, in the order spoken: "erase" empties it, nothing ticks a checkbox; the last box filled becomes the target. */
     private async fill(values: ReadonlyArray<ILabelledValue>): Promise<void> {
         const filled: Array<ISpokenField> = [];
+        const erased: Array<ISpokenField> = [];
         let refused: ILabelledValue | undefined;
 
         for (const value of values) {
-            if (!value.text) {
-                continue;
-            }
+            const isErase = this.toWords(value.text).join(" ") === "erase";
 
-            if (await this.send(value.field.fieldId, value.text) === "accepted") {
-                filled.push(value.field);
+            if (await this.send(value.field.fieldId, isErase ? undefined : value.text) === "accepted") {
+                (isErase ? erased : filled).push(value.field);
             } else {
                 refused ??= value;
             }
         }
 
+        const done = [...filled, ...erased];
+
         this.update(() => {
-            this._targetFieldId = filled.at(-1)?.fieldId ?? this._targetFieldId;
+            this._targetFieldId = done.at(-1)?.fieldId ?? this._targetFieldId;
             this._message = refused
-                ? `"${refused.text}" doesn't fit ${refused.field.label}.`
-                : filled.length > 0 ? `Filled ${filled.map(field => field.label).join(", ")}.` : "Say a value after the box's name.";
+                ? refused.text ? `"${refused.text}" doesn't fit ${refused.field.label}.` : `Say a value after ${refused.field.label}.`
+                : [filled.length > 0 && `Filled ${this.listLabels(filled)}.`, erased.length > 0 && `Erased ${this.listLabels(erased)}.`].filter(Boolean).join(" ");
         });
     }
 
@@ -261,11 +301,11 @@ export class DictationController extends Controller implements IDictationControl
             .find(box => onPage.has(box.getAttribute(dictationTargetAttribute) ?? "")));
     }
 
-    /** A phrase heard to its end: a command, a page asked for, values after labels, or words for the box. */
+    /** A phrase heard to its end: a command, a page asked for, boxes to erase, values after labels, or words for the box. */
     private async hear(phrase: string): Promise<void> {
         const text = phrase.trim();
         const words = this.toWords(text);
-        const command = commands[words.join(" ")];
+        const command = commands.find(entry => entry.phrase === words.join(" "))?.command;
         const pageNumber = this.readPageNumber(words);
 
         this.update(() => { this._heard = undefined; });
@@ -277,6 +317,14 @@ export class DictationController extends Controller implements IDictationControl
 
         if (pageNumber !== undefined) {
             this.showTab(pageNumber - 1);
+            return;
+        }
+
+        // "erase first name plate" empties both
+        const erasing = words[0] === "erase" ? this.splitByLabels(text.replace(/^\s*erase\b/i, "")) : [];
+
+        if (erasing.length > 0 && erasing.every(value => !value.text)) {
+            await this.fill(erasing.map(value => ({ field: value.field, text: "erase" })));
             return;
         }
 
@@ -293,6 +341,11 @@ export class DictationController extends Controller implements IDictationControl
         this.update(() => {
             this._message = outcome === "accepted" ? undefined : outcome === "refused" ? `"${text}" doesn't fit that box.` : "Click a box to dictate into it.";
         });
+    }
+
+    /** The boxes' labels, as a list for the status bar. */
+    private listLabels(fields: ReadonlyArray<ISpokenField>): string {
+        return fields.map(field => field.label).join(", ");
     }
 
     /** Whether two fields share a section instance: the same section, on the same page, in the same row. */
@@ -324,9 +377,16 @@ export class DictationController extends Controller implements IDictationControl
         const tab = navigation.activePageId ? navigation.pageIds.indexOf(navigation.activePageId) : -1;
 
         switch (command) {
-            case "clear":
+            case "erase":
                 if (this._targetFieldId) {
                     await this.send(this._targetFieldId, undefined);
+                }
+                break;
+            case "help":
+                if (this.helpOpener) {
+                    this.helpOpener();
+                } else {
+                    this.update(() => { this._message = "Help isn't available here."; });
                 }
                 break;
             case "next":

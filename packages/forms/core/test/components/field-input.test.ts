@@ -532,6 +532,14 @@ describe("FFieldInput", () => {
             expect(onChange).not.toHaveBeenCalled();
         });
 
+        it("refuses a name said with nothing after it, as it needs a value", async () => {
+            const onChange = vi.fn();
+            const { input } = mount({ id: "plate", onChange });
+
+            expect(await send(input(), "")).toBe(false);
+            expect(onChange).not.toHaveBeenCalled();
+        });
+
         it("empties itself when sent nothing", async () => {
             const onChange = vi.fn();
             const { input } = mount({ id: "plate", value: "4471KD", onChange });

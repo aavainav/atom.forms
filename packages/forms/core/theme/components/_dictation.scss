@@ -1,0 +1,19 @@
+// the dictation help: what to say beside what it does
+.f-dictation-help__row {
+    display: flex;
+    gap: 1rem;
+}
+
+.f-dictation-help__phrase {
+    flex: 0 0 9rem;
+    font-weight: bold;
+}
+
+.f-dictation-help__description {
+    color: var(--bs-secondary-color);
+    flex: 1;
+}
+
+.f-dictation-help__labels {
+    line-height: 1.8;
+}

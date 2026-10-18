@@ -523,6 +523,15 @@ describe("FFieldSelect", () => {
             expect(await send(root(failing), "bravo")).toBe(false);
         });
 
+        it("refuses a name said with nothing after it, rather than opening its list on nothing", async () => {
+            const onChange = vi.fn();
+            const select = mount({ id: "letter", searchable: true, onChange });
+
+            expect(await send(root(select), "")).toBe(false);
+            expect(onChange).not.toHaveBeenCalled();
+            expect(select.menu().classList).not.toContain("show");
+        });
+
         it("clears itself when sent nothing", async () => {
             const onChange = vi.fn();
             const select = mount({ id: "letter", value: alpha, onChange });

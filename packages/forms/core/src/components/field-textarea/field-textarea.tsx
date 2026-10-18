@@ -37,6 +37,11 @@ export default function FFieldTextArea({ disabled = false, id, issueSeverity, la
 
     // what was spoken is added to the end, for a narrative told a sentence at a time
     useDictation(textAreaRef, takesDictation, async text => {
+        // a box named with nothing after it needs a value
+        if (text === "") {
+            return false;
+        }
+
         const next = text === undefined ? "" : value ? `${value} ${text}` : text;
 
         if (maxlength !== undefined && next.length > maxlength) {

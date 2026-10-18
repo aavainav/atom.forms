@@ -9,6 +9,7 @@ import { IViolationSelectorService, ViolationSelectorService } from "@forms/viol
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
 import { IReportViewerComponent, ReportViewerForm } from "../../src/components/report-viewer-form";
+import { getPanelController } from "../../src/controllers/panel-controller";
 import { ReportViewerModule } from "../../src/module";
 import { ExternalEditorService, IExternalEditor, IExternalEditorService } from "../../src/services/external-editor";
 import { IModalService, ModalService } from "../../src/services/modal";
@@ -332,6 +333,19 @@ describe("ReportViewerForm", () => {
             unmountAll();
 
             expect(controllers.getDictationController().canDictate).toBe(false);
+        });
+
+        it("offers dictation's help where dictation is offered, once the recognizer is handed over", () => {
+            const { container, controllers } = mount({ hasBuiltInOptions: true, recognizer: fakeRecognizer().recognizer });
+            const help = container.querySelector<HTMLButtonElement>("#status-bar-dictation-help");
+
+            expect(help).not.toBeNull();
+
+            act(() => help!.click());
+            expect(getPanelController(controllers).open).toBe("dictation");
+
+            act(() => getPanelController(controllers).close());
+            expect(mount({ hasBuiltInOptions: true }).container.querySelector("#status-bar-dictation-help")).toBeNull();
         });
 
         it("has nothing to dictate with when the host registered no recognizer", () => {

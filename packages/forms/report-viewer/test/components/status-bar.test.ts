@@ -15,6 +15,7 @@ interface IMountOptions {
     readonly form?: FormModel<any>;
     readonly hasReview?: boolean;
     readonly withDetails?: boolean;
+    readonly withDictationHelp?: boolean;
 }
 
 /** Mounts the bar over a fake form in a real controller manager, so what it reads comes from the real controllers. */
@@ -25,20 +26,38 @@ function mount(options: IMountOptions = {}) {
     controllers.loadForm(form);
 
     const onShowDetails = vi.fn();
+    const onShowDictationHelp = vi.fn();
     const onShowIssues = vi.fn();
     const onShowReview = vi.fn();
     const { container } = mountElement(createElement(StatusBar, {
         controllers,
         hasReview: options.hasReview ?? false,
+        tooltipPlacement: "top",
         onShowDetails: options.withDetails ? onShowDetails : undefined,
+        onShowDictationHelp: options.withDictationHelp ? onShowDictationHelp : undefined,
         onShowIssues,
         onShowReview
     }));
 
-    return { container, controllers, onShowDetails, onShowIssues, onShowReview, text: () => container.textContent ?? "" };
+    return { container, controllers, onShowDetails, onShowDictationHelp, onShowIssues, onShowReview, text: () => container.textContent ?? "" };
 }
 
 describe("StatusBar", () => {
+    it("names every button in a tooltip, all opening where the viewer says", () => {
+        const { container } = mount({ hasReview: true, withDetails: true, withDictationHelp: true });
+        const tooltip = (id: string) => container.querySelector(`#${id}`)!.closest("[data-bs-toggle=tooltip]")!;
+
+        for (const [id, title] of [
+            ["status-bar-issues", "Check the report for issues"],
+            ["status-bar-review", "Show review comments"],
+            ["status-bar-details", "Report details"],
+            ["status-bar-dictation-help", "Dictation help"]
+        ]) {
+            expect(tooltip(id).getAttribute("data-bs-original-title")).toBe(title);
+            expect(tooltip(id).getAttribute("data-bs-placement")).toBe("top");
+        }
+    });
+
     describe("dictation", () => {
         /** Mounts the bar, listening through a fake recognizer. */
         function listening() {
@@ -53,6 +72,15 @@ describe("StatusBar", () => {
 
             return { ...mounted, fake, segment: () => mounted.container.querySelector("#status-bar-dictation")?.textContent };
         }
+
+        it("offers dictation's help only once it is given somewhere to show it, listening or not", () => {
+            expect(mount().container.querySelector("#status-bar-dictation-help")).toBeNull();
+
+            const { container, onShowDictationHelp } = mount({ withDictationHelp: true });
+            act(() => container.querySelector<HTMLButtonElement>("#status-bar-dictation-help")!.click());
+
+            expect(onShowDictationHelp).toHaveBeenCalledOnce();
+        });
 
         it("shows nothing of dictation until it is listening", () => {
             expect(mount().container.querySelector("#status-bar-dictation")).toBeNull();

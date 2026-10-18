@@ -183,6 +183,7 @@ export type {
     IControllerChangedEventArgs, 
     IControllerManager, 
     IControllerSnapshotMap,
+    IDictationCommandInfo,
     IDictationController,
     IDictationEventDetail,
     IDragAndDropController,

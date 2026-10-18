@@ -7,6 +7,7 @@ import { ReviewContents } from "@forms/review";
 import { IViolationSelectorService } from "@forms/violations";
 
 import { ValidationContents } from "../validation";
+import { DictationContents } from "../dictation";
 import { DetailsContents } from "./details-contents";
 import { getPanelController, PanelId } from "../../controllers";
 import { IModalService, IPresetSelectorService, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../../services";
@@ -93,6 +94,8 @@ export default function PanelManager({ catalogItem, controllers, dataManager, on
                 return <AuditContents controllers={controllers} onClose={close} />;
             case "details":
                 return <DetailsContents controllers={controllers} onClose={close} onShowHistory={canOffer("audit") ? () => panel.show("audit") : undefined} />;
+            case "dictation":
+                return <DictationContents controllers={controllers} onClose={close} />;
             case "presets":
                 return dataManager && <PresetsContents controllers={controllers} dataManager={dataManager} onClose={close} onError={onError} />;
             case "review":

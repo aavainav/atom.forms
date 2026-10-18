@@ -1,0 +1,55 @@
+import { act, createElement } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { mount as mountElement } from "@common/testing";
+import { ControllerManager } from "@forms/core";
+
+import { DictationContents } from "../../src/components/dictation/dictation-contents";
+import { fakeForm } from "../fixtures/fake-form";
+
+/** Mounts the help over a report, its page's box names as given. */
+function mount(labels: Array<string> = []) {
+    const controllers = new ControllerManager();
+    controllers.loadForm(fakeForm());
+    // the names are worked out from a real form's definitions, which the core tests cover
+    vi.spyOn(controllers.getDictationController(), "getDictationLabels").mockReturnValue(labels);
+
+    const onClose = vi.fn();
+    const { container } = mountElement(createElement(DictationContents, { controllers, onClose }));
+
+    return { container, controllers, onClose, text: () => container.textContent ?? "" };
+}
+
+describe("DictationContents", () => {
+    it("lists every command the report's dictation understands, with what it does", () => {
+        const { controllers, text } = mount();
+
+        for (const command of controllers.getDictationController().commands) {
+            expect(text()).toContain(command.phrase);
+            expect(text()).toContain(command.description);
+        }
+    });
+
+    it("shows how to fill boxes by name, tick a checkbox, erase and change page", () => {
+        const { text } = mount();
+
+        for (const phrase of ["plate 4471 KD", "seat belt", "plate erase", "page two"]) {
+            expect(text()).toContain(phrase);
+        }
+    });
+
+    it("names the boxes on the page showing", () => {
+        expect(mount(["First name", "Plate #"]).container.querySelector(".f-dictation-help__labels")?.textContent).toBe("First name · Plate #");
+    });
+
+    it("says so when no page is showing", () => {
+        expect(mount().text()).toContain("No page showing.");
+    });
+
+    it("closes when its close button is pressed", () => {
+        const { container, onClose } = mount();
+
+        act(() => container.querySelector<HTMLButtonElement>(".btn-close")!.click());
+
+        expect(onClose).toHaveBeenCalledOnce();
+    });
+});

@@ -114,6 +114,15 @@ describe("PanelManager", () => {
         expect(showing()).toBe("Report details");
     });
 
+    it("shows dictation's help when its panel is opened", async () => {
+        const { controllers, opened, showing } = mount();
+
+        act(() => getPanelController(controllers).show("dictation"));
+        await opened("Dictation");
+
+        expect(showing()).toBe("Dictation");
+    });
+
     it("shows the report's history when its panel is opened", async () => {
         const { controllers, opened, showing } = mount();
 

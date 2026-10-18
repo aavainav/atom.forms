@@ -1,6 +1,6 @@
 import React from "react";
 import { getAuditController } from "@forms/audit";
-import { useControllers, useForm, FBadge, FButton, FIcon, IControllerManager } from "@forms/core";
+import { useControllers, useForm, FBadge, FButton, FIcon, FTooltip, IControllerManager, TooltipPlacement } from "@forms/core";
 import { getReviewController, useReviewComments } from "@forms/review";
 
 import { describeStatus, formatWhen, statusVariants } from "./report-status";
@@ -10,8 +10,12 @@ interface IStatusBarProps {
     readonly controllers: IControllerManager;
     /** Whether the report has review, which is when its open comments are counted. */
     readonly hasReview: boolean;
+    /** Where its tooltips open, as the viewer lays the bar out; set once, for every button on it. */
+    readonly tooltipPlacement: TooltipPlacement;
     /** Opens the panel with everything about the report; the bar offers it only once it is given. */
     readonly onShowDetails?: () => void;
+    /** Opens dictation's help; the button is left out without it. */
+    readonly onShowDictationHelp?: () => void;
     /** Runs the rules and shows what they find. */
     readonly onShowIssues: () => void;
     /** Opens the review panel. */
@@ -19,7 +23,7 @@ interface IStatusBarProps {
 }
 
 /** The line along the bottom of the viewer: what the report is, and how it stands right now. */
-export default function StatusBar({ controllers, hasReview, onShowDetails, onShowIssues, onShowReview }: IStatusBarProps): React.JSX.Element {
+export default function StatusBar({ controllers, hasReview, tooltipPlacement, onShowDetails, onShowDictationHelp, onShowIssues, onShowReview }: IStatusBarProps): React.JSX.Element {
     const form = useForm(controllers.getFormController());
     const reportNumber = form.getReportNumber();
 
@@ -57,6 +61,13 @@ export default function StatusBar({ controllers, hasReview, onShowDetails, onSho
                 {reportNumber && <span className="f-status-bar__number">#{reportNumber}</span>}
             </div>
             <div className="f-status-bar__state">
+                {onShowDictationHelp && (
+                    <FTooltip title="Dictation help" placement={tooltipPlacement}>
+                        <FButton id="status-bar-dictation-help" variant="light" size="small" onClick={onShowDictationHelp}>
+                            <FIcon icon="question-circle" />
+                        </FButton>
+                    </FTooltip>
+                )}
                 {/* kept after a failure, so the officer learns why it stopped */}
                 {(isListening || message) && (
                     <span id="status-bar-dictation" className="f-status-bar__dictation" role="status">
@@ -69,12 +80,20 @@ export default function StatusBar({ controllers, hasReview, onShowDetails, onSho
                     <span className="f-status-bar__saved-icon"><FIcon icon={savedIcon} /></span>
                     <span className="f-status-bar__saved-text">{saved}</span>
                 </span>
-                <FButton id="status-bar-issues" variant="light" size="small" text={issues} onClick={onShowIssues} />
-                {hasReview && <FButton id="status-bar-review" variant="light" size="small" text={`${review.openCount} open`} onClick={onShowReview} />}
+                <FTooltip title="Check the report for issues" placement={tooltipPlacement}>
+                    <FButton id="status-bar-issues" variant="light" size="small" text={issues} onClick={onShowIssues} />
+                </FTooltip>
+                {hasReview && (
+                    <FTooltip title="Show review comments" placement={tooltipPlacement}>
+                        <FButton id="status-bar-review" variant="light" size="small" text={`${review.openCount} open`} onClick={onShowReview} />
+                    </FTooltip>
+                )}
                 {onShowDetails && (
-                    <FButton id="status-bar-details" variant="light" size="small" onClick={onShowDetails}>
-                        <FIcon icon="info-circle" />
-                    </FButton>
+                    <FTooltip title="Report details" placement={tooltipPlacement}>
+                        <FButton id="status-bar-details" variant="light" size="small" onClick={onShowDetails}>
+                            <FIcon icon="info-circle" />
+                        </FButton>
+                    </FTooltip>
                 )}
             </div>
         </footer>

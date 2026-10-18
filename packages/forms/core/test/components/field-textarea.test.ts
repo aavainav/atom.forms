@@ -82,6 +82,13 @@ describe("FFieldTextArea", () => {
             expect(onChange).toHaveBeenLastCalledWith("");
         });
 
+        it("refuses a name said with nothing after it, as it needs a value", async () => {
+            const onChange = vi.fn();
+
+            expect(await send(mountArea({ id: "narrative", value: "Unit 1 was stopped.", onChange }), "")).toBe(false);
+            expect(onChange).not.toHaveBeenCalled();
+        });
+
         it("takes none while disabled", async () => {
             const area = mountArea({ disabled: true, id: "narrative" });
 

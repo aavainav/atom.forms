@@ -5,9 +5,22 @@ import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 
 import FFieldCheckbox from "../../src/components/field-checkbox/field-checkbox";
+import { dictationEvent, IDictationEventDetail } from "../../src/controllers/dictation-controller";
 import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 
 type Props = Parameters<typeof FFieldCheckbox>[0];
+
+/** Sends a box what was spoken, as the dictation controller would; undefined when nothing answered. */
+async function send(element: Element, text?: string): Promise<boolean | undefined> {
+    let answer: Promise<boolean> | undefined;
+    const detail: IDictationEventDetail = { text, respond: isAccepted => { answer = isAccepted; } };
+    act(() => { element.dispatchEvent(new CustomEvent(dictationEvent, { detail })); });
+
+    let result: boolean | undefined;
+    await act(async () => { result = await answer; });
+
+    return result;
+}
 
 const render = (props: Props = {}): string => renderToStaticMarkup(createElement(FFieldCheckbox, props));
 
@@ -135,5 +148,54 @@ describe("FFieldCheckbox", () => {
 
         render(createElement(FFieldCheckbox, { indeterminate: false }));
         expect(container.querySelector("input")!.indeterminate).toBe(false);
+    });
+
+    describe("dictation", () => {
+        const mountBox = (props: Props) => mountElement(createElement(FFieldCheckbox, props)).container.querySelector("input")!;
+
+        it("is ticked by its name alone, or by a yes word", async () => {
+            const onChange = vi.fn();
+
+            for (const text of ["", "yes", "Check.", "on"]) {
+                expect(await send(mountBox({ id: "belted", onChange }), text)).toBe(true);
+                expect(onChange).toHaveBeenLastCalledWith(true);
+            }
+        });
+
+        it("is unticked by a no word, or by erasing it", async () => {
+            const onChange = vi.fn();
+
+            expect(await send(mountBox({ id: "belted", checked: true, onChange }), "no")).toBe(true);
+            expect(onChange).toHaveBeenLastCalledWith(false);
+
+            expect(await send(mountBox({ id: "belted", checked: true, onChange }))).toBe(true);
+            expect(onChange).toHaveBeenLastCalledWith(false);
+        });
+
+        it("refuses anything else", async () => {
+            const onChange = vi.fn();
+
+            expect(await send(mountBox({ id: "belted", onChange }), "banana")).toBe(false);
+            expect(onChange).not.toHaveBeenCalled();
+        });
+
+        it("as a radio, is chosen but never unticked, as a click can only choose it", async () => {
+            const onChange = vi.fn();
+
+            expect(await send(mountBox({ id: "urban", type: "radio", onChange }), "yes")).toBe(true);
+            expect(onChange).toHaveBeenLastCalledWith(true);
+
+            expect(await send(mountBox({ id: "urban", type: "radio", onChange }), "no")).toBe(false);
+            expect(await send(mountBox({ id: "urban", type: "radio", onChange }))).toBe(false);
+            expect(onChange).toHaveBeenCalledOnce();
+        });
+
+        it("is marked with its field id, and takes none while disabled", async () => {
+            expect(mountBox({ id: "belted" }).getAttribute("data-dictation-target")).toBe("belted");
+
+            const disabled = mountBox({ disabled: true, id: "belted" });
+            expect(disabled.hasAttribute("data-dictation-target")).toBe(false);
+            expect(await send(disabled, "yes")).toBeUndefined();
+        });
     });
 });
