@@ -12,4 +12,7 @@
     margin-inline: auto;
     max-width: 100%;
     overflow-x: auto;
+    // room for the page's shadow, drawn 2px right and below it, which the scrolling would otherwise clip
+    padding-block-end: 2px;
+    padding-inline-end: 2px;
 }
