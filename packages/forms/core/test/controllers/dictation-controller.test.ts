@@ -7,6 +7,7 @@ import { ControllerManager } from "../../src/controllers/controller-manager";
 import { dictationEvent, dictationTargetAttribute } from "../../src/controllers/dictation-controller";
 import { DefinitionFactory, defineFields } from "../../src/models/definition-factory";
 import { FormModel } from "../../src/models/form";
+import { BooleanFieldModel } from "../../src/models/boolean-field";
 import { OptionFieldModel } from "../../src/models/option-field";
 import { PageModel } from "../../src/models/page";
 import { SectionModel } from "../../src/models/section";
@@ -61,7 +62,8 @@ const ownerSection = DefinitionFactory.section("owner", namedPage, NamedOwnerSec
 
 defineFields(driverSection, {
     driverSex: { label: "Sex", ctor: OptionFieldModel },
-    plate: { label: "Plate #", ctor: StringFieldModel, dictationNames: ["plate", "tag"] }
+    plate: { label: "Plate #", ctor: StringFieldModel, dictationNames: ["plate", "tag"] },
+    cdlYes: { label: "Yes", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["cdl yes"] }
 });
 defineFields(ownerSection, {
     ownerSex: { label: "Sex", ctor: OptionFieldModel }
@@ -573,6 +575,20 @@ describe("names for dictation", () => {
         expect(said.get(driverSex)).toBe("male");
     });
 
+    it("reaches a field whose label is turned off only by its names, and calls it by the first", async () => {
+        const { dictation, fake, manager, said } = await named();
+        const cdlYes = fieldIdFor(manager, "Yes");
+
+        // its label is not a name, so with no box in hand "yes" has nowhere to go
+        await fake.hear("yes");
+        expect(said.has(cdlYes)).toBe(false);
+        expect(dictation.message).toBe("Click a box to dictate into it.");
+
+        await fake.hear("cdl yes");
+        expect(said.get(cdlYes)).toBe("");
+        expect(dictation.message).toBe("Filled cdl yes.");
+    });
+
     it("keeps the repeated label alone to the first box, as before", async () => {
         const { driverSex, fake, said } = await named();
 
@@ -586,7 +602,8 @@ describe("names for dictation", () => {
 
         expect(dictation.getDictationNames()).toEqual([
             { label: "Sex", names: ["driver sex", "owner sex"] },
-            { label: "Plate #", names: ["plate", "tag", "driver plate #", "driver plate", "driver tag"] }
+            { label: "Plate #", names: ["plate", "tag", "driver plate #", "driver plate", "driver tag"] },
+            { label: "Yes", names: ["cdl yes", "driver cdl yes"] }
         ]);
     });
 });

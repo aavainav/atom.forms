@@ -29,7 +29,8 @@ const fields = defineFields(sectionDefinition, {
 });
 
 const ownerFields = defineFields(sharedSectionDefinition, {
-    plate: { label: "Plate #", ctor: StringFieldModel, dictationNames: ["plate", "tag"] }
+    plate: { label: "Plate #", ctor: StringFieldModel, dictationNames: ["plate", "tag"] },
+    cdlYes: { label: "Yes", ctor: StringFieldModel, dictationLabel: false, dictationNames: ["cdl yes"] }
 });
 
 describe("DefinitionFactory", () => {
@@ -91,6 +92,11 @@ describe("defineFields", () => {
 });
 
 describe("dictation names", () => {
+    it("hears a field's label unless told not to", () => {
+        expect(ownerFields.plate.dictationLabel).toBe(true);
+        expect(ownerFields.cdlYes.dictationLabel).toBe(false);
+    });
+
     it("gives a field the other names it is given, and none by default", () => {
         expect(ownerFields.plate.dictationNames).toEqual(["plate", "tag"]);
         expect(fields.make.dictationNames).toEqual([]);

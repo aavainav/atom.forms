@@ -373,13 +373,18 @@ export class DictationController extends Controller implements IDictationControl
         return a.definition.getSectionDefinition() === b.definition.getSectionDefinition() && a.pageId === b.pageId && a.sectionOrdinal === b.sectionOrdinal;
     }
 
-    /** Every name a field is known by: its label and other names, and each again after its section's name. */
+    /** Every name a field is known by: its label unless turned off, its other names, and each again after its section's name. */
     private namesOf(definition: IFieldPlacement["definition"]): Array<string> {
-        const names = [definition.label, ...definition.dictationNames];
+        const names = [...(definition.dictationLabel ? [definition.label] : []), ...definition.dictationNames];
         const sectionName = definition.getSectionDefinition().dictationName;
 
         // "sex", and "driver sex" where the section has a name
         return sectionName ? [...names, ...names.map(name => `${sectionName} ${name.toLowerCase()}`)] : names;
+    }
+
+    /** What the status bar calls a field: its label, or its first dictation name when its label is not spoken, as that is what the officer said. */
+    private spokenLabel(definition: IFieldPlacement["definition"]): string {
+        return definition.dictationLabel ? definition.label : definition.dictationNames[0] ?? definition.label;
     }
 
     /** Offers a field under one of its names: a name another field already has goes to the one in the last target's section, else stays with the first. */
@@ -509,7 +514,7 @@ export class DictationController extends Controller implements IDictationControl
             }
 
             for (const name of this.namesOf(placement.definition)) {
-                this.offer(byName, target, { fieldId, label: placement.definition.label, words: this.toWords(name) }, placement);
+                this.offer(byName, target, { fieldId, label: this.spokenLabel(placement.definition), words: this.toWords(name) }, placement);
             }
         }
 

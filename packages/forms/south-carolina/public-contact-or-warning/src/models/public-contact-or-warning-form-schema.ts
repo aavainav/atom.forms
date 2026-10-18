@@ -150,56 +150,56 @@ export class PublicContactOrWarningFormSchema extends Schema implements IPublicC
     readonly agencyFields = defineFields(this.agencySection, {
         agencyName: { label: "Agency Name", ctor: StringFieldModel },
         agencyCity: { label: "City", ctor: StringFieldModel },
-        agencyCounty: { label: "County Of", ctor: OptionFieldModel }
+        agencyCounty: { label: "County Of", ctor: OptionFieldModel, dictationNames: ["agency county"] }
     });
 
     readonly personSection: SectionDefinition<PersonSectionModel> = DefinitionFactory.section<PersonSectionModel>("person-section", this.recordPage, PersonSectionModel);
     readonly personFields = defineFields(this.personSection, {
         personFirstName: { label: "First Name", ctor: StringFieldModel },
-        personMiddleInitial: { label: "M.I.", ctor: StringFieldModel },
+        personMiddleInitial: { label: "M.I.", ctor: StringFieldModel, dictationNames: ["middle initial"] },
         personLastName: { label: "Last Name", ctor: StringFieldModel },
-        personLicensedState: { label: "ST. Licensed", ctor: OptionFieldModel },
-        personDriverLicenseNumber: { label: "Driver's License No.", ctor: StringFieldModel },
-        personRace: { label: "Race / Ethn.", ctor: OptionFieldModel },
+        personLicensedState: { label: "ST. Licensed", ctor: OptionFieldModel, dictationNames: ["license state", "licensed state"] },
+        personDriverLicenseNumber: { label: "Driver's License No.", ctor: StringFieldModel, dictationNames: ["license", "license number", "driver license"] },
+        personRace: { label: "Race / Ethn.", ctor: OptionFieldModel, dictationNames: ["race", "ethnicity"] },
         personGender: { label: "Gender", ctor: OptionFieldModel },
         personDateOfBirth: { label: "Date of Birth", ctor: StringFieldModel },
         // The latitude/longitude labels need to stay blank since the form label component will handle displaying it.
-        personLatitude: { label: "", ctor: StringFieldModel },
-        personLongitude: { label: "", ctor: StringFieldModel }
+        personLatitude: { label: "", ctor: StringFieldModel, dictationNames: ["latitude"] },
+        personLongitude: { label: "", ctor: StringFieldModel, dictationNames: ["longitude"] }
     });
 
     readonly routeSection: SectionDefinition<RouteSectionModel> = DefinitionFactory.section<RouteSectionModel>("route-section", this.recordPage, RouteSectionModel);
     readonly routeFields = defineFields(this.routeSection, {
-        routeType: { label: "RT. Type", ctor: StringFieldModel },
-        routeNumberOrName: { label: "RT. # / Name", ctor: StringFieldModel }
+        routeType: { label: "RT. Type", ctor: StringFieldModel, dictationNames: ["route type"] },
+        routeNumberOrName: { label: "RT. # / Name", ctor: StringFieldModel, dictationNames: ["route", "route name", "route number"] }
     });
 
     readonly stopSection: SectionDefinition<StopSectionModel> = DefinitionFactory.section<StopSectionModel>("stop-section", this.recordPage, StopSectionModel);
     readonly stopFields = defineFields(this.stopSection, {
-        stopCounty: { label: "CTY", ctor: OptionFieldModel },
+        stopCounty: { label: "CTY", ctor: OptionFieldModel, dictationNames: ["county"] },
         stopDate: { label: "Date", ctor: StringFieldModel },
         stopTime: { label: "Time", ctor: StringFieldModel },
-        stopCadCallNumber: { label: "CAD Call Number", ctor: StringFieldModel }
+        stopCadCallNumber: { label: "CAD Call Number", ctor: StringFieldModel, dictationNames: ["call number", "cad"] }
     });
 
     readonly vehicleSection: SectionDefinition<VehicleSectionModel> = DefinitionFactory.section<VehicleSectionModel>("vehicle-section", this.recordPage, VehicleSectionModel);
     readonly vehicleFields = defineFields(this.vehicleSection, {
-        vehicleLicenseNumber: { label: "Veh. License No.", ctor: StringFieldModel },
-        vehicleState: { label: "State", ctor: OptionFieldModel },
-        vehicleMake: { label: "Veh. Make", ctor: OptionFieldModel },
-        vehicleModel: { label: "Veh. Model", ctor: OptionFieldModel },
+        vehicleLicenseNumber: { label: "Veh. License No.", ctor: StringFieldModel, dictationNames: ["plate", "tag", "vehicle license"] },
+        vehicleState: { label: "State", ctor: OptionFieldModel, dictationNames: ["plate state", "vehicle state"] },
+        vehicleMake: { label: "Veh. Make", ctor: OptionFieldModel, dictationNames: ["make"] },
+        vehicleModel: { label: "Veh. Model", ctor: OptionFieldModel, dictationNames: ["model"] },
         vehicleYear: { label: "Year", ctor: NumberFieldModel },
-        vehicleCmv: { label: "CMV", ctor: BooleanFieldModel }
+        vehicleCmv: { label: "CMV", ctor: BooleanFieldModel, dictationNames: ["commercial vehicle", "commercial"] }
     });
 
     readonly officerSection: SectionDefinition<OfficerSectionModel> = DefinitionFactory.section<OfficerSectionModel>("officer-section", this.recordPage, OfficerSectionModel);
     readonly officerFields = defineFields(this.officerSection, {
-        officerIssuedBy: { label: "Issued By", ctor: StringFieldModel },
+        officerIssuedBy: { label: "Issued By", ctor: StringFieldModel, dictationNames: ["officer"] },
         officerRank: { label: "Rank", ctor: StringFieldModel },
-        officerScCjaNumber: { label: "SC CJA #", ctor: StringFieldModel }
+        officerScCjaNumber: { label: "SC CJA #", ctor: StringFieldModel, dictationNames: ["cja", "cja number"] }
     });
 
-    readonly natureOfContactSection: SectionDefinition<NatureOfContactSectionModel> = DefinitionFactory.section<NatureOfContactSectionModel>("nature-of-contact-section", this.recordPage, NatureOfContactSectionModel);
+    readonly natureOfContactSection: SectionDefinition<NatureOfContactSectionModel> = DefinitionFactory.section<NatureOfContactSectionModel>("nature-of-contact-section", this.recordPage, NatureOfContactSectionModel, { dictationName: "nature" });
     readonly natureOfContactFields = defineFields(this.natureOfContactSection, {
         natureSpeeding: { label: "Speeding", ctor: BooleanFieldModel },
         natureContactOnly: { label: "Contact Only", ctor: BooleanFieldModel },
@@ -221,40 +221,40 @@ export class PublicContactOrWarningFormSchema extends Schema implements IPublicC
         natureVehicleLicenseViolation: { label: "Vehicle License Violation", ctor: BooleanFieldModel },
         naturePedestrian: { label: "Pedestrian", ctor: BooleanFieldModel },
         natureImmigrationStop: { label: "Immigration Stop", ctor: BooleanFieldModel },
-        natureOther: { label: "Other (Specify)", ctor: BooleanFieldModel },
-        natureOtherSpecify: { label: "", ctor: StringFieldModel }
+        natureOther: { label: "Other (Specify)", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["other"] },
+        natureOtherSpecify: { label: "", ctor: StringFieldModel, dictationNames: ["specify"] }
     });
 
-    readonly primaryReasonSection: SectionDefinition<PrimaryReasonSectionModel> = DefinitionFactory.section<PrimaryReasonSectionModel>("primary-reason-section", this.recordPage, PrimaryReasonSectionModel);
+    readonly primaryReasonSection: SectionDefinition<PrimaryReasonSectionModel> = DefinitionFactory.section<PrimaryReasonSectionModel>("primary-reason-section", this.recordPage, PrimaryReasonSectionModel, { dictationName: "reason" });
     readonly primaryReasonFields = defineFields(this.primaryReasonSection, {
         primaryReasonMovingViolation: { label: "Moving Violation", ctor: BooleanFieldModel },
         primaryReasonNonMovingViolation: { label: "Non-Moving Violation", ctor: BooleanFieldModel },
         primaryReasonMotoristAssistance: { label: "Motorist Assistance", ctor: BooleanFieldModel },
-        primaryReasonBolo: { label: "BOLO", ctor: BooleanFieldModel },
+        primaryReasonBolo: { label: "BOLO", ctor: BooleanFieldModel, dictationNames: ["be on the lookout"] },
         primaryReasonTrafficCollision: { label: "Traffic Collision", ctor: BooleanFieldModel },
         primaryReasonSuspiciousActivity: { label: "Suspicious Activity", ctor: BooleanFieldModel },
-        primaryReasonOther: { label: "Other (Specify)", ctor: BooleanFieldModel },
-        primaryReasonOtherSpecify: { label: "", ctor: StringFieldModel }
+        primaryReasonOther: { label: "Other (Specify)", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["other"] },
+        primaryReasonOtherSpecify: { label: "", ctor: StringFieldModel, dictationNames: ["specify"] }
     });
 
-    readonly searchesSection: SectionDefinition<SearchesSectionModel> = DefinitionFactory.section<SearchesSectionModel>("searches-section", this.recordPage, SearchesSectionModel);
+    readonly searchesSection: SectionDefinition<SearchesSectionModel> = DefinitionFactory.section<SearchesSectionModel>("searches-section", this.recordPage, SearchesSectionModel, { dictationName: "search" });
     readonly searchesFields = defineFields(this.searchesSection, {
         searchesOfDriver: { label: "Of Driver", ctor: BooleanFieldModel },
         searchesOfPedestrian: { label: "Of Pedestrian", ctor: BooleanFieldModel },
         searchesOfVehicle: { label: "Of Vehicle", ctor: BooleanFieldModel },
         searchesOfPassenger: { label: "Of Passenger", ctor: BooleanFieldModel },
         searchesConsentSearchRequested: { label: "CONSENT SEARCH REQUESTED:", ctor: BooleanFieldModel },
-        searchesConsentSearchRequestedYes: { label: "Yes", ctor: BooleanFieldModel },
-        searchesConsentSearchRequestedNo: { label: "No", ctor: BooleanFieldModel },
+        searchesConsentSearchRequestedYes: { label: "Yes", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["consent requested yes"] },
+        searchesConsentSearchRequestedNo: { label: "No", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["consent requested no"] },
         searchesConsentGiven: { label: "CONSENT GIVEN:", ctor: BooleanFieldModel },
-        searchesConsentGivenYes: { label: "Yes", ctor: BooleanFieldModel },
-        searchesConsentGivenNo: { label: "No", ctor: BooleanFieldModel },
+        searchesConsentGivenYes: { label: "Yes", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["consent given yes"] },
+        searchesConsentGivenNo: { label: "No", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["consent given no"] },
         searchesMadeByConsent: { label: "Search Made By Consent", ctor: BooleanFieldModel },
         searchesIncidentToArrest: { label: "Incident to Arrest", ctor: BooleanFieldModel },
         searchesInventoryVehicleTowed: { label: "Inventory (Vehicle Towed)", ctor: BooleanFieldModel },
         searchesProbableCause: { label: "Probable Cause", ctor: BooleanFieldModel },
-        searchesBasisOther: { label: "Other (Specify)", ctor: BooleanFieldModel },
-        searchesBasisOtherSpecify: { label: "", ctor: StringFieldModel }
+        searchesBasisOther: { label: "Other (Specify)", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["other"] },
+        searchesBasisOtherSpecify: { label: "", ctor: StringFieldModel, dictationNames: ["specify"] }
     });
 
     // declared last so that every field group above is initialized before the rules referencing them are built.

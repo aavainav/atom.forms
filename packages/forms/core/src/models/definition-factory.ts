@@ -15,6 +15,8 @@ export interface FieldDescriptor<TField extends FieldModel<TValueType> = FieldMo
     readonly label: string;
     /** The constructor used to construct a new field instance. */
     readonly ctor: FieldModelConstructor<TField>;
+    /** Whether dictation hears the field's label; true by default. */
+    readonly dictationLabel?: boolean;
     /** Other names dictation knows the field by, beside its label. */
     readonly dictationNames?: ReadonlyArray<string>;
     /** Whether the form numbers the field itself (`FormModel.numberPages`), as a crash report numbers its people and units. */
@@ -58,7 +60,7 @@ export function defineFields<TSpecs extends Record<string, FieldDescriptor>>(sec
     for (const key of Object.keys(specs) as (keyof TSpecs & string)[]) {
         const spec = specs[key];
         const name = spec.name ?? camelToKebab(key);
-        (result as Record<string, FieldDefinition<FieldModel<TValueType>>>)[key] = new FieldDefinition(name, spec.label, section, spec.ctor, { dictationNames: spec.dictationNames, isAutoNumbered: spec.isAutoNumbered });
+        (result as Record<string, FieldDefinition<FieldModel<TValueType>>>)[key] = new FieldDefinition(name, spec.label, section, spec.ctor, { dictationLabel: spec.dictationLabel, dictationNames: spec.dictationNames, isAutoNumbered: spec.isAutoNumbered });
     }
 
     return result;

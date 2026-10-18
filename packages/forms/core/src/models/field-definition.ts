@@ -13,6 +13,8 @@ export type FieldParentDefinition = SectionDefinition<SectionModel> | SectionCol
 
 /** What a field definition can be told beyond its name, label and type. */
 export interface IFieldDefinitionOptions {
+    /** Whether dictation hears the field's label as one of its names; true by default, false for a label like "Yes" that would catch other words. */
+    readonly dictationLabel?: boolean;
     /** Other names dictation knows the field by, beside its label, such as ["tag"] for "Plate #". */
     readonly dictationNames?: ReadonlyArray<string>;
     /** Whether the form numbers the field itself; false by default. */
@@ -21,6 +23,8 @@ export interface IFieldDefinitionOptions {
 
 /** Defines the definition of a field within a section. */
 export interface IFieldDefinition extends IDefinition {
+    /** Whether dictation hears the field's label as one of its names; when not, only its `dictationNames` reach it. */
+    readonly dictationLabel: boolean;
     /** Other names dictation knows the field by, beside its label; none when its label says it well enough. */
     readonly dictationNames: ReadonlyArray<string>;
     /** The display label for the field. */
@@ -38,6 +42,7 @@ export interface IFieldDefinition extends IDefinition {
 
 /** Represents the definition of a field within a section. */
 export class FieldDefinition<TField extends FieldModel<TValueType>> extends Definition implements IFieldDefinition {
+    public readonly dictationLabel: boolean;
     public readonly dictationNames: ReadonlyArray<string>;
     public readonly label: string;
     public readonly isAutoNumbered: boolean;
@@ -54,6 +59,7 @@ export class FieldDefinition<TField extends FieldModel<TValueType>> extends Defi
             sectionDefinition
         );
 
+        this.dictationLabel = options.dictationLabel ?? true;
         this.dictationNames = options.dictationNames ?? [];
         this.label = label;
         this.isAutoNumbered = options.isAutoNumbered ?? false;
