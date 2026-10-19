@@ -1,0 +1,19 @@
+// the tabs keep to the page's width, scrolling sideways once they outgrow it, as the toolbar's options do, rather
+// than widening the form and pushing its page off centre. no scrollbar: the wheel scrolls it sideways, and the
+// current tab is kept in view
+.page-collection > .nav-tabs {
+    // its width no longer counts toward the collection's, so the page alone sets it
+    contain: inline-size;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+
+.page-collection > .nav-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.page-collection > .nav-tabs .nav-link {
+    white-space: nowrap;
+}

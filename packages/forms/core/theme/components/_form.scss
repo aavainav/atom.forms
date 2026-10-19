@@ -1,8 +1,9 @@
 
-// the form's pages, one under another
+// the form's pages, one under another, set down from the toolbar above them
 .f-form__body {
     display: flex;
     flex-direction: column;
+    padding-block-start: 1rem;
 }
 
 // centred while it fits; wider than the screen, it is held to the screen and scrolls from its left edge, where

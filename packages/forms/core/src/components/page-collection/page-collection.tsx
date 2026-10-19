@@ -106,6 +106,52 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
     // the tabs' order, so a page can be asked for by its number; joined, so it only reports when the order changes
     const tabOrder = entries.map(entry => entry.page.id ?? "").join(" ");
 
+    const tabsRef = React.useRef<HTMLUListElement>(null);
+
+    // the strip scrolls sideways once it outgrows the page, so the tab showing is kept in it; only sideways, so a field
+    // a navigation scrolled to stays where it is
+    React.useEffect(() => {
+        const strip = tabsRef.current;
+        const tab = strip?.querySelector<HTMLElement>(".nav-link.active");
+
+        if (!strip || !tab) {
+            return;
+        }
+
+        const stripBox = strip.getBoundingClientRect();
+        const tabBox = tab.getBoundingClientRect();
+
+        if (tabBox.left < stripBox.left) {
+            strip.scrollLeft -= stripBox.left - tabBox.left;
+        } else if (tabBox.right > stripBox.right) {
+            strip.scrollLeft += tabBox.right - stripBox.right;
+        }
+    }, [activePageId, tabOrder]);
+
+    // with no scrollbar, the wheel scrolls the strip sideways while it overflows; a native listener, since react's is
+    // passive and couldn't keep the page from scrolling too. the strip is only drawn on paper, so it is listened to again
+    // when the layout or a print brings it back
+    React.useEffect(() => {
+        const strip = tabsRef.current;
+
+        if (!strip) {
+            return;
+        }
+
+        const onWheel = (event: WheelEvent): void => {
+            if (strip.scrollWidth <= strip.clientWidth || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) {
+                return;
+            }
+
+            event.preventDefault();
+            // a wheel counting in lines rather than pixels (firefox) moves a line's worth
+            strip.scrollLeft += event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * 16 : event.deltaY;
+        };
+
+        strip.addEventListener("wheel", onWheel, { passive: false });
+        return () => strip.removeEventListener("wheel", onWheel);
+    }, [layout, printState]);
+
     React.useEffect(() => {
         navigationController.setPageIds(tabOrder.split(" "));
     }, [navigationController, tabOrder]);
@@ -159,7 +205,7 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
 
     return (
         <div className="page-collection">
-            <ul className="nav nav-tabs">
+            <ul ref={tabsRef} className="nav nav-tabs">
                 {entries.map((entry, index) => (
                     <FNavTab.Tab
                         key={entry.page.id}

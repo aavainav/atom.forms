@@ -188,6 +188,55 @@ describe("FPageCollection", () => {
             expect(showing()).toBe(pageIds()[1]);
         });
 
+        /** The strip scrolls sideways once it outgrows the page; jsdom lays nothing out, so the boxes are given. */
+        it("scrolls the strip sideways to keep the tab showing in view", async () => {
+            const { container, controllers, pageIds } = await mount({ form: await addCitationPage(await createTestForm()) });
+            const strip = container.querySelector<HTMLElement>(".nav-tabs")!;
+            vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+                // the strip shows 0 to 100; the second tab sits at 150 to 200
+                return (this === strip ? { left: 0, right: 100 } : { left: 150, right: 200 }) as DOMRect;
+            });
+
+            act(() => controllers.getNavigationController().goTo({ pageId: pageIds()[1] }));
+
+            expect(strip.scrollLeft).toBe(100);
+            vi.restoreAllMocks();
+        });
+
+        /** Its widths are given, since jsdom lays nothing out. */
+        function sizeStrip(strip: HTMLElement, scrollWidth: number, clientWidth: number): void {
+            Object.defineProperty(strip, "scrollWidth", { configurable: true, value: scrollWidth });
+            Object.defineProperty(strip, "clientWidth", { configurable: true, value: clientWidth });
+        }
+
+        it("scrolls the strip sideways with the wheel while it overflows, and keeps the page from scrolling", async () => {
+            const { container } = await mount();
+            const strip = container.querySelector<HTMLElement>(".nav-tabs")!;
+            sizeStrip(strip, 500, 100);
+
+            const wheel = new WheelEvent("wheel", { cancelable: true, deltaY: 40 });
+            strip.dispatchEvent(wheel);
+
+            expect(strip.scrollLeft).toBe(40);
+            expect(wheel.defaultPrevented).toBe(true);
+        });
+
+        it("leaves the wheel to the page while the strip fits, or when it is turned sideways", async () => {
+            const { container } = await mount();
+            const strip = container.querySelector<HTMLElement>(".nav-tabs")!;
+
+            sizeStrip(strip, 100, 100);
+            const fitting = new WheelEvent("wheel", { cancelable: true, deltaY: 40 });
+            strip.dispatchEvent(fitting);
+
+            sizeStrip(strip, 500, 100);
+            const sideways = new WheelEvent("wheel", { cancelable: true, deltaX: 40, deltaY: 10 });
+            strip.dispatchEvent(sideways);
+
+            expect([fitting.defaultPrevented, sideways.defaultPrevented]).toEqual([false, false]);
+            expect(strip.scrollLeft).toBe(0);
+        });
+
         it("shows a page named without a field, focusing nothing", async () => {
             const { controllers, pageIds, showing } = await mount({ form: await addCitationPage(await createTestForm()) });
             const scrolled = vi.mocked(Element.prototype.scrollIntoView).mock.calls.length;
