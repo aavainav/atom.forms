@@ -33,6 +33,12 @@ describe("FWizard", () => {
         expect((await mount()).progress()).toBe("Step 1 of 2 · Violator");
     });
 
+    it("heads the step's box with its section's title", async () => {
+        const { container } = await mount();
+
+        expect(container.querySelector(".f-wizard__step > .f-wizard__heading")?.textContent).toBe("Violator");
+    });
+
     it("moves on with Next and back with Back, each closed at its end", async () => {
         const { back, next, progress } = await mount();
 

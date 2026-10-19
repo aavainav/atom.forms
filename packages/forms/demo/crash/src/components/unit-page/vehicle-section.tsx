@@ -26,7 +26,7 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
     const setMake = setOptionWithDependents(binding, section.make, [section.model]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel height={44} direction="horizontal">
                 <FNumberField field={section.getYear()} width={90} borderEdges={["top", "left", "bottom"]} onChange={(value) => binding.setValue(section.year, value)} />
                 <div className="w-100"><FSelectField height={44} field={section.getMake()} load={loadMakeOptions} borderEdges={["top", "left", "bottom"]} onChange={setMake} /></div>

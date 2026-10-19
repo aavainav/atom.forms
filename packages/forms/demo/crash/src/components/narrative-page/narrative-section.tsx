@@ -1,5 +1,5 @@
 import React from "react";
-import { ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import { ISectionBinding, FFormStackPanel, FLabel, FSection, FShowIn, FTextField } from "@forms/core";
 
 import { NarrativeSectionModel } from "../../models/narrative-page/narrative-section";
 
@@ -13,8 +13,10 @@ export const NarrativeSection = ({ binding }: INarrativeSectionProps): React.JSX
     const section = binding.get();
 
     return (
-        <FSection>
-            <FLabel fontSize="4"><span className="fw-bold">NARRATIVE</span></FLabel>
+        <FSection binding={binding}>
+            <FShowIn layout="paper">
+                <FLabel fontSize="4"><span className="fw-bold">NARRATIVE</span></FLabel>
+            </FShowIn>
             <FFormStackPanel direction="vertical">
                 <FTextField field={section.getText()} showLabel={false} height={200} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.text, value)} />
             </FFormStackPanel>

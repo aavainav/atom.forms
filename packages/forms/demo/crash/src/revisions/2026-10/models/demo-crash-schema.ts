@@ -54,12 +54,12 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
 
     readonly collisionPage: PageDefinition<CollisionPageModel> = DefinitionFactory.page<CollisionPageModel>("collision-page", this.formDefinition, CollisionPageModel);
 
-    readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.collisionPage, HeaderSectionModel);
+    readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.collisionPage, HeaderSectionModel, { title: "Report" });
     readonly headerFields = defineFields(this.headerSection, {
         headerReportNumber: { label: "Report #", ctor: StringFieldModel, dictationNames: ["report"] }
     });
 
-    readonly collisionSection: SectionDefinition<CollisionSectionModel> = DefinitionFactory.section<CollisionSectionModel>("collision-section", this.collisionPage, CollisionSectionModel);
+    readonly collisionSection: SectionDefinition<CollisionSectionModel> = DefinitionFactory.section<CollisionSectionModel>("collision-section", this.collisionPage, CollisionSectionModel, { title: "Collision" });
     readonly collisionFields = defineFields(this.collisionSection, {
         collisionDate: { label: "Date", ctor: StringFieldModel },
         collisionTime: { label: "Time", ctor: StringFieldModel },
@@ -67,13 +67,13 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
         collisionCity: { label: "City", ctor: StringFieldModel }
     });
 
-    readonly conditionsSection: SectionDefinition<ConditionsSectionModel> = DefinitionFactory.section<ConditionsSectionModel>("conditions-section", this.collisionPage, ConditionsSectionModel);
+    readonly conditionsSection: SectionDefinition<ConditionsSectionModel> = DefinitionFactory.section<ConditionsSectionModel>("conditions-section", this.collisionPage, ConditionsSectionModel, { title: "Conditions" });
     readonly conditionsFields = defineFields(this.conditionsSection, {
         conditionsLight: { label: "Light", ctor: OptionFieldModel },
         conditionsWeather: { label: "Weather", ctor: OptionFieldModel }
     });
 
-    readonly officerSection: SectionDefinition<OfficerSectionModel> = DefinitionFactory.section<OfficerSectionModel>("officer-section", this.collisionPage, OfficerSectionModel);
+    readonly officerSection: SectionDefinition<OfficerSectionModel> = DefinitionFactory.section<OfficerSectionModel>("officer-section", this.collisionPage, OfficerSectionModel, { title: "Officer" });
     readonly officerFields = defineFields(this.officerSection, {
         officerName: { label: "Officer", ctor: StringFieldModel },
         officerBadgeNumber: { label: "Badge #", ctor: StringFieldModel, dictationNames: ["badge"] }
@@ -81,7 +81,7 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
 
     readonly personPage: PageDefinition<PersonPageModel> = DefinitionFactory.page<PersonPageModel>("person-page", this.formDefinition, PersonPageModel);
 
-    readonly personHeaderSection: SectionDefinition<PersonHeaderSectionModel> = DefinitionFactory.section<PersonHeaderSectionModel>("person-header-section", this.personPage, PersonHeaderSectionModel);
+    readonly personHeaderSection: SectionDefinition<PersonHeaderSectionModel> = DefinitionFactory.section<PersonHeaderSectionModel>("person-header-section", this.personPage, PersonHeaderSectionModel, { title: "Person Number" });
     readonly personHeaderFields = defineFields(this.personHeaderSection, {
         personHeaderPersonNumber: { label: "Person #", ctor: StringFieldModel, isAutoNumbered: true },
         personHeaderUnitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true },
@@ -89,7 +89,7 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
         personHeaderUnitId: { label: "Unit Link", ctor: HiddenFieldModel }
     });
 
-    readonly personSection: SectionDefinition<PersonSectionModel> = DefinitionFactory.section<PersonSectionModel>("person-section", this.personPage, PersonSectionModel);
+    readonly personSection: SectionDefinition<PersonSectionModel> = DefinitionFactory.section<PersonSectionModel>("person-section", this.personPage, PersonSectionModel, { title: "Person" });
     readonly personFields = defineFields(this.personSection, {
         personFirstName: { label: "First Name", ctor: StringFieldModel },
         personLastName: { label: "Last Name", ctor: StringFieldModel },
@@ -102,7 +102,7 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
     });
 
     // the people riding with this person, numbered after them, in their unit
-    readonly passengersSection: SectionCollectionDefinition<PassengersSectionModel> = DefinitionFactory.sectionCollection<PassengersSectionModel>("passengers-section", this.personPage, PassengersSectionModel, 3, { dictationName: "passenger" });
+    readonly passengersSection: SectionCollectionDefinition<PassengersSectionModel> = DefinitionFactory.sectionCollection<PassengersSectionModel>("passengers-section", this.personPage, PassengersSectionModel, 3, { dictationName: "passenger", title: "Passengers" });
     readonly passengersFields = defineFields(this.passengersSection, {
         personNumber: { label: "Person #", ctor: StringFieldModel, isAutoNumbered: true },
         unitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true },
@@ -115,14 +115,14 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
 
     readonly unitPage: PageDefinition<UnitPageModel> = DefinitionFactory.page<UnitPageModel>("unit-page", this.formDefinition, UnitPageModel);
 
-    readonly unitHeaderSection: SectionDefinition<UnitHeaderSectionModel> = DefinitionFactory.section<UnitHeaderSectionModel>("unit-header-section", this.unitPage, UnitHeaderSectionModel);
+    readonly unitHeaderSection: SectionDefinition<UnitHeaderSectionModel> = DefinitionFactory.section<UnitHeaderSectionModel>("unit-header-section", this.unitPage, UnitHeaderSectionModel, { title: "Unit Number" });
     readonly unitHeaderFields = defineFields(this.unitHeaderSection, {
         unitHeaderUnitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true },
         // this unit page's own id, which its person's link holds; stamped as the page is created
         unitHeaderUnitId: { label: "Unit Id", ctor: HiddenFieldModel }
     });
 
-    readonly vehicleSection: SectionDefinition<VehicleSectionModel> = DefinitionFactory.section<VehicleSectionModel>("vehicle-section", this.unitPage, VehicleSectionModel);
+    readonly vehicleSection: SectionDefinition<VehicleSectionModel> = DefinitionFactory.section<VehicleSectionModel>("vehicle-section", this.unitPage, VehicleSectionModel, { title: "Vehicle" });
     readonly vehicleFields = defineFields(this.vehicleSection, {
         vehicleYear: { label: "Year", ctor: NumberFieldModel },
         vehicleMake: { label: "Make", ctor: OptionFieldModel },
@@ -133,12 +133,12 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
 
     readonly narrativePage: PageDefinition<NarrativePageModel> = DefinitionFactory.page<NarrativePageModel>("narrative-page", this.formDefinition, NarrativePageModel);
 
-    readonly narrativeSection: SectionDefinition<NarrativeSectionModel> = DefinitionFactory.section<NarrativeSectionModel>("narrative-section", this.narrativePage, NarrativeSectionModel);
+    readonly narrativeSection: SectionDefinition<NarrativeSectionModel> = DefinitionFactory.section<NarrativeSectionModel>("narrative-section", this.narrativePage, NarrativeSectionModel, { title: "Narrative" });
     readonly narrativeFields = defineFields(this.narrativeSection, {
         narrativeText: { label: "Narrative", ctor: StringFieldModel }
     });
 
-    readonly diagramSection: SectionDefinition<DiagramSectionModel> = DefinitionFactory.section<DiagramSectionModel>("diagram-section", this.narrativePage, DiagramSectionModel);
+    readonly diagramSection: SectionDefinition<DiagramSectionModel> = DefinitionFactory.section<DiagramSectionModel>("diagram-section", this.narrativePage, DiagramSectionModel, { title: "Diagram" });
     readonly diagramFields = defineFields(this.diagramSection, {
         diagramContent: { label: "Diagram", ctor: ExternalFieldModel }
     });

@@ -25,6 +25,14 @@ describe("DemoCrashFormModel", () => {
         expect(units(form)).toEqual(["1"]);
     });
 
+    it("titles each section, which heads its step in the wizard layout", () => {
+        const schema = FormModel.getSchema<DemoCrashFormSchema>(DemoCrashFormModel);
+        const sections = [schema.headerSection, schema.collisionSection, schema.conditionsSection, schema.officerSection, schema.personHeaderSection, schema.personSection,
+            schema.passengersSection, schema.unitHeaderSection, schema.vehicleSection, schema.narrativeSection, schema.diagramSection];
+
+        expect(sections.map(section => section.title)).toEqual(["Report", "Collision", "Conditions", "Officer", "Person Number", "Person", "Passengers", "Unit Number", "Vehicle", "Narrative", "Diagram"]);
+    });
+
     it("stamps today's date on the collision and closes it, and the time, which stays open", async () => {
         const collision = (await createForm()).getCollisionPage().getCollisionSection();
 

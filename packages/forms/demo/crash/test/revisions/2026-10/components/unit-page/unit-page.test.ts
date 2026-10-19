@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import UnitPage from "../../../../../src/revisions/2026-10/components/unit-page/unit-page";
 import { VehicleSectionModel } from "../../../../../src/revisions/2026-10/models/unit-page/vehicle-section";
-import { getPageFieldIds, mountPage, unitPage } from "../../../../fixtures/section";
+import { expectSectionsMarked, getPageFieldIds, mountPage, unitPage } from "../../../../fixtures/section";
 import { createForm } from "../../fixtures/form";
 
 describe("UnitPage, Rev. 10/2026", () => {
@@ -20,5 +20,11 @@ describe("UnitPage, Rev. 10/2026", () => {
 
         expect(zones).toHaveLength(1);
         expect(zones[0].contains(document.getElementById(plateType.id!))).toBe(true);
+    });
+
+    it("marks each section for the wizard layout, the edition's vehicle included", async () => {
+        const { container, page } = await mountPage(unitPage, UnitPage, createForm);
+
+        expectSectionsMarked(container, page, []);
     });
 });

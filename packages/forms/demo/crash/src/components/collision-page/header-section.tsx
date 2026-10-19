@@ -13,7 +13,7 @@ export const HeaderSection = ({ binding }: IHeaderSectionProps): React.JSX.Eleme
     const section = binding.get();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100 d-flex align-items-center">
                     <FLabel fontSize="4"><span className="fw-bold">DEMO CRASH REPORT</span></FLabel>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import PersonPage from "../../../src/components/person-page/person-page";
 import { PassengersSectionModel } from "../../../src/models/person-page/passengers-section";
-import { getPageFieldIds, mountPage, personPage } from "../../fixtures/section";
+import { expectSectionsMarked, getPageFieldIds, mountPage, personPage } from "../../fixtures/section";
 
 describe("PersonPage", () => {
     it("draws every section's boxes, passenger rows included, and never the hidden link", async () => {
@@ -21,5 +21,11 @@ describe("PersonPage", () => {
         expect(zones).toHaveLength(1);
         expect(zones[0].contains(document.getElementById(page.getPersonSection().getFirstName().id!))).toBe(true);
         expect(zones[0].contains(document.getElementById(firstRow.getFirstName().id!))).toBe(false);
+    });
+
+    it("marks each section for the wizard layout, its headings shown only on paper", async () => {
+        const { container, page } = await mountPage(personPage, PersonPage);
+
+        expectSectionsMarked(container, page, ["PASSENGERS"]);
     });
 });

@@ -1,13 +1,38 @@
 // the wizard layout: a section at a time, a column of full-width boxes, for a finger on a small screen
+// the step's section, boxed and headed by its title
+.f-wizard__step {
+    border: 1px solid var(--f-border-color);
+    border-radius: var(--bs-border-radius);
+    margin-block-start: 0.5rem;
+    // the last box's own gap closes the bottom
+    padding: 1rem 1rem 0;
+}
+
+.f-wizard__heading {
+    border-bottom: 1px solid var(--f-border-color);
+    font-size: 0.875rem;
+    font-weight: bold;
+    margin-block-end: 1rem;
+    padding-block-end: 0.25rem;
+    text-transform: uppercase;
+}
+
 .f-wizard__progress {
     font-weight: bold;
-    margin-block: 0.5rem 1rem;
+    margin-block: 0.5rem 0;
 }
 
 .f-wizard__actions {
     display: flex;
     justify-content: space-between;
-    margin-block: 1rem;
+    margin-block: 0.5rem 1rem;
+}
+
+// a phone keeps the box but gives the fields its width back
+@media (max-width: 575.98px) {
+    .f-wizard__step {
+        padding-inline: 0.75rem;
+    }
 }
 
 // the page loses its paper: no fixed width, no shadow, no shrinking to fit
@@ -15,6 +40,7 @@
     background-color: transparent;
     border: 0 !important;
     box-shadow: none;
+    margin: 0 !important;
     padding: 0;
     width: auto !important;
     zoom: 1;
@@ -35,10 +61,20 @@
     width: 100% !important;
 }
 
+// a select's search box sits inside its menu, with margins the full width would push past it
+.f-wizard .f-field-select__search .f-field-control {
+    width: auto !important;
+}
+
 // the wizard fills a phone, and keeps to a comfortable width on anything wider
 .f-wizard {
     max-width: 40rem;
     width: 100%;
+}
+
+// it never scrolls sideways as a wide page does, so an open menu hangs below a short step rather than scrolling it
+.f-form__body > .f-wizard {
+    overflow: visible;
 }
 
 // a field is its label above the line its value sits on, one under another, big enough for a finger

@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSelectField } from "@forms/core";
+import { ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSelectField, FShowIn } from "@forms/core";
 
 import { ConditionsSectionModel } from "../../models/collision-page/conditions-section";
 import { IDemoCrashService } from "../../services";
@@ -19,11 +19,13 @@ export const ConditionsSection = ({ binding }: IConditionsSectionProps): React.J
     const loadWeatherOptions = useCallback(() => service.getWeatherConditionOptions(), [service]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             {/* the section's title on a black band, as the paper form draws it */}
-            <FBorder background="black" borderEdges={["top", "left", "right"]}>
-                <FLabel fontSize="6" padding={{ bottom: 2, top: 2 }} textAlignment="center" textColor="white"><span className="fw-bold">CONDITIONS</span></FLabel>
-            </FBorder>
+            <FShowIn layout="paper">
+                <FBorder background="black" borderEdges={["top", "left", "right"]}>
+                    <FLabel fontSize="6" padding={{ bottom: 2, top: 2 }} textAlignment="center" textColor="white"><span className="fw-bold">CONDITIONS</span></FLabel>
+                </FBorder>
+            </FShowIn>
             <FFormStackPanel height={44} direction="horizontal">
                 <div className="w-100"><FSelectField height={44} field={section.getLight()} load={loadLightOptions} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.light, value)} /></div>
                 <div className="w-100"><FSelectField height={44} field={section.getWeather()} load={loadWeatherOptions} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.weather, value)} /></div>

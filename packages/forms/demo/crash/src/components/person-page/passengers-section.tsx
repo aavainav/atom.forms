@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { dateMask, ISectionCollectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
+import { dateMask, ISectionCollectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSelectField, FShowIn, FTextField } from "@forms/core";
 
 import { PassengersSectionModel } from "../../models/person-page/passengers-section";
 import { IDemoCrashService } from "../../services";
@@ -18,11 +18,13 @@ export const PassengersSection = ({ binding }: IPassengersSectionProps): React.J
     const rows = binding.get().getSections<PassengersSectionModel>().map((_, index) => binding.getSection(index));
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             {/* the section's title on a black band, as the paper form draws it */}
-            <FBorder background="black" borderEdges={["top", "left", "right"]}>
-                <FLabel fontSize="6" padding={{ bottom: 2, top: 2 }} textAlignment="center" textColor="white"><span className="fw-bold">PASSENGERS</span></FLabel>
-            </FBorder>
+            <FShowIn layout="paper">
+                <FBorder background="black" borderEdges={["top", "left", "right"]}>
+                    <FLabel fontSize="6" padding={{ bottom: 2, top: 2 }} textAlignment="center" textColor="white"><span className="fw-bold">PASSENGERS</span></FLabel>
+                </FBorder>
+            </FShowIn>
             {rows.map((row, index) => {
                 const section = row.get();
                 // the last row closes the border

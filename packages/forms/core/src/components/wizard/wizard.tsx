@@ -33,8 +33,11 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
         <div className="f-wizard">
             {/* the whole page is drawn, so everything on it works as on paper; only the step's section shows */}
             <style>{`.f-wizard .f-section:not([data-section-id="${step.section.id}"]), .f-wizard .f-dropzone:not(:has([data-section-id="${step.section.id}"])) { display: none; }`}</style>
+            <div className="f-wizard__step">
+                {step.section.title && <div className="f-wizard__heading">{step.section.title}</div>}
+                {renderPage(step.pageId)}
+            </div>
             <div className="f-wizard__progress">Step {index + 1} of {steps.length} · {step.title}</div>
-            {renderPage(step.pageId)}
             <div className="f-wizard__actions">
                 <FButton id="wizard-back" variant="light" text="Back" disabled={index === 0} onClick={() => go(index - 1)} />
                 <FButton id="wizard-next" variant="primary" text="Next" disabled={index === steps.length - 1} onClick={() => go(index + 1)} />

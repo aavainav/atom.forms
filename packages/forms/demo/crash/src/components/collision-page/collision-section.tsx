@@ -1,5 +1,5 @@
 import React from "react";
-import { dateMask, timeMask, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import { dateMask, timeMask, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FShowIn, FTextField } from "@forms/core";
 
 import { CollisionSectionModel } from "../../models/collision-page/collision-section";
 
@@ -13,11 +13,13 @@ export const CollisionSection = ({ binding }: ICollisionSectionProps): React.JSX
     const section = binding.get();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             {/* the section's title on a black band, as the paper form draws it */}
-            <FBorder background="black" borderEdges={["top", "left", "right"]}>
-                <FLabel fontSize="6" padding={{ bottom: 2, top: 2 }} textAlignment="center" textColor="white"><span className="fw-bold">COLLISION</span></FLabel>
-            </FBorder>
+            <FShowIn layout="paper">
+                <FBorder background="black" borderEdges={["top", "left", "right"]}>
+                    <FLabel fontSize="6" padding={{ bottom: 2, top: 2 }} textAlignment="center" textColor="white"><span className="fw-bold">COLLISION</span></FLabel>
+                </FBorder>
+            </FShowIn>
             <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getDate()} mask={dateMask("yyyy-MM-dd")} width={140} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.date, value)} />
                 <FTextField field={section.getTime()} mask={timeMask("HHmm")} width={100} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.time, value)} />

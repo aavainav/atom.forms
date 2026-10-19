@@ -19,7 +19,7 @@ export const PersonSection = ({ binding }: IPersonSectionProps): React.JSX.Eleme
     const loadStateOptions = useCallback(() => service.getStateOptions(), [service]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel height={44} direction="horizontal">
                 <div className="w-100"><FTextField height={44} field={section.getFirstName()} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.firstName, value)} /></div>
                 <div className="w-100"><FTextField height={44} field={section.getLastName()} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.lastName, value)} /></div>

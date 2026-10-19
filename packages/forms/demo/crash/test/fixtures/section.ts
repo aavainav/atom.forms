@@ -125,6 +125,14 @@ async function load<TPage extends PageModel>(page: ISectionPage<TPage>, create: 
     return { controllers, controller, pageModel, pageBinding: controller.getPageBinding(page.definition(controller.form), pageModel.id!) };
 }
 
+/** Checks each of the page's sections is drawn marked, in order, so the wizard layout can show it alone, and which headings are left to paper. */
+export function expectSectionsMarked(container: HTMLElement, page: PageModel, paperOnly: ReadonlyArray<string>): void {
+    const sections = page.getChildDefinitions().filter(definition => definition instanceof SectionDefinition || definition instanceof SectionCollectionDefinition);
+
+    expect(Array.from(container.querySelectorAll(".f-section"), section => section.getAttribute("data-section-id"))).toEqual(sections.map(section => section.id));
+    expect(Array.from(container.querySelectorAll(".f-show-in--paper"), heading => heading.textContent)).toEqual(paperOnly);
+}
+
 /** The ids of the boxes every field on the page should be drawn in, section by section and row by row; hidden references are left out. */
 export function getPageFieldIds(page: PageModel): Array<string> {
     return page.getChildDefinitions().flatMap(definition => {
