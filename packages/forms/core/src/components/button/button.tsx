@@ -29,6 +29,7 @@ interface IFButtonProps {
     readonly buttonStyle?: FButtonStyle;
     readonly className?: string;
     readonly disabled?: boolean;
+    /** The bootstrap icon beside the text, by its name without the `bi-` prefix, as `FIcon` takes it: `plus`, not `bi-plus`. */
     readonly icon?: string;
     readonly link?: string;
     readonly shadow?: boolean;
@@ -82,7 +83,7 @@ export default function FButton({
 }: React.PropsWithChildren<IFButtonProps>): React.JSX.Element {
     const content = children ?? (
         <>
-            {icon && <i className={buildClasses(icon, text ? "pe-1" : "")} />}
+            {icon && <i className={buildClasses("bi", `bi-${icon}`, text ? "pe-1" : "")} />}
             {text}
         </>
     );

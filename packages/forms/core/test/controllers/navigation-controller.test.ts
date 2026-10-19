@@ -196,13 +196,15 @@ describe("NavigationController", () => {
     });
 
     describe("the tab order", () => {
-        it("holds the order the page collection reports, without raising a change", () => {
+        /** The wizard's steps follow the tabs, so a page added or removed has to reach it. */
+        it("holds the order the page collection reports, raising a change only when it differs", () => {
             const { controller, getChanges } = navigation();
 
             controller.setPageIds(["page-1", "page-2"]);
+            controller.setPageIds(["page-1", "page-2"]);
 
             expect(controller.pageIds).toEqual(["page-1", "page-2"]);
-            expect(getChanges()).toBe(0);
+            expect(getChanges()).toBe(1);
         });
 
         it("forgets it when disposed", () => {

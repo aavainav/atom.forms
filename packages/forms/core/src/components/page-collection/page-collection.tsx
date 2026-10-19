@@ -17,7 +17,7 @@ import { IPageLink } from "../../models/page-link";
 
 import { buildClasses } from "../../utils/class-names";
 
-import { FPage } from "../page/page";
+import { pageChangeReasons, FPage } from "../page/page";
 import { getStatusWatermark } from "../watermark";
 import { FWizard } from "../wizard";
 
@@ -36,13 +36,6 @@ interface IFPageCollectionProps {
     /** The content stamped diagonally across every page in the collection, overriding the watermark the form's status would otherwise carry. */
     readonly watermark?: React.ReactNode;
 }
-
-/** What a closed add or delete button says, by why the form closed it. */
-const pageChangeReasons: Record<PageChangeBlocker, string> = {
-    atLimit: "No more of these pages can be added",
-    firstPage: "The first page can't be removed",
-    locked: "These pages are locked"
-};
 
 interface IPageEntry {
     /** The group this page belongs to. */
@@ -188,7 +181,7 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
     }
 
     if (layout === "wizard") {
-        // the page is drawn bare: no paper, and no add or delete until repeating pages come
+        // the page is drawn bare: no paper, and no add or delete, which the wizard's list steps offer instead
         return (
             <FWizard
                 controllers={controllers}

@@ -17,6 +17,24 @@
     text-transform: uppercase;
 }
 
+// a list step: an entry a row, its title growing, then Edit and Remove; Add beneath them
+.f-wizard-list__row {
+    align-items: center;
+    border-bottom: 1px solid var(--f-border-color);
+    display: flex;
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+}
+
+.f-wizard-list__title {
+    flex: 1;
+    font-weight: bold;
+}
+
+.f-wizard-list__add {
+    padding-block: 0.75rem 1rem;
+}
+
 .f-wizard__progress {
     font-weight: bold;
     margin-block: 0.5rem 0;
@@ -120,6 +138,13 @@
 .f-wizard .f-field-select__toggle.is-warning,
 .f-wizard .f-field-textarea.is-warning {
     border-bottom-color: var(--f-line-warning) !important;
+}
+
+// a drawing keeps room to show and to tap, which the paper's fixed height gave it; boxed, since it has no line to sit on
+.f-wizard .f-external-field {
+    border: 1px solid var(--f-border-color);
+    border-radius: var(--bs-border-radius);
+    min-height: 15rem;
 }
 
 // a checkbox or radio gets a larger mark

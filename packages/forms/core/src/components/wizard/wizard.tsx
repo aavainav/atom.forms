@@ -1,9 +1,13 @@
 import React from "react";
 
 import { IControllerManager } from "../../controllers/controller-manager";
-import { IWizardStep } from "../../controllers/layout-controller";
+import { WizardStep } from "../../controllers/layout-controller";
 import { useControllers } from "../../hooks/use-controllers";
+import { useForm } from "../../hooks/use-form";
+import { PageChangeBlocker } from "../../models/form";
 import { FButton } from "../button";
+import { pageChangeReasons } from "../page/page";
+import { FWizardList } from "./wizard-list";
 
 interface IFWizardProps {
     readonly controllers: IControllerManager;
@@ -11,36 +15,100 @@ interface IFWizardProps {
     readonly renderPage: (pageId: string) => React.ReactNode;
 }
 
-/** Whether two lists hold the same steps. */
-const sameSteps = (previous: ReadonlyArray<IWizardStep>, next: ReadonlyArray<IWizardStep>): boolean =>
-    previous.length === next.length && previous.every((step, index) => step.pageId === next[index].pageId && step.section === next[index].section);
+/** What a step shows: its section on its page, or a list's entries with each one's title and steps -- a pair's partner arrives in an update of its own, so an entry can change without its page changing. */
+const describeStep = (step: WizardStep): string => step.kind === "section"
+    ? `${step.pageId}/${step.section.id}`
+    : step.instances.map(instance => `${instance.title}=${instance.steps.map(describeStep).join(",")}`).join(";");
 
-/** The wizard layout: the report a section at a time, with Back and Next. */
+/** Whether two lists hold the same steps. */
+const sameSteps = (previous: ReadonlyArray<WizardStep>, next: ReadonlyArray<WizardStep>): boolean =>
+    previous.length === next.length && previous.every((step, index) => describeStep(step) === describeStep(next[index]));
+
+/** The wizard layout: the report a section at a time, with Back and Next; a repeating page is a list of entries to fill in one at a time. */
 export default function FWizard({ controllers, renderPage }: IFWizardProps): React.JSX.Element | null {
+    const formController = controllers.getFormController();
+    const form = useForm(formController);
     const steps = useControllers(controllers, current => current.getLayoutController().getSteps(), sameSteps);
     const stepIndex = useControllers(controllers, current => current.getLayoutController().stepIndex);
-    
+    const instance = useControllers(controllers, current => current.getLayoutController().instance);
+    const layout = controllers.getLayoutController();
+
     const index = Math.min(stepIndex, steps.length - 1);
     const step = steps[index];
+
+    const rootRef = React.useRef<HTMLDivElement>(null);
+    const restingTop = React.useRef<number>(undefined);
+
+    // where the wizard's top sits with the page at its top, under whatever the host pins above it
+    React.useEffect(() => {
+        if (rootRef.current) {
+            restingTop.current = rootRef.current.getBoundingClientRect().top + window.scrollY;
+        }
+    }, []);
+
+    // a new step starts at its top: scrolled past it, the page comes back to where the wizard rests
+    React.useEffect(() => {
+        const top = rootRef.current?.getBoundingClientRect().top;
+
+        if (top !== undefined && restingTop.current !== undefined && top < restingTop.current) {
+            window.scrollTo({ top: Math.max(0, top + window.scrollY - restingTop.current) });
+        }
+    }, [index, instance?.pageId, instance?.stepIndex]);
 
     if (!step) {
         return null;
     }
 
-    const go = (next: number): void => controllers.getLayoutController().goToStep(next);
+    // a removed entry is no longer found, so the list shows again
+    const list = step.kind === "list" ? step : undefined;
+    const entry = list && instance && list.instances.find(candidate => candidate.pageId === instance.pageId);
+    const entryIndex = entry ? Math.min(instance!.stepIndex, entry.steps.length - 1) : 0;
+    const shown = entry ? entry.steps[entryIndex] : step.kind === "section" ? step : undefined;
+
+    const reason = (blocker?: PageChangeBlocker) => blocker && pageChangeReasons[blocker];
+    const go = (next: number): void => layout.goToStep(next);
+
+    const add = async (): Promise<void> => {
+        const before = new Set(form.getPagesFor(list!.pageDefinition).map(page => page.id));
+        await formController.addPage(list!.pageDefinition);
+
+        // straight into the new entry
+        const added = formController.form.getPagesFor(list!.pageDefinition).find(page => !before.has(page.id));
+        if (added) {
+            layout.editInstance(added.id!);
+        }
+    };
 
     return (
-        <div className="f-wizard">
+        <div ref={rootRef} className="f-wizard">
             {/* the whole page is drawn, so everything on it works as on paper; only the step's section shows */}
-            <style>{`.f-wizard .f-section:not([data-section-id="${step.section.id}"]), .f-wizard .f-dropzone:not(:has([data-section-id="${step.section.id}"])) { display: none; }`}</style>
+            {shown && <style>{`.f-wizard .f-section:not([data-section-id="${shown.section.id}"]), .f-wizard .f-dropzone:not(:has([data-section-id="${shown.section.id}"])) { display: none; }`}</style>}
             <div className="f-wizard__step">
-                {step.section.title && <div className="f-wizard__heading">{step.section.title}</div>}
-                {renderPage(step.pageId)}
+                <div className="f-wizard__heading">{shown ? shown.section.title : list!.title}</div>
+                {shown
+                    ? renderPage(shown.pageId)
+                    : <FWizardList
+                        addDisabledReason={reason(form.getAddPageBlocker(list!.pageDefinition))}
+                        isEditable={form.mode === "editable"}
+                        step={list!}
+                        getRemoveDisabledReason={candidate => reason(form.getRemovePageBlocker(list!.pageDefinition, candidate.pageId))}
+                        onAdd={add}
+                        onEdit={candidate => layout.editInstance(candidate.pageId)}
+                        onRemove={candidate => formController.removePage(list!.pageDefinition, candidate.pageId)} />}
             </div>
-            <div className="f-wizard__progress">Step {index + 1} of {steps.length} · {step.title}</div>
+            <div className="f-wizard__progress">
+                Step {index + 1} of {steps.length} · {entry ? `${entry.title} · ${entryIndex + 1} of ${entry.steps.length}` : step.title}
+            </div>
             <div className="f-wizard__actions">
-                <FButton id="wizard-back" variant="light" text="Back" disabled={index === 0} onClick={() => go(index - 1)} />
-                <FButton id="wizard-next" variant="primary" text="Next" disabled={index === steps.length - 1} onClick={() => go(index + 1)} />
+                {entry ? <>
+                    <FButton id="wizard-back" variant="light" text="Back" onClick={() => entryIndex === 0 ? layout.closeInstance() : layout.editInstance(entry.pageId, entryIndex - 1)} />
+                    {entryIndex === entry.steps.length - 1
+                        ? <FButton id="wizard-done" variant="primary" text="Done" onClick={() => layout.closeInstance()} />
+                        : <FButton id="wizard-next" variant="primary" text="Next" onClick={() => layout.editInstance(entry.pageId, entryIndex + 1)} />}
+                </> : <>
+                    <FButton id="wizard-back" variant="light" text="Back" disabled={index === 0} onClick={() => go(index - 1)} />
+                    <FButton id="wizard-next" variant="primary" text="Next" disabled={index === steps.length - 1} onClick={() => go(index + 1)} />
+                </>}
             </div>
         </div>
     );

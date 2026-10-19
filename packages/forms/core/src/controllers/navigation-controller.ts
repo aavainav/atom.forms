@@ -105,8 +105,13 @@ export class NavigationController extends Controller implements INavigationContr
     }
 
     public setPageIds(pageIds: ReadonlyArray<string>): void {
-        // read when asked for, so nothing redraws on it
+        if (pageIds.join(" ") === this._pageIds.join(" ")) {
+            return;
+        }
+
         this._pageIds = pageIds;
+        // the wizard's steps follow the tabs, so a page added or removed has to reach it
+        this.emitChanged();
     }
 
     public dispose(): void {

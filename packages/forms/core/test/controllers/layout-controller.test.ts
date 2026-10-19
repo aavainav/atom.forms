@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { ControllerManager } from "../../src/controllers/controller-manager";
+import { IWizardListStep, IWizardSectionStep } from "../../src/controllers/layout-controller";
 import { DefinitionFactory, defineFields } from "../../src/models/definition-factory";
 import { FormModel } from "../../src/models/form";
 import { HiddenFieldModel } from "../../src/models/hidden-field";
@@ -8,30 +9,40 @@ import { PageModel } from "../../src/models/page";
 import { SectionModel } from "../../src/models/section";
 import { StringFieldModel } from "../../src/models/string-field";
 import { addCitationPage, createTestForm } from "../fixtures/citation-form";
+import { createLinkedForm } from "../fixtures/linked-form";
 
-/** A page with a section of nothing but a hidden link, and a section an officer fills. */
+/** A page that doesn't repeat: a section of nothing but a hidden link, then two an officer fills. */
 class LinkOnlyTestForm extends FormModel<any> { }
 class LinkOnlyTestPage extends PageModel { }
 class LinkOnlyLinkSection extends SectionModel { }
 class LinkOnlyNameSection extends SectionModel { }
+class LinkOnlyAddressSection extends SectionModel { }
 
 const linkOnlyForm = DefinitionFactory.form("link-only-test", LinkOnlyTestForm, {});
 const linkOnlyPage = DefinitionFactory.page("link-only", linkOnlyForm, LinkOnlyTestPage);
 const linkSection = DefinitionFactory.section("link", linkOnlyPage, LinkOnlyLinkSection);
 const nameSection = DefinitionFactory.section("name", linkOnlyPage, LinkOnlyNameSection);
+const addressSection = DefinitionFactory.section("address", linkOnlyPage, LinkOnlyAddressSection);
 
 defineFields(linkSection, { unitId: { label: "Unit Link", ctor: HiddenFieldModel } });
 defineFields(nameSection, { firstName: { label: "First Name", ctor: StringFieldModel } });
+defineFields(addressSection, { street: { label: "Street", ctor: StringFieldModel } });
 
 /** A report's layout controller, its pages reported in the tab order given, or the form's own. */
 async function setup(form?: FormModel<any>, order?: (pageIds: Array<string>) => Array<string>) {
     const manager = new ControllerManager();
-    manager.loadForm(form ?? await createTestForm());
+    manager.loadForm(form ?? await new LinkOnlyTestForm().initialize());
 
     const pageIds = manager.getFormController().form.getPages().map(page => page.id!);
     manager.getNavigationController().setPageIds(order ? order(pageIds) : pageIds);
 
     return { layout: manager.getLayoutController(), manager };
+}
+
+/** The steps, as the list step the form's only repeating page makes. */
+function onlyList(steps: ReadonlyArray<IWizardListStep | IWizardSectionStep>): IWizardListStep {
+    expect(steps.map(step => step.kind)).toEqual(["list"]);
+    return steps[0] as IWizardListStep;
 }
 
 describe("LayoutController", () => {
@@ -50,29 +61,44 @@ describe("LayoutController", () => {
     });
 
     describe("its steps", () => {
-        it("are each page's sections in definition order, headed by the section", async () => {
+        it("are a page's sections in definition order, headed by the section, when the page doesn't repeat", async () => {
             const { layout } = await setup();
 
-            expect(layout.getSteps().map(step => step.title)).toEqual(["Violator", "Charge"]);
-        });
-
-        it("say which page they are on when the page repeats", async () => {
-            const { layout } = await setup(await addCitationPage(await createTestForm()));
-
-            expect(layout.getSteps().map(step => step.title)).toEqual(["Violator · Page 1", "Charge · Page 1", "Violator · Page 2", "Charge · Page 2"]);
-        });
-
-        it("follow the pages in the order their tabs show", async () => {
-            const { layout, manager } = await setup(await addCitationPage(await createTestForm()), pageIds => [...pageIds].reverse());
-            const second = manager.getFormController().form.getPages()[1].id;
-
-            expect(layout.getSteps()[0].pageId).toBe(second);
+            expect(layout.getSteps().map(step => [step.kind, step.title])).toEqual([["section", "Name"], ["section", "Address"]]);
         });
 
         it("leave out a section holding nothing but hidden fields", async () => {
-            const { layout } = await setup(await new LinkOnlyTestForm().initialize());
+            const { layout } = await setup();
 
-            expect(layout.getSteps().map(step => step.section)).toEqual([nameSection]);
+            expect((layout.getSteps() as Array<IWizardSectionStep>).map(step => step.section)).toEqual([nameSection, addressSection]);
+        });
+
+        it("make a repeating page one list, an entry a page, each with its own sections' steps", async () => {
+            const { layout, manager } = await setup(await addCitationPage(await createTestForm()));
+            const list = onlyList(layout.getSteps());
+            const [first, second] = manager.getFormController().form.getPages();
+
+            expect(list.title).toBe("Citation");
+            expect(list.instances.map(instance => instance.title)).toEqual(["Citation 1", "Citation 2"]);
+            expect(list.instances[1].steps.map(step => [step.pageId, step.title])).toEqual([[second.id, "Violator"], [second.id, "Charge"]]);
+            expect(list.instances[0].pageId).toBe(first.id);
+        });
+
+        it("list a pair once, an entry a pair, titled by both and holding both pages' steps", async () => {
+            const { layout } = await setup(await createLinkedForm([{ id: "u1", type: "Car" }, { id: "u2", type: "Van" }], [{ name: "Ann", unitId: "u1" }, { name: "Bo", unitId: "u2" }]));
+            const list = onlyList(layout.getSteps());
+
+            expect(list.title).toBe("Person & Unit");
+            expect(list.instances.map(instance => instance.title)).toEqual(["Person 1 · Unit 1", "Person 2 · Unit 2"]);
+            expect(list.instances[0].steps.map(step => step.title)).toEqual(["Person Header", "Unit Header"]);
+        });
+
+        it("are led by whichever end of a pair comes first in the tabs", async () => {
+            const { layout } = await setup(await createLinkedForm([{ id: "u1", type: "Car" }], [{ name: "Ann", unitId: "u1" }]), pageIds => [...pageIds].reverse());
+            const list = onlyList(layout.getSteps());
+
+            expect(list.title).toBe("Unit & Person");
+            expect(list.instances.map(instance => instance.title)).toEqual(["Unit 1 · Person 1"]);
         });
     });
 
@@ -98,11 +124,49 @@ describe("LayoutController", () => {
             const { layout } = await setup();
             layout.setLayout("wizard");
             layout.goToStep(1);
+            layout.editInstance("a-page");
 
             layout.dispose();
 
-            expect(layout.layout).toBe("paper");
-            expect(layout.stepIndex).toBe(0);
+            expect([layout.layout, layout.stepIndex, layout.instance]).toEqual(["paper", 0, undefined]);
+        });
+    });
+
+    describe("an entry of a list", () => {
+        it("opens at its first step, or the one given, and says so", async () => {
+            const { layout } = await setup();
+            const changed = vi.fn();
+            layout.onChanged(changed);
+
+            layout.editInstance("a-page");
+            expect(layout.instance).toEqual({ pageId: "a-page", stepIndex: 0 });
+
+            layout.editInstance("a-page", 2);
+            expect(layout.instance).toEqual({ pageId: "a-page", stepIndex: 2 });
+
+            expect(changed).toHaveBeenCalledTimes(2);
+        });
+
+        it("closes back to its list, saying so only when one was open", async () => {
+            const { layout } = await setup();
+            layout.editInstance("a-page");
+            const changed = vi.fn();
+            layout.onChanged(changed);
+
+            layout.closeInstance();
+            layout.closeInstance();
+
+            expect(layout.instance).toBeUndefined();
+            expect(changed).toHaveBeenCalledOnce();
+        });
+
+        it("closes when the wizard goes to a step, even the one showing", async () => {
+            const { layout } = await setup();
+            layout.editInstance("a-page");
+
+            layout.goToStep(0);
+
+            expect(layout.instance).toBeUndefined();
         });
     });
 });

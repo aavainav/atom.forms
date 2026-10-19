@@ -85,6 +85,12 @@ describe("DemoCrashFormModel", () => {
         });
     });
 
+    it("titles its repeating pages, which name the wizard's list and its entries", () => {
+        const schema = FormModel.getSchema<DemoCrashFormSchema>(DemoCrashFormModel);
+
+        expect([schema.personPage.title, schema.unitPage.title]).toEqual(["Person", "Unit"]);
+    });
+
     it("takes up to three people and units, added together, and no more", async () => {
         const controller = new ControllerManager().loadForm(await createForm());
 

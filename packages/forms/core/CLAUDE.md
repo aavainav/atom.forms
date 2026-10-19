@@ -141,6 +141,14 @@ core reads an activity. `@forms/audit` records each one as it comes.
     it and pages print together.
 - **`DragAndDropController`** relays `onDragStart`/`onDragEnd` between `FDraggableItem` and `FDropzone`, and holds the host's `ConfirmDropReplace` policy (`setConfirmReplace`), asked by `confirmReplace` before a drop replaces a record; with none set, a drop replaces without asking. `ReportViewerForm` sets it to a confirm modal, as it does `setConfirmDeletePage`.
 - **`ExternalEditorController`** holds the host's `OpenExternalEditor` and the editors behind it (`IExternalEditorInfo`: `kind`, `title`, `vendor`), set with `setOpener`. `canEdit(kind, vendor?)` says whether one can open -- for existing content only the vendor that made it, since a vendor's `source` reopens nowhere else -- and `edit(request)` asks the host, answering `undefined` when nothing can open or the user backed out. Core never sees what is behind the opener; the report viewer installs one. A section writes what comes back with `setValue(field, content, { kind: "external-edited", vendor })` -- `setValue` takes an optional `reason`, as `update` does.
+- **`LayoutController`** holds the layout (`FormLayout`: `"paper"` or `"wizard"`, which the report viewer sets and keeps
+  paper for review) and, for the wizard, the step showing and the entry open. `getSteps()` follows the tabs' order
+  (`NavigationController.pageIds`, which emits when the order changes): a page that doesn't repeat is a step per section
+  with a field to fill (`IWizardSectionStep`), and a repeating page, with any paired partner, is **one list step**
+  (`IWizardListStep`) of entries (`IWizardInstance`, "Person 1 · Unit 1"), each holding its pages' section steps.
+  `editInstance`/`closeInstance` open and close an entry. `FWizard` draws it: a section by rendering its whole page and
+  hiding every other `data-section-id`, a list through `FWizardList`, whose Add and Remove go through the form controller
+  and close with the same blockers and words (`pageChangeReasons`, `withReason` in `page.tsx`) as paper's buttons.
 - **`MigrationController`** holds how the open report was brought up to the form's edition. A form lists its steps
   in `migrations` ([models/form-migration.ts](src/models/form-migration.ts)): each is a class extending
   `FormMigration<TFrom, TTo>`, typed by the two editions' data contracts, with `changes`, `from`, `to`, a protected

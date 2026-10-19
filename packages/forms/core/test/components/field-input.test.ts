@@ -309,7 +309,7 @@ describe("FFieldInput", () => {
         });
 
         it("clears from the icon while there is something to clear, if asked to", () => {
-            const { container, input } = mount({ enableClear: true, icon: "bi-search", value: "Dana" });
+            const { container, input } = mount({ enableClear: true, icon: "search", value: "Dana" });
 
             act(() => container.querySelector<HTMLElement>("i.bi-x")!.click());
 
@@ -317,7 +317,7 @@ describe("FFieldInput", () => {
         });
 
         it("shows its own icon again once it is empty", () => {
-            const { container } = mount({ enableClear: true, icon: "bi-search" });
+            const { container } = mount({ enableClear: true, icon: "search" });
 
             expect(container.querySelector("i.bi-x")).toBeNull();
             expect(container.querySelector("i.bi-search")).not.toBeNull();
@@ -326,7 +326,7 @@ describe("FFieldInput", () => {
 
     describe("the icon", () => {
         it("is drawn beside the input, in the colour it is given", () => {
-            const { container } = mount({ icon: "bi-search", iconColor: "danger" });
+            const { container } = mount({ icon: "search", iconColor: "danger" });
 
             expect(container.querySelector(".input-group")).not.toBeNull();
             expect(container.querySelector("i")!.className).toContain("text-danger");
@@ -340,7 +340,7 @@ describe("FFieldInput", () => {
         });
 
         it("has a tooltip when it is given one", () => {
-            const { container } = mount({ icon: "bi-search", iconTooltip: "Search" });
+            const { container } = mount({ icon: "search", iconTooltip: "Search" });
 
             expect(container.querySelector("[data-bs-toggle=tooltip]")).not.toBeNull();
         });

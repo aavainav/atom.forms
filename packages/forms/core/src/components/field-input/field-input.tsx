@@ -133,7 +133,7 @@ interface IFFieldInputProps {
     readonly fontWeight?: FInputFontWeight;
     /** Formats the input value as the user types and again, non-partially, on blur. */
     readonly formatter?: IInputFormatter;
-    /** An icon class name displayed alongside the input. */
+    /** The bootstrap icon displayed alongside the input, by its name without the `bi-` prefix, as `FIcon` takes it: `search`, not `bi-search`. */
     readonly icon?: string;
     /** The color applied to the icon. */
     readonly iconColor?: FIconColor;
@@ -456,7 +456,7 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
 
     const iconElement = showClear
         ? <i className="bi-x" style={{ cursor: "pointer" }} onClick={() => commitInput("")} />
-        : <i className={buildClasses(icon, iconColor ? `text-${iconColor}` : "")} />;
+        : <i className={buildClasses("bi", `bi-${icon}`, iconColor ? `text-${iconColor}` : "")} />;
 
     return (
         <div className="input-group form-input-group">

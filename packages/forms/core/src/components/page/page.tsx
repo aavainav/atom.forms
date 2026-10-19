@@ -5,7 +5,7 @@ import { FIcon } from "../icon";
 import { FTooltip } from "../tooltip";
 import { FWatermark } from "../watermark";
 
-import { FormType } from "../../models/form";
+import { FormType, PageChangeBlocker } from "../../models/form";
 import { usePageScale } from "../../hooks/use-page-scale";
 import { buildClasses } from "../../utils/class-names";
 
@@ -35,8 +35,15 @@ function getPageClassNames(formType: FormType): Array<string> {
     return ["f-page", pageTypesByFormType[formType] ?? "f-page--none", "border", "mb-3"];
 }
 
+/** What a closed add or remove button says, by why the form closed it; the paper and wizard layouts both read it. */
+export const pageChangeReasons: Record<PageChangeBlocker, string> = {
+    atLimit: "No more of these pages can be added",
+    firstPage: "The first page can't be removed",
+    locked: "These pages are locked"
+};
+
 /** A button closed for a reason, which a tooltip shows; a disabled button raises no mouse events, so the tooltip wraps it. */
-function withReason(button: React.JSX.Element, reason?: string): React.JSX.Element {
+export function withReason(button: React.JSX.Element, reason?: string): React.JSX.Element {
     return reason ? <FTooltip title={reason} placement="top"><span className="d-inline-block">{button}</span></FTooltip> : button;
 }
 

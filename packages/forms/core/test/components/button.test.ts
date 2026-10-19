@@ -61,19 +61,19 @@ describe("FButton", () => {
             expect(markup).toContain("extra");
         });
 
-        it("shows an icon, spaced from the text beside it", () => {
-            expect(render({ icon: "bi bi-plus", text: "Add" })).toContain('class="bi bi-plus pe-1"');
+        it("shows an icon by its name, as FIcon takes it, spaced from the text beside it", () => {
+            expect(render({ icon: "plus", text: "Add" })).toContain('class="bi bi-plus pe-1"');
         });
 
         it("shows an icon on its own without the spacing", () => {
-            const markup = render({ icon: "bi bi-plus" });
+            const markup = render({ icon: "plus" });
 
             expect(markup).toContain('class="bi bi-plus"');
             expect(markup).not.toContain("pe-1");
         });
 
         it("shows its children in place of the icon and text", () => {
-            const markup = renderToStaticMarkup(createElement(FButton, { icon: "bi bi-plus", text: "Add" }, createElement("b", undefined, "Custom")));
+            const markup = renderToStaticMarkup(createElement(FButton, { icon: "plus", text: "Add" }, createElement("b", undefined, "Custom")));
 
             expect(markup).toContain("<b>Custom</b>");
             expect(markup).not.toContain("bi-plus");

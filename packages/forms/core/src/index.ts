@@ -200,8 +200,11 @@ export type {
     ILayoutController,
     IMigrationController,
     INavigationController, 
-    INavigationTarget, 
-    IWizardStep,
+    INavigationTarget,
+    IWizardInstance,
+    IWizardInstancePosition,
+    IWizardListStep,
+    IWizardSectionStep,
     IPageBinding, 
     IPageUpdateOptions, 
     IPrintController, 
@@ -224,7 +227,9 @@ export type {
     FormActivity, 
     FormLayout,
     OpenExternalEditor,
-    PrintLayout
+    PrintLayout,
+    WizardStep,
+    WizardStepKind
 } from "./controllers";
 
 export { useActivePageId, useControllers, useDictation, useDropTargets, useEventValue, useForm, useFormController, useNavigationTarget, usePrintState } from "./hooks";

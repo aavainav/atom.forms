@@ -16,6 +16,10 @@ describe("DemoCrashFormModel, Rev. 10/2026", () => {
         expect(form.migrations.map(step => `${step.from} -> ${step.to}`)).toEqual(["2024-07 -> 2026-10"]);
     });
 
+    it("titles its repeating pages as the base does", () => {
+        expect([revisionSchema.personPage.title, revisionSchema.unitPage.title]).toEqual(["Person", "Unit"]);
+    });
+
     it("titles each section as the base does, which heads its step in the wizard layout", () => {
         const sections = [revisionSchema.headerSection, revisionSchema.collisionSection, revisionSchema.conditionsSection, revisionSchema.officerSection, revisionSchema.personHeaderSection,
             revisionSchema.personSection, revisionSchema.passengersSection, revisionSchema.unitHeaderSection, revisionSchema.vehicleSection, revisionSchema.narrativeSection, revisionSchema.diagramSection];
