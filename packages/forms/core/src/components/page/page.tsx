@@ -2,6 +2,7 @@ import React from "react";
 
 import { FButton } from "../button";
 import { FIcon } from "../icon";
+import { FTooltip } from "../tooltip";
 import { FWatermark } from "../watermark";
 
 import { FormType } from "../../models/form";
@@ -9,6 +10,10 @@ import { usePageScale } from "../../hooks/use-page-scale";
 import { buildClasses } from "../../utils/class-names";
 
 interface IFPageProps {
+    /** Why a page can't be added, which closes the add button and shows on it; it is open when left out. */
+    readonly addPageDisabledReason?: string;
+    /** Why the page can't be deleted, which closes the delete button and shows on it; it is open when left out. */
+    readonly deletePageDisabledReason?: string;
     /** The type of form that is being rendered. */
     readonly formType: FormType;
     /** The content stamped diagonally across the page, from its top left corner to its bottom right; when omitted the page carries no watermark. */
@@ -30,8 +35,13 @@ function getPageClassNames(formType: FormType): Array<string> {
     return ["f-page", pageTypesByFormType[formType] ?? "f-page--none", "border", "mb-3"];
 }
 
+/** A button closed for a reason, which a tooltip shows; a disabled button raises no mouse events, so the tooltip wraps it. */
+function withReason(button: React.JSX.Element, reason?: string): React.JSX.Element {
+    return reason ? <FTooltip title={reason} placement="top"><span className="d-inline-block">{button}</span></FTooltip> : button;
+}
+
 /** Defines the page component. This component wraps the actual page of a form, allowing for functionality to modify pages. */
-export const FPage = ({ formType, watermark, children, onAddPage, onDeletePage }: React.PropsWithChildren<IFPageProps>): React.JSX.Element => {
+export const FPage = ({ addPageDisabledReason, deletePageDisabledReason, formType, watermark, children, onAddPage, onDeletePage }: React.PropsWithChildren<IFPageProps>): React.JSX.Element => {
     const pageRef = React.useRef<HTMLDivElement>(null);
     const scale = usePageScale(pageRef);
 
@@ -44,17 +54,21 @@ export const FPage = ({ formType, watermark, children, onAddPage, onDeletePage }
         >
             {onDeletePage && (
                 <div className="d-flex justify-content-end mb-2">
-                    <FButton type="button" className="btn btn-danger" onClick={onDeletePage}>
-                        <FIcon icon="x" />
-                    </FButton>
+                    {withReason(
+                        <FButton type="button" className="btn btn-danger" disabled={!!deletePageDisabledReason} onClick={onDeletePage}>
+                            <FIcon icon="x" />
+                        </FButton>,
+                        deletePageDisabledReason)}
                 </div>
             )}
             {children}
             {onAddPage && (
                 <div className="d-flex justify-content-end mt-2">
-                    <FButton type="button" className="btn btn-light" onClick={onAddPage}>
-                        <FIcon icon="plus" /> Add Page
-                    </FButton>
+                    {withReason(
+                        <FButton type="button" className="btn btn-light" disabled={!!addPageDisabledReason} onClick={onAddPage}>
+                            <FIcon icon="plus" /> Add Page
+                        </FButton>,
+                        addPageDisabledReason)}
                 </div>
             )}
             {watermark && <FWatermark>{watermark}</FWatermark>}

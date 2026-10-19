@@ -234,12 +234,28 @@ describe("FormController", () => {
     describe("removePage", () => {
         it("removes the identified page and reports that it did", async () => {
             await controller.addPage(citationPage);
-            const removed = controller.form.getPages()[0].id!;
+            const removed = controller.form.getPages()[1].id!;
 
             await expect(controller.removePage(citationPage, removed)).resolves.toBe(true);
 
             expect(controller.form.getPages()).toHaveLength(1);
             expect(controller.form.getPages()[0].id).not.toBe(removed);
+        });
+
+        it("refuses the first page, since a form always keeps one", async () => {
+            await controller.addPage(citationPage);
+
+            await expect(controller.removePage(citationPage, firstPageId())).resolves.toBe(false);
+
+            expect(controller.form.getPages()).toHaveLength(2);
+        });
+
+        it("refuses a page that doesn't repeat", async () => {
+            const manager = new ControllerManager();
+            const formController = manager.loadForm(await createRowsForm());
+
+            await expect(formController.removePage(rowsPage, formController.form.getPages()[0].id!)).resolves.toBe(false);
+            await expect(formController.addPage(rowsPage)).rejects.toThrowError("cannot be added");
         });
 
         it("reports false for a page it no longer holds", async () => {
@@ -250,7 +266,7 @@ describe("FormController", () => {
             await controller.addPage(citationPage);
             controller.setConfirmDeletePage(async () => false);
 
-            await expect(controller.removePage(citationPage, firstPageId())).resolves.toBe(false);
+            await expect(controller.removePage(citationPage, controller.form.getPages()[1].id!)).resolves.toBe(false);
 
             expect(controller.form.getPages()).toHaveLength(2);
         });
@@ -270,9 +286,9 @@ describe("FormController", () => {
             await formController.addPage(citationPage);
             relayed.length = 0;
 
-            await formController.removePage(citationPage, formController.form.getPages()[0].id!);
+            await formController.removePage(citationPage, formController.form.getPages()[1].id!);
 
-            expect(relayed).toEqual([{ activity: { kind: "page-removed", page: "citation", pageOrdinal: 0 }, form: formController.form }]);
+            expect(relayed).toEqual([{ activity: { kind: "page-removed", page: "citation", pageOrdinal: 1 }, form: formController.form }]);
         });
 
         it("reports nothing when the confirm policy declines the removal", async () => {
@@ -281,7 +297,7 @@ describe("FormController", () => {
             relayed.length = 0;
             formController.setConfirmDeletePage(async () => false);
 
-            await formController.removePage(citationPage, formController.form.getPages()[0].id!);
+            await formController.removePage(citationPage, formController.form.getPages()[1].id!);
 
             expect(relayed).toEqual([]);
         });
@@ -361,25 +377,28 @@ describe("FormController", () => {
 
         it("hands the confirm policy its partner", async () => {
             const { formController, persons, units } = await paired();
+            await formController.addPage(personPage);
             const asked: Array<ReadonlyArray<PageModel>> = [];
             formController.setConfirmDeletePage(async (_, linked) => {
                 asked.push(linked);
                 return false;
             });
 
-            await formController.removePage(unitPage, units()[0].id!);
+            await formController.removePage(unitPage, units()[1].id!);
 
-            expect(asked.map(linked => linked.map(page => page.id))).toEqual([[persons()[0].id]]);
+            expect(asked.map(linked => linked.map(page => page.id))).toEqual([[persons()[1].id]]);
         });
 
         it("removes neither when the confirm policy declines", async () => {
             const { formController, persons, relayed, units } = await paired();
+            await formController.addPage(personPage);
+            relayed.length = 0;
             formController.setConfirmDeletePage(async () => false);
 
-            await expect(formController.removePage(personPage, persons()[0].id!)).resolves.toBe(false);
+            await expect(formController.removePage(personPage, persons()[1].id!)).resolves.toBe(false);
 
-            expect(persons()).toHaveLength(1);
-            expect(units()).toHaveLength(1);
+            expect(persons()).toHaveLength(2);
+            expect(units()).toHaveLength(2);
             expect(relayed).toEqual([]);
         });
 
@@ -391,7 +410,7 @@ describe("FormController", () => {
                 return true;
             });
 
-            await controller.removePage(citationPage, firstPageId());
+            await controller.removePage(citationPage, controller.form.getPages()[1].id!);
 
             expect(asked).toEqual([[]]);
         });
@@ -507,7 +526,7 @@ describe("FormController", () => {
         it("refuses a page to be added", async () => {
             controller.update({ update: form => form.lockPageSet(citationPage) });
 
-            await expect(controller.addPage(citationPage)).rejects.toThrowError("cannot be added while they are locked");
+            await expect(controller.addPage(citationPage)).rejects.toThrowError("cannot be added");
             expect(controller.form.getPages()).toHaveLength(1);
         });
 
@@ -515,7 +534,7 @@ describe("FormController", () => {
             await controller.addPage(citationPage);
             controller.update({ update: form => form.lockPageSet(citationPage) });
 
-            await expect(controller.removePage(citationPage, firstPageId())).rejects.toThrowError("cannot be removed while they are locked");
+            await expect(controller.removePage(citationPage, controller.form.getPages()[1].id!)).resolves.toBe(false);
             expect(controller.form.getPages()).toHaveLength(2);
         });
     });
@@ -538,7 +557,7 @@ describe("FormController", () => {
 
         it("throws once its page is no longer on the form", async () => {
             await controller.addPage(citationPage);
-            const id = firstPageId();
+            const id = controller.form.getPages()[1].id!;
             const binding = controller.getPageBinding(citationPage, id);
 
             await controller.removePage(citationPage, id);

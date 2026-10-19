@@ -139,7 +139,7 @@ export interface IOKParkingFormSchema extends ISchema {
 export class OKParkingFormSchema extends Schema implements IOKParkingFormSchema {
     readonly formDefinition: FormDefinition<OKParkingFormModel> = DefinitionFactory.form<OKParkingFormModel>("ok-parking-form", OKParkingFormModel, this);
 
-    readonly citationPage: PageDefinition<CitationPageModel> = DefinitionFactory.page<CitationPageModel>("citation-page", this.formDefinition, CitationPageModel);
+    readonly citationPage: PageDefinition<CitationPageModel> = DefinitionFactory.page<CitationPageModel>("citation-page", this.formDefinition, CitationPageModel, { isRepeating: true });
 
     readonly violationSection: SectionDefinition<ViolationSectionModel> = DefinitionFactory.section<ViolationSectionModel>("violation-section", this.citationPage, ViolationSectionModel);
     readonly violationFields = defineFields(this.violationSection, {

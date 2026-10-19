@@ -96,13 +96,22 @@ describe("FPageCollection", () => {
             const [first, second] = pageIds();
             controllers.getFormController().setConfirmDeletePage(async () => true);
 
+            act(() => container.querySelectorAll<HTMLElement>(".nav-link")[1].click());
             act(() => container.querySelector<HTMLElement>(".btn-danger")!.click());
             await settle();
 
-            expect(pageIds()).toEqual([second]);
+            expect(pageIds()).toEqual([first]);
             expect(tabs()).toEqual(["Page 1"]);
-            expect(showing()).toBe(second);
-            expect(pageIds()).not.toContain(first);
+            expect(showing()).toBe(first);
+            expect(pageIds()).not.toContain(second);
+        });
+
+        it("closes the first page's delete, saying why, since a form always keeps one", async () => {
+            const { container } = await mount();
+            const remove = container.querySelector<HTMLButtonElement>(".btn-danger")!;
+
+            expect(remove.disabled).toBe(true);
+            expect(remove.closest("[data-bs-toggle='tooltip']")!.getAttribute("data-bs-original-title")).toBe("The first page can't be removed");
         });
 
         it("offers neither once the form is no longer editable", async () => {
@@ -112,11 +121,13 @@ describe("FPageCollection", () => {
             expect(container.textContent).not.toContain("Add Page");
         });
 
-        it("offers neither while the form has locked its set of pages, though it is still editable", async () => {
+        it("closes both while the form has locked its set of pages, saying why, though it is still editable", async () => {
             const { container } = await mount({ form: (await createTestForm()).lockPageSet(citationPage) });
+            const add = Array.from(container.querySelectorAll<HTMLButtonElement>(".btn-light")).find(button => button.textContent?.includes("Add Page"))!;
 
-            expect(container.querySelector(".btn-danger")).toBeNull();
-            expect(container.textContent).not.toContain("Add Page");
+            expect(container.querySelector<HTMLButtonElement>(".btn-danger")!.disabled).toBe(true);
+            expect(add.disabled).toBe(true);
+            expect(add.closest("[data-bs-toggle='tooltip']")!.getAttribute("data-bs-original-title")).toBe("These pages are locked");
         });
 
         it("offers both while the form is editable", async () => {
@@ -421,28 +432,30 @@ describe("FPageCollection", () => {
         function offered(container: HTMLElement): Array<string> {
             return Array.from(container.querySelectorAll<HTMLElement>(".nav-link")).map(tab => {
                 act(() => tab.click());
-                const add = container.textContent!.includes("Add Page") ? "add" : "";
-                const remove = container.querySelector(".btn-danger") ? "delete" : "";
-                return [add, remove].filter(Boolean).join(" ");
+                const add = Array.from(container.querySelectorAll<HTMLButtonElement>(".btn-light")).find(button => button.textContent?.includes("Add Page"));
+                const remove = container.querySelector<HTMLButtonElement>(".btn-danger");
+                const state = (button: HTMLButtonElement | null | undefined, name: string) => button ? (button.disabled ? `${name} (closed)` : name) : "";
+
+                return [state(add, "add"), state(remove, "delete")].filter(Boolean).join(" ");
             });
         }
 
-        it("offers add only on the leading group's pages, and delete on both", async () => {
+        it("offers add only on the leading group's pages, and delete on both, closed for a pair holding the first of either set", async () => {
             const { container } = mountGroups(await crash(), [personPage, unitPage]);
 
-            expect(offered(container)).toEqual(["add delete", "delete", "add delete", "delete", "add delete"]);
+            expect(offered(container)).toEqual(["add delete (closed)", "delete (closed)", "add delete (closed)", "delete (closed)", "add delete"]);
         });
 
         it("offers add on whichever paired group leads", async () => {
             const { container } = mountGroups(await crash(), [unitPage, personPage]);
 
-            expect(offered(container)).toEqual(["add delete", "delete", "add delete", "delete", "delete"]);
+            expect(offered(container)).toEqual(["add delete (closed)", "delete (closed)", "add delete (closed)", "delete (closed)", "delete"]);
         });
 
-        it("offers neither on either group while one end of the pair is locked", async () => {
+        it("closes both on either group while one end of the pair is locked", async () => {
             const { container } = mountGroups((await crash()).lockPageSet(unitPage), [personPage, unitPage]);
 
-            expect(offered(container)).toEqual(["", "", "", "", ""]);
+            expect(offered(container)).toEqual(["add (closed) delete (closed)", "delete (closed)", "add (closed) delete (closed)", "delete (closed)", "add (closed) delete (closed)"]);
         });
 
         it("adds a person and their unit together from the leading page", async () => {

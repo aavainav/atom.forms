@@ -146,7 +146,8 @@ with core as features are added. Each is an ordinary form package and follows ev
    contributes to either. **Never `@forms/report-viewer`** — that points the wrong way and fails `tsc -b` as a
    cycle. `tsconfig.json` extends `../../tsconfig.base.json`.
 3. Schema → form model and its `CATALOG_IDENTITY` → page/section models → section components → data contract →
-   mapper → rules.
+   mapper → rules. A page the officer adds more of (a charge page, a person or unit) is declared `{ isRepeating: true }`,
+   or it offers no Add Page; give it `maxPages` if the form caps it.
 4. `services/`, `options.ts`, `module.ts` (the catalog item, whose `load` builds the schema), `bootstrapper.ts`, `index.ts`.
 5. Register the bootstrapper in `packages/examples/01-forms/src/main.ts`. The sandbox home page lists every catalog
    form automatically; add the form's route to the `formRoutes` table in `src/form-routes.ts` so it is registered

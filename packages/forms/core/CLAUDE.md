@@ -38,7 +38,7 @@ FormModel      ── PageCollection ── PageModel ── SectionModel ──
 | --- | --- |
 | [src/models/definition.ts](src/models/definition.ts) | `Definition` base: `id` (uuid), `name`, `valueType` ctor, `parent`, `children`. |
 | [src/models/form-definition.ts](src/models/form-definition.ts) · [page-definition.ts](src/models/page-definition.ts) · [section-definition.ts](src/models/section-definition.ts) · [field-definition.ts](src/models/field-definition.ts) | The four definition types. Each registers itself with its parent in its constructor. `FieldDefinition` also carries `label` and `isAutoNumbered`. |
-| [src/models/definition-factory.ts](src/models/definition-factory.ts) | `DefinitionFactory.form/page/section` and `defineFields(section, specs)`. `defineFields` derives the wire name by camel→kebab unless `name` overrides it. `section` takes an optional `ISectionDefinitionOptions` — today just `isShared`. |
+| [src/models/definition-factory.ts](src/models/definition-factory.ts) | `DefinitionFactory.form/page/section` and `defineFields(section, specs)`. `defineFields` derives the wire name by camel→kebab unless `name` overrides it. `section` takes an optional `ISectionDefinitionOptions` — today just `isShared`. `page` takes an optional `IPageDefinitionOptions`: `isRepeating` (the officer adds and removes pages of it; false by default), `maxPages` and `title`. |
 | [src/models/schema.ts](src/models/schema.ts) | `Schema` base — an empty constructor; a schema is found through the definition tree it builds, not by registering itself. |
 | [src/models/entity.ts](src/models/entity.ts) | `Entity` base and the definition registry. |
 | [src/models/actor.ts](src/models/actor.ts) | `IActor`: who did something to a report, as the host identifies them -- an `id` and a `name`, and optionally a `badgeId`, a `rank` and an `agency`. It is a **snapshot**, copied onto what the user does rather than looked up later, so a change of rank afterwards does not rewrite a report. Roles are deliberately not part of it: one person can stand differently to different reports, so the role is held beside the actor (see `report-role.ts`). Audit records, review comments and workflow history carry one. |
@@ -293,7 +293,7 @@ generic form capabilities a lock function calls into rather than workflow-specif
 - `setMode("viewable")` closes the whole form, and is what the family presets use.
 
 `isSectionLocked` / `isPageSetLocked` are what a component asks (`IPageBinding.isSectionLocked` for a page's own
-section), and `FPageCollection` hides add and delete for a locked page set. A record loaded under a different workflow
+section), and `FPageCollection` closes add and delete for a locked page set, saying why. A record loaded under a different workflow
 id keeps its history rather than dropping what it cannot read.
 
 ## Page links
@@ -585,9 +585,12 @@ strip numbered across all groups combined**. Two groups joined by a paired link 
 are **woven into pairs** instead: each page of whichever group comes first, then the pages linked to it, found by link
 rather than position, with any page left unlinked after the pairs -- in the tab strip and in print alike. A paired group
 shown without its partner lays out on its own. It derives the watermark from `form.status`, stamping it only while
-`form.mode === "viewable"`, and wires the page add/delete buttons to the form controller, both only while
-`form.mode === "editable"`. Of a pair, only the leading group's pages offer add, while both offer delete, and neither
-while either group's set is locked. `FormMode` has three values: `"editable"`, `"viewable"` (a locked snapshot, styled like a
+`form.mode === "viewable"`, and wires the page add/delete buttons to the form controller, both only on a page whose
+definition `isRepeating` and only while `form.mode === "editable"` -- hidden when viewable or reviewable. Of a pair, only the
+leading group's pages offer add, while both offer delete. A button the form blocks is drawn **closed with its reason**
+in a tooltip, never hidden: `getAddPageBlocker` / `getRemovePageBlocker` answer a `PageChangeBlocker` -- `"locked"` (its
+set or a paired partner's), `"atLimit"` (`maxPages`) or `"firstPage"` (the first page of a set, or a pair holding one, is
+never removed) -- which `FPage` shows through `addPageDisabledReason` / `deletePageDisabledReason`. `FormMode` has three values: `"editable"`, `"viewable"` (a locked snapshot, styled like a
 printed record) and `"reviewable"` (viewable that a reviewer can also comment on while it is in review, and so without the watermark, since
 it is being worked on). Everything else that locks a form -- `setMode`, add/delete, `FDropzone`'s own gate -- asks whether the mode is *not* `"editable"`, so a new locked mode needs no change to any
 of them; the watermark is the exception, and a new locked mode gets none until it is added there.
@@ -679,8 +682,10 @@ as `yarn test`.
   [test/models/field.test.ts](test/models/field.test.ts).
 - `setMode` only ever disables, so a status whose lock is `setMode("viewable")` cannot be reopened by setting the mode
   back: a rejected report is edited again by *loading* it (the fresh form is editable, and its status is restored).
-- `form.addPage` / `removePage` throw for a locked page set, so a caller gates on `isPageSetLocked` before offering the
-  affordance rather than relying on the throw. `FormController.addPage` therefore rejects for one.
+- `form.addPage` / `removePage` throw for a locked page set, but are **not** held to `isRepeating`, `maxPages` or the
+  first-page rule: `initialize`, a mapper and the form itself add freely, so a record over the limit still opens.
+  What the officer does goes through `FormController.addPage` (rejects) and `removePage` (answers false), which ask the
+  form's blockers; a caller adding on their behalf, such as a violations service, asks `getAddPageBlocker` first.
 - `WorkflowService.transition` does not save, validate or comment anything; it is a pure function of the form and
   what it is told. The ordering of validate, save the candidate, then apply belongs to the caller.
 - `FormController.addPage` copies `isEnabled` only for a page definition's **shared** sections, so after

@@ -9,7 +9,7 @@ import { useForm } from "../../hooks/use-form";
 import { useNavigationTarget } from "../../hooks/use-navigation-target";
 import { usePrintState } from "../../hooks/use-print-state";
 
-import { FormModel } from "../../models/form";
+import { FormModel, PageChangeBlocker } from "../../models/form";
 import { PageCollection } from "../../models/page-collection";
 import { PageDefinition } from "../../models/page-definition";
 import { PageModel } from "../../models/page";
@@ -36,6 +36,13 @@ interface IFPageCollectionProps {
     /** The content stamped diagonally across every page in the collection, overriding the watermark the form's status would otherwise carry. */
     readonly watermark?: React.ReactNode;
 }
+
+/** What a closed add or delete button says, by why the form closed it. */
+const pageChangeReasons: Record<PageChangeBlocker, string> = {
+    atLimit: "No more of these pages can be added",
+    firstPage: "The first page can't be removed",
+    locked: "These pages are locked"
+};
 
 interface IPageEntry {
     /** The group this page belongs to. */
@@ -76,7 +83,11 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
         const pairing = findPairing(form, groups, index);
         return pairing ? [groups[pairing.partner].pageDefinition] : [];
     }));
-    const canChange = (pageDefinition: PageDefinition): boolean => isEditable && !isPairLocked(form, pageDefinition);
+    
+    // a repeating page offers both while the form is editable, closed with a reason when the form blocks one
+    const addBlocker = (pageDefinition: PageDefinition) => form.getAddPageBlocker(pageDefinition);
+    const removeBlocker = (entry: IPageEntry) => form.getRemovePageBlocker(entry.group.pageDefinition, entry.page.id!);
+    const reason = (blocker?: PageChangeBlocker) => blocker && pageChangeReasons[blocker];
 
     const [activeId, setActiveId] = React.useState<string | undefined>(entries[0]?.page.id);
 
@@ -165,9 +176,11 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
                         <FPage
                             formType={form.type}
                             watermark={pageWatermark}
-                            onAddPage={canChange(entry.group.pageDefinition) && !followers.has(entry.group.pageDefinition) ? () => controller.addPage(entry.group.pageDefinition) : undefined}
+                            addPageDisabledReason={reason(addBlocker(entry.group.pageDefinition))}
+                            deletePageDisabledReason={reason(removeBlocker(entry))}
+                            onAddPage={isEditable && entry.group.pageDefinition.isRepeating && !followers.has(entry.group.pageDefinition) ? () => controller.addPage(entry.group.pageDefinition) : undefined}
                             // the controller asks its confirm-delete policy, so the confirmation cannot be skipped by a host that forgets to supply one
-                            onDeletePage={canChange(entry.group.pageDefinition) ? () => controller.removePage(entry.group.pageDefinition, entry.page.id!) : undefined}
+                            onDeletePage={isEditable && entry.group.pageDefinition.isRepeating ? () => controller.removePage(entry.group.pageDefinition, entry.page.id!) : undefined}
                         >
                             {entry.group.children(entry.binding)}
                         </FPage>
@@ -215,14 +228,6 @@ function findPairing(form: FormModel<any>, groups: ReadonlyArray<IPageCollection
     }
 
     return undefined;
-}
-
-/** Whether pages of the definition cannot be added or removed: its own set is locked, or, for a paired page, its partner's, since the two go together. */
-function isPairLocked(form: FormModel<any>, pageDefinition: PageDefinition): boolean {
-    const link = form.pageLinks.find((pageLink) => pageLink.isPaired && [pageLink.from.getPageDefinition(), pageLink.to.getPageDefinition()].includes(pageDefinition));
-    const definitions = link ? [link.from.getPageDefinition(), link.to.getPageDefinition()] : [pageDefinition];
-
-    return definitions.some((definition) => form.isPageSetLocked(definition));
 }
 
 /** Orders a paired link's pages as pairs, by link rather than position: each lead page, then the pages linked to it; any left unlinked go last, where the link rule flags them. */

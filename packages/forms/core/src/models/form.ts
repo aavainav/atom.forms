@@ -31,6 +31,8 @@ export type FormMode = "editable" | "reviewable" | "viewable";
 export type FormModelConstructor<TForm extends FormModel<any>> = new (options?: IEntityCreateOptions) => TForm;
 export type FormStatus = "approved" | "canceled" | "draft" | "inProgress" | "inReview" | "issued" | "rejected" | "voided";
 export type FormType = "crash" | "citation" | "tow" | "warning" | "none";
+/** Why the officer can't add or remove a page of a repeating set. */
+export type PageChangeBlocker = "atLimit" | "firstPage" | "locked";
 
 /** Every status, as a record so that a status added to `FormStatus` will not compile until it is added here too. `@forms/workflow` checks a status a report is stored with against this when the report is loaded. */
 export const knownStatuses: Readonly<Record<FormStatus, true>> = { approved: true, canceled: true, draft: true, inProgress: true, inReview: true, issued: true, rejected: true, voided: true };
@@ -110,6 +112,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     extractData(): IReportData;
     /** Gets the child entity registered for the specified page definition. */
     get<TPage>(pageDefinition: PageDefinition): TPage;
+    /** Why the officer can't add a page of the repeating definition -- it or a paired partner is locked or at its limit -- or undefined when they can. A page a mapper or the form adds isn't held to it. */
+    getAddPageBlocker(pageDefinition: PageDefinition): PageChangeBlocker | undefined;
     /** Gets the first field across all pages that matches the specified field definition. */
     getFirstField<TField extends FieldModel<TValueType>>(fieldDefinition: FieldDefinition<TField>): TField;
     /** Locates every field on every page, keyed by the field's id, in one walk of the form. */
@@ -126,6 +130,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     getPages(): Array<PageModel>;
     /** Gets the pages belonging to the specified page definition, or an empty array when the form has none. */
     getPagesFor(pageDefinition: PageDefinition): Array<PageModel>;
+    /** Why the officer can't remove the page of a repeating set -- it is the first, or it or a paired partner is locked -- or undefined when they can. */
+    getRemovePageBlocker(pageDefinition: PageDefinition, pageId: string): PageChangeBlocker | undefined;
     /** Gets the rule collection used to validate the form. */
     getRuleCollection(): RuleCollection;
     /** The number the report is known by -- a citation's number, a crash report's -- for the viewer to show; undefined for a form without one, or before one is given. */
@@ -257,6 +263,17 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return super.get<TPage>(pageDefinition);
     }
 
+    public getAddPageBlocker(pageDefinition: PageDefinition): PageChangeBlocker | undefined {
+        // a pair is added together, so the partner's lock and limit count too
+        const definitions = this.getPairedDefinitions(pageDefinition);
+
+        if (definitions.some(definition => this.isPageSetLocked(definition))) {
+            return "locked";
+        }
+
+        return definitions.some(definition => definition.maxPages !== undefined && this.getPagesFor(definition).length >= definition.maxPages) ? "atLimit" : undefined;
+    }
+
     public getFirstField<TField extends FieldModel<TValueType>>(fieldDefinition: FieldDefinition<TField>): TField {
         const firstField = this.getFields<TField>(fieldDefinition).values().next().value?.[0];
 
@@ -368,6 +385,19 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         }
 
         return this.get<PageCollection>(pageDefinition).getPages<PageModel>();
+    }
+
+    public getRemovePageBlocker(pageDefinition: PageDefinition, pageId: string): PageChangeBlocker | undefined {
+        if (this.getPairedDefinitions(pageDefinition).some(definition => this.isPageSetLocked(definition))) {
+            return "locked";
+        }
+
+        // the first page of a set stays, so the form always keeps one; a paired page goes with its partner, so the partner's place counts too
+        const page = this.get<PageCollection>(pageDefinition).findPageById(pageId);
+        const link = this.findPairedLink(pageDefinition);
+        const going = page ? [page, ...(link ? this.getLinkedPages(link, page) : [])] : [];
+
+        return going.some(member => this.getPagesFor(member.getDefinition<PageDefinition>()).indexOf(member) === 0) ? "firstPage" : undefined;
     }
 
     public getReportNumber(): string | undefined {
@@ -487,6 +517,18 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     public static getSchema<TSchema extends ISchema>(ctor: Function): TSchema {
         const definition = Entity.resolveDefinition<Definition>(ctor as EntityConstructor<Definition>);
         return Entity.resolveSchema(definition) as TSchema;
+    }
+
+    /** The paired link the definition is an end of, if any. */
+    private findPairedLink(pageDefinition: PageDefinition): IPageLink | undefined {
+        return this.pageLinks.find(pageLink => pageLink.isPaired && [pageLink.from.getPageDefinition(), pageLink.to.getPageDefinition()].includes(pageDefinition));
+    }
+
+    /** The definition and, when it is in a paired link, its partner, since the two are added and removed together. */
+    private getPairedDefinitions(pageDefinition: PageDefinition): Array<PageDefinition> {
+        const link = this.findPairedLink(pageDefinition);
+
+        return link ? [link.from.getPageDefinition(), link.to.getPageDefinition()] : [pageDefinition];
     }
 
     /** Returns the page with the fields of every section the form has locked closed, for a page about to be added. */

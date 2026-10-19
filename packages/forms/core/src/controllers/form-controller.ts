@@ -105,11 +105,11 @@ export interface IFormController<TForm extends FormModel<any> = FormModel<any>> 
     /** Finds the fields on the form this controller holds, by id or by where they sit. */
     readonly locator: IFieldLocator;
 
-    /** Creates, initializes and appends a page for the given definition. */
+    /** Creates, initializes and appends a page for the given definition; rejects for a page that doesn't repeat, or one the form blocks adding. */
     addPage(pageDefinition: PageDefinition): Promise<void>;
     /** Gets the binding for a single page instance. */
     getPageBinding<TPage extends PageModel>(pageDefinition: PageDefinition<TPage>, pageId: string): IPageBinding<TPage>;
-     /** Removes the identified page after asking the confirm policy, returning true if it was removed. */
+     /** Removes the identified page after asking the confirm policy, returning true if it was removed; false for a page that doesn't repeat, or one the form blocks removing. */
     removePage(pageDefinition: PageDefinition, pageId: string): Promise<boolean>;
     /** Sets the policy asked before a page is removed; when unset, pages are removed without confirmation. */
     setConfirmDeletePage(confirm: ConfirmPageDelete | undefined): void;
@@ -313,6 +313,11 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
     }
 
     public async addPage(pageDefinition: PageDefinition): Promise<void> {
+        // the buttons are closed already; this holds anything else asking on the officer's behalf to the same answer
+        if (!pageDefinition.isRepeating || this.form.getAddPageBlocker(pageDefinition)) {
+            throw new Error(`A page of ${pageDefinition.name} cannot be added.`);
+        }
+
         // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
         const page = await pageDefinition.createPage().initialize();
         const link = this.findPairedLink(pageDefinition);
@@ -354,7 +359,7 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
 
     public async removePage(pageDefinition: PageDefinition, pageId: string): Promise<boolean> {
         const page = this.form.get<PageCollection>(pageDefinition).findPageById(pageId);
-        if (!page) {
+        if (!page || !pageDefinition.isRepeating || this.form.getRemovePageBlocker(pageDefinition, pageId)) {
             return false;
         }
 

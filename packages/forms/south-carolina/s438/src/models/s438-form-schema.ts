@@ -295,7 +295,7 @@ export interface IS438FormSchema extends ISchema {
 export class S438FormSchema extends Schema implements IS438FormSchema {
     readonly formDefinition: FormDefinition<S438FormModel> = DefinitionFactory.form<S438FormModel>("s438-form", S438FormModel, this);
 
-    readonly frontPage: PageDefinition<FrontPageModel> = DefinitionFactory.page<FrontPageModel>("front-page", this.formDefinition, FrontPageModel);
+    readonly frontPage: PageDefinition<FrontPageModel> = DefinitionFactory.page<FrontPageModel>("front-page", this.formDefinition, FrontPageModel, { isRepeating: true });
 
     readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.frontPage, HeaderSectionModel, { isShared: true });
 
@@ -400,7 +400,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
     });
 
     // the trial copy, written in place of the front pages: one page per charge, plus the disposition
-    readonly trialPage: PageDefinition<TrialPageModel> = DefinitionFactory.page<TrialPageModel>("trial-page", this.formDefinition, TrialPageModel);
+    readonly trialPage: PageDefinition<TrialPageModel> = DefinitionFactory.page<TrialPageModel>("trial-page", this.formDefinition, TrialPageModel, { isRepeating: true });
 
     readonly trialHeaderSection: SectionDefinition<TrialHeaderSectionModel> = DefinitionFactory.section<TrialHeaderSectionModel>("trial-header-section", this.trialPage, TrialHeaderSectionModel, { isShared: true });
     readonly trialHeaderFields = defineFields(this.trialHeaderSection, {

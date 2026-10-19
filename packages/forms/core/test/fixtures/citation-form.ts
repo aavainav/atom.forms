@@ -18,7 +18,7 @@ export class TestChargeSection extends SectionModel { }
 export class TestViolatorSection extends SectionModel { }
 
 export const citationForm = DefinitionFactory.form("test-citation", TestCitationForm, {});
-export const citationPage = DefinitionFactory.page("citation", citationForm, TestCitationPage);
+export const citationPage = DefinitionFactory.page("citation", citationForm, TestCitationPage, { isRepeating: true });
 
 export const violatorSection = DefinitionFactory.section("violator", citationPage, TestViolatorSection, { isShared: true });
 export const chargeSection = DefinitionFactory.section("charge", citationPage, TestChargeSection);

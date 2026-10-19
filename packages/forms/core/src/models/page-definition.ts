@@ -8,6 +8,10 @@ import { ISectionDefinition } from "./section-definition";
 
 /** Defines the definition of a page within a form. */
 export interface IPageDefinition extends IDefinition {
+    /** Whether the officer adds and removes pages of this kind; one that doesn't repeat is always one page. */
+    readonly isRepeating: boolean;
+    /** The most pages of this kind the officer can add up to, on a page that repeats; no limit when left out. */
+    readonly maxPages?: number;
     /** The page's display title, shown wherever a human-readable name is needed. Falls back to a title-cased version of `name` when not given. */
     readonly title: string;
 
@@ -20,10 +24,12 @@ export interface IPageDefinition extends IDefinition {
 }
 
 /** The page properties a caller may set when declaring a page; everything else is resolved from `name` or defaulted. */
-export type IPageDefinitionOptions = Partial<Pick<IPageDefinition, "title">>;
+export type IPageDefinitionOptions = Partial<Pick<IPageDefinition, "isRepeating" | "maxPages" | "title">>;
 
 /** Represents the definition of a page within a form. */
 export class PageDefinition<TPage extends PageModel = PageModel> extends Definition implements IPageDefinition {
+    readonly isRepeating: boolean;
+    readonly maxPages?: number;
     readonly title: string;
 
     constructor(
@@ -37,6 +43,8 @@ export class PageDefinition<TPage extends PageModel = PageModel> extends Definit
             formDefinition
         );
 
+        this.isRepeating = options?.isRepeating ?? false;
+        this.maxPages = options?.maxPages;
         this.title = options?.title ?? this.getDisplayName();
 
         formDefinition?.registerPage(this);

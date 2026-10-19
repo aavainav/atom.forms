@@ -288,7 +288,7 @@ export interface IGAUTCFormSchema extends ISchema {
 export class GAUTCFormSchema extends Schema implements IGAUTCFormSchema {
     readonly formDefinition: FormDefinition<GAUTCFormModel> = DefinitionFactory.form<GAUTCFormModel>("ga-utc-form", GAUTCFormModel, this);
 
-    readonly citationPage: PageDefinition<CitationPageModel> = DefinitionFactory.page<CitationPageModel>("citation-page", this.formDefinition, CitationPageModel);
+    readonly citationPage: PageDefinition<CitationPageModel> = DefinitionFactory.page<CitationPageModel>("citation-page", this.formDefinition, CitationPageModel, { isRepeating: true });
 
     readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.citationPage, HeaderSectionModel, { isShared: true });
     readonly headerFields = defineFields(this.headerSection, {

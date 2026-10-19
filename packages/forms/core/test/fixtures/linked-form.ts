@@ -31,8 +31,8 @@ export class LinkedTestPersonSection extends SectionModel { }
 export class LinkedTestUnitSection extends SectionModel { }
 
 export const linkedForm = DefinitionFactory.form("linked-test", LinkedTestForm, {});
-export const personPage = DefinitionFactory.page("person", linkedForm, LinkedTestPersonPage);
-export const unitPage = DefinitionFactory.page("unit", linkedForm, LinkedTestUnitPage);
+export const personPage = DefinitionFactory.page("person", linkedForm, LinkedTestPersonPage, { isRepeating: true });
+export const unitPage = DefinitionFactory.page("unit", linkedForm, LinkedTestUnitPage, { isRepeating: true });
 
 export const personSection = DefinitionFactory.section("person-header", personPage, LinkedTestPersonSection);
 export const unitSection = DefinitionFactory.section("unit-header", unitPage, LinkedTestUnitSection);

@@ -92,7 +92,7 @@ export type { IReportData } from "./mapping/data/report-data";
 export type { IFormMapper, IPopulateData, FormValues, ReadOnlyFields } from "./mapping/form-mapper";
 
 export type { IActor } from "./models/actor";
-export type { IForm, IFormIdentity, IFormModel, FormMode, FormModelConstructor, FormStatus, FormType } from "./models/form";
+export type { IForm, IFormIdentity, IFormModel, FormMode, FormModelConstructor, FormStatus, FormType, PageChangeBlocker } from "./models/form";
 export type { FormArrival } from "./models/form-arrival";
 export type { FormFactory, FormFactoryConstructor } from "./models/form-factory";
 export type { IFormMigration, IMigrationResult } from "./models/form-migration";

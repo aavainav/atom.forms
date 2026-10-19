@@ -27,6 +27,14 @@ import {
 import { pageDefinition as foreignPageDefinition, foreignField } from "../fixtures/foreign-form";
 import { savedOn, TestEditionForm } from "../fixtures/edition-form";
 import { createLinkedForm, personPage, unitFields, unitPage, LinkedTestForm } from "../fixtures/linked-form";
+import { rowsPage } from "../fixtures/rows-form";
+
+/** A page that repeats up to two pages, for the limit. */
+class CappedTestForm extends FormModel<any> { }
+class CappedTestPage extends PageModel { }
+
+const cappedForm = DefinitionFactory.form("capped-test", CappedTestForm, {});
+const cappedPage = DefinitionFactory.page("capped", cappedForm, CappedTestPage, { isRepeating: true, maxPages: 2 });
 
 describe("FormModel", () => {
     let form: TestCitationForm;
@@ -116,6 +124,55 @@ describe("FormModel", () => {
 
             expect(withTwo.removePage(0, citationPage).getPages()).toHaveLength(1);
             expect(withTwo.getPages()).toHaveLength(2);
+        });
+    });
+
+    describe("what the officer can add and remove", () => {
+        it("repeats a page only when its definition says so, with no limit unless it gives one", () => {
+            expect([rowsPage.isRepeating, rowsPage.maxPages]).toEqual([false, undefined]);
+            expect([citationPage.isRepeating, citationPage.maxPages]).toEqual([true, undefined]);
+            expect([cappedPage.isRepeating, cappedPage.maxPages]).toEqual([true, 2]);
+        });
+
+        it("blocks nothing on an open set below any limit, but the first page's removal", async () => {
+            const withTwo = await addCitationPage(form);
+            const [first, second] = withTwo.getPages();
+
+            expect(withTwo.getAddPageBlocker(citationPage)).toBeUndefined();
+            expect(withTwo.getRemovePageBlocker(citationPage, first.id!)).toBe("firstPage");
+            expect(withTwo.getRemovePageBlocker(citationPage, second.id!)).toBeUndefined();
+        });
+
+        it("blocks both while the set is locked", async () => {
+            const locked = (await addCitationPage(form)).lockPageSet(citationPage);
+
+            expect(locked.getAddPageBlocker(citationPage)).toBe("locked");
+            expect(locked.getRemovePageBlocker(citationPage, locked.getPages()[1].id!)).toBe("locked");
+        });
+
+        /** A record saved with more pages than the limit still opens; it just can't grow. */
+        it("blocks adding at the set's limit, though the form itself still adds past it", async () => {
+            let capped = await new CappedTestForm().initialize();
+            expect(capped.getAddPageBlocker(cappedPage)).toBeUndefined();
+
+            capped = capped.addPage(await cappedPage.createPage().initialize(), cappedPage);
+            expect(capped.getAddPageBlocker(cappedPage)).toBe("atLimit");
+
+            capped = capped.addPage(await cappedPage.createPage().initialize(), cappedPage);
+            expect(capped.getPagesFor(cappedPage)).toHaveLength(3);
+        });
+
+        it("holds a pair to its partner's lock, since the two are added and removed together", async () => {
+            const linked = (await createLinkedForm([{ id: "u1", type: "Car" }, { id: "u2", type: "Van" }], [{ name: "Ann", unitId: "u1" }, { name: "Bo", unitId: "u2" }])).lockPageSet(unitPage);
+
+            expect(linked.getAddPageBlocker(personPage)).toBe("locked");
+            expect(linked.getRemovePageBlocker(personPage, linked.getPagesFor(personPage)[1].id!)).toBe("locked");
+        });
+
+        it("blocks removing a pair that would take the first page of either set with it", async () => {
+            const crossed = await createLinkedForm([{ id: "u1", type: "Car" }, { id: "u2", type: "Van" }], [{ name: "Ann", unitId: "u2" }, { name: "Bo", unitId: "u1" }]);
+
+            expect(crossed.getRemovePageBlocker(personPage, crossed.getPagesFor(personPage)[1].id!)).toBe("firstPage");
         });
     });
 

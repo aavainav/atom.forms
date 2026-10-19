@@ -92,6 +92,23 @@ describe("FPage", () => {
             expect(onDeletePage).toHaveBeenCalledTimes(1);
         });
 
+        it("closes either button it is given a reason for, showing the reason", () => {
+            const container = mount({ addPageDisabledReason: "No more of these pages can be added", deletePageDisabledReason: "The first page can't be removed", formType: "citation", onAddPage: () => undefined, onDeletePage: () => undefined });
+            const [remove, add] = [container.querySelector<HTMLButtonElement>(".btn-danger")!, container.querySelector<HTMLButtonElement>(".btn-light")!];
+            const reason = (button: HTMLElement) => button.closest("[data-bs-toggle='tooltip']")!.getAttribute("data-bs-original-title");
+
+            expect([remove.disabled, add.disabled]).toEqual([true, true]);
+            expect([reason(remove), reason(add)]).toEqual(["The first page can't be removed", "No more of these pages can be added"]);
+        });
+
+        it("leaves both open with no reason given", () => {
+            const container = mount({ formType: "citation", onAddPage: () => undefined, onDeletePage: () => undefined });
+
+            expect(container.querySelector<HTMLButtonElement>(".btn-danger")!.disabled).toBe(false);
+            expect(container.querySelector<HTMLButtonElement>(".btn-light")!.disabled).toBe(false);
+            expect(container.querySelector("[data-bs-toggle='tooltip']")).toBeNull();
+        });
+
         it("calls the handler when the add page button is clicked", () => {
             const onAddPage = vi.fn();
             const container = mount({ formType: "citation", onAddPage });

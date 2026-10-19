@@ -85,6 +85,18 @@ describe("DemoCrashFormModel", () => {
         });
     });
 
+    it("takes up to three people and units, added together, and no more", async () => {
+        const controller = new ControllerManager().loadForm(await createForm());
+
+        await controller.addPage(controller.form.personPage);
+        await controller.addPage(controller.form.personPage);
+
+        expect(controller.form.getAddPageBlocker(controller.form.personPage)).toBe("atLimit");
+        expect(controller.form.getAddPageBlocker(controller.form.unitPage)).toBe("atLimit");
+        await expect(controller.addPage(controller.form.personPage)).rejects.toThrowError("cannot be added");
+        expect(units(controller.form)).toHaveLength(3);
+    });
+
     describe("numbering", () => {
         it("numbers a pair as it is added", async () => {
             const controller = new ControllerManager().loadForm(await createForm());

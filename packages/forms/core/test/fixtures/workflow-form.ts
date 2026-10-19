@@ -20,7 +20,7 @@ export class HeaderSection extends SectionModel { }
 export class ChargeSection extends SectionModel { }
 
 export const workflowFormDefinition = DefinitionFactory.form("test-workflow", WorkflowForm, {});
-export const recordPage = DefinitionFactory.page("record", workflowFormDefinition, WorkflowPage);
+export const recordPage = DefinitionFactory.page("record", workflowFormDefinition, WorkflowPage, { isRepeating: true });
 
 export const headerSection = DefinitionFactory.section("header", recordPage, HeaderSection);
 export const chargeSection = DefinitionFactory.section("charge", recordPage, ChargeSection);

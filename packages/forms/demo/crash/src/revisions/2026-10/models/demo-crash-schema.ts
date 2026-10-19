@@ -79,7 +79,7 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
         officerBadgeNumber: { label: "Badge #", ctor: StringFieldModel, dictationNames: ["badge"] }
     });
 
-    readonly personPage: PageDefinition<PersonPageModel> = DefinitionFactory.page<PersonPageModel>("person-page", this.formDefinition, PersonPageModel);
+    readonly personPage: PageDefinition<PersonPageModel> = DefinitionFactory.page<PersonPageModel>("person-page", this.formDefinition, PersonPageModel, { isRepeating: true, maxPages: 3 });
 
     readonly personHeaderSection: SectionDefinition<PersonHeaderSectionModel> = DefinitionFactory.section<PersonHeaderSectionModel>("person-header-section", this.personPage, PersonHeaderSectionModel, { title: "Person Number" });
     readonly personHeaderFields = defineFields(this.personHeaderSection, {
@@ -113,7 +113,7 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
         injuryStatus: { label: "Injury", ctor: OptionFieldModel }
     });
 
-    readonly unitPage: PageDefinition<UnitPageModel> = DefinitionFactory.page<UnitPageModel>("unit-page", this.formDefinition, UnitPageModel);
+    readonly unitPage: PageDefinition<UnitPageModel> = DefinitionFactory.page<UnitPageModel>("unit-page", this.formDefinition, UnitPageModel, { isRepeating: true, maxPages: 3 });
 
     readonly unitHeaderSection: SectionDefinition<UnitHeaderSectionModel> = DefinitionFactory.section<UnitHeaderSectionModel>("unit-header-section", this.unitPage, UnitHeaderSectionModel, { title: "Unit Number" });
     readonly unitHeaderFields = defineFields(this.unitHeaderSection, {

@@ -225,7 +225,7 @@ export interface IOKTrafficFormSchema extends ISchema {
 export class OKTrafficFormSchema extends Schema implements IOKTrafficFormSchema {
     readonly formDefinition: FormDefinition<OKTrafficFormModel> = DefinitionFactory.form<OKTrafficFormModel>("ok-traffic-form", OKTrafficFormModel, this);
 
-    readonly complaintPage: PageDefinition<ComplaintPageModel> = DefinitionFactory.page<ComplaintPageModel>("complaint-page", this.formDefinition, ComplaintPageModel);
+    readonly complaintPage: PageDefinition<ComplaintPageModel> = DefinitionFactory.page<ComplaintPageModel>("complaint-page", this.formDefinition, ComplaintPageModel, { isRepeating: true });
 
     readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.complaintPage, HeaderSectionModel, { isShared: true });
     readonly headerFields = defineFields(this.headerSection, {

@@ -86,7 +86,7 @@ export interface IDemoCitationFormSchema extends ISchema {
 export class DemoCitationFormSchema extends Schema implements IDemoCitationFormSchema {
     readonly formDefinition: FormDefinition<DemoCitationFormModel> = DefinitionFactory.form<DemoCitationFormModel>("demo-citation-form", DemoCitationFormModel, this);
 
-    readonly citationPage: PageDefinition<CitationPageModel> = DefinitionFactory.page<CitationPageModel>("citation-page", this.formDefinition, CitationPageModel);
+    readonly citationPage: PageDefinition<CitationPageModel> = DefinitionFactory.page<CitationPageModel>("citation-page", this.formDefinition, CitationPageModel, { isRepeating: true });
 
     // one citation number covers every violation on it
     readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.citationPage, HeaderSectionModel, { isShared: true, title: "Citation" });
