@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { citationWorkflow, formatIsoDate, FormModel, IActor, RuleIssueCollection } from "@forms/core";
+import { citationWorkflow, formatIsoDate, ControllerManager, FormModel, IActor, IWizardListStep, RuleIssueCollection } from "@forms/core";
 import { WorkflowService } from "@forms/workflow";
 
 import { DemoCitationFormModel } from "../../src/models/demo-citation-form";
@@ -42,6 +42,19 @@ describe("DemoCitationFormModel", () => {
         const sections = [schema.headerSection, schema.violatorSection, schema.vehicleSection, schema.chargeSection, schema.officerSection, schema.courtSection];
 
         expect(sections.map(section => section.title)).toEqual(["Citation", "Violator", "Vehicle", "Violation", "Officer", "Court"]);
+    });
+
+    /** Only the violation differs between its pages, so the wizard walks the rest once and lists the violations. */
+    it("lays out in the wizard as its shared sections, a list of its violations, and the court", async () => {
+        const controllers = new ControllerManager();
+        const form = await createForm();
+        controllers.loadForm(form);
+        controllers.getNavigationController().setPageIds(form.getPages().map(page => page.id!));
+
+        const steps = controllers.getLayoutController().getSteps();
+
+        expect(steps.map(step => [step.kind, step.title])).toEqual([["section", "Citation"], ["section", "Violator"], ["section", "Vehicle"], ["list", "Violation"], ["section", "Officer"], ["section", "Court"]]);
+        expect((steps[3] as IWizardListStep).instances.map(instance => instance.title)).toEqual(["Violation 1"]);
     });
 
     describe("its workflow", () => {

@@ -1,0 +1,71 @@
+// @vitest-environment jsdom
+import { act, createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import { mount } from "@common/testing";
+
+import FTextAreaField from "../../src/components/fields/text-area-field";
+import { StringFieldModel } from "../../src/models/string-field";
+import { RuleIssueSeverity } from "../../src/validation/rule-issue";
+
+/** Types into a text area the way a user would; React ignores a value set straight on the element. */
+function type(textArea: HTMLTextAreaElement, value: string): void {
+    const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+
+    act(() => {
+        setValue.call(textArea, value);
+        textArea.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+}
+
+describe("FTextAreaField", () => {
+    type Props = Parameters<typeof FTextAreaField>[0];
+    const field = new StringFieldModel({ label: "Narrative", name: "narrative", value: "" }).setValue("Unit 1 struck unit 2.\nNo injuries.");
+    const render = (props: Partial<Props> = {}): string => renderToStaticMarkup(createElement(FTextAreaField, { field, onChange: () => {}, ...props }));
+
+    it("draws a text area holding the field's value, its lines kept", () => {
+        const markup = render();
+
+        expect(markup).toContain("<textarea");
+        expect(markup).toContain("Unit 1 struck unit 2.\nNo injuries.");
+    });
+
+    it("shows the field's own label, or a given one", () => {
+        expect(render()).toContain("Narrative");
+        expect(render({ label: "Account" })).toContain("Account");
+    });
+
+    /** A narrative is drawn under the form's own heading, so its label is hidden; the text area is still named. */
+    it("names the text area for assistive technology when its label is hidden", () => {
+        const markup = render({ showLabel: false });
+
+        expect(markup).not.toContain("<label");
+        expect(markup).toContain('aria-label="Narrative"');
+    });
+
+    it("closes the box when the field is closed, or when told to", () => {
+        expect(render({ field: field.setIsEnabled(false) })).toContain('disabled=""');
+        expect(render({ disabled: true })).toContain('disabled=""');
+        expect(render()).not.toContain('disabled=""');
+    });
+
+    it("shows the issue validation found on the field", () => {
+        expect(render({ field: field.setIssueSeverity(RuleIssueSeverity.error) })).toContain("is-invalid");
+    });
+
+    it("hands its lines and length limit to the text area", () => {
+        const markup = render({ maxlength: 2000, rows: 8 });
+
+        expect(markup).toContain('rows="8"');
+        expect(markup).toContain('maxLength="2000"');
+    });
+
+    it("reports what is typed", () => {
+        const onChange = vi.fn();
+        const { container } = mount(createElement(FTextAreaField, { field, onChange }));
+
+        type(container.querySelector("textarea")!, "Unit 1 struck unit 2.\n\nWitness agreed.");
+
+        expect(onChange).toHaveBeenCalledWith("Unit 1 struck unit 2.\n\nWitness agreed.");
+    });
+});

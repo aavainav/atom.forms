@@ -112,53 +112,71 @@ describe("FWizard", () => {
     });
 
     describe("a repeating page", () => {
-        it("is one step listing its entries, with no page drawn", async () => {
-            const { container, heading, progress, rows } = await mount(await addCitationPage(await createTestForm()));
+        /** The fixture's violator is shared, so it is a step of its own; the charge, which differs by page, is the list. */
+        async function citation(form: FormModel<any>) {
+            const mounted = await mount(form);
+            act(() => mounted.controllers.getLayoutController().goToStep(1));
 
-            expect(heading()).toBe("Citation");
-            expect(progress()).toBe("Step 1 of 1 · Citation");
-            expect(rows()).toEqual(["Citation 1", "Citation 2"]);
+            return mounted;
+        }
+
+        it("is one step listing its entries after its shared sections, with no page drawn", async () => {
+            const { container, heading, progress, rows } = await citation(await addCitationPage(await createTestForm()));
+
+            expect(heading()).toBe("Charge");
+            expect(progress()).toBe("Step 2 of 2 · Charge");
+            expect(rows()).toEqual(["Charge 1", "Charge 2"]);
             expect(container.querySelector(".page-body")).toBeNull();
         });
 
-        it("walks an entry's steps with Edit, Next and Done, and comes back to the list", async () => {
-            const { button, container, controllers, heading, next, progress, rows } = await mount(await addCitationPage(await createTestForm()));
+        it("opens an entry of one section straight onto it, with Done", async () => {
+            const { button, container, controllers, heading, next, progress } = await citation(await addCitationPage(await createTestForm()));
             const second = controllers.getFormController().form.getPages()[1].id;
 
             act(() => container.querySelectorAll<HTMLButtonElement>(".f-wizard-list__row")[1].querySelector("button")!.click());
-            expect([heading(), progress()]).toEqual(["Violator", "Step 1 of 1 · Citation 2 · 1 of 2"]);
+
+            expect([heading(), progress()]).toEqual(["Charge", "Step 2 of 2 · Charge 2 · 1 of 1"]);
             expect(container.querySelector(".page-body")!.getAttribute("data-page")).toBe(second);
+            expect(next()).toBeNull();
+            expect(button("Done")).toBeDefined();
+        });
+
+        it("walks an entry's steps with Edit, Next and Done, and comes back to the list", async () => {
+            const { button, container, heading, next, progress, rows } = await mount(await createLinkedForm([{ id: "u1", type: "Car" }, { id: "u2", type: "Van" }], [{ name: "Ann", unitId: "u1" }, { name: "Bo", unitId: "u2" }]));
+
+            act(() => container.querySelectorAll<HTMLButtonElement>(".f-wizard-list__row")[1].querySelector("button")!.click());
+            expect([heading(), progress()]).toEqual(["Person Header", "Step 1 of 1 · Person 2 · Unit 2 · 1 of 2"]);
 
             act(() => next()!.click());
-            expect(heading()).toBe("Charge");
+            expect(heading()).toBe("Unit Header");
             expect(next()).toBeNull();
 
             act(() => button("Done")!.click());
-            expect(rows()).toEqual(["Citation 1", "Citation 2"]);
+            expect(rows()).toEqual(["Person 1 · Unit 1", "Person 2 · Unit 2"]);
         });
 
         it("goes back to the list from an entry's first step", async () => {
-            const { back, container, controllers, rows } = await mount(await createTestForm());
+            const { back, container, controllers, rows } = await citation(await createTestForm());
 
             act(() => container.querySelector<HTMLButtonElement>(".f-wizard-list__row button")!.click());
             act(() => back().click());
 
             expect(controllers.getLayoutController().instance).toBeUndefined();
-            expect(rows()).toEqual(["Citation 1"]);
+            expect(rows()).toEqual(["Charge 1"]);
         });
 
         it("adds an entry and opens it", async () => {
-            const { button, controllers, progress } = await mount(await createTestForm());
+            const { button, controllers, progress } = await citation(await createTestForm());
 
-            await act(async () => button("Add Citation")!.click());
+            await act(async () => button("Add Charge")!.click());
             await settle();
 
             expect(controllers.getFormController().form.getPagesFor(citationPage)).toHaveLength(2);
-            expect(progress()).toBe("Step 1 of 1 · Citation 2 · 1 of 2");
+            expect(progress()).toBe("Step 2 of 2 · Charge 2 · 1 of 1");
         });
 
         it("removes an entry, closing the first's Remove and saying why", async () => {
-            const { button, container, controllers, reason, rows } = await mount(await addCitationPage(await createTestForm()));
+            const { button, container, controllers, reason, rows } = await citation(await addCitationPage(await createTestForm()));
             const removes = () => Array.from(container.querySelectorAll<HTMLButtonElement>(".f-wizard-list__row .btn-outline-danger"));
 
             expect(removes()[0].disabled).toBe(true);
@@ -168,23 +186,50 @@ describe("FWizard", () => {
             await settle();
 
             expect(controllers.getFormController().form.getPagesFor(citationPage)).toHaveLength(1);
-            expect(rows()).toEqual(["Citation 1"]);
-            expect(button("Add Citation")).toBeDefined();
+            expect(rows()).toEqual(["Charge 1"]);
+            expect(button("Add Charge")).toBeDefined();
         });
 
         it("closes Add while the pages are locked, saying why", async () => {
-            const { button, reason } = await mount((await createTestForm()).lockPageSet(citationPage));
+            const { button, reason } = await citation((await createTestForm()).lockPageSet(citationPage));
 
-            expect(button("Add Citation")!.disabled).toBe(true);
-            expect(reason(button("Add Citation")!)).toBe("These pages are locked");
+            expect(button("Add Charge")!.disabled).toBe(true);
+            expect(reason(button("Add Charge")!)).toBe("These pages are locked");
         });
 
         it("offers no Add or Remove once the form can't be changed, and views entries in place of editing them", async () => {
-            const { button, container } = await mount((await createTestForm()).setMode("viewable"));
+            const { button, container } = await citation((await createTestForm()).setMode("viewable"));
 
-            expect(button("Add Citation")).toBeUndefined();
+            expect(button("Add Charge")).toBeUndefined();
             expect(container.querySelector(".btn-outline-danger")).toBeNull();
             expect(button("View")).toBeDefined();
+        });
+
+        /** As a citation with a violation list adds a violation by picking it in the violations panel. */
+        it("hands Add to the host when it takes it over, adding no page itself", async () => {
+            const { button, controllers } = await citation(await createTestForm());
+            const add = vi.fn();
+            act(() => controllers.getLayoutController().setAddEntry({ add, getDisabledReason: () => undefined }));
+
+            await act(async () => button("Add Charge")!.click());
+            await settle();
+
+            expect(add).toHaveBeenCalledWith(controllers.getLayoutController().getSteps()[1]);
+            expect(controllers.getFormController().form.getPagesFor(citationPage)).toHaveLength(1);
+        });
+
+        it("closes Add for the host's reason, the form's own coming first", async () => {
+            const { button, controllers, reason } = await citation(await createTestForm());
+            const addEntry = { add: () => undefined, getDisabledReason: () => "Violations can only be added while the citation is a draft" };
+            act(() => controllers.getLayoutController().setAddEntry(addEntry));
+
+            expect(button("Add Charge")!.disabled).toBe(true);
+            expect(reason(button("Add Charge")!)).toBe("Violations can only be added while the citation is a draft");
+
+            const locked = await citation((await createTestForm()).lockPageSet(citationPage));
+            act(() => locked.controllers.getLayoutController().setAddEntry(addEntry));
+
+            expect(locked.reason(locked.button("Add Charge")!)).toBe("These pages are locked");
         });
 
         /** A pair is added in two updates, the partner second; the entry has to pick it up though its page is the same. */

@@ -1,0 +1,48 @@
+import React from "react";
+
+import FFieldControl, { FControlBorderEdges, FControlBorderVisibility } from "../field-control/field-control";
+import FFieldTextArea from "../field-textarea/field-textarea";
+import { StringFieldModel } from "../../models/string-field";
+
+interface IFTextAreaFieldProps {
+    /** The field the box holds. */
+    readonly field: StringFieldModel;
+    /** Whether the box's border is drawn at all; visible by default. */
+    readonly border?: FControlBorderVisibility;
+    /** Which edges of the border are drawn; the whole border by default. */
+    readonly borderEdges?: FControlBorderEdges;
+    /** Closes the box on top of whatever the field itself says. */
+    readonly disabled?: boolean;
+    /** Exact height in pixels; the text area fills it. */
+    readonly height?: number;
+    /** The label printed above the box; the field's own label by default. */
+    readonly label?: string;
+    /** The maximum number of characters the box accepts. */
+    readonly maxlength?: number;
+    /** How many lines tall the text area is where the box isn't given a height, as in the wizard. Defaults to 3. */
+    readonly rows?: number;
+    /** Whether the label is shown; true by default. */
+    readonly showLabel?: boolean;
+    /** Exact width in pixels. */
+    readonly width?: number;
+
+    onChange: (value: string) => void;
+}
+
+/** A write-in box of several lines bound directly to a field model, for text told in sentences and paragraphs, such as a narrative. */
+export default function FTextAreaField({ field, border, borderEdges, disabled, height, label, maxlength, rows, showLabel = true, width, onChange }: IFTextAreaFieldProps): React.JSX.Element {
+    return (
+        <FFieldControl border={border} width={width} height={height} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} borderEdges={borderEdges}>
+            <FFieldTextArea
+                id={field.id}
+                disabled={disabled || !field.getIsEnabled()}
+                issueSeverity={field.getIssueSeverity()}
+                label={showLabel ? undefined : (label ?? field.label)}
+                maxlength={maxlength}
+                rows={rows}
+                value={String(field.getValue())}
+                onChange={onChange}
+            />
+        </FFieldControl>
+    );
+}

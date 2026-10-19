@@ -145,7 +145,12 @@ core reads an activity. `@forms/audit` records each one as it comes.
   paper for review) and, for the wizard, the step showing and the entry open. `getSteps()` follows the tabs' order
   (`NavigationController.pageIds`, which emits when the order changes): a page that doesn't repeat is a step per section
   with a field to fill (`IWizardSectionStep`), and a repeating page, with any paired partner, is **one list step**
-  (`IWizardListStep`) of entries (`IWizardInstance`, "Person 1 · Unit 1"), each holding its pages' section steps.
+  (`IWizardListStep`) of entries (`IWizardInstance`), each holding its pages' section steps. A **shared** section is a
+  step of its own on the first page, since every page holds the same; only the sections that differ go in the list, which
+  sits where the first of them does. One differing section names the list and its entries ("Violation 2"); otherwise the
+  pages' titles do ("Person 2 · Unit 2"). A host can take over a list's Add with `setAddEntry` (`IWizardAddEntry`: `add`
+  and `getDisabledReason`, after the form's own blockers); the report viewer does for a form with a `violationListId`,
+  opening the violations panel, closed once the citation isn't a draft.
   `editInstance`/`closeInstance` open and close an entry. `FWizard` draws it: a section by rendering its whole page and
   hiding every other `data-section-id`, a list through `FWizardList`, whose Add and Remove go through the form controller
   and close with the same blockers and words (`pageChangeReasons`, `withReason` in `page.tsx`) as paper's buttons.
@@ -454,7 +459,8 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
 - Fields: `FFieldControl` (label + border chrome), `FFieldInput`, `FFieldSelect`, `FFieldCheckbox`,
   `FFieldTextArea` (a multi-line input that takes `label` for assistive technology and `margin`), `FLabel`,
   `FInputGroup`.
-- `src/components/fields/` holds `FTextField`, `FNumberField`, `FSelectField` and `FCheckboxField` (a tick box with
+- `src/components/fields/` holds `FTextField`, `FTextAreaField` (several lines, drawing `FFieldTextArea` borderless inside the
+  box, for a narrative; it takes a `StringFieldModel` and `rows` for where the box has no height, as in the wizard), `FNumberField`, `FSelectField` and `FCheckboxField` (a tick box with
   its label beside it, taking an optional `label` override rather than `showLabel`, and `type="radio"` for one of a set)
   -- one file each -- the compound
   boxes bound directly to a field model (`field.label`/`getIsEnabled()`/`getIssueSeverity()`/`getValue()`/`id` read

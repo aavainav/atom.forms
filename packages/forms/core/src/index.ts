@@ -15,7 +15,7 @@ export { FFieldControl } from "./components/field-control";
 
 export { FFieldSelect } from "./components/field-select";
 export { FFieldTextArea } from "./components/field-textarea";
-export { FCheckboxField, FExternalField, FNumberField, FSelectField, FTextField } from "./components/fields";
+export { FCheckboxField, FExternalField, FNumberField, FSelectField, FTextAreaField, FTextField } from "./components/fields";
 
 export { FForm } from "./components/form";
 export { dateMask, heightMask, phoneMask, timeMask, zipCodeMask, FFieldInput } from "./components/field-input";
@@ -201,6 +201,7 @@ export type {
     IMigrationController,
     INavigationController, 
     INavigationTarget,
+    IWizardAddEntry,
     IWizardInstance,
     IWizardInstancePosition,
     IWizardListStep,

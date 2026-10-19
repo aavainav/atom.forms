@@ -28,15 +28,16 @@ const loadedRecord: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake For
 const heldComment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "held-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
 
 /** The form the viewer shows: the viewer, the controllers and the audit read only its identity, its mode and what extracting it gives. */
-function viewerForm(mode: FormMode = "editable", status: FormStatus = "draft"): FormModel<any> {
+function viewerForm(mode: FormMode = "editable", status: FormStatus = "draft", violationListId?: string): FormModel<any> {
     return fakeForm({
         mode,
         status,
+        violationListId,
         extractData: () => ({ name: "Fake Form", status, type: "crash", version: "1.0" }),
         getFieldPlacements: () => new Map(),
         getPages: () => [],
         getPagesFor: () => [],
-        setMode: next => viewerForm(next, status)
+        setMode: next => viewerForm(next, status, violationListId)
     });
 }
 
@@ -68,6 +69,8 @@ interface IMountOptions {
     /** What the host registered to hear the officer with, if anything. */
     readonly recognizer?: ISpeechRecognizer;
     readonly user?: IActor;
+    /** The list of violations the form is written for, as a citation's is. */
+    readonly violationListId?: string;
 }
 
 /** Mounts the real form component over a fake form, against real services. */
@@ -118,7 +121,7 @@ function mount(options: IMountOptions = {}) {
         audit,
         catalogItem: { name: "Fake Form", version: "1.0" } as never,
         comments,
-        form: viewerForm("editable", options.status),
+        form: viewerForm("editable", options.status, options.violationListId),
         hasRecord: options.hasRecord ?? false,
         migration: options.migration,
         reason: "open",
@@ -189,6 +192,27 @@ describe("ReportViewerForm", () => {
 
         it("keeps a report under review on paper", () => {
             expect(mount({ layout: "wizard", mode: "reviewable", status: "inReview" }).controllers.getLayoutController().layout).toBe("paper");
+        });
+
+        /** A violation is added by picking it, which the form's own service lays onto its charge pages. */
+        it("opens the violations panel for a wizard list's Add, on a form with a violation list", () => {
+            const { controllers } = mount({ hasBuiltInOptions: true, violationListId: "sc-s438:violation" });
+            const addEntry = controllers.getLayoutController().addEntry!;
+
+            act(() => addEntry.add({ instances: [], kind: "list", pageDefinition: {} as never, title: "Violation" }));
+
+            expect(getPanelController(controllers).open).toBe("violations");
+        });
+
+        it("closes that Add once the citation is no longer a draft, as the panel only opens on one", () => {
+            const step = { instances: [], kind: "list" as const, pageDefinition: {} as never, title: "Violation" };
+
+            expect(mount({ violationListId: "sc-s438:violation" }).controllers.getLayoutController().addEntry!.getDisabledReason(step)).toBeUndefined();
+            expect(mount({ status: "issued", violationListId: "sc-s438:violation" }).controllers.getLayoutController().addEntry!.getDisabledReason(step)).toBe("Violations can only be added while the citation is a draft");
+        });
+
+        it("leaves Add to the wizard on a form with no violation list", () => {
+            expect(mount().controllers.getLayoutController().addEntry).toBeUndefined();
         });
     });
 

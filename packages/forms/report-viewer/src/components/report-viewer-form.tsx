@@ -229,6 +229,23 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
         formControllers.getLayoutController().setLayout(mode === "reviewable" ? "paper" : layout ?? "paper");
     }, [formControllers, layout, mode]);
 
+    // a form with a violation list adds a violation by picking it, which its own service lays onto the charge pages; the
+    // panel only opens on a draft, so Add closes once it isn't one, whether or not the form's workflow locks its charges
+    useEffect(() => {
+        if (!initialState.violationListId) {
+            return;
+        }
+
+        const layoutController = formControllers.getLayoutController();
+
+        layoutController.setAddEntry({
+            add: () => getPanelController(formControllers).show("violations"),
+            getDisabledReason: () => formControllers.getFormController().form.status === "draft" ? undefined : "Violations can only be added while the citation is a draft"
+        });
+
+        return () => layoutController.setAddEntry(undefined);
+    }, [formControllers, initialState]);
+
     // the host's third-party editors open for the form's external fields; with none, those fields show their picture only
     useEffect(() => {
         const externalEditor = formControllers.getExternalEditorController();

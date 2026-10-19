@@ -15,3 +15,11 @@
     border-color: variables.$warning;
     @include m.glow(warning);
 }
+
+// inside a form's box it is the box's content, as an input is: no border of its own, filling the box, not resized by hand
+.f-field-control__content > .f-field-textarea {
+    background-color: transparent;
+    border: 0;
+    border-radius: 0;
+    resize: none;
+}

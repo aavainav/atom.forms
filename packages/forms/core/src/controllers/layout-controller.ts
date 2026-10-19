@@ -12,6 +12,14 @@ import { SectionDefinition } from "../models/section-definition";
 /** How a report's pages are laid out: as the paper form, or a section at a time. */
 export type FormLayout = "paper" | "wizard";
 
+/** Takes over a list's Add for the host, as a citation's violations panel does. */
+export interface IWizardAddEntry {
+    /** Adds an entry the host's way. */
+    add(step: IWizardListStep): void;
+    /** Why Add is closed for the list, or undefined while it's open. */
+    getDisabledReason(step: IWizardListStep): string | undefined;
+}
+
 /** The entry being filled in from a list step, and the step of it showing. */
 export interface IWizardInstancePosition {
     readonly pageId: string;
@@ -52,6 +60,8 @@ export type WizardStepKind = WizardStep["kind"];
 
 /** Defines a controller that holds how a report is laid out and, in the wizard layout, the step showing. */
 export interface ILayoutController extends IController {
+    /** What takes over a list's Add, set by the host; undefined adds a blank page. */
+    readonly addEntry?: IWizardAddEntry;
     /** The entry being filled in from a list step; undefined while a list or a section step shows. */
     readonly instance?: IWizardInstancePosition;
     readonly layout: FormLayout;
@@ -66,6 +76,8 @@ export interface ILayoutController extends IController {
     getSteps(): Array<WizardStep>;
     /** Shows the step at the position, held to the steps there are, and closes any entry. */
     goToStep(index: number): void;
+    /** Sets what takes over a list's Add, or clears it. */
+    setAddEntry(addEntry: IWizardAddEntry | undefined): void;
     /** Lays the report out as given. */
     setLayout(layout: FormLayout): void;
 }
@@ -73,9 +85,14 @@ export interface ILayoutController extends IController {
 /** Holds a report's layout, and the wizard's step. */
 @RegisterController(ControllerKey.layout)
 export class LayoutController extends Controller implements ILayoutController {
+    private _addEntry?: IWizardAddEntry;
     private _instance?: IWizardInstancePosition;
     private _layout: FormLayout = "paper";
     private _stepIndex = 0;
+
+    get addEntry(): IWizardAddEntry | undefined {
+        return this._addEntry;
+    }
 
     get instance(): IWizardInstancePosition | undefined {
         return this._instance;
@@ -128,12 +145,7 @@ export class LayoutController extends Controller implements ILayoutController {
                 listed.add(partner);
             }
 
-            steps.push({
-                instances: form.getPagesFor(definition).map(page => this.getInstance(page, link)),
-                kind: "list",
-                pageDefinition: definition,
-                title: [definition, partner].filter(end => !!end).map(end => end.title).join(" & ")
-            });
+            steps.push(...this.getRepeatingSteps(definition, partner, link));
         }
 
         return steps;
@@ -149,6 +161,13 @@ export class LayoutController extends Controller implements ILayoutController {
         }
     }
 
+    setAddEntry(addEntry: IWizardAddEntry | undefined): void {
+        if (addEntry !== this._addEntry) {
+            this._addEntry = addEntry;
+            this.emitChanged();
+        }
+    }
+
     setLayout(layout: FormLayout): void {
         if (layout !== this._layout) {
             this._layout = layout;
@@ -157,6 +176,7 @@ export class LayoutController extends Controller implements ILayoutController {
     }
 
     public dispose(): void {
+        this._addEntry = undefined;
         this._instance = undefined;
         this._layout = "paper";
         this._stepIndex = 0;
@@ -167,24 +187,55 @@ export class LayoutController extends Controller implements ILayoutController {
         return this.manager.getFormController().form.pageLinks.find(link => link.isPaired && [link.from.getPageDefinition(), link.to.getPageDefinition()].includes(definition));
     }
 
-    /** A repeating page and the pages paired with it, as one entry titled by each one's number. */
-    private getInstance(page: PageModel, link?: IPageLink): IWizardInstance {
+    /** The list of a repeating page's entries: named by the one section that differs between pages, when there is one
+     * ("Violation 2"), or by the pages' titles ("Person 2 · Unit 2"). */
+    private getListStep(definition: PageDefinition, ends: Array<PageDefinition>, differing: Array<SectionDefinition | SectionCollectionDefinition>, link?: IPageLink): IWizardListStep {
         const form = this.manager.getFormController().form;
-        const members = [page, ...(link ? form.getLinkedPages(link, page) : [])];
-        const numbered = (member: PageModel) => `${member.getDefinition<PageDefinition>().title} ${form.getPagesFor(member.getDefinition()).indexOf(member) + 1}`;
+        const single = differing.length === 1 ? differing[0] : undefined;
 
-        return {
-            pageId: page.id!,
-            steps: members.flatMap(member => this.getSectionSteps(member.id!, member.getDefinition())),
-            title: members.map(numbered).join(" · ")
-        };
+        const instances = form.getPagesFor(definition).map((page, index): IWizardInstance => {
+            const members = [page, ...(link ? form.getLinkedPages(link, page) : [])];
+            const numbered = (member: PageModel) => `${member.getDefinition<PageDefinition>().title} ${form.getPagesFor(member.getDefinition()).indexOf(member) + 1}`;
+
+            return {
+                pageId: page.id!,
+                steps: members.flatMap(member => this.getSectionSteps(member.id!, member.getDefinition()).filter(step => differing.includes(step.section))),
+                title: single ? `${single.title} ${index + 1}` : members.map(numbered).join(" · ")
+            };
+        });
+
+        return { instances, kind: "list", pageDefinition: definition, title: single ? single.title : ends.map(end => end.title).join(" & ") };
+    }
+
+    /** A repeating page's steps, with any partner's: a shared section once, on the first page, since every page holds the
+     * same; the sections that differ by page as one list, where the first of them sits, each entry walking only those. */
+    private getRepeatingSteps(definition: PageDefinition, partner: PageDefinition | undefined, link: IPageLink | undefined): Array<WizardStep> {
+        const form = this.manager.getFormController().form;
+        const ends = partner ? [definition, partner] : [definition];
+        const differing = ends.flatMap(end => this.getSections(end).filter(section => !section.isShared));
+        const steps: Array<WizardStep> = [];
+
+        for (const end of ends) {
+            for (const section of this.getSections(end)) {
+                if (section.isShared) {
+                    steps.push({ kind: "section", pageId: form.getPagesFor(end)[0].id!, section, title: section.title });
+                } else if (!steps.some(step => step.kind === "list")) {
+                    steps.push(this.getListStep(definition, ends, differing, link));
+                }
+            }
+        }
+
+        return steps;
+    }
+
+    /** A page's sections with a field to fill. */
+    private getSections(definition: PageDefinition): Array<SectionDefinition | SectionCollectionDefinition> {
+        return (definition.children as Array<SectionDefinition | SectionCollectionDefinition>).filter(section => this.hasFieldToFill(section));
     }
 
     /** A page's sections with a field to fill, a step each. */
     private getSectionSteps(pageId: string, definition: PageDefinition): Array<IWizardSectionStep> {
-        return (definition.children as Array<SectionDefinition | SectionCollectionDefinition>)
-            .filter(section => this.hasFieldToFill(section))
-            .map(section => ({ kind: "section", pageId, section, title: section.title }));
+        return this.getSections(definition).map(section => ({ kind: "section", pageId, section, title: section.title }));
     }
 
     /** Whether a section has a field the officer fills, rather than only hidden ones, such as a person's link to a unit. */

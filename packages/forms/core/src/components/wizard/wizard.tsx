@@ -31,6 +31,7 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
     const steps = useControllers(controllers, current => current.getLayoutController().getSteps(), sameSteps);
     const stepIndex = useControllers(controllers, current => current.getLayoutController().stepIndex);
     const instance = useControllers(controllers, current => current.getLayoutController().instance);
+    const addEntry = useControllers(controllers, current => current.getLayoutController().addEntry);
     const layout = controllers.getLayoutController();
 
     const index = Math.min(stepIndex, steps.length - 1);
@@ -69,6 +70,12 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
     const go = (next: number): void => layout.goToStep(next);
 
     const add = async (): Promise<void> => {
+        // the host may take it over, as a citation's violations panel does
+        if (addEntry) {
+            addEntry.add(list!);
+            return;
+        }
+
         const before = new Set(form.getPagesFor(list!.pageDefinition).map(page => page.id));
         await formController.addPage(list!.pageDefinition);
 
@@ -88,7 +95,7 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
                 {shown
                     ? renderPage(shown.pageId)
                     : <FWizardList
-                        addDisabledReason={reason(form.getAddPageBlocker(list!.pageDefinition))}
+                        addDisabledReason={reason(form.getAddPageBlocker(list!.pageDefinition)) ?? addEntry?.getDisabledReason(list!)}
                         isEditable={form.mode === "editable"}
                         step={list!}
                         getRemoveDisabledReason={candidate => reason(form.getRemovePageBlocker(list!.pageDefinition, candidate.pageId))}

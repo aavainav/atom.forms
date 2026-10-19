@@ -73,15 +73,25 @@ describe("LayoutController", () => {
             expect((layout.getSteps() as Array<IWizardSectionStep>).map(step => step.section)).toEqual([nameSection, addressSection]);
         });
 
-        it("make a repeating page one list, an entry a page, each with its own sections' steps", async () => {
+        /** The violator is shared, so every page holds the same one; only the charge differs. */
+        it("make a repeating page's shared sections one step each, on its first page, and the rest one list", async () => {
             const { layout, manager } = await setup(await addCitationPage(await createTestForm()));
-            const list = onlyList(layout.getSteps());
+            const steps = layout.getSteps();
             const [first, second] = manager.getFormController().form.getPages();
 
-            expect(list.title).toBe("Citation");
-            expect(list.instances.map(instance => instance.title)).toEqual(["Citation 1", "Citation 2"]);
-            expect(list.instances[1].steps.map(step => [step.pageId, step.title])).toEqual([[second.id, "Violator"], [second.id, "Charge"]]);
-            expect(list.instances[0].pageId).toBe(first.id);
+            expect(steps.map(step => [step.kind, step.title])).toEqual([["section", "Violator"], ["list", "Charge"]]);
+            expect((steps[0] as IWizardSectionStep).pageId).toBe(first.id);
+
+            const list = steps[1] as IWizardListStep;
+            expect(list.instances.map(instance => instance.pageId)).toEqual([first.id, second.id]);
+            expect(list.instances[1].steps.map(step => [step.pageId, step.title])).toEqual([[second.id, "Charge"]]);
+        });
+
+        it("name a list and its entries by the one section that differs, and a pair by its pages", async () => {
+            const { layout } = await setup(await addCitationPage(await createTestForm()));
+            const list = layout.getSteps()[1] as IWizardListStep;
+
+            expect(list.instances.map(instance => instance.title)).toEqual(["Charge 1", "Charge 2"]);
         });
 
         it("list a pair once, an entry a pair, titled by both and holding both pages' steps", async () => {
@@ -125,10 +135,28 @@ describe("LayoutController", () => {
             layout.setLayout("wizard");
             layout.goToStep(1);
             layout.editInstance("a-page");
+            layout.setAddEntry({ add: () => undefined, getDisabledReason: () => undefined });
 
             layout.dispose();
 
-            expect([layout.layout, layout.stepIndex, layout.instance]).toEqual(["paper", 0, undefined]);
+            expect([layout.layout, layout.stepIndex, layout.instance, layout.addEntry]).toEqual(["paper", 0, undefined, undefined]);
+        });
+    });
+
+    describe("what takes over a list's Add", () => {
+        it("is held as the host sets it, saying so only when it changes, and cleared", async () => {
+            const { layout } = await setup();
+            const addEntry = { add: () => undefined, getDisabledReason: () => undefined };
+            const changed = vi.fn();
+            layout.onChanged(changed);
+
+            layout.setAddEntry(addEntry);
+            layout.setAddEntry(addEntry);
+            expect(layout.addEntry).toBe(addEntry);
+
+            layout.setAddEntry(undefined);
+            expect(layout.addEntry).toBeUndefined();
+            expect(changed).toHaveBeenCalledTimes(2);
         });
     });
 
