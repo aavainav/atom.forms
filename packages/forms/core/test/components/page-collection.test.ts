@@ -257,6 +257,29 @@ describe("FPageCollection", () => {
         });
     });
 
+    describe("the wizard layout", () => {
+        it("draws the report a section at a time in place of the tabs", async () => {
+            const { container, controllers } = await mount();
+
+            act(() => controllers.getLayoutController().setLayout("wizard"));
+
+            expect(container.querySelector(".f-wizard")).not.toBeNull();
+            expect(container.querySelector(".nav-tabs")).toBeNull();
+        });
+
+        it("still prints on paper", async () => {
+            const { container, controllers } = await mount();
+
+            act(() => {
+                controllers.getLayoutController().setLayout("wizard");
+                controllers.getPrintController().begin({ layout: "top-down" });
+            });
+
+            expect(container.querySelector(".f-print")).not.toBeNull();
+            expect(container.querySelector(".f-wizard")).toBeNull();
+        });
+    });
+
     describe("printing", () => {
         it("lays every page out flat, without tabs or the buttons that add and delete pages", async () => {
             const { container, controllers } = await mount({ form: await addCitationPage(await createTestForm()) });

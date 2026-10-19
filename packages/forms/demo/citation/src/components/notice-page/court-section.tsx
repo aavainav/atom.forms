@@ -13,7 +13,7 @@ export const CourtSection = ({ binding }: ICourtSectionProps): React.JSX.Element
     const section = binding.get();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel height={44} direction="horizontal">
                 <div className="w-100"><FTextField height={44} field={section.getCourtName()} borderEdges={["top", "left", "bottom"]} onChange={(value) => binding.setValue(section.courtName, value)} /></div>
                 <FTextField field={section.getCourtDate()} mask={dateMask("yyyy-MM-dd")} width={140} borderEdges={["top", "left", "bottom"]} onChange={(value) => binding.setValue(section.courtDate, value)} />

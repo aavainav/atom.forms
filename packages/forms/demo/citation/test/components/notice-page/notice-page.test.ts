@@ -16,4 +16,11 @@ describe("NoticePage", () => {
 
         expect(getPageFieldIds(page).filter(id => !document.getElementById(id))).toEqual([]);
     });
+
+    /** The wizard layout shows one marked section at a time, so the notice, having no boxes, is left out of it. */
+    it("marks the court's section for the wizard layout, and leaves the notice unmarked", async () => {
+        const { container, page } = await mountPage(noticePage, NoticePage);
+
+        expect(Array.from(container.querySelectorAll(".f-section"), section => section.getAttribute("data-section-id"))).toEqual([null, page.getCourtSection().definition.id]);
+    });
 });

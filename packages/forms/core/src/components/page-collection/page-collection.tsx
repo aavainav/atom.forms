@@ -4,6 +4,7 @@ import { FNavTab } from "../nav-tab";
 import { IControllerManager } from "../../controllers/controller-manager";
 import { IPageBinding } from "../../controllers/form-controller";
 
+import { useControllers } from "../../hooks/use-controllers";
 import { useForm } from "../../hooks/use-form";
 import { useNavigationTarget } from "../../hooks/use-navigation-target";
 import { usePrintState } from "../../hooks/use-print-state";
@@ -18,6 +19,7 @@ import { buildClasses } from "../../utils/class-names";
 
 import { FPage } from "../page/page";
 import { getStatusWatermark } from "../watermark";
+import { FWizard } from "../wizard";
 
 interface IPageCollectionGroup<TPage extends PageModel = PageModel> {
     /** The page definition identifying a certain page type, e.g. the front page; its pages are looked up on the form directly. */
@@ -49,6 +51,7 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
     const controller = controllers.getFormController();
     const form = useForm(controller);
     const printState = usePrintState(controllers.getPrintController());
+    const layout = useControllers(controllers, current => current.getLayoutController().layout);
     const navigationController = controllers.getNavigationController();
     const navigationTarget = useNavigationTarget(navigationController);
 
@@ -124,6 +127,19 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
                     </FPage>
                 ))}
             </div>
+        );
+    }
+
+    if (layout === "wizard") {
+        // the page is drawn bare: no paper, and no add or delete until repeating pages come
+        return (
+            <FWizard
+                controllers={controllers}
+                renderPage={pageId => {
+                    const entry = entries.find(candidate => candidate.page.id === pageId);
+                    return entry && <FPage formType={form.type}>{entry.group.children(entry.binding)}</FPage>;
+                }}
+            />
         );
     }
 

@@ -10,6 +10,15 @@ describe("CitationPage", () => {
         expect(getPageFieldIds(page).filter(id => !document.getElementById(id))).toEqual([]);
     });
 
+    /** The wizard layout shows one marked section at a time, so each must be marked, and the paper headings left to paper. */
+    it("marks each section for the wizard layout, its headings shown only on paper", async () => {
+        const { container, page } = await mountPage(citationPage, CitationPage);
+        const marks = Array.from(container.querySelectorAll(".f-section"), section => section.getAttribute("data-section-id"));
+
+        expect(marks).toEqual([page.getHeaderSection(), page.getViolatorSection(), page.getVehicleSection(), page.getChargeSection(), page.getOfficerSection()].map(section => section.definition.id));
+        expect(Array.from(container.querySelectorAll(".f-show-in--paper"), heading => heading.textContent)).toEqual(["VIOLATOR", "VEHICLE", "VIOLATION"]);
+    });
+
     /** A person, a vehicle and a violation each come from their own lookup, so each lands on its own section. */
     it("takes a dropped person on the violator, a vehicle on the vehicle, and a violation on the charge", async () => {
         const { container, page } = await mountPage(citationPage, CitationPage);

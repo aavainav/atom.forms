@@ -1,4 +1,4 @@
-import { Controller, ControllerKey, IController } from "./controller";
+import { IController, Controller, ControllerKey } from "./controller";
 import { IFormActivityEventArgs, FormActivity } from "./controller-activity";
 import { RegisterController } from "./controller-registry";
 

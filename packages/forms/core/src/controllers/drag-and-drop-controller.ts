@@ -1,6 +1,6 @@
 import { EventEmitter, IEvent } from "@common/event-emitter";
 
-import { Controller, ControllerKey, IController } from "./controller";
+import { IController, Controller, ControllerKey } from "./controller";
 import { RegisterController } from "./controller-registry";
 
 import { DraggableItemType, IDraggableItem } from "../models/import/draggable-item";

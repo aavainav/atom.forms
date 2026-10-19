@@ -1,5 +1,5 @@
 import React from "react";
-import { dateMask, timeMask, ISectionBinding, FBorder, FFormStackPanel, FLabel, FNumberField, FSection, FTextField } from "@forms/core";
+import { dateMask, timeMask, ISectionBinding, FBorder, FFormStackPanel, FLabel, FNumberField, FSection, FShowIn, FTextField } from "@forms/core";
 
 import { ChargeSectionModel } from "../../models/citation-page/charge-section";
 
@@ -13,11 +13,13 @@ export const ChargeSection = ({ binding }: IChargeSectionProps): React.JSX.Eleme
     const section = binding.get();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             {/* the section's title on a black band, as the paper form draws it */}
-            <FBorder background="black" borderEdges={["top", "left", "right"]}>
-                <FLabel fontSize="6" padding={{ bottom: 2, top: 2 }} textAlignment="center" textColor="white"><span className="fw-bold">VIOLATION</span></FLabel>
-            </FBorder>
+            <FShowIn layout="paper">
+                <FBorder background="black" borderEdges={["top", "left", "right"]}>
+                    <FLabel fontSize="6" padding={{ bottom: 2, top: 2 }} textAlignment="center" textColor="white"><span className="fw-bold">VIOLATION</span></FLabel>
+                </FBorder>
+            </FShowIn>
             <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getViolationDate()} mask={dateMask("yyyy-MM-dd")} width={120} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.violationDate, value)} />
                 <FTextField field={section.getViolationTime()} mask={timeMask("HHmm")} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.violationTime, value)} />

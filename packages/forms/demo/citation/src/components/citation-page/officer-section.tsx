@@ -13,7 +13,7 @@ export const OfficerSection = ({ binding }: IOfficerSectionProps): React.JSX.Ele
     const section = binding.get();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel height={44} direction="horizontal">
                 <div className="w-100"><FTextField height={44} field={section.getOfficerName()} borderEdges={["top", "left", "bottom"]} onChange={(value) => binding.setValue(section.officerName, value)} /></div>
                 <FTextField field={section.getBadgeNumber()} width={160} borderEdges={["top", "left", "right", "bottom"]} onChange={(value) => binding.setValue(section.badgeNumber, value)} />

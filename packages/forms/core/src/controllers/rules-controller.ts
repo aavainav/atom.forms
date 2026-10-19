@@ -1,4 +1,4 @@
-import { Controller, ControllerKey, IController } from "./controller";
+import { IController, Controller, ControllerKey } from "./controller";
 import { RegisterController } from "./controller-registry";
 import { FormModel } from "../models/form";
 import { RuleCollection } from "../validation/rule-collection";

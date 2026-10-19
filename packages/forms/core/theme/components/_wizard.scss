@@ -1,0 +1,93 @@
+// the wizard layout: a section at a time, a column of full-width boxes, for a finger on a small screen
+.f-wizard__progress {
+    font-weight: bold;
+    margin-block: 0.5rem 1rem;
+}
+
+.f-wizard__actions {
+    display: flex;
+    justify-content: space-between;
+    margin-block: 1rem;
+}
+
+// the page loses its paper: no fixed width, no shadow, no shrinking to fit
+.f-wizard .f-page {
+    background-color: transparent;
+    border: 0 !important;
+    box-shadow: none;
+    padding: 0;
+    width: auto !important;
+    zoom: 1;
+}
+
+// a row of boxes becomes a column, each box the full width; the paper widths are inline, and bootstrap's flex-row
+// is itself important, so these have to be too
+.f-wizard .f-form-stackpanel.flex-row {
+    flex-direction: column !important;
+}
+
+// a paper row is as tall as one box; stacked, it grows with them, or they spill over what follows
+.f-wizard .f-form-stackpanel {
+    height: auto !important;
+}
+
+.f-wizard .f-field-control {
+    width: 100% !important;
+}
+
+// the wizard fills a phone, and keeps to a comfortable width on anything wider
+.f-wizard {
+    max-width: 40rem;
+    width: 100%;
+}
+
+// a field is its label above the line its value sits on, one under another, big enough for a finger
+.f-wizard .f-field-control {
+    border: 0 !important;
+    height: auto !important;
+    margin-block-end: 1rem;
+}
+
+.f-wizard .f-field-control__label {
+    font-size: 0.875rem;
+    margin: 0 0 0.25rem !important;
+    position: static !important;
+}
+
+.f-wizard .f-field-input.form-control,
+.f-wizard .f-field-select__toggle,
+.f-wizard .f-field-textarea {
+    background-color: transparent !important;
+    border: 0 !important;
+    border-bottom: 2px solid var(--f-border-color) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    min-height: 3rem;
+    padding: 0.5rem 0 !important;
+}
+
+// where the officer is, and what is wrong, show on the line in place of the paper's glow
+.f-wizard .f-field-input.form-control:focus,
+.f-wizard .f-field-select__toggle:focus,
+.f-wizard .f-field-textarea:focus {
+    border-bottom-color: var(--f-line-focus) !important;
+}
+
+// as specific as the line itself, which would otherwise keep its resting colour
+.f-wizard .f-field-input.form-control.is-invalid,
+.f-wizard .f-field-select__toggle.is-invalid,
+.f-wizard .f-field-textarea.is-invalid {
+    border-bottom-color: var(--f-line-invalid) !important;
+}
+
+.f-wizard .f-field-input.form-control.is-warning,
+.f-wizard .f-field-select__toggle.is-warning,
+.f-wizard .f-field-textarea.is-warning {
+    border-bottom-color: var(--f-line-warning) !important;
+}
+
+// a checkbox or radio gets a larger mark
+.f-wizard .f-field-checkbox__input {
+    height: 1.5rem;
+    width: 1.5rem;
+}

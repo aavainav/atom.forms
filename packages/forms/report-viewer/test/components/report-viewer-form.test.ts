@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement, settle, unmountAll } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { getAuditController, IAuditDescriptionService, IAuditService, AuditDescriptionService, AuditRecord, AuditService } from "@forms/audit";
-import { IActor, IMigrationResult, ISpeechRecognizer, IUserPreferences, ControllerManager, FormController, FormMode, FormModel, FormStatus, ReportRole } from "@forms/core";
+import { IActor, IMigrationResult, ISpeechRecognizer, IUserPreferences, ControllerManager, FormLayout, FormController, FormMode, FormModel, FormStatus, ReportRole } from "@forms/core";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { IViolationSelectorService, ViolationSelectorService } from "@forms/violations";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
@@ -54,6 +54,8 @@ interface IMountOptions {
     readonly migration?: IMigrationResult;
     /** Renders under `StrictMode`, which in development sets every effect up, cleans it up and sets it up again. */
     readonly isStrict?: boolean;
+    /** The layout the host asked for. */
+    readonly layout?: FormLayout;
     readonly mode?: FormMode;
     /** How the user stands to the report: an author unless said otherwise. */
     readonly role?: ReportRole;
@@ -129,6 +131,7 @@ function mount(options: IMountOptions = {}) {
             controllers,
             dataManager: options.dataManager as IReportViewerDataManager<any>,
             initialForm: form,
+            layout: options.layout,
             mode,
             role: options.role ?? "author",
             showOptions: options.showOptions,
@@ -175,6 +178,17 @@ describe("ReportViewerForm", () => {
         it("offers the details where the details option is offered", () => {
             expect(mount({ hasBuiltInOptions: true }).container.querySelector("#status-bar-details")).not.toBeNull();
             expect(mount().container.querySelector("#status-bar-details")).toBeNull();
+        });
+    });
+
+    describe("the layout", () => {
+        it("lays the report out as the host asked, on paper when it did not say", () => {
+            expect(mount({ layout: "wizard" }).controllers.getLayoutController().layout).toBe("wizard");
+            expect(mount().controllers.getLayoutController().layout).toBe("paper");
+        });
+
+        it("keeps a report under review on paper", () => {
+            expect(mount({ layout: "wizard", mode: "reviewable", status: "inReview" }).controllers.getLayoutController().layout).toBe("paper");
         });
     });
 

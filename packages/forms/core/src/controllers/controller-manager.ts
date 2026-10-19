@@ -1,6 +1,6 @@
 import { EventEmitter, IEvent, IEventListener } from "@common/event-emitter";
 
-import { ControllerKey, IController } from "./controller";
+import { IController, ControllerKey } from "./controller";
 import { ActivityEventArgs } from "./controller-activity";
 import { ControllerRegistry } from "./controller-registry";
 import { isSnapshotController, ControllerSnapshots, IControllerSnapshotMap } from "./controller-snapshot";
@@ -8,6 +8,7 @@ import { IDictationController } from "./dictation-controller";
 import { IDragAndDropController } from "./drag-and-drop-controller";
 import { IExternalEditorController } from "./external-editor-controller";
 import { FormController, IFormController } from "./form-controller";
+import { ILayoutController } from "./layout-controller";
 import { IMigrationController } from "./migration-controller";
 import { INavigationController } from "./navigation-controller";
 import { IPrintController } from "./print-controller";
@@ -25,6 +26,7 @@ import "./dictation-controller";
 import "./drag-and-drop-controller";
 import "./external-editor-controller";
 import "./form-controller";
+import "./layout-controller";
 import "./migration-controller";
 import "./navigation-controller";
 import "./print-controller";
@@ -70,6 +72,8 @@ export interface IControllerManager {
     getDragAndDropController(): IDragAndDropController;
     /** Gets the controller holding the host's opener for third-party editors. */
     getExternalEditorController(): IExternalEditorController;
+    /** Gets the controller holding how the report is laid out, as paper or a wizard. */
+    getLayoutController(): ILayoutController;
     /** Gets the controller that brings reports from earlier editions up to the loaded form's. */
     getMigrationController(): IMigrationController;
     /** Gets the navigation controller, which carries a one-shot instruction to show a specific page and focus a specific field on it. */
@@ -239,6 +243,10 @@ export class ControllerManager implements IControllerManager {
 
     public getExternalEditorController(): IExternalEditorController {
         return this.getController<IExternalEditorController>(ControllerKey.externalEditor);
+    }
+
+    public getLayoutController(): ILayoutController {
+        return this.getController<ILayoutController>(ControllerKey.layout);
     }
 
     public getMigrationController(): IMigrationController {

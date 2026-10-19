@@ -51,6 +51,10 @@ $texts: (
     --f-glow-focus: #{color.change(v.$primary, $alpha: 0.25)};
     --f-glow-invalid: #{color.change(v.$danger, $alpha: 0.25)};
     --f-glow-warning: #{color.change(v.$warning, $alpha: 0.5)};
+    // the line under a wizard field: where the officer is, and what is wrong with it; solid, as a line is too thin to tint
+    --f-line-focus: #{v.$primary};
+    --f-line-invalid: #{v.$danger};
+    --f-line-warning: #{v.$warning};
 
     @each $name, $pair in $backgrounds {
         --f-bg-#{$name}: #{list.nth($pair, 1)};
@@ -75,6 +79,8 @@ $texts: (
     --f-glow-focus: rgba(95, 211, 196, 0.45);
     --f-glow-invalid: #{color.change(v.$danger, $alpha: 0.45)};
     --f-glow-warning: #{color.change(v.$warning, $alpha: 0.5)};
+    // the focus line in the night glow's teal, at full strength
+    --f-line-focus: rgb(95, 211, 196);
 
     @each $name, $pair in $backgrounds {
         --f-bg-#{$name}: #{list.nth($pair, 2)};

@@ -89,12 +89,12 @@ export class DemoCitationFormSchema extends Schema implements IDemoCitationFormS
     readonly citationPage: PageDefinition<CitationPageModel> = DefinitionFactory.page<CitationPageModel>("citation-page", this.formDefinition, CitationPageModel);
 
     // one citation number covers every violation on it
-    readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.citationPage, HeaderSectionModel, { isShared: true });
+    readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.citationPage, HeaderSectionModel, { isShared: true, title: "Citation" });
     readonly headerFields = defineFields(this.headerSection, {
         headerCitationNumber: { label: "Citation #", ctor: StringFieldModel, dictationNames: ["citation"] }
     });
 
-    readonly violatorSection: SectionDefinition<ViolatorSectionModel> = DefinitionFactory.section<ViolatorSectionModel>("violator-section", this.citationPage, ViolatorSectionModel, { isShared: true });
+    readonly violatorSection: SectionDefinition<ViolatorSectionModel> = DefinitionFactory.section<ViolatorSectionModel>("violator-section", this.citationPage, ViolatorSectionModel, { isShared: true, title: "Violator" });
     readonly violatorFields = defineFields(this.violatorSection, {
         violatorFirstName: { label: "First Name", ctor: StringFieldModel },
         violatorLastName: { label: "Last Name", ctor: StringFieldModel },
@@ -106,7 +106,7 @@ export class DemoCitationFormSchema extends Schema implements IDemoCitationFormS
         violatorZipCode: { label: "Zip", ctor: StringFieldModel }
     });
 
-    readonly vehicleSection: SectionDefinition<VehicleSectionModel> = DefinitionFactory.section<VehicleSectionModel>("vehicle-section", this.citationPage, VehicleSectionModel, { isShared: true });
+    readonly vehicleSection: SectionDefinition<VehicleSectionModel> = DefinitionFactory.section<VehicleSectionModel>("vehicle-section", this.citationPage, VehicleSectionModel, { isShared: true, title: "Vehicle" });
     readonly vehicleFields = defineFields(this.vehicleSection, {
         vehicleYear: { label: "Year", ctor: NumberFieldModel },
         vehicleMake: { label: "Make", ctor: OptionFieldModel },
@@ -116,7 +116,7 @@ export class DemoCitationFormSchema extends Schema implements IDemoCitationFormS
     });
 
     // the one section that differs page to page: each page is one violation
-    readonly chargeSection: SectionDefinition<ChargeSectionModel> = DefinitionFactory.section<ChargeSectionModel>("charge-section", this.citationPage, ChargeSectionModel);
+    readonly chargeSection: SectionDefinition<ChargeSectionModel> = DefinitionFactory.section<ChargeSectionModel>("charge-section", this.citationPage, ChargeSectionModel, { title: "Violation" });
     readonly chargeFields = defineFields(this.chargeSection, {
         chargeViolationDate: { label: "Date", ctor: StringFieldModel },
         chargeViolationTime: { label: "Time", ctor: StringFieldModel },
@@ -126,7 +126,7 @@ export class DemoCitationFormSchema extends Schema implements IDemoCitationFormS
         chargeFine: { label: "Fine", ctor: NumberFieldModel }
     });
 
-    readonly officerSection: SectionDefinition<OfficerSectionModel> = DefinitionFactory.section<OfficerSectionModel>("officer-section", this.citationPage, OfficerSectionModel, { isShared: true });
+    readonly officerSection: SectionDefinition<OfficerSectionModel> = DefinitionFactory.section<OfficerSectionModel>("officer-section", this.citationPage, OfficerSectionModel, { isShared: true, title: "Officer" });
     readonly officerFields = defineFields(this.officerSection, {
         officerName: { label: "Officer", ctor: StringFieldModel },
         officerBadgeNumber: { label: "Badge #", ctor: StringFieldModel, dictationNames: ["badge"] }
@@ -134,7 +134,7 @@ export class DemoCitationFormSchema extends Schema implements IDemoCitationFormS
 
     readonly noticePage: PageDefinition<NoticePageModel> = DefinitionFactory.page<NoticePageModel>("notice-page", this.formDefinition, NoticePageModel);
 
-    readonly courtSection: SectionDefinition<CourtSectionModel> = DefinitionFactory.section<CourtSectionModel>("court-section", this.noticePage, CourtSectionModel);
+    readonly courtSection: SectionDefinition<CourtSectionModel> = DefinitionFactory.section<CourtSectionModel>("court-section", this.noticePage, CourtSectionModel, { title: "Court" });
     readonly courtFields = defineFields(this.courtSection, {
         courtName: { label: "Court", ctor: StringFieldModel },
         courtDate: { label: "Court Date", ctor: StringFieldModel },

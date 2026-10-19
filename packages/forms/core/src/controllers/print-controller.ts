@@ -1,4 +1,4 @@
-import { Controller, ControllerKey, IController } from "./controller";
+import { IController, Controller, ControllerKey } from "./controller";
 import { RegisterController } from "./controller-registry";
 
 /** The arrangement the pages being printed are laid out in: beside one another on a sheet, or one beneath the next. */

@@ -8,6 +8,7 @@ export const ControllerKey = {
     dictation: "dictation",
     dragAndDrop: "drag-and-drop",
     externalEditor: "external-editor",
+    layout: "layout",
     form: "form",
     migration: "migration",
     navigation: "navigation",

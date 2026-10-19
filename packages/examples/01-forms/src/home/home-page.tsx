@@ -30,6 +30,11 @@ const demoRoutes: ReadonlyArray<{ readonly description: string; readonly path: s
         title: "Form Mode"
     },
     {
+        description: "The demo citation on paper or as a wizard, switched in place: one section per step, with printing and review staying paper.",
+        path: "/demo/layout",
+        title: "Layout"
+    },
+    {
         description: "A demo crash report saved on Rev. 07/2024 opens on Rev. 10/2026: brought forward while it is still in progress, kept as filed once it is finished, with what changed, what the audit records, and where its comments went.",
         path: "/demo/migration",
         title: "Migration"

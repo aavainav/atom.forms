@@ -37,6 +37,13 @@ describe("DemoCitationFormModel", () => {
         expect((await form.mapper.populate(form, { data: { headerCitationNumber: "DC-0042" } })).getReportNumber()).toBe("DC-0042");
     });
 
+    it("titles each section, which heads its step in the wizard layout", () => {
+        const schema = FormModel.getSchema<DemoCitationFormSchema>(DemoCitationFormModel);
+        const sections = [schema.headerSection, schema.violatorSection, schema.vehicleSection, schema.chargeSection, schema.officerSection, schema.courtSection];
+
+        expect(sections.map(section => section.title)).toEqual(["Citation", "Violator", "Vehicle", "Violation", "Officer", "Court"]);
+    });
+
     describe("its workflow", () => {
         const service = new WorkflowService();
 

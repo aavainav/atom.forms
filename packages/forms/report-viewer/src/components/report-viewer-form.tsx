@@ -15,6 +15,7 @@ import {
     ConfirmPageDelete,
     ReportRole,
     ControllerManager,
+    FormLayout,
     FormMode,
     FToolbar,
     PageDefinition
@@ -59,6 +60,8 @@ interface IReportViewerFormProps {
     readonly dataManager?: IReportViewerDataManager<any>;
     /** Describes a form resolved from the form catalog and ready to render. */
     readonly initialForm: IInitialForm;
+    /** How the form is laid out; paper when omitted, and always in review. */
+    readonly layout?: FormLayout;
     /** The mode with which the form is being viewed in. */
     readonly mode: FormMode;
     /** The host's changes to the report viewer's own rules for its options, by option id -- e.g. { "report-data": { enabled: true } }. */
@@ -74,7 +77,7 @@ interface IReportViewerFormProps {
 }
 
 /** Renders a loaded form, owning the controllers that drive it. */
-export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewerFormProps>(function ReportViewerForm({ controllers, initialForm, dataManager, mode, optionRules, role, showOptions, showStatusBar, user }, ref) {
+export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewerFormProps>(function ReportViewerForm({ controllers, initialForm, dataManager, layout, mode, optionRules, role, showOptions, showStatusBar, user }, ref) {
     const dictationService = useService<IDictationService>(IDictationService);
     const externalEditorService = useService<IExternalEditorService>(IExternalEditorService);
     const modalService = useService<IModalService>(IModalService);
@@ -220,6 +223,11 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
         dragAndDrop.setConfirmReplace(confirmDropReplace);
         return () => dragAndDrop.setConfirmReplace(undefined);
     }, [confirmDropReplace, formControllers]);
+
+    // a reviewer reads the whole report, so review is always on paper
+    useEffect(() => {
+        formControllers.getLayoutController().setLayout(mode === "reviewable" ? "paper" : layout ?? "paper");
+    }, [formControllers, layout, mode]);
 
     // the host's third-party editors open for the form's external fields; with none, those fields show their picture only
     useEffect(() => {

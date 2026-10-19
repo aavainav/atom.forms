@@ -39,6 +39,7 @@ export type { FOffCanvasPlacement } from "./components/off-canvas";
 export { FPage } from "./components/page";
 export { FPageCollection } from "./components/page-collection";
 export { FSection } from "./components/section";
+export { FShowIn } from "./components/show-in";
 export { FTimeline, FTimelineEntry, FTimelineHeading } from "./components/timeline";
 export { FToolbar, FToolbarDivider, FToolbarGroup } from "./components/toolbar";
 export { FTooltip } from "./components/tooltip";
@@ -175,7 +176,7 @@ export { PersonDropzone, PersonDropzoneFields } from "./models/import/person-dro
 export { VehicleDropzone, VehicleDropzoneFields } from "./models/import/vehicle-dropzone";
 export { ViolationDropzone, ViolationDropzoneFields } from "./models/import/violation-dropzone";
 
-export { dictationEvent, dictationTargetAttribute, isSnapshotController, Controller, ControllerKey, ControllerManager, DictationController, DragAndDropController, ExternalEditorController, FormController, MigrationController, NavigationController, PrintController, RegisterController, RulesController } from "./controllers";
+export { dictationEvent, dictationTargetAttribute, isSnapshotController, Controller, ControllerKey, ControllerManager, DictationController, DragAndDropController, ExternalEditorController, FormController, LayoutController, MigrationController, NavigationController, PrintController, RegisterController, RulesController } from "./controllers";
 export type { 
     IActivePage, 
     IController, 
@@ -196,9 +197,11 @@ export type {
     IFormActivityMap, 
     IFormController, 
     IFormUpdateOptions, 
+    ILayoutController,
     IMigrationController,
     INavigationController, 
     INavigationTarget, 
+    IWizardStep,
     IPageBinding, 
     IPageUpdateOptions, 
     IPrintController, 
@@ -219,6 +222,7 @@ export type {
     ControllerConstructor, 
     ControllerSnapshots,
     FormActivity, 
+    FormLayout,
     OpenExternalEditor,
     PrintLayout
 } from "./controllers";

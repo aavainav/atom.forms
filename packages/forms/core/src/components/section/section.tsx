@@ -1,5 +1,13 @@
 import React from "react";
 
-export default function FSection({ children }: React.PropsWithChildren<{}>): React.JSX.Element {
-    return <div className="f-section">{children}</div>;
+import { ISectionBinding } from "../../controllers/form-controller";
+
+interface IFSectionProps {
+    /** The section it draws, which marks it, so the wizard layout can show it alone. */
+    readonly binding?: ISectionBinding;
+}
+
+/** A section of a page. */
+export default function FSection({ binding, children }: React.PropsWithChildren<IFSectionProps>): React.JSX.Element {
+    return <div className="f-section" data-section-id={binding?.sectionDefinition.id}>{children}</div>;
 }

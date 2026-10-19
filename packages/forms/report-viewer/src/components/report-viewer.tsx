@@ -1,6 +1,6 @@
 import React, { forwardRef } from "react";
 import { useService } from "@common/react";
-import { IActor, IFormIdentity, IReportData, FAsyncLoader, FLoadingIndicator, FormMode, ReportRole } from "@forms/core";
+import { IActor, IFormIdentity, IReportData, FAsyncLoader, FLoadingIndicator, FormLayout, FormMode, ReportRole } from "@forms/core";
 
 import { IReportViewerComponent, ReportViewerForm } from "./report-viewer-form";
 import { IInitialForm, IReportViewerDataManager, IReportViewerService, ReportViewerOptionRuleOverrides } from "../services";
@@ -9,6 +9,8 @@ import "@forms/core/theme/_main.scss";
 
 /** Defines how a report is rendered, as opposed to which one is rendered or where its data comes from. */
 export interface IReportViewerSettings {
+    /** How the form is laid out: as the paper form, or a section at a time; paper by default, and always in review. */
+    readonly layout?: FormLayout;
     /** How the form's fields and editing affordances behave. Defaults to "editable". */
     readonly mode?: FormMode;
     /** The host's overrides of the options' rules, by option id. */
@@ -55,6 +57,7 @@ function ReportViewerInner<TData extends object = IReportData>({ identity, dataM
                         role={role}
                         showOptions={settings?.showOptions}
                         showStatusBar={settings?.showStatusBar}
+                        layout={settings?.layout}
                         user={settings?.user}
                     />
                 )}

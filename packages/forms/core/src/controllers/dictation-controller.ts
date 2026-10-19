@@ -1,6 +1,6 @@
 import { IEvent, IEventListener } from "@common/event-emitter";
 
-import { Controller, ControllerKey, IController } from "./controller";
+import { IController, Controller, ControllerKey } from "./controller";
 import { RegisterController } from "./controller-registry";
 
 import { IFieldPlacement } from "../models/field-locator";

@@ -1,0 +1,14 @@
+// no box of its own, so wrapping something never changes how it is laid out
+.f-show-in {
+    display: contents;
+}
+
+// paper's own content leaves the wizard; the wizard's own content shows only inside it
+.f-wizard .f-show-in--paper,
+.f-show-in--wizard {
+    display: none;
+}
+
+.f-wizard .f-show-in--wizard {
+    display: contents;
+}
