@@ -26,6 +26,7 @@ describe("PersonPage", () => {
     it("marks each section for the wizard layout, its headings shown only on paper", async () => {
         const { container, page } = await mountPage(personPage, PersonPage);
 
-        expectSectionsMarked(container, page, ["PASSENGERS"]);
+        // each passenger row's numbers are the form's to give, so the wizard leaves them out
+        expectSectionsMarked(container, page, ["PASSENGERS", "Person # Unit # ", "Person # Unit # ", "Person # Unit # "]);
     });
 });

@@ -1,0 +1,4 @@
+// a row is only a mark, so paper lays its boxes out as though it weren't there
+.f-section-row {
+    display: contents;
+}

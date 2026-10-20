@@ -426,6 +426,7 @@ steps:
 | `new-form` | author | |
 | `report-data` | `enabled: false` | `!!form.mapper` |
 | `print` | | |
+| `layout` | | not while `"reviewable"`, since review is always on paper; flips the layout controller between paper and the wizard, starting from the host's `settings.layout` and not remembered |
 | `day-night-mode` | | |
 
 **A host overrides the rules per option** with `optionRules` (`ReportViewerOptionRuleOverrides`, on

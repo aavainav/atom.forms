@@ -18,6 +18,7 @@ describe("DemoCrashFormModel, Rev. 10/2026", () => {
 
     it("titles its repeating pages as the base does", () => {
         expect([revisionSchema.personPage.title, revisionSchema.unitPage.title]).toEqual(["Person", "Unit"]);
+        expect(revisionSchema.passengersSection.itemTitle).toBe("Passenger");
     });
 
     it("titles each section as the base does, which heads its step in the wizard layout", () => {

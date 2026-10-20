@@ -65,6 +65,8 @@ export interface ILayoutController extends IController {
     /** The entry being filled in from a list step; undefined while a list or a section step shows. */
     readonly instance?: IWizardInstancePosition;
     readonly layout: FormLayout;
+    /** The row showing on a section collection's step, counting from zero; back to the first whenever the step changes. */
+    readonly rowIndex: number;
     /** The step showing in the wizard layout, counting from zero. */
     readonly stepIndex: number;
 
@@ -74,6 +76,8 @@ export interface ILayoutController extends IController {
     editInstance(pageId: string, stepIndex?: number): void;
     /** The wizard's steps, following the tabs: a page's sections in turn, and a repeating page, with its partner, as one list. */
     getSteps(): Array<WizardStep>;
+    /** Shows a row of the section collection on the step showing. */
+    goToRow(index: number): void;
     /** Shows the step at the position, held to the steps there are, and closes any entry. */
     goToStep(index: number): void;
     /** Sets what takes over a list's Add, or clears it. */
@@ -88,6 +92,7 @@ export class LayoutController extends Controller implements ILayoutController {
     private _addEntry?: IWizardAddEntry;
     private _instance?: IWizardInstancePosition;
     private _layout: FormLayout = "paper";
+    private _rowIndex = 0;
     private _stepIndex = 0;
 
     get addEntry(): IWizardAddEntry | undefined {
@@ -102,6 +107,10 @@ export class LayoutController extends Controller implements ILayoutController {
         return this._layout;
     }
 
+    get rowIndex(): number {
+        return this._rowIndex;
+    }
+
     get stepIndex(): number {
         return this._stepIndex;
     }
@@ -109,12 +118,14 @@ export class LayoutController extends Controller implements ILayoutController {
     closeInstance(): void {
         if (this._instance) {
             this._instance = undefined;
+            this._rowIndex = 0;
             this.emitChanged();
         }
     }
 
     editInstance(pageId: string, stepIndex = 0): void {
         this._instance = { pageId, stepIndex };
+        this._rowIndex = 0;
         this.emitChanged();
     }
 
@@ -151,12 +162,20 @@ export class LayoutController extends Controller implements ILayoutController {
         return steps;
     }
 
+    goToRow(index: number): void {
+        if (index !== this._rowIndex) {
+            this._rowIndex = index;
+            this.emitChanged();
+        }
+    }
+
     goToStep(index: number): void {
         const next = Math.max(0, Math.min(index, this.getSteps().length - 1));
 
         if (next !== this._stepIndex || this._instance) {
             this._stepIndex = next;
             this._instance = undefined;
+            this._rowIndex = 0;
             this.emitChanged();
         }
     }
@@ -179,6 +198,7 @@ export class LayoutController extends Controller implements ILayoutController {
         this._addEntry = undefined;
         this._instance = undefined;
         this._layout = "paper";
+        this._rowIndex = 0;
         this._stepIndex = 0;
     }
 

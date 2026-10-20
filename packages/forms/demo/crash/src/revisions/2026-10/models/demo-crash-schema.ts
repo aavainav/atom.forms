@@ -102,7 +102,7 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
     });
 
     // the people riding with this person, numbered after them, in their unit
-    readonly passengersSection: SectionCollectionDefinition<PassengersSectionModel> = DefinitionFactory.sectionCollection<PassengersSectionModel>("passengers-section", this.personPage, PassengersSectionModel, 3, { dictationName: "passenger", title: "Passengers" });
+    readonly passengersSection: SectionCollectionDefinition<PassengersSectionModel> = DefinitionFactory.sectionCollection<PassengersSectionModel>("passengers-section", this.personPage, PassengersSectionModel, 3, { dictationName: "passenger", itemTitle: "Passenger", title: "Passengers" });
     readonly passengersFields = defineFields(this.passengersSection, {
         personNumber: { label: "Person #", ctor: StringFieldModel, isAutoNumbered: true },
         unitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true },

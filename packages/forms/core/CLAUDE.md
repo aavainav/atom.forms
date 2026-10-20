@@ -151,6 +151,9 @@ core reads an activity. `@forms/audit` records each one as it comes.
   pages' titles do ("Person 2 · Unit 2"). A host can take over a list's Add with `setAddEntry` (`IWizardAddEntry`: `add`
   and `getDisabledReason`, after the form's own blockers); the report viewer does for a form with a `violationListId`,
   opening the violations panel, closed once the citation isn't a draft.
+  A section collection's step shows one row at a time, picked from a switcher of the collection's `itemTitle`, numbered
+  ("Passenger 2"); `rowIndex`/`goToRow` hold it, back to the first row on every step change. The form marks each row with
+  `FSectionRow` (`data-row-index`, `display: contents` on paper), and the wizard hides the others as it does sections.
   `editInstance`/`closeInstance` open and close an entry. `FWizard` draws it: a section by rendering its whole page and
   hiding every other `data-section-id`, a list through `FWizardList`, whose Add and Remove go through the form controller
   and close with the same blockers and words (`pageChangeReasons`, `withReason` in `page.tsx`) as paper's buttons.

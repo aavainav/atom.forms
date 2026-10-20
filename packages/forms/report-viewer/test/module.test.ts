@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fake, fakeServices } from "@common/testing";
-import { ISpeechRecognizer, ControllerManager, FormMapper, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
+import { ISpeechRecognizer, ControllerManager, FormMapper, FormMode, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
 import { AuditDescriptionService, IAuditDescriptionService, IAuditRecordBase } from "@forms/audit";
 import { getReviewController, IReviewComment } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
@@ -19,6 +19,8 @@ interface IShownOptions {
     /** What the host registered to hear the officer with, if anything. */
     readonly recognizer?: ISpeechRecognizer;
     readonly comments?: ReadonlyArray<IReviewComment>;
+    /** How the form is viewed: editable unless said otherwise. */
+    readonly mode?: FormMode;
     readonly optionRules?: ReportViewerOptionRuleOverrides;
     readonly role?: ReportRole;
     readonly status?: FormStatus;
@@ -26,7 +28,7 @@ interface IShownOptions {
 }
 
 /** The ids of the report viewer's own options shown to the given role, over an editable form with a violation list and a mapper. */
-function shown({ comments = [], optionRules, recognizer, role = "author", status = "draft", type = "crash" }: IShownOptions = {}): Array<string> {
+function shown({ comments = [], mode = "editable", optionRules, recognizer, role = "author", status = "draft", type = "crash" }: IShownOptions = {}): Array<string> {
     const service = new ReportViewerService({} as never, new WorkflowService());
     const services = fakeServices([[IAuditDescriptionService, new AuditDescriptionService()], [IReportViewerOptionRegistrationService, service], [IReportViewerService, service]]);
     // the options register before configure awaits the host, so they are in place without waiting on it
@@ -34,7 +36,7 @@ function shown({ comments = [], optionRules, recognizer, role = "author", status
 
     const controllers = new ControllerManager();
     controllers.setRole(role);
-    controllers.loadForm(fakeForm({ mapper: fake(FormMapper<FormModel<any>, object>, { extract: () => ({}) }), name: "Fake", status, type, violationListId: "list" }));
+    controllers.loadForm(fakeForm({ mapper: fake(FormMapper<FormModel<any>, object>, { extract: () => ({}) }), mode, name: "Fake", status, type, violationListId: "list" }));
     getReviewController(controllers).load(comments);
     controllers.getDictationController().setRecognizer(recognizer);
 
@@ -53,6 +55,7 @@ describe("the report viewer's own options", () => {
             "day-night-mode": "display",
             details: "report",
             dictation: "entry",
+            layout: "display",
             "new-form": "report",
             presets: "entry",
             print: "report",
@@ -64,32 +67,38 @@ describe("the report viewer's own options", () => {
     });
 
     it("offers an author the draft's tools and a new form, leaving review until there is a comment", () => {
-        expect(shown()).toEqual(["validate", "presets", "new-form", "details", "audit", "print", "day-night-mode"]);
-        expect(shown({ comments: [comment] })).toEqual(["validate", "review", "presets", "new-form", "details", "audit", "print", "day-night-mode"]);
+        expect(shown()).toEqual(["validate", "presets", "new-form", "details", "audit", "print", "layout", "day-night-mode"]);
+        expect(shown({ comments: [comment] })).toEqual(["validate", "review", "presets", "new-form", "details", "audit", "print", "layout", "day-night-mode"]);
     });
 
     it("offers a reviewer review before there is a comment, but not presets or a new form", () => {
-        expect(shown({ role: "reviewer" })).toEqual(["validate", "review", "details", "audit", "print", "day-night-mode"]);
+        expect(shown({ role: "reviewer" })).toEqual(["validate", "review", "details", "audit", "print", "layout", "day-night-mode"]);
     });
 
     it("offers a viewer validation, the details, printing and the theme only", () => {
-        expect(shown({ comments: [comment], role: "viewer" })).toEqual(["validate", "details", "audit", "print", "day-night-mode"]);
+        expect(shown({ comments: [comment], role: "viewer" })).toEqual(["validate", "details", "audit", "print", "layout", "day-night-mode"]);
     });
 
     it("offers violations on a citation and review only on a crash report", () => {
-        expect(shown({ role: "reviewer", type: "citation" })).toEqual(["validate", "violations", "details", "audit", "print", "day-night-mode"]);
+        expect(shown({ role: "reviewer", type: "citation" })).toEqual(["validate", "violations", "details", "audit", "print", "layout", "day-night-mode"]);
     });
 
     it("offers only what does not change the report once it is past draft", () => {
-        expect(shown({ status: "issued", type: "citation" })).toEqual(["new-form", "details", "audit", "print", "day-night-mode"]);
+        expect(shown({ status: "issued", type: "citation" })).toEqual(["new-form", "details", "audit", "print", "layout", "day-night-mode"]);
     });
 
     it("offers dictation on a draft only where the host gave something to hear the officer with", () => {
         const recognizer = fakeRecognizer().recognizer;
 
-        expect(shown({ recognizer })).toEqual(["validate", "presets", "dictation", "new-form", "details", "audit", "print", "day-night-mode"]);
+        expect(shown({ recognizer })).toEqual(["validate", "presets", "dictation", "new-form", "details", "audit", "print", "layout", "day-night-mode"]);
         expect(shown({ recognizer, status: "issued", type: "citation" })).not.toContain("dictation");
         expect(shown()).not.toContain("dictation");
+    });
+
+    /** A reviewer reads the whole report, so review is always on paper. */
+    it("offers the layout switch except while the report is being reviewed", () => {
+        expect(shown({ mode: "viewable", role: "viewer" })).toContain("layout");
+        expect(shown({ comments: [comment], mode: "reviewable", role: "reviewer", status: "inReview" })).not.toContain("layout");
     });
 
     it("offers the report data only once a host turns it on", () => {

@@ -111,6 +111,39 @@ describe("FWizard", () => {
         });
     });
 
+    describe("a section collection", () => {
+        const switcher = (container: HTMLElement) => Array.from(container.querySelectorAll<HTMLButtonElement>(".f-wizard__rows button"));
+        const rowStyle = (container: HTMLElement) => Array.from(container.querySelectorAll("style"), style => style.textContent).find(text => text?.includes("f-section-row"));
+
+        it("offers a button a row, named and numbered, and shows the first", async () => {
+            const { container, next } = await mount();
+            act(() => next()!.click());
+
+            expect(switcher(container).map(button => button.textContent?.trim())).toEqual(["Rows 1", "Rows 2", "Rows 3"]);
+            expect(rowStyle(container)).toContain(`.f-section-row:not([data-row-index="0"])`);
+        });
+
+        it("shows the row picked, and opens the next step on its first row", async () => {
+            const { container, controllers, next } = await mount();
+            act(() => next()!.click());
+
+            act(() => switcher(container)[1].click());
+            expect(rowStyle(container)).toContain(`.f-section-row:not([data-row-index="1"])`);
+            expect(switcher(container).map(button => button.classList.contains("btn-primary"))).toEqual([false, true, false]);
+
+            act(() => next()!.click());
+            expect(controllers.getLayoutController().rowIndex).toBe(0);
+            expect(switcher(container).map(button => button.textContent?.trim())).toEqual(["Seats 1", "Seats 2"]);
+        });
+
+        it("offers no switcher on a section that doesn't repeat", async () => {
+            const { container } = await mount();
+
+            expect(container.querySelector(".f-wizard__rows")).toBeNull();
+            expect(rowStyle(container)).toBeUndefined();
+        });
+    });
+
     describe("a repeating page", () => {
         /** The fixture's violator is shared, so it is a step of its own; the charge, which differs by page, is the list. */
         async function citation(form: FormModel<any>) {

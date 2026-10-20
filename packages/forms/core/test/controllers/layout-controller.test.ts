@@ -160,6 +160,37 @@ describe("LayoutController", () => {
         });
     });
 
+    describe("the row showing on a collection's step", () => {
+        it("moves as told, saying so only when it moves", async () => {
+            const { layout } = await setup();
+            const changed = vi.fn();
+            layout.onChanged(changed);
+
+            layout.goToRow(2);
+            layout.goToRow(2);
+
+            expect(layout.rowIndex).toBe(2);
+            expect(changed).toHaveBeenCalledOnce();
+        });
+
+        it("goes back to the first whenever the step changes, and when disposed", async () => {
+            const { layout } = await setup();
+            const reset = (move: () => void) => {
+                layout.editInstance("a-page");
+                layout.goToRow(2);
+                move();
+                return layout.rowIndex;
+            };
+
+            expect([
+                reset(() => layout.goToStep(1)),
+                reset(() => layout.editInstance("a-page", 1)),
+                reset(() => layout.closeInstance()),
+                reset(() => layout.dispose())
+            ]).toEqual([0, 0, 0, 0]);
+        });
+    });
+
     describe("an entry of a list", () => {
         it("opens at its first step, or the one given, and says so", async () => {
             const { layout } = await setup();

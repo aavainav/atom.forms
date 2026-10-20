@@ -91,6 +91,10 @@ describe("DemoCrashFormModel", () => {
         expect([schema.personPage.title, schema.unitPage.title]).toEqual(["Person", "Unit"]);
     });
 
+    it("names a passenger row, which the wizard numbers in its switcher", () => {
+        expect(FormModel.getSchema<DemoCrashFormSchema>(DemoCrashFormModel).passengersSection.itemTitle).toBe("Passenger");
+    });
+
     it("takes up to three people and units, added together, and no more", async () => {
         const controller = new ControllerManager().loadForm(await createForm());
 

@@ -128,6 +128,14 @@ export class ReportViewerModule implements IModule {
         options.registerOption({ id: "details", title: "Report details", group: "report", Component: lazy(() => import("./components/options").then(m => ({ default: m.DetailsOption }))) });
         options.registerOption({ id: "audit", title: "History", group: "report", Component: lazy(() => import("./components/options").then(m => ({ default: m.AuditOption }))) });
         options.registerOption({ id: "print", title: "Print", group: "report", Component: lazy(() => import("@forms/printing").then(m => ({ default: m.PrintOption }))) });
+        options.registerOption({
+            id: "layout",
+            title: "Switch between paper and the wizard",
+            group: "display",
+            Component: lazy(() => import("./components/options").then(m => ({ default: m.LayoutOption }))),
+            // a reviewer reads the whole report, so review is always on paper
+            canShow: ({ form }) => form.mode !== "reviewable"
+        });
         options.registerOption({ id: "day-night-mode", title: "Toggle day/night mode", group: "display", Component: lazy(() => import("./components/options").then(m => ({ default: m.DayNightModeOption }))) });
 
         // the kinds the packages beneath the viewer add, which the audit cannot see

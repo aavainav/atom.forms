@@ -5,6 +5,7 @@ import { WizardStep } from "../../controllers/layout-controller";
 import { useControllers } from "../../hooks/use-controllers";
 import { useForm } from "../../hooks/use-form";
 import { PageChangeBlocker } from "../../models/form";
+import { SectionCollectionDefinition } from "../../models/section-collection-definition";
 import { FButton } from "../button";
 import { pageChangeReasons } from "../page/page";
 import { FWizardList } from "./wizard-list";
@@ -32,6 +33,7 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
     const stepIndex = useControllers(controllers, current => current.getLayoutController().stepIndex);
     const instance = useControllers(controllers, current => current.getLayoutController().instance);
     const addEntry = useControllers(controllers, current => current.getLayoutController().addEntry);
+    const rowIndex = useControllers(controllers, current => current.getLayoutController().rowIndex);
     const layout = controllers.getLayoutController();
 
     const index = Math.min(stepIndex, steps.length - 1);
@@ -65,6 +67,7 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
     const entry = list && instance && list.instances.find(candidate => candidate.pageId === instance.pageId);
     const entryIndex = entry ? Math.min(instance!.stepIndex, entry.steps.length - 1) : 0;
     const shown = entry ? entry.steps[entryIndex] : step.kind === "section" ? step : undefined;
+    const rows = shown?.section instanceof SectionCollectionDefinition ? shown.section : undefined;
 
     const reason = (blocker?: PageChangeBlocker) => blocker && pageChangeReasons[blocker];
     const go = (next: number): void => layout.goToStep(next);
@@ -90,8 +93,22 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
         <div ref={rootRef} className="f-wizard">
             {/* the whole page is drawn, so everything on it works as on paper; only the step's section shows */}
             {shown && <style>{`.f-wizard .f-section:not([data-section-id="${shown.section.id}"]), .f-wizard .f-dropzone:not(:has([data-section-id="${shown.section.id}"])) { display: none; }`}</style>}
+            {/* a collection shows one row at a time */}
+            {rows && <style>{`.f-wizard .f-section-row:not([data-row-index="${rowIndex}"]) { display: none; }`}</style>}
             <div className="f-wizard__step">
                 <div className="f-wizard__heading">{shown ? shown.section.title : list!.title}</div>
+                {rows && (
+                    <div className="f-wizard__rows">
+                        {Array.from({ length: rows.count }, (_, row) => (
+                            <FButton
+                                key={row}
+                                id={`wizard-row-${row}`}
+                                variant={row === rowIndex ? "primary" : "light"}
+                                text={`${rows.itemTitle} ${row + 1}`}
+                                onClick={() => layout.goToRow(row)} />
+                        ))}
+                    </div>
+                )}
                 {shown
                     ? renderPage(shown.pageId)
                     : <FWizardList

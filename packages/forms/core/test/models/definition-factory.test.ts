@@ -49,6 +49,14 @@ describe("DefinitionFactory", () => {
         expect(sharedSectionDefinition.isShared).toBe(true);
     });
 
+    /** "Passengers 1" reads wrong, so a collection can name one of its rows for the wizard's switcher. */
+    it("names a collection's row as it is told, or by the collection's title", () => {
+        const named = DefinitionFactory.sectionCollection("witnesses", pageDefinition, FactoryTestRowSection, 2, { itemTitle: "Witness", title: "Witnesses" });
+
+        expect(named.itemTitle).toBe("Witness");
+        expect(rowsDefinition.itemTitle).toBe(rowsDefinition.title);
+    });
+
     it("walks back up from a field to its section and page", () => {
         expect(fields.make.getSectionDefinition()).toBe(sectionDefinition);
         expect(fields.make.getPageDefinition()).toBe(pageDefinition);

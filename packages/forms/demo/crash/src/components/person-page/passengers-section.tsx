@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { dateMask, ISectionCollectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSelectField, FShowIn, FTextField } from "@forms/core";
+import { dateMask, ISectionCollectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSectionRow, FSelectField, FShowIn, FTextField } from "@forms/core";
 
 import { PassengersSectionModel } from "../../models/person-page/passengers-section";
 import { IDemoCrashService } from "../../services";
@@ -31,15 +31,20 @@ export const PassengersSection = ({ binding }: IPassengersSectionProps): React.J
                 const bottom = index === rows.length - 1 ? ["bottom" as const] : [];
 
                 return (
-                    <FFormStackPanel key={index} height={44} direction="horizontal">
-                        <FTextField field={section.getPersonNumber()} disabled width={90} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.personNumber, value)} />
-                        <FTextField field={section.getUnitNumber()} disabled width={90} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.unitNumber, value)} />
-                        <div className="w-100"><FTextField height={44} field={section.getFirstName()} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.firstName, value)} /></div>
-                        <div className="w-100"><FTextField height={44} field={section.getLastName()} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.lastName, value)} /></div>
-                        <FTextField field={section.getDateOfBirth()} mask={dateMask("yyyy-MM-dd")} width={150} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.dateOfBirth, value)} />
-                        <FTextField field={section.getSeatingPosition()} width={90} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.seatingPosition, value)} />
-                        <FSelectField field={section.getInjuryStatus()} load={loadInjuryOptions} width={220} borderEdges={["top", "left", "right", ...bottom]} onChange={(value) => row.setValue(section.injuryStatus, value)} />
-                    </FFormStackPanel>
+                    <FSectionRow key={index} index={index}>
+                        <FFormStackPanel height={44} direction="horizontal">
+                            {/* numbered by the form, so nothing to fill in the wizard */}
+                            <FShowIn layout="paper">
+                                <FTextField field={section.getPersonNumber()} disabled width={90} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.personNumber, value)} />
+                                <FTextField field={section.getUnitNumber()} disabled width={90} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.unitNumber, value)} />
+                            </FShowIn>
+                            <div className="w-100"><FTextField height={44} field={section.getFirstName()} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.firstName, value)} /></div>
+                            <div className="w-100"><FTextField height={44} field={section.getLastName()} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.lastName, value)} /></div>
+                            <FTextField field={section.getDateOfBirth()} mask={dateMask("yyyy-MM-dd")} width={150} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.dateOfBirth, value)} />
+                            <FTextField field={section.getSeatingPosition()} width={90} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.seatingPosition, value)} />
+                            <FSelectField field={section.getInjuryStatus()} load={loadInjuryOptions} width={220} borderEdges={["top", "left", "right", ...bottom]} onChange={(value) => row.setValue(section.injuryStatus, value)} />
+                        </FFormStackPanel>
+                    </FSectionRow>
                 );
             })}
         </FSection>

@@ -35,6 +35,14 @@
     padding-block: 0.75rem 1rem;
 }
 
+// a collection's rows, one picked at a time; they wrap on a phone rather than run off it
+.f-wizard__rows {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-end: 1rem;
+}
+
 .f-wizard__progress {
     font-weight: bold;
     margin-block: 0.5rem 0;

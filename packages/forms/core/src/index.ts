@@ -38,7 +38,7 @@ export type { FOffCanvasPlacement } from "./components/off-canvas";
 
 export { FPage } from "./components/page";
 export { FPageCollection } from "./components/page-collection";
-export { FSection } from "./components/section";
+export { FSection, FSectionRow } from "./components/section";
 export { FShowIn } from "./components/show-in";
 export { FTimeline, FTimelineEntry, FTimelineHeading } from "./components/timeline";
 export { FToolbar, FToolbarDivider, FToolbarGroup } from "./components/toolbar";
