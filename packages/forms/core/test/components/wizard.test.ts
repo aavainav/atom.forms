@@ -6,9 +6,14 @@ import { mount as mountElement, settle } from "@common/testing";
 import FWizard from "../../src/components/wizard/wizard";
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { FormModel } from "../../src/models/form";
-import { addCitationPage, citationPage, createTestForm } from "../fixtures/citation-form";
+import { addCitationPage, citationPage, createTestForm, violatorFields, violatorSection } from "../fixtures/citation-form";
 import { createLinkedForm, personPage, unitPage } from "../fixtures/linked-form";
-import { createRowsForm } from "../fixtures/rows-form";
+import { createRowsForm, rowFields } from "../fixtures/rows-form";
+import { FieldModel, TValueType } from "../../src/models/field";
+import { SectionModel } from "../../src/models/section";
+import { RuleCollection } from "../../src/validation/rule-collection";
+import { RuleIssueSeverity } from "../../src/validation/rule-issue";
+import { RequiredFieldRule } from "../../src/validation/rules/required-field-rule";
 
 /** The wizard over a report, each page drawn as a marker naming it; a page that doesn't repeat unless one is given. */
 async function mount(form?: FormModel<any>) {
@@ -80,7 +85,7 @@ describe("FWizard", () => {
 
     describe("a page that doesn't repeat", () => {
         it("shows where the officer is: the step of how many, and what it is", async () => {
-            expect((await mount()).progress()).toBe("Step 1 of 3 · Title");
+            expect((await mount()).progress()).toBe("Step 1 of 4 · Title");
         });
 
         it("heads the step's box with its section's title", async () => {
@@ -94,11 +99,12 @@ describe("FWizard", () => {
 
             act(() => next()!.click());
             act(() => next()!.click());
-            expect(progress()).toBe("Step 3 of 3 · Seats");
+            act(() => next()!.click());
+            expect(progress()).toBe("Step 4 of 4 · Review");
             expect(next()!.disabled).toBe(true);
 
             act(() => back().click());
-            expect(progress()).toBe("Step 2 of 3 · Rows");
+            expect(progress()).toBe("Step 3 of 4 · Seats");
         });
 
         it("draws the step's page, and shows only the step's section on it", async () => {
@@ -108,6 +114,97 @@ describe("FWizard", () => {
             expect(step.kind).toBe("section");
             expect(container.querySelector(".page-body")!.getAttribute("data-page")).toBe(step.kind === "section" && step.pageId);
             expect(container.querySelector("style")!.textContent).toContain(`.f-section:not([data-section-id="${step.kind === "section" && step.section.id}"])`);
+        });
+    });
+
+    describe("the review", () => {
+        it("comes last, with a card a step and no page drawn", async () => {
+            const { container, controllers, heading, progress } = await mount();
+            act(() => controllers.getLayoutController().goToStep(3));
+
+            expect([heading(), progress()]).toEqual(["Review", "Step 4 of 4 · Review"]);
+            expect(Array.from(container.querySelectorAll(".f-wizard-review__title span"), title => title.textContent)).toEqual(["Title", "Rows", "Seats"]);
+            expect(container.querySelector(".page-body")).toBeNull();
+        });
+
+        it("opens a step to change it, which offers the way back in place of Next", async () => {
+            const { button, container, controllers, heading, next } = await mount();
+            act(() => controllers.getLayoutController().goToStep(3));
+
+            act(() => container.querySelectorAll<HTMLButtonElement>(".f-wizard-review__card button")[1].click());
+            expect(heading()).toBe("Rows");
+            expect(next()).toBeNull();
+
+            act(() => button("Back to review")!.click());
+            expect(heading()).toBe("Review");
+        });
+
+        it("opens an entry from its card, offering the way back once the entry is walked", async () => {
+            const { button, container, controllers, heading, next } = await mount(await createLinkedForm([{ id: "u1", type: "Car" }], [{ name: "Ann", unitId: "u1" }]));
+            act(() => controllers.getLayoutController().goToStep(1));
+
+            act(() => container.querySelector<HTMLButtonElement>(".f-wizard-review__card button")!.click());
+            expect(heading()).toBe("Person Header");
+
+            act(() => next()!.click());
+            expect(heading()).toBe("Unit Header");
+            expect(button("Done")).toBeUndefined();
+
+            act(() => button("Back to review")!.click());
+            expect(heading()).toBe("Review");
+        });
+    });
+
+    describe("the review's check", () => {
+        /** A box the step draws, standing in for the form's own, since the pages here are only markers. */
+        function boxFor(id: string): HTMLInputElement {
+            const box = document.createElement("input");
+            box.id = id;
+            document.body.append(box);
+            return box;
+        }
+
+        it("checks the report on arriving, marking each box and saying how many errors there are", async () => {
+            const { container, controllers } = await mount(await createTestForm());
+            controllers.getRulesController().addRuleCollection(new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]));
+
+            act(() => controllers.getLayoutController().goToStep(2));
+
+            const firstName = controllers.getFormController().form.getPages()[0].get<SectionModel>(violatorSection).get<FieldModel<TValueType>>(violatorFields.firstName);
+            expect(firstName.getIssueSeverity()).toBe(RuleIssueSeverity.error);
+            expect(container.querySelector(".f-wizard-review__banner")!.textContent).toContain("1 error to fix");
+        });
+
+        it("leaves a report that is only read unchecked", async () => {
+            const { controllers } = await mount((await createTestForm()).setMode("viewable"));
+            controllers.getRulesController().addRuleCollection(new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]));
+
+            act(() => controllers.getLayoutController().goToStep(2));
+
+            expect(controllers.getRulesController().checkedAt).toBeUndefined();
+        });
+
+        it("fixes an issue by opening its step, offering the way back, and putting the officer in the box", async () => {
+            const { button, container, controllers, heading } = await mount(await createTestForm());
+            controllers.getRulesController().addRuleCollection(new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]));
+            act(() => controllers.getLayoutController().goToStep(2));
+            const box = boxFor(controllers.getRulesController().getIssueCollection().getIssues()[0].field.id!);
+
+            act(() => container.querySelector<HTMLButtonElement>(".f-wizard-review__issue button")!.click());
+
+            expect(heading()).toBe("Violator");
+            expect(document.activeElement).toBe(box);
+            expect(button("Back to review")).toBeDefined();
+        });
+
+        it("fixes a row's issue on its row", async () => {
+            const { container, controllers } = await mount();
+            controllers.getRulesController().addRuleCollection(new RuleCollection([new RequiredFieldRule(rowFields.name)]));
+            act(() => controllers.getLayoutController().goToStep(3));
+
+            act(() => container.querySelectorAll<HTMLButtonElement>(".f-wizard-review__issue button")[1].click());
+
+            expect(controllers.getLayoutController().rowIndex).toBe(1);
         });
     });
 
@@ -157,7 +254,7 @@ describe("FWizard", () => {
             const { container, heading, progress, rows } = await citation(await addCitationPage(await createTestForm()));
 
             expect(heading()).toBe("Charge");
-            expect(progress()).toBe("Step 2 of 2 · Charge");
+            expect(progress()).toBe("Step 2 of 3 · Charge");
             expect(rows()).toEqual(["Charge 1", "Charge 2"]);
             expect(container.querySelector(".page-body")).toBeNull();
         });
@@ -168,7 +265,7 @@ describe("FWizard", () => {
 
             act(() => container.querySelectorAll<HTMLButtonElement>(".f-wizard-list__row")[1].querySelector("button")!.click());
 
-            expect([heading(), progress()]).toEqual(["Charge", "Step 2 of 2 · Charge 2 · 1 of 1"]);
+            expect([heading(), progress()]).toEqual(["Charge", "Step 2 of 3 · Charge 2 · 1 of 1"]);
             expect(container.querySelector(".page-body")!.getAttribute("data-page")).toBe(second);
             expect(next()).toBeNull();
             expect(button("Done")).toBeDefined();
@@ -178,7 +275,7 @@ describe("FWizard", () => {
             const { button, container, heading, next, progress, rows } = await mount(await createLinkedForm([{ id: "u1", type: "Car" }, { id: "u2", type: "Van" }], [{ name: "Ann", unitId: "u1" }, { name: "Bo", unitId: "u2" }]));
 
             act(() => container.querySelectorAll<HTMLButtonElement>(".f-wizard-list__row")[1].querySelector("button")!.click());
-            expect([heading(), progress()]).toEqual(["Person Header", "Step 1 of 1 · Person 2 · Unit 2 · 1 of 2"]);
+            expect([heading(), progress()]).toEqual(["Person Header", "Step 1 of 2 · Person 2 · Unit 2 · 1 of 2"]);
 
             act(() => next()!.click());
             expect(heading()).toBe("Unit Header");
@@ -205,7 +302,7 @@ describe("FWizard", () => {
             await settle();
 
             expect(controllers.getFormController().form.getPagesFor(citationPage)).toHaveLength(2);
-            expect(progress()).toBe("Step 2 of 2 · Charge 2 · 1 of 1");
+            expect(progress()).toBe("Step 2 of 3 · Charge 2 · 1 of 1");
         });
 
         it("removes an entry, closing the first's Remove and saying why", async () => {
@@ -272,7 +369,7 @@ describe("FWizard", () => {
             await act(async () => button("Add Person & Unit")!.click());
             await settle();
 
-            expect(progress()).toBe("Step 1 of 1 · Person 2 · Unit 2 · 1 of 2");
+            expect(progress()).toBe("Step 1 of 2 · Person 2 · Unit 2 · 1 of 2");
 
             act(() => button("Back")!.click());
             expect(rows()).toEqual(["Person 1 · Unit 1", "Person 2 · Unit 2"]);

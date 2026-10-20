@@ -6,9 +6,11 @@ import { useControllers } from "../../hooks/use-controllers";
 import { useForm } from "../../hooks/use-form";
 import { PageChangeBlocker } from "../../models/form";
 import { SectionCollectionDefinition } from "../../models/section-collection-definition";
+import { IRuleIssue } from "../../validation/rule-issue";
 import { FButton } from "../button";
 import { pageChangeReasons } from "../page/page";
 import { FWizardList } from "./wizard-list";
+import { IReviewTarget, FWizardReview } from "./wizard-review";
 
 interface IFWizardProps {
     readonly controllers: IControllerManager;
@@ -16,10 +18,12 @@ interface IFWizardProps {
     readonly renderPage: (pageId: string) => React.ReactNode;
 }
 
-/** What a step shows: its section on its page, or a list's entries with each one's title and steps -- a pair's partner arrives in an update of its own, so an entry can change without its page changing. */
+/** What a step shows: its section on its page, a list's entries with each one's title and steps -- a pair's partner arrives in an update of its own, so an entry can change without its page changing -- or the review. */
 const describeStep = (step: WizardStep): string => step.kind === "section"
     ? `${step.pageId}/${step.section.id}`
-    : step.instances.map(instance => `${instance.title}=${instance.steps.map(describeStep).join(",")}`).join(";");
+    : step.kind === "list"
+        ? step.instances.map(instance => `${instance.title}=${instance.steps.map(describeStep).join(",")}`).join(";")
+        : step.kind;
 
 /** Whether two lists hold the same steps. */
 const sameSteps = (previous: ReadonlyArray<WizardStep>, next: ReadonlyArray<WizardStep>): boolean =>
@@ -34,6 +38,8 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
     const instance = useControllers(controllers, current => current.getLayoutController().instance);
     const addEntry = useControllers(controllers, current => current.getLayoutController().addEntry);
     const rowIndex = useControllers(controllers, current => current.getLayoutController().rowIndex);
+    const isFromReview = useControllers(controllers, current => current.getLayoutController().isFromReview);
+    const issues = useControllers(controllers, current => current.getRulesController().getIssueCollection());
     const layout = controllers.getLayoutController();
 
     const index = Math.min(stepIndex, steps.length - 1);
@@ -58,12 +64,34 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
         }
     }, [index, instance?.pageId, instance?.stepIndex]);
 
+    // arriving at the review checks the report, marking each box as the toolbar's Validate does; a report only read is not checked
+    React.useEffect(() => {
+        if (step?.kind !== "review" || form.mode !== "editable") {
+            return;
+        }
+
+        const rules = controllers.getRulesController();
+        rules.validate();
+        formController.update({ update: current => current.validate(rules.getIssueCollection()) });
+    }, [index]);
+
+    // the box a Fix asked for, focused once its step is drawn
+    const pendingFocus = React.useRef<string>(undefined);
+
+    React.useEffect(() => {
+        if (pendingFocus.current) {
+            document.getElementById(pendingFocus.current)?.focus();
+            pendingFocus.current = undefined;
+        }
+    }, [index, instance?.pageId, instance?.stepIndex, rowIndex]);
+
     if (!step) {
         return null;
     }
 
     // a removed entry is no longer found, so the list shows again
     const list = step.kind === "list" ? step : undefined;
+    const review = step.kind === "review" ? step : undefined;
     const entry = list && instance && list.instances.find(candidate => candidate.pageId === instance.pageId);
     const entryIndex = entry ? Math.min(instance!.stepIndex, entry.steps.length - 1) : 0;
     const shown = entry ? entry.steps[entryIndex] : step.kind === "section" ? step : undefined;
@@ -71,6 +99,18 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
 
     const reason = (blocker?: PageChangeBlocker) => blocker && pageChangeReasons[blocker];
     const go = (next: number): void => layout.goToStep(next);
+
+    const fix = (target: IReviewTarget, issue: IRuleIssue): void => {
+        pendingFocus.current = issue.field.id;
+        layout.openFromReview(target.stepIndex, target.instance);
+
+        if (issue.sectionOrdinal !== undefined) {
+            layout.goToRow(issue.sectionOrdinal);
+        }
+    };
+
+    // a step opened from the review offers the way back in place of moving on
+    const backToReview = <FButton id="wizard-back-to-review" variant="primary" text="Back to review" onClick={() => layout.backToReview()} />;
 
     const add = async (): Promise<void> => {
         // the host may take it over, as a citation's violations panel does
@@ -96,7 +136,7 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
             {/* a collection shows one row at a time */}
             {rows && <style>{`.f-wizard .f-section-row:not([data-row-index="${rowIndex}"]) { display: none; }`}</style>}
             <div className="f-wizard__step">
-                <div className="f-wizard__heading">{shown ? shown.section.title : list!.title}</div>
+                <div className="f-wizard__heading">{shown ? shown.section.title : (list ?? review)!.title}</div>
                 {rows && (
                     <div className="f-wizard__rows">
                         {Array.from({ length: rows.count }, (_, row) => (
@@ -111,7 +151,15 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
                 )}
                 {shown
                     ? renderPage(shown.pageId)
-                    : <FWizardList
+                    : review
+                        ? <FWizardReview
+                            form={form}
+                            isEditable={form.mode === "editable"}
+                            issues={form.mode === "editable" ? issues.getIssues() : []}
+                            steps={steps}
+                            onEdit={target => layout.openFromReview(target.stepIndex, target.instance)}
+                            onFix={fix} />
+                        : <FWizardList
                         addDisabledReason={reason(form.getAddPageBlocker(list!.pageDefinition)) ?? addEntry?.getDisabledReason(list!)}
                         isEditable={form.mode === "editable"}
                         step={list!}
@@ -126,12 +174,12 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
             <div className="f-wizard__actions">
                 {entry ? <>
                     <FButton id="wizard-back" variant="light" text="Back" onClick={() => entryIndex === 0 ? layout.closeInstance() : layout.editInstance(entry.pageId, entryIndex - 1)} />
-                    {entryIndex === entry.steps.length - 1
-                        ? <FButton id="wizard-done" variant="primary" text="Done" onClick={() => layout.closeInstance()} />
-                        : <FButton id="wizard-next" variant="primary" text="Next" onClick={() => layout.editInstance(entry.pageId, entryIndex + 1)} />}
+                    {entryIndex < entry.steps.length - 1
+                        ? <FButton id="wizard-next" variant="primary" text="Next" onClick={() => layout.editInstance(entry.pageId, entryIndex + 1)} />
+                        : isFromReview ? backToReview : <FButton id="wizard-done" variant="primary" text="Done" onClick={() => layout.closeInstance()} />}
                 </> : <>
                     <FButton id="wizard-back" variant="light" text="Back" disabled={index === 0} onClick={() => go(index - 1)} />
-                    <FButton id="wizard-next" variant="primary" text="Next" disabled={index === steps.length - 1} onClick={() => go(index + 1)} />
+                    {isFromReview ? backToReview : <FButton id="wizard-next" variant="primary" text="Next" disabled={index === steps.length - 1} onClick={() => go(index + 1)} />}
                 </>}
             </div>
         </div>

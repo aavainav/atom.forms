@@ -45,7 +45,7 @@ describe("DemoCitationFormModel", () => {
     });
 
     /** Only the violation differs between its pages, so the wizard walks the rest once and lists the violations. */
-    it("lays out in the wizard as its shared sections, a list of its violations, and the court", async () => {
+    it("lays out in the wizard as its shared sections, a list of its violations, the court, and the review", async () => {
         const controllers = new ControllerManager();
         const form = await createForm();
         controllers.loadForm(form);
@@ -53,7 +53,7 @@ describe("DemoCitationFormModel", () => {
 
         const steps = controllers.getLayoutController().getSteps();
 
-        expect(steps.map(step => [step.kind, step.title])).toEqual([["section", "Citation"], ["section", "Violator"], ["section", "Vehicle"], ["list", "Violation"], ["section", "Officer"], ["section", "Court"]]);
+        expect(steps.map(step => [step.kind, step.title])).toEqual([["section", "Citation"], ["section", "Violator"], ["section", "Vehicle"], ["list", "Violation"], ["section", "Officer"], ["section", "Court"], ["review", "Review"]]);
         expect((steps[3] as IWizardListStep).instances.map(instance => instance.title)).toEqual(["Violation 1"]);
     });
 

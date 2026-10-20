@@ -43,6 +43,85 @@
     margin-block-end: 1rem;
 }
 
+// the review: a card a step, its answers as label and value
+.f-wizard-review {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-block-end: 1rem;
+}
+
+.f-wizard-review__card {
+    border: 1px solid var(--f-border-color);
+    border-radius: var(--bs-border-radius);
+    padding: 0.75rem;
+}
+
+.f-wizard-review__title {
+    align-items: center;
+    display: flex;
+    font-weight: bold;
+    justify-content: space-between;
+    margin-block-end: 0.5rem;
+}
+
+.f-wizard-review__answers {
+    display: grid;
+    gap: 0.25rem 1rem;
+    grid-template-columns: minmax(8rem, auto) 1fr;
+    margin: 0;
+
+    dt {
+        font-size: 0.875rem;
+        font-weight: normal;
+        text-transform: uppercase;
+    }
+
+    dd {
+        margin: 0;
+    }
+}
+
+// what the check found, over the cards; bootstrap's subtle colours already follow day and night
+.f-wizard-review__banner {
+    border-radius: var(--bs-border-radius);
+    font-weight: bold;
+    padding: 0.5rem 0.75rem;
+}
+
+.f-wizard-review__banner--error {
+    background-color: var(--bs-danger-bg-subtle);
+    color: var(--bs-danger-text-emphasis);
+}
+
+.f-wizard-review__banner--warning {
+    background-color: var(--bs-warning-bg-subtle);
+    color: var(--bs-warning-text-emphasis);
+}
+
+.f-wizard-review__banner--ready {
+    background-color: var(--bs-success-bg-subtle);
+    color: var(--bs-success-text-emphasis);
+}
+
+// an issue on its card: the mark, what is wrong with which box, and Fix
+.f-wizard-review__issue {
+    align-items: center;
+    display: flex;
+    font-weight: normal;
+    gap: 0.5rem;
+    margin-block-start: 0.5rem;
+}
+
+.f-wizard-review__issue-text {
+    flex: 1;
+}
+
+.f-wizard-review__empty {
+    color: var(--bs-secondary-color);
+    font-style: italic;
+}
+
 .f-wizard__progress {
     font-weight: bold;
     margin-block: 0.5rem 0;

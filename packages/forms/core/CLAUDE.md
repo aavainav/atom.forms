@@ -154,6 +154,14 @@ core reads an activity. `@forms/audit` records each one as it comes.
   A section collection's step shows one row at a time, picked from a switcher of the collection's `itemTitle`, numbered
   ("Passenger 2"); `rowIndex`/`goToRow` hold it, back to the first row on every step change. The form marks each row with
   `FSectionRow` (`data-row-index`, `display: contents` on paper), and the wizard hides the others as it does sections.
+  The last step is the **review** (`IWizardReviewStep`): `FWizardReview` draws a card a step, and one per list entry, with its
+  filled boxes as label and value (an option's description, Yes for a tick, "Drawing" for a picture; empty ones left out)
+  and an Edit (not on a viewable report). Edit goes through `openFromReview`, which sets `isFromReview`, so the step offers
+  **Back to review** (`backToReview`) in place of Next, or of Done at an entry's end; any ordinary move forgets it.
+  Arriving at the review checks the report (the rules controller, then `form.validate`, as the toolbar's Validate does but
+  without its panel; not on a viewable report). A banner says how many errors there are to fix, or Ready (with warnings
+  to check); each issue sits on its card, found by its page (`getPageIdForIssue`) and section, with **Fix**, which opens its
+  step (`openFromReview` with the entry's step), its row, and focuses its box. An issue on no step is said under the banner.
   `editInstance`/`closeInstance` open and close an entry. `FWizard` draws it: a section by rendering its whole page and
   hiding every other `data-section-id`, a list through `FWizardList`, whose Add and Remove go through the form controller
   and close with the same blockers and words (`pageChangeReasons`, `withReason` in `page.tsx`) as paper's buttons.

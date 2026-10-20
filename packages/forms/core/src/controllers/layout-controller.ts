@@ -45,6 +45,12 @@ export interface IWizardListStep {
     readonly title: string;
 }
 
+/** The last step: the report as a whole, to check before saving or issuing. */
+export interface IWizardReviewStep {
+    readonly kind: "review";
+    readonly title: string;
+}
+
 /** A step showing one section of one page. */
 export interface IWizardSectionStep {
     readonly kind: "section";
@@ -53,9 +59,9 @@ export interface IWizardSectionStep {
     readonly title: string;
 }
 
-export type WizardStep = IWizardListStep | IWizardSectionStep;
+export type WizardStep = IWizardListStep | IWizardReviewStep | IWizardSectionStep;
 
-/** The kinds of wizard step: a list of a repeating page's entries, or one section. */
+/** The kinds of wizard step: a list of a repeating page's entries, the review, or one section. */
 export type WizardStepKind = WizardStep["kind"];
 
 /** Defines a controller that holds how a report is laid out and, in the wizard layout, the step showing. */
@@ -64,12 +70,16 @@ export interface ILayoutController extends IController {
     readonly addEntry?: IWizardAddEntry;
     /** The entry being filled in from a list step; undefined while a list or a section step shows. */
     readonly instance?: IWizardInstancePosition;
+    /** Whether the step showing was opened from the review step, which it offers to go back to in place of moving on. */
+    readonly isFromReview: boolean;
     readonly layout: FormLayout;
     /** The row showing on a section collection's step, counting from zero; back to the first whenever the step changes. */
     readonly rowIndex: number;
     /** The step showing in the wizard layout, counting from zero. */
     readonly stepIndex: number;
 
+    /** Goes back to the review step from one opened from it. */
+    backToReview(): void;
     /** Goes back from an entry to its list. */
     closeInstance(): void;
     /** Opens an entry of the list step showing, at one of its steps. */
@@ -80,6 +90,8 @@ export interface ILayoutController extends IController {
     goToRow(index: number): void;
     /** Shows the step at the position, held to the steps there are, and closes any entry. */
     goToStep(index: number): void;
+    /** Opens a step, or a step of an entry of a list step, from the review step, remembering to come back. */
+    openFromReview(stepIndex: number, instance?: IWizardInstancePosition): void;
     /** Sets what takes over a list's Add, or clears it. */
     setAddEntry(addEntry: IWizardAddEntry | undefined): void;
     /** Lays the report out as given. */
@@ -91,6 +103,7 @@ export interface ILayoutController extends IController {
 export class LayoutController extends Controller implements ILayoutController {
     private _addEntry?: IWizardAddEntry;
     private _instance?: IWizardInstancePosition;
+    private _isFromReview = false;
     private _layout: FormLayout = "paper";
     private _rowIndex = 0;
     private _stepIndex = 0;
@@ -103,6 +116,10 @@ export class LayoutController extends Controller implements ILayoutController {
         return this._instance;
     }
 
+    get isFromReview(): boolean {
+        return this._isFromReview;
+    }
+
     get layout(): FormLayout {
         return this._layout;
     }
@@ -113,6 +130,10 @@ export class LayoutController extends Controller implements ILayoutController {
 
     get stepIndex(): number {
         return this._stepIndex;
+    }
+
+    backToReview(): void {
+        this.goToStep(this.getSteps().length - 1);
     }
 
     closeInstance(): void {
@@ -159,6 +180,11 @@ export class LayoutController extends Controller implements ILayoutController {
             steps.push(...this.getRepeatingSteps(definition, partner, link));
         }
 
+        // the report as a whole comes last, once there is anything to check
+        if (steps.length) {
+            steps.push({ kind: "review", title: "Review" });
+        }
+
         return steps;
     }
 
@@ -172,12 +198,21 @@ export class LayoutController extends Controller implements ILayoutController {
     goToStep(index: number): void {
         const next = Math.max(0, Math.min(index, this.getSteps().length - 1));
 
-        if (next !== this._stepIndex || this._instance) {
+        if (next !== this._stepIndex || this._instance || this._isFromReview) {
             this._stepIndex = next;
             this._instance = undefined;
+            this._isFromReview = false;
             this._rowIndex = 0;
             this.emitChanged();
         }
+    }
+
+    openFromReview(stepIndex: number, instance?: IWizardInstancePosition): void {
+        this._stepIndex = stepIndex;
+        this._instance = instance;
+        this._isFromReview = true;
+        this._rowIndex = 0;
+        this.emitChanged();
     }
 
     setAddEntry(addEntry: IWizardAddEntry | undefined): void {
@@ -197,6 +232,7 @@ export class LayoutController extends Controller implements ILayoutController {
     public dispose(): void {
         this._addEntry = undefined;
         this._instance = undefined;
+        this._isFromReview = false;
         this._layout = "paper";
         this._rowIndex = 0;
         this._stepIndex = 0;

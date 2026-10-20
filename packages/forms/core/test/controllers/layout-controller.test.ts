@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { ControllerManager } from "../../src/controllers/controller-manager";
-import { IWizardListStep, IWizardSectionStep } from "../../src/controllers/layout-controller";
+import { IWizardListStep, IWizardSectionStep, WizardStep } from "../../src/controllers/layout-controller";
 import { DefinitionFactory, defineFields } from "../../src/models/definition-factory";
 import { FormModel } from "../../src/models/form";
 import { HiddenFieldModel } from "../../src/models/hidden-field";
@@ -39,9 +39,9 @@ async function setup(form?: FormModel<any>, order?: (pageIds: Array<string>) => 
     return { layout: manager.getLayoutController(), manager };
 }
 
-/** The steps, as the list step the form's only repeating page makes. */
-function onlyList(steps: ReadonlyArray<IWizardListStep | IWizardSectionStep>): IWizardListStep {
-    expect(steps.map(step => step.kind)).toEqual(["list"]);
+/** The steps, as the list step the form's only repeating page makes, then the review. */
+function onlyList(steps: ReadonlyArray<WizardStep>): IWizardListStep {
+    expect(steps.map(step => step.kind)).toEqual(["list", "review"]);
     return steps[0] as IWizardListStep;
 }
 
@@ -64,13 +64,13 @@ describe("LayoutController", () => {
         it("are a page's sections in definition order, headed by the section, when the page doesn't repeat", async () => {
             const { layout } = await setup();
 
-            expect(layout.getSteps().map(step => [step.kind, step.title])).toEqual([["section", "Name"], ["section", "Address"]]);
+            expect(layout.getSteps().map(step => [step.kind, step.title])).toEqual([["section", "Name"], ["section", "Address"], ["review", "Review"]]);
         });
 
         it("leave out a section holding nothing but hidden fields", async () => {
             const { layout } = await setup();
 
-            expect((layout.getSteps() as Array<IWizardSectionStep>).map(step => step.section)).toEqual([nameSection, addressSection]);
+            expect(layout.getSteps().filter(step => step.kind === "section").map(step => step.section)).toEqual([nameSection, addressSection]);
         });
 
         /** The violator is shared, so every page holds the same one; only the charge differs. */
@@ -79,7 +79,7 @@ describe("LayoutController", () => {
             const steps = layout.getSteps();
             const [first, second] = manager.getFormController().form.getPages();
 
-            expect(steps.map(step => [step.kind, step.title])).toEqual([["section", "Violator"], ["list", "Charge"]]);
+            expect(steps.map(step => [step.kind, step.title])).toEqual([["section", "Violator"], ["list", "Charge"], ["review", "Review"]]);
             expect((steps[0] as IWizardSectionStep).pageId).toBe(first.id);
 
             const list = steps[1] as IWizardListStep;
@@ -122,12 +122,12 @@ describe("LayoutController", () => {
             expect(layout.stepIndex).toBe(1);
 
             layout.goToStep(9);
-            expect(layout.stepIndex).toBe(1);
+            expect(layout.stepIndex).toBe(2);
 
             layout.goToStep(-3);
             expect(layout.stepIndex).toBe(0);
 
-            expect(changed).toHaveBeenCalledTimes(2);
+            expect(changed).toHaveBeenCalledTimes(3);
         });
 
         it("starts over when disposed", async () => {
@@ -157,6 +157,49 @@ describe("LayoutController", () => {
             layout.setAddEntry(undefined);
             expect(layout.addEntry).toBeUndefined();
             expect(changed).toHaveBeenCalledTimes(2);
+        });
+    });
+
+    describe("a step opened from the review", () => {
+        it("opens the step, or a step of an entry of a list, remembering to come back", async () => {
+            const { layout } = await setup();
+
+            layout.openFromReview(1);
+            expect([layout.stepIndex, layout.instance, layout.isFromReview]).toEqual([1, undefined, true]);
+
+            layout.openFromReview(0, { pageId: "a-page", stepIndex: 1 });
+            expect([layout.stepIndex, layout.instance, layout.isFromReview]).toEqual([0, { pageId: "a-page", stepIndex: 1 }, true]);
+        });
+
+        it("keeps remembering while an entry is walked", async () => {
+            const { layout } = await setup();
+            layout.openFromReview(0, { pageId: "a-page", stepIndex: 0 });
+
+            layout.editInstance("a-page", 1);
+
+            expect(layout.isFromReview).toBe(true);
+        });
+
+        it("goes back to the review, the last step, forgetting it came from there", async () => {
+            const { layout } = await setup();
+            layout.openFromReview(0);
+
+            layout.backToReview();
+
+            expect([layout.stepIndex, layout.isFromReview]).toEqual([2, false]);
+            expect(layout.getSteps()[2].kind).toBe("review");
+        });
+
+        it("forgets on an ordinary move, even to the step showing, and when disposed", async () => {
+            const { layout } = await setup();
+
+            layout.openFromReview(1);
+            layout.goToStep(1);
+            expect(layout.isFromReview).toBe(false);
+
+            layout.openFromReview(1);
+            layout.dispose();
+            expect(layout.isFromReview).toBe(false);
         });
     });
 
