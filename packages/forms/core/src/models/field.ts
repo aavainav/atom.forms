@@ -1,5 +1,5 @@
 import { withChanges } from "../utils/clone";
-import { RuleIssueSeverity } from "../validation/rule-issue";
+import { IRuleIssue, RuleIssueSeverity } from "../validation/rule-issue";
 
 export type FieldModelConstructor<T> = new (field: IField) => T;
 
@@ -19,6 +19,9 @@ export interface IExternalContent {
     readonly vendor: string;
 }
 
+/** What a field is marked with after a check: the worst issue found on it, its severity and what it says. */
+export interface IFieldIssue extends Pick<IRuleIssue, "message" | "severity"> { }
+
 export type TValueType = string | number | boolean | string[] | number[] | boolean[] | IOptionValue | IExternalContent | null;
 
 /** Describes the raw shape of a field, as provided to a `FieldModel` constructor. */
@@ -34,8 +37,8 @@ export interface IField {
 
     /** Whether the field is enabled for editing. */
     readonly isEnabled?: boolean;
-    /** The worst issue validation found on the field -- an error or a warning -- or none. */
-    readonly issueSeverity?: RuleIssueSeverity;
+    /** The worst issue the last check found on the field -- an error before a warning -- or none. */
+    readonly issue?: IFieldIssue;
 }
 
 /** Defines the model of a form field. */
@@ -46,13 +49,15 @@ export interface IFieldModel<TValue extends TValueType> extends IField {
     readonly value: TValueType;
 
     readonly isEnabled?: boolean;
-    readonly issueSeverity?: RuleIssueSeverity;
+    readonly issue?: IFieldIssue;
 
     /** Returns whether the field's value is empty. */
     getIsEmpty(): boolean;
     /** Returns whether the field is enabled for editing. */
     getIsEnabled(): boolean;
-    /** Returns the worst issue validation found on the field, or none. */
+    /** Returns the worst issue the last check found on the field, or none. */
+    getIssue(): IFieldIssue | undefined;
+    /** Returns the severity of the worst issue the last check found on the field, or none. */
     getIssueSeverity(): RuleIssueSeverity | undefined;
     /** Returns the field's current value. */
     getValue(): TValue;
@@ -60,8 +65,8 @@ export interface IFieldModel<TValue extends TValueType> extends IField {
     setDefaultValue(): this;
     /** Returns a new field with the given enabled state. */
     setIsEnabled(isEnabled: boolean): this;
-    /** Returns a new field marked with the worst issue validation found on it, or with none. */
-    setIssueSeverity(issueSeverity: RuleIssueSeverity | undefined): this;
+    /** Returns a new field marked with the issue given, or cleared of any. */
+    setIssue(issue: IFieldIssue | undefined): this;
     /** Returns a new field with the given value. */
     setValue(value: TValue): this;
 }
@@ -75,7 +80,7 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
     public readonly value: TValue;
 
     public readonly isEnabled?: boolean = true;
-    public readonly issueSeverity?: RuleIssueSeverity;
+    public readonly issue?: IFieldIssue;
 
     constructor(field: IField) {
         this.name = field.name;
@@ -92,8 +97,12 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
         return this.isEnabled!;
     }
 
+    public getIssue(): IFieldIssue | undefined {
+        return this.issue;
+    }
+
     public getIssueSeverity(): RuleIssueSeverity | undefined {
-        return this.issueSeverity;
+        return this.issue?.severity;
     }
 
     public getValue(): TValue {
@@ -106,8 +115,8 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
         return withChanges(this, { isEnabled });
     }
 
-    public setIssueSeverity(issueSeverity: RuleIssueSeverity | undefined): this {
-        return withChanges(this, { issueSeverity });
+    public setIssue(issue: IFieldIssue | undefined): this {
+        return withChanges(this, { issue });
     }
 
     public setValue(value: TValue): this {

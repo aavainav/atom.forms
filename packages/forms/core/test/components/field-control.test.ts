@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import FFieldControl from "../../src/components/field-control/field-control";
+import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 
 type Props = Parameters<typeof FFieldControl>[0];
 
@@ -100,5 +101,12 @@ describe("FFieldControl", () => {
 
         expect(markup).toContain("margin-bottom:6px");
         expect(markup).toContain("padding-top:3px");
+    });
+
+    /** The wizard layout draws it under the box; paper keeps the glow alone. */
+    it("says what the check found under the box, marked by its severity, and nothing without an issue", () => {
+        expect(render({ issue: { message: "Location is required", severity: RuleIssueSeverity.error } })).toContain('<div class="f-field-control__message f-field-control__message--error">Location is required</div>');
+        expect(render({ issue: { message: "Check the year", severity: RuleIssueSeverity.warning } })).toContain("f-field-control__message--warning");
+        expect(render()).not.toContain("f-field-control__message");
     });
 });

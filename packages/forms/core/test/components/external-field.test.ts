@@ -26,7 +26,7 @@ interface IMountOptions {
 function mount(options: IMountOptions = {}) {
     const { editors = [easyStreetDraw], isEnabled = true, open = async () => undefined } = options;
     const controller = new ControllerManager().getExternalEditorController();
-    let field = new ExternalFieldModel({ label: "Diagram", name: "diagram", value: null }).setIsEnabled(isEnabled).setIssueSeverity(options.issueSeverity);
+    let field = new ExternalFieldModel({ label: "Diagram", name: "diagram", value: null }).setIsEnabled(isEnabled).setIssue(options.issueSeverity === undefined ? undefined : { message: "Draw the collision", severity: options.issueSeverity });
 
     if (options.content) {
         field = field.setValue(options.content);
@@ -112,5 +112,9 @@ describe("FExternalField", () => {
         expect(box({ issueSeverity: RuleIssueSeverity.warning }).contains("is-warning")).toBe(true);
         expect(box({ isEnabled: false, issueSeverity: RuleIssueSeverity.error }).contains("is-invalid")).toBe(true);
         expect(box({}).contains("is-invalid") || box({}).contains("is-warning")).toBe(false);
+    });
+
+    it("says its field's issue under the box", () => {
+        expect(mount({ issueSeverity: RuleIssueSeverity.error }).container.querySelector(".f-field-control__message--error")!.textContent).toBe("Draw the collision");
     });
 });

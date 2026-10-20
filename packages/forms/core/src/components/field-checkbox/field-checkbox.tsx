@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { useDictation } from "../../hooks/use-dictation";
+import { IFieldIssue } from "../../models/field";
 import { RuleIssueSeverity } from "../../validation/rule-issue";
 import { buildClasses } from "../../utils/class-names";
 import { getIssueClass, getIsInvalid } from "../../utils/issue-class";
@@ -21,6 +22,8 @@ interface IFFieldCheckboxProps {
     readonly disabled?: boolean;
     /** Renders the input in the indeterminate visual state, independent of `checked`. Default false. */
     readonly indeterminate?: boolean;
+    /** What the last check found on the box, said under it; drawn only in the wizard layout, which has room for it. */
+    readonly issue?: IFieldIssue;
     /** The worst issue validation found on the field: an error draws it red, a warning amber. */
     readonly issueSeverity?: RuleIssueSeverity;
     /** Text shown next to the input; ignored when `children` is given instead. */
@@ -50,6 +53,7 @@ export default function FFieldCheckbox({
     checked = false,
     disabled = false,
     indeterminate = false,
+    issue,
     issueSeverity,
     label,
     labelMargin,
@@ -124,6 +128,11 @@ export default function FFieldCheckbox({
                 "form-check-label",
                 labelTextCase === "uppercase" ? "text-uppercase" : ""
             )}>{labelContent}</label> : null}
+            {issue && (
+                <div className={buildClasses("f-field-checkbox__message", `f-field-checkbox__message--${issue.severity === RuleIssueSeverity.error ? "error" : "warning"}`)}>
+                    {issue.message}
+                </div>
+            )}
         </div>
     );
 }

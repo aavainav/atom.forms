@@ -105,17 +105,17 @@ describe("field state", () => {
         expect(field.getIssueSeverity()).toBeUndefined();
     });
 
-    it("is marked with an issue's severity, and cleared again", () => {
-        const warned = new StringFieldModel(spec).setIssueSeverity(RuleIssueSeverity.warning);
+    it("is marked with an issue, its severity read from it, and cleared again", () => {
+        const warned = new StringFieldModel(spec).setIssue({ message: "Check this", severity: RuleIssueSeverity.warning });
 
         expect(warned.getIssueSeverity()).toBe(RuleIssueSeverity.warning);
-        expect(warned.setIssueSeverity(undefined).getIssueSeverity()).toBeUndefined();
+        expect(warned.setIssue(undefined).getIssueSeverity()).toBeUndefined();
     });
 
     it("returns a new field from every setter", () => {
         const field = new StringFieldModel(spec);
 
-        expect(field.setIssueSeverity(RuleIssueSeverity.error)).not.toBe(field);
+        expect(field.setIssue({ message: "Required", severity: RuleIssueSeverity.error })).not.toBe(field);
         expect(field.setIsEnabled(false)).not.toBe(field);
         expect(field.setValue("Dana")).not.toBe(field);
 

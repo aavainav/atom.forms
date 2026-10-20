@@ -50,7 +50,7 @@ describe("FTextAreaField", () => {
     });
 
     it("shows the issue validation found on the field", () => {
-        expect(render({ field: field.setIssueSeverity(RuleIssueSeverity.error) })).toContain("is-invalid");
+        expect(render({ field: field.setIssue({ message: "Required", severity: RuleIssueSeverity.error }) })).toContain("is-invalid");
     });
 
     it("hands its lines and length limit to the text area", () => {

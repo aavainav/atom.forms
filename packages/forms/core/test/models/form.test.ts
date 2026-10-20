@@ -214,6 +214,19 @@ describe("FormModel", () => {
     });
 
     describe("validate", () => {
+        it("marks a field with its first error over any warning, keeping only the message and severity", () => {
+            const field = form.getPages()[0].get<SectionModel>(chargeSection).get<StringFieldModel>(chargeFields.offenseDescription);
+
+            const validated = form.validate(new RuleIssueCollection([
+                { field, section: chargeSection, message: "Check the description", severity: RuleIssueSeverity.warning },
+                { field, section: chargeSection, message: "Description is required", severity: RuleIssueSeverity.error },
+                { field, section: chargeSection, message: "Description is too long", severity: RuleIssueSeverity.error }
+            ]));
+
+            expect(getFieldValue(validated, chargeSection, chargeFields.offenseDescription).getIssue()).toEqual({ message: "Description is required", severity: RuleIssueSeverity.error });
+            expect(getFieldValue(validated, violatorSection, violatorFields.firstName).getIssue()).toBeUndefined();
+        });
+
         it("marks only the fields carrying an issue", async () => {
             let withTwo = await addCitationPage(form);
             withTwo = setFieldValue(withTwo, chargeSection, chargeFields.offenseDescription, "Speeding", 0);

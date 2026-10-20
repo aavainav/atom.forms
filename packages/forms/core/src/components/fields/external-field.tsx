@@ -59,7 +59,7 @@ export default function FExternalField({ border, borderEdges, controller, emptyT
         : isOpen && <span className="f-external-field__empty">{emptyText}</span>;
 
     return (
-        <FFieldControl border={border} borderEdges={borderEdges} height={height} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id}>
+        <FFieldControl border={border} borderEdges={borderEdges} height={height} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id}>
             {isOpen
                 ? <button type="button" id={field.id} className={buildClasses("f-external-field f-external-field--open", issueClass)} disabled={isOpening} onClick={edit}>{picture}</button>
                 : (

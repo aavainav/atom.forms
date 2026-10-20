@@ -1,5 +1,7 @@
 import React from "react";
+import { IFieldIssue } from "../../models/field";
 import { buildClasses } from "../../utils/class-names";
+import { RuleIssueSeverity } from "../../validation/rule-issue";
 import { getMarginStyle, getPaddingStyle, FMarginSize, FPaddingSize, IFMargin, IFPadding } from "../../utils/spacing";
 
 export type FControlBorderEdge = "all" | "top" | "right" | "bottom" | "left";
@@ -20,6 +22,8 @@ interface IFFieldControlProps {
     readonly description?: string;
     /** Exact height in pixels. The control content is stretched to fill this height rather than overflowing it. */
     readonly height?: number;
+    /** What the last check found on the box, said under it; drawn only in the wizard layout, which has room for it. */
+    readonly issue?: IFieldIssue;
     /** Label text displayed above the control. */
     readonly label?: string;
     /** ID of the input the label is associated with, used as the label's htmlFor. */
@@ -59,6 +63,7 @@ export default function FFieldControl({
     borderEdges = "all",
     description,
     height,
+    issue,
     label,
     labelFor,
     labelFontWeight = "normal",
@@ -114,6 +119,11 @@ export default function FFieldControl({
             <div className="f-field-control__content">
                 {children}
             </div>
+            {issue && (
+                <div className={buildClasses("f-field-control__message", `f-field-control__message--${issue.severity === RuleIssueSeverity.error ? "error" : "warning"}`)}>
+                    {issue.message}
+                </div>
+            )}
             {description && (
                 <small className="form-text text-muted d-inline-block">{description}</small>
             )}

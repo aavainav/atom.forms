@@ -61,7 +61,7 @@ export default function FSelectField({
     onChange
 }: IFSelectFieldProps): React.JSX.Element {
     return (
-        <FFieldControl border={border} width={width} height={height} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} borderEdges={borderEdges}>
+        <FFieldControl border={border} width={width} height={height} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} borderEdges={borderEdges}>
             <FFieldSelect
                 id={field.id}
                 disabled={disabled || !field.getIsEnabled()}

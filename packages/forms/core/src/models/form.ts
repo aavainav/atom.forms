@@ -493,16 +493,20 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     public validate(issueCollection: RuleIssueCollection): this {
-        const worst = new Map<IField, RuleIssueSeverity>();
+        const worst = new Map<IField, IRuleIssue>();
 
         // an error outranks a warning on the same field
         for (const issue of issueCollection.getIssues()) {
-            if (worst.get(issue.field) !== RuleIssueSeverity.error) {
-                worst.set(issue.field, issue.severity);
+            if (worst.get(issue.field)?.severity !== RuleIssueSeverity.error) {
+                worst.set(issue.field, issue);
             }
         }
 
-        return this.mapFields(field => field.setIssueSeverity(worst.get(field)));
+        // only what the box shows: the rule issue also holds the field it was raised on, which the field shouldn't keep
+        return this.mapFields(field => {
+            const found = worst.get(field);
+            return field.setIssue(found && { message: found.message, severity: found.severity });
+        });
     }
 
     public dispose(): void {

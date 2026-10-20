@@ -99,7 +99,7 @@ export type { IFormMigration, IMigrationResult } from "./models/form-migration";
 export type { IFormVariant } from "./models/form-variant";
 export type { IPageLink } from "./models/page-link";
 export type { IEntity, IEntityCreateOptions, EntityConstructor } from "./models/entity";
-export type { IExternalContent, IFieldModel, IField, IOptionValue, TValueType } from "./models/field";
+export type { IExternalContent, IFieldIssue, IFieldModel, IField, IOptionValue, TValueType } from "./models/field";
 export type { IExternalField } from "./models/external-field";
 export type { IFieldLocation, IFieldLocator, IFieldPlacement, IFieldTarget } from "./models/field-locator";
 export type { IOptionField } from "./models/option-field";

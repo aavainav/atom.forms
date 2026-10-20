@@ -242,6 +242,29 @@
     min-height: 15rem;
 }
 
+// what the check found on a box, under it; paper keeps its fixed boxes and shows only the glow
+.f-field-control__message,
+.f-field-checkbox__message {
+    display: none;
+}
+
+.f-wizard .f-field-control__message,
+.f-wizard .f-field-checkbox__message {
+    display: block;
+    font-size: 0.875rem;
+    margin-block-start: 0.25rem;
+}
+
+.f-wizard .f-field-control__message--error,
+.f-wizard .f-field-checkbox__message--error {
+    color: var(--f-line-invalid);
+}
+
+.f-wizard .f-field-control__message--warning,
+.f-wizard .f-field-checkbox__message--warning {
+    color: var(--f-line-warning);
+}
+
 // a checkbox or radio gets a larger mark
 .f-wizard .f-field-checkbox__input {
     height: 1.5rem;

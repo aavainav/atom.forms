@@ -23,7 +23,7 @@ describe("withChanges", () => {
     });
 
     it("carries across every property the change does not name", () => {
-        const field = new StringFieldModel(spec).setIssueSeverity(RuleIssueSeverity.error);
+        const field = new StringFieldModel(spec).setIssue({ message: "Required", severity: RuleIssueSeverity.error });
 
         const changed = withChanges(field, { value: "Dana" });
 

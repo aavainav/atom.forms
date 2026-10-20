@@ -22,7 +22,7 @@ interface IFNumberFieldProps {
 /** A numeric write-in box bound directly to a field model. The input hands back a string, so the value is converted on the way out -- a cleared box to null. */
 export default function FNumberField({ field, borderEdges, label, showLabel = true, width, onChange }: IFNumberFieldProps): React.JSX.Element {
     return (
-        <FFieldControl width={width} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} borderEdges={borderEdges}>
+        <FFieldControl width={width} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} borderEdges={borderEdges}>
             <FFieldInput
                 id={field.id}
                 type="number"

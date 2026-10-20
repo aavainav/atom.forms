@@ -33,14 +33,14 @@ describe("FCheckboxField", () => {
     });
 
     it("reflects the field's enabled and error state", () => {
-        const markup = render({ field: field.setIsEnabled(false).setIssueSeverity(RuleIssueSeverity.error) });
+        const markup = render({ field: field.setIsEnabled(false).setIssue({ message: "Required", severity: RuleIssueSeverity.error }) });
 
         expect(markup).toContain("disabled=\"\"");
         expect(markup).toContain("is-invalid");
     });
 
     it("marks a field with only a warning on it as a warning, not an error", () => {
-        const markup = render({ field: field.setIssueSeverity(RuleIssueSeverity.warning) });
+        const markup = render({ field: field.setIssue({ message: "Check this", severity: RuleIssueSeverity.warning }) });
 
         expect(markup).toContain("is-warning");
         expect(markup).not.toContain("is-invalid");
@@ -52,5 +52,13 @@ describe("FCheckboxField", () => {
         act(() => container.querySelector("input")!.click());
 
         expect(onChange).toHaveBeenCalledWith(true);
+    });
+
+    /** Said under the box in the wizard layout, where the theme draws it. */
+    it("says its field's issue under the box", () => {
+        const markup = render({ field: field.setIssue({ message: "Required", severity: RuleIssueSeverity.error }) });
+
+        expect(markup).toContain('<div class="f-field-checkbox__message f-field-checkbox__message--error">Required</div>');
+        expect(render()).not.toContain("f-field-checkbox__message");
     });
 });

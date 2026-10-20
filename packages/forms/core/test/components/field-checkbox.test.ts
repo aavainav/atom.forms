@@ -198,4 +198,10 @@ describe("FFieldCheckbox", () => {
             expect(await send(disabled, "yes")).toBeUndefined();
         });
     });
+
+    it("says what the check found under the box, marked by its severity, and nothing without an issue", () => {
+        expect(render({ issue: { message: "Choose Yes or No", severity: RuleIssueSeverity.error }, label: "Yes" })).toContain('<div class="f-field-checkbox__message f-field-checkbox__message--error">Choose Yes or No</div>');
+        expect(render({ issue: { message: "Check this", severity: RuleIssueSeverity.warning } })).toContain("f-field-checkbox__message--warning");
+        expect(render()).not.toContain("f-field-checkbox__message");
+    });
 });
