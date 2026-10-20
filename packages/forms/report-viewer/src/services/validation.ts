@@ -9,6 +9,8 @@ export interface IValidationService {
     /** An event that is raised when a report has been validated. */
     readonly onShowIssues: IEvent<ReadonlyArray<IRuleIssue>>;
 
+    /** Validates the form the controllers hold and marks the failing fields on the form, showing nothing, then returns what was found. */
+    check(controllers: IControllerManager): RuleIssueCollection;
     /** Shows the specified issues. */
     showIssues(issues: ReadonlyArray<IRuleIssue>): void;
     /** Validates the form the controllers hold, shows what was found and marks the failing fields on the form, then returns what was found. */
@@ -27,15 +29,20 @@ export class ValidationService implements IValidationService {
         this._showIssues.emit(issues);
     }
 
-    validate(controllers: IControllerManager): RuleIssueCollection {
+    check(controllers: IControllerManager): RuleIssueCollection {
         // the rules controller is cached by the manager and reads the current form, so its issues survive edits
         const rulesController = controllers.getRulesController();
         rulesController.validate();
 
         const issueCollection = rulesController.getIssueCollection();
-        this.showIssues(issueCollection.getIssues());
-
         controllers.getFormController().update({ update: form => form.validate(issueCollection) });
+
+        return issueCollection;
+    }
+
+    validate(controllers: IControllerManager): RuleIssueCollection {
+        const issueCollection = this.check(controllers);
+        this.showIssues(issueCollection.getIssues());
 
         return issueCollection;
     }

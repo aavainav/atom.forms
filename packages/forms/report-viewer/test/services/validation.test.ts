@@ -73,4 +73,19 @@ describe("ValidationService", () => {
             expect(form.validate).toHaveBeenCalledWith(issues);
         });
     });
+
+    /** The wizard shows what was found under each box, so a check raises nothing for the panel. */
+    describe("check", () => {
+        it("runs the rules and marks the failing fields, showing nothing", () => {
+            const issues = new RuleIssueCollection([issue]);
+            const { controllers, update } = fakeControllers(issues);
+            const service = new ValidationService();
+            const shown = vi.fn();
+            service.onShowIssues(shown);
+
+            expect(service.check(controllers)).toBe(issues);
+            expect(update).toHaveBeenCalledOnce();
+            expect(shown).not.toHaveBeenCalled();
+        });
+    });
 });

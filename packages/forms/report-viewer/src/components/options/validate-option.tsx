@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { FButton, FIcon, FTooltip } from "@forms/core";
+import { useControllers, FButton, FIcon, FTooltip } from "@forms/core";
 
 import { INotificationService, IReportViewerOptionProps } from "../../services";
 import { IValidationService } from "../../services/validation";
@@ -11,8 +11,11 @@ export const ValidateOption = ({ controllers, title, tooltipPlacement }: IReport
     const notificationService = useService<INotificationService>(INotificationService);
     const validationService = useService<IValidationService>(IValidationService);
 
+    const isWizard = useControllers(controllers, current => current.getLayoutController().layout === "wizard");
+
     const handleValidate = (): void => {
-        const result = validationService.validate(controllers).getIssues();
+        // the wizard shows what was found under each box on the step, so the panel is left for whoever opens it
+        const result = (isWizard ? validationService.check(controllers) : validationService.validate(controllers)).getIssues();
 
         notificationService.showNotification(
             result.length === 0
