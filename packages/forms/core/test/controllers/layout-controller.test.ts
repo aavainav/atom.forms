@@ -3,13 +3,18 @@ import { describe, expect, it, vi } from "vitest";
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { IWizardListStep, IWizardSectionStep, WizardStep } from "../../src/controllers/layout-controller";
 import { DefinitionFactory, defineFields } from "../../src/models/definition-factory";
+import { FieldDefinition } from "../../src/models/field-definition";
+import { FieldModel, TValueType } from "../../src/models/field";
 import { FormModel } from "../../src/models/form";
 import { HiddenFieldModel } from "../../src/models/hidden-field";
 import { PageModel } from "../../src/models/page";
+import { SectionCollection } from "../../src/models/section-collection";
+import { SectionDefinition } from "../../src/models/section-definition";
 import { SectionModel } from "../../src/models/section";
 import { StringFieldModel } from "../../src/models/string-field";
-import { addCitationPage, createTestForm } from "../fixtures/citation-form";
-import { createLinkedForm } from "../fixtures/linked-form";
+import { addCitationPage, chargeFields, chargeSection, createTestForm, violatorFields, violatorSection } from "../fixtures/citation-form";
+import { createLinkedForm, personPage, unitPage } from "../fixtures/linked-form";
+import { createRowsForm, rowFields, rowsDefinition } from "../fixtures/rows-form";
 
 /** A page that doesn't repeat: a section of nothing but a hidden link, then two an officer fills. */
 class LinkOnlyTestForm extends FormModel<any> { }
@@ -24,9 +29,9 @@ const linkSection = DefinitionFactory.section("link", linkOnlyPage, LinkOnlyLink
 const nameSection = DefinitionFactory.section("name", linkOnlyPage, LinkOnlyNameSection);
 const addressSection = DefinitionFactory.section("address", linkOnlyPage, LinkOnlyAddressSection);
 
-defineFields(linkSection, { unitId: { label: "Unit Link", ctor: HiddenFieldModel } });
+const linkFields = defineFields(linkSection, { unitId: { label: "Unit Link", ctor: HiddenFieldModel } });
 defineFields(nameSection, { firstName: { label: "First Name", ctor: StringFieldModel } });
-defineFields(addressSection, { street: { label: "Street", ctor: StringFieldModel } });
+const addressFields = defineFields(addressSection, { street: { label: "Street", ctor: StringFieldModel } });
 
 /** A report's layout controller, its pages reported in the tab order given, or the form's own. */
 async function setup(form?: FormModel<any>, order?: (pageIds: Array<string>) => Array<string>) {
@@ -160,20 +165,101 @@ describe("LayoutController", () => {
         });
     });
 
+    describe("finding where something is shown", () => {
+        /** A box's id on a page of the form, as a navigation names it. */
+        function idOf(form: FormModel<any>, pageIndex: number, section: SectionDefinition<SectionModel>, field: FieldDefinition<FieldModel<TValueType>>): string {
+            return form.getPages()[pageIndex].get<SectionModel>(section).get<FieldModel<TValueType>>(field).id!;
+        }
+
+        it("finds a box on its section's step", async () => {
+            const { layout, manager } = await setup();
+            const form = manager.getFormController().form;
+
+            expect(layout.locate({ fieldId: idOf(form, 0, addressSection, addressFields.street), pageId: form.getPages()[0].id! })).toEqual({ rowIndex: 0, stepIndex: 1 });
+        });
+
+        it("finds a shared section's box on its one step, whichever page the copy is on", async () => {
+            const { layout, manager } = await setup(await addCitationPage(await createTestForm()));
+            const form = manager.getFormController().form;
+
+            expect(layout.locate({ fieldId: idOf(form, 1, violatorSection, violatorFields.firstName), pageId: form.getPages()[1].id! })).toEqual({ rowIndex: 0, stepIndex: 0 });
+        });
+
+        it("finds a box in a list on its entry's step", async () => {
+            const { layout, manager } = await setup(await addCitationPage(await createTestForm()));
+            const form = manager.getFormController().form;
+            const second = form.getPages()[1].id!;
+
+            expect(layout.locate({ fieldId: idOf(form, 1, chargeSection, chargeFields.offenseDescription), pageId: second })).toEqual({ instance: { pageId: second, stepIndex: 0 }, rowIndex: 0, stepIndex: 1 });
+        });
+
+        it("finds a page alone on its first step, even the second page of a pair, inside its entry", async () => {
+            const { layout, manager } = await setup(await createLinkedForm([{ id: "u1", type: "Car" }, { id: "u2", type: "Van" }], [{ name: "Ann", unitId: "u1" }, { name: "Bo", unitId: "u2" }]));
+            const form = manager.getFormController().form;
+            const [, secondPerson] = form.getPagesFor(personPage);
+            const [, secondUnit] = form.getPagesFor(unitPage);
+
+            expect(layout.locate({ pageId: secondUnit.id! })).toEqual({ instance: { pageId: secondPerson.id!, stepIndex: 1 }, rowIndex: 0, stepIndex: 0 });
+        });
+
+        it("finds a row's box on its row", async () => {
+            const { layout, manager } = await setup(await createRowsForm());
+            const form = manager.getFormController().form;
+            const row = form.getPages()[0].get<SectionCollection<SectionModel>>(rowsDefinition).getSections<SectionModel>()[2];
+
+            expect(layout.locate({ fieldId: row.get<FieldModel<TValueType>>(rowFields.name).id!, pageId: form.getPages()[0].id! })).toEqual({ rowIndex: 2, stepIndex: 1 });
+        });
+
+        it("finds nothing for a box no step shows, or one not on the form", async () => {
+            const { layout, manager } = await setup();
+            const form = manager.getFormController().form;
+            const pageId = form.getPages()[0].id!;
+
+            expect(layout.locate({ fieldId: idOf(form, 0, linkSection, linkFields.unitId), pageId })).toBeUndefined();
+            expect(layout.locate({ fieldId: "not-a-box", pageId })).toBeUndefined();
+        });
+
+        it("shows a box on its step, forgetting the review, and asks for the box to be focused until told it was", async () => {
+            const { layout, manager } = await setup();
+            const form = manager.getFormController().form;
+            const fieldId = idOf(form, 0, addressSection, addressFields.street);
+            layout.openFromReview({ rowIndex: 0, stepIndex: 0 });
+
+            layout.showTarget({ fieldId, pageId: form.getPages()[0].id! });
+            expect([layout.stepIndex, layout.isFromReview, layout.focusFieldId]).toEqual([1, false, fieldId]);
+
+            const changed = vi.fn();
+            layout.onChanged(changed);
+            layout.clearFocus();
+            layout.clearFocus();
+            expect(layout.focusFieldId).toBeUndefined();
+            expect(changed).toHaveBeenCalledOnce();
+        });
+
+        it("moves nowhere for a box no step shows", async () => {
+            const { layout, manager } = await setup();
+            const form = manager.getFormController().form;
+
+            layout.showTarget({ fieldId: idOf(form, 0, linkSection, linkFields.unitId), pageId: form.getPages()[0].id! });
+
+            expect([layout.stepIndex, layout.focusFieldId]).toEqual([0, undefined]);
+        });
+    });
+
     describe("a step opened from the review", () => {
         it("opens the step, or a step of an entry of a list, remembering to come back", async () => {
             const { layout } = await setup();
 
-            layout.openFromReview(1);
+            layout.openFromReview({ rowIndex: 0, stepIndex: 1 });
             expect([layout.stepIndex, layout.instance, layout.isFromReview]).toEqual([1, undefined, true]);
 
-            layout.openFromReview(0, { pageId: "a-page", stepIndex: 1 });
+            layout.openFromReview({ instance: { pageId: "a-page", stepIndex: 1 }, rowIndex: 0, stepIndex: 0 });
             expect([layout.stepIndex, layout.instance, layout.isFromReview]).toEqual([0, { pageId: "a-page", stepIndex: 1 }, true]);
         });
 
         it("keeps remembering while an entry is walked", async () => {
             const { layout } = await setup();
-            layout.openFromReview(0, { pageId: "a-page", stepIndex: 0 });
+            layout.openFromReview({ instance: { pageId: "a-page", stepIndex: 0 }, rowIndex: 0, stepIndex: 0 });
 
             layout.editInstance("a-page", 1);
 
@@ -182,7 +268,7 @@ describe("LayoutController", () => {
 
         it("goes back to the review, the last step, forgetting it came from there", async () => {
             const { layout } = await setup();
-            layout.openFromReview(0);
+            layout.openFromReview({ rowIndex: 0, stepIndex: 0 });
 
             layout.backToReview();
 
@@ -193,11 +279,11 @@ describe("LayoutController", () => {
         it("forgets on an ordinary move, even to the step showing, and when disposed", async () => {
             const { layout } = await setup();
 
-            layout.openFromReview(1);
+            layout.openFromReview({ rowIndex: 0, stepIndex: 1 });
             layout.goToStep(1);
             expect(layout.isFromReview).toBe(false);
 
-            layout.openFromReview(1);
+            layout.openFromReview({ rowIndex: 0, stepIndex: 1 });
             layout.dispose();
             expect(layout.isFromReview).toBe(false);
         });

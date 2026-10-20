@@ -161,7 +161,13 @@ core reads an activity. `@forms/audit` records each one as it comes.
   Arriving at the review checks the report (the rules controller, then `form.validate`, as the toolbar's Validate does but
   without its panel; not on a viewable report). A banner says how many errors there are to fix, or Ready (with warnings
   to check); each issue sits on its card, found by its page (`getPageIdForIssue`) and section, with **Fix**, which opens its
-  step (`openFromReview` with the entry's step), its row, and focuses its box. An issue on no step is said under the banner.
+  step, its row, and focuses its box. An issue on no step is said under the banner.
+  **Going to a box works in the wizard too.** `locate(target)` answers an `IWizardLocation` (step, entry step, row) for a
+  page or a box on it, from the form controller's `locator.placements`: a section step on its page, a **shared** section's
+  one step for a copy on any page, the entry step holding it, and the box's row; undefined for one no step shows (a hidden
+  field). `showTarget` moves there and sets `focusFieldId`, which `FWizard` focuses once the step is drawn and clears
+  (`clearFocus`). `FPageCollection` hands a `NavigationController.goTo` to it in the wizard (the validation panel, a
+  restored session), and `openFromReview(location, focusFieldId?)` is the review's Edit and Fix through the same lookup.
   `editInstance`/`closeInstance` open and close an entry. `FWizard` draws it: a section by rendering its whole page and
   hiding every other `data-section-id`, a list through `FWizardList`, whose Add and Remove go through the form controller
   and close with the same blockers and words (`pageChangeReasons`, `withReason` in `page.tsx`) as paper's buttons.

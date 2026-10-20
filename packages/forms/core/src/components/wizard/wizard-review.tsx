@@ -1,6 +1,6 @@
 import React from "react";
 
-import { IWizardInstancePosition, IWizardSectionStep, WizardStep } from "../../controllers/layout-controller";
+import { IWizardLocation, IWizardSectionStep, WizardStep } from "../../controllers/layout-controller";
 import { FieldDefinition } from "../../models/field-definition";
 import { FieldModel, TValueType } from "../../models/field";
 import { FormModel } from "../../models/form";
@@ -13,12 +13,6 @@ import { IRuleIssue, RuleIssueSeverity } from "../../validation/rule-issue";
 import { FButton } from "../button";
 import { FIcon } from "../icon";
 
-/** Where a card's Edit, or an issue's Fix, takes the officer: a step, and the step of an entry within it. */
-export interface IReviewTarget {
-    readonly instance?: IWizardInstancePosition;
-    readonly stepIndex: number;
-}
-
 interface IFWizardReviewProps {
     readonly form: FormModel<any>;
     /** Whether a card can be opened to change it, and its issues fixed; a viewable report is only read. */
@@ -27,10 +21,12 @@ interface IFWizardReviewProps {
     readonly issues: ReadonlyArray<IRuleIssue>;
     readonly steps: ReadonlyArray<WizardStep>;
 
+    /** Where an issue's box is shown in the wizard, which puts it on its card; undefined for one no step shows. */
+    locateIssue(issue: IRuleIssue): IWizardLocation | undefined;
     /** Opens a card's step, or entry, to change it. */
-    onEdit(target: IReviewTarget): void;
+    onEdit(location: IWizardLocation): void;
     /** Opens the step an issue is on, to put it right. */
-    onFix(target: IReviewTarget, issue: IRuleIssue): void;
+    onFix(issue: IRuleIssue): void;
 }
 
 /** One answer on a card: what the box is called and what it holds. */
@@ -43,8 +39,7 @@ interface IReviewAnswer {
 interface IReviewCard {
     readonly answers: Array<IReviewAnswer>;
     readonly key: string;
-    readonly steps: Array<IWizardSectionStep>;
-    readonly target: IReviewTarget;
+    readonly location: IWizardLocation;
     readonly title: string;
 }
 
@@ -66,7 +61,7 @@ function count(amount: number, word: string): string {
 }
 
 /** The report as a whole, a card a step: what each holds, to read through before saving or issuing, what the check found on it, and a way back to any of it. */
-export const FWizardReview = ({ form, isEditable, issues, steps, onEdit, onFix }: IFWizardReviewProps): React.JSX.Element => {
+export const FWizardReview = ({ form, isEditable, issues, steps, locateIssue, onEdit, onFix }: IFWizardReviewProps): React.JSX.Element => {
     /** The answers a section step holds; a collection's rows each named and numbered ("Passenger 2 · First Name"). */
     const answers = (step: IWizardSectionStep): Array<IReviewAnswer> => {
         const page = form.getPages().find(candidate => candidate.id === step.pageId);
@@ -88,38 +83,28 @@ export const FWizardReview = ({ form, isEditable, issues, steps, onEdit, onFix }
     };
 
     const cards: Array<IReviewCard> = steps.flatMap((step, stepIndex): Array<IReviewCard> => step.kind === "section"
-        ? [{ answers: answers(step), key: `step-${stepIndex}`, steps: [step], target: { stepIndex }, title: step.title }]
+        ? [{ answers: answers(step), key: `step-${stepIndex}`, location: { rowIndex: 0, stepIndex }, title: step.title }]
         : step.kind === "list"
             ? step.instances.map(instance => ({
                 answers: instance.steps.flatMap(answers),
                 key: instance.pageId,
-                steps: [...instance.steps],
-                target: { instance: { pageId: instance.pageId, stepIndex: 0 }, stepIndex },
+                location: { instance: { pageId: instance.pageId, stepIndex: 0 }, rowIndex: 0, stepIndex },
                 title: instance.title
             }))
             : []);
 
-    /** Where an issue is put right: the step showing its section on its page, or the step of the entry holding it. */
-    const locate = (issue: IRuleIssue): { readonly card: IReviewCard; readonly target: IReviewTarget } | undefined => {
-        const pageId = form.getPageIdForIssue(issue);
-
-        for (const card of cards) {
-            const inner = card.steps.findIndex(step => step.pageId === pageId && step.section === issue.section);
-
-            if (inner >= 0) {
-                return { card, target: card.target.instance ? { ...card.target, instance: { ...card.target.instance, stepIndex: inner } } : card.target };
-            }
-        }
-
-        return undefined;
+    /** The card an issue goes on: the one whose step, and entry, its box is shown on. */
+    const cardFor = (issue: IRuleIssue): IReviewCard | undefined => {
+        const location = locateIssue(issue);
+        return location && cards.find(card => card.location.stepIndex === location.stepIndex && card.location.instance?.pageId === location.instance?.pageId);
     };
 
-    const located = issues.map(issue => ({ issue, place: locate(issue) }));
+    const located = issues.map(issue => ({ card: cardFor(issue), issue }));
     const errors = issues.filter(issue => issue.severity === RuleIssueSeverity.error).length;
     const warnings = issues.length - errors;
 
     /** An issue as the officer reads it: which box, in which row, and what is wrong, with Fix where it can be put right. */
-    const issueLine = (issue: IRuleIssue, target: IReviewTarget | undefined, key: number) => {
+    const issueLine = (issue: IRuleIssue, canFix: boolean, key: number) => {
         const row = issue.section instanceof SectionCollectionDefinition && issue.sectionOrdinal !== undefined ? `${issue.section.itemTitle} ${issue.sectionOrdinal + 1} · ` : "";
         // most messages name their box already ("Location is required"); one that doesn't is told which
         const names = issue.message.toLowerCase().includes(issue.field.label.toLowerCase());
@@ -129,7 +114,7 @@ export const FWizardReview = ({ form, isEditable, issues, steps, onEdit, onFix }
             <div key={key} className="f-wizard-review__issue">
                 <FIcon icon={isError ? "exclamation-circle" : "exclamation-triangle"} variant={isError ? "danger" : "warning"} />
                 <span className="f-wizard-review__issue-text">{row}{names ? issue.message : `${issue.field.label}: ${issue.message}`}</span>
-                {target && <FButton variant="light" text="Fix" onClick={() => onFix(target, issue)} />}
+                {canFix && <FButton variant="light" text="Fix" onClick={() => onFix(issue)} />}
             </div>
         );
     };
@@ -140,14 +125,14 @@ export const FWizardReview = ({ form, isEditable, issues, steps, onEdit, onFix }
                 <div className={`f-wizard-review__banner f-wizard-review__banner--${errors ? "error" : warnings ? "warning" : "ready"}`}>
                     {errors ? `${count(errors, "error")} to fix` : warnings ? `Ready, with ${count(warnings, "warning")} to check` : "Ready"}
                     {/* an issue on no step is still said, though there is nowhere to fix it */}
-                    {located.filter(({ place }) => !place).map(({ issue }, index) => issueLine(issue, undefined, index))}
+                    {located.filter(({ card }) => !card).map(({ issue }, index) => issueLine(issue, false, index))}
                 </div>
             )}
             {cards.map(card => (
                 <div key={card.key} className="f-wizard-review__card">
                     <div className="f-wizard-review__title">
                         <span>{card.title}</span>
-                        {isEditable && <FButton variant="light" text="Edit" onClick={() => onEdit(card.target)} />}
+                        {isEditable && <FButton variant="light" text="Edit" onClick={() => onEdit(card.location)} />}
                     </div>
                     {card.answers.length
                         ? (
@@ -161,7 +146,7 @@ export const FWizardReview = ({ form, isEditable, issues, steps, onEdit, onFix }
                             </dl>
                         )
                         : <div className="f-wizard-review__empty">Nothing filled in</div>}
-                    {isEditable && located.filter(({ place }) => place?.card === card).map(({ issue, place }, index) => issueLine(issue, place!.target, index))}
+                    {isEditable && located.filter(entry => entry.card === card).map(({ issue }, index) => issueLine(issue, true, index))}
                 </div>
             ))}
         </div>

@@ -205,6 +205,7 @@ export type {
     IWizardInstance,
     IWizardInstancePosition,
     IWizardListStep,
+    IWizardLocation,
     IWizardReviewStep,
     IWizardSectionStep,
     IPageBinding, 

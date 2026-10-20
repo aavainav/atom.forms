@@ -10,7 +10,7 @@ import { IRuleIssue } from "../../validation/rule-issue";
 import { FButton } from "../button";
 import { pageChangeReasons } from "../page/page";
 import { FWizardList } from "./wizard-list";
-import { IReviewTarget, FWizardReview } from "./wizard-review";
+import { FWizardReview } from "./wizard-review";
 
 interface IFWizardProps {
     readonly controllers: IControllerManager;
@@ -32,15 +32,17 @@ const sameSteps = (previous: ReadonlyArray<WizardStep>, next: ReadonlyArray<Wiza
 /** The wizard layout: the report a section at a time, with Back and Next; a repeating page is a list of entries to fill in one at a time. */
 export default function FWizard({ controllers, renderPage }: IFWizardProps): React.JSX.Element | null {
     const formController = controllers.getFormController();
-    const form = useForm(formController);
-    const steps = useControllers(controllers, current => current.getLayoutController().getSteps(), sameSteps);
-    const stepIndex = useControllers(controllers, current => current.getLayoutController().stepIndex);
-    const instance = useControllers(controllers, current => current.getLayoutController().instance);
+    const layout = controllers.getLayoutController();
+
     const addEntry = useControllers(controllers, current => current.getLayoutController().addEntry);
-    const rowIndex = useControllers(controllers, current => current.getLayoutController().rowIndex);
+    const focusFieldId = useControllers(controllers, current => current.getLayoutController().focusFieldId);
+    const form = useForm(formController);
+    const instance = useControllers(controllers, current => current.getLayoutController().instance);
     const isFromReview = useControllers(controllers, current => current.getLayoutController().isFromReview);
     const issues = useControllers(controllers, current => current.getRulesController().getIssueCollection());
-    const layout = controllers.getLayoutController();
+    const rowIndex = useControllers(controllers, current => current.getLayoutController().rowIndex);
+    const stepIndex = useControllers(controllers, current => current.getLayoutController().stepIndex);
+    const steps = useControllers(controllers, current => current.getLayoutController().getSteps(), sameSteps);
 
     const index = Math.min(stepIndex, steps.length - 1);
     const step = steps[index];
@@ -75,15 +77,13 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
         formController.update({ update: current => current.validate(rules.getIssueCollection()) });
     }, [index]);
 
-    // the box a Fix asked for, focused once its step is drawn
-    const pendingFocus = React.useRef<string>(undefined);
-
+    // the box a move asked for, focused once its step is drawn
     React.useEffect(() => {
-        if (pendingFocus.current) {
-            document.getElementById(pendingFocus.current)?.focus();
-            pendingFocus.current = undefined;
+        if (focusFieldId) {
+            document.getElementById(focusFieldId)?.focus();
+            layout.clearFocus();
         }
-    }, [index, instance?.pageId, instance?.stepIndex, rowIndex]);
+    }, [focusFieldId, index, instance?.pageId, instance?.stepIndex, rowIndex]);
 
     if (!step) {
         return null;
@@ -100,12 +100,14 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
     const reason = (blocker?: PageChangeBlocker) => blocker && pageChangeReasons[blocker];
     const go = (next: number): void => layout.goToStep(next);
 
-    const fix = (target: IReviewTarget, issue: IRuleIssue): void => {
-        pendingFocus.current = issue.field.id;
-        layout.openFromReview(target.stepIndex, target.instance);
+    /** Where an issue's box is shown, by the page the check found it on. */
+    const locateIssue = (issue: IRuleIssue) => layout.locate({ fieldId: issue.field.id, pageId: form.getPageIdForIssue(issue) ?? "" });
 
-        if (issue.sectionOrdinal !== undefined) {
-            layout.goToRow(issue.sectionOrdinal);
+    const fix = (issue: IRuleIssue): void => {
+        const location = locateIssue(issue);
+
+        if (location) {
+            layout.openFromReview(location, issue.field.id);
         }
     };
 
@@ -157,7 +159,8 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
                             isEditable={form.mode === "editable"}
                             issues={form.mode === "editable" ? issues.getIssues() : []}
                             steps={steps}
-                            onEdit={target => layout.openFromReview(target.stepIndex, target.instance)}
+                            locateIssue={locateIssue}
+                            onEdit={location => layout.openFromReview(location)}
                             onFix={fix} />
                         : <FWizardList
                         addDisabledReason={reason(form.getAddPageBlocker(list!.pageDefinition)) ?? addEntry?.getDisabledReason(list!)}

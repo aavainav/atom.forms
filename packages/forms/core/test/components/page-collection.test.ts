@@ -8,10 +8,12 @@ import { ActivityEventArgs } from "../../src/controllers/controller-activity";
 import { IControllerManager, ControllerManager } from "../../src/controllers/controller-manager";
 import { IPageBinding } from "../../src/controllers/form-controller";
 import { FormMode, FormStatus } from "../../src/models/form";
+import { FieldModel, TValueType } from "../../src/models/field";
 import { PageModel } from "../../src/models/page";
+import { SectionModel } from "../../src/models/section";
 import { PageDefinition } from "../../src/models/page-definition";
 import { StringFieldModel } from "../../src/models/string-field";
-import { addCitationPage, citationPage, createTestForm, TestCitationForm } from "../fixtures/citation-form";
+import { addCitationPage, chargeFields, chargeSection, citationPage, createTestForm, TestCitationForm } from "../fixtures/citation-form";
 import { createLinkedForm, personFields, personPage, unitFields, unitPage, LinkedTestForm } from "../fixtures/linked-form";
 
 interface IMountOptions {
@@ -325,6 +327,25 @@ describe("FPageCollection", () => {
 
             expect(container.querySelector(".f-wizard")).not.toBeNull();
             expect(container.querySelector(".nav-tabs")).toBeNull();
+        });
+
+        /** The validation panel, and putting the officer back where they were, both go to a box by its page and id. */
+        it("takes the officer to a box on its own step, and puts them in it", async () => {
+            const { controllers, pageIds } = await mount({ form: await addCitationPage(await createTestForm()) });
+            act(() => controllers.getLayoutController().setLayout("wizard"));
+            const second = pageIds()[1];
+            const fieldId = controllers.getFormController().form.getPages()[1].get<SectionModel>(chargeSection).get<FieldModel<TValueType>>(chargeFields.offenseDescription).id!;
+            const box = document.createElement("input");
+            box.id = fieldId;
+            document.body.append(box);
+
+            act(() => controllers.getNavigationController().goTo({ fieldId, pageId: second }));
+
+            const layout = controllers.getLayoutController();
+            expect([layout.stepIndex, layout.instance]).toEqual([1, { pageId: second, stepIndex: 0 }]);
+            expect(document.activeElement).toBe(box);
+            expect(controllers.getNavigationController().target).toBeUndefined();
+            box.remove();
         });
 
         it("still prints on paper", async () => {

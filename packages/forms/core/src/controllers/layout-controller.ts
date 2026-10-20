@@ -1,5 +1,6 @@
 import { IController, Controller, ControllerKey } from "./controller";
 import { RegisterController } from "./controller-registry";
+import { INavigationTarget } from "./navigation-controller";
 
 import { FieldDefinition } from "../models/field-definition";
 import { HiddenFieldModel } from "../models/hidden-field";
@@ -20,9 +21,21 @@ export interface IWizardAddEntry {
     getDisabledReason(step: IWizardListStep): string | undefined;
 }
 
+/** Where something on the form is shown in the wizard: a step, the step of an entry within it, and the row of a collection. */
+export interface IWizardLocation {
+    /** The entry, and its step, when the place is inside a list step; undefined for a section step. */
+    readonly instance?: IWizardInstancePosition;
+    /** The row of a section collection, counting from zero; 0 for an ordinary section. */
+    readonly rowIndex: number;
+    /** The step, counting from zero. */
+    readonly stepIndex: number;
+}
+
 /** The entry being filled in from a list step, and the step of it showing. */
 export interface IWizardInstancePosition {
+    /** The page the entry is known by, its lead page. */
     readonly pageId: string;
+    /** The step of the entry showing, counting from zero. */
     readonly stepIndex: number;
 }
 
@@ -30,32 +43,41 @@ export interface IWizardInstancePosition {
 export interface IWizardInstance {
     /** The page the entry is removed by; a paired partner goes with it. */
     readonly pageId: string;
+    /** The steps that fill the entry in, its pages' sections that differ between entries. */
     readonly steps: ReadonlyArray<IWizardSectionStep>;
-    /** Such as "Person 2 · Unit 2". */
+    /** What the entry is called, such as "Violation 2" or "Person 2 · Unit 2". */
     readonly title: string;
 }
 
 /** A step listing a repeating page's entries, to add, remove, or fill in one at a time. */
 export interface IWizardListStep {
+    /** The entries, one for each page of the repeating page, with any page paired with it. */
     readonly instances: ReadonlyArray<IWizardInstance>;
+    /** Marks a list step. */
     readonly kind: "list";
     /** The page added and removed from the list: the one leading a pair. */
     readonly pageDefinition: PageDefinition;
-    /** Such as "Person & Unit". */
+    /** What the list is called, such as "Violation" or "Person & Unit". */
     readonly title: string;
 }
 
 /** The last step: the report as a whole, to check before saving or issuing. */
 export interface IWizardReviewStep {
+    /** Marks the review step. */
     readonly kind: "review";
+    /** What the step is called: "Review". */
     readonly title: string;
 }
 
 /** A step showing one section of one page. */
 export interface IWizardSectionStep {
+    /** Marks a section step. */
     readonly kind: "section";
+    /** The page the section is drawn on. */
     readonly pageId: string;
+    /** The section, or section collection, the step shows. */
     readonly section: SectionDefinition | SectionCollectionDefinition;
+    /** What the step is called: the section's title. */
     readonly title: string;
 }
 
@@ -68,6 +90,8 @@ export type WizardStepKind = WizardStep["kind"];
 export interface ILayoutController extends IController {
     /** What takes over a list's Add, set by the host; undefined adds a blank page. */
     readonly addEntry?: IWizardAddEntry;
+    /** The box to put the officer in once its step is drawn, which the wizard focuses and clears. */
+    readonly focusFieldId?: string;
     /** The entry being filled in from a list step; undefined while a list or a section step shows. */
     readonly instance?: IWizardInstancePosition;
     /** Whether the step showing was opened from the review step, which it offers to go back to in place of moving on. */
@@ -80,6 +104,8 @@ export interface ILayoutController extends IController {
 
     /** Goes back to the review step from one opened from it. */
     backToReview(): void;
+    /** Clears the box to focus, once the wizard has put the officer in it. */
+    clearFocus(): void;
     /** Goes back from an entry to its list. */
     closeInstance(): void;
     /** Opens an entry of the list step showing, at one of its steps. */
@@ -90,18 +116,23 @@ export interface ILayoutController extends IController {
     goToRow(index: number): void;
     /** Shows the step at the position, held to the steps there are, and closes any entry. */
     goToStep(index: number): void;
-    /** Opens a step, or a step of an entry of a list step, from the review step, remembering to come back. */
-    openFromReview(stepIndex: number, instance?: IWizardInstancePosition): void;
+    /** Where a page, or a box on it, is shown in the wizard; undefined for one no step shows. */
+    locate(target: INavigationTarget): IWizardLocation | undefined;
+    /** Opens a place from the review step, remembering to come back, and puts the officer in the box given. */
+    openFromReview(location: IWizardLocation, focusFieldId?: string): void;
     /** Sets what takes over a list's Add, or clears it. */
     setAddEntry(addEntry: IWizardAddEntry | undefined): void;
     /** Lays the report out as given. */
     setLayout(layout: FormLayout): void;
+    /** Shows a page, or a box on it, on its step, and puts the officer in the box; nothing moves for one no step shows. */
+    showTarget(target: INavigationTarget): void;
 }
 
 /** Holds a report's layout, and the wizard's step. */
 @RegisterController(ControllerKey.layout)
 export class LayoutController extends Controller implements ILayoutController {
     private _addEntry?: IWizardAddEntry;
+    private _focusFieldId?: string;
     private _instance?: IWizardInstancePosition;
     private _isFromReview = false;
     private _layout: FormLayout = "paper";
@@ -110,6 +141,10 @@ export class LayoutController extends Controller implements ILayoutController {
 
     get addEntry(): IWizardAddEntry | undefined {
         return this._addEntry;
+    }
+
+    get focusFieldId(): string | undefined {
+        return this._focusFieldId;
     }
 
     get instance(): IWizardInstancePosition | undefined {
@@ -134,6 +169,13 @@ export class LayoutController extends Controller implements ILayoutController {
 
     backToReview(): void {
         this.goToStep(this.getSteps().length - 1);
+    }
+
+    clearFocus(): void {
+        if (this._focusFieldId) {
+            this._focusFieldId = undefined;
+            this.emitChanged();
+        }
     }
 
     closeInstance(): void {
@@ -207,12 +249,41 @@ export class LayoutController extends Controller implements ILayoutController {
         }
     }
 
-    openFromReview(stepIndex: number, instance?: IWizardInstancePosition): void {
-        this._stepIndex = stepIndex;
-        this._instance = instance;
-        this._isFromReview = true;
-        this._rowIndex = 0;
-        this.emitChanged();
+    locate(target: INavigationTarget): IWizardLocation | undefined {
+        const placement = target.fieldId ? this.manager.getFormController().locator.placements.get(target.fieldId) : undefined;
+
+        if (target.fieldId && !placement) {
+            return undefined;
+        }
+
+        const section = placement?.definition.getSectionDefinition();
+        const pageId = placement?.pageId ?? target.pageId;
+        const rowIndex = section instanceof SectionCollectionDefinition ? placement!.sectionOrdinal : 0;
+
+        // a shared section holds the same on every page, so its one step shows a copy on any of them
+        const shows = (step: IWizardSectionStep): boolean => section
+            ? step.section === section && (step.pageId === pageId || section.isShared)
+            : step.pageId === pageId;
+
+        for (const [stepIndex, step] of this.getSteps().entries()) {
+            if (step.kind === "section" && shows(step)) {
+                return { rowIndex, stepIndex };
+            }
+
+            for (const instance of step.kind === "list" ? step.instances : []) {
+                const inner = instance.steps.findIndex(shows);
+
+                if (inner >= 0) {
+                    return { instance: { pageId: instance.pageId, stepIndex: inner }, rowIndex, stepIndex };
+                }
+            }
+        }
+
+        return undefined;
+    }
+
+    openFromReview(location: IWizardLocation, focusFieldId?: string): void {
+        this.moveTo(location, true, focusFieldId);
     }
 
     setAddEntry(addEntry: IWizardAddEntry | undefined): void {
@@ -229,8 +300,17 @@ export class LayoutController extends Controller implements ILayoutController {
         }
     }
 
+    showTarget(target: INavigationTarget): void {
+        const location = this.locate(target);
+
+        if (location) {
+            this.moveTo(location, false, target.fieldId);
+        }
+    }
+
     public dispose(): void {
         this._addEntry = undefined;
+        this._focusFieldId = undefined;
         this._instance = undefined;
         this._isFromReview = false;
         this._layout = "paper";
@@ -241,6 +321,16 @@ export class LayoutController extends Controller implements ILayoutController {
     /** The paired link the definition is an end of, if any. */
     private findPairedLink(definition: PageDefinition): IPageLink | undefined {
         return this.manager.getFormController().form.pageLinks.find(link => link.isPaired && [link.from.getPageDefinition(), link.to.getPageDefinition()].includes(definition));
+    }
+
+    /** Moves to a place in one change, remembering whether it came from the review, and which box to put the officer in. */
+    private moveTo(location: IWizardLocation, isFromReview: boolean, focusFieldId?: string): void {
+        this._focusFieldId = focusFieldId;
+        this._instance = location.instance;
+        this._isFromReview = isFromReview;
+        this._rowIndex = location.rowIndex;
+        this._stepIndex = location.stepIndex;
+        this.emitChanged();
     }
 
     /** The list of a repeating page's entries: named by the one section that differs between pages, when there is one

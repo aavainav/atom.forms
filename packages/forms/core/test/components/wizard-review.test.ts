@@ -23,7 +23,9 @@ function review(form: FormModel<any>, isEditable = true, issues: ReadonlyArray<I
 
     const onEdit = vi.fn();
     const onFix = vi.fn();
-    const { container } = mount(createElement(FWizardReview, { form, isEditable, issues, steps: controllers.getLayoutController().getSteps(), onEdit, onFix }));
+    const layout = controllers.getLayoutController();
+    const locateIssue = (issue: IRuleIssue) => layout.locate({ fieldId: issue.field.id, pageId: form.getPageIdForIssue(issue) ?? "" });
+    const { container } = mount(createElement(FWizardReview, { form, isEditable, issues, steps: layout.getSteps(), locateIssue, onEdit, onFix }));
 
     const cards = () => Array.from(container.querySelectorAll(".f-wizard-review__card"), card => ({
         answers: Array.from(card.querySelectorAll("dt"), term => `${term.textContent}: ${term.nextElementSibling!.textContent}`),
@@ -80,7 +82,7 @@ describe("FWizardReview", () => {
         act(() => cards()[0].edit!.click());
         act(() => cards()[2].edit!.click());
 
-        expect(onEdit.mock.calls).toEqual([[{ stepIndex: 0 }], [{ instance: { pageId: form.getPages()[1].id, stepIndex: 0 }, stepIndex: 1 }]]);
+        expect(onEdit.mock.calls).toEqual([[{ rowIndex: 0, stepIndex: 0 }], [{ instance: { pageId: form.getPages()[1].id, stepIndex: 0 }, rowIndex: 0, stepIndex: 1 }]]);
     });
 
     it("offers no Edit on a report that is only read", async () => {
@@ -129,14 +131,14 @@ describe("FWizardReview", () => {
             expect(rows.issues).toEqual(["Rows 2 · Name: Required"]);
         });
 
-        it("hands Fix the step of the entry the issue is on, and the issue", async () => {
+        it("hands Fix the issue, to be put right where its box is", async () => {
             const form = await addCitationPage(await createTestForm());
             const issue = issueOn(form, 1, chargeSection, chargeFields.offenseDescription);
             const { fixes, onFix } = review(form, true, [issue]);
 
             act(() => fixes()[0].click());
 
-            expect(onFix).toHaveBeenCalledWith({ instance: { pageId: form.getPages()[1].id, stepIndex: 0 }, stepIndex: 1 }, issue);
+            expect(onFix).toHaveBeenCalledWith(issue);
         });
 
         it("still says an issue that is on no step, under the banner, with nowhere to fix it", async () => {

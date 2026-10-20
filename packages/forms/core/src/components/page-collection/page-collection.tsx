@@ -157,14 +157,17 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
         // keeps the tab active once the target is cleared below, rather than snapping back to whatever was active before
         setActiveId(navigationTarget.pageId);
 
-        if (navigationTarget.fieldId) {
+        // the wizard shows it on its own step; on paper the page's tab does, and the box is scrolled to
+        if (layout === "wizard") {
+            controllers.getLayoutController().showTarget(navigationTarget);
+        } else if (navigationTarget.fieldId) {
             const field = document.getElementById(navigationTarget.fieldId);
             field?.scrollIntoView({ block: "center" });
             field?.focus();
         }
 
         navigationController.clear();
-    }, [navigationController, navigationTarget]);
+    }, [controllers, layout, navigationController, navigationTarget]);
 
     if (printState) {
         // rendered flat so a print has every page at once; add and delete stay with the tabs. it is for paper, so it is
