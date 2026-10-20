@@ -1,19 +1,27 @@
 // the wizard layout: a section at a time, a column of full-width boxes, for a finger on a small screen
 // the step's section, boxed and headed by its title
 .f-wizard__step {
-    border: 1px solid var(--f-border-color);
+    // the box looks like a list group: its border and corners, a header band at the top, and a small shadow
+    --f-wizard-step-padding: 1rem;
+    background-color: var(--bs-body-bg);
+    border: var(--bs-border-width) solid var(--bs-border-color);
     border-radius: var(--bs-border-radius);
+    box-shadow: var(--bs-box-shadow-sm);
     margin-block-start: 0.5rem;
     // the last box's own gap closes the bottom
-    padding: 1rem 1rem 0;
+    padding: 0 var(--f-wizard-step-padding);
 }
 
 .f-wizard__heading {
-    border-bottom: 1px solid var(--f-border-color);
-    font-size: 0.875rem;
-    font-weight: bold;
-    margin-block-end: 1rem;
-    padding-block-end: 0.25rem;
+    // the band reaches the box's edges and fills its top corners, as a list group's heading row does
+    background-color: var(--bs-tertiary-bg);
+    border-bottom: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: calc(var(--bs-border-radius) - var(--bs-border-width)) calc(var(--bs-border-radius) - var(--bs-border-width)) 0 0;
+    color: var(--bs-secondary-color);
+    font-size: 0.875em;
+    font-weight: 600;
+    margin: 0 calc(-1 * var(--f-wizard-step-padding)) 1rem;
+    padding: 0.5rem var(--f-wizard-step-padding);
     text-transform: uppercase;
 }
 
@@ -136,7 +144,7 @@
 // a phone keeps the box but gives the fields its width back
 @media (max-width: 575.98px) {
     .f-wizard__step {
-        padding-inline: 0.75rem;
+        --f-wizard-step-padding: 0.75rem;
     }
 }
 

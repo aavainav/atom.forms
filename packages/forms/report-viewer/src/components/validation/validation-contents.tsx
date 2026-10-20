@@ -61,7 +61,7 @@ export function ValidationContents({ controllers, issues, onClose }: IValidation
                             <p id="validation-summary" className="small text-muted">{describeCounts(issues)}</p>
                             {toGroups(issues, form).map(({ heading, issues: members }) => (
                                 <div className="mb-2" key={heading}>
-                                    <FListGroup>
+                                    <FListGroup shadow>
                                         <FListGroupHeading>{heading} ({members.length})</FListGroupHeading>
                                         {members.map((issue, index) => (
                                             <ValidationErrorEntry key={index} controllers={controllers} issue={issue} />

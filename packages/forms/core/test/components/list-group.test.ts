@@ -31,4 +31,9 @@ describe("FListGroup", () => {
         expect(markup).not.toContain("borderless");
         expect(markup).not.toContain("flush");
     });
+
+    it("casts a small shadow when told to, and none by default", () => {
+        expect(render({ shadow: true })).toContain("list-group shadow-sm");
+        expect(render()).not.toContain("shadow");
+    });
 });

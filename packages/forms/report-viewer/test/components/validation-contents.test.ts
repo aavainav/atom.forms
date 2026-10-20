@@ -33,7 +33,7 @@ describe("ValidationContents", () => {
     it("groups the issues under one heading per page and section, in the order they were raised, with a count", () => {
         const container = mount([firstName, routeType, lastName, unusual]);
 
-        expect(container.querySelectorAll(".list-group")).toHaveLength(2);
+        expect(container.querySelectorAll(".list-group.shadow-sm")).toHaveLength(2);
         expect(listed(container)).toEqual([
             "Record Page · Person Section (2)", "First Name", "Last Name",
             "Record Page · Route Section (2)", "RT. Type", "RT. # / Name"
