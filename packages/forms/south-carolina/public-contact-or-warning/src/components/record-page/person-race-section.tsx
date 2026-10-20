@@ -19,7 +19,7 @@ export const PersonRaceSection = ({ binding }: IPersonRaceSectionProps): React.J
     const loadRaceOptions = useCallback(() => publicContactOrWarningService.getRaceOptions(), [publicContactOrWarningService]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal" height={44}>
                 <FSelectField
                     field={section.getRace()}

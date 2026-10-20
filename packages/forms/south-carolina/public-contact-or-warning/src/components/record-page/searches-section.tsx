@@ -1,5 +1,5 @@
 import React from "react";
-import { ISectionBinding, FCheckboxField, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import { ISectionBinding, FCheckboxField, FFormStackPanel, FSection, FShowIn, FTextField } from "@forms/core";
 
 import { SearchesSectionModel } from "../../models/record-page/searches-section";
 
@@ -31,10 +31,12 @@ export const SearchesSection = ({ binding }: ISearchesSectionProps): React.JSX.E
     const basisOtherSpecify = section.getBasisOtherSpecify();
 
     return (
-        <FSection>
-            <div className="text-center">
-                <h6 className="fw-bold mb-0">SEARCHES (CHECK ALL THAT APPLY)</h6>
-            </div>
+        <FSection binding={binding}>
+            <FShowIn layout="paper">
+                <div className="text-center">
+                    <h6 className="fw-bold mb-0">SEARCHES (CHECK ALL THAT APPLY)</h6>
+                </div>
+            </FShowIn>
             
             <FFormStackPanel direction="horizontal">
                 <div className="w-100 ps-2">

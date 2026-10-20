@@ -13,7 +13,7 @@ export const LatitudeLongitudeSection = ({ binding }: ILatitudeLongitudeSectionP
     const section = binding.get();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="vertical">
                 <FFormStackPanel direction="horizontal">
                     <FBorder borderEdges={["left", "top"]} height={22} width={100}>

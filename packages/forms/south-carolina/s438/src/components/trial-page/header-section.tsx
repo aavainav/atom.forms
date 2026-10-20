@@ -13,7 +13,7 @@ export default function TrialHeaderSection({ binding }: ITrialHeaderSectionProps
     const section = binding.get();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FCheckboxField field={section.getVoid()} onChange={(checked) => binding.setValue(section.void, checked)} />
             <FFormStackPanel direction="horizontal">
                 <FTextField field={section.getNotes()} width={588} borderEdges={[]} onChange={(value) => binding.setValue(section.notes, value)} />

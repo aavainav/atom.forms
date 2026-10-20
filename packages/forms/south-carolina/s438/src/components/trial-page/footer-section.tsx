@@ -13,7 +13,7 @@ export default function TrialFooterSection({ binding }: ITrialFooterSectionProps
     const section = binding.get();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <FBorder width={294} borderEdges="all">
                     <FLabel fontSize="6"><span className="fw-bold">Electronic Copy - Trial</span></FLabel>

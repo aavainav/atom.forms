@@ -146,14 +146,14 @@ export class PublicContactOrWarningFormSchema extends Schema implements IPublicC
 
     readonly recordPage: PageDefinition<RecordPageModel> = DefinitionFactory.page<RecordPageModel>("record-page", this.formDefinition, RecordPageModel);
 
-    readonly agencySection: SectionDefinition<AgencySectionModel> = DefinitionFactory.section<AgencySectionModel>("agency-section", this.recordPage, AgencySectionModel);
+    readonly agencySection: SectionDefinition<AgencySectionModel> = DefinitionFactory.section<AgencySectionModel>("agency-section", this.recordPage, AgencySectionModel, { title: "Agency" });
     readonly agencyFields = defineFields(this.agencySection, {
         agencyName: { label: "Agency Name", ctor: StringFieldModel },
         agencyCity: { label: "City", ctor: StringFieldModel },
         agencyCounty: { label: "County Of", ctor: OptionFieldModel, dictationNames: ["agency county"] }
     });
 
-    readonly personSection: SectionDefinition<PersonSectionModel> = DefinitionFactory.section<PersonSectionModel>("person-section", this.recordPage, PersonSectionModel);
+    readonly personSection: SectionDefinition<PersonSectionModel> = DefinitionFactory.section<PersonSectionModel>("person-section", this.recordPage, PersonSectionModel, { title: "Person" });
     readonly personFields = defineFields(this.personSection, {
         personFirstName: { label: "First Name", ctor: StringFieldModel },
         personMiddleInitial: { label: "M.I.", ctor: StringFieldModel, dictationNames: ["middle initial"] },
@@ -168,13 +168,13 @@ export class PublicContactOrWarningFormSchema extends Schema implements IPublicC
         personLongitude: { label: "", ctor: StringFieldModel, dictationNames: ["longitude"] }
     });
 
-    readonly routeSection: SectionDefinition<RouteSectionModel> = DefinitionFactory.section<RouteSectionModel>("route-section", this.recordPage, RouteSectionModel);
+    readonly routeSection: SectionDefinition<RouteSectionModel> = DefinitionFactory.section<RouteSectionModel>("route-section", this.recordPage, RouteSectionModel, { title: "Route" });
     readonly routeFields = defineFields(this.routeSection, {
         routeType: { label: "RT. Type", ctor: StringFieldModel, dictationNames: ["route type"] },
         routeNumberOrName: { label: "RT. # / Name", ctor: StringFieldModel, dictationNames: ["route", "route name", "route number"] }
     });
 
-    readonly stopSection: SectionDefinition<StopSectionModel> = DefinitionFactory.section<StopSectionModel>("stop-section", this.recordPage, StopSectionModel);
+    readonly stopSection: SectionDefinition<StopSectionModel> = DefinitionFactory.section<StopSectionModel>("stop-section", this.recordPage, StopSectionModel, { title: "Stop" });
     readonly stopFields = defineFields(this.stopSection, {
         stopCounty: { label: "CTY", ctor: OptionFieldModel, dictationNames: ["county"] },
         stopDate: { label: "Date", ctor: StringFieldModel },
@@ -182,7 +182,7 @@ export class PublicContactOrWarningFormSchema extends Schema implements IPublicC
         stopCadCallNumber: { label: "CAD Call Number", ctor: StringFieldModel, dictationNames: ["call number", "cad"] }
     });
 
-    readonly vehicleSection: SectionDefinition<VehicleSectionModel> = DefinitionFactory.section<VehicleSectionModel>("vehicle-section", this.recordPage, VehicleSectionModel);
+    readonly vehicleSection: SectionDefinition<VehicleSectionModel> = DefinitionFactory.section<VehicleSectionModel>("vehicle-section", this.recordPage, VehicleSectionModel, { title: "Vehicle" });
     readonly vehicleFields = defineFields(this.vehicleSection, {
         vehicleLicenseNumber: { label: "Veh. License No.", ctor: StringFieldModel, dictationNames: ["plate", "tag", "vehicle license"] },
         vehicleState: { label: "State", ctor: OptionFieldModel, dictationNames: ["plate state", "vehicle state"] },
@@ -192,14 +192,14 @@ export class PublicContactOrWarningFormSchema extends Schema implements IPublicC
         vehicleCmv: { label: "CMV", ctor: BooleanFieldModel, dictationNames: ["commercial vehicle", "commercial"] }
     });
 
-    readonly officerSection: SectionDefinition<OfficerSectionModel> = DefinitionFactory.section<OfficerSectionModel>("officer-section", this.recordPage, OfficerSectionModel);
+    readonly officerSection: SectionDefinition<OfficerSectionModel> = DefinitionFactory.section<OfficerSectionModel>("officer-section", this.recordPage, OfficerSectionModel, { title: "Officer" });
     readonly officerFields = defineFields(this.officerSection, {
         officerIssuedBy: { label: "Issued By", ctor: StringFieldModel, dictationNames: ["officer"] },
         officerRank: { label: "Rank", ctor: StringFieldModel },
         officerScCjaNumber: { label: "SC CJA #", ctor: StringFieldModel, dictationNames: ["cja", "cja number"] }
     });
 
-    readonly natureOfContactSection: SectionDefinition<NatureOfContactSectionModel> = DefinitionFactory.section<NatureOfContactSectionModel>("nature-of-contact-section", this.recordPage, NatureOfContactSectionModel, { dictationName: "nature" });
+    readonly natureOfContactSection: SectionDefinition<NatureOfContactSectionModel> = DefinitionFactory.section<NatureOfContactSectionModel>("nature-of-contact-section", this.recordPage, NatureOfContactSectionModel, { dictationName: "nature", title: "Nature of Contact" });
     readonly natureOfContactFields = defineFields(this.natureOfContactSection, {
         natureSpeeding: { label: "Speeding", ctor: BooleanFieldModel },
         natureContactOnly: { label: "Contact Only", ctor: BooleanFieldModel },
@@ -225,7 +225,7 @@ export class PublicContactOrWarningFormSchema extends Schema implements IPublicC
         natureOtherSpecify: { label: "", ctor: StringFieldModel, dictationNames: ["specify"] }
     });
 
-    readonly primaryReasonSection: SectionDefinition<PrimaryReasonSectionModel> = DefinitionFactory.section<PrimaryReasonSectionModel>("primary-reason-section", this.recordPage, PrimaryReasonSectionModel, { dictationName: "reason" });
+    readonly primaryReasonSection: SectionDefinition<PrimaryReasonSectionModel> = DefinitionFactory.section<PrimaryReasonSectionModel>("primary-reason-section", this.recordPage, PrimaryReasonSectionModel, { dictationName: "reason", title: "Primary Reason" });
     readonly primaryReasonFields = defineFields(this.primaryReasonSection, {
         primaryReasonMovingViolation: { label: "Moving Violation", ctor: BooleanFieldModel },
         primaryReasonNonMovingViolation: { label: "Non-Moving Violation", ctor: BooleanFieldModel },
@@ -237,7 +237,7 @@ export class PublicContactOrWarningFormSchema extends Schema implements IPublicC
         primaryReasonOtherSpecify: { label: "", ctor: StringFieldModel, dictationNames: ["specify"] }
     });
 
-    readonly searchesSection: SectionDefinition<SearchesSectionModel> = DefinitionFactory.section<SearchesSectionModel>("searches-section", this.recordPage, SearchesSectionModel, { dictationName: "search" });
+    readonly searchesSection: SectionDefinition<SearchesSectionModel> = DefinitionFactory.section<SearchesSectionModel>("searches-section", this.recordPage, SearchesSectionModel, { dictationName: "search", title: "Searches" });
     readonly searchesFields = defineFields(this.searchesSection, {
         searchesOfDriver: { label: "Of Driver", ctor: BooleanFieldModel },
         searchesOfPedestrian: { label: "Of Pedestrian", ctor: BooleanFieldModel },

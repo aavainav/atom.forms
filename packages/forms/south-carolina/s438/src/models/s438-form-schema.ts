@@ -299,7 +299,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
 
     readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.frontPage, HeaderSectionModel, { isShared: true });
 
-    readonly violatorSection: SectionDefinition<ViolatorSectionModel> = DefinitionFactory.section<ViolatorSectionModel>("violator-section", this.frontPage, ViolatorSectionModel, { dictationName: "violator", isShared: true });
+    readonly violatorSection: SectionDefinition<ViolatorSectionModel> = DefinitionFactory.section<ViolatorSectionModel>("violator-section", this.frontPage, ViolatorSectionModel, { dictationName: "violator", isShared: true, title: "Violator" });
     readonly violatorFields = defineFields(this.violatorSection, {
         violatorFirstName: { label: "First Name", ctor: StringFieldModel },
         violatorMiddleName: { label: "Middle Name", ctor: StringFieldModel },
@@ -322,7 +322,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         violatorEyeColor: { label: "Eye Color", ctor: StringFieldModel }
     });
 
-    readonly vehicleSection: SectionDefinition<VehicleSectionModel> = DefinitionFactory.section<VehicleSectionModel>("vehicle-section", this.frontPage, VehicleSectionModel, { isShared: true });
+    readonly vehicleSection: SectionDefinition<VehicleSectionModel> = DefinitionFactory.section<VehicleSectionModel>("vehicle-section", this.frontPage, VehicleSectionModel, { isShared: true, title: "Vehicle" });
     readonly vehicleFields = defineFields(this.vehicleSection, {
         vehicleLicenseNumber: { label: "License Number", ctor: StringFieldModel, dictationNames: ["plate", "tag"] },
         vehicleLicenseState: { label: "License State", ctor: StringFieldModel, dictationNames: ["plate state"] },
@@ -339,7 +339,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         vehicleOther: { label: "Other", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["other vehicle"] }
     });
 
-    readonly ownerSection: SectionDefinition<OwnerSectionModel> = DefinitionFactory.section<OwnerSectionModel>("owner-section", this.frontPage, OwnerSectionModel, { dictationName: "owner", isShared: true });
+    readonly ownerSection: SectionDefinition<OwnerSectionModel> = DefinitionFactory.section<OwnerSectionModel>("owner-section", this.frontPage, OwnerSectionModel, { dictationName: "owner", isShared: true, title: "Owner" });
     readonly ownerFields = defineFields(this.ownerSection, {
         ownerFirstName: { label: "First Name", ctor: StringFieldModel },
         ownerMiddleName: { label: "Middle Name", ctor: StringFieldModel },
@@ -350,7 +350,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         ownerZipCode: { label: "Zip Code", ctor: StringFieldModel }
     });
 
-    readonly courtSection: SectionDefinition<CourtSectionModel> = DefinitionFactory.section<CourtSectionModel>("court-section", this.frontPage, CourtSectionModel, { dictationName: "court", isShared: true });
+    readonly courtSection: SectionDefinition<CourtSectionModel> = DefinitionFactory.section<CourtSectionModel>("court-section", this.frontPage, CourtSectionModel, { dictationName: "court", isShared: true, title: "Court" });
     readonly courtFields = defineFields(this.courtSection, {
         courtName: { label: "Name of Trial Court", ctor: StringFieldModel, dictationNames: ["court name"] },
         courtStreetAddress: { label: "Street Address", ctor: StringFieldModel },
@@ -361,7 +361,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         courtZipCode: { label: "Zip Code", ctor: StringFieldModel }
     });
 
-    readonly violationSection: SectionDefinition<ViolationSectionModel> = DefinitionFactory.section<ViolationSectionModel>("violation-section", this.frontPage, ViolationSectionModel);
+    readonly violationSection: SectionDefinition<ViolationSectionModel> = DefinitionFactory.section<ViolationSectionModel>("violation-section", this.frontPage, ViolationSectionModel, { title: "Violation" });
     readonly violationFields = defineFields(this.violationSection, {
         violationSectionNumber: { label: "Violation Section No.", ctor: StringFieldModel, dictationNames: ["section number", "statute"] },
         violationDescription: { label: "Violation - Court Appearance Required", ctor: StringFieldModel, dictationNames: ["violation", "description", "charge"] },
@@ -375,7 +375,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         violationSpeedLimit: { label: "Limit", ctor: NumberFieldModel, dictationNames: ["speed limit"] }
     });
 
-    readonly violationLocationSection: SectionDefinition<ViolationLocationSectionModel> = DefinitionFactory.section<ViolationLocationSectionModel>("violation-location-section", this.frontPage, ViolationLocationSectionModel, { dictationName: "location", isShared: true });
+    readonly violationLocationSection: SectionDefinition<ViolationLocationSectionModel> = DefinitionFactory.section<ViolationLocationSectionModel>("violation-location-section", this.frontPage, ViolationLocationSectionModel, { dictationName: "location", isShared: true, title: "Violation Location" });
     readonly violationLocationFields = defineFields(this.violationLocationSection, {
         violationLocation: { label: "Violation Location", ctor: StringFieldModel, dictationNames: ["location"] },
         violationLocationCounty: { label: "County", ctor: StringFieldModel, name: "violation-county" },
@@ -384,7 +384,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         violationLocationCity: { label: "City", ctor: StringFieldModel, name: "violation-city" }
     });
 
-    readonly arrestingOfficerSection: SectionDefinition<ArrestingOfficerSectionModel> = DefinitionFactory.section<ArrestingOfficerSectionModel>("arresting-officer-section", this.frontPage, ArrestingOfficerSectionModel, { isShared: true });
+    readonly arrestingOfficerSection: SectionDefinition<ArrestingOfficerSectionModel> = DefinitionFactory.section<ArrestingOfficerSectionModel>("arresting-officer-section", this.frontPage, ArrestingOfficerSectionModel, { isShared: true, title: "Arresting Officer" });
     readonly arrestingOfficerFields = defineFields(this.arrestingOfficerSection, {
         arrestingOfficerName: { label: "Name and Rank of Arresting Officer", ctor: StringFieldModel, dictationNames: ["officer", "officer name"] },
         arrestingOfficerRank: { label: "Rank", ctor: StringFieldModel },
@@ -394,7 +394,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         arrestingOfficerBondAmountRequested: { label: "Bond Amount Requested", ctor: StringFieldModel, dictationNames: ["bond"] }
     });
 
-    readonly footerSection: SectionDefinition<FooterSectionModel> = DefinitionFactory.section<FooterSectionModel>("footer-section", this.frontPage, FooterSectionModel, { isShared: true });
+    readonly footerSection: SectionDefinition<FooterSectionModel> = DefinitionFactory.section<FooterSectionModel>("footer-section", this.frontPage, FooterSectionModel, { isShared: true, title: "Ticket Number" });
     readonly footerFields = defineFields(this.footerSection, {
         footerTicketNumber: { label: "Ticket Number", ctor: StringFieldModel }
     });
@@ -402,13 +402,13 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
     // the trial copy, written in place of the front pages: one page per charge, plus the disposition
     readonly trialPage: PageDefinition<TrialPageModel> = DefinitionFactory.page<TrialPageModel>("trial-page", this.formDefinition, TrialPageModel, { isRepeating: true });
 
-    readonly trialHeaderSection: SectionDefinition<TrialHeaderSectionModel> = DefinitionFactory.section<TrialHeaderSectionModel>("trial-header-section", this.trialPage, TrialHeaderSectionModel, { isShared: true });
+    readonly trialHeaderSection: SectionDefinition<TrialHeaderSectionModel> = DefinitionFactory.section<TrialHeaderSectionModel>("trial-header-section", this.trialPage, TrialHeaderSectionModel, { isShared: true, title: "Notes" });
     readonly trialHeaderFields = defineFields(this.trialHeaderSection, {
         trialHeaderNotes: { label: "Notes", ctor: StringFieldModel },
         trialHeaderVoid: { label: "Void", ctor: BooleanFieldModel }
     });
 
-    readonly trialViolatorSection: SectionDefinition<TrialViolatorSectionModel> = DefinitionFactory.section<TrialViolatorSectionModel>("trial-violator-section", this.trialPage, TrialViolatorSectionModel, { dictationName: "violator", isShared: true });
+    readonly trialViolatorSection: SectionDefinition<TrialViolatorSectionModel> = DefinitionFactory.section<TrialViolatorSectionModel>("trial-violator-section", this.trialPage, TrialViolatorSectionModel, { dictationName: "violator", isShared: true, title: "Violator" });
     readonly trialViolatorFields = defineFields(this.trialViolatorSection, {
         trialViolatorFirstName: { label: "First Name", ctor: StringFieldModel },
         trialViolatorMiddleName: { label: "Middle Name", ctor: StringFieldModel },
@@ -431,7 +431,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         trialViolatorEyeColor: { label: "Eye Color", ctor: StringFieldModel }
     });
 
-    readonly trialVehicleSection: SectionDefinition<TrialVehicleSectionModel> = DefinitionFactory.section<TrialVehicleSectionModel>("trial-vehicle-section", this.trialPage, TrialVehicleSectionModel, { isShared: true });
+    readonly trialVehicleSection: SectionDefinition<TrialVehicleSectionModel> = DefinitionFactory.section<TrialVehicleSectionModel>("trial-vehicle-section", this.trialPage, TrialVehicleSectionModel, { isShared: true, title: "Vehicle" });
     readonly trialVehicleFields = defineFields(this.trialVehicleSection, {
         trialVehicleLicenseNumber: { label: "License Number", ctor: StringFieldModel, dictationNames: ["plate", "tag"] },
         trialVehicleLicenseState: { label: "License State", ctor: StringFieldModel, dictationNames: ["plate state"] },
@@ -448,7 +448,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         trialVehicleOther: { label: "Other", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["other vehicle"] }
     });
 
-    readonly trialOwnerSection: SectionDefinition<TrialOwnerSectionModel> = DefinitionFactory.section<TrialOwnerSectionModel>("trial-owner-section", this.trialPage, TrialOwnerSectionModel, { dictationName: "owner", isShared: true });
+    readonly trialOwnerSection: SectionDefinition<TrialOwnerSectionModel> = DefinitionFactory.section<TrialOwnerSectionModel>("trial-owner-section", this.trialPage, TrialOwnerSectionModel, { dictationName: "owner", isShared: true, title: "Owner" });
     readonly trialOwnerFields = defineFields(this.trialOwnerSection, {
         trialOwnerFirstName: { label: "First Name", ctor: StringFieldModel },
         trialOwnerMiddleName: { label: "Middle Name", ctor: StringFieldModel },
@@ -459,7 +459,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         trialOwnerZipCode: { label: "Zip Code", ctor: StringFieldModel }
     });
 
-    readonly trialCourtSection: SectionDefinition<TrialCourtSectionModel> = DefinitionFactory.section<TrialCourtSectionModel>("trial-court-section", this.trialPage, TrialCourtSectionModel, { dictationName: "court", isShared: true });
+    readonly trialCourtSection: SectionDefinition<TrialCourtSectionModel> = DefinitionFactory.section<TrialCourtSectionModel>("trial-court-section", this.trialPage, TrialCourtSectionModel, { dictationName: "court", isShared: true, title: "Court" });
     readonly trialCourtFields = defineFields(this.trialCourtSection, {
         trialCourtName: { label: "Name of Trial Court", ctor: StringFieldModel, dictationNames: ["court name"] },
         trialCourtStreetAddress: { label: "Street Address", ctor: StringFieldModel },
@@ -470,7 +470,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         trialCourtZipCode: { label: "Zip Code", ctor: StringFieldModel }
     });
 
-    readonly trialViolationSection: SectionDefinition<TrialViolationSectionModel> = DefinitionFactory.section<TrialViolationSectionModel>("trial-violation-section", this.trialPage, TrialViolationSectionModel);
+    readonly trialViolationSection: SectionDefinition<TrialViolationSectionModel> = DefinitionFactory.section<TrialViolationSectionModel>("trial-violation-section", this.trialPage, TrialViolationSectionModel, { title: "Violation" });
     readonly trialViolationFields = defineFields(this.trialViolationSection, {
         trialViolationSectionNumber: { label: "Violation Section No.", ctor: StringFieldModel, dictationNames: ["section number", "statute"] },
         trialViolationDescription: { label: "Violation - Court Appearance Required", ctor: StringFieldModel, dictationNames: ["violation", "description", "charge"] },
@@ -484,7 +484,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         trialViolationSpeedLimit: { label: "Limit", ctor: NumberFieldModel, dictationNames: ["speed limit"] }
     });
 
-    readonly trialViolationLocationSection: SectionDefinition<TrialViolationLocationSectionModel> = DefinitionFactory.section<TrialViolationLocationSectionModel>("trial-violation-location-section", this.trialPage, TrialViolationLocationSectionModel, { dictationName: "location", isShared: true });
+    readonly trialViolationLocationSection: SectionDefinition<TrialViolationLocationSectionModel> = DefinitionFactory.section<TrialViolationLocationSectionModel>("trial-violation-location-section", this.trialPage, TrialViolationLocationSectionModel, { dictationName: "location", isShared: true, title: "Violation Location" });
     readonly trialViolationLocationFields = defineFields(this.trialViolationLocationSection, {
         trialViolationLocation: { label: "Violation Location", ctor: StringFieldModel, dictationNames: ["location"] },
         trialViolationLocationCounty: { label: "County", ctor: StringFieldModel },
@@ -493,7 +493,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         trialViolationLocationCity: { label: "City", ctor: StringFieldModel }
     });
 
-    readonly trialArrestingOfficerSection: SectionDefinition<TrialArrestingOfficerSectionModel> = DefinitionFactory.section<TrialArrestingOfficerSectionModel>("trial-arresting-officer-section", this.trialPage, TrialArrestingOfficerSectionModel, { isShared: true });
+    readonly trialArrestingOfficerSection: SectionDefinition<TrialArrestingOfficerSectionModel> = DefinitionFactory.section<TrialArrestingOfficerSectionModel>("trial-arresting-officer-section", this.trialPage, TrialArrestingOfficerSectionModel, { isShared: true, title: "Arresting Officer" });
     readonly trialArrestingOfficerFields = defineFields(this.trialArrestingOfficerSection, {
         trialArrestingOfficerName: { label: "Name and Rank of Arresting Officer", ctor: StringFieldModel, dictationNames: ["officer", "officer name"] },
         trialArrestingOfficerRank: { label: "Rank", ctor: StringFieldModel },
@@ -505,7 +505,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         trialArrestingOfficerBailReceivedBy: { label: "By", ctor: StringFieldModel, dictationLabel: false, dictationNames: ["received by"] }
     });
 
-    readonly trialCourtInformationSection: SectionDefinition<TrialCourtInformationSectionModel> = DefinitionFactory.section<TrialCourtInformationSectionModel>("trial-court-information-section", this.trialPage, TrialCourtInformationSectionModel, { dictationName: "disposition", isShared: true });
+    readonly trialCourtInformationSection: SectionDefinition<TrialCourtInformationSectionModel> = DefinitionFactory.section<TrialCourtInformationSectionModel>("trial-court-information-section", this.trialPage, TrialCourtInformationSectionModel, { dictationName: "disposition", isShared: true, title: "Court Information" });
     readonly trialCourtInformationFields = defineFields(this.trialCourtInformationSection, {
         trialCourtInformationCaseBeforeMagistrate: { label: "Magistrate", ctor: BooleanFieldModel },
         trialCourtInformationCaseBeforeMunicipalCourt: { label: "Mun. Court", ctor: BooleanFieldModel, dictationNames: ["municipal court"] },
@@ -539,7 +539,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         trialCourtInformationArrestResultOfCollision: { label: "Arrest as Result of Collision", ctor: BooleanFieldModel }
     });
 
-    readonly trialFooterSection: SectionDefinition<TrialFooterSectionModel> = DefinitionFactory.section<TrialFooterSectionModel>("trial-footer-section", this.trialPage, TrialFooterSectionModel, { isShared: true });
+    readonly trialFooterSection: SectionDefinition<TrialFooterSectionModel> = DefinitionFactory.section<TrialFooterSectionModel>("trial-footer-section", this.trialPage, TrialFooterSectionModel, { isShared: true, title: "Ticket Number" });
     readonly trialFooterFields = defineFields(this.trialFooterSection, {
         trialFooterTicketNumber: { label: "Ticket #", ctor: StringFieldModel }
     });

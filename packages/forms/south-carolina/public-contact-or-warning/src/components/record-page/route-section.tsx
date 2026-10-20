@@ -13,7 +13,7 @@ export const RouteSection = ({ binding }: IRouteSectionProps): React.JSX.Element
     const section = binding.get();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal" height={44}>
                 <FTextField field={section.getType()} borderEdges={["top"]} width={75} onChange={(value) => binding.setValue(section.type, value)} />
                 <FTextField field={section.getNumberOrName()} borderEdges={["left", "top"]} width={513} onChange={(value) => binding.setValue(section.numberOrName, value)} />

@@ -18,7 +18,7 @@ export const StopSection = ({ binding }: IStopSectionProps): React.JSX.Element =
     const loadCountyOptions = useCallback(() => publicContactOrWarningService.getCountyOptions(), [publicContactOrWarningService]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal" height={44}>
                 <FSelectField
                     field={section.getCounty()}

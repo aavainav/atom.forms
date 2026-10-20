@@ -14,7 +14,7 @@ export default function TrialCourtSection({ binding }: ITrialCourtSectionProps):
     const section = binding.get();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <FTextField field={section.getCourtName()} width={294} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.courtName, value)} />
                 <FTextField field={section.getStreetAddress()} width={294} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.streetAddress, value)} />

@@ -14,7 +14,7 @@ export default function TrialViolationLocationSection({ binding }: ITrialViolati
     const section = binding.get();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <FTextField field={section.getLocation()} width={392} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.location, value)} />
                 <FTextField field={section.getCounty()} width={196} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.county, value)} />

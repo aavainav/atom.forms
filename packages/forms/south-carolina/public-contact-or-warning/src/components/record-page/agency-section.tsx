@@ -18,7 +18,7 @@ export const AgencySection = ({ binding }: IAgencySectionProps): React.JSX.Eleme
     const loadCountyOptions = useCallback(() => publicContactOrWarningService.getCountyOptions(), [publicContactOrWarningService]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="text-center mb-2">
                 <h4 className="fw-bold mb-0">STATE OF SOUTH CAROLINA</h4>
                 <h4 className="fw-bold mb-0">PUBLIC CONTACT / WARNING</h4>

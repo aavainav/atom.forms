@@ -138,6 +138,9 @@ with core as features are added. Each is an ordinary form package and follows ev
 
 ## Adding a whole new form — the checklist
 
+**The full checklist is [NEW-FORM-CHECKLIST.md](NEW-FORM-CHECKLIST.md)**, everything from source material to the
+wizard and the sandbox; tick through it per form. The outline:
+
 1. New package under `packages/forms/<jurisdiction>/<form>/` (copy [s438](south-carolina/s438/) for a
    fixed-page form, [tr310](south-carolina/tr310/) for one with repeating pages,
    [ga-utc](georgia/utc/) for one whose answers are printed rows of checkboxes rather than coded boxes).

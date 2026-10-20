@@ -15,7 +15,7 @@ export default function FooterSection({ binding }: IFooterSectionProps): React.J
     const section = binding.get();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FBorder borderEdges={["top", "left", "right"]} padding={16}>
                 <p className="text-uppercase" style={smallTextStyle}>
                     Present this summons to the trial court shown above <br />

@@ -1,5 +1,5 @@
 import React from "react";
-import { ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FLabel, FNumberField, FSection, FTextField } from "@forms/core";
+import { ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FLabel, FNumberField, FSection, FShowIn, FTextField } from "@forms/core";
 
 import { TrialCourtInformationSectionModel } from "../../models/trial-page/court-information-section";
 import { s438DateMask } from "../../models/s438-formats";
@@ -14,10 +14,12 @@ export default function TrialCourtInformationSection({ binding }: ITrialCourtInf
     const section = binding.get();
 
     return (
-        <FSection>
-            <FBorder width={588} borderEdges={["left", "top", "right"]}>
-                <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">COURT INFORMATION</span></FLabel>
-            </FBorder>
+        <FSection binding={binding}>
+            <FShowIn layout="paper">
+                <FBorder width={588} borderEdges={["left", "top", "right"]}>
+                    <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">COURT INFORMATION</span></FLabel>
+                </FBorder>
+            </FShowIn>
             <FBorder width={588} borderEdges={["left", "top", "right"]} contentJustify="evenly" contentAlignment="center">
                 <FLabel fontSize="6">CASE BEFORE</FLabel>
                 <FCheckboxField field={section.getCaseBeforeMagistrate()} onChange={(checked) => binding.setValue(section.caseBeforeMagistrate, checked)} />

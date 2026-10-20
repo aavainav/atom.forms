@@ -29,7 +29,7 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
     const setMake = setOptionWithDependents(binding, section.make, [section.model]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal" height={44}>
                 <FTextField field={section.getLicenseNumber()} borderEdges={["top"]} width={173} onChange={(value) => binding.setValue(section.licenseNumber, value)} />
                 <FSelectField

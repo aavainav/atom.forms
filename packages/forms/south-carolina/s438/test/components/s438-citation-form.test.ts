@@ -53,6 +53,18 @@ describe("S438Form", () => {
         expect(isDrawn(form.getTrialPageCollection())).toBe(true);
     });
 
+    /** The wizard layout shows one marked section at a time; the front page's header holds only the printed title, so it goes unmarked. */
+    it.each([["court", createForm, (form: S438FormModel) => form.getFrontPageCollection()], ["trial", createTrialForm, (form: S438FormModel) => form.getTrialPageCollection()]] as const)(
+        "marks each section of a %s citation's page for the wizard layout", async (_, create, pages) => {
+            const form = await create();
+            const { container } = mount(form);
+            const sections = pages(form).getFirstPage().definition.children.filter(child => child instanceof SectionDefinition);
+            const marked = Array.from(container.querySelectorAll(".f-section"), section => section.getAttribute("data-section-id"));
+
+            // the page draws them in its own order, which the wizard's steps don't follow
+            expect(marked.filter(id => id !== null).sort()).toEqual(sections.filter(section => getFieldIds(pages(form).getFirstPage().get<SectionModel>(section), section).length).map(section => section.id).sort());
+        });
+
     it("shows the notice when its tab is picked", async () => {
         const form = await createForm();
         const { container, tab } = mount(form);

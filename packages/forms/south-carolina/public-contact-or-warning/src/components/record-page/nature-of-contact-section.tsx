@@ -1,5 +1,5 @@
 import React from "react";
-import { ISectionBinding, FCheckboxField, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import { ISectionBinding, FCheckboxField, FFormStackPanel, FSection, FShowIn, FTextField } from "@forms/core";
 
 import { NatureOfContactSectionModel } from "../../models/record-page/nature-of-contact-section";
 
@@ -35,10 +35,12 @@ export const NatureOfContactSection = ({ binding }: INatureOfContactSectionProps
     const otherSpecify = section.getOtherSpecify();
 
     return (
-        <FSection>
-            <div className="text-center">
-                <h6 className="fw-bold mt-4 mb-0">NATURE OF CONTACT (CHECK ONLY ONE)</h6>
-            </div>
+        <FSection binding={binding}>
+            <FShowIn layout="paper">
+                <div className="text-center">
+                    <h6 className="fw-bold mt-4 mb-0">NATURE OF CONTACT (CHECK ONLY ONE)</h6>
+                </div>
+            </FShowIn>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100">
                     <div className="p-2">

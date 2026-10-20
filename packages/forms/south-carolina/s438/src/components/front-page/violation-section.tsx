@@ -14,7 +14,7 @@ export default function ViolationSection({ binding }: IViolationSectionProps): R
     const section = binding.get();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <FTextField field={section.getSectionNumber()} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.sectionNumber, value)} />
                 <FTextField field={section.getDescription()} width={392} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.description, value)} />
