@@ -110,12 +110,13 @@ describe("FFieldControl", () => {
         expect(render()).not.toContain("f-field-control__message");
     });
 
-    /** The wizard draws them faded; an issue speaks in their place. */
-    it("says what the box asks for under it, one a line, until an issue replaces them", () => {
+    /** The wizard draws them faded, so they stay put when a check finds an issue. */
+    it("says what the box asks for under it, one a line, below any issue", () => {
         const hints = ["MM/DD/YYYY", "Not in the future"];
+        const list = '<ul class="f-field-control__hints"><li class="f-field-control__hint">MM/DD/YYYY</li><li class="f-field-control__hint">Not in the future</li></ul>';
 
-        expect(render({ hints })).toContain('<ul class="f-field-control__hints"><li class="f-field-control__hint">MM/DD/YYYY</li><li class="f-field-control__hint">Not in the future</li></ul>');
-        expect(render({ hints, issue: { message: "Date is required", severity: RuleIssueSeverity.error } })).not.toContain("f-field-control__hint");
+        expect(render({ hints })).toContain(list);
+        expect(render({ hints, issue: { message: "Date is required", severity: RuleIssueSeverity.error } })).toContain(`Date is required</div>${list}`);
         expect(render({ hints: [] })).not.toContain("f-field-control__hints");
         expect(render()).not.toContain("f-field-control__hints");
     });

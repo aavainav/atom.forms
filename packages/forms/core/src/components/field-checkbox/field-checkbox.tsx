@@ -20,7 +20,7 @@ interface IFFieldCheckboxProps {
     readonly checked?: boolean;
     /** Disables the input, preventing it from being toggled. Default false. */
     readonly disabled?: boolean;
-    /** What the box asks for, said faded under it in the wizard until a check finds an issue on it. */
+    /** What the box asks for, said faded under it in the wizard, below any issue. */
     readonly hints?: ReadonlyArray<string>;
     /** Renders the input in the indeterminate visual state, independent of `checked`. Default false. */
     readonly indeterminate?: boolean;
@@ -136,7 +136,7 @@ export default function FFieldCheckbox({
                     {issue.message}
                 </div>
             )}
-            {!issue && !!hints?.length && (
+            {!!hints?.length && (
                 <ul className="f-field-checkbox__hints">
                     {hints.map(hint => <li key={hint} className="f-field-checkbox__hint">{hint}</li>)}
                 </ul>

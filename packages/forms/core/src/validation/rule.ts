@@ -71,16 +71,6 @@ export abstract class Rule implements IRule {
         this.severity = severity ?? RuleIssueSeverity.error;
     }
 
-    public validate(context: IRuleContext): Array<IRuleIssue> {
-        if (this.condition && !this.condition.isSatisfied(context)) {
-            return [];
-        }
-
-        // the row a rule was checked on is said here, so no rule can leave it out
-        const issues = this.evaluate(context);
-        return context.sectionOrdinal === undefined ? issues : issues.map(issue => ({ ...issue, sectionOrdinal: context.sectionOrdinal }));
-    }
-
     public getHintFields(): Array<AnyFieldDefinition> {
         return [];
     }
@@ -109,6 +99,16 @@ export abstract class Rule implements IRule {
     /** Whether the rule reads only shared sections, so it is evaluated against the first page alone. */
     public isShared(): boolean {
         return false;
+    }
+
+    public validate(context: IRuleContext): Array<IRuleIssue> {
+        if (this.condition && !this.condition.isSatisfied(context)) {
+            return [];
+        }
+
+        // the row a rule was checked on is said here, so no rule can leave it out
+        const issues = this.evaluate(context);
+        return context.sectionOrdinal === undefined ? issues : issues.map(issue => ({ ...issue, sectionOrdinal: context.sectionOrdinal }));
     }
 
     public when(condition: Condition): this {

@@ -22,7 +22,7 @@ interface IFFieldControlProps {
     readonly description?: string;
     /** Exact height in pixels. The control content is stretched to fill this height rather than overflowing it. */
     readonly height?: number;
-    /** What the box asks for, said faded under it in the wizard until a check finds an issue on it. */
+    /** What the box asks for, said faded under it in the wizard, below any issue. */
     readonly hints?: ReadonlyArray<string>;
     /** What the last check found on the box, said under it; drawn only in the wizard layout, which has room for it. */
     readonly issue?: IFieldIssue;
@@ -127,7 +127,7 @@ export default function FFieldControl({
                     {issue.message}
                 </div>
             )}
-            {!issue && !!hints?.length && (
+            {!!hints?.length && (
                 <ul className="f-field-control__hints">
                     {hints.map(hint => <li key={hint} className="f-field-control__hint">{hint}</li>)}
                 </ul>

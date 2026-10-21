@@ -65,6 +65,14 @@ describe("S438Form", () => {
             expect(marked.filter(id => id !== null).sort()).toEqual(sections.filter(section => getFieldIds(pages(form).getFirstPage().get<SectionModel>(section), section).length).map(section => section.id).sort());
         });
 
+    /** It sits between sections, so in the wizard it would show on every step. */
+    it.each([["court", createForm], ["trial", createTrialForm]] as const)("keeps a %s citation's summons line to the paper layout", async (_, create) => {
+        const { container } = mount(await create());
+        const summons = Array.from(container.querySelectorAll("small")).find(small => small.textContent === "YOU ARE SUMMONED TO APPEAR BEFORE THE TRIAL COURT")!;
+
+        expect(summons.closest(".f-show-in--paper")).not.toBeNull();
+    });
+
     it("shows the notice when its tab is picked", async () => {
         const form = await createForm();
         const { container, tab } = mount(form);
