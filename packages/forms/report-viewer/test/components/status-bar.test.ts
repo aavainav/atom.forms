@@ -99,7 +99,7 @@ describe("StatusBar", () => {
         it("shows what the officer should know, such as there being no box to dictate into", async () => {
             const { fake, segment } = listening();
 
-            fake.hear("hello");
+            act(() => { fake.hear("hello"); });
             await settle();
 
             expect(segment()).toBe("Click a box to dictate into it.");

@@ -202,6 +202,8 @@ describe("ReportViewerForm", () => {
             act(() => addEntry.add({ instances: [], kind: "list", pageDefinition: {} as never, title: "Violation" }));
 
             expect(getPanelController(controllers).open).toBe("violations");
+            // closed again before its contents arrive, since they need a violation binding this fake form has not got
+            act(() => getPanelController(controllers).close());
         });
 
         it("closes that Add once the citation is no longer a draft, as the panel only opens on one", () => {
@@ -436,7 +438,8 @@ describe("ReportViewerForm", () => {
         it("attributes the records the form raises to them", () => {
             const { audit } = mount({ user: rivera });
 
-            audit.recordSaved();
+            // the status bar shows when the report was saved, so saving updates it
+            act(() => { audit.recordSaved(); });
 
             expect(audit.session.at(-1)!.by).toEqual(rivera);
         });
