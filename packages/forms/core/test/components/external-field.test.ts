@@ -122,4 +122,8 @@ describe("FExternalField", () => {
     it("says its field's hints under the box", () => {
         expect(mount({ hints: ["Required"] }).container.querySelector(".f-field-control__hint")!.textContent).toBe("Required");
     });
+
+    it("says no hints while its field is closed", () => {
+        expect(mount({ hints: ["Required"], isEnabled: false }).container.querySelector(".f-field-control__hint")).toBeNull();
+    });
 });

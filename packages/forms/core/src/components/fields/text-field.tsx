@@ -1,11 +1,11 @@
 import React, { useMemo } from "react";
 
-import FFieldControl, { FControlBorderEdges, FControlBorderVisibility } from "../field-control/field-control";
-import FFieldInput, { FInputType } from "../field-input/field-input";
-import { IInputMask } from "../field-input/input-mask";
-import { createMaskFormatter, getMaskSymbols } from "../field-input/mask-formatter";
 import { FieldModel, TValueType } from "../../models/field";
-import { FMarginSize, FPaddingSize, IFMargin, IFPadding } from "../../utils/spacing";
+import { IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
+
+import { FControlBorderEdges, FControlBorderVisibility, FFieldControl } from "../field-control";
+import { IInputMask, FFieldInput, FInputType } from "../field-input";
+import { createMaskFormatter, getMaskSymbols } from "../field-input/mask-formatter";
 
 interface IFTextFieldProps {
     /** The field the box holds. */
@@ -43,7 +43,7 @@ export default function FTextField({ field, border, borderEdges, disabled, heigh
     const formatter = useMemo(() => mask && createMaskFormatter(mask), [mask]);
 
     return (
-        <FFieldControl border={border} width={width} height={height} hints={field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} borderEdges={borderEdges}>
+        <FFieldControl border={border} width={width} height={height} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} borderEdges={borderEdges}>
             <FFieldInput
                 id={field.id}
                 type={type}

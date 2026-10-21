@@ -122,4 +122,11 @@ describe("FTextField", () => {
     it("says its field's hints under the box", () => {
         expect(render({ field: field.setHints(["Required"]) })).toContain('<li class="f-field-control__hint">Required</li>');
     });
+
+    it("says no hints while the box is closed, by its field or by the caller", () => {
+        const hinted = field.setHints(["Required"]);
+
+        expect(render({ field: hinted.setIsEnabled(false) })).not.toContain("f-field-control__hint");
+        expect(render({ disabled: true, field: hinted })).not.toContain("f-field-control__hint");
+    });
 });

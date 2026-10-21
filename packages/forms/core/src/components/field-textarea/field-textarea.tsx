@@ -1,10 +1,10 @@
 import React, { useRef } from "react";
 
 import { useDictation } from "../../hooks/use-dictation";
-import { RuleIssueSeverity } from "../../validation/rule-issue";
 import { buildClasses } from "../../utils/class-names";
-import { getIssueClass, getIsInvalid } from "../../utils/issue-class";
-import { getMarginStyle, FMarginSize, IFMargin } from "../../utils/spacing";
+import { getIsInvalid, getIssueClass } from "../../utils/issue-class";
+import { getMarginStyle, IFMargin, FMarginSize } from "../../utils/spacing";
+import { RuleIssueSeverity } from "../../validation/rule-issue";
 
 interface IFFieldTextAreaProps {
     /** Whether the text area is disabled. */

@@ -65,4 +65,8 @@ describe("FCheckboxField", () => {
     it("says its field's hints under the box", () => {
         expect(render({ field: field.setHints(["Required"]) })).toContain('<li class="f-field-checkbox__hint">Required</li>');
     });
+
+    it("says no hints while its field is closed", () => {
+        expect(render({ field: field.setHints(["Required"]).setIsEnabled(false) })).not.toContain("f-field-checkbox__hint");
+    });
 });

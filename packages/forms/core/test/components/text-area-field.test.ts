@@ -57,6 +57,13 @@ describe("FTextAreaField", () => {
         expect(render({ field: field.setHints(["Up to 2000 characters"]) })).toContain('<li class="f-field-control__hint">Up to 2000 characters</li>');
     });
 
+    it("says no hints while the box is closed, by its field or by the caller", () => {
+        const hinted = field.setHints(["Required"]);
+
+        expect(render({ field: hinted.setIsEnabled(false) })).not.toContain("f-field-control__hint");
+        expect(render({ disabled: true, field: hinted })).not.toContain("f-field-control__hint");
+    });
+
     it("hands its lines and length limit to the text area", () => {
         const markup = render({ maxlength: 2000, rows: 8 });
 

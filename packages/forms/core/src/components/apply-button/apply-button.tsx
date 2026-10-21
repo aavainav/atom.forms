@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 
-import FBadge from "../badge/badge";
-import FButton from "../button/button";
-import FListGroup from "../list-group/list-group";
-import FListGroupItem from "../list-group-item/list-group-item";
 import { IControllerManager } from "../../controllers/controller-manager";
 import { useActivePageId } from "../../hooks/use-active-page-id";
 import { useDropTargets } from "../../hooks/use-drop-targets";
 import { IDraggableItem } from "../../models/import/draggable-item";
+
+import { FBadge } from "../badge";
+import { FButton } from "../button";
+import { FListGroup } from "../list-group";
+import { FListGroupItem } from "../list-group-item";
 
 interface IFApplyButtonProps {
     /** The controllers of the form the item is applied to: its dropzones, and the page showing. */

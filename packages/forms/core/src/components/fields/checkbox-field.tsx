@@ -1,7 +1,8 @@
 import React from "react";
 
-import FFieldCheckbox, { FCheckboxType } from "../field-checkbox/field-checkbox";
 import { BooleanFieldModel } from "../../models/boolean-field";
+
+import { FCheckboxType, FFieldCheckbox } from "../field-checkbox";
 
 interface IFCheckboxFieldProps {
     /** The boolean field the box holds. */
@@ -22,7 +23,7 @@ export default function FCheckboxField({ field, label, type, onChange }: IFCheck
             label={label ?? field.label}
             checked={field.getValue() === true}
             disabled={!field.getIsEnabled()}
-            hints={field.getHints()}
+            hints={field.getIsEnabled() ? field.getHints() : undefined}
             issue={field.getIssue()}
             issueSeverity={field.getIssueSeverity()}
             type={type}

@@ -1,15 +1,14 @@
 import React, { useEffect, useId, useRef, useState } from "react";
 
-import FBadge from "../badge/badge";
 import { IDragAndDropController } from "../../controllers/drag-and-drop-controller";
 import { IPageBinding } from "../../controllers/form-controller";
-
-import { DraggableItemType, IDraggableItem } from "../../models/import/draggable-item";
+import { IDraggableItem, DraggableItemType } from "../../models/import/draggable-item";
 import { Dropzone } from "../../models/import/dropzone";
 import { DropzoneHelper } from "../../models/import/dropzone-helper";
 import { SectionDefinition } from "../../models/section-definition";
-
 import { buildClasses } from "../../utils/class-names";
+
+import { FBadge } from "../badge";
 
 interface IFDropzoneProps {
     /** The page the dropzone is on: whether the form is editable, whether the zone's section is locked, and what the zone holds now. */

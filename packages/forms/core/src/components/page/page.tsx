@@ -1,13 +1,13 @@
 import React from "react";
 
+import { usePageScale } from "../../hooks/use-page-scale";
+import { FormType, PageChangeBlocker } from "../../models/form";
+import { buildClasses } from "../../utils/class-names";
+
 import { FButton } from "../button";
 import { FIcon } from "../icon";
 import { FTooltip } from "../tooltip";
 import { FWatermark } from "../watermark";
-
-import { FormType, PageChangeBlocker } from "../../models/form";
-import { usePageScale } from "../../hooks/use-page-scale";
-import { buildClasses } from "../../utils/class-names";
 
 interface IFPageProps {
     /** Why a page can't be added, which closes the add button and shows on it; it is open when left out. */

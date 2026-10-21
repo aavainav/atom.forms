@@ -1,15 +1,16 @@
 import React from "react";
 
 import { IWizardLocation, IWizardSectionStep, WizardStep } from "../../controllers/layout-controller";
-import { FieldDefinition } from "../../models/field-definition";
 import { FieldModel, TValueType } from "../../models/field";
+import { FieldDefinition } from "../../models/field-definition";
 import { FormModel } from "../../models/form";
 import { HiddenFieldModel } from "../../models/hidden-field";
+import { SectionModel } from "../../models/section";
 import { SectionCollection } from "../../models/section-collection";
 import { SectionCollectionDefinition } from "../../models/section-collection-definition";
-import { SectionModel } from "../../models/section";
 import { isExternalContent, isOptionValue } from "../../utils/field-values";
 import { IRuleIssue, RuleIssueSeverity } from "../../validation/rule-issue";
+
 import { FButton } from "../button";
 import { FIcon } from "../icon";
 

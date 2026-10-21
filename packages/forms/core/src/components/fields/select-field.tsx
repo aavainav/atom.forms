@@ -1,10 +1,11 @@
 import React from "react";
 
-import FFieldControl, { FControlBorderEdges, FControlBorderVisibility } from "../field-control/field-control";
-import FFieldSelect, { FSelectFormat } from "../field-select/field-select";
 import { IOptionValue } from "../../models/field";
 import { OptionFieldModel } from "../../models/option-field";
-import { FPaddingSize, IFPadding } from "../../utils/spacing";
+import { IFPadding, FPaddingSize } from "../../utils/spacing";
+
+import { FControlBorderEdges, FControlBorderVisibility, FFieldControl } from "../field-control";
+import { FFieldSelect, FSelectFormat } from "../field-select";
 
 interface IFSelectFieldProps {
     /** The option field the box holds. */
@@ -61,7 +62,7 @@ export default function FSelectField({
     onChange
 }: IFSelectFieldProps): React.JSX.Element {
     return (
-        <FFieldControl border={border} width={width} height={height} hints={field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} borderEdges={borderEdges}>
+        <FFieldControl border={border} width={width} height={height} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} borderEdges={borderEdges}>
             <FFieldSelect
                 id={field.id}
                 disabled={disabled || !field.getIsEnabled()}

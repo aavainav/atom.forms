@@ -1,5 +1,6 @@
 import React from "react";
-import { getMarginStyle, getPaddingStyle, FMarginSize, FPaddingSize, IFMargin, IFPadding } from "../../utils/spacing";
+
+import { getMarginStyle, getPaddingStyle, IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
 
 interface IFCodeProps {
     /** Sets the margin of the code block. A bare size applies to all four sides. */

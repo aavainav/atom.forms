@@ -1,6 +1,7 @@
 import React from "react";
+
 import { buildClasses } from "../../utils/class-names";
-import { getPaddingStyle, FPaddingSize, IFPadding } from "../../utils/spacing";
+import { getPaddingStyle, IFPadding, FPaddingSize } from "../../utils/spacing";
 
 /** A fill from the form's own palette; each colour has a day and a night value, so none glares in the dark. The values are the `$backgrounds` map in theme/_theme.scss. */
 export type FBorderBackground = "black" | "white" | "gray" | "primary" | "secondary" | "success" | "info" | "warning" | "danger";

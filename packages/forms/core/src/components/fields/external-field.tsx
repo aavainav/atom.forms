@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 
-import FFieldControl, { FControlBorderEdges, FControlBorderVisibility } from "../field-control/field-control";
 import { IExternalEditorController } from "../../controllers/external-editor-controller";
 import { useEventValue } from "../../hooks/use-event-value";
 import { ExternalFieldModel } from "../../models/external-field";
 import { IExternalContent } from "../../models/field";
 import { buildClasses } from "../../utils/class-names";
 import { getIssueClass } from "../../utils/issue-class";
+
+import { FControlBorderEdges, FControlBorderVisibility, FFieldControl } from "../field-control";
 
 interface IFExternalFieldProps {
     /** Whether the box's border is drawn at all; visible by default. */
@@ -59,7 +60,7 @@ export default function FExternalField({ border, borderEdges, controller, emptyT
         : isOpen && <span className="f-external-field__empty">{emptyText}</span>;
 
     return (
-        <FFieldControl border={border} borderEdges={borderEdges} height={height} hints={field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id}>
+        <FFieldControl border={border} borderEdges={borderEdges} height={height} hints={field.getIsEnabled() ? field.getHints() : undefined} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id}>
             {isOpen
                 ? <button type="button" id={field.id} className={buildClasses("f-external-field f-external-field--open", issueClass)} disabled={isOpening} onClick={edit}>{picture}</button>
                 : (

@@ -1,16 +1,16 @@
 import { createPopper, Instance, Options, Placement } from "@popperjs/core";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { FButton } from "../button";
-import FFieldControl from "../field-control/field-control";
-import FFieldInput, { IFieldInputComponent } from "../field-input/field-input";
 import { useDictation } from "../../hooks/use-dictation";
 import { IOptionValue } from "../../models/field";
-
-import { RuleIssueSeverity } from "../../validation/rule-issue";
 import { buildClasses } from "../../utils/class-names";
 import { getIssueClass } from "../../utils/issue-class";
-import { getMarginStyle, getPaddingStyle, FMarginSize, FPaddingSize, IFMargin, IFPadding } from "../../utils/spacing";
+import { getMarginStyle, getPaddingStyle, IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
+import { RuleIssueSeverity } from "../../validation/rule-issue";
+
+import { FButton } from "../button";
+import { FFieldControl } from "../field-control";
+import { IFieldInputComponent, FFieldInput } from "../field-input";
 
 export type { Placement };
 

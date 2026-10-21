@@ -1,4 +1,5 @@
 import React from "react";
+
 import { buildClasses } from "../../utils/class-names";
 
 export type FBadgeVariant = "primary" | "secondary" | "success" | "info" | "warning" | "danger" | "light" | "dark";

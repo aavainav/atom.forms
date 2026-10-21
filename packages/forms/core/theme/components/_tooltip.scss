@@ -1,0 +1,27 @@
+@use "sass:color";
+@use "../variables" as v;
+
+// a paper box's tooltip: its issue, then what it asks for, as small as the wizard's list
+.f-field-tooltip .tooltip-inner {
+    text-align: start;
+}
+
+.f-field-tooltip__message {
+    font-weight: 600;
+}
+
+// lifted as the night text is, since the line's colours are hard to read on the tooltip's navy, which is the same day and night
+.f-field-tooltip__message--error {
+    color: color.mix(#fff, v.$danger, 40%);
+}
+
+.f-field-tooltip__message--warning {
+    color: color.mix(#fff, v.$warning, 40%);
+}
+
+.f-field-tooltip__hints {
+    font-size: 0.75rem;
+    font-style: italic;
+    margin: 0;
+    padding-inline-start: 1rem;
+}

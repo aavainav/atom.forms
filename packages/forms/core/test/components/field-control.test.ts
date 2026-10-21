@@ -1,6 +1,9 @@
+// @vitest-environment jsdom
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import Tooltip from "bootstrap/js/dist/tooltip";
 import { describe, expect, it } from "vitest";
+import { mount } from "@common/testing";
 
 import FFieldControl from "../../src/components/field-control/field-control";
 import { RuleIssueSeverity } from "../../src/validation/rule-issue";
@@ -119,5 +122,27 @@ describe("FFieldControl", () => {
         expect(render({ hints, issue: { message: "Date is required", severity: RuleIssueSeverity.error } })).toContain(`Date is required</div>${list}`);
         expect(render({ hints: [] })).not.toContain("f-field-control__hints");
         expect(render()).not.toContain("f-field-control__hints");
+    });
+
+    describe("on paper, the tooltip", () => {
+        const content = (props: Props) => mount(createElement(FFieldControl, props, createElement("input", { id: "name" }))).container.querySelector<HTMLElement>(".f-field-control__content")!;
+
+        it("is not there for a box with nothing to say, which keeps its plain content area", () => {
+            const area = content({});
+
+            expect(area.hasAttribute("data-bs-toggle")).toBe(false);
+            expect(Tooltip.getInstance(area)).toBeNull();
+        });
+
+        it("opens from the content area, saying the issue first and then the hints", () => {
+            const area = content({ hints: ["Required", "Not in the future"], issue: { message: "Date is required", severity: RuleIssueSeverity.error } });
+
+            expect(Tooltip.getInstance(area)).not.toBeNull();
+            expect(area.querySelector("[hidden]")!.innerHTML).toBe('<div class="f-field-tooltip__message f-field-tooltip__message--error">Date is required</div><ul class="f-field-tooltip__hints"><li>Required</li><li>Not in the future</li></ul>');
+        });
+
+        it("marks a warning as a warning", () => {
+            expect(content({ issue: { message: "Check the year", severity: RuleIssueSeverity.warning } }).querySelector(".f-field-tooltip__message--warning")).not.toBeNull();
+        });
     });
 });

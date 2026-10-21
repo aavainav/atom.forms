@@ -1,4 +1,5 @@
 import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+
 import { buildClasses } from "../../utils/class-names";
 
 export type FModalSize = "sm" | "lg" | "xl";

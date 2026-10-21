@@ -2,6 +2,7 @@ import React from "react";
 
 import { IActor } from "../../models/actor";
 import { IAvailableTransition, IWorkflowTransition, WorkflowGuard } from "../../models/workflow";
+
 import { FButton } from "../button";
 import { FFormStackPanel } from "../form-stackpanel";
 import { FIcon } from "../icon";

@@ -1,9 +1,9 @@
 import * as React from "react";
 
-import { FBorderContentAlignment, FBorderContentJustify, FBorderVisibility } from "../border/border";
-
 import { buildClasses } from "../../utils/class-names";
-import { FPaddingSize, IFPadding, getPaddingStyle } from "../../utils/spacing";
+import { getPaddingStyle, IFPadding, FPaddingSize } from "../../utils/spacing";
+
+import { FBorderContentAlignment, FBorderContentJustify, FBorderVisibility } from "../border/border";
 
 /** The way the footer lays its content out: side by side, or one above the next. */
 export type FOffCanvasFooterDirection = "horizontal" | "vertical";

@@ -1,8 +1,8 @@
 import React from "react";
 
-import { FIcon } from "../icon";
-
 import { buildClasses } from "../../utils/class-names";
+
+import { FIcon } from "../icon";
 
 interface IFCommentMarkerProps {
     /** How many comments the marker stands for. With none it is an invitation to add the first, shown when its control is hovered or it is focused. */

@@ -1,5 +1,6 @@
 import React from "react";
-import FSpinner from "../spinner/spinner";
+
+import { FSpinner } from "../spinner";
 
 interface IFLoadingIndicatorProps {
     /** The text shown beneath the spinner, if any. */

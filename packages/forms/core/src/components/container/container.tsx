@@ -1,6 +1,7 @@
 import * as React from "react";
+
 import { buildClasses } from "../../utils/class-names";
-import { FPaddingSize, IFPadding, getPaddingStyle } from "../../utils/spacing";
+import { getPaddingStyle, IFPadding, FPaddingSize } from "../../utils/spacing";
 
 export type FContainerBackgroundColor = "primary" |
     "secondary" |

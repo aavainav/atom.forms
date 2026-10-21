@@ -1,10 +1,10 @@
 import React from "react";
 
+import { buildClasses } from "../../utils/class-names";
+
 import { FOffCanvasBody } from "./off-canvas-body";
 import { FOffCanvasFooter } from "./off-canvas-footer";
 import { FOffCanvasHeader } from "./off-canvas-header";
-
-import { buildClasses } from "../../utils/class-names";
 
 /** The edge of the viewport an off canvas slides in from. */
 export type FOffCanvasPlacement = "start" | "end";

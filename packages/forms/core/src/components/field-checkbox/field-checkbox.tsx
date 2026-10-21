@@ -1,10 +1,11 @@
 import React, { useEffect, useRef } from "react";
+
 import { useDictation } from "../../hooks/use-dictation";
 import { IFieldIssue } from "../../models/field";
-import { RuleIssueSeverity } from "../../validation/rule-issue";
 import { buildClasses } from "../../utils/class-names";
-import { getIssueClass, getIsInvalid } from "../../utils/issue-class";
-import { getMarginStyle, getPaddingStyle, FMarginSize, FPaddingSize, IFMargin, IFPadding } from "../../utils/spacing";
+import { getIsInvalid, getIssueClass } from "../../utils/issue-class";
+import { getMarginStyle, getPaddingStyle, IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
+import { RuleIssueSeverity } from "../../validation/rule-issue";
 
 export type FCheckboxLabelTextCase = "uppercase" | "capitalize" | "none";
 export type FCheckboxType = "checkbox" | "radio";

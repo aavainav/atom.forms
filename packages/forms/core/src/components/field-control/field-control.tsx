@@ -1,8 +1,11 @@
 import React from "react";
+
 import { IFieldIssue } from "../../models/field";
 import { buildClasses } from "../../utils/class-names";
+import { getMarginStyle, getPaddingStyle, IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
 import { RuleIssueSeverity } from "../../validation/rule-issue";
-import { getMarginStyle, getPaddingStyle, FMarginSize, FPaddingSize, IFMargin, IFPadding } from "../../utils/spacing";
+
+import { FTooltip } from "../tooltip";
 
 export type FControlBorderEdge = "all" | "top" | "right" | "bottom" | "left";
 export type FControlBorderEdges = FControlBorderEdge | FControlBorderEdge[];
@@ -22,9 +25,9 @@ interface IFFieldControlProps {
     readonly description?: string;
     /** Exact height in pixels. The control content is stretched to fill this height rather than overflowing it. */
     readonly height?: number;
-    /** What the box asks for, said faded under it in the wizard, below any issue. */
+    /** What the box asks for: under it in the wizard, below any issue, and in a tooltip on paper. */
     readonly hints?: ReadonlyArray<string>;
-    /** What the last check found on the box, said under it; drawn only in the wizard layout, which has room for it. */
+    /** What the last check found on the box: under it in the wizard, and at the top of its tooltip on paper. */
     readonly issue?: IFieldIssue;
     /** Label text displayed above the control. */
     readonly label?: string;
@@ -100,6 +103,22 @@ export default function FFieldControl({
         ...getPaddingStyle(undefined, labelPadding)
     };
 
+    // paper has no room under a box, so it says the same as the wizard does, in a tooltip
+    const tooltipContent = (issue || !!hints?.length) && (
+        <>
+            {issue && (
+                <div className={buildClasses("f-field-tooltip__message", `f-field-tooltip__message--${issue.severity === RuleIssueSeverity.error ? "error" : "warning"}`)}>
+                    {issue.message}
+                </div>
+            )}
+            {!!hints?.length && (
+                <ul className="f-field-tooltip__hints">
+                    {hints.map(hint => <li key={hint}>{hint}</li>)}
+                </ul>
+            )}
+        </>
+    );
+
     return (
         <div data-field-id={labelFor} style={style} className={buildClasses(
             "f-field-control position-relative",
@@ -119,9 +138,9 @@ export default function FFieldControl({
                     {label} {required && <span className="text-danger">*</span>}
                 </label>
             )}
-            <div className="f-field-control__content">
+            <FTooltip className="f-field-control__content" content={tooltipContent} delay={400} suppressWithin=".f-wizard" tooltipClassName="f-field-tooltip">
                 {children}
-            </div>
+            </FTooltip>
             {issue && (
                 <div className={buildClasses("f-field-control__message", `f-field-control__message--${issue.severity === RuleIssueSeverity.error ? "error" : "warning"}`)}>
                     {issue.message}

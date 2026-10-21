@@ -1,6 +1,7 @@
 import React from "react";
-import FListGroupItem from "../list-group-item/list-group-item";
-import FFieldCheckbox from "../field-checkbox/field-checkbox";
+
+import { FFieldCheckbox } from "../field-checkbox";
+import { FListGroupItem } from "../list-group-item";
 
 interface IFListGroupCheckboxProps {
     readonly id?: string;

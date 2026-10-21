@@ -1,7 +1,7 @@
 import React from "react";
 
 import { buildClasses } from "../../utils/class-names";
-import { getMarginStyle, FMarginSize, IFMargin } from "../../utils/spacing";
+import { getMarginStyle, IFMargin, FMarginSize } from "../../utils/spacing";
 
 interface IFCommentProps {
     /** When the comment was made, in milliseconds since the epoch. */

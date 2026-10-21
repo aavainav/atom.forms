@@ -1,7 +1,6 @@
 import React from "react";
 
 import { IDragAndDropController } from "../../controllers/drag-and-drop-controller";
-
 import { IDraggableItem } from "../../models/import/draggable-item";
 
 interface IFDraggableItemProps {

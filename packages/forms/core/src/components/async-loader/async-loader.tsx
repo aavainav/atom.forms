@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import FLoadingIndicator from "../loading-indicator/loading-indicator";
+
+import { FLoadingIndicator } from "../loading-indicator";
 
 export interface IAsyncOperation<TReturn = any> {
     (): Promise<TReturn>;
