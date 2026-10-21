@@ -1,5 +1,5 @@
 import { FieldModel, TValueType } from "../../models/field";
-import { FieldDefinition } from "../../models/field-definition";
+import { AnyFieldDefinition, FieldDefinition } from "../../models/field-definition";
 import { PageDefinition } from "../../models/page-definition";
 import { IPageLink } from "../../models/page-link";
 import { IRule, Rule } from "../rule";
@@ -47,6 +47,10 @@ export class LinkedPageRule extends Rule implements ILinkedPageRule {
     /** Creates a rule requiring no other page to point at the same one, for a link that is one to one. */
     public static unique(link: IPageLink, anchorFieldDefinition: FieldDefinition<FieldModel<TValueType>>, message?: string, severity?: RuleIssueSeverity): LinkedPageRule {
         return new LinkedPageRule(link, "unique", anchorFieldDefinition, message, severity);
+    }
+
+    public getHintFields(): Array<AnyFieldDefinition> {
+        return [this.anchorFieldDefinition];
     }
 
     public getPageDefinition(): PageDefinition {

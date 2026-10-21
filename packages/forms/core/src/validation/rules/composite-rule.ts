@@ -1,8 +1,8 @@
 import { FieldModel, TValueType } from "../../models/field";
-import { FieldDefinition } from "../../models/field-definition";
+import { AnyFieldDefinition, FieldDefinition } from "../../models/field-definition";
 import { IRuleContext } from "../rule-context";
 import { PageDefinition } from "../../models/page-definition";
-import { IRule, Rule } from "../rule";
+import { IRule, IRuleHint, Rule } from "../rule";
 import { LogicalOperator } from "../logical-operator";
 import { RegisterRule } from "../rule-registry";
 import { IRuleIssue, RuleIssueSeverity } from "../rule-issue";
@@ -41,6 +41,11 @@ export class CompositeRule extends Rule implements ICompositeRule {
         this.hasOwnMessage = message !== undefined;
     }
 
+    /** The boxes its rules report against, each once. */
+    public getHintFields(): Array<AnyFieldDefinition> {
+        return [...new Set(this.rules.flatMap(rule => rule.getHintFields()))];
+    }
+
     public getPageDefinition(): PageDefinition {
         return this.rules[0].getPageDefinition();
     }
@@ -72,6 +77,11 @@ export class CompositeRule extends Rule implements ICompositeRule {
     /** Creates a group in which at least one of the rules built for the given field must pass. */
     public static or(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, build: (fieldDefinition: FieldDefinition<FieldModel<TValueType>>) => Array<Rule>, message?: string, severity?: RuleIssueSeverity): CompositeRule {
         return new CompositeRule(LogicalOperator.or, build(fieldDefinition), message, severity);
+    }
+
+    /** A written hint goes under every box its rules report against; otherwise the group gives its rules' hints. */
+    protected findHints(): Array<IRuleHint> {
+        return this.hint === undefined ? this.rules.flatMap(rule => rule.getHints()) : super.findHints();
     }
 
     protected evaluate(context: IRuleContext): Array<IRuleIssue> {

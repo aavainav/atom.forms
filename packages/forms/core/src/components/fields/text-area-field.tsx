@@ -32,7 +32,7 @@ interface IFTextAreaFieldProps {
 /** A write-in box of several lines bound directly to a field model, for text told in sentences and paragraphs, such as a narrative. */
 export default function FTextAreaField({ field, border, borderEdges, disabled, height, label, maxlength, rows, showLabel = true, width, onChange }: IFTextAreaFieldProps): React.JSX.Element {
     return (
-        <FFieldControl border={border} width={width} height={height} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} borderEdges={borderEdges}>
+        <FFieldControl border={border} width={width} height={height} hints={field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} borderEdges={borderEdges}>
             <FFieldTextArea
                 id={field.id}
                 disabled={disabled || !field.getIsEnabled()}

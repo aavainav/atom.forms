@@ -1,7 +1,7 @@
 import { Definition } from "./definition";
 import { Entity, EntityConstructor, IEntity, IEntityCreateOptions } from "./entity";
 import { IField, FieldModel, TValueType } from "./field";
-import { FieldDefinition } from "./field-definition";
+import { AnyFieldDefinition, FieldDefinition } from "./field-definition";
 import { IFieldPlacement } from "./field-locator";
 import { IFormMigration, IMigrationResult } from "./form-migration";
 import { IFormVariant } from "./form-variant";
@@ -16,7 +16,9 @@ import { SectionCollectionDefinition } from "./section-collection-definition";
 import { SectionModel } from "./section";
 import { SectionDefinition } from "./section-definition";
 import { ISchema } from "./schema";
+import { IRuleHint, Rule } from "../validation/rule";
 import { RuleCollection } from "../validation/rule-collection";
+import { RuleContext } from "../validation/rule-context";
 import { IRuleIssue, RuleIssueSeverity } from "../validation/rule-issue";
 import { RuleIssueCollection } from "../validation/rule-issue-collection";
 import { IWorkflow, IWorkflowEntry } from "./workflow";
@@ -36,6 +38,25 @@ export type PageChangeBlocker = "atLimit" | "firstPage" | "locked";
 
 /** Every status, as a record so that a status added to `FormStatus` will not compile until it is added here too. `@forms/workflow` checks a status a report is stored with against this when the report is loaded. */
 export const knownStatuses: Readonly<Record<FormStatus, true>> = { approved: true, canceled: true, draft: true, inProgress: true, inReview: true, issued: true, rejected: true, voided: true };
+
+/** A form's hints, sorted when its rules are added: those always shown, by box, and those shown only while their conditions hold. */
+interface IHintPlan {
+    readonly always: ReadonlyMap<AnyFieldDefinition, ReadonlyArray<string>>;
+    readonly conditional: ReadonlyArray<IConditionalHint>;
+}
+
+/** A hint shown only while its conditions hold, with the rule whose pages and rows it is read on. */
+interface IConditionalHint {
+    readonly hint: IRuleHint;
+    readonly rule: Rule;
+}
+
+/** A box a conditional hint can go under, and the texts of those whose conditions hold now. */
+interface IConditionalBox {
+    readonly definition: AnyFieldDefinition;
+    readonly field: FieldModel<TValueType>;
+    readonly texts: Array<string>;
+}
 
 /** Identifies a form registered with the form catalog. A missing version resolves to the latest. */
 export interface IFormIdentity {
@@ -136,6 +157,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     getRuleCollection(): RuleCollection;
     /** The number the report is known by -- a citation's number, a crash report's -- for the viewer to show; undefined for a form without one, or before one is given. */
     getReportNumber(): string | undefined;
+    /** Writes on each box what it asks for: its own hint, then its rules' that apply now. Comes back as itself unless a page is new or a conditional rule's condition moved, so most edits only look at the page ids. Called after `initialize`, `addRuleCollection`, `populate`, and every form controller update. */
+    hintFields(): this;
     /** Returns a form with its revision advanced by one, for the record an actual save produces. */
     incrementRevision(): this;
     /** Whether pages of the definition are locked, so that none can be added or removed. */
@@ -184,6 +207,8 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
 
     public readonly ruleCollection: RuleCollection = new RuleCollection([]);
 
+    private readonly hintedPages: ReadonlySet<string> = new Set<string>();
+    private readonly hintPlan: IHintPlan = { always: new Map(), conditional: [] };
     private readonly lockedPageSets: ReadonlySet<string> = new Set<string>();
     private readonly lockedSections: ReadonlySet<string> = new Set<string>();
     private readonly snapshot?: TData;
@@ -196,7 +221,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
             form = form.addPage(page, pageDefinition);
         }
 
-        return form.numberPages();
+        return form.numberPages().planHints();
     }
 
     public async applyVariant(id: string): Promise<this> {
@@ -235,7 +260,8 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     public addRuleCollection(ruleCollection: RuleCollection): this {
-        return withChanges(this, { ruleCollection: this.ruleCollection.addRuleCollection(ruleCollection) });
+        // new rules, new hints
+        return withChanges(this, { ruleCollection: this.ruleCollection.addRuleCollection(ruleCollection) }).planHints();
     }
 
     public clean(): this {
@@ -408,6 +434,30 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return this.ruleCollection;
     }
 
+    public hintFields(): this {
+        const isNewPage = this.getPages().some(page => !this.hintedPages.has(page.id!));
+
+        // an edit can only move a conditional hint; one always shown changes only with the pages
+        if (!isNewPage && this.hintPlan.conditional.length === 0) {
+            return this;
+        }
+
+        const boxes = this.findConditionalBoxes();
+        const hintsFor = (definition: AnyFieldDefinition, field: FieldModel<TValueType>) =>
+            [...new Set([...(this.hintPlan.always.get(definition) ?? []), ...(boxes.get(field.id!)?.texts ?? [])])];
+
+        if (!isNewPage && [...boxes.values()].every(box => FormModel.isSameHints(box.field.getHints(), hintsFor(box.definition, box.field)))) {
+            return this;
+        }
+
+        const hinted = this.mapFields((field, definition) => {
+            const hints = hintsFor(definition, field);
+            return FormModel.isSameHints(field.getHints(), hints) ? field : field.setHints(hints);
+        });
+
+        return withChanges(hinted, { hintedPages: new Set(hinted.getPages().map(page => page.id!)) });
+    }
+
     public incrementRevision(): this {
         return withChanges(this, { revision: (this.revision ?? 0) + 1 });
     }
@@ -465,7 +515,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
             : form;
 
         // numbered last, so numbers in the data never stick
-        const finish = (form: FormModel<TData>): FormModel<TData> => remember(form).numberPages();
+        const finish = (form: FormModel<TData>): FormModel<TData> => remember(form).numberPages().hintFields();
 
         return populated instanceof Promise ? populated.then(finish) : finish(populated);
     }
@@ -523,6 +573,38 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return Entity.resolveSchema(definition) as TSchema;
     }
 
+    /** Every box a conditional hint can go under, by its id, on each page and row its rule is read on, with the texts whose conditions hold. */
+    private findConditionalBoxes(): Map<string, IConditionalBox> {
+        const boxes = new Map<string, IConditionalBox>();
+
+        for (const { hint, rule } of this.hintPlan.conditional) {
+            const rows = rule.getSectionCollection()?.count;
+
+            // every page, even for a shared rule, since each page's copy of the box shows it
+            for (const page of this.getPagesFor(rule.getPageDefinition())) {
+                const contexts = rows === undefined
+                    ? [new RuleContext(this, page)]
+                    : Array.from({ length: rows }, (_, index) => new RuleContext(this, page, index));
+
+                for (const context of contexts) {
+                    const field = context.getField(hint.field);
+                    if (!field?.id) {
+                        continue;
+                    }
+
+                    const box = boxes.get(field.id) ?? { definition: hint.field, field, texts: [] };
+                    boxes.set(field.id, box);
+
+                    if (hint.conditions.every(condition => condition.isSatisfied(context))) {
+                        box.texts.push(hint.text);
+                    }
+                }
+            }
+        }
+
+        return boxes;
+    }
+
     /** The paired link the definition is an end of, if any. */
     private findPairedLink(pageDefinition: PageDefinition): IPageLink | undefined {
         return this.pageLinks.find(pageLink => pageLink.isPaired && [pageLink.from.getPageDefinition(), pageLink.to.getPageDefinition()].includes(pageDefinition));
@@ -548,8 +630,8 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return locked;
     }
 
-    /** Returns a new form with every field on every page replaced by the result of the given mapping. */
-    private mapFields(map: (field: FieldModel<TValueType>) => FieldModel<TValueType>): this {
+    /** Returns a new form with every field on every page replaced by the result of the given mapping, which is also handed the field's definition. */
+    private mapFields(map: (field: FieldModel<TValueType>, definition: AnyFieldDefinition) => FieldModel<TValueType>): this {
         let form = this;
 
         form.getChildDefinitions().forEach(pageDefinition => {
@@ -579,13 +661,48 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return this.set(pageDefinition, new PageCollection(pages));
     }
 
+    /** Sorts the form's hints and writes them on every box: a field's own first, then its rules' in order. */
+    private planHints(): this {
+        const always = new Map<AnyFieldDefinition, Array<string>>();
+        const conditional: Array<IConditionalHint> = [];
+        const add = (definition: AnyFieldDefinition, text: string) => always.set(definition, [...(always.get(definition) ?? []), text]);
+
+        for (const pageDefinition of this.getChildDefinitions()) {
+            for (const sectionDefinition of pageDefinition.children as Array<SectionDefinition | SectionCollectionDefinition>) {
+                for (const fieldDefinition of sectionDefinition.children) {
+                    if (fieldDefinition instanceof FieldDefinition && fieldDefinition.hint) {
+                        add(fieldDefinition, fieldDefinition.hint);
+                    }
+                }
+            }
+        }
+
+        for (const rule of this.ruleCollection.getRules()) {
+            for (const hint of rule.getHints()) {
+                if (hint.conditions.length > 0) {
+                    conditional.push({ hint, rule });
+                } else {
+                    add(hint.field, hint.text);
+                }
+            }
+        }
+
+        // every page counts as new, so every box is written
+        return withChanges(this, { hintedPages: new Set<string>(), hintPlan: { always, conditional } }).hintFields();
+    }
+
     /** The value a page holds in one of its hidden fields; empty when it holds none. */
     private readHidden(page: PageModel, fieldDefinition: FieldDefinition<HiddenFieldModel>): string {
         return page.getFields<HiddenFieldModel>(fieldDefinition)[0]?.getValue() ?? "";
     }
 
+    /** Whether two lists of hints say the same, in the same order. */
+    private static isSameHints(left: ReadonlyArray<string>, right: ReadonlyArray<string>): boolean {
+        return left.length === right.length && left.every((text, index) => text === right[index]);
+    }
+
     /** Returns a page's section, or every section of a collection, with each field replaced by the result of the given mapping. */
-    private static mapPageSection(page: PageModel, sectionDefinition: SectionDefinition | SectionCollectionDefinition, map: (field: FieldModel<TValueType>) => FieldModel<TValueType>): PageModel {
+    private static mapPageSection(page: PageModel, sectionDefinition: SectionDefinition | SectionCollectionDefinition, map: (field: FieldModel<TValueType>, definition: AnyFieldDefinition) => FieldModel<TValueType>): PageModel {
         const value = page.get<SectionModel | SectionCollection<SectionModel>>(sectionDefinition);
 
         if (value instanceof SectionCollection) {
@@ -597,12 +714,12 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     /** Returns a section with each of its fields replaced by the result of the given mapping. */
-    private static mapSection(section: SectionModel, sectionDefinition: SectionDefinition | SectionCollectionDefinition, map: (field: FieldModel<TValueType>) => FieldModel<TValueType>): SectionModel {
+    private static mapSection(section: SectionModel, sectionDefinition: SectionDefinition | SectionCollectionDefinition, map: (field: FieldModel<TValueType>, definition: AnyFieldDefinition) => FieldModel<TValueType>): SectionModel {
         let mapped = section;
 
         sectionDefinition.children.forEach(fieldDefinition => {
             if (fieldDefinition instanceof FieldDefinition) {
-                mapped = mapped.set(fieldDefinition, map(mapped.get<FieldModel<TValueType>>(fieldDefinition)));
+                mapped = mapped.set(fieldDefinition, map(mapped.get<FieldModel<TValueType>>(fieldDefinition), fieldDefinition));
             }
         });
 

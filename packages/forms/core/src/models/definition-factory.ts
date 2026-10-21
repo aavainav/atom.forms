@@ -19,6 +19,8 @@ export interface FieldDescriptor<TField extends FieldModel<TValueType> = FieldMo
     readonly dictationLabel?: boolean;
     /** Other names dictation knows the field by, beside its label. */
     readonly dictationNames?: ReadonlyArray<string>;
+    /** Guidance no rule gives, shown under the box in the wizard, such as "As shown on the license". */
+    readonly hint?: string;
     /** Whether the form numbers the field itself (`FormModel.numberPages`), as a crash report numbers its people and units. */
     readonly isAutoNumbered?: boolean;
     /** Overrides the field's wire name when it can't be mechanically derived from the spec's key. */
@@ -60,7 +62,7 @@ export function defineFields<TSpecs extends Record<string, FieldDescriptor>>(sec
     for (const key of Object.keys(specs) as (keyof TSpecs & string)[]) {
         const spec = specs[key];
         const name = spec.name ?? camelToKebab(key);
-        (result as Record<string, FieldDefinition<FieldModel<TValueType>>>)[key] = new FieldDefinition(name, spec.label, section, spec.ctor, { dictationLabel: spec.dictationLabel, dictationNames: spec.dictationNames, isAutoNumbered: spec.isAutoNumbered });
+        (result as Record<string, FieldDefinition<FieldModel<TValueType>>>)[key] = new FieldDefinition(name, spec.label, section, spec.ctor, { dictationLabel: spec.dictationLabel, dictationNames: spec.dictationNames, hint: spec.hint, isAutoNumbered: spec.isAutoNumbered });
     }
 
     return result;

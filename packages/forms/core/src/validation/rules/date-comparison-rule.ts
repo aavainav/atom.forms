@@ -1,5 +1,5 @@
 import { FieldModel, TValueType } from "../../models/field";
-import { FieldDefinition } from "../../models/field-definition";
+import { AnyFieldDefinition, FieldDefinition } from "../../models/field-definition";
 import { PageDefinition } from "../../models/page-definition";
 import { IRule, Rule } from "../rule";
 import { IRuleContext } from "../rule-context";
@@ -54,6 +54,10 @@ export class DateComparisonRule extends Rule implements IDateComparisonRule {
         return new DateComparisonRule(fieldDefinition, "notBefore", otherFieldDefinition, message, severity);
     }
 
+    public getHintFields(): Array<AnyFieldDefinition> {
+        return [this.fieldDefinition];
+    }
+
     public getPageDefinition(): PageDefinition {
         return this.fieldDefinition.getPageDefinition();
     }
@@ -61,6 +65,10 @@ export class DateComparisonRule extends Rule implements IDateComparisonRule {
     /** Shared only when both fields are, since a per-page one makes the comparison differ per page. */
     public isShared(): boolean {
         return this.fieldDefinition.getSectionDefinition().isShared && this.otherFieldDefinition.getSectionDefinition().isShared;
+    }
+
+    protected getDefaultHint(): string {
+        return `${this.comparison === "notAfter" ? "Not after" : "Not before"} ${this.otherFieldDefinition.label}`;
     }
 
     protected evaluate(context: IRuleContext): Array<IRuleIssue> {

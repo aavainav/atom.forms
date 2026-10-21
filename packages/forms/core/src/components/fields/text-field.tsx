@@ -43,7 +43,7 @@ export default function FTextField({ field, border, borderEdges, disabled, heigh
     const formatter = useMemo(() => mask && createMaskFormatter(mask), [mask]);
 
     return (
-        <FFieldControl border={border} width={width} height={height} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} borderEdges={borderEdges}>
+        <FFieldControl border={border} width={width} height={height} hints={field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} borderEdges={borderEdges}>
             <FFieldInput
                 id={field.id}
                 type={type}

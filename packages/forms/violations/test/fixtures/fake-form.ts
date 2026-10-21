@@ -18,7 +18,11 @@ export function createFakeForm({ lockedPageSets = [], mode = "editable" }: IFake
         getChildDefinitions: () => definitions,
         id: "form-1",
         isPageSetLocked: definition => lockedPageSets.includes(definition.name),
-        mode
+        mode,
+        // a fake holds no hints, so hinting leaves it as it is
+        hintFields(this: FormModel<any>) {
+            return this;
+        }
     });
 }
 

@@ -53,6 +53,10 @@ describe("FTextAreaField", () => {
         expect(render({ field: field.setIssue({ message: "Required", severity: RuleIssueSeverity.error }) })).toContain("is-invalid");
     });
 
+    it("says its field's hints under the box", () => {
+        expect(render({ field: field.setHints(["Up to 2000 characters"]) })).toContain('<li class="f-field-control__hint">Up to 2000 characters</li>');
+    });
+
     it("hands its lines and length limit to the text area", () => {
         const markup = render({ maxlength: 2000, rows: 8 });
 

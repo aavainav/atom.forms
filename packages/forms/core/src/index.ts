@@ -123,7 +123,7 @@ export type { ICitationForm } from "./models/citation-form";
 export type { ICrashForm } from "./models/crash-form";
 
 export type { IDefinition } from "./models/definition";
-export type { IFieldDefinition, IFieldDefinitionOptions } from "./models/field-definition";
+export type { AnyFieldDefinition, IFieldDefinition, IFieldDefinitionOptions } from "./models/field-definition";
 export type { ISectionDefinition, ISectionDefinitionOptions } from "./models/section-definition";
 export type { ISectionCollectionDefinition, ISectionCollectionDefinitionOptions } from "./models/section-collection-definition";
 export type { IPageDefinition } from "./models/page-definition";
@@ -131,7 +131,7 @@ export type { IFormDefinition, FormDefinitionConstructor } from "./models/form-d
 
 export type { ICondition, Condition } from "./validation/condition";
 export type { IFieldRule, FieldRule } from "./validation/field-rule";
-export type { IRule } from "./validation/rule";
+export type { IRule, IRuleHint } from "./validation/rule";
 export type { IRuleContext } from "./validation/rule-context";
 export type { IRuleIssue } from "./validation/rule-issue";
 export type { ICompositeCondition } from "./validation/conditions/composite-condition";

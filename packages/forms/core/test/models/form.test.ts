@@ -8,6 +8,8 @@ import { PageModel } from "../../src/models/page";
 import { SectionCollection } from "../../src/models/section-collection";
 import { SectionModel } from "../../src/models/section";
 import { StringFieldModel } from "../../src/models/string-field";
+import { ComparisonOperator, FieldValueCondition } from "../../src/validation/conditions/field-value-condition";
+import { MaxLengthFieldRule } from "../../src/validation/rules/max-length-field-rule";
 import { RequiredFieldRule } from "../../src/validation/rules/required-field-rule";
 import { RuleCollection } from "../../src/validation/rule-collection";
 import { RuleIssueCollection } from "../../src/validation/rule-issue-collection";
@@ -81,7 +83,8 @@ describe("FormModel", () => {
 
             const created = await createTestForm();
 
-            expect(numberPages.mock.contexts.at(-1)).toBe(created);
+            // hinted after, so the form numbered holds the same pages rather than being the same form
+            expect(numberPages.mock.results.at(-1)!.value.getPages().map((page: PageModel) => page.id)).toEqual(created.getPages().map(page => page.id));
         });
     });
 
@@ -388,6 +391,71 @@ describe("FormModel", () => {
             expect(withRules).not.toBe(form);
             expect(withRules.getRuleCollection().getRules()).toEqual([rule]);
             expect(form.getRuleCollection().getRules()).toHaveLength(0);
+        });
+    });
+
+    describe("hintFields", () => {
+        const isSpeeding = new FieldValueCondition(chargeFields.isSpeedingRelated, ComparisonOperator.equals, true);
+        const speedingLimit = new MaxLengthFieldRule(chargeFields.offenseDescription, 0, 20).when(isSpeeding);
+
+        it("writes each rule's hint on its box, on every page, once the rules are added", async () => {
+            const withRules = (await addCitationPage(form)).addRuleCollection(new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]));
+
+            expect([0, 1].map(index => getFieldValue(withRules, violatorSection, violatorFields.firstName, index).getHints())).toEqual([["Required"], ["Required"]]);
+            expect(getFieldValue(withRules, chargeSection, chargeFields.offenseDescription).getHints()).toEqual([]);
+        });
+
+        it("hints a page added later on the update that adds it", async () => {
+            const withRules = form.addRuleCollection(new RuleCollection([new RequiredFieldRule(chargeFields.offenseDescription)]));
+
+            const withTwo = (await addCitationPage(withRules)).hintFields();
+
+            expect(getFieldValue(withTwo, chargeSection, chargeFields.offenseDescription, 1).getHints()).toEqual(["Required"]);
+        });
+
+        it("shows a conditional hint only while its condition holds, page by page", async () => {
+            const withRules = (await addCitationPage(form)).addRuleCollection(new RuleCollection([speedingLimit]));
+            const limitOn = (hinted: TestCitationForm) => [0, 1].map(index => getFieldValue(hinted, chargeSection, chargeFields.offenseDescription, index).getHints());
+
+            const speeding = setFieldValue(withRules, chargeSection, chargeFields.isSpeedingRelated, true, 0).hintFields();
+            const notSpeeding = setFieldValue(speeding, chargeSection, chargeFields.isSpeedingRelated, false, 0).hintFields();
+
+            expect(limitOn(withRules)).toEqual([[], []]);
+            expect(limitOn(speeding)).toEqual([["Up to 20 characters"], []]);
+            expect(limitOn(notSpeeding)).toEqual([[], []]);
+        });
+
+        /** Most edits cost no more than a look at the page ids. */
+        it("comes back as itself after an edit when the form has no conditional rules", () => {
+            const edited = setFieldValue(form.addRuleCollection(new RuleCollection([new RequiredFieldRule(violatorFields.firstName)])), violatorSection, violatorFields.firstName, "Dana");
+
+            expect(edited.hintFields()).toBe(edited);
+        });
+
+        it("comes back as itself after an edit that moves no condition", () => {
+            const edited = setFieldValue(form.addRuleCollection(new RuleCollection([speedingLimit])), violatorSection, violatorFields.firstName, "Dana");
+
+            expect(edited.hintFields()).toBe(edited);
+        });
+
+        describe("a field's own hint", () => {
+            class HintedTestForm extends FormModel<any> { }
+            class HintedTestPage extends PageModel { }
+            class HintedTestRow extends SectionModel { }
+
+            const hintedForm = DefinitionFactory.form("test-hinted-form", HintedTestForm, {});
+            const hintedPage = DefinitionFactory.page("hinted-page", hintedForm, HintedTestPage);
+            const rows = DefinitionFactory.sectionCollection("rows", hintedPage, HintedTestRow, 2);
+            const rowFields = defineFields(rows, {
+                plate: { label: "Plate", ctor: StringFieldModel, hint: "As on the plate" }
+            });
+
+            it("comes first, then its rules', on every row", async () => {
+                const hinted = (await new HintedTestForm().initialize()).addRuleCollection(new RuleCollection([new RequiredFieldRule(rowFields.plate)]));
+                const plates = hinted.getPages()[0].get<SectionCollection<HintedTestRow>>(rows).getSections<HintedTestRow>().map(row => row.get<StringFieldModel>(rowFields.plate).getHints());
+
+                expect(plates).toEqual([["As on the plate", "Required"], ["As on the plate", "Required"]]);
+            });
         });
     });
 });

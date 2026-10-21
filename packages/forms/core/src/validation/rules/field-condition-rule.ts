@@ -1,7 +1,7 @@
 import { Condition } from "../condition";
 import { ComparisonOperator, FieldValueCondition } from "../conditions/field-value-condition";
 import { FieldModel, TValueType } from "../../models/field";
-import { FieldDefinition } from "../../models/field-definition";
+import { AnyFieldDefinition, FieldDefinition } from "../../models/field-definition";
 import { PageDefinition } from "../../models/page-definition";
 import { IRule, Rule } from "../rule";
 import { IRuleContext } from "../rule-context";
@@ -46,6 +46,10 @@ export class FieldConditionRule extends Rule implements IFieldConditionRule {
     /** Creates a rule that requires the field to hold one of the codes. */
     public static oneOf(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, codes: ReadonlyArray<string | number>, message?: string, severity?: RuleIssueSeverity): FieldConditionRule {
         return new FieldConditionRule(fieldDefinition, new FieldValueCondition(fieldDefinition, ComparisonOperator.in, codes), message, severity);
+    }
+
+    public getHintFields(): Array<AnyFieldDefinition> {
+        return [this.fieldDefinition];
     }
 
     public getPageDefinition(): PageDefinition {

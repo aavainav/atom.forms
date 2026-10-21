@@ -19,6 +19,10 @@ export class RequiredFieldRule extends FieldRule implements IRequiredFieldRule  
         super(RequiredFieldRule.ruleName, fieldDefinition, message ?? RequiredFieldRule.defaultMessage, severity);
     }
 
+    protected getDefaultHint(): string {
+        return "Required";
+    }
+
     protected validateField(field: FieldModel<TValueType>): Array<Omit<IRuleIssue, "section">> {
         if (field.getIsEmpty()) {
             return [{ field: field, message: this.message, severity: this.severity }];

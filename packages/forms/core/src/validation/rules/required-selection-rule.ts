@@ -1,5 +1,5 @@
 import { BooleanFieldModel } from "../../models/boolean-field";
-import { FieldDefinition } from "../../models/field-definition";
+import { AnyFieldDefinition, FieldDefinition } from "../../models/field-definition";
 import { IRuleContext } from "../rule-context";
 import { PageDefinition } from "../../models/page-definition";
 import { IRule, Rule } from "../rule";
@@ -48,6 +48,10 @@ export class RequiredSelectionRule extends Rule implements IRequiredSelectionRul
         this.minimum = minimum;
     }
 
+    public getHintFields(): Array<AnyFieldDefinition> {
+        return [this.anchorFieldDefinition];
+    }
+
     public getPageDefinition(): PageDefinition {
         return this.anchorFieldDefinition.getPageDefinition();
     }
@@ -65,6 +69,10 @@ export class RequiredSelectionRule extends Rule implements IRequiredSelectionRul
         message?: string,
         severity?: RuleIssueSeverity): RequiredSelectionRule {
         return new RequiredSelectionRule(anchorFieldDefinition, fieldDefinitions, message, severity, minimum);
+    }
+
+    protected getDefaultHint(): string {
+        return this.minimum === 1 ? "Choose at least one" : `Choose at least ${this.minimum}`;
     }
 
     protected evaluate(context: IRuleContext): Array<IRuleIssue> {

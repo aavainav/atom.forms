@@ -1,10 +1,8 @@
 import { fake } from "@common/testing";
 
 import { FieldModel, TValueType } from "../../src/models/field";
-import { FieldDefinition } from "../../src/models/field-definition";
+import { AnyFieldDefinition, FieldDefinition } from "../../src/models/field-definition";
 import { IRuleContext, RuleContext } from "../../src/validation/rule-context";
-
-type AnyFieldDefinition = FieldDefinition<FieldModel<TValueType>>;
 
 /** A context answering every lookup with the one field given, since rules read only `getField`. */
 export function fakeRuleContext(field: FieldModel<TValueType> | undefined): IRuleContext {

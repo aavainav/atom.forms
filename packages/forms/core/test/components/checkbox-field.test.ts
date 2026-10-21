@@ -61,4 +61,8 @@ describe("FCheckboxField", () => {
         expect(markup).toContain('<div class="f-field-checkbox__message f-field-checkbox__message--error">Required</div>');
         expect(render()).not.toContain("f-field-checkbox__message");
     });
+
+    it("says its field's hints under the box", () => {
+        expect(render({ field: field.setHints(["Required"]) })).toContain('<li class="f-field-checkbox__hint">Required</li>');
+    });
 });

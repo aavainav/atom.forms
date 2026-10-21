@@ -1,5 +1,5 @@
 import { IDefinition, Definition } from "./definition";
-import { FieldModel, FieldModelConstructor } from "./field";
+import { FieldModel, FieldModelConstructor, TValueType as FieldValue } from "./field";
 import { PageModel } from "./page";
 import { PageDefinition } from "./page-definition";
 import { SectionCollectionDefinition } from "./section-collection-definition";
@@ -11,12 +11,17 @@ export type TValueType = string | number | boolean | string[] | number[] | boole
 /** The definition a field belongs to: an ordinary section holding one instance, or a section collection holding a fixed number of them. */
 export type FieldParentDefinition = SectionDefinition<SectionModel> | SectionCollectionDefinition<SectionModel>;
 
+/** The definition of a field of any type. */
+export type AnyFieldDefinition = FieldDefinition<FieldModel<FieldValue>>;
+
 /** What a field definition can be told beyond its name, label and type. */
 export interface IFieldDefinitionOptions {
     /** Whether dictation hears the field's label as one of its names; true by default, false for a label like "Yes" that would catch other words. */
     readonly dictationLabel?: boolean;
     /** Other names dictation knows the field by, beside its label, such as ["tag"] for "Plate #". */
     readonly dictationNames?: ReadonlyArray<string>;
+    /** Guidance no rule gives, shown under the box in the wizard, such as "As shown on the license". */
+    readonly hint?: string;
     /** Whether the form numbers the field itself; false by default. */
     readonly isAutoNumbered?: boolean;
 }
@@ -27,6 +32,8 @@ export interface IFieldDefinition extends IDefinition {
     readonly dictationLabel: boolean;
     /** Other names dictation knows the field by, beside its label; none when its label says it well enough. */
     readonly dictationNames: ReadonlyArray<string>;
+    /** Guidance no rule gives, shown under the box in the wizard; none for most fields. */
+    readonly hint?: string;
     /** The display label for the field. */
     readonly label: string;
     /** Whether the form numbers the field itself (`FormModel.numberPages`), so it says nothing about whether its section holds anything. */
@@ -44,6 +51,7 @@ export interface IFieldDefinition extends IDefinition {
 export class FieldDefinition<TField extends FieldModel<TValueType>> extends Definition implements IFieldDefinition {
     public readonly dictationLabel: boolean;
     public readonly dictationNames: ReadonlyArray<string>;
+    public readonly hint?: string;
     public readonly label: string;
     public readonly isAutoNumbered: boolean;
 
@@ -61,6 +69,7 @@ export class FieldDefinition<TField extends FieldModel<TValueType>> extends Defi
 
         this.dictationLabel = options.dictationLabel ?? true;
         this.dictationNames = options.dictationNames ?? [];
+        this.hint = options.hint;
         this.label = label;
         this.isAutoNumbered = options.isAutoNumbered ?? false;
         sectionDefinition.registerField(this);

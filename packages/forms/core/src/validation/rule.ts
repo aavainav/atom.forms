@@ -1,14 +1,21 @@
 import { Condition } from "./condition";
 import { IRuleContext } from "./rule-context";
-import { FieldModel, TValueType } from "../models/field";
-import { FieldDefinition } from "../models/field-definition";
+import { AnyFieldDefinition, FieldDefinition } from "../models/field-definition";
 import { IPageLink } from "../models/page-link";
 import { PageDefinition } from "../models/page-definition";
 import { SectionCollectionDefinition } from "../models/section-collection-definition";
 import { IRuleIssue, RuleIssueSeverity } from "./rule-issue";
 import { withChanges } from "../utils/clone";
 
-type AnyFieldDefinition = FieldDefinition<FieldModel<TValueType>>;
+/** A hint a rule gives: the box it goes under, what the rule asks of it, and the conditions it shows under. */
+export interface IRuleHint {
+    /** The conditions that must all hold for the hint to show; none for one always shown. */
+    readonly conditions: ReadonlyArray<Condition>;
+    /** The box the hint goes under. */
+    readonly field: AnyFieldDefinition;
+    /** What the rule asks of the box, such as "Up to 20 characters". */
+    readonly text: string;
+}
 
 /** A rule's settings kept together in one object, such as a date range's bounds. */
 type RuleSettings = { readonly [setting: string]: Date | boolean | number | string | undefined };
@@ -20,6 +27,8 @@ type RuleMember = AnyFieldDefinition | Rule | Condition | IPageLink | RegExp | R
 export interface IRule {
     /** The condition that gates whether this rule applies, if any. */
     readonly condition?: Condition;
+    /** A hint written for the rule, in place of its kind's own. */
+    readonly hint?: string;
     /** The name of the rule. */
     readonly name: string;
     /** The message reported when the rule is broken. */
@@ -27,6 +36,10 @@ export interface IRule {
     /** The severity reported when the rule is broken. */
     readonly severity: RuleIssueSeverity;
 
+    /** The boxes the rule reports against, where its hints go. */
+    getHintFields(): Array<AnyFieldDefinition>;
+    /** The rule's hints, each with the conditions it shows under: the rule's own, and those of any rule it groups. */
+    getHints(): Array<IRuleHint>;
     /** Returns the page definition whose page instances this rule is evaluated against. */
     getPageDefinition(): PageDefinition;
     /** The section collection whose rows this rule checks one at a time; none for a rule outside one. */
@@ -37,6 +50,8 @@ export interface IRule {
     validate(context: IRuleContext): Array<IRuleIssue>;
     /** Returns a new rule that only applies when the given condition is satisfied. */
     when(condition: Condition): this;
+    /** Returns a new rule giving the hint given, in place of its kind's own. */
+    withHint(hint: string): this;
 }
 
 /** Abstract validation rule. A rule resolves the fields it needs from the context it's handed, so it's free to read one field, several, or combine other rules. */
@@ -44,6 +59,7 @@ export abstract class Rule implements IRule {
     static readonly defaultMessage: string;
 
     readonly condition?: Condition;
+    readonly hint?: string;
     readonly name: string;
     readonly message: string;
     readonly severity: RuleIssueSeverity;
@@ -63,6 +79,17 @@ export abstract class Rule implements IRule {
         // the row a rule was checked on is said here, so no rule can leave it out
         const issues = this.evaluate(context);
         return context.sectionOrdinal === undefined ? issues : issues.map(issue => ({ ...issue, sectionOrdinal: context.sectionOrdinal }));
+    }
+
+    public getHintFields(): Array<AnyFieldDefinition> {
+        return [];
+    }
+
+    public getHints(): Array<IRuleHint> {
+        const condition = this.condition;
+        const hints = this.findHints();
+
+        return condition ? hints.map(hint => ({ ...hint, conditions: [condition, ...hint.conditions] })) : hints;
     }
 
     /** The section collection whose rows this rule is checked on: the one the fields it holds sit in, or none when none of them do. */
@@ -88,10 +115,25 @@ export abstract class Rule implements IRule {
         return withChanges(this, { condition });
     }
 
+    public withHint(hint: string): this {
+        return withChanges(this, { hint });
+    }
+
     abstract getPageDefinition(): PageDefinition;
 
     /** Evaluates the rule against the given context, once any gating condition has been satisfied. */
     protected abstract evaluate(context: IRuleContext): Array<IRuleIssue>;
+
+    /** The written hint, or the kind's, under each box the rule reports against; before the rule's own condition is added. */
+    protected findHints(): Array<IRuleHint> {
+        const text = this.hint ?? this.getDefaultHint();
+        return text === undefined ? [] : this.getHintFields().map(field => ({ conditions: [], field, text }));
+    }
+
+    /** What the rule's kind asks, in a few words; none for one that doesn't describe itself well, such as a pattern. */
+    protected getDefaultHint(): string | undefined {
+        return undefined;
+    }
 
     /** The fields this rule holds, found on itself. Its gating condition is not counted, since that reads whatever row the rule is on. */
     private getFieldDefinitions(): Array<AnyFieldDefinition> {

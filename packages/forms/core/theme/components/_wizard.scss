@@ -265,6 +265,22 @@
     color: var(--f-line-warning);
 }
 
+// what a box asks for, a small faded list under it; paper has no room
+.f-field-control__hints,
+.f-field-checkbox__hints {
+    display: none;
+}
+
+.f-wizard .f-field-control__hints,
+.f-wizard .f-field-checkbox__hints {
+    color: var(--bs-tertiary-color);
+    display: block;
+    font-size: 0.75rem;
+    font-style: italic;
+    margin: 0.25rem 0 0;
+    padding-inline-start: 1rem;
+}
+
 // a checkbox or radio gets a larger mark
 .f-wizard .f-field-checkbox__input {
     height: 1.5rem;

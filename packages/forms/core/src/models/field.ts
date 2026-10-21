@@ -35,6 +35,8 @@ export interface IField {
     /** The current value of the field. */
     readonly value: TValueType;
 
+    /** What the box asks for, said under it in the wizard: its own hint, then its rules' that apply now. */
+    readonly hints?: ReadonlyArray<string>;
     /** Whether the field is enabled for editing. */
     readonly isEnabled?: boolean;
     /** The worst issue the last check found on the field -- an error before a warning -- or none. */
@@ -48,9 +50,12 @@ export interface IFieldModel<TValue extends TValueType> extends IField {
     readonly name: string;
     readonly value: TValueType;
 
+    readonly hints?: ReadonlyArray<string>;
     readonly isEnabled?: boolean;
     readonly issue?: IFieldIssue;
 
+    /** Returns what the box asks for; none before the form has hinted it. */
+    getHints(): ReadonlyArray<string>;
     /** Returns whether the field's value is empty. */
     getIsEmpty(): boolean;
     /** Returns whether the field is enabled for editing. */
@@ -63,6 +68,8 @@ export interface IFieldModel<TValue extends TValueType> extends IField {
     getValue(): TValue;
     /** Returns a new field with its value reset to the type's default. */
     setDefaultValue(): this;
+    /** Returns a new field with the hints given. */
+    setHints(hints: ReadonlyArray<string>): this;
     /** Returns a new field with the given enabled state. */
     setIsEnabled(isEnabled: boolean): this;
     /** Returns a new field marked with the issue given, or cleared of any. */
@@ -79,6 +86,7 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
 
     public readonly value: TValue;
 
+    public readonly hints?: ReadonlyArray<string>;
     public readonly isEnabled?: boolean = true;
     public readonly issue?: IFieldIssue;
 
@@ -87,6 +95,10 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
         this.label = field.label;
 
         this.value = <TValue>field.value;
+    }
+
+    public getHints(): ReadonlyArray<string> {
+        return this.hints ?? [];
     }
 
     public getIsEmpty(): boolean {
@@ -110,6 +122,10 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
     }
 
     abstract setDefaultValue(): this;
+
+    public setHints(hints: ReadonlyArray<string>): this {
+        return withChanges(this, { hints });
+    }
 
     public setIsEnabled(isEnabled: boolean): this {
         return withChanges(this, { isEnabled });

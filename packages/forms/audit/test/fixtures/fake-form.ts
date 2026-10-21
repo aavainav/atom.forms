@@ -28,7 +28,11 @@ export function fakeForm(data: object = {}, options: IFakeFormOptions = {}): For
         mapper: hasMapper ? fake(FormMapper<FormModel<any>, object>, { extract: () => data }) : undefined,
         getIsDirty: () => isDirty,
         getRuleCollection: () => new RuleCollection([]),
-        getPagesFor: () => [fake(PageModel)]
+        getPagesFor: () => [fake(PageModel)],
+        // a fake holds no hints, so hinting leaves it as it is
+        hintFields(this: FormModel<any>) {
+            return this;
+        }
     });
 }
 

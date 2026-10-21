@@ -1,5 +1,5 @@
 import { FieldModel, TValueType } from "../../models/field";
-import { FieldDefinition } from "../../models/field-definition";
+import { AnyFieldDefinition, FieldDefinition } from "../../models/field-definition";
 import { PageDefinition } from "../../models/page-definition";
 import { IRule, Rule } from "../rule";
 import { IRuleContext } from "../rule-context";
@@ -34,6 +34,10 @@ export class DistinctFieldsRule extends Rule implements IDistinctFieldsRule {
         }
 
         this.fieldDefinitions = fieldDefinitions;
+    }
+
+    public getHintFields(): Array<AnyFieldDefinition> {
+        return [...this.fieldDefinitions];
     }
 
     public getPageDefinition(): PageDefinition {

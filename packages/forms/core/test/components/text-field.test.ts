@@ -118,4 +118,8 @@ describe("FTextField", () => {
         expect(markup).toContain('<div class="f-field-control__message f-field-control__message--error">Required</div>');
         expect(render()).not.toContain("f-field-control__message");
     });
+
+    it("says its field's hints under the box", () => {
+        expect(render({ field: field.setHints(["Required"]) })).toContain('<li class="f-field-control__hint">Required</li>');
+    });
 });

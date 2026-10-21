@@ -19,4 +19,8 @@ export class AlphanumericFieldRule extends PatternFieldRule implements IAlphanum
     constructor(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, message?: string, severity?: RuleIssueSeverity) {
         super(fieldDefinition, AlphanumericFieldRule.pattern, message ?? AlphanumericFieldRule.defaultMessage, severity);
     }
+
+    protected getDefaultHint(): string {
+        return "Letters and numbers only";
+    }
 }

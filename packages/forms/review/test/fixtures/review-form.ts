@@ -64,7 +64,11 @@ export function review(options: IReviewOptions = {}) {
         status,
         getFieldPlacements: () => new Map(options.placements ?? placements),
         getPages: () => [fake(PageModel, { id: "page-1" })],
-        getPagesFor: () => Array.from({ length: pageCount }, (_, index) => fake(PageModel, { id: `page-${index + 1}` }))
+        getPagesFor: () => Array.from({ length: pageCount }, (_, index) => fake(PageModel, { id: `page-${index + 1}` })),
+        // a fake holds no hints, so hinting leaves it as it is
+        hintFields(this: FormModel<any>) {
+            return this;
+        }
     });
 
     const manager = new ControllerManager();

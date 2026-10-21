@@ -1,5 +1,5 @@
 import { FieldModel, TValueType } from "../models/field";
-import { FieldDefinition } from "../models/field-definition";
+import { AnyFieldDefinition, FieldDefinition } from "../models/field-definition";
 import { PageDefinition } from "../models/page-definition";
 
 import { IRuleContext } from "./rule-context";
@@ -20,6 +20,10 @@ export abstract class FieldRule extends Rule implements IFieldRule {
         super(name, message, severity);
 
         this.fieldDefinition = fieldDefinition;
+    }
+
+    public getHintFields(): Array<AnyFieldDefinition> {
+        return [this.fieldDefinition];
     }
 
     public getPageDefinition(): PageDefinition {

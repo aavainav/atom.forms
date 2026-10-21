@@ -17,6 +17,7 @@ const drawing: IExternalContent = { image: "data:image/svg+xml,<svg/>", vendor: 
 interface IMountOptions {
     readonly content?: IExternalContent;
     readonly editors?: ReadonlyArray<IExternalEditorInfo>;
+    readonly hints?: ReadonlyArray<string>;
     readonly isEnabled?: boolean;
     readonly issueSeverity?: RuleIssueSeverity;
     readonly open?: OpenExternalEditor;
@@ -24,9 +25,9 @@ interface IMountOptions {
 
 /** Mounts the box over a diagram field, with the host's editors set as the options say. */
 function mount(options: IMountOptions = {}) {
-    const { editors = [easyStreetDraw], isEnabled = true, open = async () => undefined } = options;
+    const { editors = [easyStreetDraw], hints = [], isEnabled = true, open = async () => undefined } = options;
     const controller = new ControllerManager().getExternalEditorController();
-    let field = new ExternalFieldModel({ label: "Diagram", name: "diagram", value: null }).setIsEnabled(isEnabled).setIssue(options.issueSeverity === undefined ? undefined : { message: "Draw the collision", severity: options.issueSeverity });
+    let field = new ExternalFieldModel({ label: "Diagram", name: "diagram", value: null }).setIsEnabled(isEnabled).setHints(hints).setIssue(options.issueSeverity === undefined ? undefined : { message: "Draw the collision", severity: options.issueSeverity });
 
     if (options.content) {
         field = field.setValue(options.content);
@@ -116,5 +117,9 @@ describe("FExternalField", () => {
 
     it("says its field's issue under the box", () => {
         expect(mount({ issueSeverity: RuleIssueSeverity.error }).container.querySelector(".f-field-control__message--error")!.textContent).toBe("Draw the collision");
+    });
+
+    it("says its field's hints under the box", () => {
+        expect(mount({ hints: ["Required"] }).container.querySelector(".f-field-control__hint")!.textContent).toBe("Required");
     });
 });

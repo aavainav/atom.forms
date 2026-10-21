@@ -204,4 +204,13 @@ describe("FFieldCheckbox", () => {
         expect(render({ issue: { message: "Check this", severity: RuleIssueSeverity.warning } })).toContain("f-field-checkbox__message--warning");
         expect(render()).not.toContain("f-field-checkbox__message");
     });
+
+    /** The wizard draws them faded; an issue speaks in their place. */
+    it("says what the box asks for under it, one a line, until an issue replaces them", () => {
+        const hints = ["Required", "Choose at least one"];
+
+        expect(render({ hints })).toContain('<ul class="f-field-checkbox__hints"><li class="f-field-checkbox__hint">Required</li><li class="f-field-checkbox__hint">Choose at least one</li></ul>');
+        expect(render({ hints, issue: { message: "Choose Yes or No", severity: RuleIssueSeverity.error } })).not.toContain("f-field-checkbox__hint");
+        expect(render({ hints: [] })).not.toContain("f-field-checkbox__hints");
+    });
 });

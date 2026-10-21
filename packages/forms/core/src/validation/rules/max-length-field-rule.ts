@@ -28,6 +28,10 @@ export class MaxLengthFieldRule extends FieldRule implements IMaxLengthFieldRule
         this.maximumLength = maximumLength;
     }
 
+    protected getDefaultHint(): string {
+        return this.minimumLength > 0 ? `${this.minimumLength} to ${this.maximumLength} characters` : `Up to ${this.maximumLength} characters`;
+    }
+
     protected validateField(field: FieldModel<TValueType>): Array<Omit<IRuleIssue, "section">> {
         // an empty value is the required rule's concern
         if (field.getIsEmpty()) {

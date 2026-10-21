@@ -3,7 +3,7 @@ import { FieldDefinition } from "../../models/field-definition";
 import { FieldRule, IFieldRule } from "../field-rule";
 import { RegisterRule } from "../rule-registry";
 import { IRuleIssue, RuleIssueSeverity } from "../rule-issue";
-import { parseFormDate } from "../../utils/date-time-format";
+import { formatUsDate, parseFormDate } from "../../utils/date-time-format";
 
 /** Defines the bounds a date field's value must fall within. */
 export interface IDateRange {
@@ -53,6 +53,19 @@ export class DateRangeFieldRule extends FieldRule implements IDateRangeFieldRule
         return new DateRangeFieldRule(fieldDefinition, { minimum }, message, severity);
     }
 
+    /** Its bounds in a few words, such as "Not before 01/01/1900, not in the future". */
+    protected getDefaultHint(): string | undefined {
+        const parts = [
+            this.range.minimum && `not before ${DateRangeFieldRule.formatBound(this.range.minimum)}`,
+            this.range.maximum && `not after ${DateRangeFieldRule.formatBound(this.range.maximum)}`,
+            this.range.notInFuture && "not in the future",
+            this.range.inFuture && "after today"
+        ].filter(part => typeof part === "string");
+
+        const text = parts.join(", ");
+        return text ? text.charAt(0).toUpperCase() + text.slice(1) : undefined;
+    }
+
     protected validateField(field: FieldModel<TValueType>): Array<Omit<IRuleIssue, "section">> {
         // an empty value is the required rule's concern, and an unparseable one the format rule's.
         if (field.getIsEmpty()) {
@@ -87,6 +100,11 @@ export class DateRangeFieldRule extends FieldRule implements IDateRangeFieldRule
         }
 
         return this.range.inFuture === true && value.getTime() <= today;
+    }
+
+    /** Writes a bound as MM/DD/YYYY by its UTC day, the day parsed values are compared at. */
+    private static formatBound(date: Date): string {
+        return formatUsDate(new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
     }
 
     /** Returns the day validation is running on, at UTC midnight, so it compares against parsed values. */
