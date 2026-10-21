@@ -165,6 +165,38 @@ describe("LayoutController", () => {
         });
     });
 
+    describe("the review's cards", () => {
+        it("remember which the officer opened or closed, by key, keeping the rest as they were, and say so", async () => {
+            const { layout } = await setup();
+            const changed = vi.fn();
+            layout.onChanged(changed);
+
+            layout.setReviewCardsOpen(["a", "b"], true);
+            layout.setReviewCardsOpen(["b"], false);
+
+            expect([...layout.reviewCards]).toEqual([["a", true], ["b", false]]);
+            expect(changed).toHaveBeenCalledTimes(2);
+        });
+
+        it("are held anew each time, so whoever reads them sees the change", async () => {
+            const { layout } = await setup();
+            const before = layout.reviewCards;
+
+            layout.setReviewCardsOpen(["a"], true);
+
+            expect(layout.reviewCards).not.toBe(before);
+        });
+
+        it("are forgotten when disposed", async () => {
+            const { layout } = await setup();
+
+            layout.setReviewCardsOpen(["a"], true);
+            layout.dispose();
+
+            expect(layout.reviewCards.size).toBe(0);
+        });
+    });
+
     describe("finding where something is shown", () => {
         /** A box's id on a page of the form, as a navigation names it. */
         function idOf(form: FormModel<any>, pageIndex: number, section: SectionDefinition<SectionModel>, field: FieldDefinition<FieldModel<TValueType>>): string {

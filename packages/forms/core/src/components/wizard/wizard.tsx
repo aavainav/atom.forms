@@ -42,6 +42,7 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
     const instance = useControllers(controllers, current => current.getLayoutController().instance);
     const isFromReview = useControllers(controllers, current => current.getLayoutController().isFromReview);
     const issues = useControllers(controllers, current => current.getRulesController().getIssueCollection());
+    const reviewCards = useControllers(controllers, current => current.getLayoutController().reviewCards);
     const rowIndex = useControllers(controllers, current => current.getLayoutController().rowIndex);
     const stepIndex = useControllers(controllers, current => current.getLayoutController().stepIndex);
     const steps = useControllers(controllers, current => current.getLayoutController().getSteps(), sameSteps);
@@ -160,10 +161,12 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
                             form={form}
                             isEditable={form.mode === "editable"}
                             issues={form.mode === "editable" ? issues.getIssues() : []}
+                            openCards={reviewCards}
                             steps={steps}
                             locateIssue={locateIssue}
                             onEdit={location => layout.openFromReview(location)}
-                            onFix={fix} />
+                            onFix={fix}
+                            onOpenCards={(keys, isOpen) => layout.setReviewCardsOpen(keys, isOpen)} />
                         : <FWizardList
                         addDisabledReason={reason(form.getAddPageBlocker(list!.pageDefinition)) ?? addEntry?.getDisabledReason(list!)}
                         isEditable={form.mode === "editable"}

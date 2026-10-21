@@ -5,6 +5,7 @@ import { mount } from "@common/testing";
 
 import { FWizardReview } from "../../src/components/wizard/wizard-review";
 import { ControllerManager } from "../../src/controllers/controller-manager";
+import { useControllers } from "../../src/hooks/use-controllers";
 import { FieldDefinition } from "../../src/models/field-definition";
 import { FieldModel, TValueType } from "../../src/models/field";
 import { FormModel } from "../../src/models/form";
@@ -15,7 +16,7 @@ import { addCitationPage, chargeFields, chargeSection, createTestForm, setFieldV
 import { createRowsForm, rowFields, rowsDefinition, setRowValue } from "../fixtures/rows-form";
 import { IRuleIssue, RuleIssueSeverity } from "../../src/validation/rule-issue";
 
-/** The review over a form's own steps, as the layout controller lays them out, its Edit spied on. */
+/** The review over a form's own steps, as the layout controller lays them out, which keeps its cards open or closed; its Edit and Fix spied on. */
 function review(form: FormModel<any>, isEditable = true, issues: ReadonlyArray<IRuleIssue> = []) {
     const controllers = new ControllerManager();
     controllers.loadForm(form);
@@ -25,20 +26,39 @@ function review(form: FormModel<any>, isEditable = true, issues: ReadonlyArray<I
     const onFix = vi.fn();
     const layout = controllers.getLayoutController();
     const locateIssue = (issue: IRuleIssue) => layout.locate({ fieldId: issue.field.id, pageId: form.getPageIdForIssue(issue) ?? "" });
-    const { container } = mount(createElement(FWizardReview, { form, isEditable, issues, steps: layout.getSteps(), locateIssue, onEdit, onFix }));
 
-    const cards = () => Array.from(container.querySelectorAll(".f-wizard-review__card"), card => ({
+    // as the wizard draws it: the cards open or closed as the layout controller holds them
+    const Review = () => createElement(FWizardReview, {
+        form,
+        isEditable,
+        issues,
+        openCards: useControllers(controllers, current => current.getLayoutController().reviewCards),
+        steps: layout.getSteps(),
+        locateIssue,
+        onEdit,
+        onFix,
+        onOpenCards: (keys, isOpen) => layout.setReviewCardsOpen(keys, isOpen)
+    });
+    const { container } = mount(createElement(Review));
+
+    const cards = () => Array.from(container.querySelectorAll(".f-accordion"), card => ({
         answers: Array.from(card.querySelectorAll("dt"), term => `${term.textContent}: ${term.nextElementSibling!.textContent}`),
-        edit: card.querySelector<HTMLButtonElement>(".f-wizard-review__title button"),
+        edit: card.querySelector<HTMLButtonElement>(".f-accordion__actions button"),
         issues: Array.from(card.querySelectorAll(".f-wizard-review__issue-text"), issue => issue.textContent),
         isEmpty: !!card.querySelector(".f-wizard-review__empty"),
-        title: card.querySelector(".f-wizard-review__title span")!.textContent
+        isOpen: card.querySelector(".f-accordion__toggle")!.getAttribute("aria-expanded") === "true",
+        summary: card.querySelector(".f-accordion__summary")!.textContent,
+        title: card.querySelector(".f-accordion__heading")!.textContent,
+        toggle: card.querySelector<HTMLButtonElement>(".f-accordion__toggle")!
     }));
 
     const banner = () => container.querySelector(".f-wizard-review__banner");
+    const expandAll = () => container.querySelector<HTMLButtonElement>(".f-wizard-review__actions button")!;
     const fixes = () => Array.from(container.querySelectorAll<HTMLButtonElement>(".f-wizard-review__issue button"));
+    /** Opens every card, as reading a report through takes. */
+    const openAll = () => act(() => expandAll().click());
 
-    return { banner, cards, fixes, onEdit, onFix };
+    return { banner, cards, expandAll, fixes, onEdit, onFix, openAll };
 }
 
 describe("FWizardReview", () => {
@@ -55,7 +75,9 @@ describe("FWizardReview", () => {
         form = setFieldValue(form, chargeSection, chargeFields.isSpeedingRelated, true);
         form = setFieldValue(form, chargeSection, chargeFields.offenseDescription, "Ran the stop sign", 1);
 
-        const [violator, first, second] = review(form).cards();
+        const { cards, openAll } = review(form);
+        openAll();
+        const [violator, first, second] = cards();
 
         expect(violator.answers).toEqual(["First name: Dana"]);
         expect(first.answers).toEqual(expect.arrayContaining(["Speeding related: Yes", "Offense code: Speeding"]));
@@ -63,16 +85,51 @@ describe("FWizardReview", () => {
     });
 
     it("leaves empty boxes out, and says so of a card with nothing filled in", async () => {
-        const [violator] = review(await createTestForm()).cards();
+        const { cards, openAll } = review(await createTestForm());
+        openAll();
+        const [violator] = cards();
 
         expect(violator.answers).toEqual([]);
         expect(violator.isEmpty).toBe(true);
     });
 
     it("names a collection's rows, numbered, beside their boxes", async () => {
-        const rows = review(setRowValue(await createRowsForm(), 1, rowFields.name, "Bo")).cards().find(card => card.title === "Rows")!;
+        const { cards, openAll } = review(setRowValue(await createRowsForm(), 1, rowFields.name, "Bo"));
+        openAll();
+        const rows = cards().find(card => card.title === "Rows")!;
 
         expect(rows.answers).toEqual(["Rows 2 · Name: Bo"]);
+    });
+
+    describe("opening and closing the cards", () => {
+        it("starts every card closed on a report with nothing to look at, saying what each holds", async () => {
+            const form = setFieldValue(await createTestForm(), violatorSection, violatorFields.firstName, "Dana");
+
+            expect(review(form).cards().map(card => [card.isOpen, card.summary])).toEqual([[false, "1 answer"], [false, "Nothing filled in"]]);
+        });
+
+        it("opens a card the officer opens, and keeps it so", async () => {
+            const { cards } = review(setFieldValue(await createTestForm(), violatorSection, violatorFields.firstName, "Dana"));
+
+            act(() => cards()[0].toggle.click());
+
+            expect(cards()[0].isOpen).toBe(true);
+            expect(cards()[0].answers).toEqual(["First name: Dana"]);
+            expect(cards()[1].isOpen).toBe(false);
+        });
+
+        it("opens every card with Expand all, and closes them with Collapse all once all are open", async () => {
+            const { cards, expandAll } = review(await addCitationPage(await createTestForm()));
+
+            expect(expandAll().textContent).toBe("Expand all");
+
+            act(() => expandAll().click());
+            expect(cards().every(card => card.isOpen)).toBe(true);
+            expect(expandAll().textContent).toBe("Collapse all");
+
+            act(() => expandAll().click());
+            expect(cards().some(card => card.isOpen)).toBe(false);
+        });
     });
 
     it("hands Edit back the step, and the entry of a list", async () => {
@@ -103,6 +160,27 @@ describe("FWizardReview", () => {
             expect(review(form).banner()!.textContent).toBe("Ready");
             expect(review(form, true, [warning]).banner()!.textContent).toContain("Ready, with 1 warning to check");
             expect(review(form, true, [error, { ...error, message: "Too long" }]).banner()!.textContent).toContain("2 errors to fix");
+        });
+
+        it("opens the cards with an issue on them, counting what was found, and leaves the rest closed", async () => {
+            const form = await addCitationPage(await createTestForm());
+            const error = issueOn(form, 1, chargeSection, chargeFields.offenseDescription);
+            const warning = issueOn(form, 1, chargeSection, chargeFields.fineAmount, RuleIssueSeverity.warning);
+
+            expect(review(form, true, [error, warning]).cards().map(card => [card.isOpen, card.summary])).toEqual([
+                [false, "Nothing filled in"],
+                [false, "Nothing filled in"],
+                [true, "Nothing filled in · 1 error · 1 warning"]
+            ]);
+        });
+
+        it("lets the officer close a card with an issue on it", async () => {
+            const form = await createTestForm();
+            const { cards } = review(form, true, [issueOn(form, 0, violatorSection, violatorFields.firstName)]);
+
+            act(() => cards()[0].toggle.click());
+
+            expect(cards()[0].isOpen).toBe(false);
         });
 
         it("lists an issue on its section's card, or on its entry's", async () => {

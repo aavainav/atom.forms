@@ -123,7 +123,7 @@ describe("FWizard", () => {
             act(() => controllers.getLayoutController().goToStep(3));
 
             expect([heading(), progress()]).toEqual(["Review", "Step 4 of 4 · Review"]);
-            expect(Array.from(container.querySelectorAll(".f-wizard-review__title span"), title => title.textContent)).toEqual(["Title", "Rows", "Seats"]);
+            expect(Array.from(container.querySelectorAll(".f-accordion__heading"), title => title.textContent)).toEqual(["Title", "Rows", "Seats"]);
             expect(container.querySelector(".page-body")).toBeNull();
         });
 
@@ -131,7 +131,7 @@ describe("FWizard", () => {
             const { button, container, controllers, heading, next } = await mount();
             act(() => controllers.getLayoutController().goToStep(3));
 
-            act(() => container.querySelectorAll<HTMLButtonElement>(".f-wizard-review__card button")[1].click());
+            act(() => container.querySelectorAll<HTMLButtonElement>(".f-accordion__actions button")[1].click());
             expect(heading()).toBe("Rows");
             expect(next()).toBeNull();
 
@@ -139,11 +139,23 @@ describe("FWizard", () => {
             expect(heading()).toBe("Review");
         });
 
+        it("keeps the cards as the officer left them, after going to change one and coming back", async () => {
+            const { button, container, controllers } = await mount();
+            const toggles = () => Array.from(container.querySelectorAll<HTMLButtonElement>(".f-accordion__toggle"));
+            act(() => controllers.getLayoutController().goToStep(3));
+
+            act(() => toggles()[1].click());
+            act(() => container.querySelectorAll<HTMLButtonElement>(".f-accordion__actions button")[0].click());
+            act(() => button("Back to review")!.click());
+
+            expect(toggles().map(toggle => toggle.getAttribute("aria-expanded"))).toEqual(["false", "true", "false"]);
+        });
+
         it("opens an entry from its card, offering the way back once the entry is walked", async () => {
             const { button, container, controllers, heading, next } = await mount(await createLinkedForm([{ id: "u1", type: "Car" }], [{ name: "Ann", unitId: "u1" }]));
             act(() => controllers.getLayoutController().goToStep(1));
 
-            act(() => container.querySelector<HTMLButtonElement>(".f-wizard-review__card button")!.click());
+            act(() => container.querySelector<HTMLButtonElement>(".f-accordion__actions button")!.click());
             expect(heading()).toBe("Person Header");
 
             act(() => next()!.click());

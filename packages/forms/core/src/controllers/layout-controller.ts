@@ -97,6 +97,8 @@ export interface ILayoutController extends IController {
     /** Whether the step showing was opened from the review step, which it offers to go back to in place of moving on. */
     readonly isFromReview: boolean;
     readonly layout: FormLayout;
+    /** The review cards the officer opened or closed, by key; a card left alone is open only while it has an issue. */
+    readonly reviewCards: ReadonlyMap<string, boolean>;
     /** The row showing on a section collection's step, counting from zero; back to the first whenever the step changes. */
     readonly rowIndex: number;
     /** The step showing in the wizard layout, counting from zero. */
@@ -124,6 +126,8 @@ export interface ILayoutController extends IController {
     setAddEntry(addEntry: IWizardAddEntry | undefined): void;
     /** Lays the report out as given. */
     setLayout(layout: FormLayout): void;
+    /** Opens or closes review cards, remembered for when the review shows again. */
+    setReviewCardsOpen(keys: ReadonlyArray<string>, isOpen: boolean): void;
     /** Shows a page, or a box on it, on its step, and puts the officer in the box; nothing moves for one no step shows. */
     showTarget(target: INavigationTarget): void;
 }
@@ -136,6 +140,7 @@ export class LayoutController extends Controller implements ILayoutController {
     private _instance?: IWizardInstancePosition;
     private _isFromReview = false;
     private _layout: FormLayout = "paper";
+    private _reviewCards: ReadonlyMap<string, boolean> = new Map();
     private _rowIndex = 0;
     private _stepIndex = 0;
 
@@ -157,6 +162,10 @@ export class LayoutController extends Controller implements ILayoutController {
 
     get layout(): FormLayout {
         return this._layout;
+    }
+
+    get reviewCards(): ReadonlyMap<string, boolean> {
+        return this._reviewCards;
     }
 
     get rowIndex(): number {
@@ -300,6 +309,12 @@ export class LayoutController extends Controller implements ILayoutController {
         }
     }
 
+    setReviewCardsOpen(keys: ReadonlyArray<string>, isOpen: boolean): void {
+        // a new map, so whoever reads it sees the change
+        this._reviewCards = new Map([...this._reviewCards, ...keys.map(key => [key, isOpen] as const)]);
+        this.emitChanged();
+    }
+
     showTarget(target: INavigationTarget): void {
         const location = this.locate(target);
 
@@ -314,6 +329,7 @@ export class LayoutController extends Controller implements ILayoutController {
         this._instance = undefined;
         this._isFromReview = false;
         this._layout = "paper";
+        this._reviewCards = new Map();
         this._rowIndex = 0;
         this._stepIndex = 0;
     }

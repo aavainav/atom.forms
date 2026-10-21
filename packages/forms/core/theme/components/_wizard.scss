@@ -59,18 +59,10 @@
     padding-block-end: 1rem;
 }
 
-.f-wizard-review__card {
-    border: 1px solid var(--f-border-color);
-    border-radius: var(--bs-border-radius);
-    padding: 0.75rem;
-}
-
-.f-wizard-review__title {
-    align-items: center;
+// Expand all / Collapse all, on the right above the cards
+.f-wizard-review__actions {
     display: flex;
-    font-weight: bold;
-    justify-content: space-between;
-    margin-block-end: 0.5rem;
+    justify-content: flex-end;
 }
 
 .f-wizard-review__answers {

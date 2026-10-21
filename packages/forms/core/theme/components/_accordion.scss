@@ -1,0 +1,59 @@
+// a card whose heading opens and closes it: the chevron, the heading and a few words on what it holds, then its actions
+.f-accordion {
+    border: var(--bs-border-width) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+}
+
+.f-accordion__header {
+    align-items: center;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+}
+
+// the whole width but the actions opens it, big enough for a finger
+.f-accordion__toggle {
+    align-items: center;
+    background: none;
+    border: 0;
+    border-radius: var(--bs-border-radius);
+    color: inherit;
+    display: flex;
+    flex: 1;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    min-width: 0;
+    padding: 0.25rem 0.5rem;
+    text-align: start;
+
+    &:hover {
+        background-color: var(--f-page-hover);
+    }
+
+    &:focus-visible {
+        box-shadow: 0 0 0 0.2rem var(--f-glow-focus);
+        outline: 0;
+    }
+}
+
+.f-accordion__heading {
+    font-weight: bold;
+}
+
+// what a closed card holds, quieter, and cut short on a narrow screen rather than pushing the actions off
+.f-accordion__summary {
+    color: var(--bs-secondary-color);
+    font-size: 0.875rem;
+    margin-inline-start: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.f-accordion__actions {
+    flex-shrink: 0;
+}
+
+.f-accordion__body {
+    padding: 0 0.75rem 0.75rem;
+}
