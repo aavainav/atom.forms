@@ -29,6 +29,10 @@ describe("AuditDescriptionService", () => {
             expect(service.describe({ ...base, kind: "page-removed", fields: [], page: "frontPage", pageOrdinal: 0 })).toMatchObject({ title: "Removed a page", detail: "Front page 1" });
         });
 
+        it("names the number released and the page it was on", () => {
+            expect(new AuditDescriptionService().describe({ ...base, kind: "number-released", number: "T-42", page: "chargePage", pageOrdinal: 1 })).toEqual({ category: "changes", title: "Released number T-42", detail: "Charge page 2" });
+        });
+
         it("says which edition a report was brought forward from", () => {
             expect(new AuditDescriptionService().describe({ ...base, kind: "report-migrated", from: "2024-07", to: "2026-10" })).toEqual({ category: "changes", title: "Brought forward", detail: "Rev. 2024-07 → Rev. 2026-10" });
         });

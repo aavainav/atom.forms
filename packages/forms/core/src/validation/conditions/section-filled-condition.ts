@@ -19,7 +19,7 @@ export class SectionFilledCondition extends Condition {
 
     public isSatisfied(context: IRuleContext): boolean {
         return this.sectionDefinition.children
-            .filter((child): child is FieldDefinition<FieldModel<TValueType>> => child instanceof FieldDefinition && !child.isAutoNumbered && !this.except.includes(child))
+            .filter((child): child is FieldDefinition<FieldModel<TValueType>> => child instanceof FieldDefinition && !child.numberedBy && !this.except.includes(child))
             .some(child => !(context.getField(child)?.getIsEmpty() ?? true));
     }
 }

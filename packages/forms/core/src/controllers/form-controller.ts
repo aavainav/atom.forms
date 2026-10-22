@@ -7,6 +7,7 @@ import { FieldDefinition } from "../models/field-definition";
 import { IFieldLocator, FieldLocator } from "../models/field-locator";
 import { FormMode, FormModel } from "../models/form";
 import { HiddenFieldModel } from "../models/hidden-field";
+import { AssignNumber, IPagePosition, ReleaseNumber } from "../models/numbering";
 import { PageCollection } from "../models/page-collection";
 import { PageDefinition } from "../models/page-definition";
 import { PageModel } from "../models/page";
@@ -105,16 +106,22 @@ export interface IFormController<TForm extends FormModel<any> = FormModel<any>> 
     /** Finds the fields on the form this controller holds, by id or by where they sit. */
     readonly locator: IFieldLocator;
 
-    /** Creates, initializes and appends a page for the given definition; rejects for a page that doesn't repeat, or one the form blocks adding. */
+    /** Creates, initializes and appends a page for the given definition, asking the host for the numbers it takes first; rejects, adding nothing, for a page that doesn't repeat, one the form blocks adding, or one no number could be had for. */
     addPage(pageDefinition: PageDefinition): Promise<void>;
+    /** Returns the form given with its empty host-numbered boxes filled through the policy, as a preset adding pages needs; the form unchanged without one. */
+    assignNumbers<TModel extends FormModel<any>>(form: TModel): Promise<TModel>;
     /** Gets the binding for a single page instance. */
     getPageBinding<TPage extends PageModel>(pageDefinition: PageDefinition<TPage>, pageId: string): IPageBinding<TPage>;
-     /** Removes the identified page after asking the confirm policy, returning true if it was removed; false for a page that doesn't repeat, or one the form blocks removing. */
+     /** Removes the identified page after asking the confirm policy, returning true if it was removed, and releasing the numbers the host gave it; false for a page that doesn't repeat, or one the form blocks removing. */
     removePage(pageDefinition: PageDefinition, pageId: string): Promise<boolean>;
+    /** Sets how the host is asked for a number; when unset, host-numbered boxes are left empty. */
+    setAssignNumber(assign: AssignNumber | undefined): void;
     /** Sets the policy asked before a page is removed; when unset, pages are removed without confirmation. */
     setConfirmDeletePage(confirm: ConfirmPageDelete | undefined): void;
     /** Replaces the form outright. Prefer `update` so the change is computed from the current form rather than a captured one. */
     setForm(form: TForm): void;
+    /** Sets who is told when a page holding a host's number is removed; when unset, nobody is. */
+    setReleaseNumber(release: ReleaseNumber | undefined): void;
     /** Replaces the form with the result of the update; returning the form unchanged raises nothing. */
     update(options: IFormUpdateOptions<TForm>): void;
 }
@@ -295,7 +302,9 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
 
     private readonly bindings: Map<string, IPageBinding<any>> = new Map<string, IPageBinding<any>>();
 
+    private readonly assignNumber?: AssignNumber;
     private readonly confirmDeletePage?: ConfirmPageDelete;
+    private readonly releaseNumber?: ReleaseNumber;
     private _form?: TForm;
     private notify?: (args: IFormActivityEventArgs<TForm>) => void;
 
@@ -318,8 +327,9 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
             throw new Error(`A page of ${pageDefinition.name} cannot be added.`);
         }
 
-        // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
-        const page = await pageDefinition.createPage().initialize();
+        // initialize must be awaited, since it is what creates the page's sections and registers its dropzones; a page the
+        // host can't number is never added
+        const page = await this.numberNewPage(await pageDefinition.createPage().initialize(), pageDefinition);
         const link = this.findPairedLink(pageDefinition);
 
         if (!link) {
@@ -329,13 +339,18 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
 
         // the partner is created as well, and the pointing page given the id of the one it points at
         const isFrom = link.from.getPageDefinition() === pageDefinition;
-        const partner = await (isFrom ? link.to : link.from).getPageDefinition().createPage().initialize();
+        const partnerDefinition = (isFrom ? link.to : link.from).getPageDefinition();
+        const partner = await this.numberNewPage(await partnerDefinition.createPage().initialize(), partnerDefinition);
         const [from, to] = isFrom ? [page, partner] : [partner, page];
         const id = to.getFields<HiddenFieldModel>(link.to)[0].getValue();
 
         // a page-added for each: the pointing page, already linked, then the page it points at
         this.appendPage(link.from.getPageDefinition(), this.setHidden(from, link.from, id));
         this.appendPage(link.to.getPageDefinition(), to);
+    }
+
+    public async assignNumbers<TModel extends FormModel<any>>(form: TModel): Promise<TModel> {
+        return this.assignNumber ? form.assignNumbers(this.assignNumber) : form;
     }
 
     public getPageBinding<TPage extends PageModel>(pageDefinition: PageDefinition<TPage>, pageId: string): IPageBinding<TPage> {
@@ -381,10 +396,18 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
                 reason: { kind: "page-removed", page: targetDefinition.name, pageOrdinal }
             });
 
+            if (pageOrdinal >= 0) {
+                this.releaseNumbers(target, { page: targetDefinition.name, pageOrdinal });
+            }
+
             this.bindings.delete(this.getBindingKey(targetDefinition, target.id!));
         }
 
         return true;
+    }
+
+    public setAssignNumber(assign: AssignNumber | undefined): void {
+        (<Mutable<AssignNumber | undefined>>this.assignNumber) = assign;
     }
 
     public setConfirmDeletePage(confirm: ConfirmPageDelete | undefined): void {
@@ -393,6 +416,10 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
 
     public setForm(form: TForm): void {
         this.update({ update: () => form });
+    }
+
+    public setReleaseNumber(release: ReleaseNumber | undefined): void {
+        (<Mutable<ReleaseNumber | undefined>>this.releaseNumber) = release;
     }
 
     /** Wired by the manager once, right after this controller is created -- not part of the public interface. */
@@ -421,7 +448,9 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
 
     public dispose(): void {
         this.bindings.clear();
+        (<Mutable<AssignNumber | undefined>>this.assignNumber) = undefined;
         (<Mutable<ConfirmPageDelete | undefined>>this.confirmDeletePage) = undefined;
+        (<Mutable<ReleaseNumber | undefined>>this.releaseNumber) = undefined;
     }
 
     /** Appends one page to its set, raising page-added for it. */
@@ -470,6 +499,19 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
 
     private getBindingKey(pageDefinition: PageDefinition<PageModel>, pageId: string): string {
         return `${pageDefinition.id}:${pageId}`;
+    }
+
+    /** Asks the host for the numbers a new page takes, as the next of its definition's pages; the page as it is without a policy. */
+    private async numberNewPage<TPage extends PageModel>(page: TPage, pageDefinition: PageDefinition): Promise<TPage> {
+        return this.assignNumber ? page.assignNumbers(this.assignNumber, this.form.get<PageCollection>(pageDefinition).pages.length) : page;
+    }
+
+    /** Tells the host each number a removed page held, to void or return as its rules say; reported too, for the audit. */
+    private releaseNumbers(page: PageModel, position: IPagePosition): void {
+        for (const number of page.getHostNumbers()) {
+            this.emitActivity({ kind: "number-released", number, ...position });
+            void this.releaseNumber?.(number, position);
+        }
     }
 
     /** Returns the page with one of its hidden fields set. */

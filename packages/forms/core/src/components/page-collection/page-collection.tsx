@@ -217,7 +217,8 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
                             watermark={pageWatermark}
                             addPageDisabledReason={reason(addBlocker(entry.group.pageDefinition))}
                             deletePageDisabledReason={reason(removeBlocker(entry))}
-                            onAddPage={isEditable && entry.group.pageDefinition.isRepeating && !followers.has(entry.group.pageDefinition) ? () => controller.addPage(entry.group.pageDefinition) : undefined}
+                            // a page the host couldn't number isn't added, and whoever asked the host has said why
+                            onAddPage={isEditable && entry.group.pageDefinition.isRepeating && !followers.has(entry.group.pageDefinition) ? () => controller.addPage(entry.group.pageDefinition).catch(() => undefined) : undefined}
                             // the controller asks its confirm-delete policy, so the confirmation cannot be skipped by a host that forgets to supply one
                             onDeletePage={isEditable && entry.group.pageDefinition.isRepeating ? () => controller.removePage(entry.group.pageDefinition, entry.page.id!) : undefined}
                         >

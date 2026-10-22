@@ -311,6 +311,41 @@ describe("WorkflowActions", () => {
             });
         });
 
+        describe("in the wizard layout", () => {
+            /** The review lists everything in the way, each with Fix. */
+            it("goes to the review when an error stops it, still saying why", async () => {
+                const { click, controllers, showNotification } = await mount({ issues: issueOf(RuleIssueSeverity.error) });
+                controllers.getLayoutController().setLayout("wizard");
+                const backToReview = vi.spyOn(controllers.getLayoutController(), "backToReview");
+
+                click("submit");
+
+                expect(backToReview).toHaveBeenCalledOnce();
+                expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: '1 validation issue(s) must be fixed before "Submit for review".' });
+            });
+
+            it("stays put for a warning, which stops nothing", async () => {
+                const { click, controllers, showConfirmModal } = await mount({ issues: issueOf(RuleIssueSeverity.warning) });
+                controllers.getLayoutController().setLayout("wizard");
+                const backToReview = vi.spyOn(controllers.getLayoutController(), "backToReview");
+
+                click("submit");
+
+                expect(backToReview).not.toHaveBeenCalled();
+                expect(showConfirmModal).toHaveBeenCalledTimes(1);
+            });
+        });
+
+        /** The validation panel already lists what is in the way. */
+        it("leaves the layout where it is on paper when an error stops it", async () => {
+            const { click, controllers } = await mount({ issues: issueOf(RuleIssueSeverity.error) });
+            const backToReview = vi.spyOn(controllers.getLayoutController(), "backToReview");
+
+            click("submit");
+
+            expect(backToReview).not.toHaveBeenCalled();
+        });
+
         it("is not stopped by a warning", async () => {
             const { click, showConfirmModal } = await mount({ issues: issueOf(RuleIssueSeverity.warning) });
 

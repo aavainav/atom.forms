@@ -125,7 +125,13 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
         }
 
         const before = new Set(form.getPagesFor(list!.pageDefinition).map(page => page.id));
-        await formController.addPage(list!.pageDefinition);
+
+        try {
+            await formController.addPage(list!.pageDefinition);
+        } catch {
+            // a page the host couldn't number isn't added, and whoever asked the host has said why
+            return;
+        }
 
         // straight into the new entry
         const added = formController.form.getPagesFor(list!.pageDefinition).find(page => !before.has(page.id));

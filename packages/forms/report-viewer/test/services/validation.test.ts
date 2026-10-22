@@ -1,16 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
-import { IControllerManager, IRuleIssue, RuleIssueCollection } from "@forms/core";
+import { IControllerManager, IRuleIssue, FormLayout, RuleIssueCollection } from "@forms/core";
 
 import { ValidationService } from "../../src/services/validation";
 
 const issue = { field: { name: "firstName" }, message: "Required.", section: {}, severity: 0 } as IRuleIssue;
 
-/** Controllers that answer only what validating asks of them, with the rules finding the given issues. */
-function fakeControllers(issues: RuleIssueCollection) {
+/** Controllers that answer only what validating asks of them, with the rules finding the given issues, laid out as given. */
+function fakeControllers(issues: RuleIssueCollection, layout: FormLayout = "paper") {
     const validate = vi.fn();
     const update = vi.fn();
     const controllers = {
         getFormController: () => ({ update }),
+        getLayoutController: () => ({ layout }),
         getRulesController: () => ({ getIssueCollection: () => issues, validate })
     } as unknown as IControllerManager;
 
@@ -49,6 +50,19 @@ describe("ValidationService", () => {
 
             expect(shown).toHaveBeenCalledWith([issue]);
             expect(validate.mock.invocationCallOrder[0]).toBeLessThan(shown.mock.invocationCallOrder[0]);
+        });
+
+        /** The wizard says what was found under each box and on its review. */
+        it("shows nothing in the wizard layout, still answering with what was found", () => {
+            const issues = new RuleIssueCollection([issue]);
+            const { controllers, update } = fakeControllers(issues, "wizard");
+            const service = new ValidationService();
+            const shown = vi.fn();
+            service.onShowIssues(shown);
+
+            expect(service.validate(controllers)).toBe(issues);
+            expect(shown).not.toHaveBeenCalled();
+            expect(update).toHaveBeenCalledTimes(1);
         });
 
         it("shows a clean result too, so a panel showing the last one is cleared", () => {

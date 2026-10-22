@@ -208,6 +208,32 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
         return () => controller.setConfirmDeletePage(undefined);
     }, [confirmDeletePage, controller]);
 
+    // the host numbers what it numbers: each page the user adds is asked for its numbers, and a removed page's are released
+    const { name, version } = initialForm.catalogItem;
+
+    useEffect(() => {
+        const identity = { name, version };
+        const assignNumber = dataManager?.assignNumber;
+        const releaseNumber = dataManager?.releaseNumber;
+
+        controller.setAssignNumber(assignNumber && (async page => {
+            try {
+                return await assignNumber.call(dataManager, identity, page);
+            } catch (error) {
+                notificationService.showNotification({ type: "danger", message: "No number could be had for the new page, so it was not added." });
+                throw error;
+            }
+        }));
+
+        // the page is already gone; a release the host couldn't take is only said
+        controller.setReleaseNumber(releaseNumber && ((number, page) => releaseNumber.call(dataManager, identity, number, page).catch(() => onError(`The release of number ${number} could not be sent.`))));
+
+        return () => {
+            controller.setAssignNumber(undefined);
+            controller.setReleaseNumber(undefined);
+        };
+    }, [controller, dataManager, name, notificationService, onError, version]);
+
     // a drop replaces the whole record, so the officer is asked before one already there is replaced
     const confirmDropReplace = useCallback(({ current, next, type }: IReplaceRecord) => new Promise<boolean>(resolve =>
         modalService.showConfirmModal({

@@ -81,6 +81,46 @@ describe("ReportViewerService", () => {
     });
 
     describe("loadForm", () => {
+        describe("the numbers the host gives", () => {
+            afterEach(() => {
+                vi.restoreAllMocks();
+            });
+
+            /** The fake form has no pages, so the form's own `assignNumbers` stands in for one with a box the host numbers. */
+            function numbering(assignNumber: IReportViewerDataManager<any>["assignNumber"]) {
+                const spy = vi.spyOn(FormModel.prototype, "assignNumbers").mockImplementation(async function (this: FormModel<any>, assign) {
+                    await assign({ page: "charge", pageOrdinal: 0 });
+                    return this;
+                });
+
+                return { dataManager: { assignNumber, read: async () => undefined }, spy };
+            }
+
+            it("asks the host for a new report's first numbers, naming the form and the page", async () => {
+                const assignNumber = vi.fn(async () => "T-41");
+                const { dataManager } = numbering(assignNumber);
+
+                await createService(catalogItem).loadForm({ name: "Fake" }, dataManager, "new");
+
+                expect(assignNumber).toHaveBeenCalledWith({ name: "Fake", version: "1.0" }, { page: "charge", pageOrdinal: 0 });
+            });
+
+            /** An opened report brings its numbers with it. */
+            it("never numbers a report that is opened", async () => {
+                const { dataManager, spy } = numbering(vi.fn(async () => "T-41"));
+
+                await createService(catalogItem).loadForm({ name: "Fake" }, dataManager, "open");
+
+                expect(spy).not.toHaveBeenCalled();
+            });
+
+            it("doesn't open a new report the host can't number", async () => {
+                const { dataManager } = numbering(async () => { throw new Error("No ticket numbers left"); });
+
+                await expect(createService(catalogItem).loadForm({ name: "Fake" }, dataManager, "new")).rejects.toThrow("No ticket numbers left");
+            });
+        });
+
         it("resolves the identified form from the catalog and populates it with what the data manager reads", async () => {
             const populate = fakeMapper();
             const service = createService(catalogItem);

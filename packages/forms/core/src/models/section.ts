@@ -18,7 +18,7 @@ export interface ISectionModel extends ISection {
     clearAutoNumbered(): this;
     /** Gets the child entity registered for the specified field definition. */
     get<TField>(fieldDefinition: FieldDefinition<FieldModel<TValueType>>): TField;
-    /** Whether the section holds any answer, apart from the fields the form numbers. */
+    /** Whether the section holds any answer, apart from the numbered boxes, the form's or the host's. */
     getIsFilled(): boolean;
     /** Returns a new section with the given name. */
     setName(name: string): this;
@@ -31,7 +31,8 @@ export class SectionModel extends Entity<FieldDefinition<FieldModel<TValueType>>
     /** Returns the section with every field the form numbers set back to its default, or the same section when they already are -- as `numberPages` must, to publish nothing for a form that has not moved. */
     public clearAutoNumbered(): this {
         return this.getChildDefinitions()
-            .filter(field => field.isAutoNumbered && !this.get<FieldModel<TValueType>>(field).getIsEmpty())
+            // a host's number is given once and kept; only the form's own numbers move
+            .filter(field => field.numberedBy === "form" && !this.get<FieldModel<TValueType>>(field).getIsEmpty())
             .reduce((section, field) => section.set(field, section.get<FieldModel<TValueType>>(field).setDefaultValue()), this);
     }
 
@@ -39,9 +40,9 @@ export class SectionModel extends Entity<FieldDefinition<FieldModel<TValueType>>
         return super.get<TField>(fieldDefinition);
     }
 
-    /** Whether the section holds any answer, apart from the fields the form numbers; a row counts once someone has been written into it. */
+    /** Whether the section holds any answer, apart from the numbered boxes, the form's or the host's; a row counts once someone has been written into it. */
     public getIsFilled(): boolean {
-        return this.getChildDefinitions().some(field => !field.isAutoNumbered && !this.get<FieldModel<TValueType>>(field).getIsEmpty());
+        return this.getChildDefinitions().some(field => !field.numberedBy && !this.get<FieldModel<TValueType>>(field).getIsEmpty());
     }
 
     public setName(name: string): this {

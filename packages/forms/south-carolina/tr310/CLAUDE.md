@@ -164,7 +164,7 @@ record that lists its units out of step; a unit linked to no one comes after the
 passengers are numbered after everyone, and their Unit # stays the officer's to type (`PassengerRows`'
 `canTypeUnitNumber`), since their unit can't be told from where they sit. That typed Unit # is an answer, so a row
 holding only it is filled and numbered, and the numbering never blanks it. Every field the form numbers is flagged
-`isAutoNumbered` in the schema -- both numbers on a person page's row and in the page headers, only the Person # on an
+`numberedBy: "form"` in the schema -- both numbers on a person page's row and in the page headers, only the Person # on an
 additional passenger's -- and core's `getIsFilled` and `SectionFilledCondition` both leave flagged fields out, so the
 numbering and the rules always agree on whether a row holds anyone.
 Deleting a pair closes the gap.
@@ -190,7 +190,7 @@ The rules follow **SCDPS's Crash Data Dictionary (Approved V1.1, 2023-09-13)**: 
 Investigation = 'N'"; the report has no such field, so that clause is left out and the rest kept.
 
 **Passenger and witness rows are checked row by row** (core's row rules), each gated on the row holding anyone
-(`SectionFilledCondition`, which leaves out the fields flagged `isAutoNumbered`), so an empty row
+(`SectionFilledCondition`, which leaves out the fields flagged `numberedBy`), so an empty row
 raises nothing, and an additional passenger row holding only its typed Unit # is held to the passenger rules. A passenger is the
 dictionary's person type 2: `passengerRules` holds a person page's rows and the narrative page's additional passengers
 to the same rules -- an injury status, air bag and ejection always, a name and date of birth once injured, the address

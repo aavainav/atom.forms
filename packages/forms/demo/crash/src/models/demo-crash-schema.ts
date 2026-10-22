@@ -166,8 +166,8 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
 
     readonly personHeaderSection: SectionDefinition<PersonHeaderSectionModel> = DefinitionFactory.section<PersonHeaderSectionModel>("person-header-section", this.personPage, PersonHeaderSectionModel, { title: "Person Number" });
     readonly personHeaderFields = defineFields(this.personHeaderSection, {
-        personHeaderPersonNumber: { label: "Person #", ctor: StringFieldModel, isAutoNumbered: true },
-        personHeaderUnitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true },
+        personHeaderPersonNumber: { label: "Person #", ctor: StringFieldModel, numberedBy: "form" },
+        personHeaderUnitNumber: { label: "Unit #", ctor: StringFieldModel, numberedBy: "form" },
         // the unit this person belongs to: that unit page's own unitHeaderUnitId
         personHeaderUnitId: { label: "Unit Link", ctor: HiddenFieldModel }
     });
@@ -187,8 +187,8 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
     // the people riding with this person, numbered after them, in their unit
     readonly passengersSection: SectionCollectionDefinition<PassengersSectionModel> = DefinitionFactory.sectionCollection<PassengersSectionModel>("passengers-section", this.personPage, PassengersSectionModel, 3, { dictationName: "passenger", itemTitle: "Passenger", title: "Passengers" });
     readonly passengersFields = defineFields(this.passengersSection, {
-        personNumber: { label: "Person #", ctor: StringFieldModel, isAutoNumbered: true },
-        unitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true },
+        personNumber: { label: "Person #", ctor: StringFieldModel, numberedBy: "form" },
+        unitNumber: { label: "Unit #", ctor: StringFieldModel, numberedBy: "form" },
         firstName: { label: "First Name", ctor: StringFieldModel },
         lastName: { label: "Last Name", ctor: StringFieldModel },
         dateOfBirth: { label: "Date of Birth", ctor: StringFieldModel },
@@ -200,7 +200,7 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
 
     readonly unitHeaderSection: SectionDefinition<UnitHeaderSectionModel> = DefinitionFactory.section<UnitHeaderSectionModel>("unit-header-section", this.unitPage, UnitHeaderSectionModel, { title: "Unit Number" });
     readonly unitHeaderFields = defineFields(this.unitHeaderSection, {
-        unitHeaderUnitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true },
+        unitHeaderUnitNumber: { label: "Unit #", ctor: StringFieldModel, numberedBy: "form" },
         // this unit page's own id, which its person's link holds; stamped as the page is created
         unitHeaderUnitId: { label: "Unit Id", ctor: HiddenFieldModel }
     });

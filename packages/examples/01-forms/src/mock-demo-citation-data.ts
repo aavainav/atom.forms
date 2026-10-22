@@ -3,7 +3,6 @@ import { IDemoCitationData } from "@forms/demo-citation";
 /** Mock demo citation records, keyed by `?record=`: `full` fills every box over two violations, `minimal` only who was cited and what for. */
 export const mockDemoCitationRecords: Record<string, IDemoCitationData> = {
     full: {
-        headerCitationNumber: "DC-2026-0001",
         violatorFirstName: "Dana",
         violatorLastName: "Whitfield",
         violatorDateOfBirth: "1990-05-04",
@@ -21,8 +20,9 @@ export const mockDemoCitationRecords: Record<string, IDemoCitationData> = {
         chargeStatute: "DC 1-101",
         chargeDescription: "Speeding",
         chargeFine: 150,
+        chargeCitationNumber: "DC-2026-0001",
         additionalCharges: [
-            { chargeViolationDate: "2026-01-31", chargeViolationTime: "1342", chargeLocation: "Main St at 1st Ave", chargeStatute: "DC 1-305", chargeDescription: "Failure to wear a seat belt", chargeFine: 25 }
+            { chargeCitationNumber: "DC-2026-0002", chargeViolationDate: "2026-01-31", chargeViolationTime: "1342", chargeLocation: "Main St at 1st Ave", chargeStatute: "DC 1-305", chargeDescription: "Failure to wear a seat belt", chargeFine: 25 }
         ],
         officerName: "Sgt. Rivera",
         officerBadgeNumber: "4471",

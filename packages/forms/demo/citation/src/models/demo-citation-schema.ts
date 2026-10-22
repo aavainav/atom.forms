@@ -18,7 +18,6 @@ import { createRuleCollection } from "./demo-citation-rules";
 
 import { ChargeSectionModel } from "./citation-page/charge-section";
 import { CitationPageModel } from "./citation-page/citation-page";
-import { HeaderSectionModel } from "./citation-page/header-section";
 import { OfficerSectionModel } from "./citation-page/officer-section";
 import { VehicleSectionModel } from "./citation-page/vehicle-section";
 import { ViolatorSectionModel } from "./citation-page/violator-section";
@@ -27,11 +26,6 @@ import { NoticePageModel } from "./notice-page/notice-page";
 
 export interface IDemoCitationFormSchema extends ISchema {
     readonly citationPage: PageDefinition<CitationPageModel>;
-
-    readonly headerSection: SectionDefinition<HeaderSectionModel>;
-    readonly headerFields: {
-        readonly headerCitationNumber: FieldDefinition<StringFieldModel>;
-    };
 
     readonly violatorSection: SectionDefinition<ViolatorSectionModel>;
     readonly violatorFields: {
@@ -56,6 +50,7 @@ export interface IDemoCitationFormSchema extends ISchema {
 
     readonly chargeSection: SectionDefinition<ChargeSectionModel>;
     readonly chargeFields: {
+        readonly chargeCitationNumber: FieldDefinition<StringFieldModel>;
         readonly chargeViolationDate: FieldDefinition<StringFieldModel>;
         readonly chargeViolationTime: FieldDefinition<StringFieldModel>;
         readonly chargeLocation: FieldDefinition<StringFieldModel>;
@@ -88,12 +83,6 @@ export class DemoCitationFormSchema extends Schema implements IDemoCitationFormS
 
     readonly citationPage: PageDefinition<CitationPageModel> = DefinitionFactory.page<CitationPageModel>("citation-page", this.formDefinition, CitationPageModel, { isRepeating: true });
 
-    // one citation number covers every violation on it
-    readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.citationPage, HeaderSectionModel, { isShared: true, title: "Citation" });
-    readonly headerFields = defineFields(this.headerSection, {
-        headerCitationNumber: { label: "Citation #", ctor: StringFieldModel, dictationNames: ["citation"] }
-    });
-
     readonly violatorSection: SectionDefinition<ViolatorSectionModel> = DefinitionFactory.section<ViolatorSectionModel>("violator-section", this.citationPage, ViolatorSectionModel, { isShared: true, title: "Violator" });
     readonly violatorFields = defineFields(this.violatorSection, {
         violatorFirstName: { label: "First Name", ctor: StringFieldModel },
@@ -115,9 +104,10 @@ export class DemoCitationFormSchema extends Schema implements IDemoCitationFormS
         vehiclePlateState: { label: "Plate State", ctor: OptionFieldModel }
     });
 
-    // the one section that differs page to page: each page is one violation
+    // the one section that differs page to page: each page is one violation, under a citation number of its own
     readonly chargeSection: SectionDefinition<ChargeSectionModel> = DefinitionFactory.section<ChargeSectionModel>("charge-section", this.citationPage, ChargeSectionModel, { title: "Violation" });
     readonly chargeFields = defineFields(this.chargeSection, {
+        chargeCitationNumber: { label: "Citation #", ctor: StringFieldModel, dictationNames: ["citation"], numberedBy: "host" },
         chargeViolationDate: { label: "Date", ctor: StringFieldModel },
         chargeViolationTime: { label: "Time", ctor: StringFieldModel },
         chargeLocation: { label: "Location", ctor: StringFieldModel },

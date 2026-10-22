@@ -14,6 +14,9 @@ export type FieldParentDefinition = SectionDefinition<SectionModel> | SectionCol
 /** The definition of a field of any type. */
 export type AnyFieldDefinition = FieldDefinition<FieldModel<FieldValue>>;
 
+/** Who supplies a box's number: the form, from where its page sits, or the host, from a sequence it keeps. */
+export type FieldNumbering = "form" | "host";
+
 /** What a field definition can be told beyond its name, label and type. */
 export interface IFieldDefinitionOptions {
     /** Whether dictation hears the field's label as one of its names; true by default, false for a label like "Yes" that would catch other words. */
@@ -22,8 +25,8 @@ export interface IFieldDefinitionOptions {
     readonly dictationNames?: ReadonlyArray<string>;
     /** Guidance no rule gives, shown under the box in the wizard, such as "As shown on the license". */
     readonly hint?: string;
-    /** Whether the form numbers the field itself; false by default. */
-    readonly isAutoNumbered?: boolean;
+    /** Who supplies the box's number, typed by nobody; none for a box the officer fills. */
+    readonly numberedBy?: FieldNumbering;
 }
 
 /** Defines the definition of a field within a section. */
@@ -36,8 +39,8 @@ export interface IFieldDefinition extends IDefinition {
     readonly hint?: string;
     /** The display label for the field. */
     readonly label: string;
-    /** Whether the form numbers the field itself (`FormModel.numberPages`), so it says nothing about whether its section holds anything. */
-    readonly isAutoNumbered: boolean;
+    /** Who supplies the box's number: the form, from where its page sits and again as pages move (`FormModel.numberPages`), or the host, once, from a sequence it keeps (`assignNumbers`). Either way it says nothing about whether its section holds anything. */
+    readonly numberedBy?: FieldNumbering;
 
     /** Returns the section, or section collection, definition that this field belongs to. */
     getSectionDefinition(): FieldParentDefinition;
@@ -53,7 +56,7 @@ export class FieldDefinition<TField extends FieldModel<TValueType>> extends Defi
     public readonly dictationNames: ReadonlyArray<string>;
     public readonly hint?: string;
     public readonly label: string;
-    public readonly isAutoNumbered: boolean;
+    public readonly numberedBy?: FieldNumbering;
 
     constructor(
         name: string,
@@ -71,7 +74,7 @@ export class FieldDefinition<TField extends FieldModel<TValueType>> extends Defi
         this.dictationNames = options.dictationNames ?? [];
         this.hint = options.hint;
         this.label = label;
-        this.isAutoNumbered = options.isAutoNumbered ?? false;
+        this.numberedBy = options.numberedBy;
         sectionDefinition.registerField(this);
     }
 

@@ -74,6 +74,13 @@ export const WorkflowActions = ({ controllers, dataManager, user }: IWorkflowAct
 
         if (errors.length > 0) {
             notifyFailure(`${errors.length} validation issue(s) must be fixed before "${available.transition.title}".`);
+
+            // the wizard's review lists everything in the way, each with Fix; on paper the panel already does
+            const layout = controllers.getLayoutController();
+            if (layout.layout === "wizard") {
+                layout.backToReview();
+            }
+
             return;
         }
 

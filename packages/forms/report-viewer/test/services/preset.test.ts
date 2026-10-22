@@ -676,6 +676,29 @@ describe("PresetService", () => {
                 expect(populated).toHaveBeenCalledWith(expect.objectContaining({ data: { units: [{}, {}], ...identity } }));
             });
 
+            /** The pages a preset adds take their numbers from the host as any added page does. */
+            it("has the report numbered through the form controller before it is applied", async () => {
+                const { controllers } = open();
+                const formController = controllers.getFormController();
+                const numbered = presetForm({ agencyCity: "Columbia", agencyName: "Columbia PD" });
+                const assignNumbers = vi.spyOn(formController, "assignNumbers").mockResolvedValue(numbered);
+
+                await service.apply(controllers, columbia, false);
+
+                expect(assignNumbers).toHaveBeenCalledOnce();
+                expect(formController.form).toBe(numbered);
+            });
+
+            it("applies nothing when the host can't number a page it adds", async () => {
+                const { controllers } = open();
+                const formController = controllers.getFormController();
+                const before = formController.form;
+                vi.spyOn(formController, "assignNumbers").mockRejectedValue(new Error("offline"));
+
+                await expect(service.apply(controllers, columbia, false)).rejects.toThrow("offline");
+                expect(formController.form).toBe(before);
+            });
+
             it("makes one change to the report, so it is one step to undo", async () => {
                 const { controllers } = open();
                 const changed = vi.fn();

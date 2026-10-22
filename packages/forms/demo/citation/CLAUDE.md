@@ -8,9 +8,9 @@ It is deliberately small, but it carries every feature a citation family has onc
 
 | Feature | Where |
 | --- | --- |
-| A page per violation, with shared sections (`isShared`) | `citation-page`: header, violator, vehicle and officer shared; charge per page |
+| A page per violation, with shared sections (`isShared`) | `citation-page`: violator, vehicle and officer shared; charge per page |
 | Date and time of violation stamped on start (`CitationForm`) | `DemoCitationFormModel.setDateOfViolation` (closed) / `setTimeOfViolation` (open) |
-| A host-dealt, locked citation number | the sandbox's `assign` in `example-data.ts`; the form leaves `setTicketNumber` to the host |
+| A citation number for each charge, dealt by the host and closed | `chargeCitationNumber` (`numberedBy: "host"`) in the charge section, drawn at the top of the page by `CitationHeader`; the sandbox data manager's `assignNumber` deals one for a new citation and for each charge added, and `releaseNumber` hears of a removed one |
 | Person, vehicle and violation drop zones | `models/citation-page/dropzones/`, applied by `DemoCitationService` |
 | A violation list through `@forms/violations` | `violations.ts` (inline), `applyViolations` adds a page per violation and locks its charge |
 | National and own value lists, a dependent make/model pair | `value-lists.ts` (sex), `ValueListId` for states, makes and models |

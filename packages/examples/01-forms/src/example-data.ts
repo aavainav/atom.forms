@@ -59,9 +59,8 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
         records: mockDemoCitationRecords,
         templates: [
             { id: "standard", title: "Citation", description: "A blank demo citation, sent to the demo court.", isDefault: true, data: { courtName: "Demo Municipal Court" } }
-        ],
-        // deals the next citation number, locked, as a host keeping its own sequence would
-        assign: identity => ({ data: { headerCitationNumber: nextTicketNumber(identity) }, readOnlyFields: { headerCitationNumber: true } })
+        ]
+        // its citation numbers come through the data manager's assignNumber, one for each charge
     }),
     defineForm<IDemoCrash202610Data>({
         identity: { name: "Demo Crash Report", version: "2026-10" },
@@ -309,6 +308,10 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
 
             return { data: stamp(form, form.records[scenario] ?? form.records.full) };
         },
+        // deals the next number from the sequence kept for the form, for each box it numbers: a new report's first charge, and each one added
+        assignNumber: async identity => nextTicketNumber(identity),
+        // a real host voids or returns it as its rules say; the sandbox only says so
+        releaseNumber: async (identity, number, page) => console.info(`${identity.name}: number ${number} released from ${page.page} ${page.pageOrdinal + 1}`),
         // the presets are the host's own and the officer's, the officer's first; the officer's are kept apart from the record, so a reset does not lose them
         deletePreset: async id => setPersonalPresets(form.identity, getPersonalPresets(form.identity).filter(preset => preset.id !== id)),
         readPresets: async () => [...getPersonalPresets(form.identity), ...(form.presets ?? [])],

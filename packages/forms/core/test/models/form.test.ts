@@ -29,6 +29,7 @@ import {
 import { pageDefinition as foreignPageDefinition, foreignField } from "../fixtures/foreign-form";
 import { savedOn, TestEditionForm } from "../fixtures/edition-form";
 import { createLinkedForm, personPage, unitFields, unitPage, LinkedTestForm } from "../fixtures/linked-form";
+import { chargePage, createDealer, createNumberedForm, getTicketNumbers } from "../fixtures/numbered-form";
 import { rowsPage } from "../fixtures/rows-form";
 
 /** A page that repeats up to two pages, for the limit. */
@@ -379,6 +380,24 @@ describe("FormModel", () => {
             expect(issued).not.toBe(form);
             expect(issued.status).toBe("issued");
             expect(form.status).toBe("draft");
+        });
+    });
+
+    describe("assignNumbers", () => {
+        /** As a new report takes its first numbers from the host. */
+        it("asks the host for a number for every empty box it numbers, page by page", async () => {
+            let form = await createNumberedForm();
+            form = form.addPage(await chargePage.createPage().initialize(), chargePage);
+            const dealer = createDealer();
+
+            const numbered = await form.assignNumbers(dealer.assign);
+
+            expect(getTicketNumbers(numbered)).toEqual(["T-41", "T-42"]);
+            expect(dealer.asked).toEqual([{ page: "charge", pageOrdinal: 0 }, { page: "charge", pageOrdinal: 1 }]);
+        });
+
+        it("rejects when the host can't give one, so a report it can't number doesn't open", async () => {
+            await expect((await createNumberedForm()).assignNumbers(async () => { throw new Error("offline"); })).rejects.toThrow("offline");
         });
     });
 

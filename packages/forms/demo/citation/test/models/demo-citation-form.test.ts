@@ -25,23 +25,26 @@ describe("DemoCitationFormModel", () => {
         expect(charge.getViolationTime().getIsEnabled()).toBe(true);
     });
 
-    /** The host deals the number, so a new form leaves it blank. */
-    it("leaves the citation number to the host", async () => {
-        expect((await createForm()).getCitationPages()[0].getHeaderSection().getCitationNumber().getValue()).toBe("");
+    /** The host deals each charge its number as the page comes into being, so the form itself leaves it blank. */
+    it("leaves each charge's citation number to the host", async () => {
+        const schema = FormModel.getSchema<DemoCitationFormSchema>(DemoCitationFormModel);
+
+        expect((await createForm()).getCitationPages()[0].getChargeSection().getCitationNumber().getValue()).toBe("");
+        expect(schema.chargeFields.chargeCitationNumber.numberedBy).toBe("host");
     });
 
-    it("answers the citation number as its report number, once the host has dealt one", async () => {
+    it("answers the first charge's citation number as its report number, once the host has dealt one", async () => {
         const form = await createForm();
 
         expect(form.getReportNumber()).toBeUndefined();
-        expect((await form.mapper.populate(form, { data: { headerCitationNumber: "DC-0042" } })).getReportNumber()).toBe("DC-0042");
+        expect((await form.mapper.populate(form, { data: { chargeCitationNumber: "DC-0042" } })).getReportNumber()).toBe("DC-0042");
     });
 
     it("titles each section, which heads its step in the wizard layout", () => {
         const schema = FormModel.getSchema<DemoCitationFormSchema>(DemoCitationFormModel);
-        const sections = [schema.headerSection, schema.violatorSection, schema.vehicleSection, schema.chargeSection, schema.officerSection, schema.courtSection];
+        const sections = [schema.violatorSection, schema.vehicleSection, schema.chargeSection, schema.officerSection, schema.courtSection];
 
-        expect(sections.map(section => section.title)).toEqual(["Citation", "Violator", "Vehicle", "Violation", "Officer", "Court"]);
+        expect(sections.map(section => section.title)).toEqual(["Violator", "Vehicle", "Violation", "Officer", "Court"]);
     });
 
     /** Only the violation differs between its pages, so the wizard walks the rest once and lists the violations. */
@@ -53,8 +56,8 @@ describe("DemoCitationFormModel", () => {
 
         const steps = controllers.getLayoutController().getSteps();
 
-        expect(steps.map(step => [step.kind, step.title])).toEqual([["section", "Citation"], ["section", "Violator"], ["section", "Vehicle"], ["list", "Violation"], ["section", "Officer"], ["section", "Court"], ["review", "Review"]]);
-        expect((steps[3] as IWizardListStep).instances.map(instance => instance.title)).toEqual(["Violation 1"]);
+        expect(steps.map(step => [step.kind, step.title])).toEqual([["section", "Violator"], ["section", "Vehicle"], ["list", "Violation"], ["section", "Officer"], ["section", "Court"], ["review", "Review"]]);
+        expect((steps[2] as IWizardListStep).instances.map(instance => instance.title)).toEqual(["Violation 1"]);
     });
 
     describe("its workflow", () => {
@@ -77,7 +80,7 @@ describe("its names for dictation", () => {
     const schema = FormModel.getSchema<DemoCitationFormSchema>(DemoCitationFormModel);
 
     it("knows the citation number, plate and badge by names easier to say", () => {
-        expect(schema.headerFields.headerCitationNumber.dictationNames).toEqual(["citation"]);
+        expect(schema.chargeFields.chargeCitationNumber.dictationNames).toEqual(["citation"]);
         expect(schema.vehicleFields.vehiclePlate.dictationNames).toEqual(["plate", "tag"]);
         expect(schema.officerFields.officerBadgeNumber.dictationNames).toEqual(["badge"]);
     });

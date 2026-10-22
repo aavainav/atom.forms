@@ -18,6 +18,7 @@ import {
     violatorSection
 } from "../fixtures/citation-form";
 import { createLinkedForm, personFields, personPage, unitFields, unitPage } from "../fixtures/linked-form";
+import { chargePage, createDealer, createNumberedForm, getTicketNumbers } from "../fixtures/numbered-form";
 import { createRowsForm, rowFields, rowsDefinition, rowsPage, TestRowsForm } from "../fixtures/rows-form";
 import { HiddenFieldModel } from "../../src/models/hidden-field";
 
@@ -308,6 +309,86 @@ describe("FormController", () => {
             await formController.removePage(citationPage, "not-a-page");
 
             expect(relayed).toEqual([]);
+        });
+    });
+
+    describe("numbers the host gives", () => {
+        /** A form whose charge pages each take a number from the host, loaded into a manager whose activity is watched. */
+        async function numbered() {
+            const manager = new ControllerManager();
+            const formController = manager.loadForm(await createNumberedForm());
+            const relayed: Array<ActivityEventArgs> = [];
+            manager.onActivity(args => relayed.push(args));
+
+            return { formController, relayed };
+        }
+
+        it("asks the policy for an added page's number, saying where the page will sit", async () => {
+            const { formController } = await numbered();
+            const dealer = createDealer();
+            formController.setAssignNumber(dealer.assign);
+
+            await formController.addPage(chargePage);
+
+            expect(getTicketNumbers(formController.form)).toEqual(["", "T-41"]);
+            expect(dealer.asked).toEqual([{ page: "charge", pageOrdinal: 1 }]);
+        });
+
+        it("adds no page, and reports none added, when the policy can't give a number", async () => {
+            const { formController, relayed } = await numbered();
+            formController.setAssignNumber(async () => { throw new Error("offline"); });
+
+            await expect(formController.addPage(chargePage)).rejects.toThrow("offline");
+
+            expect(formController.form.getPages()).toHaveLength(1);
+            expect(relayed).toEqual([]);
+        });
+
+        it("leaves the box empty without a policy", async () => {
+            const { formController } = await numbered();
+
+            await formController.addPage(chargePage);
+
+            expect(getTicketNumbers(formController.form)).toEqual(["", ""]);
+        });
+
+        it("tells the policy each number a removed page held, after it is gone, and reports it for the audit", async () => {
+            const { formController, relayed } = await numbered();
+            formController.setAssignNumber(createDealer().assign);
+            await formController.addPage(chargePage);
+            const release = vi.fn(async () => undefined);
+            formController.setReleaseNumber(release);
+            relayed.length = 0;
+
+            await formController.removePage(chargePage, formController.form.getPages()[1].id!);
+
+            expect(release).toHaveBeenCalledWith("T-41", { page: "charge", pageOrdinal: 1 });
+            expect(relayed.map(args => args.activity)).toEqual([
+                { kind: "page-removed", page: "charge", pageOrdinal: 1 },
+                { kind: "number-released", number: "T-41", page: "charge", pageOrdinal: 1 }
+            ]);
+        });
+
+        it("releases nothing for a page whose box is empty", async () => {
+            const { formController } = await numbered();
+            await formController.addPage(chargePage);
+            const release = vi.fn(async () => undefined);
+            formController.setReleaseNumber(release);
+
+            await formController.removePage(chargePage, formController.form.getPages()[1].id!);
+
+            expect(release).not.toHaveBeenCalled();
+        });
+
+        /** As a preset adding pages has them numbered before it is applied. */
+        it("numbers a form it is handed through the policy, and hands one back unchanged without a policy", async () => {
+            const { formController } = await numbered();
+            const form = await createNumberedForm();
+
+            expect(await formController.assignNumbers(form)).toBe(form);
+
+            formController.setAssignNumber(createDealer().assign);
+            expect(getTicketNumbers(await formController.assignNumbers(form))).toEqual(["T-41"]);
         });
     });
 

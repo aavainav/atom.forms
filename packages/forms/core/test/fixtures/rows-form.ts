@@ -32,7 +32,7 @@ export const rowFields = defineFields(rowsDefinition, {
     number: { label: "Number", ctor: StringFieldModel },
     seat: { label: "Seat", ctor: OptionFieldModel },
     belted: { label: "Belted", ctor: BooleanFieldModel },
-    position: { label: "Position", ctor: StringFieldModel, isAutoNumbered: true }
+    position: { label: "Position", ctor: StringFieldModel, numberedBy: "form" }
 });
 
 export const seatFields = defineFields(seatsDefinition, {

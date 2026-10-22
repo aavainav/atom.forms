@@ -4,7 +4,6 @@ import { ChargeSectionModel } from "./charge-section";
 import { CitationChargeDropzone } from "./dropzones/citation-charge-dropzone";
 import { CitationVehicleDropzone } from "./dropzones/citation-vehicle-dropzone";
 import { CitationViolatorDropzone } from "./dropzones/citation-violator-dropzone";
-import { HeaderSectionModel } from "./header-section";
 import { OfficerSectionModel } from "./officer-section";
 import { VehicleSectionModel } from "./vehicle-section";
 import { ViolatorSectionModel } from "./violator-section";
@@ -19,7 +18,6 @@ export interface ICitationPageModel extends ICitationPage {
 export class CitationPageModel extends PageModel implements ICitationPageModel {
     private schema: DemoCitationFormSchema = this.getSchema<DemoCitationFormSchema>();
 
-    public readonly headerSection: SectionDefinition<HeaderSectionModel> = this.schema.headerSection;
     public readonly violatorSection: SectionDefinition<ViolatorSectionModel> = this.schema.violatorSection;
     public readonly vehicleSection: SectionDefinition<VehicleSectionModel> = this.schema.vehicleSection;
     public readonly chargeSection: SectionDefinition<ChargeSectionModel> = this.schema.chargeSection;
@@ -37,7 +35,6 @@ export class CitationPageModel extends PageModel implements ICitationPageModel {
     }
 
     public getChargeSection(): ChargeSectionModel { return this.get<ChargeSectionModel>(this.chargeSection); }
-    public getHeaderSection(): HeaderSectionModel { return this.get<HeaderSectionModel>(this.headerSection); }
 
     /** The charge's statute and description, for the wizard's list of violations; whichever is filled, or nothing. */
     public getSummary(): string | undefined {

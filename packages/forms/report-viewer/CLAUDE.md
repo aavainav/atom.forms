@@ -76,8 +76,10 @@ the previously loaded form on screen.
 
 ```ts
 interface IReportViewerDataManager<TData extends object = IReportData> {
+    assignNumber?(identity, page): Promise<string>;                         // the next number for a box the host numbers
     read(reason: ReadReason, template?: string): Promise<IReadDataResult<TData> | undefined>;   // one object in
     readTemplates?(): Promise<ReadonlyArray<IReportTemplate>>;               // what a new report can start from
+    releaseNumber?(identity, number, page): Promise<void>;                  // a number whose page the user removed
     write?(data: IReportData): Promise<void>;                                // the record, on Save
     writeAudit?(records: ReadonlyArray<AuditRecord>): Promise<void>;         // the audit records not yet handed over
     writeBundle?(bundle: IReportBundle): Promise<void>;                      // everything, on Save, in place of write
@@ -98,6 +100,13 @@ interface IReadDataResult<TData extends object = IReportData> extends IPopulateD
   both or neither: the viewer reads them as the form opens and writes every change back, all of them each time, except
   what it has just read. Without it they start empty and last as long as the report is open. A failed read or write
   is reported through the viewer's notifications, and the handle's `onPreferencesChanged` still raises each change.
+- **Numbers the host deals come through `assignNumber`, never through `read`.** A box marked `numberedBy: "host"` (a
+  charge's ticket number) is numbered for a **new** report by `loadForm`, after populating -- a report the host can't number
+  doesn't open -- and for each page the user adds, by the form controller, through the policy `ReportViewerForm` installs:
+  a page the host can't number isn't added, and the officer is told. A preset adding pages has them numbered the same way.
+  An opened report brings its numbers with it and is never numbered. `releaseNumber` is told each number a removed page
+  held, with the page it was on, once the page is gone; voiding or returning it is the host's. A host template must not
+  carry a number, since only empty boxes are numbered.
 - **`read(reason, template?)` takes only why it is being called** -- `"open"` or `"new"` -- and, for a new one, the
   template the user picked. The host owns its own routing, so a manager closes over whichever record it was built for
   rather than being handed a context to guess from.

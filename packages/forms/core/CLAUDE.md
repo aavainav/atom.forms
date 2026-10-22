@@ -37,7 +37,7 @@ FormModel      ── PageCollection ── PageModel ── SectionModel ──
 | Path | Contents |
 | --- | --- |
 | [src/models/definition.ts](src/models/definition.ts) | `Definition` base: `id` (uuid), `name`, `valueType` ctor, `parent`, `children`. |
-| [src/models/form-definition.ts](src/models/form-definition.ts) · [page-definition.ts](src/models/page-definition.ts) · [section-definition.ts](src/models/section-definition.ts) · [field-definition.ts](src/models/field-definition.ts) | The four definition types. Each registers itself with its parent in its constructor. `FieldDefinition` also carries `label` and `isAutoNumbered`. |
+| [src/models/form-definition.ts](src/models/form-definition.ts) · [page-definition.ts](src/models/page-definition.ts) · [section-definition.ts](src/models/section-definition.ts) · [field-definition.ts](src/models/field-definition.ts) | The four definition types. Each registers itself with its parent in its constructor. `FieldDefinition` also carries `label` and `numberedBy` (`"form"` or `"host"`). |
 | [src/models/definition-factory.ts](src/models/definition-factory.ts) | `DefinitionFactory.form/page/section` and `defineFields(section, specs)`. `defineFields` derives the wire name by camel→kebab unless `name` overrides it. `section` takes an optional `ISectionDefinitionOptions` — today just `isShared`. `page` takes an optional `IPageDefinitionOptions`: `isRepeating` (the officer adds and removes pages of it; false by default), `maxPages` and `title`. |
 | [src/models/schema.ts](src/models/schema.ts) | `Schema` base — an empty constructor; a schema is found through the definition tree it builds, not by registering itself. |
 | [src/models/entity.ts](src/models/entity.ts) | `Entity` base and the definition registry. |
@@ -346,10 +346,22 @@ TR-310 does), since each form counts differently. Core asks it after `initialize
 saved record or a preset never stick) and after every `FormController.update` (since an answer can move the numbers
 after it). An override must write only a number that changes and hand back the same instance otherwise, or every update
 would publish. The number boxes are closed in the components (`FTextField`'s `disabled`), so no section unlock can
-reopen them. A field the form numbers says so in its spec (`defineFields(section, { personNumber: { ..., isAutoNumbered:
-true } })`), and what asks whether a section or row holds anyone leaves it out: `SectionModel.getIsFilled()`, and
-`SectionFilledCondition`, which needs no `except` for it. `clearAutoNumbered()` sets those fields back on an empty row
-and hands back the same section when there is nothing to clear, so an override can use it and still publish nothing.
+reopen them. A field the form numbers says so in its spec (`defineFields(section, { personNumber: { ..., numberedBy:
+"form" } })`), and what asks whether a section or row holds anyone leaves it out -- as it does a box the host numbers --
+`SectionModel.getIsFilled()`, and `SectionFilledCondition`, which needs no `except` for either. `clearAutoNumbered()` sets
+the form's own numbers back on an empty row, never a host's, and hands back the same section when there is nothing to
+clear, so an override can use it and still publish nothing.
+
+**Host numbers.** A box marked `numberedBy: "host"` takes a number the host deals once, such as each charge's ticket
+number on a citation, and is drawn closed, since nobody may change it. The form controller asks for it through an
+`AssignNumber` policy (`setAssignNumber`, `IPagePosition` in [models/numbering.ts](src/models/numbering.ts)) as `addPage` creates the
+page, before adding it: a page the host can't number is not added, and `addPage` rejects (`FPageCollection`'s and the
+wizard's Add swallow it, since whoever asked the host has said why). Once `removePage` has removed a page it tells a
+`ReleaseNumber` policy (`setReleaseNumber`) each number the page held, and reports `number-released` for the audit.
+`PageModel.assignNumbers` / `FormModel.assignNumbers` fill a page's or a whole form's empty host boxes, as a new report
+and a preset adding pages need (`FormController.assignNumbers(form)` does it through the policy); `getHostNumbers`
+answers what a page holds. A loaded record is never numbered: its numbers come with it. The report viewer installs both
+policies from its data manager's `assignNumber` / `releaseNumber`.
 
 ## Validation
 
@@ -368,7 +380,7 @@ row (`IRuleIssue.sectionOrdinal`), which the validation panel names. The members
 rule.ts; a member of another kind is skipped, and `rule.test.ts` fails for any core rule keeping one, so adding a kind
 means adding it there. Gate a row's rules on
 `SectionFilledCondition(collection, except?)` -- satisfied once the row holds any answer apart from the fields the form
-numbers (`isAutoNumbered`) and any named -- so an empty row stays quiet.
+numbers or the host deals (`numberedBy`) and any named -- so an empty row stays quiet.
 
 | Rule | Notes |
 | --- | --- |

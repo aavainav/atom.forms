@@ -6,6 +6,7 @@ import { createForm } from "../fixtures/form";
 
 /** A value for every charge field; `Required<...>` makes a forgotten one fail `yarn test-types`. */
 const charge: Required<IDemoCitationChargeData> = {
+    chargeCitationNumber: "DC-2026-0001",
     chargeDescription: "Speeding",
     chargeFine: 150,
     chargeLocation: "Main St at 1st Ave",
@@ -17,11 +18,10 @@ const charge: Required<IDemoCitationChargeData> = {
 /** Every value distinct and drawn from its own field, so one written into a neighbouring box shows as a mismatch. */
 const data: Required<IDemoCitationData> = {
     ...charge,
-    additionalCharges: [{ ...charge, chargeDescription: "Running a red light", chargeFine: 125, chargeStatute: "DC 1-121" }],
+    additionalCharges: [{ ...charge, chargeCitationNumber: "DC-2026-0002", chargeDescription: "Running a red light", chargeFine: 125, chargeStatute: "DC 1-121" }],
     courtDate: "2026-03-10",
     courtName: "Demo Municipal Court",
     courtTime: "0830",
-    headerCitationNumber: "DC-2026-0001",
     officerBadgeNumber: "4471",
     officerName: "Sgt. Rivera",
     vehicleMake: { value: "FORD", description: "Ford" },
@@ -67,7 +67,13 @@ describe("DemoCitationMapper", () => {
             const pages = (await mapper.populate(await createForm(), { data })).getCitationPages();
 
             expect(pages.map(page => page.getViolatorSection().getLastName().getValue())).toEqual(["Whitfield", "Whitfield"]);
-            expect(pages.map(page => page.getHeaderSection().getCitationNumber().getValue())).toEqual(["DC-2026-0001", "DC-2026-0001"]);
+        });
+
+        /** Every charge is issued under a number of its own. */
+        it("gives each page its own charge's citation number", async () => {
+            const pages = (await mapper.populate(await createForm(), { data })).getCitationPages();
+
+            expect(pages.map(page => page.getChargeSection().getCitationNumber().getValue())).toEqual(["DC-2026-0001", "DC-2026-0002"]);
         });
 
         it("leaves a field the data does not mention at the value it already held", async () => {
@@ -80,9 +86,9 @@ describe("DemoCitationMapper", () => {
         });
 
         it("locks a field the host marks read-only", async () => {
-            const populated = await mapper.populate(await createForm(), { data: { headerCitationNumber: "DC-1" }, readOnlyFields: { headerCitationNumber: true } });
+            const populated = await mapper.populate(await createForm(), { data: { violatorLastName: "Whitfield" }, readOnlyFields: { violatorLastName: true } });
 
-            expect(populated.getCitationPages()[0].getHeaderSection().getCitationNumber().getIsEnabled()).toBe(false);
+            expect(populated.getCitationPages()[0].getViolatorSection().getLastName().getIsEnabled()).toBe(false);
         });
     });
 

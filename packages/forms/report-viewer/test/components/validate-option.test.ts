@@ -11,24 +11,23 @@ import { fakeForm } from "../fixtures/fake-form";
 
 const issue = { field: { name: "firstName" }, message: "Required.", section: {}, severity: 0 } as IRuleIssue;
 
-/** The option over a report laid out as given, its checks and notifications spied on, clicked once. */
+/** The option over a report laid out as given, its validation and notifications spied on, clicked once. */
 function mount(issues: RuleIssueCollection, layout: FormLayout = "paper") {
     const controllers = new ControllerManager();
     controllers.loadForm(fakeForm({ getPages: () => [], getPagesFor: () => [] }));
     controllers.getLayoutController().setLayout(layout);
 
-    const check = vi.fn(() => issues);
     const validate = vi.fn(() => issues);
     const showNotification = vi.fn();
     const services = fakeServices([
         [INotificationService, { showNotification }],
-        [IValidationService, { check, validate }]
+        [IValidationService, { validate }]
     ]);
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ValidateOption, { tooltipPlacement: "bottom", catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "Validate" })));
 
     act(() => container.querySelector<HTMLElement>("#validate-button")!.click());
 
-    return { check, controllers, showNotification, validate };
+    return { controllers, showNotification, validate };
 }
 
 describe("ValidateOption", () => {
@@ -50,12 +49,11 @@ describe("ValidateOption", () => {
         expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "2 validation issue(s) found." });
     });
 
-    /** The wizard shows what was found under each box on the step, so the panel is left for whoever opens it. */
-    it("checks without opening the panel in the wizard layout, still saying what was found, and stays on the step", () => {
-        const { check, controllers, showNotification, validate } = mount(new RuleIssueCollection([issue]), "wizard");
+    /** Whether the panel opens is the service's to say, from the layout, so it is asked the same way in both. */
+    it("validates the same way in the wizard layout, still saying what was found, and stays on the step", () => {
+        const { controllers, showNotification, validate } = mount(new RuleIssueCollection([issue]), "wizard");
 
-        expect(check).toHaveBeenCalledWith(controllers);
-        expect(validate).not.toHaveBeenCalled();
+        expect(validate).toHaveBeenCalledWith(controllers);
         expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "1 validation issue(s) found." });
         expect(controllers.getLayoutController().stepIndex).toBe(0);
     });

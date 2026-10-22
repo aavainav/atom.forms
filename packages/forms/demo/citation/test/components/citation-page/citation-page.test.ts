@@ -15,8 +15,9 @@ describe("CitationPage", () => {
         const { container, page } = await mountPage(citationPage, CitationPage);
         const marks = Array.from(container.querySelectorAll(".f-section"), section => section.getAttribute("data-section-id"));
 
-        expect(marks).toEqual([page.getHeaderSection(), page.getViolatorSection(), page.getVehicleSection(), page.getChargeSection(), page.getOfficerSection()].map(section => section.definition.id));
-        expect(Array.from(container.querySelectorAll(".f-show-in--paper"), heading => heading.textContent)).toEqual(["VIOLATOR", "VEHICLE", "VIOLATION"]);
+        // the header is marked with the charge, whose citation number it draws
+        expect(marks).toEqual([page.getChargeSection(), page.getViolatorSection(), page.getVehicleSection(), page.getChargeSection(), page.getOfficerSection()].map(section => section.definition.id));
+        expect(Array.from(container.querySelectorAll(".f-show-in--paper"), heading => heading.textContent)).toEqual(["DEMO CITATION", "VIOLATOR", "VEHICLE", "VIOLATION"]);
     });
 
     /** A person, a vehicle and a violation each come from their own lookup, so each lands on its own section. */

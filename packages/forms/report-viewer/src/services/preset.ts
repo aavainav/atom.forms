@@ -269,13 +269,15 @@ export class PresetService implements IPresetService {
 
         // the lock a host preset carries is applied with it
         const populated = await base.populate({ data: { ...plan.data, name: base.name, status: base.status, type: base.type, version: base.version }, readOnlyFields: plan.readOnlyFields });
+        // pages it adds take their numbers as any added page does; one the host can't number stops it here, applying nothing
+        const numbered = await controller.assignNumbers(populated);
 
         // populate can take a moment on a form that adds pages, and a form edited meanwhile would be written over
         if (controller.form !== base) {
             throw new Error("The report changed while the preset was being applied. Apply it again.");
         }
 
-        controller.update({ update: () => populated, reason: { kind: "preset-applied", preset: preset.id } });
+        controller.update({ update: () => numbered, reason: { kind: "preset-applied", preset: preset.id } });
         getAuditController(controllers).recordPresetSkipped(preset.id, plan.skipped);
 
         return plan;

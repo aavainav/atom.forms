@@ -200,6 +200,8 @@ export function getVisibleFields(definition: IDefinition): Array<AnyField> {
 export interface IEveryBoxOptions {
     /** Fields drawn closed, which take nothing; checked to be disabled rather than filled in, and free to change as others are, since the form writes them. */
     readonly closed?: ReadonlyArray<AnyField>;
+    /** Fields of the section another part of the page draws, as the header draws the charge's citation number; checked not to be drawn here. */
+    readonly drawnElsewhere?: ReadonlyArray<AnyField>;
 }
 
 /**
@@ -208,8 +210,13 @@ export interface IEveryBoxOptions {
  */
 export async function expectEveryBoxWritesItsField<TSection extends SectionModel>(mounted: IMountedSection<TSection>, options: IEveryBoxOptions = {}): Promise<void> {
     const closed = new Set(options.closed);
-    const { fields } = mounted;
+    const elsewhere = new Set(options.drawnElsewhere);
+    const fields = mounted.fields.filter(field => !elsewhere.has(field));
     expect(fields.length, "the section draws some box").toBeGreaterThan(0);
+
+    for (const field of elsewhere) {
+        expect(mounted.box(field), `no box for ${field.name}, which is drawn elsewhere`).toBeNull();
+    }
 
     for (const field of fields) {
         const box = mounted.box(field);

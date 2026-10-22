@@ -13,7 +13,7 @@ export interface IValidationService {
     check(controllers: IControllerManager): RuleIssueCollection;
     /** Shows the specified issues. */
     showIssues(issues: ReadonlyArray<IRuleIssue>): void;
-    /** Validates the form the controllers hold, shows what was found and marks the failing fields on the form, then returns what was found. */
+    /** Validates the form the controllers hold, marks the failing fields on the form and shows what was found where the layout shows it -- the panel on paper, under each box and on the review in the wizard -- then returns what was found. */
     validate(controllers: IControllerManager): RuleIssueCollection;
 }
 
@@ -42,7 +42,11 @@ export class ValidationService implements IValidationService {
 
     validate(controllers: IControllerManager): RuleIssueCollection {
         const issueCollection = this.check(controllers);
-        this.showIssues(issueCollection.getIssues());
+
+        // the wizard says it under each box and on its review, so the panel is left for whoever opens it
+        if (controllers.getLayoutController().layout !== "wizard") {
+            this.showIssues(issueCollection.getIssues());
+        }
 
         return issueCollection;
     }

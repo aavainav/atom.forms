@@ -6,6 +6,7 @@ import { IFieldPlacement } from "./field-locator";
 import { IFormMigration, IMigrationResult } from "./form-migration";
 import { IFormVariant } from "./form-variant";
 import { HiddenFieldModel } from "./hidden-field";
+import { AssignNumber } from "./numbering";
 
 import { PageModel } from "./page";
 import { PageCollection } from "./page-collection";
@@ -127,6 +128,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     addPage(page: PageModel, pageDefinition: PageDefinition): this;
     /** Adds a rule collection used to validate the form. */
     addRuleCollection(ruleCollection: RuleCollection): this;
+    /** Returns the form with a number asked for every empty box the host numbers, page by page, as a new report needs; rejects, changing nothing, when one can't be had. */
+    assignNumbers(assign: AssignNumber): Promise<this>;
     /** Returns a new form whose current data becomes the reference `getIsDirty()` compares against, going forward. */
     clean(): this;
     /** Extracts this form's data through its own mapper, stamped with the identity it carries. A form without a mapper returns just the identity. */
@@ -262,6 +265,26 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     public addRuleCollection(ruleCollection: RuleCollection): this {
         // new rules, new hints
         return withChanges(this, { ruleCollection: this.ruleCollection.addRuleCollection(ruleCollection) }).planHints();
+    }
+
+    public async assignNumbers(assign: AssignNumber): Promise<this> {
+        let form = this;
+
+        for (const pageDefinition of this.getChildDefinitions()) {
+            let pageCollection = form.get<PageCollection>(pageDefinition);
+
+            for (const [pageOrdinal, page] of pageCollection.getPages<PageModel>().entries()) {
+                const numbered = await page.assignNumbers(assign, pageOrdinal);
+
+                if (numbered !== page) {
+                    pageCollection = pageCollection.replace(pageOrdinal, numbered);
+                }
+            }
+
+            form = form.set(pageDefinition, pageCollection);
+        }
+
+        return form;
     }
 
     public clean(): this {

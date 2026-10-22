@@ -620,6 +620,71 @@ describe("ReportViewerForm", () => {
         });
     });
 
+    describe("the numbers the host gives", () => {
+        const page = { page: "charge", pageOrdinal: 1 };
+
+        afterEach(() => {
+            vi.restoreAllMocks();
+        });
+
+        /** Mounts the viewer over the host's numbering, answering with what it installs on the form controller. */
+        function policies(dataManager: Partial<IReportViewerDataManager<any>>) {
+            const setAssignNumber = vi.spyOn(FormController.prototype, "setAssignNumber");
+            const setReleaseNumber = vi.spyOn(FormController.prototype, "setReleaseNumber");
+            const showNotification = vi.spyOn(NotificationService.prototype, "showNotification");
+            mount({ dataManager: { read: async () => undefined, ...dataManager } });
+
+            return {
+                assign: setAssignNumber.mock.calls.find(call => call[0])?.[0],
+                release: setReleaseNumber.mock.calls.find(call => call[0])?.[0],
+                setAssignNumber,
+                setReleaseNumber,
+                showNotification
+            };
+        }
+
+        it("asks the host for an added page's number, naming the form", async () => {
+            const assignNumber = vi.fn(async () => "T-42");
+            const { assign } = policies({ assignNumber });
+
+            await expect(assign!(page)).resolves.toBe("T-42");
+            expect(assignNumber).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, page);
+        });
+
+        /** The page isn't added, so the officer is told why. */
+        it("says so when the host can't give one, and passes the failure on", async () => {
+            const { assign, showNotification } = policies({ assignNumber: async () => { throw new Error("offline"); } });
+
+            await expect(act(async () => { await assign!(page); })).rejects.toThrow("offline");
+            expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "No number could be had for the new page, so it was not added." });
+        });
+
+        it("tells the host a removed page's number, naming the form, and says so when it couldn't", async () => {
+            const releaseNumber = vi.fn(async () => { throw new Error("offline"); });
+            const { release, showNotification } = policies({ releaseNumber });
+
+            await act(async () => { await release!("T-42", page); });
+
+            expect(releaseNumber).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, "T-42", page);
+            expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "The release of number T-42 could not be sent." });
+        });
+
+        it("installs neither for a host that deals no numbers", () => {
+            const { assign, release } = policies({});
+
+            expect([assign, release]).toEqual([undefined, undefined]);
+        });
+
+        it("takes both away when the viewer goes", () => {
+            const { setAssignNumber, setReleaseNumber } = policies({ assignNumber: async () => "T-42", releaseNumber: async () => undefined });
+
+            act(() => unmountAll());
+
+            expect(setAssignNumber).toHaveBeenLastCalledWith(undefined);
+            expect(setReleaseNumber).toHaveBeenLastCalledWith(undefined);
+        });
+    });
+
     describe("deleting a page", () => {
         /** Stands in for a page: the confirmation reads only its definition's title. */
         const pageTitled = (title: string) => ({ getDefinition: () => ({ title }) }) as never;

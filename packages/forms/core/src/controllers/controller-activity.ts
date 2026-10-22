@@ -3,6 +3,8 @@ import { DraggableItemType } from "../models/import/draggable-item";
 
 /** Every kind of activity a controller reports on its own, and what each carries. A package adds its own kinds by declaration merging. */
 export interface IControllerActivityMap {
+    /** A number the host gave a page was released, as the page was removed. `page` is the page definition's name and `pageOrdinal` where it sat, counting from zero. */
+    "number-released": { readonly number: string; readonly page: string; readonly pageOrdinal: number };
     /** A different page came into view. `page` is the page definition's name and `pageOrdinal` which of its pages, counting from zero. */
     "page-focused": { readonly page: string; readonly pageOrdinal: number };
     /** A report was brought forward one edition when it was opened. */

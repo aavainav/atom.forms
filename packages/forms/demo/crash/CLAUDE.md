@@ -10,7 +10,7 @@ It is deliberately small, but it carries every feature a crash family has once:
 | --- | --- |
 | Person and unit pages paired by a page link (hidden ids) | `personUnitLink` in the schema; `personHeaderUnitId` → `unitHeaderUnitId`, stamped as a unit page initializes; `linkFirstPerson` on start |
 | Paired pages woven in the tab strip and print, added and removed together | `components/demo-crash-form.tsx` (core's `FPageCollection` does the weaving) |
-| Auto-numbered Person # and Unit #, passengers numbered as persons | `isAutoNumbered` field specs; `DemoCrashFormModel.numberPages` |
+| Auto-numbered Person # and Unit #, passengers numbered as persons | `numberedBy: "form"` field specs; `DemoCrashFormModel.numberPages` |
 | A section collection (passenger rows) with per-row rules | `passengersSection` (3 rows), rules gated on `SectionFilledCondition` |
 | Link rules, and a rule reading across pages | `LinkedPageRule.linked/unique`; date of birth vs the collision date |
 | Date and time of the crash stamped on start (`CrashForm`) | `setDateOfCrash` (closed) / `setTimeOfCrash` (open) |

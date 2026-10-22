@@ -25,7 +25,7 @@ const fields = defineFields(sectionDefinition, {
     make: { label: "Make", ctor: StringFieldModel },
     modelYear: { label: "Model year", ctor: NumberFieldModel },
     vin: { label: "VIN", ctor: StringFieldModel, name: "vehicle-identification-number" },
-    unitNumber: { label: "Unit #", ctor: StringFieldModel, isAutoNumbered: true }
+    unitNumber: { label: "Unit #", ctor: StringFieldModel, numberedBy: "form" }
 });
 
 const ownerFields = defineFields(sharedSectionDefinition, {
@@ -89,8 +89,8 @@ describe("defineFields", () => {
     });
 
     it("marks a field the form numbers, and no other", () => {
-        expect(fields.unitNumber.isAutoNumbered).toBe(true);
-        expect(fields.make.isAutoNumbered).toBe(false);
+        expect(fields.unitNumber.numberedBy).toBe("form");
+        expect(fields.make.numberedBy).toBeUndefined();
     });
 
     it("builds a field of the type its spec named", () => {

@@ -2,6 +2,8 @@ import { IOptionValue } from "@forms/core";
 
 /** The charge boxes belonging to one violation, differing page to page. */
 export interface IDemoCitationChargeData {
+    /** "Citation #", from the charge section of a citation page: the number the host dealt the page, which every charge has its own of. */
+    readonly chargeCitationNumber?: string;
     /** "Description", from the charge section of a citation page. */
     readonly chargeDescription?: string;
     /** "Fine", from the charge section of a citation page. */
@@ -26,8 +28,6 @@ export interface IDemoCitationData extends IDemoCitationChargeData {
     readonly courtName?: string;
     /** "Court Time", from the court section of the notice page. Held as `HHmm`. */
     readonly courtTime?: string;
-    /** "Citation #", from the header section of the citation pages. */
-    readonly headerCitationNumber?: string;
     /** "Badge #", from the officer section of the citation pages. */
     readonly officerBadgeNumber?: string;
     /** "Officer", from the officer section of the citation pages. */

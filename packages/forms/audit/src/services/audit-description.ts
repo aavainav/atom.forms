@@ -27,6 +27,7 @@ export class AuditDescriptionService implements IAuditDescriptionService {
         this.register("external-edited", ({ fields, vendor }) => ({ category: "changes", title: `Edited in ${vendor}`, fields }));
         this.register("page-added", ({ fields, page, pageOrdinal }) => ({ category: "changes", title: "Added a page", detail: this.describePage(page, pageOrdinal), fields }));
         this.register("page-removed", ({ fields, page, pageOrdinal }) => ({ category: "changes", title: "Removed a page", detail: this.describePage(page, pageOrdinal), fields }));
+        this.register("number-released", ({ number, page, pageOrdinal }) => ({ category: "changes", title: `Released number ${number}`, detail: this.describePage(page, pageOrdinal) }));
         this.register("report-migrated", ({ from, to }) => ({ category: "changes", title: "Brought forward", detail: `Rev. ${from} → Rev. ${to}` }));
 
         // where the report stands

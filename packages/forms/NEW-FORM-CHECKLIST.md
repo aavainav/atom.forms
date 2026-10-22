@@ -46,7 +46,7 @@ package's `CLAUDE.md`.
       `isShared` for a section that reads the same on every repeated page (violator, vehicle, officer).
 - [ ] Section collections (rows): `count`, `{ title, itemTitle, dictationName? }` (`itemTitle` is one row: "Passenger").
 - [ ] Every field: a real `label` (the review, validation panel and wizard all show it; never `""`), `ctor`, and as
-      needed `isAutoNumbered`, `dictationNames`, `dictationLabel`. Hidden fields (`HiddenFieldModel`) for links and ids.
+      needed `numberedBy` (`"form"` for a number the form works out, `"host"` for one the host deals, such as a ticket number), `dictationNames`, `dictationLabel`. Hidden fields (`HiddenFieldModel`) for links and ids.
 - [ ] No section property named `name`, `id`, `revision` or `definition`.
 - [ ] Crash forms: `pageLinks` (person → unit, `isPaired`), the unit page stamping its id.
 

@@ -9,7 +9,7 @@ import { CitationViolatorDropzone } from "../../models/citation-page/dropzones/c
 import { IDemoCitationService } from "../../services";
 
 import { ChargeSection } from "./charge-section";
-import { HeaderSection } from "./header-section";
+import { CitationHeader } from "./citation-header";
 import { OfficerSection } from "./officer-section";
 import { VehicleSection } from "./vehicle-section";
 import { ViolatorSection } from "./violator-section";
@@ -29,7 +29,7 @@ export default function CitationPage({ controllers, binding }: ICitationPageProp
 
     return (
         <>
-            <HeaderSection binding={binding.getSection(page.headerSection)} />
+            <CitationHeader binding={binding.getSection(page.chargeSection)} />
             <FDropzone
                 binding={binding}
                 controller={dragAndDropController}

@@ -48,9 +48,9 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
         return this.getCitationPageCollection().getPages<CitationPageModel>();
     }
 
-    /** The citation number in the header, which is shared, so the first page's is every page's; once the host has dealt one. */
+    /** The first charge's citation number, which the report is known by; once the host has dealt one. Each further charge has its own. */
     public getReportNumber(): string | undefined {
-        const value = this.getCitationPages()[0]?.getHeaderSection().getCitationNumber().getValue();
+        const value = this.getCitationPages()[0]?.getChargeSection().getCitationNumber().getValue();
         return (Array.isArray(value) ? value[0] : value) || undefined;
     }
 
@@ -79,7 +79,7 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
         return this;
     }
 
-    /** Returns the form unchanged -- the host deals the citation number, so it arrives with the data the host loads. */
+    /** Returns the form unchanged -- the host deals each charge's citation number, through the viewer, as the page comes into being. */
     public setTicketNumber(): this {
         return this;
     }

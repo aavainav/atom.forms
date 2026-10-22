@@ -3,7 +3,6 @@ import { IPopulateData, FormMapper, FormValues, ReadOnlyFields } from "@forms/co
 import { DemoCitationFormModel } from "../models/demo-citation-form";
 import { ChargeSectionModel } from "../models/citation-page/charge-section";
 import { CitationPageModel } from "../models/citation-page/citation-page";
-import { HeaderSectionModel } from "../models/citation-page/header-section";
 import { OfficerSectionModel } from "../models/citation-page/officer-section";
 import { VehicleSectionModel } from "../models/citation-page/vehicle-section";
 import { ViolatorSectionModel } from "../models/citation-page/violator-section";
@@ -17,7 +16,6 @@ export class DemoCitationMapper extends FormMapper<DemoCitationFormModel, IDemoC
         const [first, ...rest] = form.getCitationPages();
         const data: FormValues<IDemoCitationData> = {};
 
-        this.extractHeader(first.getHeaderSection(), data);
         this.extractViolator(first.getViolatorSection(), data);
         this.extractVehicle(first.getVehicleSection(), data);
         this.extractCharge(first.getChargeSection(), data);
@@ -57,8 +55,7 @@ export class DemoCitationMapper extends FormMapper<DemoCitationFormModel, IDemoC
         let collection = result.getCitationPageCollection();
 
         collection.getPages<CitationPageModel>().forEach((page, index) => {
-            let updated = page.set(page.headerSection, this.populateHeader(page.getHeaderSection(), data, readOnlyFields));
-            updated = updated.set(updated.violatorSection, this.populateViolator(updated.getViolatorSection(), data, readOnlyFields));
+            let updated = page.set(page.violatorSection, this.populateViolator(page.getViolatorSection(), data, readOnlyFields));
             updated = updated.set(updated.vehicleSection, this.populateVehicle(updated.getVehicleSection(), data, readOnlyFields));
             updated = updated.set(updated.officerSection, this.populateOfficer(updated.getOfficerSection(), data, readOnlyFields));
 
@@ -75,6 +72,7 @@ export class DemoCitationMapper extends FormMapper<DemoCitationFormModel, IDemoC
     }
 
     private extractCharge(section: ChargeSectionModel, data: FormValues<IDemoCitationChargeData>): void {
+        this.read(data, "chargeCitationNumber", section.getCitationNumber());
         this.read(data, "chargeDescription", section.getDescription());
         this.read(data, "chargeFine", section.getFine());
         this.read(data, "chargeLocation", section.getLocation());
@@ -84,7 +82,8 @@ export class DemoCitationMapper extends FormMapper<DemoCitationFormModel, IDemoC
     }
 
     private populateCharge(section: ChargeSectionModel, data: IDemoCitationChargeData): ChargeSectionModel {
-        let updated = this.write(section, section.description, data, "chargeDescription");
+        let updated = this.write(section, section.citationNumber, data, "chargeCitationNumber");
+        updated = this.write(updated, section.description, data, "chargeDescription");
         updated = this.write(updated, section.fine, data, "chargeFine");
         updated = this.write(updated, section.location, data, "chargeLocation");
         updated = this.write(updated, section.statute, data, "chargeStatute");
@@ -104,14 +103,6 @@ export class DemoCitationMapper extends FormMapper<DemoCitationFormModel, IDemoC
         updated = this.write(updated, section.courtName, data, "courtName", readOnlyFields);
 
         return this.write(updated, section.courtTime, data, "courtTime", readOnlyFields);
-    }
-
-    private extractHeader(section: HeaderSectionModel, data: FormValues<IDemoCitationData>): void {
-        this.read(data, "headerCitationNumber", section.getCitationNumber());
-    }
-
-    private populateHeader(section: HeaderSectionModel, data: IDemoCitationData, readOnlyFields?: ReadOnlyFields<IDemoCitationData>): HeaderSectionModel {
-        return this.write(section, section.citationNumber, data, "headerCitationNumber", readOnlyFields);
     }
 
     private extractOfficer(section: OfficerSectionModel, data: FormValues<IDemoCitationData>): void {

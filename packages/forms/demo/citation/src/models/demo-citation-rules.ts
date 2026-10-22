@@ -27,7 +27,6 @@ export const platePattern = /^[A-Za-z0-9 -]*$/;
 
 /** Builds the demo citation's validation rules: some of every kind, so a change to how rules run can be seen here first. */
 export function createRuleCollection(schema: DemoCitationFormSchema): RuleCollection {
-    const header = schema.headerFields;
     const violator = schema.violatorFields;
     const vehicle = schema.vehicleFields;
     const charge = schema.chargeFields;
@@ -35,9 +34,6 @@ export function createRuleCollection(schema: DemoCitationFormSchema): RuleCollec
     const court = schema.courtFields;
 
     return new RuleCollection([
-        // header
-        new RequiredFieldRule(header.headerCitationNumber, "Citation # is required"),
-
         // violator, shared by every page, so each is checked once
         new RequiredFieldRule(violator.violatorFirstName, "First Name is required"),
         new RequiredFieldRule(violator.violatorLastName, "Last Name is required"),
@@ -50,7 +46,8 @@ export function createRuleCollection(schema: DemoCitationFormSchema): RuleCollec
         new NumberRangeFieldRule(vehicle.vehicleYear, earliestVehicleYear, new Date().getFullYear() + 1, "Year is out of range"),
         new PatternFieldRule(vehicle.vehiclePlate, platePattern, "Plate # may hold only letters, digits, spaces and dashes"),
 
-        // charge, one per page, so each page's is checked
+        // charge, one per page, so each page's is checked, its citation number among them
+        new RequiredFieldRule(charge.chargeCitationNumber, "Citation # is required"),
         new RequiredFieldRule(charge.chargeViolationDate, "Date is required"),
         new RequiredFieldRule(charge.chargeLocation, "Location is required"),
         new RequiredFieldRule(charge.chargeStatute, "Statute is required"),

@@ -98,6 +98,7 @@ export type { FormFactory, FormFactoryConstructor } from "./models/form-factory"
 export type { IFormMigration, IMigrationResult } from "./models/form-migration";
 export type { IFormVariant } from "./models/form-variant";
 export type { IPageLink } from "./models/page-link";
+export type { AssignNumber, IPagePosition, ReleaseNumber } from "./models/numbering";
 export type { IEntity, IEntityCreateOptions, EntityConstructor } from "./models/entity";
 export type { IExternalContent, IFieldIssue, IFieldModel, IField, IOptionValue, TValueType } from "./models/field";
 export type { IExternalField } from "./models/external-field";
@@ -123,7 +124,7 @@ export type { ICitationForm } from "./models/citation-form";
 export type { ICrashForm } from "./models/crash-form";
 
 export type { IDefinition } from "./models/definition";
-export type { AnyFieldDefinition, IFieldDefinition, IFieldDefinitionOptions } from "./models/field-definition";
+export type { AnyFieldDefinition, FieldNumbering, IFieldDefinition, IFieldDefinitionOptions } from "./models/field-definition";
 export type { ISectionDefinition, ISectionDefinitionOptions } from "./models/section-definition";
 export type { ISectionCollectionDefinition, ISectionCollectionDefinitionOptions } from "./models/section-collection-definition";
 export type { IPageDefinition } from "./models/page-definition";

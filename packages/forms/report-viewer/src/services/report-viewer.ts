@@ -8,8 +8,9 @@ import {
     IFormIdentity, 
     IMigrationController, 
     IMigrationResult, 
-    IModalOptions, 
-    IPopulateData, 
+    IModalOptions,
+    IPagePosition,
+    IPopulateData,
     IReportData, 
     IUserPreferences, 
     ControllerSnapshots, 
@@ -49,6 +50,8 @@ export interface IReportViewerDataManager<TData extends object = IReportData> {
     /** Where the report is kept as the user left it, to resume after a crash or a closed tab. Without it nothing is kept. */
     readonly snapshots?: ISessionSnapshotStore;
 
+    /** The next number from the sequence the host keeps for the form, for a box it numbers, such as a charge's ticket number: a new report's first page, and each page the user adds. Rejects when none can be had, and the report doesn't open or the page isn't added. Without it those boxes stay empty. */
+    assignNumber?(identity: Required<IFormIdentity>, page: IPagePosition): Promise<string>;
     /** Deletes a preset the user saved. Without it a personal preset cannot be deleted. */
     deletePreset?(id: string): Promise<void>;
     /** Reads the host's record in the form's own contract: `"open"` on first load, `"new"` (from `template`, if picked) for a blank form. */
@@ -57,6 +60,8 @@ export interface IReportViewerDataManager<TData extends object = IReportData> {
     readPresets?(): Promise<ReadonlyArray<IReportPreset<TData>>>;
     /** Lists the templates a new report can start from. Without it, only the form's own default is offered. */
     readTemplates?(): Promise<ReadonlyArray<IReportTemplate>>;
+    /** A number the host gave a page the user removed, and the page it was on, for the host to void or return as its rules say. */
+    releaseNumber?(identity: Required<IFormIdentity>, number: string, page: IPagePosition): Promise<void>;
     /** Hands the form's extracted data back to the host when the report is saved, unless the host has a `writeBundle`. A manager with neither leaves the form unsaveable. */
     write?(data: IReportData): Promise<void>;
     /** Hands the audit records raised since the last write back to the host, after each settled batch of them. Append-only: the host adds them to what it holds, matching by id, and is never handed a record twice once it has taken it. */
@@ -391,6 +396,13 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
 
             // restores the record's status and history, and the lock its status carries
             form = this.workflowService.restoreWorkflow(form, result.status, result.workflow);
+        }
+
+        // a new report takes its first numbers from the host, never an opened one; one it can't number doesn't open
+        const assignNumber = dataManager?.assignNumber;
+        if (reason === "new" && assignNumber) {
+            const formIdentity = { name: catalogItem.name, version: catalogItem.version };
+            form = await form.assignNumbers(page => assignNumber.call(dataManager, formIdentity, page));
         }
 
         return { audit: result?.audit, catalogItem, comments: result?.comments, form: form.clean(), hasRecord: !!result, migration, reason, template, variant, Component: catalogItem.component };
