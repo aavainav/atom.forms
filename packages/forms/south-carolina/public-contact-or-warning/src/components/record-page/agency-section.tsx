@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
+import { ISectionBinding, FFormStackPanel, FSection, FSelectField, FShowIn, FTextField } from "@forms/core";
 
 import { AgencySectionModel } from "../../models/record-page/agency-section";
 import { IPublicContactOrWarningService } from "../../services";
@@ -19,10 +19,12 @@ export const AgencySection = ({ binding }: IAgencySectionProps): React.JSX.Eleme
 
     return (
         <FSection binding={binding}>
-            <div className="text-center mb-2">
-                <h4 className="fw-bold mb-0">STATE OF SOUTH CAROLINA</h4>
-                <h4 className="fw-bold mb-0">PUBLIC CONTACT / WARNING</h4>
-            </div>
+            <FShowIn layout="paper">
+                <div className="text-center mb-2">
+                    <h4 className="fw-bold mb-0">STATE OF SOUTH CAROLINA</h4>
+                    <h4 className="fw-bold mb-0">PUBLIC CONTACT / WARNING</h4>
+                </div>
+            </FShowIn>
             <FFormStackPanel direction="horizontal">
                 <FTextField field={section.getAgencyName()} border="hidden" width={350} onChange={(value) => binding.setValue(section.agencyName, value)} />
                 <FFormStackPanel direction="vertical">

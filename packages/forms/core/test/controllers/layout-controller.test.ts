@@ -12,9 +12,9 @@ import { SectionCollection } from "../../src/models/section-collection";
 import { SectionDefinition } from "../../src/models/section-definition";
 import { SectionModel } from "../../src/models/section";
 import { StringFieldModel } from "../../src/models/string-field";
-import { addCitationPage, chargeFields, chargeSection, createTestForm, violatorFields, violatorSection } from "../fixtures/citation-form";
+import { addCitationPage, chargeFields, chargeSection, createTestForm, setFieldValue, violatorFields, violatorSection, TestCitationPage } from "../fixtures/citation-form";
 import { createLinkedForm, personPage, unitPage } from "../fixtures/linked-form";
-import { createRowsForm, rowFields, rowsDefinition } from "../fixtures/rows-form";
+import { createRowsForm, rowFields, rowsDefinition, setRowValue } from "../fixtures/rows-form";
 
 /** A page that doesn't repeat: a section of nothing but a hidden link, then two an officer fills. */
 class LinkOnlyTestForm extends FormModel<any> { }
@@ -162,6 +162,55 @@ describe("LayoutController", () => {
             layout.setAddEntry(undefined);
             expect(layout.addEntry).toBeUndefined();
             expect(changed).toHaveBeenCalledTimes(2);
+        });
+    });
+
+    describe("an entry's summary", () => {
+        it("is what its page says it holds, and none when the page says nothing", async () => {
+            const form = await addCitationPage(await createTestForm());
+            const [first, second] = form.getPages();
+            vi.spyOn(TestCitationPage.prototype, "getSummary").mockImplementation(function (this: PageModel) {
+                return this.id === first.id ? "4-5-10 - Speeding" : undefined;
+            });
+            const { layout } = await setup(form);
+
+            // the violator is shared, so its step comes first and the list second
+            expect((layout.getSteps()[1] as IWizardListStep).instances.map(instance => [instance.pageId, instance.summary])).toEqual([[first.id, "4-5-10 - Speeding"], [second.id, undefined]]);
+        });
+    });
+
+    describe("the answers on a step", () => {
+        it("are each filled box's label and what it holds: an option's description, Yes for a tick, the text as typed", async () => {
+            let form = await createTestForm();
+            form = setFieldValue(form, violatorSection, violatorFields.firstName, "Dana");
+            form = setFieldValue(form, chargeSection, chargeFields.offenseCode, { value: "1", description: "Speeding" });
+            form = setFieldValue(form, chargeSection, chargeFields.isSpeedingRelated, true);
+            const { layout } = await setup(form);
+            const pageId = form.getPages()[0].id!;
+            const step = (section: typeof violatorSection | typeof chargeSection): IWizardSectionStep => ({ kind: "section", pageId, section, title: section.title });
+
+            expect(layout.getAnswers([step(violatorSection)])).toEqual([{ label: "First name", value: "Dana" }]);
+            expect(layout.getAnswers([step(chargeSection)])).toEqual(expect.arrayContaining([{ label: "Speeding related", value: "Yes" }, { label: "Offense code", value: "Speeding" }]));
+        });
+
+        it("leave out empty and hidden boxes", async () => {
+            const { layout, manager } = await setup();
+            const pageId = manager.getFormController().form.getPages()[0].id!;
+
+            expect(layout.getAnswers([{ kind: "section", pageId, section: linkSection, title: "Link" }, { kind: "section", pageId, section: nameSection, title: "Name" }])).toEqual([]);
+        });
+
+        it("name a collection's rows, numbered, beside their boxes", async () => {
+            const form = setRowValue(await createRowsForm(), 1, rowFields.name, "Bo");
+            const { layout } = await setup(form);
+
+            expect(layout.getAnswers([{ kind: "section", pageId: form.getPages()[0].id!, section: rowsDefinition, title: "Rows" }])).toEqual([{ label: "Rows 2 · Name", value: "Bo" }]);
+        });
+
+        it("are none for a step whose page is gone", async () => {
+            const { layout } = await setup();
+
+            expect(layout.getAnswers([{ kind: "section", pageId: "gone", section: nameSection, title: "Name" }])).toEqual([]);
         });
     });
 

@@ -1,22 +1,15 @@
 import React from "react";
 
-import { IWizardLocation, IWizardSectionStep, WizardStep } from "../../controllers/layout-controller";
-import { FieldModel, TValueType } from "../../models/field";
-import { FieldDefinition } from "../../models/field-definition";
-import { FormModel } from "../../models/form";
-import { HiddenFieldModel } from "../../models/hidden-field";
-import { SectionModel } from "../../models/section";
-import { SectionCollection } from "../../models/section-collection";
+import { IWizardAnswer, IWizardLocation, IWizardSectionStep, WizardStep } from "../../controllers/layout-controller";
 import { SectionCollectionDefinition } from "../../models/section-collection-definition";
-import { isExternalContent, isOptionValue } from "../../utils/field-values";
 import { IRuleIssue, RuleIssueSeverity } from "../../validation/rule-issue";
 
 import { FAccordion } from "../accordion";
 import { FButton } from "../button";
 import { FIcon } from "../icon";
+import { FWizardAnswers } from "./wizard-answers";
 
 interface IFWizardReviewProps {
-    readonly form: FormModel<any>;
     /** Whether a card can be opened to change it, and its issues fixed; a viewable report is only read. */
     readonly isEditable: boolean;
     /** What the last check found; none while a report is only read. */
@@ -25,6 +18,8 @@ interface IFWizardReviewProps {
     readonly openCards: ReadonlyMap<string, boolean>;
     readonly steps: ReadonlyArray<WizardStep>;
 
+    /** The filled boxes of section steps, to show on a card. */
+    getAnswers(steps: ReadonlyArray<IWizardSectionStep>): Array<IWizardAnswer>;
     /** Where an issue's box is shown in the wizard, which puts it on its card; undefined for one no step shows. */
     locateIssue(issue: IRuleIssue): IWizardLocation | undefined;
     /** Opens a card's step, or entry, to change it. */
@@ -35,31 +30,13 @@ interface IFWizardReviewProps {
     onOpenCards(keys: ReadonlyArray<string>, isOpen: boolean): void;
 }
 
-/** One answer on a card: what the box is called and what it holds. */
-interface IReviewAnswer {
-    readonly label: string;
-    readonly value: string;
-}
-
 /** One card: a step, or an entry of a list, where Edit takes the officer, and what it holds. */
 interface IReviewCard {
-    readonly answers: Array<IReviewAnswer>;
+    readonly answers: Array<IWizardAnswer>;
     /** Stable as steps come and go: a section step's page and section, or a list entry's page. */
     readonly key: string;
     readonly location: IWizardLocation;
     readonly title: string;
-}
-
-/** What a filled box shows on a card: an option's description, Yes for a ticked box, "Drawing" for a picture, the text as typed; undefined when empty. */
-function describeValue(field: FieldModel<TValueType>): string | undefined {
-    if (field.getIsEmpty()) {
-        return undefined;
-    }
-
-    const value = field.getValue();
-    const describe = (item: unknown): string => isOptionValue(item) ? (item.description || item.value) : isExternalContent(item) ? "Drawing" : item === true ? "Yes" : String(item);
-
-    return Array.isArray(value) ? value.map(describe).join(", ") : describe(value);
 }
 
 /** Counts a word, as "1 error" or "2 errors". */
@@ -68,32 +45,12 @@ function count(amount: number, word: string): string {
 }
 
 /** The report as a whole, a card a step: what each holds, to read through before saving or issuing, what the check found on it, and a way back to any of it. */
-export const FWizardReview = ({ form, isEditable, issues, openCards, steps, locateIssue, onEdit, onFix, onOpenCards }: IFWizardReviewProps): React.JSX.Element => {
-    /** The answers a section step holds; a collection's rows each named and numbered ("Passenger 2 · First Name"). */
-    const answers = (step: IWizardSectionStep): Array<IReviewAnswer> => {
-        const page = form.getPages().find(candidate => candidate.id === step.pageId);
-
-        if (!page) {
-            return [];
-        }
-
-        const fields = step.section.children.filter((child): child is FieldDefinition<FieldModel<TValueType>> => child instanceof FieldDefinition && child.valueType !== HiddenFieldModel);
-        const section = step.section;
-        const rows = section instanceof SectionCollectionDefinition
-            ? page.get<SectionCollection<SectionModel>>(section).getSections<SectionModel>().map((row, index) => ({ prefix: `${section.itemTitle} ${index + 1} · `, row }))
-            : [{ prefix: "", row: page.get<SectionModel>(section) }];
-
-        return rows.flatMap(({ prefix, row }) => fields.flatMap(definition => {
-            const value = describeValue(row.get<FieldModel<TValueType>>(definition));
-            return value === undefined ? [] : [{ label: `${prefix}${definition.label}`, value }];
-        }));
-    };
-
+export const FWizardReview = ({ isEditable, issues, openCards, steps, getAnswers, locateIssue, onEdit, onFix, onOpenCards }: IFWizardReviewProps): React.JSX.Element => {
     const cards: Array<IReviewCard> = steps.flatMap((step, stepIndex): Array<IReviewCard> => step.kind === "section"
-        ? [{ answers: answers(step), key: `${step.pageId}/${step.section.id}`, location: { rowIndex: 0, stepIndex }, title: step.title }]
+        ? [{ answers: getAnswers([step]), key: `${step.pageId}/${step.section.id}`, location: { rowIndex: 0, stepIndex }, title: step.title }]
         : step.kind === "list"
             ? step.instances.map(instance => ({
-                answers: instance.steps.flatMap(answers),
+                answers: getAnswers(instance.steps),
                 key: instance.pageId,
                 location: { instance: { pageId: instance.pageId, stepIndex: 0 }, rowIndex: 0, stepIndex },
                 title: instance.title
@@ -166,18 +123,7 @@ export const FWizardReview = ({ form, isEditable, issues, openCards, steps, loca
                     summary={summarize(card)}
                     onToggle={next => onOpenCards([card.key], next)}
                 >
-                    {card.answers.length
-                        ? (
-                            <dl className="f-wizard-review__answers">
-                                {card.answers.map(answer => (
-                                    <React.Fragment key={answer.label}>
-                                        <dt>{answer.label}</dt>
-                                        <dd>{answer.value}</dd>
-                                    </React.Fragment>
-                                ))}
-                            </dl>
-                        )
-                        : <div className="f-wizard-review__empty">Nothing filled in</div>}
+                    <FWizardAnswers answers={card.answers} />
                     {isEditable && cardIssues(card).map((issue, index) => issueLine(issue, true, index))}
                 </FAccordion>
             ))}

@@ -119,6 +119,10 @@ describe("FTextField", () => {
         expect(render()).not.toContain("f-field-control__message");
     });
 
+    it("shows its label in the one layout it is given", () => {
+        expect(render({ labelLayout: "wizard" })).toContain('<div class="f-show-in f-show-in--wizard"><label');
+    });
+
     it("says its field's hints under the box", () => {
         expect(render({ field: field.setHints(["Required"]) })).toContain('<li class="f-field-control__hint">Required</li>');
     });

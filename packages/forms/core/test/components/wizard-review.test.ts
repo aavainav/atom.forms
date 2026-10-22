@@ -29,11 +29,11 @@ function review(form: FormModel<any>, isEditable = true, issues: ReadonlyArray<I
 
     // as the wizard draws it: the cards open or closed as the layout controller holds them
     const Review = () => createElement(FWizardReview, {
-        form,
         isEditable,
         issues,
         openCards: useControllers(controllers, current => current.getLayoutController().reviewCards),
         steps: layout.getSteps(),
+        getAnswers: steps => layout.getAnswers(steps),
         locateIssue,
         onEdit,
         onFix,
@@ -45,7 +45,7 @@ function review(form: FormModel<any>, isEditable = true, issues: ReadonlyArray<I
         answers: Array.from(card.querySelectorAll("dt"), term => `${term.textContent}: ${term.nextElementSibling!.textContent}`),
         edit: card.querySelector<HTMLButtonElement>(".f-accordion__actions button"),
         issues: Array.from(card.querySelectorAll(".f-wizard-review__issue-text"), issue => issue.textContent),
-        isEmpty: !!card.querySelector(".f-wizard-review__empty"),
+        isEmpty: !!card.querySelector(".f-wizard-answers__empty"),
         isOpen: card.querySelector(".f-accordion__toggle")!.getAttribute("aria-expanded") === "true",
         summary: card.querySelector(".f-accordion__summary")!.textContent,
         title: card.querySelector(".f-accordion__heading")!.textContent,

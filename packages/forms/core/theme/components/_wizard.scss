@@ -25,22 +25,38 @@
     text-transform: uppercase;
 }
 
-// a list step: an entry a row, its title growing, then Edit and Remove; Add beneath them
-.f-wizard-list__row {
-    align-items: center;
-    border-bottom: 1px solid var(--f-border-color);
+// a list step: an entry a card, headed by what it holds, then Edit and Remove; Add beneath them
+.f-wizard-list {
     display: flex;
+    flex-direction: column;
     gap: 0.5rem;
-    padding-block: 0.5rem;
-}
-
-.f-wizard-list__title {
-    flex: 1;
-    font-weight: bold;
 }
 
 .f-wizard-list__add {
-    padding-block: 0.75rem 1rem;
+    padding-block: 0.25rem 1rem;
+}
+
+// what a card or an entry holds, as label and value
+.f-wizard-answers {
+    display: grid;
+    gap: 0.25rem 1rem;
+    grid-template-columns: minmax(8rem, auto) 1fr;
+    margin: 0;
+
+    dt {
+        font-size: 0.875rem;
+        font-weight: normal;
+        text-transform: uppercase;
+    }
+
+    dd {
+        margin: 0;
+    }
+}
+
+.f-wizard-answers__empty {
+    color: var(--bs-secondary-color);
+    font-style: italic;
 }
 
 // a collection's rows, one picked at a time; they wrap on a phone rather than run off it
@@ -63,23 +79,6 @@
 .f-wizard-review__actions {
     display: flex;
     justify-content: flex-end;
-}
-
-.f-wizard-review__answers {
-    display: grid;
-    gap: 0.25rem 1rem;
-    grid-template-columns: minmax(8rem, auto) 1fr;
-    margin: 0;
-
-    dt {
-        font-size: 0.875rem;
-        font-weight: normal;
-        text-transform: uppercase;
-    }
-
-    dd {
-        margin: 0;
-    }
 }
 
 // what the check found, over the cards; bootstrap's subtle colours already follow day and night
@@ -115,11 +114,6 @@
 
 .f-wizard-review__issue-text {
     flex: 1;
-}
-
-.f-wizard-review__empty {
-    color: var(--bs-secondary-color);
-    font-style: italic;
 }
 
 .f-wizard__progress {
@@ -273,8 +267,41 @@
     padding-inline-start: 1rem;
 }
 
-// a checkbox or radio gets a larger mark
+// a checkbox or radio: its box then its label, in a row tall enough for a finger, since the label ticks it too;
+// an issue and its hints go on lines of their own beneath
+.f-wizard .f-field-checkbox {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+    min-height: 2.75rem;
+    padding-inline-start: 0;
+}
+
 .f-wizard .f-field-checkbox__input {
-    height: 1.5rem;
-    width: 1.5rem;
+    flex-shrink: 0;
+    float: none;
+    margin: 0;
+}
+
+.f-wizard .f-field-checkbox__message,
+.f-wizard .f-field-checkbox__hints {
+    flex-basis: 100%;
+}
+
+// paper's margins place an input beside a label at its side; the wizard puts labels above, so they only push it off
+.f-wizard .f-field-input {
+    margin: 0 !important;
+}
+
+// a paper box keeps what it holds, but not its lines or its fixed size, as a field's box doesn't; nor does it centre
+// what it holds, which in a column of fields would sit apart from them
+.f-wizard .f-border {
+    border: 0 !important;
+    height: auto !important;
+    width: auto !important;
+}
+
+.f-wizard .f-border__content {
+    justify-content: flex-start !important;
 }

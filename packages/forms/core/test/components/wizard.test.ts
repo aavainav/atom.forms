@@ -6,7 +6,7 @@ import { mount as mountElement, settle } from "@common/testing";
 import FWizard from "../../src/components/wizard/wizard";
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { FormModel } from "../../src/models/form";
-import { addCitationPage, citationPage, createTestForm, violatorFields, violatorSection } from "../fixtures/citation-form";
+import { addCitationPage, chargeFields, chargeSection, citationPage, createTestForm, setFieldValue, violatorFields, violatorSection, TestCitationPage } from "../fixtures/citation-form";
 import { createLinkedForm, personPage, unitPage } from "../fixtures/linked-form";
 import { createRowsForm, rowFields } from "../fixtures/rows-form";
 import { FieldModel, TValueType } from "../../src/models/field";
@@ -41,7 +41,11 @@ async function mount(form?: FormModel<any>) {
         next: () => container.querySelector<HTMLButtonElement>("#wizard-next"),
         progress: () => container.querySelector(".f-wizard__progress")?.textContent,
         reason: (target: HTMLElement) => target.closest("[data-bs-toggle='tooltip']")?.getAttribute("data-bs-original-title"),
-        rows: () => Array.from(container.querySelectorAll(".f-wizard-list__title"), row => row.textContent)
+        /** The entries the list draws, by the titles their pages are known by, since a heading says only what an entry holds. */
+        rows: () => {
+            const instances = controllers.getLayoutController().getSteps().flatMap(step => step.kind === "list" ? step.instances : []);
+            return Array.from(container.querySelectorAll(".f-wizard-list .f-accordion__toggle"), toggle => instances.find(instance => `wizard-entry-${instance.pageId}` === toggle.id)?.title);
+        }
     };
 }
 
@@ -275,7 +279,7 @@ describe("FWizard", () => {
             const { button, container, controllers, heading, next, progress } = await citation(await addCitationPage(await createTestForm()));
             const second = controllers.getFormController().form.getPages()[1].id;
 
-            act(() => container.querySelectorAll<HTMLButtonElement>(".f-wizard-list__row")[1].querySelector("button")!.click());
+            act(() => container.querySelectorAll<HTMLButtonElement>(".f-wizard-list .f-accordion__actions")[1].querySelector("button")!.click());
 
             expect([heading(), progress()]).toEqual(["Charge", "Step 2 of 3 · Charge 2 · 1 of 1"]);
             expect(container.querySelector(".page-body")!.getAttribute("data-page")).toBe(second);
@@ -286,7 +290,7 @@ describe("FWizard", () => {
         it("walks an entry's steps with Edit, Next and Done, and comes back to the list", async () => {
             const { button, container, heading, next, progress, rows } = await mount(await createLinkedForm([{ id: "u1", type: "Car" }, { id: "u2", type: "Van" }], [{ name: "Ann", unitId: "u1" }, { name: "Bo", unitId: "u2" }]));
 
-            act(() => container.querySelectorAll<HTMLButtonElement>(".f-wizard-list__row")[1].querySelector("button")!.click());
+            act(() => container.querySelectorAll<HTMLButtonElement>(".f-wizard-list .f-accordion__actions")[1].querySelector("button")!.click());
             expect([heading(), progress()]).toEqual(["Person Header", "Step 1 of 2 · Person 2 · Unit 2 · 1 of 2"]);
 
             act(() => next()!.click());
@@ -300,7 +304,7 @@ describe("FWizard", () => {
         it("goes back to the list from an entry's first step", async () => {
             const { back, container, controllers, rows } = await citation(await createTestForm());
 
-            act(() => container.querySelector<HTMLButtonElement>(".f-wizard-list__row button")!.click());
+            act(() => container.querySelector<HTMLButtonElement>(".f-wizard-list .f-accordion__actions button")!.click());
             act(() => back().click());
 
             expect(controllers.getLayoutController().instance).toBeUndefined();
@@ -319,7 +323,7 @@ describe("FWizard", () => {
 
         it("removes an entry, closing the first's Remove and saying why", async () => {
             const { button, container, controllers, reason, rows } = await citation(await addCitationPage(await createTestForm()));
-            const removes = () => Array.from(container.querySelectorAll<HTMLButtonElement>(".f-wizard-list__row .btn-outline-danger"));
+            const removes = () => Array.from(container.querySelectorAll<HTMLButtonElement>(".f-wizard-list .btn-outline-danger"));
 
             expect(removes()[0].disabled).toBe(true);
             expect(reason(removes()[0])).toBe("The first page can't be removed");
@@ -339,12 +343,38 @@ describe("FWizard", () => {
             expect(reason(button("Add Charge")!)).toBe("These pages are locked");
         });
 
-        it("offers no Add or Remove once the form can't be changed, and views entries in place of editing them", async () => {
+        it("offers no Add, Edit or Remove once the form can't be changed, leaving the entries to open", async () => {
             const { button, container } = await citation((await createTestForm()).setMode("viewable"));
 
             expect(button("Add Charge")).toBeUndefined();
+            expect(button("Edit")).toBeUndefined();
             expect(container.querySelector(".btn-outline-danger")).toBeNull();
-            expect(button("View")).toBeDefined();
+            expect(container.querySelectorAll(".f-wizard-list .f-accordion__toggle")).toHaveLength(1);
+        });
+
+        it("heads an entry by what its page holds, following it as it changes", async () => {
+            const { container, controllers } = await citation(await createTestForm());
+            const heading = () => container.querySelector(".f-wizard-list .f-accordion__heading")!.textContent;
+            const summary = vi.spyOn(TestCitationPage.prototype, "getSummary");
+
+            // nothing changes but what the page says it holds, so only the summary can redraw the list
+            summary.mockReturnValue("4-5-10 - Speeding");
+            act(() => controllers.getFormController().update({ update: form => setFieldValue(form, chargeSection, chargeFields.offenseDescription, "Speeding") }));
+
+            expect(heading()).toBe("4-5-10 - Speeding");
+        });
+
+        it("closes the entries again once the list is left and come back to", async () => {
+            const { back, container, next } = await citation(await createTestForm());
+            const toggle = () => container.querySelector<HTMLButtonElement>(".f-wizard-list .f-accordion__toggle")!;
+
+            act(() => toggle().click());
+            expect(toggle().getAttribute("aria-expanded")).toBe("true");
+
+            act(() => next()!.click());
+            act(() => back().click());
+
+            expect(toggle().getAttribute("aria-expanded")).toBe("false");
         });
 
         /** As a citation with a violation list adds a violation by picking it in the violations panel. */
@@ -392,7 +422,7 @@ describe("FWizard", () => {
 
             expect(rows()).toEqual(["Person 1 · Unit 1", "Person 2 · Unit 2"]);
 
-            await act(async () => container.querySelectorAll<HTMLButtonElement>(".f-wizard-list__row .btn-outline-danger")[1].click());
+            await act(async () => container.querySelectorAll<HTMLButtonElement>(".f-wizard-list .btn-outline-danger")[1].click());
             await settle();
 
             const form = controllers.getFormController().form;

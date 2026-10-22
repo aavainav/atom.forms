@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
 
+import { FormLayout } from "../../controllers/layout-controller";
 import { FieldModel, TValueType } from "../../models/field";
 import { IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
 
@@ -24,6 +25,8 @@ interface IFTextFieldProps {
     readonly inputPadding?: FPaddingSize | IFPadding;
     /** The label printed above the box; the field's own label by default. */
     readonly label?: string;
+    /** The layout its label shows in, for a box whose paper form labels it some other way, such as a cell beside it; both by default. */
+    readonly labelLayout?: FormLayout;
     /** The shape the box fills as it is typed: its punctuation written in, what does not fit refused. */
     readonly mask?: IInputMask;
     /** The maximum number of characters the box accepts; the mask's length when there is one. */
@@ -39,11 +42,11 @@ interface IFTextFieldProps {
 }
 
 /** A write-in text box bound directly to a field model -- its label, enabled state, error state and value are all read straight off it. */
-export default function FTextField({ field, border, borderEdges, disabled, height, inputMargin, inputPadding, label, mask, maxlength, showLabel = true, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
+export default function FTextField({ field, border, borderEdges, disabled, height, inputMargin, inputPadding, label, labelLayout, mask, maxlength, showLabel = true, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
     const formatter = useMemo(() => mask && createMaskFormatter(mask), [mask]);
 
     return (
-        <FFieldControl border={border} width={width} height={height} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} borderEdges={borderEdges}>
+        <FFieldControl border={border} width={width} height={height} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelLayout={labelLayout} borderEdges={borderEdges}>
             <FFieldInput
                 id={field.id}
                 type={type}

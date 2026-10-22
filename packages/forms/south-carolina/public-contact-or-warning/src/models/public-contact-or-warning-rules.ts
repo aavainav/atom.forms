@@ -126,7 +126,7 @@ export function createRuleCollection(schema: PublicContactOrWarningFormSchema): 
         new RequiredFieldRule(vehicle.vehicleMake, "Make is required"),
 
         // nature of contact
-        new RequiredSelectionRule(nature.natureOther, natureOptions, "At least one option should be selected"),
+        new RequiredSelectionRule(nature.natureSpeeding, natureOptions, "At least one option should be selected"),
         new RequiredFieldRule(nature.natureOtherSpecify, "Please provide explanation")
             .when(new FieldValueCondition(nature.natureOther, ComparisonOperator.equals, true)),
         new MaxLengthFieldRule(nature.natureOtherSpecify, 0, 50, "Other cannot be more than 50 characters"),

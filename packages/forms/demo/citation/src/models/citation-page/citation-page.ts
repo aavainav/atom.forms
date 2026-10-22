@@ -38,6 +38,13 @@ export class CitationPageModel extends PageModel implements ICitationPageModel {
 
     public getChargeSection(): ChargeSectionModel { return this.get<ChargeSectionModel>(this.chargeSection); }
     public getHeaderSection(): HeaderSectionModel { return this.get<HeaderSectionModel>(this.headerSection); }
+
+    /** The charge's statute and description, for the wizard's list of violations; whichever is filled, or nothing. */
+    public getSummary(): string | undefined {
+        const charge = this.getChargeSection();
+        return [charge.getStatute().getValue(), charge.getDescription().getValue()].filter(Boolean).join(" - ") || undefined;
+    }
+
     public getOfficerSection(): OfficerSectionModel { return this.get<OfficerSectionModel>(this.officerSection); }
     public getVehicleSection(): VehicleSectionModel { return this.get<VehicleSectionModel>(this.vehicleSection); }
     public getViolatorSection(): ViolatorSectionModel { return this.get<ViolatorSectionModel>(this.violatorSection); }

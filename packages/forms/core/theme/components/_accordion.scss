@@ -36,8 +36,13 @@
     }
 }
 
+// cut short with … rather than pushing the actions off, as a long charge description would
 .f-accordion__heading {
     font-weight: bold;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 // what a closed card holds, quieter, and cut short on a narrow screen rather than pushing the actions off
@@ -51,7 +56,9 @@
 }
 
 .f-accordion__actions {
+    display: flex;
     flex-shrink: 0;
+    gap: 0.5rem;
 }
 
 .f-accordion__body {

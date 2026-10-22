@@ -20,11 +20,11 @@ interface IFWizardProps {
     readonly renderPage: (pageId: string) => React.ReactNode;
 }
 
-/** What a step shows: its section on its page, a list's entries with each one's title and steps -- a pair's partner arrives in an update of its own, so an entry can change without its page changing -- or the review. */
+/** What a step shows: its section on its page, a list's entries with each one's title, summary and steps -- a pair's partner arrives in an update of its own, so an entry can change without its page changing, and a charge typed in shows in its list -- or the review. */
 const describeStep = (step: WizardStep): string => step.kind === "section"
     ? `${step.pageId}/${step.section.id}`
     : step.kind === "list"
-        ? step.instances.map(instance => `${instance.title}=${instance.steps.map(describeStep).join(",")}`).join(";")
+        ? step.instances.map(instance => `${instance.title}=${instance.summary ?? ""}=${instance.steps.map(describeStep).join(",")}`).join(";")
         : step.kind;
 
 /** Whether two lists hold the same steps. */
@@ -158,11 +158,11 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
                     ? renderPage(shown.pageId)
                     : review
                         ? <FWizardReview
-                            form={form}
                             isEditable={form.mode === "editable"}
                             issues={form.mode === "editable" ? issues.getIssues() : []}
                             openCards={reviewCards}
                             steps={steps}
+                            getAnswers={answerSteps => layout.getAnswers(answerSteps)}
                             locateIssue={locateIssue}
                             onEdit={location => layout.openFromReview(location)}
                             onFix={fix}
@@ -171,6 +171,7 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
                         addDisabledReason={reason(form.getAddPageBlocker(list!.pageDefinition)) ?? addEntry?.getDisabledReason(list!)}
                         isEditable={form.mode === "editable"}
                         step={list!}
+                        getAnswers={answerSteps => layout.getAnswers(answerSteps)}
                         getRemoveDisabledReason={candidate => reason(form.getRemovePageBlocker(list!.pageDefinition, candidate.pageId))}
                         onAdd={add}
                         onEdit={candidate => layout.editInstance(candidate.pageId)}

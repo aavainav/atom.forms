@@ -2,13 +2,17 @@ import { IController, Controller, ControllerKey } from "./controller";
 import { RegisterController } from "./controller-registry";
 import { INavigationTarget } from "./navigation-controller";
 
+import { FieldModel, TValueType } from "../models/field";
 import { FieldDefinition } from "../models/field-definition";
 import { HiddenFieldModel } from "../models/hidden-field";
 import { PageModel } from "../models/page";
 import { PageDefinition } from "../models/page-definition";
 import { IPageLink } from "../models/page-link";
+import { SectionModel } from "../models/section";
+import { SectionCollection } from "../models/section-collection";
 import { SectionCollectionDefinition } from "../models/section-collection-definition";
 import { SectionDefinition } from "../models/section-definition";
+import { isExternalContent, isOptionValue } from "../utils/field-values";
 
 /** How a report's pages are laid out: as the paper form, or a section at a time. */
 export type FormLayout = "paper" | "wizard";
@@ -19,6 +23,14 @@ export interface IWizardAddEntry {
     add(step: IWizardListStep): void;
     /** Why Add is closed for the list, or undefined while it's open. */
     getDisabledReason(step: IWizardListStep): string | undefined;
+}
+
+/** One filled box on a step: what it is called and what it holds. */
+export interface IWizardAnswer {
+    /** The box's label, with its row in front for a collection ("Passenger 2 · First Name"). */
+    readonly label: string;
+    /** What it holds, as the officer reads it: an option's description, Yes for a tick, "Drawing" for a picture. */
+    readonly value: string;
 }
 
 /** Where something on the form is shown in the wizard: a step, the step of an entry within it, and the row of a collection. */
@@ -45,6 +57,8 @@ export interface IWizardInstance {
     readonly pageId: string;
     /** The steps that fill the entry in, its pages' sections that differ between entries. */
     readonly steps: ReadonlyArray<IWizardSectionStep>;
+    /** A few words on what the entry holds, from its page, which heads it in its list; none when the page says nothing. */
+    readonly summary?: string;
     /** What the entry is called, such as "Violation 2" or "Person 2 · Unit 2". */
     readonly title: string;
 }
@@ -112,6 +126,8 @@ export interface ILayoutController extends IController {
     closeInstance(): void;
     /** Opens an entry of the list step showing, at one of its steps. */
     editInstance(pageId: string, stepIndex?: number): void;
+    /** The filled boxes of section steps, in order, as the review and a list entry show them; hidden and empty ones left out. */
+    getAnswers(steps: ReadonlyArray<IWizardSectionStep>): Array<IWizardAnswer>;
     /** The wizard's steps, following the tabs: a page's sections in turn, and a repeating page, with its partner, as one list. */
     getSteps(): Array<WizardStep>;
     /** Shows a row of the section collection on the step showing. */
@@ -199,6 +215,29 @@ export class LayoutController extends Controller implements ILayoutController {
         this._instance = { pageId, stepIndex };
         this._rowIndex = 0;
         this.emitChanged();
+    }
+
+    getAnswers(steps: ReadonlyArray<IWizardSectionStep>): Array<IWizardAnswer> {
+        const form = this.manager.getFormController().form;
+
+        return steps.flatMap(step => {
+            const page = form.getPages().find(candidate => candidate.id === step.pageId);
+            if (!page) {
+                return [];
+            }
+
+            const fields = step.section.children.filter((child): child is FieldDefinition<FieldModel<TValueType>> => child instanceof FieldDefinition && child.valueType !== HiddenFieldModel);
+            const section = step.section;
+            // a collection's rows each named and numbered
+            const rows = section instanceof SectionCollectionDefinition
+                ? page.get<SectionCollection<SectionModel>>(section).getSections<SectionModel>().map((row, index) => ({ prefix: `${section.itemTitle} ${index + 1} · `, row }))
+                : [{ prefix: "", row: page.get<SectionModel>(section) }];
+
+            return rows.flatMap(({ prefix, row }) => fields.flatMap(definition => {
+                const value = this.describeValue(row.get<FieldModel<TValueType>>(definition));
+                return value === undefined ? [] : [{ label: `${prefix}${definition.label}`, value }];
+            }));
+        });
     }
 
     getSteps(): Array<WizardStep> {
@@ -334,6 +373,18 @@ export class LayoutController extends Controller implements ILayoutController {
         this._stepIndex = 0;
     }
 
+    /** What a filled box shows: an option's description, Yes for a ticked box, "Drawing" for a picture, the text as typed; undefined when empty. */
+    private describeValue(field: FieldModel<TValueType>): string | undefined {
+        if (field.getIsEmpty()) {
+            return undefined;
+        }
+
+        const value = field.getValue();
+        const describe = (item: unknown): string => isOptionValue(item) ? (item.description || item.value) : isExternalContent(item) ? "Drawing" : item === true ? "Yes" : String(item);
+
+        return Array.isArray(value) ? value.map(describe).join(", ") : describe(value);
+    }
+
     /** The paired link the definition is an end of, if any. */
     private findPairedLink(definition: PageDefinition): IPageLink | undefined {
         return this.manager.getFormController().form.pageLinks.find(link => link.isPaired && [link.from.getPageDefinition(), link.to.getPageDefinition()].includes(definition));
@@ -362,6 +413,8 @@ export class LayoutController extends Controller implements ILayoutController {
             return {
                 pageId: page.id!,
                 steps: members.flatMap(member => this.getSectionSteps(member.id!, member.getDefinition()).filter(step => differing.includes(step.section))),
+                // a pair is described by the page that leads it
+                summary: page.getSummary(),
                 title: single ? `${single.title} ${index + 1}` : members.map(numbered).join(" · ")
             };
         });

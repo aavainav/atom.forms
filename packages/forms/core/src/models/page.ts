@@ -37,6 +37,8 @@ export interface IPageModel extends IPage {
     getDropzones(): Array<Dropzone>;
     /** Gets every field on the page that matches the specified field definition. */
     getFields<TField>(fieldDefinition: FieldDefinition<FieldModel<TValueType>>): Array<TField>;
+    /** A few words on what the page holds, such as a charge's code and description, for a list of entries; none by default. */
+    getSummary(): string | undefined;
     /** Returns a new page with the given dropzone registered under its own type. */
     setDropzone<TDropzone extends Dropzone>(dropzone: TDropzone): this;
     /** Returns a new page with the given name. */
@@ -74,6 +76,10 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
 
     public getFields<TField>(fieldDefinition: FieldDefinition<FieldModel<TValueType>>): Array<TField> {
         return this.getFieldsInPage<TField>(fieldDefinition);
+    }
+
+    public getSummary(): string | undefined {
+        return undefined;
     }
 
     public setDropzone<TDropzone extends Dropzone>(dropzone: TDropzone): this {

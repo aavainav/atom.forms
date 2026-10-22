@@ -78,6 +78,13 @@ describe("FFieldControl", () => {
             expect(render({ label: "Name", labelPadding: { top: 2 } })).toContain("padding-top:2px");
         });
 
+        /** For a box its paper form labels some other way, such as a cell beside it. */
+        it("shows in one layout only when told to, and in both otherwise", () => {
+            expect(render({ label: "Latitude", labelFor: "name", labelLayout: "wizard" })).toContain('<div class="f-show-in f-show-in--wizard"><label for="name"');
+            expect(render({ label: "Latitude", labelLayout: "paper" })).toContain('<div class="f-show-in f-show-in--paper"><label');
+            expect(render({ label: "Latitude" })).not.toContain("f-show-in");
+        });
+
         it("marks a required field with an asterisk", () => {
             expect(render({ label: "Name", required: true })).toContain('<span class="text-danger">*</span>');
             expect(render({ label: "Name" })).not.toContain("text-danger");

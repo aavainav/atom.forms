@@ -164,8 +164,8 @@ export class PublicContactOrWarningFormSchema extends Schema implements IPublicC
         personGender: { label: "Gender", ctor: OptionFieldModel },
         personDateOfBirth: { label: "Date of Birth", ctor: StringFieldModel },
         // The latitude/longitude labels need to stay blank since the form label component will handle displaying it.
-        personLatitude: { label: "", ctor: StringFieldModel, dictationNames: ["latitude"] },
-        personLongitude: { label: "", ctor: StringFieldModel, dictationNames: ["longitude"] }
+        personLatitude: { label: "Latitude", ctor: StringFieldModel, dictationNames: ["latitude"] },
+        personLongitude: { label: "Longitude", ctor: StringFieldModel, dictationNames: ["longitude"] }
     });
 
     readonly routeSection: SectionDefinition<RouteSectionModel> = DefinitionFactory.section<RouteSectionModel>("route-section", this.recordPage, RouteSectionModel, { title: "Route" });
@@ -222,7 +222,7 @@ export class PublicContactOrWarningFormSchema extends Schema implements IPublicC
         naturePedestrian: { label: "Pedestrian", ctor: BooleanFieldModel },
         natureImmigrationStop: { label: "Immigration Stop", ctor: BooleanFieldModel },
         natureOther: { label: "Other (Specify)", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["other"] },
-        natureOtherSpecify: { label: "", ctor: StringFieldModel, dictationNames: ["specify"] }
+        natureOtherSpecify: { label: "Specify", ctor: StringFieldModel, dictationNames: ["specify"] }
     });
 
     readonly primaryReasonSection: SectionDefinition<PrimaryReasonSectionModel> = DefinitionFactory.section<PrimaryReasonSectionModel>("primary-reason-section", this.recordPage, PrimaryReasonSectionModel, { dictationName: "reason", title: "Primary Reason" });
@@ -234,7 +234,7 @@ export class PublicContactOrWarningFormSchema extends Schema implements IPublicC
         primaryReasonTrafficCollision: { label: "Traffic Collision", ctor: BooleanFieldModel },
         primaryReasonSuspiciousActivity: { label: "Suspicious Activity", ctor: BooleanFieldModel },
         primaryReasonOther: { label: "Other (Specify)", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["other"] },
-        primaryReasonOtherSpecify: { label: "", ctor: StringFieldModel, dictationNames: ["specify"] }
+        primaryReasonOtherSpecify: { label: "Specify", ctor: StringFieldModel, dictationNames: ["specify"] }
     });
 
     readonly searchesSection: SectionDefinition<SearchesSectionModel> = DefinitionFactory.section<SearchesSectionModel>("searches-section", this.recordPage, SearchesSectionModel, { dictationName: "search", title: "Searches" });
@@ -254,7 +254,7 @@ export class PublicContactOrWarningFormSchema extends Schema implements IPublicC
         searchesInventoryVehicleTowed: { label: "Inventory (Vehicle Towed)", ctor: BooleanFieldModel },
         searchesProbableCause: { label: "Probable Cause", ctor: BooleanFieldModel },
         searchesBasisOther: { label: "Other (Specify)", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["other"] },
-        searchesBasisOtherSpecify: { label: "", ctor: StringFieldModel, dictationNames: ["specify"] }
+        searchesBasisOtherSpecify: { label: "Specify", ctor: StringFieldModel, dictationNames: ["specify"] }
     });
 
     // declared last so that every field group above is initialized before the rules referencing them are built.

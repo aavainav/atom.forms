@@ -61,6 +61,8 @@ export const PrimaryReasonSection = ({ binding }: IPrimaryReasonSectionProps): R
                             borderEdges={["bottom"]}
                             disabled={other.getIsEmpty()}
                             inputPadding={0}
+                            // paper's line follows Other, which names it
+                            labelLayout="wizard"
                             onChange={(value) => binding.setValue(section.otherSpecify, value)}
                         />
                     </div>

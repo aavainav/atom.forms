@@ -1,10 +1,12 @@
 import React from "react";
 
+import { FormLayout } from "../../controllers/layout-controller";
 import { IFieldIssue } from "../../models/field";
 import { buildClasses } from "../../utils/class-names";
 import { getMarginStyle, getPaddingStyle, IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
 import { RuleIssueSeverity } from "../../validation/rule-issue";
 
+import { FShowIn } from "../show-in";
 import { FTooltip } from "../tooltip";
 
 export type FControlBorderEdge = "all" | "top" | "right" | "bottom" | "left";
@@ -35,6 +37,8 @@ interface IFFieldControlProps {
     readonly labelFor?: string;
     /** Font weight of the label text. */
     readonly labelFontWeight?: FControlLabelFontWeight;
+    /** The layout its label shows in, for a box whose paper form labels it some other way, such as a cell beside it; both by default. */
+    readonly labelLayout?: FormLayout;
     /** The margin applied to the label. A bare size applies to all four sides. Defaults to a 4px start offset and no bottom margin. The label is absolutely positioned, so its margins read as offsets from the control rather than as flow spacing. */
     readonly labelMargin?: FMarginSize | IFMargin;
     /** The padding applied to the label. A bare size applies to all four sides. */
@@ -73,6 +77,7 @@ export default function FFieldControl({
     label,
     labelFor,
     labelFontWeight = "normal",
+    labelLayout,
     labelMargin,
     labelPadding,
     labelTextCase = "uppercase",
@@ -119,6 +124,17 @@ export default function FFieldControl({
         </>
     );
 
+    const labelElement = label && (
+        <label htmlFor={labelFor} style={labelStyle} className={buildClasses(
+            "f-field-control__label", "form-label", "position-absolute",
+            labelFontWeight === "bold" ? "fw-bold" : "",
+            labelTextCase === "uppercase" ? "text-uppercase" : "",
+            labelTextCase === "capitalize" ? "text-capitalize" : ""
+        )}>
+            {label} {required && <span className="text-danger">*</span>}
+        </label>
+    );
+
     return (
         <div data-field-id={labelFor} style={style} className={buildClasses(
             "f-field-control position-relative",
@@ -128,16 +144,8 @@ export default function FFieldControl({
             border === "visible" && edges.bottom ? "border-bottom" : "",
             border === "visible" && edges.left ? "border-start" : ""
         )}>
-            {label && (
-                <label htmlFor={labelFor} style={labelStyle} className={buildClasses(
-                    "f-field-control__label", "form-label", "position-absolute",
-                    labelFontWeight === "bold" ? "fw-bold" : "",
-                    labelTextCase === "uppercase" ? "text-uppercase" : "",
-                    labelTextCase === "capitalize" ? "text-capitalize" : ""
-                )}>
-                    {label} {required && <span className="text-danger">*</span>}
-                </label>
-            )}
+            {/* a label for one layout only, as a form shows anything for one layout */}
+            {labelLayout ? <FShowIn layout={labelLayout}>{labelElement}</FShowIn> : labelElement}
             <FTooltip className="f-field-control__content" content={tooltipContent} delay={400} suppressWithin=".f-wizard" tooltipClassName="f-field-tooltip">
                 {children}
             </FTooltip>
