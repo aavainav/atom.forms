@@ -219,9 +219,9 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
         controller.setAssignNumber(assignNumber && (async page => {
             try {
                 return await assignNumber.call(dataManager, identity, page);
-            } catch (error) {
-                notificationService.showNotification({ type: "danger", message: "No number could be had for the new page, so it was not added." });
-                throw error;
+            } catch {
+                // said once, by whoever added the page
+                throw new Error("No number could be had for the new page, so it was not added.");
             }
         }));
 
@@ -232,7 +232,13 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
             controller.setAssignNumber(undefined);
             controller.setReleaseNumber(undefined);
         };
-    }, [controller, dataManager, name, notificationService, onError, version]);
+    }, [controller, dataManager, name, onError, version]);
+
+    // whatever the form couldn't do for the user is said, as the options' failures are
+    useEffect(() => {
+        const listener = formControllers.onError(onError);
+        return () => listener.remove();
+    }, [formControllers, onError]);
 
     // a drop replaces the whole record, so the officer is asked before one already there is replaced
     const confirmDropReplace = useCallback(({ current, next, type }: IReplaceRecord) => new Promise<boolean>(resolve =>

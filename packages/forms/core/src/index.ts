@@ -98,15 +98,15 @@ export type { FormFactory, FormFactoryConstructor } from "./models/form-factory"
 export type { IFormMigration, IMigrationResult } from "./models/form-migration";
 export type { IFormVariant } from "./models/form-variant";
 export type { IPageLink } from "./models/page-link";
-export type { AssignNumber, IPagePosition, ReleaseNumber } from "./models/numbering";
+export type { AssignNumber, ReleaseNumber } from "./models/numbering";
 export type { IEntity, IEntityCreateOptions, EntityConstructor } from "./models/entity";
 export type { IExternalContent, IFieldIssue, IFieldModel, IField, IOptionValue, TValueType } from "./models/field";
 export type { IExternalField } from "./models/external-field";
 export type { IFieldLocation, IFieldLocator, IFieldPlacement, IFieldTarget } from "./models/field-locator";
 export type { IOptionField } from "./models/option-field";
-export type { ISectionModel, ISection, SectionModelConstructor } from "./models/section";
+export type { ISectionModel, ISection, ISectionPosition, SectionModelConstructor } from "./models/section";
 export type { IUserPreferences } from "./models/user-preferences";
-export type { IPageModel, IPage, PageModelConstructor } from "./models/page";
+export type { IPageModel, IPage, IPagePosition, PageModelConstructor } from "./models/page";
 export type { ReportRole } from "./models/report-role";
 export type { 
     IAvailableTransition, 
@@ -177,7 +177,7 @@ export { PersonDropzone, PersonDropzoneFields } from "./models/import/person-dro
 export { VehicleDropzone, VehicleDropzoneFields } from "./models/import/vehicle-dropzone";
 export { ViolationDropzone, ViolationDropzoneFields } from "./models/import/violation-dropzone";
 
-export { dictationEvent, dictationTargetAttribute, isSnapshotController, Controller, ControllerKey, ControllerManager, DictationController, DragAndDropController, ExternalEditorController, FormController, LayoutController, MigrationController, NavigationController, PrintController, RegisterController, RulesController } from "./controllers";
+export { dictationEvent, dictationTargetAttribute, isSnapshotController, Controller, ControllerKey, ControllerManager, DictationController, DragAndDropController, ExternalEditorController, FormController, LayoutController, MigrationController, NavigationController, PageChangeBlockedError, PrintController, RegisterController, RulesController } from "./controllers";
 export type { 
     IActivePage, 
     IController, 

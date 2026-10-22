@@ -1,6 +1,6 @@
 import { DefinitionFactory, defineFields } from "../../src/models/definition-factory";
 import { FormModel } from "../../src/models/form";
-import { IPagePosition } from "../../src/models/numbering";
+import { IPagePosition } from "../../src/models/page";
 import { PageCollection } from "../../src/models/page-collection";
 import { PageModel } from "../../src/models/page";
 import { SectionModel } from "../../src/models/section";

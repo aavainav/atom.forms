@@ -1,5 +1,6 @@
 import React from "react";
 
+import { PageChangeBlockedError } from "../../controllers/form-controller";
 import { usePageScale } from "../../hooks/use-page-scale";
 import { FormType, PageChangeBlocker } from "../../models/form";
 import { buildClasses } from "../../utils/class-names";
@@ -41,6 +42,15 @@ export const pageChangeReasons: Record<PageChangeBlocker, string> = {
     firstPage: "The first page can't be removed",
     locked: "These pages are locked"
 };
+
+/** What a page change failure is to the user: the form's reason for a blocked one, the failure's own words otherwise, or that it couldn't be done. */
+export function describePageChangeFailure(error: unknown, action: "added" | "removed"): string {
+    if (error instanceof PageChangeBlockedError) {
+        return pageChangeReasons[error.blocker];
+    }
+
+    return error instanceof Error && error.message ? error.message : `The page could not be ${action}.`;
+}
 
 /** A button closed for a reason, which a tooltip shows; a disabled button raises no mouse events, so the tooltip wraps it. */
 export function withReason(button: React.JSX.Element, reason?: string): React.JSX.Element {

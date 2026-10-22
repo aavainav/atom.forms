@@ -309,7 +309,14 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
             return { data: stamp(form, form.records[scenario] ?? form.records.full) };
         },
         // deals the next number from the sequence kept for the form, for each box it numbers: a new report's first charge, and each one added
-        assignNumber: async identity => nextTicketNumber(identity),
+        // `?numbers=none` stands for a host that is offline or out of numbers, to try the failures in the browser
+        assignNumber: async identity => {
+            if (searchParams.get("numbers") === "none") {
+                throw new Error("No numbers are left in the sandbox's sequence.");
+            }
+
+            return nextTicketNumber(identity);
+        },
         // a real host voids or returns it as its rules say; the sandbox only says so
         releaseNumber: async (identity, number, page) => console.info(`${identity.name}: number ${number} released from ${page.page} ${page.pageOrdinal + 1}`),
         // the presets are the host's own and the officer's, the officer's first; the officer's are kept apart from the record, so a reset does not lose them

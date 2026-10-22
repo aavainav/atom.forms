@@ -50,6 +50,8 @@ export interface IControllerManager {
     readonly onClosed: IEvent<void>;
     /** An event that is raised when any controller owned by this manager changes. */
     readonly onControllerChanged: IEvent<IControllerChangedEventArgs>;
+    /** Raised when something done for the user failed, with what went wrong, for the host to show them. */
+    readonly onError: IEvent<string>;
     /** Raised when a manager that was closed is shown again, as when the browser restores its page from the cache. */
     readonly onOpened: IEvent<void>;
     /** Raised whenever `setPreferences` is called, with the value it was set to. `@forms/report-viewer` listens for this to persist a change, so a caller past that point never has to reach for storage itself. */
@@ -93,6 +95,8 @@ export interface IControllerManager {
     release(): void;
     /** Says a closed manager is being shown again, as when the browser restores its page from the cache. Does nothing for one that is not closed. */
     reopen(): void;
+    /** Says something done for the user failed, for whoever shows them. */
+    reportError(message: string): void;
     /** Hands each controller back what it kept of a session snapshot, once the form is loaded. */
     restoreSnapshot(snapshots: ControllerSnapshots): void;
     /** Says something is showing the manager, such as a mounted viewer. */
@@ -121,6 +125,7 @@ export class ControllerManager implements IControllerManager {
     private readonly _activity = new EventEmitter<ActivityEventArgs>("controller-manager:activity");
     private readonly _closed = new EventEmitter<void>("controller-manager:closed");
     private readonly _controllerChanged = new EventEmitter<IControllerChangedEventArgs>("controller-manager:controller-changed");
+    private readonly _error = new EventEmitter<string>("controller-manager:error");
     private readonly _opened = new EventEmitter<void>("controller-manager:opened");
     private readonly _preferencesChanged = new EventEmitter<IUserPreferences | undefined>("controller-manager:preferences-changed");
     
@@ -146,6 +151,10 @@ export class ControllerManager implements IControllerManager {
 
     get onControllerChanged(): IEvent<IControllerChangedEventArgs> {
         return this._controllerChanged.event;
+    }
+
+    get onError(): IEvent<string> {
+        return this._error.event;
     }
 
     get onOpened(): IEvent<void> {
@@ -307,6 +316,10 @@ export class ControllerManager implements IControllerManager {
 
         this.isClosed = false;
         this._opened.emit();
+    }
+
+    public reportError(message: string): void {
+        this._error.emit(message);
     }
 
     public restoreSnapshot(snapshots: ControllerSnapshots): void {

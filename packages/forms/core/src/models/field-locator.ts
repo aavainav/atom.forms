@@ -1,19 +1,13 @@
 import { FieldModel, TValueType } from "./field";
 import { FieldDefinition } from "./field-definition";
 import { FormModel } from "./form";
+import { IPagePosition } from "./page";
+import { ISectionPosition } from "./section";
 
-/** Where a field sits, by names and positions that stay the same across loads, where its id does not. */
-export interface IFieldLocation {
+/** Where a field sits, by names and positions that stay the same across loads, where its id does not: its page, its section, and the field. */
+export interface IFieldLocation extends IPagePosition, ISectionPosition {
     /** The name of the field's definition. */
     readonly field: string;
-    /** The name of its page's definition. */
-    readonly page: string;
-    /** Which of that definition's pages it is on, counting from zero. */
-    readonly pageOrdinal: number;
-    /** The name of its section's definition. */
-    readonly section: string;
-    /** Which of a section collection's instances it is in, counting from zero; 0 in an ordinary section. */
-    readonly sectionOrdinal: number;
 }
 
 /** Where a field instance sits in a form: the definition it was made from, and the page it is on. */

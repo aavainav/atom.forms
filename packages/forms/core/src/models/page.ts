@@ -26,6 +26,14 @@ export interface IPage extends IEntity<Definition> {
     readonly dropzones: ReadonlyMap<DropzoneConstructor, Dropzone>;
 }
 
+/** Which page: its definition's name and where it sits among that definition's pages, counting from zero. */
+export interface IPagePosition {
+    /** The name of the page's definition, such as "front-page". */
+    readonly page: string;
+    /** Where the page sits among its definition's pages, counting from zero. */
+    readonly pageOrdinal: number;
+}
+
 /** Defines the model of a page. */
 export interface IPageModel extends IPage {
     /** Creates and initializes the page's sections. */

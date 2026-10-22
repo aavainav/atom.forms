@@ -2,6 +2,8 @@ import { Controller, ControllerKey } from "./controller";
 import { RegisterController } from "./controller-registry";
 import { ISnapshotController } from "./controller-snapshot";
 
+import { IPagePosition } from "../models/page";
+
 /** Names the field a navigation is heading to; the page it's on is implied by the field, since a page instance -- not a field within it -- is the only thing ever ambiguous. */
 export interface INavigationTarget {
     /** The DOM id of the field to focus once its page is showing; just the page when omitted. A field's uuid is the DOM id of its input. */
@@ -11,11 +13,9 @@ export interface INavigationTarget {
 }
 
 /** Says what the page showing is, the way a review target does: the name of its definition, and which of that definition's pages it is, counting from zero. */
-export interface IActivePage {
+export interface IActivePage extends IPagePosition {
     /** The id of the form the page belongs to, so that the first page shown for a different form is treated as the first, not as a change. */
     readonly formId?: string;
-    readonly page: string;
-    readonly pageOrdinal: number;
 }
 
 /** Carries a one-shot instruction to show a page and focus a field, and remembers the page showing. */

@@ -233,6 +233,19 @@ describe("ControllerManager", () => {
         });
     });
 
+    describe("onError", () => {
+        /** Core shows nothing itself; the host listens and tells the user. */
+        it("relays what failed for the user, to whoever shows them", () => {
+            const manager = new ControllerManager();
+            const reported: Array<string> = [];
+            manager.onError(message => reported.push(message));
+
+            manager.reportError("These pages are locked");
+
+            expect(reported).toEqual(["These pages are locked"]);
+        });
+    });
+
     describe("loadForm", () => {
         it("creates an eager controller once a form is loaded, with the form controller already in place", async () => {
             const manager = new ControllerManager();

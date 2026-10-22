@@ -321,6 +321,22 @@ describe("FWizard", () => {
             expect(progress()).toBe("Step 2 of 3 · Charge 2 · 1 of 1");
         });
 
+        /** Whatever shows the user is told, through the manager, rather than the failure vanishing. */
+        it("says why an entry couldn't be added or removed", async () => {
+            const { button, container, controllers } = await citation(await addCitationPage(await createTestForm()));
+            const reported: Array<string> = [];
+            controllers.onError(message => reported.push(message));
+            const formController = controllers.getFormController();
+            vi.spyOn(formController, "addPage").mockRejectedValue(new Error("No number could be had for the new page, so it was not added."));
+            vi.spyOn(formController, "removePage").mockRejectedValue(new Error());
+
+            await act(async () => button("Add Charge")!.click());
+            await act(async () => container.querySelectorAll<HTMLButtonElement>(".f-wizard-list .btn-outline-danger")[1].click());
+            await settle();
+
+            expect(reported).toEqual(["No number could be had for the new page, so it was not added.", "The page could not be removed."]);
+        });
+
         it("removes an entry, closing the first's Remove and saying why", async () => {
             const { button, container, controllers, reason, rows } = await citation(await addCitationPage(await createTestForm()));
             const removes = () => Array.from(container.querySelectorAll<HTMLButtonElement>(".f-wizard-list .btn-outline-danger"));

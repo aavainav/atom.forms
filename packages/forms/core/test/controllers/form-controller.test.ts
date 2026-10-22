@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ActivityEventArgs } from "../../src/controllers/controller-activity";
 import { ControllerManager } from "../../src/controllers/controller-manager";
-import { IFormController } from "../../src/controllers/form-controller";
+import { IFormController, PageChangeBlockedError } from "../../src/controllers/form-controller";
 import { OptionFieldModel } from "../../src/models/option-field";
 import { PageCollection } from "../../src/models/page-collection";
 import { PageModel } from "../../src/models/page";
@@ -380,6 +380,22 @@ describe("FormController", () => {
             expect(release).not.toHaveBeenCalled();
         });
 
+        /** The host was asked while the form could still change. */
+        it("adds nothing, and gives the number back, when the pages are locked while the number is fetched", async () => {
+            const { formController } = await numbered();
+            const release = vi.fn(async () => undefined);
+            formController.setReleaseNumber(release);
+            formController.setAssignNumber(async () => {
+                formController.update({ update: form => form.lockPageSet(chargePage) });
+                return "T-41";
+            });
+
+            await expect(formController.addPage(chargePage)).rejects.toBeInstanceOf(PageChangeBlockedError);
+
+            expect(formController.form.getPages()).toHaveLength(1);
+            expect(release).toHaveBeenCalledWith("T-41", { page: "charge", pageOrdinal: 1 });
+        });
+
         /** As a preset adding pages has them numbered before it is applied. */
         it("numbers a form it is handed through the policy, and hands one back unchanged without a policy", async () => {
             const { formController } = await numbered();
@@ -419,6 +435,25 @@ describe("FormController", () => {
             expect(units()).toHaveLength(2);
             expect(readId(units()[1], unitFields.unitId)).not.toBe("");
             expect(readId(persons()[1], personFields.unitId)).toBe(readId(units()[1], unitFields.unitId));
+        });
+
+        /** A pair is added together or not at all, so a number its first page was given goes back. */
+        it("adds neither, and gives the first page's numbers back, when its partner can't be numbered", async () => {
+            const { formController, persons, units } = await paired();
+            const release = vi.fn(async () => undefined);
+            formController.setReleaseNumber(release);
+            formController.setAssignNumber(async () => "T-41");
+            // the linked pages have no box the host numbers, so their numbering stands in for one: the person's is given, the unit's can't be had
+            vi.spyOn(PageModel.prototype, "getHostNumbers").mockReturnValue(["T-41"]);
+            vi.spyOn(PageModel.prototype, "assignNumbers")
+                .mockImplementationOnce(async function (this: PageModel) { return this; })
+                .mockRejectedValueOnce(new Error("offline"));
+
+            await expect(formController.addPage(personPage)).rejects.toThrow("offline");
+
+            expect([persons().length, units().length]).toEqual([1, 1]);
+            expect(release).toHaveBeenCalledWith("T-41", { page: personPage.name, pageOrdinal: 1 });
+            vi.restoreAllMocks();
         });
 
         it("adds the person with a unit, the same way", async () => {
@@ -607,7 +642,8 @@ describe("FormController", () => {
         it("refuses a page to be added", async () => {
             controller.update({ update: form => form.lockPageSet(citationPage) });
 
-            await expect(controller.addPage(citationPage)).rejects.toThrowError("cannot be added");
+            // with the blocker, which whoever asked puts in words
+            await expect(controller.addPage(citationPage)).rejects.toMatchObject({ blocker: "locked" });
             expect(controller.form.getPages()).toHaveLength(1);
         });
 
@@ -617,6 +653,30 @@ describe("FormController", () => {
 
             await expect(controller.removePage(citationPage, controller.form.getPages()[1].id!)).resolves.toBe(false);
             expect(controller.form.getPages()).toHaveLength(2);
+        });
+
+        /** The officer was asked while the form could still change, so the answer is the form's reason, not quiet. */
+        it("leaves a page locked while its removal was being confirmed, saying why", async () => {
+            await controller.addPage(citationPage);
+            controller.setConfirmDeletePage(async () => {
+                controller.update({ update: form => form.lockPageSet(citationPage) });
+                return true;
+            });
+
+            await expect(controller.removePage(citationPage, controller.form.getPages()[1].id!)).rejects.toMatchObject({ blocker: "locked" });
+            expect(controller.form.getPages()).toHaveLength(2);
+        });
+
+        it("does nothing for a page removed by something else while its removal was being confirmed", async () => {
+            await controller.addPage(citationPage);
+            const second = controller.form.getPages()[1].id!;
+            controller.setConfirmDeletePage(async () => {
+                controller.update({ update: form => form.removePage(1, citationPage) });
+                return true;
+            });
+
+            await expect(controller.removePage(citationPage, second)).resolves.toBe(false);
+            expect(controller.form.getPages()).toHaveLength(1);
         });
     });
 

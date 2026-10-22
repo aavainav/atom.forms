@@ -9,7 +9,7 @@ import { SectionCollectionDefinition } from "../../models/section-collection-def
 import { IRuleIssue } from "../../validation/rule-issue";
 
 import { FButton } from "../button";
-import { pageChangeReasons } from "../page/page";
+import { describePageChangeFailure, pageChangeReasons } from "../page/page";
 
 import { FWizardList } from "./wizard-list";
 import { FWizardReview } from "./wizard-review";
@@ -128,8 +128,9 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
 
         try {
             await formController.addPage(list!.pageDefinition);
-        } catch {
-            // a page the host couldn't number isn't added, and whoever asked the host has said why
+        } catch (error) {
+            // a page that couldn't be added says why, to whoever shows the user
+            controllers.reportError(describePageChangeFailure(error, "added"));
             return;
         }
 
@@ -181,7 +182,7 @@ export default function FWizard({ controllers, renderPage }: IFWizardProps): Rea
                         getRemoveDisabledReason={candidate => reason(form.getRemovePageBlocker(list!.pageDefinition, candidate.pageId))}
                         onAdd={add}
                         onEdit={candidate => layout.editInstance(candidate.pageId)}
-                        onRemove={candidate => formController.removePage(list!.pageDefinition, candidate.pageId)} />}
+                        onRemove={candidate => formController.removePage(list!.pageDefinition, candidate.pageId).catch(error => controllers.reportError(describePageChangeFailure(error, "removed")))} />}
             </div>
             <div className="f-wizard__progress">
                 Step {index + 1} of {steps.length} · {entry ? `${entry.title} · ${entryIndex + 1} of ${entry.steps.length}` : step.title}

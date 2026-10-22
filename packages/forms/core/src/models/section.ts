@@ -12,6 +12,14 @@ export interface ISection extends IEntity<Definition> {
     readonly name: string;
 }
 
+/** Which section: its definition's name and, in a section collection, which row, counting from zero; 0 in an ordinary section. */
+export interface ISectionPosition {
+    /** The name of the section's definition. */
+    readonly section: string;
+    /** Which row of a section collection, counting from zero; 0 in an ordinary section. */
+    readonly sectionOrdinal: number;
+}
+
 /** Defines the model of a section within a page. */
 export interface ISectionModel extends ISection {
     /** Returns the section with every field the form numbers set back to its default, or the same section when they already are. */

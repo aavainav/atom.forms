@@ -103,7 +103,7 @@ describe("DemoCrashFormModel", () => {
 
         expect(controller.form.getAddPageBlocker(controller.form.personPage)).toBe("atLimit");
         expect(controller.form.getAddPageBlocker(controller.form.unitPage)).toBe("atLimit");
-        await expect(controller.addPage(controller.form.personPage)).rejects.toThrowError("cannot be added");
+        await expect(controller.addPage(controller.form.personPage)).rejects.toMatchObject({ blocker: "atLimit" });
         expect(units(controller.form)).toHaveLength(3);
     });
 

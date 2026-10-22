@@ -14,7 +14,7 @@ import { IPageLink } from "../../models/page-link";
 import { buildClasses } from "../../utils/class-names";
 
 import { FNavTab } from "../nav-tab";
-import { pageChangeReasons, FPage } from "../page/page";
+import { describePageChangeFailure, pageChangeReasons, FPage } from "../page/page";
 import { getStatusWatermark } from "../watermark";
 import { FWizard } from "../wizard";
 
@@ -217,10 +217,14 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
                             watermark={pageWatermark}
                             addPageDisabledReason={reason(addBlocker(entry.group.pageDefinition))}
                             deletePageDisabledReason={reason(removeBlocker(entry))}
-                            // a page the host couldn't number isn't added, and whoever asked the host has said why
-                            onAddPage={isEditable && entry.group.pageDefinition.isRepeating && !followers.has(entry.group.pageDefinition) ? () => controller.addPage(entry.group.pageDefinition).catch(() => undefined) : undefined}
+                            // a page that couldn't be added or removed says why, to whoever shows the user
+                            onAddPage={isEditable && entry.group.pageDefinition.isRepeating && !followers.has(entry.group.pageDefinition)
+                                ? () => controller.addPage(entry.group.pageDefinition).catch(error => controllers.reportError(describePageChangeFailure(error, "added")))
+                                : undefined}
                             // the controller asks its confirm-delete policy, so the confirmation cannot be skipped by a host that forgets to supply one
-                            onDeletePage={isEditable && entry.group.pageDefinition.isRepeating ? () => controller.removePage(entry.group.pageDefinition, entry.page.id!) : undefined}
+                            onDeletePage={isEditable && entry.group.pageDefinition.isRepeating
+                                ? () => controller.removePage(entry.group.pageDefinition, entry.page.id!).catch(error => controllers.reportError(describePageChangeFailure(error, "removed")))
+                                : undefined}
                         >
                             {entry.group.children(entry.binding)}
                         </FPage>

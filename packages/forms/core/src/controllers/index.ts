@@ -5,7 +5,7 @@ export { isSnapshotController } from "./controller-snapshot";
 export { dictationEvent, dictationTargetAttribute, DictationController } from "./dictation-controller";
 export { DragAndDropController } from "./drag-and-drop-controller";
 export { ExternalEditorController } from "./external-editor-controller";
-export { FormController } from "./form-controller";
+export { FormController, PageChangeBlockedError } from "./form-controller";
 export { LayoutController } from "./layout-controller";
 export { MigrationController } from "./migration-controller";
 export { NavigationController } from "./navigation-controller";

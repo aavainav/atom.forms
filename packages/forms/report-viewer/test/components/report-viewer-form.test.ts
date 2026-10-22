@@ -620,6 +620,17 @@ describe("ReportViewerForm", () => {
         });
     });
 
+    /** Such as a page that couldn't be added, which the form's own buttons report through the manager. */
+    it("says whatever the form couldn't do for the user", () => {
+        const showNotification = vi.spyOn(NotificationService.prototype, "showNotification");
+        const { controllers } = mount();
+
+        act(() => controllers.reportError("These pages are locked"));
+
+        expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "These pages are locked" });
+        showNotification.mockRestore();
+    });
+
     describe("the numbers the host gives", () => {
         const page = { page: "charge", pageOrdinal: 1 };
 
@@ -651,12 +662,12 @@ describe("ReportViewerForm", () => {
             expect(assignNumber).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, page);
         });
 
-        /** The page isn't added, so the officer is told why. */
-        it("says so when the host can't give one, and passes the failure on", async () => {
+        /** Whoever added the page says it, so the officer is told once. */
+        it("rejects with why when the host can't give one, saying nothing itself", async () => {
             const { assign, showNotification } = policies({ assignNumber: async () => { throw new Error("offline"); } });
 
-            await expect(act(async () => { await assign!(page); })).rejects.toThrow("offline");
-            expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "No number could be had for the new page, so it was not added." });
+            await expect(act(async () => { await assign!(page); })).rejects.toThrow("No number could be had for the new page, so it was not added.");
+            expect(showNotification).not.toHaveBeenCalled();
         });
 
         it("tells the host a removed page's number, naming the form, and says so when it couldn't", async () => {

@@ -93,6 +93,24 @@ describe("FPageCollection", () => {
             expect(tabs()).toEqual(["Page 1", "Page 2"]);
         });
 
+        /** Whatever shows the user is told, through the manager, rather than the failure vanishing. */
+        it("says why a page couldn't be added or removed", async () => {
+            const { container, controllers } = await mount({ form: await addCitationPage(await createTestForm()) });
+            const reported: Array<string> = [];
+            controllers.onError(message => reported.push(message));
+            const formController = controllers.getFormController();
+            vi.spyOn(formController, "addPage").mockRejectedValue(new Error("No number could be had for the new page, so it was not added."));
+            vi.spyOn(formController, "removePage").mockRejectedValue(new Error());
+
+            act(() => Array.from(container.querySelectorAll<HTMLElement>(".btn-light")).find(candidate => candidate.textContent?.includes("Add Page"))!.click());
+            // the first page is never removed, so the second is shown to remove it
+            act(() => container.querySelectorAll<HTMLElement>(".nav-link")[1].click());
+            act(() => container.querySelector<HTMLElement>(".btn-danger")!.click());
+            await settle();
+
+            expect(reported).toEqual(["No number could be had for the new page, so it was not added.", "The page could not be removed."]);
+        });
+
         it("deletes the page showing when the delete button is clicked", async () => {
             const { container, controllers, pageIds, showing, tabs } = await mount({ form: await addCitationPage(await createTestForm()) });
             const [first, second] = pageIds();

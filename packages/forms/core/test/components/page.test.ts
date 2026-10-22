@@ -4,7 +4,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mount as mountElement, unmountAll } from "@common/testing";
 
-import { FPage } from "../../src/components/page/page";
+import { describePageChangeFailure, FPage } from "../../src/components/page/page";
+import { PageChangeBlockedError } from "../../src/controllers/form-controller";
+import { citationPage } from "../fixtures/citation-form";
 
 type Props = Parameters<typeof FPage>[0];
 
@@ -248,5 +250,18 @@ describe("FPage", () => {
         it("carries no watermark when it is given none", () => {
             expect(render({ formType: "citation" })).not.toContain("f-watermark");
         });
+    });
+});
+
+describe("describePageChangeFailure", () => {
+    it("says the form's reason for a blocked change, as its closed button does", () => {
+        expect(describePageChangeFailure(new PageChangeBlockedError("locked", citationPage), "added")).toBe("These pages are locked");
+        expect(describePageChangeFailure(new PageChangeBlockedError("firstPage", citationPage), "removed")).toBe("The first page can't be removed");
+    });
+
+    it("says a failure's own words, or that the page couldn't be changed when it has none", () => {
+        expect(describePageChangeFailure(new Error("No number could be had for the new page, so it was not added."), "added")).toBe("No number could be had for the new page, so it was not added.");
+        expect(describePageChangeFailure(new Error(), "added")).toBe("The page could not be added.");
+        expect(describePageChangeFailure("offline", "removed")).toBe("The page could not be removed.");
     });
 });

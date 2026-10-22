@@ -5,12 +5,12 @@ import { RegisterController } from "./controller-registry";
 import { FieldModel, TValueType } from "../models/field";
 import { FieldDefinition } from "../models/field-definition";
 import { IFieldLocator, FieldLocator } from "../models/field-locator";
-import { FormMode, FormModel } from "../models/form";
+import { FormMode, FormModel, PageChangeBlocker } from "../models/form";
 import { HiddenFieldModel } from "../models/hidden-field";
-import { AssignNumber, IPagePosition, ReleaseNumber } from "../models/numbering";
+import { AssignNumber, ReleaseNumber } from "../models/numbering";
 import { PageCollection } from "../models/page-collection";
 import { PageDefinition } from "../models/page-definition";
-import { PageModel } from "../models/page";
+import { IPagePosition, PageModel } from "../models/page";
 import { IPageLink } from "../models/page-link";
 import { SectionCollection } from "../models/section-collection";
 import { SectionCollectionDefinition } from "../models/section-collection-definition";
@@ -21,6 +21,13 @@ import { Mutable } from "../utils/mutable";
 
 /** Asked before a page is removed, with the pages removed along with it -- a paired page's partner, none for a page that stands alone; resolve false to cancel the removal. */
 export type ConfirmPageDelete = (page: PageModel, linked: ReadonlyArray<PageModel>) => Promise<boolean>;
+
+/** Why a page couldn't be added or removed: one of the form's blockers, for whoever says it to put in words. */
+export class PageChangeBlockedError extends Error {
+    constructor(readonly blocker: PageChangeBlocker, pageDefinition: PageDefinition) {
+        super(`A page of ${pageDefinition.name} cannot be changed: ${blocker}.`);
+    }
+}
 
 /** What a section update needs: how to compute the new section, and optionally why. Method shorthand keeps `update` bivariant, so a subclass binding stays assignable to the SectionModel base. */
 export interface ISectionUpdateOptions<TSection extends SectionModel> {
@@ -322,10 +329,12 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
     }
 
     public async addPage(pageDefinition: PageDefinition): Promise<void> {
-        // the buttons are closed already; this holds anything else asking on the officer's behalf to the same answer
-        if (!pageDefinition.isRepeating || this.form.getAddPageBlocker(pageDefinition)) {
-            throw new Error(`A page of ${pageDefinition.name} cannot be added.`);
+        if (!pageDefinition.isRepeating) {
+            throw new Error(`A page of ${pageDefinition.name} cannot be added, since it doesn't repeat.`);
         }
+
+        // the buttons are closed already; this holds anything else asking on the officer's behalf to the same answer
+        this.throwIfAddBlocked(pageDefinition);
 
         // initialize must be awaited, since it is what creates the page's sections and registers its dropzones; a page the
         // host can't number is never added
@@ -333,6 +342,8 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
         const link = this.findPairedLink(pageDefinition);
 
         if (!link) {
+            // the form may have changed while the host was asked
+            this.throwIfAddBlockedReleasing(pageDefinition, [[page, pageDefinition]]);
             this.appendPage(pageDefinition, page);
             return;
         }
@@ -340,7 +351,18 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
         // the partner is created as well, and the pointing page given the id of the one it points at
         const isFrom = link.from.getPageDefinition() === pageDefinition;
         const partnerDefinition = (isFrom ? link.to : link.from).getPageDefinition();
-        const partner = await this.numberNewPage(await partnerDefinition.createPage().initialize(), partnerDefinition);
+        let partner: PageModel;
+
+        try {
+            partner = await this.numberNewPage(await partnerDefinition.createPage().initialize(), partnerDefinition);
+        } catch (error) {
+            // the pair is added together or not at all, so the first page's numbers go back
+            this.releaseNumbers(page, this.getNextPosition(pageDefinition));
+            throw error;
+        }
+
+        this.throwIfAddBlockedReleasing(pageDefinition, [[page, pageDefinition], [partner, partnerDefinition]]);
+
         const [from, to] = isFrom ? [page, partner] : [partner, page];
         const id = to.getFields<HiddenFieldModel>(link.to)[0].getValue();
 
@@ -384,6 +406,16 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
 
         if (this.confirmDeletePage && !await this.confirmDeletePage(page, linked)) {
             return false;
+        }
+
+        // the form may have changed while the confirmation was open: a page already gone is nothing to do, a blocked one says why
+        if (!this.form.get<PageCollection>(pageDefinition).findPageById(pageId)) {
+            return false;
+        }
+
+        const blocker = this.form.getRemovePageBlocker(pageDefinition, pageId);
+        if (blocker) {
+            throw new PageChangeBlockedError(blocker, pageDefinition);
         }
 
         // a page-removed for each, each resolved again because the collections may have changed while the confirmation was open
@@ -501,9 +533,14 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
         return `${pageDefinition.id}:${pageId}`;
     }
 
+    /** Where a page of the definition would sit if added now. */
+    private getNextPosition(pageDefinition: PageDefinition): IPagePosition {
+        return { page: pageDefinition.name, pageOrdinal: this.form.get<PageCollection>(pageDefinition).pages.length };
+    }
+
     /** Asks the host for the numbers a new page takes, as the next of its definition's pages; the page as it is without a policy. */
     private async numberNewPage<TPage extends PageModel>(page: TPage, pageDefinition: PageDefinition): Promise<TPage> {
-        return this.assignNumber ? page.assignNumbers(this.assignNumber, this.form.get<PageCollection>(pageDefinition).pages.length) : page;
+        return this.assignNumber ? page.assignNumbers(this.assignNumber, this.getNextPosition(pageDefinition).pageOrdinal) : page;
     }
 
     /** Tells the host each number a removed page held, to void or return as its rules say; reported too, for the audit. */
@@ -520,5 +557,25 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
         const section = page.get<SectionModel>(sectionDefinition);
 
         return page.set(sectionDefinition, section.set(fieldDefinition, section.get<HiddenFieldModel>(fieldDefinition).setValue(value)));
+    }
+
+    /** Rejects with the form's reason when it blocks adding a page of the definition. */
+    private throwIfAddBlocked(pageDefinition: PageDefinition): void {
+        const blocker = this.form.getAddPageBlocker(pageDefinition);
+
+        if (blocker) {
+            throw new PageChangeBlockedError(blocker, pageDefinition);
+        }
+    }
+
+    /** As `throwIfAddBlocked`, once numbers were asked for: the new pages' numbers go back first, since they won't be used. */
+    private throwIfAddBlockedReleasing(pageDefinition: PageDefinition, pages: ReadonlyArray<readonly [PageModel, PageDefinition]>): void {
+        if (this.form.getAddPageBlocker(pageDefinition)) {
+            for (const [page, definition] of pages) {
+                this.releaseNumbers(page, this.getNextPosition(definition));
+            }
+        }
+
+        this.throwIfAddBlocked(pageDefinition);
     }
 }

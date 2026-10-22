@@ -1,10 +1,4 @@
-/** Which page a number is for: its definition's name and where it sits among the pages of that definition. */
-export interface IPagePosition {
-    /** The name of the page's definition, such as "front-page". */
-    readonly page: string;
-    /** Where the page sits among its definition's pages, counting from zero. */
-    readonly pageOrdinal: number;
-}
+import { IPagePosition } from "./page";
 
 /** Asks the host for a number for a box it numbers, such as a charge's ticket number; rejects when none can be had. */
 export type AssignNumber = (page: IPagePosition) => Promise<string>;
