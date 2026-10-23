@@ -327,14 +327,14 @@ describe("FWizard", () => {
             const reported: Array<string> = [];
             controllers.onError(message => reported.push(message));
             const formController = controllers.getFormController();
-            vi.spyOn(formController, "addPage").mockRejectedValue(new Error("No number could be had for the new page, so it was not added."));
+            vi.spyOn(formController, "addPage").mockRejectedValue(new Error("The host is unreachable."));
             vi.spyOn(formController, "removePage").mockRejectedValue(new Error());
 
             await act(async () => button("Add Charge")!.click());
             await act(async () => container.querySelectorAll<HTMLButtonElement>(".f-wizard-list .btn-outline-danger")[1].click());
             await settle();
 
-            expect(reported).toEqual(["No number could be had for the new page, so it was not added.", "The page could not be removed."]);
+            expect(reported).toEqual(["The host is unreachable.", "The page could not be removed."]);
         });
 
         it("removes an entry, closing the first's Remove and saying why", async () => {

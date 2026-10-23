@@ -209,30 +209,22 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
     }, [confirmDeletePage, controller]);
 
     // the host numbers what it numbers: each page the user adds is asked for its numbers, and a removed page's are released
-    const { name, version } = initialForm.catalogItem;
-
     useEffect(() => {
+        const { name, version } = initialForm.catalogItem;
         const identity = { name, version };
         const assignNumber = dataManager?.assignNumber;
         const releaseNumber = dataManager?.releaseNumber;
 
-        controller.setAssignNumber(assignNumber && (async page => {
-            try {
-                return await assignNumber.call(dataManager, identity, page);
-            } catch {
-                // said once, by whoever added the page
-                throw new Error("No number could be had for the new page, so it was not added.");
-            }
-        }));
+        controller.setAssignNumber(assignNumber && (page => assignNumber.call(dataManager, identity, page)));
 
         // the page is already gone; a release the host couldn't take is only said
-        controller.setReleaseNumber(releaseNumber && ((number, page) => releaseNumber.call(dataManager, identity, number, page).catch(() => onError(`The release of number ${number} could not be sent.`))));
+        controller.setReleaseNumber(releaseNumber && ((number, page) => releaseNumber.call(dataManager, identity, number, page).catch(() => onError(`Number ${number} could not be released.`))));
 
         return () => {
             controller.setAssignNumber(undefined);
             controller.setReleaseNumber(undefined);
         };
-    }, [controller, dataManager, name, onError, version]);
+    }, [controller, dataManager, initialForm, onError]);
 
     // whatever the form couldn't do for the user is said, as the options' failures are
     useEffect(() => {

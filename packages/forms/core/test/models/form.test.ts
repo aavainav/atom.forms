@@ -396,8 +396,25 @@ describe("FormModel", () => {
             expect(dealer.asked).toEqual([{ page: "charge", pageOrdinal: 0 }, { page: "charge", pageOrdinal: 1 }]);
         });
 
-        it("rejects when the host can't give one, so a report it can't number doesn't open", async () => {
-            await expect((await createNumberedForm()).assignNumbers(async () => { throw new Error("offline"); })).rejects.toThrow("offline");
+        /** A report the host can't number still opens, its boxes blank for a retry. */
+        it("stops at the first number the host can't give, keeping those it gave and asking for no more", async () => {
+            let form = await createNumberedForm();
+            form = form.addPage(await chargePage.createPage().initialize(), chargePage);
+            form = form.addPage(await chargePage.createPage().initialize(), chargePage);
+            const asked: Array<number> = [];
+
+            const numbered = await form.assignNumbers(async ({ pageOrdinal }) => {
+                asked.push(pageOrdinal);
+
+                if (pageOrdinal === 1) {
+                    throw new Error("offline");
+                }
+
+                return `T-${pageOrdinal}`;
+            });
+
+            expect(getTicketNumbers(numbered)).toEqual(["T-0", "", ""]);
+            expect(asked).toEqual([0, 1]);
         });
     });
 

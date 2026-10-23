@@ -662,11 +662,11 @@ describe("ReportViewerForm", () => {
             expect(assignNumber).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, page);
         });
 
-        /** Whoever added the page says it, so the officer is told once. */
-        it("rejects with why when the host can't give one, saying nothing itself", async () => {
+        /** The form leaves the box blank and says so, so the officer is told once. */
+        it("passes the host's refusal through, saying nothing itself", async () => {
             const { assign, showNotification } = policies({ assignNumber: async () => { throw new Error("offline"); } });
 
-            await expect(act(async () => { await assign!(page); })).rejects.toThrow("No number could be had for the new page, so it was not added.");
+            await expect(act(async () => { await assign!(page); })).rejects.toThrow("offline");
             expect(showNotification).not.toHaveBeenCalled();
         });
 
@@ -677,7 +677,7 @@ describe("ReportViewerForm", () => {
             await act(async () => { await release!("T-42", page); });
 
             expect(releaseNumber).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, "T-42", page);
-            expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "The release of number T-42 could not be sent." });
+            expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "Number T-42 could not be released." });
         });
 
         it("installs neither for a host that deals no numbers", () => {

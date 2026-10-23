@@ -355,15 +355,17 @@ clear, so an override can use it and still publish nothing.
 **Host numbers.** A box marked `numberedBy: "host"` takes a number the host deals once, such as each charge's ticket
 number on a citation, and is drawn closed, since nobody may change it. The form controller asks for it through an
 `AssignNumber` policy (`setAssignNumber`, [models/numbering.ts](src/models/numbering.ts), given the page's `IPagePosition` from `page.ts`) as `addPage` creates the
-page, before adding it: a page the host can't number is not added, and `addPage` rejects. It checks the form's blockers
-again once the numbers come back, and `removePage` once its confirmation is answered, rejecting with a `PageChangeBlockedError`
-(the blocker) and giving back any number it was dealt; a pair whose partner can't be numbered gives back the first's.
+page, before adding it. **A number the host can't give never stops anything**: its box is left blank, nothing more is
+asked for in that go, and `addPage` adds the page and reports "A number could not be assigned to the new page." through
+`ControllerManager.reportError`. It checks the form's blockers again once the numbers come back, and `removePage` once
+its confirmation is answered, rejecting with a `PageChangeBlockedError` (the blocker) and giving back any number it was dealt.
 `FPageCollection`'s and the wizard's Add and Remove never swallow a failure: they pass it, put in words by
 `describePageChangeFailure`, to `ControllerManager.reportError`, whose `onError` the report viewer turns into a notification. Once `removePage` has removed a page it tells a
 `ReleaseNumber` policy (`setReleaseNumber`) each number the page held, and reports `number-released` for the audit.
-`PageModel.assignNumbers` / `FormModel.assignNumbers` fill a page's or a whole form's empty host boxes, as a new report
-and a preset adding pages need (`FormController.assignNumbers(form)` does it through the policy); `getHostNumbers`
-answers what a page holds. A loaded record is never numbered: its numbers come with it. The report viewer installs both
+`SectionModel.assignNumbers` fills a section's blank host boxes, stopping at the first refusal and keeping what it was
+given; `PageModel` and `FormModel` do the same over their sections and pages, as a new report and a preset adding pages
+need (`FormController.assignNumbers(form)` does it through the policy). `getAssignedNumbers` answers the numbers a
+section or page holds, and `getUnassignedNumbers` the labels of its boxes still waiting for one. A loaded record is never numbered: its numbers come with it. The report viewer installs both
 policies from its data manager's `assignNumber` / `releaseNumber`.
 
 ## Validation

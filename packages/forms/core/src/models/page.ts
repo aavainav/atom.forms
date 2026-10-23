@@ -38,20 +38,22 @@ export interface IPagePosition {
 export interface IPageModel extends IPage {
     /** Creates and initializes the page's sections. */
     initialize(): Promise<this>;
-    /** Returns the page with a number asked for each of its empty boxes the host numbers; rejects, changing nothing, when one can't be had. */
+    /** Returns the page with a number asked for each blank box the host numbers, in the order it holds them; the first the host can't give ends it, keeping those it gave. */
     assignNumbers(assign: AssignNumber, pageOrdinal: number): Promise<this>;
     /** Gets the child entity registered for the specified section, or section collection, definition. */
     get<TValue>(definition: PageChildDefinition): TValue;
+    /** The numbers the host assigned the page's boxes, for when the page is removed. */
+    getAssignedNumbers(): Array<string>;
     /** Gets the dropzone registered for the specified dropzone type. */
     getDropzone<TDropzone extends Dropzone>(dropzoneType: DropzoneConstructor<TDropzone>): TDropzone;
     /** Gets every dropzone registered on the page. */
     getDropzones(): Array<Dropzone>;
     /** Gets every field on the page that matches the specified field definition. */
     getFields<TField>(fieldDefinition: FieldDefinition<FieldModel<TValueType>>): Array<TField>;
-    /** The numbers the host gave the page's boxes, for when the page is removed. */
-    getHostNumbers(): Array<string>;
     /** A few words on what the page holds, such as a charge's code and description, for a list of entries; none by default. */
     getSummary(): string | undefined;
+    /** The labels of the page's boxes still waiting for the host's number; empty when none are. */
+    getUnassignedNumbers(): Array<string>;
     /** Returns a new page with the given dropzone registered under its own type. */
     setDropzone<TDropzone extends Dropzone>(dropzone: TDropzone): this;
     /** Returns a new page with the given name. */
@@ -73,20 +75,16 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
     public async assignNumbers(assign: AssignNumber, pageOrdinal: number): Promise<this> {
         let page = this;
 
-        for (const sectionDefinition of this.getChildDefinitions()) {
-            const value = page.get<SectionModel | SectionCollection<SectionModel>>(sectionDefinition);
-            const sections = value instanceof SectionCollection ? value.getSections<SectionModel>() : [value];
-            const numbered: Array<SectionModel> = [];
+        // one at a time, so the host deals them in the order the page holds them
+        for (const definition of this.getChildDefinitions()) {
+            for (const [row, section] of this.getRows(definition).entries()) {
+                const numbered = await section.assignNumbers(assign, { page: this.name, pageOrdinal });
+                page = page.setRow(definition, row, numbered);
 
-            // one at a time, so the host deals them in the order the page holds them
-            for (const section of sections) {
-                numbered.push(await this.assignSectionNumbers(section, assign, pageOrdinal));
-            }
-
-            if (numbered.some((section, index) => section !== sections[index])) {
-                page = page.set(sectionDefinition, value instanceof SectionCollection
-                    ? numbered.reduce((collection, section, index) => collection.replace(index, section), value)
-                    : numbered[0]);
+                // a section left waiting was refused, so no more are asked for
+                if (numbered.getUnassignedNumbers().length > 0) {
+                    return page;
+                }
             }
         }
 
@@ -95,6 +93,10 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
 
     public get<TValue>(definition: PageChildDefinition): TValue {
         return super.get<TValue>(definition);
+    }
+
+    public getAssignedNumbers(): Array<string> {
+        return this.getSections().flatMap(section => section.getAssignedNumbers());
     }
 
     public getDropzone<TDropzone extends Dropzone>(dropzoneType: DropzoneConstructor<TDropzone>): TDropzone {
@@ -114,19 +116,12 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
         return this.getFieldsInPage<TField>(fieldDefinition);
     }
 
-    public getHostNumbers(): Array<string> {
-        return this.getChildDefinitions().flatMap(sectionDefinition => {
-            const value = this.get<SectionModel | SectionCollection<SectionModel>>(sectionDefinition);
-            const sections = value instanceof SectionCollection ? value.getSections<SectionModel>() : [value];
-
-            return sections.flatMap(section => section.getChildDefinitions()
-                .filter(field => field.numberedBy === "host" && !section.get<FieldModel<TValueType>>(field).getIsEmpty())
-                .map(field => String(section.get<FieldModel<TValueType>>(field).getValue())));
-        });
-    }
-
     public getSummary(): string | undefined {
         return undefined;
+    }
+
+    public getUnassignedNumbers(): Array<string> {
+        return this.getSections().flatMap(section => section.getUnassignedNumbers());
     }
 
     public setDropzone<TDropzone extends Dropzone>(dropzone: TDropzone): this {
@@ -136,20 +131,6 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
 
     public setName(name: string): this {
         return withChanges(this, { name });
-    }
-
-    /** Returns the section with a number asked for each of its empty boxes the host numbers, or the same section when it has none to fill. */
-    private async assignSectionNumbers(section: SectionModel, assign: AssignNumber, pageOrdinal: number): Promise<SectionModel> {
-        let numbered = section;
-
-        for (const field of section.getChildDefinitions()) {
-            if (field.numberedBy === "host" && numbered.get<FieldModel<TValueType>>(field).getIsEmpty()) {
-                const number = await assign({ page: this.name, pageOrdinal });
-                numbered = numbered.set(field, numbered.get<FieldModel<TValueType>>(field).setValue(number));
-            }
-        }
-
-        return numbered;
     }
 
     private getFieldsInPage<TField>(fieldDefinition: FieldDefinition<FieldModel<TValueType>>): Array<TField> {
@@ -162,5 +143,27 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
         const sections = value instanceof SectionCollection ? value.getSections<SectionModel>() : [value];
 
         return sections.map(section => section.get<TField>(fieldDefinition));
+    }
+
+    /** The sections a definition holds on the page: one, or a collection's rows. */
+    private getRows(definition: PageChildDefinition): Array<SectionModel> {
+        const value = this.get<SectionModel | SectionCollection<SectionModel>>(definition);
+        return value instanceof SectionCollection ? value.getSections<SectionModel>() : [value];
+    }
+
+    /** Every section on the page, every row of a collection included. */
+    private getSections(): Array<SectionModel> {
+        return this.getChildDefinitions().flatMap(definition => this.getRows(definition));
+    }
+
+    /** Returns the page with one section, or one row of a collection, replaced; the same page when it is the one already there. */
+    private setRow(definition: PageChildDefinition, row: number, section: SectionModel): this {
+        const value = this.get<SectionModel | SectionCollection<SectionModel>>(definition);
+
+        if (value instanceof SectionCollection) {
+            return value.getSections<SectionModel>()[row] === section ? this : this.set(definition, value.replace(row, section));
+        }
+
+        return value === section ? this : this.set(definition, section);
     }
 }

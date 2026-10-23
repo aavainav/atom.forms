@@ -113,9 +113,9 @@ export interface IFormController<TForm extends FormModel<any> = FormModel<any>> 
     /** Finds the fields on the form this controller holds, by id or by where they sit. */
     readonly locator: IFieldLocator;
 
-    /** Creates, initializes and appends a page for the given definition, asking the host for the numbers it takes first; rejects, adding nothing, for a page that doesn't repeat, one the form blocks adding, or one no number could be had for. */
+    /** Creates, initializes and appends a page for the given definition, asking the host for the numbers it takes; rejects, adding nothing, for a page that doesn't repeat or one the form blocks adding. A number the host can't give leaves its box blank, and says so. */
     addPage(pageDefinition: PageDefinition): Promise<void>;
-    /** Returns the form given with its empty host-numbered boxes filled through the policy, as a preset adding pages needs; the form unchanged without one. */
+    /** Returns the form given with its blank host-numbered boxes filled through the policy, as far as the host can, as a preset adding pages needs; the form unchanged without one. */
     assignNumbers<TModel extends FormModel<any>>(form: TModel): Promise<TModel>;
     /** Gets the binding for a single page instance. */
     getPageBinding<TPage extends PageModel>(pageDefinition: PageDefinition<TPage>, pageId: string): IPageBinding<TPage>;
@@ -336,8 +336,7 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
         // the buttons are closed already; this holds anything else asking on the officer's behalf to the same answer
         this.throwIfAddBlocked(pageDefinition);
 
-        // initialize must be awaited, since it is what creates the page's sections and registers its dropzones; a page the
-        // host can't number is never added
+        // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
         const page = await this.numberNewPage(await pageDefinition.createPage().initialize(), pageDefinition);
         const link = this.findPairedLink(pageDefinition);
 
@@ -345,21 +344,14 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
             // the form may have changed while the host was asked
             this.throwIfAddBlockedReleasing(pageDefinition, [[page, pageDefinition]]);
             this.appendPage(pageDefinition, page);
+            this.reportUnassignedNumbers([page]);
             return;
         }
 
         // the partner is created as well, and the pointing page given the id of the one it points at
         const isFrom = link.from.getPageDefinition() === pageDefinition;
         const partnerDefinition = (isFrom ? link.to : link.from).getPageDefinition();
-        let partner: PageModel;
-
-        try {
-            partner = await this.numberNewPage(await partnerDefinition.createPage().initialize(), partnerDefinition);
-        } catch (error) {
-            // the pair is added together or not at all, so the first page's numbers go back
-            this.releaseNumbers(page, this.getNextPosition(pageDefinition));
-            throw error;
-        }
+        const partner = await this.numberNewPage(await partnerDefinition.createPage().initialize(), partnerDefinition);
 
         this.throwIfAddBlockedReleasing(pageDefinition, [[page, pageDefinition], [partner, partnerDefinition]]);
 
@@ -369,6 +361,7 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
         // a page-added for each: the pointing page, already linked, then the page it points at
         this.appendPage(link.from.getPageDefinition(), this.setHidden(from, link.from, id));
         this.appendPage(link.to.getPageDefinition(), to);
+        this.reportUnassignedNumbers([page, partner]);
     }
 
     public async assignNumbers<TModel extends FormModel<any>>(form: TModel): Promise<TModel> {
@@ -545,9 +538,16 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
 
     /** Tells the host each number a removed page held, to void or return as its rules say; reported too, for the audit. */
     private releaseNumbers(page: PageModel, position: IPagePosition): void {
-        for (const number of page.getHostNumbers()) {
+        for (const number of page.getAssignedNumbers()) {
             this.emitActivity({ kind: "number-released", number, ...position });
             void this.releaseNumber?.(number, position);
+        }
+    }
+
+    /** Says when a page went in with a box the host couldn't number. */
+    private reportUnassignedNumbers(pages: ReadonlyArray<PageModel>): void {
+        if (pages.some(page => page.getUnassignedNumbers().length > 0)) {
+            this.manager.reportError("A number could not be assigned to the new page.");
         }
     }
 

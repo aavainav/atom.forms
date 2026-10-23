@@ -269,7 +269,7 @@ export class PresetService implements IPresetService {
 
         // the lock a host preset carries is applied with it
         const populated = await base.populate({ data: { ...plan.data, name: base.name, status: base.status, type: base.type, version: base.version }, readOnlyFields: plan.readOnlyFields });
-        // pages it adds take their numbers as any added page does; one the host can't number stops it here, applying nothing
+        // pages it adds take their numbers as any added page does; a number the host can't give leaves its box blank
         const numbered = await controller.assignNumbers(populated);
 
         // populate can take a moment on a form that adds pages, and a form edited meanwhile would be written over

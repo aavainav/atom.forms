@@ -41,9 +41,11 @@ describe("PageModel", () => {
             expect(dealer.asked).toEqual([]);
         });
 
-        /** A page whose number can't be had isn't added at all, so nothing of it may change. */
-        it("rejects when the host can't give one", async () => {
-            await expect((await chargePageWith()).assignNumbers(async () => { throw new Error("offline"); }, 0)).rejects.toThrow("offline");
+        /** The page goes in all the same, its box blank for a retry. */
+        it("leaves the box blank when the host can't give one", async () => {
+            const page = await chargePageWith();
+
+            expect(ticketNumberOf(await page.assignNumbers(async () => { throw new Error("offline"); }, 0))).toBe("");
         });
 
         it("leaves a page with no box the host numbers as it is", async () => {
@@ -53,10 +55,17 @@ describe("PageModel", () => {
         });
     });
 
-    describe("getHostNumbers", () => {
+    describe("getAssignedNumbers", () => {
         it("answers the numbers the host gave the page, and none for an empty box", async () => {
-            expect((await chargePageWith("T-7")).getHostNumbers()).toEqual(["T-7"]);
-            expect((await chargePageWith()).getHostNumbers()).toEqual([]);
+            expect((await chargePageWith("T-7")).getAssignedNumbers()).toEqual(["T-7"]);
+            expect((await chargePageWith()).getAssignedNumbers()).toEqual([]);
+        });
+    });
+
+    describe("getUnassignedNumbers", () => {
+        it("answers the label of each box still waiting for the host's number, and none once it has one", async () => {
+            expect((await chargePageWith()).getUnassignedNumbers()).toEqual(["Ticket #"]);
+            expect((await chargePageWith("T-7")).getUnassignedNumbers()).toEqual([]);
         });
     });
 });

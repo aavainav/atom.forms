@@ -4,10 +4,64 @@ import { PageCollection } from "../../src/models/page-collection";
 import { PageModel } from "../../src/models/page";
 import { SectionModel } from "../../src/models/section";
 import { StringFieldModel } from "../../src/models/string-field";
-import { chargePage, createDealer, createNumberedForm, numberedChargeSection } from "../fixtures/numbered-form";
+import { chargePage, createDealer, createNumberedForm, numberedChargeFields, numberedChargeSection } from "../fixtures/numbered-form";
 import { createRowsForm, getRow, rowFields, setRowValue } from "../fixtures/rows-form";
 
+/** The numbered form's first charge, its ticket number blank. */
+async function blankCharge(): Promise<SectionModel> {
+    return (await createNumberedForm()).get<PageCollection>(chargePage).getFirstPage<PageModel>().get<SectionModel>(numberedChargeSection);
+}
+
+const ticketNumberOf = (section: SectionModel) => section.get<StringFieldModel>(numberedChargeFields.ticketNumber).getValue();
+
 describe("SectionModel", () => {
+    describe("assignNumbers", () => {
+        it("asks the host for each blank box it numbers, saying which page", async () => {
+            const dealer = createDealer();
+
+            const numbered = await (await blankCharge()).assignNumbers(dealer.assign, { page: "charge", pageOrdinal: 1 });
+
+            expect(ticketNumberOf(numbered)).toBe("T-41");
+            expect(dealer.asked).toEqual([{ page: "charge", pageOrdinal: 1 }]);
+        });
+
+        it("leaves a number the box already holds, and asks for none", async () => {
+            const dealer = createDealer();
+            const section = await (await blankCharge()).assignNumbers(createDealer().assign, { page: "charge", pageOrdinal: 0 });
+
+            expect(await section.assignNumbers(dealer.assign, { page: "charge", pageOrdinal: 0 })).toBe(section);
+            expect(dealer.asked).toEqual([]);
+        });
+
+        it("leaves the box blank when the host can't give one", async () => {
+            const section = await blankCharge();
+
+            expect(await section.assignNumbers(async () => { throw new Error("offline"); }, { page: "charge", pageOrdinal: 0 })).toBe(section);
+        });
+    });
+
+    describe("getAssignedNumbers", () => {
+        it("answers the numbers the host gave, and none for a blank box", async () => {
+            const section = await blankCharge();
+
+            expect(section.getAssignedNumbers()).toEqual([]);
+            expect((await section.assignNumbers(createDealer().assign, { page: "charge", pageOrdinal: 0 })).getAssignedNumbers()).toEqual(["T-41"]);
+        });
+    });
+
+    describe("getUnassignedNumbers", () => {
+        it("answers the label of each box still waiting for the host's number", async () => {
+            const section = await blankCharge();
+
+            expect(section.getUnassignedNumbers()).toEqual(["Ticket #"]);
+            expect((await section.assignNumbers(createDealer().assign, { page: "charge", pageOrdinal: 0 })).getUnassignedNumbers()).toEqual([]);
+        });
+
+        it("answers none for a section with no box the host numbers", async () => {
+            expect(getRow(await createRowsForm(), 0).getUnassignedNumbers()).toEqual([]);
+        });
+    });
+
     describe("getIsFilled", () => {
         it("is not filled while it holds nothing", async () => {
             expect(getRow(await createRowsForm(), 0).getIsFilled()).toBe(false);

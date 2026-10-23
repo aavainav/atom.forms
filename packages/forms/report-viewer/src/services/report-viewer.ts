@@ -398,7 +398,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
             form = this.workflowService.restoreWorkflow(form, result.status, result.workflow);
         }
 
-        // a new report takes its first numbers from the host, never an opened one; one it can't number doesn't open
+        // a new report takes its first numbers from the host, never an opened one; a number the host can't give leaves its box blank
         const assignNumber = dataManager?.assignNumber;
         if (reason === "new" && assignNumber) {
             const formIdentity = { name: catalogItem.name, version: catalogItem.version };

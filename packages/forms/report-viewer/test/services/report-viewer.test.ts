@@ -113,12 +113,6 @@ describe("ReportViewerService", () => {
 
                 expect(spy).not.toHaveBeenCalled();
             });
-
-            it("doesn't open a new report the host can't number", async () => {
-                const { dataManager } = numbering(async () => { throw new Error("No ticket numbers left"); });
-
-                await expect(createService(catalogItem).loadForm({ name: "Fake" }, dataManager, "new")).rejects.toThrow("No ticket numbers left");
-            });
         });
 
         it("resolves the identified form from the catalog and populates it with what the data manager reads", async () => {

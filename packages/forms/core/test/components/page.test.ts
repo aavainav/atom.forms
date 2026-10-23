@@ -260,7 +260,7 @@ describe("describePageChangeFailure", () => {
     });
 
     it("says a failure's own words, or that the page couldn't be changed when it has none", () => {
-        expect(describePageChangeFailure(new Error("No number could be had for the new page, so it was not added."), "added")).toBe("No number could be had for the new page, so it was not added.");
+        expect(describePageChangeFailure(new Error("The host is unreachable."), "added")).toBe("The host is unreachable.");
         expect(describePageChangeFailure(new Error(), "added")).toBe("The page could not be added.");
         expect(describePageChangeFailure("offline", "removed")).toBe("The page could not be removed.");
     });

@@ -128,7 +128,7 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     addPage(page: PageModel, pageDefinition: PageDefinition): this;
     /** Adds a rule collection used to validate the form. */
     addRuleCollection(ruleCollection: RuleCollection): this;
-    /** Returns the form with a number asked for every empty box the host numbers, page by page, as a new report needs; rejects, changing nothing, when one can't be had. */
+    /** Returns the form with a number asked for every blank box the host numbers, page by page, as a new report needs; the first the host can't give ends it, keeping those it gave. */
     assignNumbers(assign: AssignNumber): Promise<this>;
     /** Returns a new form whose current data becomes the reference `getIsDirty()` compares against, going forward. */
     clean(): this;
@@ -271,17 +271,18 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         let form = this;
 
         for (const pageDefinition of this.getChildDefinitions()) {
-            let pageCollection = form.get<PageCollection>(pageDefinition);
-
-            for (const [pageOrdinal, page] of pageCollection.getPages<PageModel>().entries()) {
+            for (const [pageOrdinal, page] of form.get<PageCollection>(pageDefinition).getPages<PageModel>().entries()) {
                 const numbered = await page.assignNumbers(assign, pageOrdinal);
 
                 if (numbered !== page) {
-                    pageCollection = pageCollection.replace(pageOrdinal, numbered);
+                    form = form.set(pageDefinition, form.get<PageCollection>(pageDefinition).replace(pageOrdinal, numbered));
+                }
+
+                // a page left waiting was refused, so no more are asked for
+                if (numbered.getUnassignedNumbers().length > 0) {
+                    return form;
                 }
             }
-
-            form = form.set(pageDefinition, pageCollection);
         }
 
         return form;

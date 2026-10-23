@@ -689,16 +689,6 @@ describe("PresetService", () => {
                 expect(formController.form).toBe(numbered);
             });
 
-            it("applies nothing when the host can't number a page it adds", async () => {
-                const { controllers } = open();
-                const formController = controllers.getFormController();
-                const before = formController.form;
-                vi.spyOn(formController, "assignNumbers").mockRejectedValue(new Error("offline"));
-
-                await expect(service.apply(controllers, columbia, false)).rejects.toThrow("offline");
-                expect(formController.form).toBe(before);
-            });
-
             it("makes one change to the report, so it is one step to undo", async () => {
                 const { controllers } = open();
                 const changed = vi.fn();

@@ -99,7 +99,7 @@ describe("FPageCollection", () => {
             const reported: Array<string> = [];
             controllers.onError(message => reported.push(message));
             const formController = controllers.getFormController();
-            vi.spyOn(formController, "addPage").mockRejectedValue(new Error("No number could be had for the new page, so it was not added."));
+            vi.spyOn(formController, "addPage").mockRejectedValue(new Error("The host is unreachable."));
             vi.spyOn(formController, "removePage").mockRejectedValue(new Error());
 
             act(() => Array.from(container.querySelectorAll<HTMLElement>(".btn-light")).find(candidate => candidate.textContent?.includes("Add Page"))!.click());
@@ -108,7 +108,7 @@ describe("FPageCollection", () => {
             act(() => container.querySelector<HTMLElement>(".btn-danger")!.click());
             await settle();
 
-            expect(reported).toEqual(["No number could be had for the new page, so it was not added.", "The page could not be removed."]);
+            expect(reported).toEqual(["The host is unreachable.", "The page could not be removed."]);
         });
 
         it("deletes the page showing when the delete button is clicked", async () => {

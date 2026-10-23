@@ -313,14 +313,16 @@ describe("FormController", () => {
     });
 
     describe("numbers the host gives", () => {
-        /** A form whose charge pages each take a number from the host, loaded into a manager whose activity is watched. */
+        /** A form whose charge pages each take a number from the host, loaded into a manager whose activity and errors are watched. */
         async function numbered() {
             const manager = new ControllerManager();
             const formController = manager.loadForm(await createNumberedForm());
+            const errors: Array<string> = [];
             const relayed: Array<ActivityEventArgs> = [];
             manager.onActivity(args => relayed.push(args));
+            manager.onError(message => errors.push(message));
 
-            return { formController, relayed };
+            return { errors, formController, relayed };
         }
 
         it("asks the policy for an added page's number, saying where the page will sit", async () => {
@@ -334,14 +336,16 @@ describe("FormController", () => {
             expect(dealer.asked).toEqual([{ page: "charge", pageOrdinal: 1 }]);
         });
 
-        it("adds no page, and reports none added, when the policy can't give a number", async () => {
-            const { formController, relayed } = await numbered();
+        /** The officer can carry on writing; the number is asked for again later. */
+        it("adds the page with its box blank, and says a number could not be assigned, when the policy can't give one", async () => {
+            const { errors, formController, relayed } = await numbered();
             formController.setAssignNumber(async () => { throw new Error("offline"); });
 
-            await expect(formController.addPage(chargePage)).rejects.toThrow("offline");
+            await formController.addPage(chargePage);
 
-            expect(formController.form.getPages()).toHaveLength(1);
-            expect(relayed).toEqual([]);
+            expect(getTicketNumbers(formController.form)).toEqual(["", ""]);
+            expect(relayed.map(args => args.activity)).toEqual([{ kind: "page-added", page: "charge", pageOrdinal: 1 }]);
+            expect(errors).toEqual(["A number could not be assigned to the new page."]);
         });
 
         it("leaves the box empty without a policy", async () => {
@@ -350,6 +354,15 @@ describe("FormController", () => {
             await formController.addPage(chargePage);
 
             expect(getTicketNumbers(formController.form)).toEqual(["", ""]);
+        });
+
+        it("says nothing when the page is given its number", async () => {
+            const { errors, formController } = await numbered();
+            formController.setAssignNumber(createDealer().assign);
+
+            await formController.addPage(chargePage);
+
+            expect(errors).toEqual([]);
         });
 
         it("tells the policy each number a removed page held, after it is gone, and reports it for the audit", async () => {
@@ -413,13 +426,15 @@ describe("FormController", () => {
         async function paired() {
             const manager = new ControllerManager();
             const formController = manager.loadForm(await createLinkedForm([{ id: "unit-1", type: "Car" }], [{ name: "Ann", unitId: "unit-1" }]));
+            const errors: Array<string> = [];
             const relayed: Array<ActivityEventArgs> = [];
             manager.onActivity(args => relayed.push(args));
+            manager.onError(message => errors.push(message));
 
             const persons = () => formController.form.get<PageCollection>(personPage).pages;
             const units = () => formController.form.get<PageCollection>(unitPage).pages;
 
-            return { formController, persons, relayed, units };
+            return { errors, formController, persons, relayed, units };
         }
 
         function readId(page: PageModel, fieldDefinition: typeof personFields.unitId | typeof unitFields.unitId): string {
@@ -437,22 +452,20 @@ describe("FormController", () => {
             expect(readId(persons()[1], personFields.unitId)).toBe(readId(units()[1], unitFields.unitId));
         });
 
-        /** A pair is added together or not at all, so a number its first page was given goes back. */
-        it("adds neither, and gives the first page's numbers back, when its partner can't be numbered", async () => {
-            const { formController, persons, units } = await paired();
+        /** A pair is still added together, the page the host couldn't number left blank. */
+        it("adds both, and says a number could not be assigned, when its partner can't be numbered", async () => {
+            const { errors, formController, persons, units } = await paired();
             const release = vi.fn(async () => undefined);
             formController.setReleaseNumber(release);
             formController.setAssignNumber(async () => "T-41");
-            // the linked pages have no box the host numbers, so their numbering stands in for one: the person's is given, the unit's can't be had
-            vi.spyOn(PageModel.prototype, "getHostNumbers").mockReturnValue(["T-41"]);
-            vi.spyOn(PageModel.prototype, "assignNumbers")
-                .mockImplementationOnce(async function (this: PageModel) { return this; })
-                .mockRejectedValueOnce(new Error("offline"));
+            // the linked pages have no box the host numbers, so the unit still waiting for one stands in for a refusal
+            vi.spyOn(PageModel.prototype, "getUnassignedNumbers").mockReturnValueOnce([]).mockReturnValueOnce(["Unit #"]);
 
-            await expect(formController.addPage(personPage)).rejects.toThrow("offline");
+            await formController.addPage(personPage);
 
-            expect([persons().length, units().length]).toEqual([1, 1]);
-            expect(release).toHaveBeenCalledWith("T-41", { page: personPage.name, pageOrdinal: 1 });
+            expect([persons().length, units().length]).toEqual([2, 2]);
+            expect(release).not.toHaveBeenCalled();
+            expect(errors).toEqual(["A number could not be assigned to the new page."]);
             vi.restoreAllMocks();
         });
 
