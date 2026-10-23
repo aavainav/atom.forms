@@ -1,4 +1,5 @@
 import { ComponentType } from "react";
+import { openJson } from "@common/crypto";
 import { getAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogService, IFormComponentProps, IResolvedFormCatalogItem } from "@forms/catalog";
 import { 
@@ -37,8 +38,8 @@ declare module "@forms/core" {
 }
 
 export type ReadReason = "open" | "new";
-/** How a kept snapshot stands to the report loaded: `same` to resume, `other` for another report's, `stale` once the report was saved again. */
-export type SnapshotMatch = "other" | "same" | "stale";
+/** How a kept snapshot stands to the report loaded: `same` to resume, `expired` once past the host's age, `stale` once the report was saved again, `other` for another report's. */
+export type SnapshotMatch = "expired" | "other" | "same" | "stale";
 
 export const IReportViewerService = createService<IReportViewerService>("forms-report-viewer-service");
 export const IReportViewerOptionRegistrationService = createService<IReportViewerOptionRegistrationService>("forms-report-viewer-option-registration-service");
@@ -50,7 +51,7 @@ export interface IReportViewerDataManager<TData extends object = IReportData> {
     /** Where the report is kept as the user left it, to resume after a crash or a closed tab. Without it nothing is kept. */
     readonly snapshots?: ISessionSnapshotStore;
 
-    /** The next number from the sequence the host keeps for the form, for a box it numbers, such as a charge's ticket number: a new report's first page, and each page the user adds. Rejects when none can be had, and the report doesn't open or the page isn't added. Without it those boxes stay empty. */
+    /** The next number from the sequence the host keeps for the form, for a box it numbers, such as a charge's ticket number: a new report's first page, and each page the user adds. Never one dealt before, even one never saved. A number dealt to a report that is never saved (closed, refreshed untouched, or lost to a crash) isn't released; one that never appears in a saved report is the host's to void. Rejects when none can be had, leaving the box blank for a retry. Without it those boxes stay empty. */
     assignNumber?(identity: Required<IFormIdentity>, page: IPagePosition): Promise<string>;
     /** Deletes a preset the user saved. Without it a personal preset cannot be deleted. */
     deletePreset?(id: string): Promise<void>;
@@ -179,12 +180,12 @@ export interface IInitialForm {
     readonly comments?: ReadonlyArray<IReviewComment>;
     /** The form model -- self-describing: its own mapper, value-list ids and violation list travel with it. */
     readonly form: FormModel<any>;
-    /** Whether the host had a record to give, or the form was built without one. */
-    readonly hasRecord: boolean;
     /** How the record was brought up to the form's edition when it was read; undefined when there was no record. */
     readonly migration?: IMigrationResult;
     /** Why the host was asked: `open` for a first load, `new` for starting a new form. */
     readonly reason: ReadReason;
+    /** The report as the user left it, if the host kept one, read as the form loaded; "unreadable" when it couldn't be opened. */
+    readonly snapshot?: ISessionSnapshot | "unreadable";
     /** The template a new form was started from, if the user picked one. */
     readonly template?: string;
     /** The variant a new form was started as, if the form has them and the user picked one. */
@@ -202,7 +203,7 @@ export interface IReportViewerService {
     canSaveForm: (form: FormModel<any>, dataManager?: IReportViewerDataManager<any>) => boolean;
     /** Extracts the form's published data, unpersisted -- what `save` sends to the data manager. */
     extractData: (form: FormModel<any>) => IReportData;
-    /** How a loaded form arrived, for the audit to say of it: read from a record the host held, or started without one, from the template and as the variant the user picked if they did. A new form is started even when the host gave it defaults to start from. */
+    /** How a loaded form arrived, for the audit to say of it: loaded when it was saved before, or started when it never was, from the template and as the variant the user picked if they did. A new form is started even when the host gave it defaults to start from. */
     getArrival: (initialForm: IInitialForm) => FormArrival;
     /** Gathers everything held about the report -- its data, the audit history and the review comments -- into one object, unpersisted. */
     getBundle: (form: FormModel<any>, controllers: IControllerManager) => IReportBundle;
@@ -210,8 +211,8 @@ export interface IReportViewerService {
     getOptions: (context: IReportViewerOptionContext, overrides?: ReportViewerOptionRuleOverrides) => Array<IReportViewerOption>;
     /** The context options are decided in: the form as it stands, its host, and how the user stands to it. */
     getOptionContext: (controllers: IControllerManager, dataManager?: IReportViewerDataManager<any>) => IReportViewerOptionContext;
-    /** How a snapshot stands to the loaded form: the same report from the revision loaded, another report, or the same report since saved again. */
-    getSnapshotMatch: (snapshot: ISessionSnapshot, initialForm: IInitialForm) => SnapshotMatch;
+    /** How a snapshot stands to a loaded form, against how long the host keeps one: the same report from the revision loaded, one kept too long, another report, or the same report since saved again. */
+    getSnapshotMatch: (snapshot: ISessionSnapshot, form: FormModel<any>, maxAge: number) => SnapshotMatch;
     /** Whether the identified option is offered: its rules, the host's over them, then its `canShow`. False for an id never registered. */
     isOptionShown: (id: string, context: IReportViewerOptionContext, overrides?: ReportViewerOptionRuleOverrides) => boolean;
     /** Resolves, builds and populates the identified form, shaped as `variant` before the data goes in. */
@@ -329,12 +330,12 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         return form.extractData();
     }
 
-    getArrival({ audit, comments, form, hasRecord, reason, template, variant }: IInitialForm): FormArrival {
+    getArrival({ audit, comments, form, reason, template, variant }: IInitialForm): FormArrival {
         const formId = form.id ?? "";
 
-        return hasRecord && reason === "open"
-            ? { kind: "loaded", formId, auditRecords: audit?.length ?? 0, comments: comments?.length ?? 0, transitions: form.history.length }
-            : { kind: "started", formId, reason, ...(template ? { template } : {}), ...(variant ? { variant } : {}) };
+        return form.getIsNew()
+            ? { kind: "started", formId, reason, ...(template ? { template } : {}), ...(variant ? { variant } : {}) }
+            : { kind: "loaded", formId, auditRecords: audit?.length ?? 0, comments: comments?.length ?? 0, transitions: form.history.length };
     }
 
     getBundle(form: FormModel<any>, controllers: IControllerManager): IReportBundle {
@@ -355,17 +356,21 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         return Array.from(this.options.values()).filter(option => this.shows(option, context, overrides?.[option.id]));
     }
 
-    getSnapshotMatch({ data, version }: ISessionSnapshot, { form, hasRecord }: IInitialForm): SnapshotMatch {
+    getSnapshotMatch({ data, takenAt, version }: ISessionSnapshot, form: FormModel<any>, maxAge: number): SnapshotMatch {
         // a saved report has a revision, and a new one never does
         const wasRecord = (data.revision ?? 0) > 0;
 
-        if (version !== 1 || data.name !== form.name || data.version !== form.version || wasRecord !== hasRecord) {
+        if (version !== 1 || data.name !== form.name || data.version !== form.version || wasRecord === form.getIsNew()) {
             return "other";
         }
 
         // a new report has a new id every load, so only a record's is compared
-        if (hasRecord && data.id !== form.id) {
+        if (!form.getIsNew() && data.id !== form.id) {
             return "other";
+        }
+
+        if (Date.now() - takenAt > maxAge) {
+            return "expired";
         }
 
         return (data.revision ?? 0) === (form.revision ?? 0) ? "same" : "stale";
@@ -398,14 +403,23 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
             form = this.workflowService.restoreWorkflow(form, result.status, result.workflow);
         }
 
-        // a new report takes its first numbers from the host, never an opened one; a number the host can't give leaves its box blank
+        // never saved: any numbers it came with (a template, a fixture) aren't its own
+        if (form.getIsNew()) {
+            form = form.clearAssignedNumbers();
+        }
+
+        const store = dataManager?.snapshots;
+        const snapshot = await this.readSnapshot(store);
+        // a new report is numbered now, unless the user may resume one that already holds its numbers; a number the host can't give leaves its box blank
+        const isResumable = !!store && !!snapshot && snapshot !== "unreadable" && this.getSnapshotMatch(snapshot, form, store.maxAge) === "same";
         const assignNumber = dataManager?.assignNumber;
-        if (reason === "new" && assignNumber) {
+
+        if (form.getIsNew() && !isResumable && assignNumber) {
             const formIdentity = { name: catalogItem.name, version: catalogItem.version };
             form = await form.assignNumbers(page => assignNumber.call(dataManager, formIdentity, page));
         }
 
-        return { audit: result?.audit, catalogItem, comments: result?.comments, form: form.clean(), hasRecord: !!result, migration, reason, template, variant, Component: catalogItem.component };
+        return { audit: result?.audit, catalogItem, comments: result?.comments, form: form.clean(), migration, reason, snapshot, template, variant, Component: catalogItem.component };
     }
 
     openForm(controllers: IControllerManager, initialForm: IInitialForm): void {
@@ -524,6 +538,16 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
     }
 
     /** Moves each comment on a field to where that field lives now; one on a field a step dropped, or above field level, stays as it was made, so review names it where it was. */
+    /** Reads and opens the report as the user left it; one that can't be opened answers "unreadable", not nothing. */
+    private async readSnapshot(store?: ISessionSnapshotStore): Promise<ISessionSnapshot | "unreadable" | undefined> {
+        try {
+            const text = await store?.read();
+            return store && text ? await openJson<ISessionSnapshot>(text, await store.getKey()) : undefined;
+        } catch {
+            return "unreadable";
+        }
+    }
+
     private relocateComments(comments: ReadonlyArray<IReviewComment>, migration: IMigrationController): ReadonlyArray<IReviewComment> {
         if (!migration.isMigrated) {
             return comments;

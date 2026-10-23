@@ -40,6 +40,8 @@ export interface IPageModel extends IPage {
     initialize(): Promise<this>;
     /** Returns the page with a number asked for each blank box the host numbers, in the order it holds them; the first the host can't give ends it, keeping those it gave. */
     assignNumbers(assign: AssignNumber, pageOrdinal: number): Promise<this>;
+    /** Returns the page with its assigned numbers blanked: those given, or every one. */
+    clearAssignedNumbers(numbers?: ReadonlyArray<string>): this;
     /** Returns the page with each blank box the host numbers filled from the same box on the page given. */
     copyAssignedNumbers(from: PageModel): this;
     /** Gets the child entity registered for the specified section, or section collection, definition. */
@@ -91,6 +93,10 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
         }
 
         return page;
+    }
+
+    public clearAssignedNumbers(numbers?: ReadonlyArray<string>): this {
+        return this.changeSections(section => section.clearAssignedNumbers(numbers));
     }
 
     public copyAssignedNumbers(from: PageModel): this {

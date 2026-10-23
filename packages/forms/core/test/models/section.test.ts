@@ -40,6 +40,22 @@ describe("SectionModel", () => {
         });
     });
 
+    describe("clearAssignedNumbers", () => {
+        it("blanks every number the host gave, or only those named", async () => {
+            const numbered = await (await blankCharge()).assignNumbers(createDealer().assign, { page: "charge", pageOrdinal: 0 });
+
+            expect(ticketNumberOf(numbered.clearAssignedNumbers())).toBe("");
+            expect(ticketNumberOf(numbered.clearAssignedNumbers(["T-41"]))).toBe("");
+            expect(numbered.clearAssignedNumbers(["T-99"])).toBe(numbered);
+        });
+
+        it("hands back the same section when there is nothing to clear", async () => {
+            const section = await blankCharge();
+
+            expect(section.clearAssignedNumbers()).toBe(section);
+        });
+    });
+
     describe("copyAssignedNumbers", () => {
         it("fills a blank box from the same box on the section given", async () => {
             const numbered = await (await blankCharge()).assignNumbers(createDealer().assign, { page: "charge", pageOrdinal: 0 });

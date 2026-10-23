@@ -28,6 +28,8 @@ export interface ISectionModel extends ISection {
     assignNumbers(assign: AssignNumber, page: IPagePosition): Promise<this>;
     /** Returns the section with every field the form numbers set back to its default, or the same section when they already are. */
     clearAutoNumbered(): this;
+    /** Returns the section with its assigned numbers blanked: those given, or every one. */
+    clearAssignedNumbers(numbers?: ReadonlyArray<string>): this;
     /** Returns the section with each blank box the host numbers filled from the same box on the section given, where that one holds a number. */
     copyAssignedNumbers(from: SectionModel): this;
     /** Gets the child entity registered for the specified field definition. */
@@ -67,6 +69,15 @@ export class SectionModel extends Entity<FieldDefinition<FieldModel<TValueType>>
             // a host's number is given once and kept; only the form's own numbers move
             .filter(field => field.numberedBy === "form" && !this.get<FieldModel<TValueType>>(field).getIsEmpty())
             .reduce((section, field) => section.set(field, section.get<FieldModel<TValueType>>(field).setDefaultValue()), this);
+    }
+
+    public clearAssignedNumbers(numbers?: ReadonlyArray<string>): this {
+        return this.getAssignedFields()
+            .filter(field => {
+                const model = this.get<FieldModel<TValueType>>(field);
+                return !model.getIsEmpty() && (!numbers || numbers.includes(String(model.getValue())));
+            })
+            .reduce((section, field) => section.set(field, section.get<FieldModel<TValueType>>(field).setValue("")), this);
     }
 
     public copyAssignedNumbers(from: SectionModel): this {

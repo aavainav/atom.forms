@@ -418,6 +418,33 @@ describe("FormModel", () => {
         });
     });
 
+    describe("clearAssignedNumbers", () => {
+        /** As a report never saved has whatever numbers it came with taken off, and a number in use is replaced. */
+        it("blanks every number the host gave on every page, or only those named", async () => {
+            let form = await createNumberedForm();
+            form = form.addPage(await chargePage.createPage().initialize(), chargePage);
+            const numbered = await form.assignNumbers(createDealer().assign);
+
+            expect(getTicketNumbers(numbered.clearAssignedNumbers())).toEqual(["", ""]);
+            expect(getTicketNumbers(numbered.clearAssignedNumbers(["T-42"]))).toEqual(["T-41", ""]);
+        });
+
+        it("hands back the same form when there is nothing to clear", async () => {
+            const form = await createNumberedForm();
+
+            expect(form.clearAssignedNumbers()).toBe(form);
+        });
+    });
+
+    describe("getIsNew", () => {
+        it("is new until it has a revision, which only a save gives it", async () => {
+            const form = await createNumberedForm();
+
+            expect(form.getIsNew()).toBe(true);
+            expect(form.incrementRevision().getIsNew()).toBe(false);
+        });
+    });
+
     describe("copyAssignedNumbers", () => {
         it("fills each blank box from the same page, by id, of the form given", async () => {
             const form = await createNumberedForm();
@@ -527,6 +554,13 @@ describe("FormModel", () => {
                 expect(plates).toEqual([["As on the plate", "Required"], ["As on the plate", "Required"]]);
             });
         });
+    });
+});
+
+describe("FormModel.describeStatus", () => {
+    it("names a status as it is shown, starting with a capital", () => {
+        expect(FormModel.describeStatus("draft")).toBe("Draft");
+        expect(FormModel.describeStatus("inReview")).toBe("In review");
     });
 });
 

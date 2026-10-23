@@ -28,16 +28,17 @@ const loadedRecord: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake For
 const heldComment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "held-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
 
 /** The form the viewer shows: the viewer, the controllers and the audit read only its identity, its mode and what extracting it gives. */
-function viewerForm(mode: FormMode = "editable", status: FormStatus = "draft", violationListId?: string): FormModel<any> {
+function viewerForm(mode: FormMode = "editable", status: FormStatus = "draft", violationListId?: string, revision?: number): FormModel<any> {
     return fakeForm({
         mode,
+        revision,
         status,
         violationListId,
         extractData: () => ({ name: "Fake Form", status, type: "crash", version: "1.0" }),
         getFieldPlacements: () => new Map(),
         getPages: () => [],
         getPagesFor: () => [],
-        setMode: next => viewerForm(next, status, violationListId)
+        setMode: next => viewerForm(next, status, violationListId, revision)
     });
 }
 
@@ -47,10 +48,10 @@ interface IMountOptions {
     readonly dataManager?: Partial<IReportViewerDataManager<any>>;
     /** Third-party editors the host registered, for the form's external fields. */
     readonly editors?: ReadonlyArray<IExternalEditor>;
-    /** Whether the host had a record to give, which has the form arrive as loaded rather than started. */
-    readonly hasRecord?: boolean;
     /** Registers the report viewer's own options, whose rules decide which panels open. */
     readonly hasBuiltInOptions?: boolean;
+    /** Whether the report was saved before, which has the form arrive as loaded rather than started. */
+    readonly isSaved?: boolean;
     /** How the record was brought up to the form's edition when it was read. */
     readonly migration?: IMigrationResult;
     /** Renders under `StrictMode`, which in development sets every effect up, cleans it up and sets it up again. */
@@ -121,8 +122,7 @@ function mount(options: IMountOptions = {}) {
         audit,
         catalogItem: { name: "Fake Form", version: "1.0" } as never,
         comments,
-        form: viewerForm("editable", options.status, options.violationListId),
-        hasRecord: options.hasRecord ?? false,
+        form: viewerForm("editable", options.status, options.violationListId, options.isSaved ? 1 : undefined),
         migration: options.migration,
         reason: "open",
         Component: () => createElement("div", { id: "fake-form" })
@@ -224,7 +224,7 @@ describe("ReportViewerForm", () => {
             const showNotification = vi.spyOn(NotificationService.prototype, "showNotification");
 
             try {
-                mount({ hasRecord: true, isStrict, migration });
+                mount({ isSaved: true, isStrict, migration });
                 return showNotification.mock.calls.map(([notification]) => notification);
             }
             finally {
@@ -252,7 +252,7 @@ describe("ReportViewerForm", () => {
 
     describe("what the host held", () => {
         it("loads the audit history and the comments onto the controllers, the history ahead of what is raised now", () => {
-            const { audit, review } = mount({ audit: [loadedRecord], comments: [heldComment], hasRecord: true });
+            const { audit, review } = mount({ audit: [loadedRecord], comments: [heldComment], isSaved: true });
 
             expect(audit.history[0]).toBe(loadedRecord);
             expect(audit.history.map(record => record.kind)).toEqual(["saved", "form-loaded"]);
@@ -260,7 +260,7 @@ describe("ReportViewerForm", () => {
         });
 
         it("says the form was loaded, with what came with the record", () => {
-            const { audit } = mount({ audit: [loadedRecord], comments: [heldComment], hasRecord: true });
+            const { audit } = mount({ audit: [loadedRecord], comments: [heldComment], isSaved: true });
 
             expect(audit.session[0]).toMatchObject({ kind: "form-loaded", auditRecords: 1, comments: 1, transitions: 0 });
         });
@@ -272,7 +272,7 @@ describe("ReportViewerForm", () => {
         });
 
         it("loads what a different form brings when it is handed one", () => {
-            const { audit, initialForm, render, review } = mount({ audit: [loadedRecord], comments: [heldComment], hasRecord: true });
+            const { audit, initialForm, render, review } = mount({ audit: [loadedRecord], comments: [heldComment], isSaved: true });
 
             render(initialForm([], []));
 

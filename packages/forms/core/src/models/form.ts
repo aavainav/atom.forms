@@ -132,6 +132,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     assignNumbers(assign: AssignNumber): Promise<this>;
     /** Returns a new form whose current data becomes the reference `getIsDirty()` compares against, going forward. */
     clean(): this;
+    /** Returns the form with its assigned numbers blanked: those given, or every one. */
+    clearAssignedNumbers(numbers?: ReadonlyArray<string>): this;
     /** Returns the form with each blank box the host numbers filled from the same box on the same page (by id) of the form given. */
     copyAssignedNumbers(from: FormModel<any>): this;
     /** Extracts this form's data through its own mapper, stamped with the identity it carries. A form without a mapper returns just the identity. */
@@ -148,6 +150,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     getFields<TField extends FieldModel<TValueType>>(fieldDefinition: FieldDefinition<TField>): Map<PageModel, Array<TField>>;
     /** Gets whether the form's data differs from what it held the last time `clean()` ran. A form without a mapper, or one that has never been cleaned, is never dirty. */
     getIsDirty(): boolean;
+    /** Whether the report has never been saved: a saved one always has a revision. */
+    getIsNew(): boolean;
     /** Returns the pages a page is linked to: the one its reference names, from the `from` side, or every page naming it, from the `to` side. None for a page outside the link. */
     getLinkedPages(link: IPageLink, page: PageModel): Array<PageModel>;
     /** Finds the id of the page instance a rule issue was raised on -- the one whose copy of the issue's field carries the same id -- so a page that repeats can tell which occurrence produced a given issue. Undefined when no page instance matches. */
@@ -296,6 +300,10 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return withChanges(this, { snapshot: this.mapper?.extract(this) });
     }
 
+    public clearAssignedNumbers(numbers?: ReadonlyArray<string>): this {
+        return this.changePages(page => page.clearAssignedNumbers(numbers));
+    }
+
     public copyAssignedNumbers(from: FormModel<any>): this {
         return this.changePages((page, pageDefinition) => {
             const source = from.get<PageCollection>(pageDefinition).findPageById(page.id!);
@@ -393,6 +401,10 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
 
     public getIsDirty(): boolean {
         return !!this.mapper && !!this.snapshot && JSON.stringify(this.mapper.extract(this)) !== JSON.stringify(this.snapshot);
+    }
+
+    public getIsNew(): boolean {
+        return !this.revision;
     }
 
     public getLinkedPages(link: IPageLink, page: PageModel): Array<PageModel> {
@@ -600,6 +612,12 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
 
     public dispose(): void {
         Entity.clearDefinitionRegistry();
+    }
+
+    /** What a status is called where it is shown: "Draft", "In review". */
+    public static describeStatus(status: FormStatus): string {
+        const words = status.replace(/([A-Z])/g, " $1").toLowerCase();
+        return words.charAt(0).toUpperCase() + words.slice(1);
     }
 
     public static registerDefinition<TDefinition extends Definition>(ctor: EntityConstructor<TDefinition>, definition: Definition): void {

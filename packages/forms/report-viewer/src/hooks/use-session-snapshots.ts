@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import { openJson, sealJson } from "@common/crypto";
+import { sealJson } from "@common/crypto";
 import { useService } from "@common/react";
 import { getAuditController, SessionDiscardReason } from "@forms/audit";
 import { IControllerManager } from "@forms/core";
@@ -127,16 +127,11 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
             }
         };
 
-        /** Reads what the host kept and decrypts it; a key the host cannot give rejects, rather than reading as nothing. */
-        const read = async (): Promise<ISessionSnapshot | undefined> => {
-            const text = await store.read();
-            return text ? openJson<ISessionSnapshot>(text, await store.getKey()) : undefined;
-        };
-
         const changed = controllers.onControllerChanged(schedule);
         window.addEventListener("pagehide", onPageHide);
 
-        read().then(snapshot => {
+        // read as the form loaded; answered a tick later, so a development remount (StrictMode) asks only once
+        Promise.resolve(initialForm.snapshot).then(snapshot => {
             if (!isCurrent) {
                 return;
             }
@@ -146,7 +141,13 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
                 return;
             }
 
-            const match = reportViewerService.getSnapshotMatch(snapshot, initialForm);
+            if (snapshot === "unreadable") {
+                isReady = true;
+                onErrorRef.current("The report as you left it could not be read.");
+                return;
+            }
+
+            const match = reportViewerService.getSnapshotMatch(snapshot, initialForm.form, store.maxAge);
 
             // another report's changes are not this report's history, so nothing is recorded
             if (match === "other") {
@@ -158,7 +159,7 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
             }
 
             // kept longer than the host keeps unsaved changes for
-            if (Date.now() - snapshot.takenAt > store.maxAge) {
+            if (match === "expired") {
                 notificationService.showNotification({ type: "warning", message: `Unsaved changes from ${new Date(snapshot.takenAt).toLocaleString()} had expired, and were discarded.` });
                 discard(snapshot, "expired")
                     .catch(() => onErrorRef.current("The report as you left it could not be cleared."))
@@ -185,6 +186,8 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
                         title: "Discard",
                         invoke: () => discard(snapshot, "declined")
                             .catch(() => onErrorRef.current("The report as you left it could not be cleared."))
+                            // a new report held its numbers for the answer; the banner says if the host can't give them
+                            .then(() => void controllers.getFormController().fillNumbers())
                             .finally(() => { isReady = true; })
                             .then(() => ({ result: true }))
                     },
@@ -195,11 +198,6 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
                     }
                 ]
             });
-        }).catch(() => {
-            if (isCurrent) {
-                isReady = true;
-                onErrorRef.current("The report as you left it could not be read.");
-            }
         });
 
         return () => {

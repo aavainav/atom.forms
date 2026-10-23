@@ -1,9 +1,9 @@
 import React from "react";
 import { getAuditController } from "@forms/audit";
-import { describeRole, useControllers, useForm, FBadge, FButton, FListGroup, FListGroupHeading, FListGroupItem, FOffCanvas, IControllerManager } from "@forms/core";
+import { describeRole, useControllers, useForm, FBadge, FButton, FListGroup, FListGroupHeading, FListGroupItem, FOffCanvas, FormModel, IControllerManager } from "@forms/core";
 import { getReviewController, useReviewComments } from "@forms/review";
 
-import { describeStatus, formatWhen, statusVariants } from "../status-bar/report-status";
+import { formatWhen, statusVariants } from "../status-bar/report-status";
 
 interface IDetailsContentsProps {
     /** The controllers belonging to the form the details describe. */
@@ -57,7 +57,7 @@ export function DetailsContents({ controllers, onClose, onShowHistory }: IDetail
                     <DetailRow label="Form">{form.name}</DetailRow>
                     <DetailRow label="Edition">Rev. {form.version}</DetailRow>
                     {reportNumber && <DetailRow label="Number">{reportNumber}</DetailRow>}
-                    <DetailRow label="Status"><FBadge variant={statusVariants[form.status]}>{describeStatus(form.status)}</FBadge></DetailRow>
+                    <DetailRow label="Status"><FBadge variant={statusVariants[form.status]}>{FormModel.describeStatus(form.status)}</FBadge></DetailRow>
                     <DetailRow label="Saved">{form.revision ? `${form.revision} time${form.revision === 1 ? "" : "s"}` : "Not yet"}</DetailRow>
 
                     <FListGroupHeading>History</FListGroupHeading>
@@ -65,7 +65,7 @@ export function DetailsContents({ controllers, onClose, onShowHistory }: IDetail
                     {lastSaved && <DetailRow label="Last saved">{formatWhen(lastSaved.at)}{by(lastSaved.by?.name)}</DetailRow>}
                     {form.history.map(entry => (
                         // each step of the workflow, by the title its transition is offered under, and who made it as what
-                        <DetailRow key={`${entry.at}:${entry.transition}`} label={form.workflow?.transitions[entry.transition]?.title ?? describeStatus(entry.to)}>
+                        <DetailRow key={`${entry.at}:${entry.transition}`} label={form.workflow?.transitions[entry.transition]?.title ?? FormModel.describeStatus(entry.to)}>
                             {formatWhen(entry.at)} · {entry.by.name}, {describeRole(entry.role).toLowerCase()}
                             {entry.note && <span className="f-details__note">“{entry.note}”</span>}
                         </DetailRow>

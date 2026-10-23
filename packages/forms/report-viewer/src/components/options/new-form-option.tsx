@@ -64,6 +64,8 @@ export const NewFormOption = ({ catalogItem, controllers, dataManager, title, to
 
     const startNew = async ({ template, variant }: ITemplateChoice): Promise<void> => {
         try {
+            // the report on screen is thrown away, and with it what was kept of it to resume
+            await dataManager?.snapshots?.clear();
             const loaded = await reportViewerService.loadForm({ name: catalogItem.name, version: catalogItem.version }, dataManager, "new", template, variant);
 
             reportViewerService.openForm(controllers, loaded);

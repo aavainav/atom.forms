@@ -1,9 +1,9 @@
 import React from "react";
 import { getAuditController } from "@forms/audit";
-import { useControllers, useForm, FBadge, FButton, FIcon, FTooltip, IControllerManager, TooltipPlacement } from "@forms/core";
+import { useControllers, useForm, FBadge, FButton, FIcon, FormModel, FTooltip, IControllerManager, TooltipPlacement } from "@forms/core";
 import { getReviewController, useReviewComments } from "@forms/review";
 
-import { describeStatus, formatWhen, statusVariants } from "./report-status";
+import { formatWhen, statusVariants } from "./report-status";
 
 interface IStatusBarProps {
     /** The controllers belonging to the form the bar describes. */
@@ -56,7 +56,7 @@ export default function StatusBar({ controllers, hasReview, tooltipPlacement, on
         <footer className="f-status-bar">
             <div className="f-status-bar__identity">
                 <span className="f-status-bar__name">{form.name}</span>
-                <FBadge variant={statusVariants[form.status]}>{describeStatus(form.status)}</FBadge>
+                <FBadge variant={statusVariants[form.status]}>{FormModel.describeStatus(form.status)}</FBadge>
                 <span className="f-status-bar__edition">Rev. {form.version}</span>
                 {reportNumber && <span className="f-status-bar__number">#{reportNumber}</span>}
             </div>

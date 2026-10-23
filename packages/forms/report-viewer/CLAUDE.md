@@ -104,7 +104,8 @@ interface IReadDataResult<TData extends object = IReportData> extends IPopulateD
   charge's ticket number) is numbered for a **new** report by `loadForm`, after populating, and for each page the user
   adds, by the form controller, through the policy `ReportViewerForm` installs. A number the host can't give leaves its
   box blank: the report still opens, and the page is still added, with the officer told "A number could not be assigned
-  to the new page." A preset adding pages has them numbered the same way, once it is applied. While any such box is
+  to the new page." A number dealt to a report that is never saved -- closed, refreshed untouched, lost to a crash -- is
+  not released; one that never shows up in a saved report is the host's to void. A preset adding pages has them numbered the same way, once it is applied. While any such box is
   blank on an editable report of a host with `assignNumber`, `NumbersBanner` shows an `FBanner` above the form ("This
   report has no ticket number yet...") with **Try again**. The blanks are asked for again -- `FormController.fillNumbers`
   -- from Try again, on every save (a refusal doesn't stop the save), and before any workflow move, which doesn't go
@@ -169,12 +170,16 @@ interface IReadDataResult<TData extends object = IReportData> extends IPopulateD
    `form = workflowService.restoreWorkflow(form, result.status, result.workflow)`, the explicit second step that
    restores the record's status and workflow history and applies the lock its status carries. Safe to call
    unconditionally, even for a form with no workflow: see [`@forms/workflow`](../workflow/CLAUDE.md#restoreworkflow--the-two-step-load).
-4. → `IInitialForm { audit?, catalogItem, comments?, form, hasRecord, reason, template?, variant?, Component }`: the audit history
-   and the comments the read returned ride along, and `ReportViewerForm` loads them onto the controllers. `hasRecord`
-   (the read answered), `reason` (`open` or `new`) and `template` (the one a new form was started from) say how the
-   form came to be, which `getArrival(initialForm)` turns into the `FormArrival` the audit reports: loaded, with the
-   counts of what came with the record, or started -- naming the template and the variant when there was one, and only then. A new
-   form is started even when the host gave it defaults or a template.
+4. **A new report** -- `form.getIsNew()`, one never saved, so with no revision -- has any numbers it came with (a
+   template's, a fixture's) cleared. The snapshot the host kept is read (`snapshot`, or `"unreadable"`), and a new
+   report is numbered unless that snapshot may be resumed, in which case its numbers wait for the answer (see *Session
+   snapshots*).
+5. → `IInitialForm { audit?, catalogItem, comments?, form, reason, snapshot?, template?, variant?, Component }`: the audit
+   history and the comments the read returned ride along, and `ReportViewerForm` loads them onto the controllers.
+   `getArrival(initialForm)` turns it into the `FormArrival` the audit reports: **loaded** for a report saved before (it
+   has a revision), with the counts of what came with the record, or **started** for one never saved -- naming the
+   reason, and the template and the variant when there was one, and only then. A new form is started even when the
+   host gave it defaults or a template, or it is a new report read again on a refresh.
 
 **The form is self-describing -- its own `mapper`, `valueListIds` and `violationListId` travel with it.** Nothing
 here reaches into the catalog item to decide what the form can do; it asks the constructed `form` instead.
@@ -255,26 +260,31 @@ kept **as the user left it**, to resume after a crash or a closed tab. `useSessi
   every time) under the key the host's `getKey` gives, and the store only ever holds that text. The key should come from
   the agency's server after sign-in and be held in memory, never kept beside the snapshot; prefer keeping snapshots on
   the server at all, and clear them on sign-out. Text sealed under another key, or altered, reads as nothing to resume.
-  A key the host cannot give rejects the read ("could not be read") and every write after it, so what was kept is never
-  written over until the key comes back.
+  A key the host cannot give makes the read "unreadable" ("could not be read"), and every write after it fails too,
+  since sealing asks for the key, so what was kept is never written over until the key comes back.
 - **When:** sealed `snapshotSealDelay` (300ms) after the last controller change and written `snapshotQuietPeriod` (2s)
   after it, only while the form is dirty. On `pagehide` what is already sealed is written at once, since sealing is
   async and a page going away will not wait for it -- only the last 300ms of typing can be lost. **A save clears it at
   once**: `save` and `transition` clear `snapshots` as soon as the write succeeds, so a host that leaves straight after
   saving is not offered it back. A clear that fails does not fail the save; the hook clears it again once it sees the
   form clean, as it does for a form edited back to what was loaded.
-- **Offered on open, always asked:** a persistent modal, "Resume where you left off?", with Discard and Resume. **Nothing
-  is kept until it is answered**, or the fresh, clean form would clear the snapshot being offered. `getSnapshotMatch`
-  decides whether to offer it at all:
-  - `same` -- the same form and version, the same record (a new report's id is new every load, so only a record's is
-    compared) and the revision loaded: offered.
-  - `stale` -- the same record, since saved again: discarded with an "out of date" notice and `session-discarded`.
+- **Read as the form loads, offered once it is shown, always asked.** `loadForm` reads and opens the snapshot and hands it
+  on `IInitialForm.snapshot` (`"unreadable"` when it can't be opened, which the hook says as "could not be read"); the hook
+  never reads the store itself. A persistent modal asks "Resume where you left off?", with Discard and Resume. **Nothing
+  is kept until it is answered**, or the fresh, clean form would clear the snapshot being offered. **A new report's
+  numbers wait for the answer**: Resume brings back the numbers the snapshot holds, and Discard asks the host for them
+  (`fillNumbers`), so no number is dealt only to be thrown away. `getSnapshotMatch(snapshot, form, maxAge)` decides
+  whether to offer it at all, in this order:
   - `other` -- another form or version, another record, or a new report against a saved one (a saved report has a
     revision, a new one never does): discarded with an "another report" notice and **no audit record**, since it was
-    never this report's. A host keeping one snapshot per record only meets it through its new-report slot.
+    never this report's.
+  - `expired` -- older than the store's `maxAge`: discarded with an "expired" notice and `session-discarded` (`expired`).
+  - `stale` -- the same record, since saved again: discarded with an "out of date" notice and `session-discarded`.
+  - `same` -- the same form and version, the same record (a new report's id is new every load, so only a record's is
+    compared) and the revision loaded: offered. A new report refreshed after something was typed is offered back too.
 
-  Past that, a snapshot of this report older than the store's `maxAge` is discarded with an "expired" notice and
-  `session-discarded` (`expired`), ahead of the revision check.
+  **New Form clears the snapshot** before it loads the new report, since the report on screen is being thrown away and a
+  new report's snapshot would otherwise hold the new one's numbers with no prompt to answer.
 - **How long is the host's to choose: `maxAge` is required.** Retention is agency policy -- CJIS, records retention --
   and the viewer cannot know it: a silent "forever" keeps PII nobody chose to keep, and a silent day throws away an
   officer's work over a long weekend. `Infinity` keeps one until it is resumed or cleared, and says so in the host's
@@ -498,7 +508,7 @@ there and the orchestration -- including Save's -- stays here.
   `onSelect(transition, user)`; it validates, confirms, saves and applies nothing itself.
 - **`WorkflowActions`** (here, `src/components/workflow/`) is what `ReportViewerForm` actually renders. It reads
   the live form (`useForm(formController)`) and the review controller's open-comment count, and renders
-  `<FFormHeader title={form.name} subtitle={toWords(form.status)}>` around a Save button (own markup, gated on
+  `<FFormHeader title={form.name} subtitle={FormModel.describeStatus(form.status)}>` around a Save button (own markup, gated on
   `reportViewerService.canSaveForm(form, dataManager)`, independent of `form.workflow`) and
   `<FWorkflowActions ... />` (gated on `form.workflow`, its `transitions` prop from `IWorkflowService.getTransitions`,
   and supplied `onSelect` with the orchestration below). `IValidationService`, `IModalService`, `INotificationService`,

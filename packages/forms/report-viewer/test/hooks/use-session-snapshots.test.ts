@@ -1,4 +1,4 @@
-import { act, createElement } from "react";
+import { act, createElement, StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement, settle, unmountAll } from "@common/testing";
 import { sealJson } from "@common/crypto";
@@ -14,13 +14,11 @@ import { fakeForm } from "../fixtures/fake-form";
 
 // plain JSON in place of the cipher, which @common/crypto tests on its own, so these stay about when and what is kept
 vi.mock("@common/crypto", () => ({
-    openJson: vi.fn(async (text: string) => JSON.parse(text)),
     sealJson: vi.fn(async (value: unknown) => JSON.stringify(value))
 }));
 
 const kept: ISessionSnapshot = { controllers: {}, data: { name: "Fake Form", status: "draft", type: "none", version: "1.0" }, takenAt: 5, version: 1 };
 const taken: ISessionSnapshot = { ...kept, takenAt: 9 };
-const initialForm = { hasRecord: true } as IInitialForm;
 
 /** Where the harness puts the discard the hook hands back, for a test to call. */
 interface IHeld {
@@ -31,11 +29,12 @@ interface IHarnessProps {
     readonly controllers: ControllerManager;
     readonly dataManager?: Partial<IReportViewerDataManager<any>>;
     readonly held: IHeld;
+    readonly initialForm: IInitialForm;
     readonly onError: (message: string) => void;
 }
 
 /** A component whose only job is to call the hook, since no testing library is installed to render a bare hook. */
-function Harness({ controllers, dataManager, held, onError }: IHarnessProps): null {
+function Harness({ controllers, dataManager, held, initialForm, onError }: IHarnessProps): null {
     held.discard = useSessionSnapshots(controllers, initialForm, dataManager as IReportViewerDataManager<any>, onError);
     return null;
 }
@@ -43,22 +42,33 @@ function Harness({ controllers, dataManager, held, onError }: IHarnessProps): nu
 /** The key a host hands over, which the stand-in cipher never looks inside. */
 const key = {} as CryptoKey;
 
-/** A host's store, holding the snapshot given, as the text the stand-in cipher makes of it; it keeps one for ever unless told otherwise. */
-function store(held?: ISessionSnapshot, maxAge = Infinity) {
+/** A host's store; it keeps a snapshot for ever unless told otherwise. What it held as the form loaded comes in on the initial form. */
+function store(maxAge = Infinity) {
     return {
         maxAge,
         clear: vi.fn(async () => undefined),
         getKey: vi.fn(async () => key),
-        read: vi.fn(async () => held && JSON.stringify(held)),
+        read: vi.fn(async (): Promise<string | undefined> => undefined),
         write: vi.fn(async (_text: string) => undefined)
     } satisfies ISessionSnapshotStore;
 }
 
+interface IMountOptions {
+    /** Whether it is rendered in StrictMode, which sets effects up twice in development. */
+    readonly isStrict?: boolean;
+    /** How the service finds the snapshot stands to the report. */
+    readonly match?: SnapshotMatch;
+    /** What the store held as the form loaded. */
+    readonly snapshot?: ISessionSnapshot | "unreadable";
+}
+
 /** Mounts the hook over a fake form whose dirtiness the test sets, against fake services it can watch. */
-function mount(snapshots?: ISessionSnapshotStore, match: SnapshotMatch = "same") {
+function mount(snapshots?: ISessionSnapshotStore, { isStrict = false, match = "same", snapshot }: IMountOptions = {}) {
     let isDirty = false;
+    const form = fakeForm({ getIsDirty: () => isDirty });
     const controllers = new ControllerManager();
-    controllers.loadForm(fakeForm({ getIsDirty: () => isDirty }));
+    controllers.loadForm(form);
+    const initialForm = { form, snapshot } as IInitialForm;
 
     const modals: Array<IModalOptions> = [];
     const modalService = { showModal: vi.fn((options: IModalOptions) => { modals.push(options); }) };
@@ -68,7 +78,9 @@ function mount(snapshots?: ISessionSnapshotStore, match: SnapshotMatch = "same")
     const onError = vi.fn();
     const held: IHeld = {};
 
-    mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(Harness, { controllers, dataManager: snapshots && { snapshots }, held, onError })));
+    const harness = createElement(ServicesContext.Provider, { value: services }, createElement(Harness, { controllers, dataManager: snapshots && { snapshots }, held, initialForm, onError }));
+    // StrictMode only sets effects up twice as the outermost element
+    mountElement(isStrict ? createElement(StrictMode, undefined, harness) : harness);
 
     /** Changes something, as an edit does, and lets the time given pass: the quiet period unless said otherwise. */
     const change = async (dirty = true, wait = snapshotQuietPeriod): Promise<void> => {
@@ -87,7 +99,7 @@ function mount(snapshots?: ISessionSnapshotStore, match: SnapshotMatch = "same")
         await act(async () => { await held.discard!(); });
     };
 
-    return { answer, change, controllers, discardChanges, modals, notificationService, onError, reportViewerService };
+    return { answer, change, controllers, discardChanges, form, modals, notificationService, onError, reportViewerService };
 }
 
 beforeEach(() => {
@@ -222,21 +234,31 @@ describe("useSessionSnapshots", () => {
     });
 
     describe("offering what was kept", () => {
-        it("asks whether to resume, and keeps nothing until it is answered", async () => {
-            const snapshots = store(kept);
-            const { change, modals } = mount(snapshots);
+        it("asks whether to resume what the store held as the form loaded, and keeps nothing until it is answered", async () => {
+            const snapshots = store();
+            const { change, form, modals, reportViewerService } = mount(snapshots, { snapshot: kept });
             await settle();
 
             await change();
 
+            expect(reportViewerService.getSnapshotMatch).toHaveBeenCalledWith(kept, form, Infinity);
             expect(modals[0]).toEqual(expect.objectContaining({ persistent: true, title: "Resume where you left off?" }));
+            expect(snapshots.read).not.toHaveBeenCalled();
             expect(snapshots.write).not.toHaveBeenCalled();
             expect(snapshots.clear).not.toHaveBeenCalled();
         });
 
+        /** The development remount sets the effect up twice; the officer is asked once. */
+        it("asks once under StrictMode", async () => {
+            const { modals } = mount(store(), { isStrict: true, snapshot: kept });
+            await settle();
+
+            expect(modals).toHaveLength(1);
+        });
+
         it("resumes the report when asked to, and keeps it from then on", async () => {
-            const snapshots = store(kept);
-            const { answer, change, controllers, reportViewerService } = mount(snapshots);
+            const snapshots = store();
+            const { answer, change, controllers, reportViewerService } = mount(snapshots, { snapshot: kept });
             await settle();
 
             await answer("Resume");
@@ -247,8 +269,8 @@ describe("useSessionSnapshots", () => {
         });
 
         it("clears what was kept when it is discarded, and tells the audit it was declined", async () => {
-            const snapshots = store(kept);
-            const { answer, controllers } = mount(snapshots);
+            const snapshots = store();
+            const { answer, controllers } = mount(snapshots, { snapshot: kept });
             await settle();
 
             await answer("Discard");
@@ -257,9 +279,20 @@ describe("useSessionSnapshots", () => {
             expect(getAuditController(controllers).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "declined", takenAt: 5 }));
         });
 
+        /** A new report held its numbers while the officer was asked. */
+        it("asks for the numbers the report is waiting for once it is discarded", async () => {
+            const { answer, controllers } = mount(store(), { snapshot: kept });
+            const fillNumbers = vi.spyOn(controllers.getFormController(), "fillNumbers").mockResolvedValue(true);
+            await settle();
+
+            await answer("Discard");
+
+            expect(fillNumbers).toHaveBeenCalledOnce();
+        });
+
         it("discards a snapshot that is out of date without asking, and says so", async () => {
-            const snapshots = store(kept);
-            const { controllers, modals, notificationService } = mount(snapshots, "stale");
+            const snapshots = store();
+            const { controllers, modals, notificationService } = mount(snapshots, { match: "stale", snapshot: kept });
             await settle();
             await settle();
 
@@ -269,41 +302,21 @@ describe("useSessionSnapshots", () => {
             expect(getAuditController(controllers).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "stale" }));
         });
 
-        it("discards a snapshot older than the host keeps them without asking, says so, and tells the audit it expired", async () => {
-            vi.setSystemTime(1_000_000);
-            const snapshots = store({ ...kept, takenAt: 1_000_000 - 61_000 }, 60_000);
-            const { controllers, modals, notificationService } = mount(snapshots);
+        it("discards an expired snapshot without asking, says so, and tells the audit it expired", async () => {
+            const snapshots = store(60_000);
+            const { controllers, modals, notificationService } = mount(snapshots, { match: "expired", snapshot: { ...kept, takenAt: 1_000 } });
             await settle();
             await settle();
 
             expect(modals).toEqual([]);
             expect(snapshots.clear).toHaveBeenCalledTimes(1);
             expect(notificationService.showNotification).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining("had expired"), type: "warning" }));
-            expect(getAuditController(controllers).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "expired", takenAt: 1_000_000 - 61_000 }));
-        });
-
-        it("offers a snapshot still within the age the host keeps them for", async () => {
-            vi.setSystemTime(1_000_000);
-            const snapshots = store({ ...kept, takenAt: 1_000_000 - 59_000 }, 60_000);
-            const { modals } = mount(snapshots);
-            await settle();
-
-            expect(modals[0]).toEqual(expect.objectContaining({ title: "Resume where you left off?" }));
-        });
-
-        it("discards another report's snapshot as another report's, however old it is", async () => {
-            vi.setSystemTime(1_000_000);
-            const snapshots = store(kept, 60_000);
-            const { notificationService } = mount(snapshots, "other");
-            await settle();
-            await settle();
-
-            expect(notificationService.showNotification).toHaveBeenCalledWith(expect.objectContaining({ message: "Unsaved changes to another report were discarded." }));
+            expect(getAuditController(controllers).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "expired", takenAt: 1_000 }));
         });
 
         it("discards another report's snapshot without asking, says so, and records nothing of it", async () => {
-            const snapshots = store(kept);
-            const { controllers, modals, notificationService } = mount(snapshots, "other");
+            const snapshots = store();
+            const { controllers, modals, notificationService } = mount(snapshots, { match: "other", snapshot: kept });
             await settle();
             await settle();
 
@@ -314,8 +327,8 @@ describe("useSessionSnapshots", () => {
         });
 
         it("keeps the report once another report's snapshot is cleared", async () => {
-            const snapshots = store(kept);
-            const { change } = mount(snapshots, "other");
+            const snapshots = store();
+            const { change } = mount(snapshots, { match: "other", snapshot: kept });
             await settle();
             await settle();
 
@@ -324,26 +337,15 @@ describe("useSessionSnapshots", () => {
             expect(snapshots.write).toHaveBeenCalledWith(JSON.stringify(taken));
         });
 
-        it("says it could not read, and writes nothing over what was kept, when the host cannot give the key", async () => {
-            const snapshots = { ...store(kept), getKey: vi.fn(async (): Promise<CryptoKey> => { throw new Error("offline"); }) };
-            const { change, modals, onError } = mount(snapshots);
+        it("says so when what was kept couldn't be read, asks nothing, and keeps the report from then on", async () => {
+            const snapshots = store();
+            const { change, modals, onError } = mount(snapshots, { snapshot: "unreadable" });
             await settle();
 
             await change();
 
             expect(onError).toHaveBeenCalledWith("The report as you left it could not be read.");
             expect(modals).toEqual([]);
-            expect(snapshots.write).not.toHaveBeenCalled();
-        });
-
-        it("says so when the host cannot read what it kept, and keeps the report from then on", async () => {
-            const snapshots = { ...store(), read: vi.fn(async (): Promise<string | undefined> => { throw new Error("offline"); }) };
-            const { change, onError } = mount(snapshots);
-            await settle();
-
-            await change();
-
-            expect(onError).toHaveBeenCalledWith("The report as you left it could not be read.");
             expect(snapshots.write).toHaveBeenCalledWith(JSON.stringify(taken));
         });
     });

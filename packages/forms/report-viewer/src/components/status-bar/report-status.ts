@@ -1,7 +1,5 @@
 import { FBadgeVariant, FormStatus } from "@forms/core";
 
-import { toWords } from "../workflow/workflow-actions";
-
 /** The colour each status reads in, so where a report stands is seen before it is read. */
 export const statusVariants: Readonly<Record<FormStatus, FBadgeVariant>> = {
     approved: "success",
@@ -13,11 +11,6 @@ export const statusVariants: Readonly<Record<FormStatus, FBadgeVariant>> = {
     rejected: "danger",
     voided: "dark"
 };
-
-/** A status as a label reads, starting with a capital: Draft, In review. */
-export function describeStatus(status: FormStatus): string {
-    return toWords(status).replace(/^./, letter => letter.toUpperCase());
-}
 
 /** A time as the officer would say it: the time alone today, the date too on any other day. */
 export function formatWhen(at: number): string {

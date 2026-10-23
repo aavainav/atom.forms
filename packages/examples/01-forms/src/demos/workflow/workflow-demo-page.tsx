@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
-import { describeRole, IWorkflowEntry, FormMode, FormStatus, ReportRole } from "@forms/core";
+import { describeRole, IWorkflowEntry, FormMode, FormModel, FormStatus, ReportRole } from "@forms/core";
 import { AuditRecord, IActor, IReportViewerDataManager, IReviewComment, ReportViewer } from "@forms/report-viewer";
 
 import { fry, hermes, whitey } from "../../example-actors";
@@ -86,11 +86,6 @@ const roles: Record<DemoRole, { readonly actor: IActor; readonly description: st
 interface IHeldReport {
     readonly history: ReadonlyArray<IWorkflowEntry>;
     readonly status: FormStatus;
-}
-
-/** Spells a status out: "inReview" reads "in review". */
-function toWords(status: string): string {
-    return status.replace(/([A-Z])/g, " $1").toLowerCase();
 }
 
 /** Demonstrates a report's workflow: opened again for each person, with the host keeping it between times. */
@@ -199,7 +194,7 @@ export default function WorkflowDemoPage(): React.JSX.Element {
             <div className="text-muted mb-3">{roles[role].description}</div>
             <div id="workflow-demo-held" className="border rounded p-3 mb-3">
                 <div>
-                    The host holds the report as <strong>{held ? toWords(held.status) : "…"}</strong>, with {savedComments} comment(s) and {savedAudit} audit record(s).
+                    The host holds the report as <strong>{held ? FormModel.describeStatus(held.status).toLowerCase() : "…"}</strong>, with {savedComments} comment(s) and {savedAudit} audit record(s).
                     {next && <> <span className="fw-semibold">{next}</span></>}
                 </div>
                 {held && held.history.length > 0 && (
@@ -210,7 +205,7 @@ export default function WorkflowDemoPage(): React.JSX.Element {
                         <tbody>
                             {held.history.map((entry) => (
                                 <tr key={`${entry.at}:${entry.transition}`}>
-                                    <td>{entry.transition}: {toWords(entry.from)} → {toWords(entry.to)}</td>
+                                    <td>{entry.transition}: {FormModel.describeStatus(entry.from)} → {FormModel.describeStatus(entry.to)}</td>
                                     <td>{entry.by.name}{entry.by.rank ? `, ${entry.by.rank}` : ""}</td>
                                     <td>{describeRole(entry.role)}</td>
                                     <td>{new Date(entry.at).toLocaleTimeString()}</td>

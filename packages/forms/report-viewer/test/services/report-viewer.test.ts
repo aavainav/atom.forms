@@ -9,6 +9,11 @@ import { WorkflowService } from "@forms/workflow";
 import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ISessionSnapshot, ISessionSnapshotStore, ReportViewerService } from "../../src/services/report-viewer";
 import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
+// plain JSON in place of the cipher, which @common/crypto tests on its own and jsdom can't run
+vi.mock("@common/crypto", () => ({
+    openJson: vi.fn(async (text: string) => JSON.parse(text))
+}));
+
 const noopOption: Pick<IReportViewerOption, "group" | "title" | "Component"> = { group: "report", title: "Fake option", Component: () => null };
 
 function record(name: string): IReportData {
@@ -105,13 +110,74 @@ describe("ReportViewerService", () => {
                 expect(assignNumber).toHaveBeenCalledWith({ name: "Fake", version: "1.0" }, { page: "charge", pageOrdinal: 0 });
             });
 
-            /** An opened report brings its numbers with it. */
-            it("never numbers a report that is opened", async () => {
+            /** A saved report brings its numbers with it. */
+            it("never numbers a report that was saved before", async () => {
                 const { dataManager, spy } = numbering(vi.fn(async () => "T-41"));
 
-                await createService(catalogItem).loadForm({ name: "Fake" }, dataManager, "open");
+                await createService(catalogItem).loadForm({ name: "Fake" }, { ...dataManager, read: async () => ({ data: { ...record("Fake"), id: "record-1", revision: 2 } }) }, "open");
 
                 expect(spy).not.toHaveBeenCalled();
+            });
+
+            /** A refresh of a new report reads it with "open", as a template the host hands back does too. */
+            it("numbers a report that was never saved, however the host was asked", async () => {
+                const { dataManager, spy } = numbering(vi.fn(async () => "T-41"));
+
+                await createService(catalogItem).loadForm({ name: "Fake" }, { ...dataManager, read: async () => ({ data: record("Fake") }) }, "open");
+
+                expect(spy).toHaveBeenCalledOnce();
+            });
+
+            /** Its numbers came from a template or a fixture, not from the host's sequence. */
+            it("clears any numbers a report that was never saved came with, before numbering it", async () => {
+                const order: Array<string> = [];
+                const { dataManager, spy } = numbering(vi.fn(async () => "T-41"));
+                spy.mockImplementation(async function (this: FormModel<any>) { order.push("assign"); return this; });
+                const clear = vi.spyOn(FormModel.prototype, "clearAssignedNumbers").mockImplementation(function (this: FormModel<any>) { order.push("clear"); return this; });
+
+                await createService(catalogItem).loadForm({ name: "Fake" }, dataManager, "new");
+
+                expect(clear).toHaveBeenCalledWith();
+                expect(order).toEqual(["clear", "assign"]);
+            });
+
+            describe("with the report as the user left it", () => {
+                /** A store holding a snapshot of a new Fake report, as the stand-in cipher writes one, or text it can't open. */
+                async function keeping(snapshot: Partial<ISessionSnapshot> | "garbled", maxAge = Infinity): Promise<ISessionSnapshotStore> {
+                    const text = snapshot === "garbled"
+                        ? "not a sealed snapshot"
+                        : JSON.stringify({ controllers: {}, data: { ...record("Fake"), revision: 0 }, takenAt: Date.now(), version: 1, ...snapshot });
+
+                    return { maxAge, clear: async () => undefined, getKey: async () => ({}) as CryptoKey, read: async () => text, write: async () => undefined };
+                }
+
+                /** The user is asked first, and Discard asks for the numbers held back. */
+                it("holds a new report's numbers while it may be resumed, handing the snapshot on", async () => {
+                    const { dataManager, spy } = numbering(vi.fn(async () => "T-41"));
+
+                    const initialForm = await createService(catalogItem).loadForm({ name: "Fake" }, { ...dataManager, snapshots: await keeping({}) }, "new");
+
+                    expect(spy).not.toHaveBeenCalled();
+                    expect(initialForm.snapshot).toMatchObject({ version: 1 });
+                });
+
+                it("numbers a new report whose snapshot won't be offered", async () => {
+                    const { dataManager, spy } = numbering(vi.fn(async () => "T-41"));
+
+                    await createService(catalogItem).loadForm({ name: "Fake" }, { ...dataManager, snapshots: await keeping({ data: { ...record("Other"), revision: 0 } }) }, "new");
+                    await createService(catalogItem).loadForm({ name: "Fake" }, { ...dataManager, snapshots: await keeping({ takenAt: 0 }, 1000) }, "new");
+
+                    expect(spy).toHaveBeenCalledTimes(2);
+                });
+
+                it("hands on a snapshot it can't open as unreadable, numbering the report", async () => {
+                    const { dataManager, spy } = numbering(vi.fn(async () => "T-41"));
+
+                    const initialForm = await createService(catalogItem).loadForm({ name: "Fake" }, { ...dataManager, snapshots: await keeping("garbled") }, "new");
+
+                    expect(initialForm.snapshot).toBe("unreadable");
+                    expect(spy).toHaveBeenCalledOnce();
+                });
             });
         });
 
@@ -217,12 +283,11 @@ describe("ReportViewerService", () => {
             expect(initialForm.comments).toBeUndefined();
         });
 
-        it("says why the host was asked, and whether it had a record to give", async () => {
+        it("says why the host was asked", async () => {
             const service = createService(catalogItem);
 
-            expect(await service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake") }) })).toMatchObject({ hasRecord: true, reason: "open" });
-            expect(await service.loadForm({ name: "Fake" }, { read: async () => undefined })).toMatchObject({ hasRecord: false, reason: "open" });
-            expect(await service.loadForm({ name: "Fake" }, undefined, "new")).toMatchObject({ hasRecord: false, reason: "new" });
+            expect(await service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake") }) })).toMatchObject({ reason: "open" });
+            expect(await service.loadForm({ name: "Fake" }, undefined, "new")).toMatchObject({ reason: "new" });
         });
 
         it("builds a form without populating it when the form carries no mapper", async () => {
@@ -299,12 +364,15 @@ describe("ReportViewerService", () => {
         /** What the report viewer loads for a form the host had no record for; a test says what else it arrived with. */
         const load = async (service: ReportViewerService): Promise<IInitialForm> => service.loadForm({ name: "Fake" });
 
-        it("says the form was loaded, with how much came with the record, when the host had one", async () => {
+        /** The form as one saved before: it has a revision. */
+        const saved = (form: IInitialForm["form"]) => Object.assign(form, { revision: 2 });
+
+        it("says the form was loaded, with how much came with the record, when it was saved before", async () => {
             const service = createService(catalogItem);
             const base = await load(service);
-            const form = Object.assign(base.form, { history: [entry, entry, entry] });
+            const form = Object.assign(saved(base.form), { history: [entry, entry, entry] });
 
-            expect(service.getArrival({ ...base, audit, comments, form, hasRecord: true })).toEqual({
+            expect(service.getArrival({ ...base, audit, comments, form })).toEqual({
                 auditRecords: 2,
                 comments: 1,
                 formId: form.id ?? "",
@@ -317,28 +385,29 @@ describe("ReportViewerService", () => {
             const service = createService(catalogItem);
             const base = await load(service);
 
-            expect(service.getArrival({ ...base, hasRecord: true })).toEqual({ auditRecords: 0, comments: 0, formId: base.form.id ?? "", kind: "loaded", transitions: 0 });
+            expect(service.getArrival({ ...base, form: saved(base.form) })).toEqual({ auditRecords: 0, comments: 0, formId: base.form.id ?? "", kind: "loaded", transitions: 0 });
         });
 
-        it("says the form was started when the host had no record", async () => {
+        it("says the form was started when it was never saved", async () => {
             const service = createService(catalogItem);
             const base = await load(service);
 
             expect(service.getArrival(base)).toEqual({ formId: base.form.id ?? "", kind: "started", reason: "open" });
         });
 
-        it("says a new form was started even when the host gave it defaults to start from", async () => {
+        /** A template, or a new report read again on a refresh, comes with data but was never saved. */
+        it("says a new form was started even when the host gave it data to start from", async () => {
             const service = createService(catalogItem);
-            const base = await load(service);
+            const base = await service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake") }) }, "new");
 
-            expect(service.getArrival({ ...base, hasRecord: true, reason: "new" })).toEqual({ formId: base.form.id ?? "", kind: "started", reason: "new" });
+            expect(service.getArrival(base)).toEqual({ formId: base.form.id ?? "", kind: "started", reason: "new" });
         });
 
         it("names the template a new form was started from", async () => {
             const service = createService(catalogItem);
             const base = await load(service);
 
-            expect(service.getArrival({ ...base, hasRecord: true, reason: "new", template: "speeding" })).toEqual({ formId: base.form.id ?? "", kind: "started", reason: "new", template: "speeding" });
+            expect(service.getArrival({ ...base, reason: "new", template: "speeding" })).toEqual({ formId: base.form.id ?? "", kind: "started", reason: "new", template: "speeding" });
         });
 
         it("names the variant a new form was started as, and none when it had none", async () => {
@@ -360,7 +429,7 @@ describe("ReportViewerService", () => {
             const service = createService(catalogItem);
             const base = await load(service);
 
-            expect(service.getArrival({ ...base, hasRecord: true, template: "speeding" })).not.toHaveProperty("template");
+            expect(service.getArrival({ ...base, form: saved(base.form), template: "speeding" })).not.toHaveProperty("template");
         });
 
         it("names no form when the form has no id", async () => {
@@ -1023,27 +1092,37 @@ describe("session snapshots", () => {
             return { controllers: {}, data: { ...form.extractData(), ...data }, takenAt: 1, version: 1 };
         }
 
-        /** A loaded form, of the given record and revision. */
-        function loaded(id: string, revision: number, hasRecord = true): IInitialForm {
-            return { catalogItem: {} as never, form: new FakeFormModel({ id, revision }), hasRecord, reason: "open", Component: () => null };
+        /** A loaded form, of the given record and revision: a new report has none. */
+        function loaded(id: string, revision: number): FormModel<any> {
+            return new FakeFormModel({ id, revision });
         }
 
-        it("matches a snapshot of the same record, from the revision loaded", () => {
-            const initialForm = loaded("record-1", 2);
+        /** How a snapshot stands to the form, for a host that keeps one for ever. */
+        const match = (snapshot: ISessionSnapshot, form: FormModel<any>) => createService(fakeCatalogItem()).getSnapshotMatch(snapshot, form, Infinity);
 
-            expect(createService(fakeCatalogItem()).getSnapshotMatch(taken(initialForm.form), initialForm)).toBe("same");
+        it("matches a snapshot of the same record, from the revision loaded", () => {
+            const form = loaded("record-1", 2);
+
+            expect(match(taken(form), form)).toBe("same");
         });
 
+        /** As a refresh of a new report the officer had begun brings it back. */
         it("matches a new report's snapshot, whose id is new every load", () => {
-            const initialForm = loaded("new-id", 0, false);
+            const form = loaded("new-id", 0);
 
-            expect(createService(fakeCatalogItem()).getSnapshotMatch(taken(initialForm.form, { id: "old-id" }), initialForm)).toBe("same");
+            expect(match(taken(form, { id: "old-id" }), form)).toBe("same");
         });
 
         it("finds a snapshot of the same record from an earlier revision stale, since someone saved it since", () => {
-            const initialForm = loaded("record-1", 2);
+            const form = loaded("record-1", 2);
 
-            expect(createService(fakeCatalogItem()).getSnapshotMatch(taken(initialForm.form, { revision: 1 }), initialForm)).toBe("stale");
+            expect(match(taken(form, { revision: 1 }), form)).toBe("stale");
+        });
+
+        it("finds a snapshot kept longer than the host keeps one expired", () => {
+            const form = loaded("record-1", 2);
+
+            expect(createService(fakeCatalogItem()).getSnapshotMatch(taken(form), form, 0)).toBe("expired");
         });
 
         it.each<[string, Partial<IReportData>]>([
@@ -1052,15 +1131,15 @@ describe("session snapshots", () => {
             ["another record", { id: "record-2" }],
             ["a new report", { revision: undefined }]
         ])("finds a snapshot of %s to be another report's", (_, data) => {
-            const initialForm = loaded("record-1", 2);
+            const form = loaded("record-1", 2);
 
-            expect(createService(fakeCatalogItem()).getSnapshotMatch(taken(initialForm.form, data), initialForm)).toBe("other");
+            expect(match(taken(form, data), form)).toBe("other");
         });
 
         it("finds a record's snapshot to be another report's when a new report is loaded", () => {
-            const initialForm = loaded("new-id", 0, false);
+            const form = loaded("new-id", 0);
 
-            expect(createService(fakeCatalogItem()).getSnapshotMatch(taken(initialForm.form, { id: "record-1", revision: 3 }), initialForm)).toBe("other");
+            expect(match(taken(form, { id: "record-1", revision: 3 }), form)).toBe("other");
         });
     });
 

@@ -55,6 +55,15 @@ describe("PageModel", () => {
         });
     });
 
+    describe("clearAssignedNumbers", () => {
+        it("blanks the numbers the host gave, and hands back the same page with none to clear", async () => {
+            const blank = await chargePageWith();
+
+            expect(ticketNumberOf((await chargePageWith("T-7")).clearAssignedNumbers())).toBe("");
+            expect(blank.clearAssignedNumbers()).toBe(blank);
+        });
+    });
+
     describe("copyAssignedNumbers", () => {
         it("fills each blank box from the same box on the page given", async () => {
             expect(ticketNumberOf((await chargePageWith()).copyAssignedNumbers(await chargePageWith("T-7")))).toBe("T-7");

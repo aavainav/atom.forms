@@ -81,6 +81,17 @@ describe("NewFormOption", () => {
             expect(loadForm).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, dataManager, "new", undefined, undefined);
         });
 
+        /** What was kept of the report on screen would otherwise hold the new report's numbers back, with no prompt to answer. */
+        it("forgets what was kept of the report on screen before the new one loads", async () => {
+            const { click, dataManager, loadForm } = mount();
+            const clear = vi.fn(async () => undefined);
+            Object.assign(dataManager, { snapshots: { maxAge: Infinity, clear, getKey: async () => ({}) as CryptoKey, read: async () => undefined, write: async () => undefined } });
+
+            await click();
+
+            expect(clear.mock.invocationCallOrder[0]).toBeLessThan(loadForm.mock.invocationCallOrder[0]);
+        });
+
         it("has the service put the new form in place of the old, with what the host held for it", async () => {
             const { click, controllers, loaded, openForm } = mount();
 

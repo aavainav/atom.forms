@@ -1,16 +1,11 @@
 import React from "react";
 import { useService } from "@common/react";
-import { useForm, IActor, IAvailableTransition, IControllerManager, FButton, FIcon, FToolbarGroup, FTooltip, FWorkflowActions, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
+import { useForm, IActor, IAvailableTransition, IControllerManager, FButton, FIcon, FormModel, FToolbarGroup, FTooltip, FWorkflowActions, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 import { getReviewController, useReviewComments } from "@forms/review";
 import { IWorkflowService } from "@forms/workflow";
 
 import { IModalService, INotificationService, IReportViewerDataManager, IReportViewerService } from "../../services";
 import { IValidationService } from "../../services/validation";
-
-/** Spells a status out for the user: "inReview" reads "in review". */
-export function toWords(status: string): string {
-    return status.replace(/([A-Z])/g, " $1").toLowerCase();
-}
 
 interface IWorkflowActionsProps {
     /** The controllers belonging to the form this workflow actions is for. */
@@ -92,7 +87,7 @@ export const WorkflowActions = ({ controllers, dataManager, user }: IWorkflowAct
 
         modalService.showConfirmModal({
             title: available.transition.title,
-            message: `The report will move from ${toWords(formController.form.status)} to ${toWords(available.transition.to)}. Continue?`,
+            message: `The report will move from ${FormModel.describeStatus(formController.form.status).toLowerCase()} to ${FormModel.describeStatus(available.transition.to).toLowerCase()}. Continue?`,
             confirmText: available.transition.title,
             onCancel: async () => {},
             onConfirm: () => apply(available, by, issues)
