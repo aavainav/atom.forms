@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { sealJson } from "@common/crypto";
 import { useService } from "@common/react";
 import { getAuditController, SessionDiscardReason } from "@forms/audit";
-import { IControllerManager } from "@forms/core";
+import { IControllerManager, ControllerKey } from "@forms/core";
 
 import { IInitialForm, IModalService, INotificationService, IReportViewerDataManager, IReportViewerService, ISessionSnapshot } from "../services";
 
@@ -127,7 +127,13 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
             }
         };
 
-        const changed = controllers.onControllerChanged(schedule);
+        // only an edit schedules one: focus, pages and panels change often, and a snapshot is there for unsaved edits
+        const changed = controllers.onControllerChanged(({ key }) => {
+            if (key === ControllerKey.form) {
+                schedule();
+            }
+        });
+        
         window.addEventListener("pagehide", onPageHide);
 
         // read as the form loaded; answered a tick later, so a development remount (StrictMode) asks only once

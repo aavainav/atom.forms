@@ -82,11 +82,17 @@ function mount(snapshots?: ISessionSnapshotStore, { isStrict = false, match = "s
     // StrictMode only sets effects up twice as the outermost element
     mountElement(isStrict ? createElement(StrictMode, undefined, harness) : harness);
 
-    /** Changes something, as an edit does, and lets the time given pass: the quiet period unless said otherwise. */
+    /** Edits the report, as typing in a box does, and lets the time given pass: the quiet period unless said otherwise. */
     const change = async (dirty = true, wait = snapshotQuietPeriod): Promise<void> => {
         isDirty = dirty;
-        act(() => controllers.getNavigationController().goTo({ pageId: `page-${Math.random()}` }));
+        act(() => controllers.getFormController().setForm(fakeForm({ getIsDirty: () => isDirty })));
         await act(async () => { vi.advanceTimersByTime(wait); });
+    };
+
+    /** Moves about the report without editing it, as tabbing through boxes or turning a page does, and lets the quiet period pass. */
+    const browse = async (): Promise<void> => {
+        act(() => controllers.getNavigationController().goTo({ pageId: `page-${Math.random()}` }));
+        await act(async () => { vi.advanceTimersByTime(snapshotQuietPeriod); });
     };
 
     /** Answers the prompt with the action given. */
@@ -99,7 +105,7 @@ function mount(snapshots?: ISessionSnapshotStore, { isStrict = false, match = "s
         await act(async () => { await held.discard!(); });
     };
 
-    return { answer, change, controllers, discardChanges, form, modals, notificationService, onError, reportViewerService };
+    return { answer, browse, change, controllers, discardChanges, form, modals, notificationService, onError, reportViewerService };
 }
 
 beforeEach(() => {
@@ -159,12 +165,14 @@ describe("useSessionSnapshots", () => {
     describe("keeping the report", () => {
         it("waits out the quiet period before keeping it", async () => {
             const snapshots = store();
-            const { controllers } = mount(snapshots);
+            const { change } = mount(snapshots);
             await settle();
 
-            act(() => controllers.getNavigationController().goTo({ pageId: "page-1" }));
-            await act(async () => { vi.advanceTimersByTime(snapshotQuietPeriod - 1); });
+            await change(true, snapshotQuietPeriod - 1);
             expect(snapshots.write).not.toHaveBeenCalled();
+
+            await act(async () => { vi.advanceTimersByTime(1); });
+            expect(snapshots.write).toHaveBeenCalledTimes(1);
         });
 
         it("writes the snapshot the service takes, after the quiet period", async () => {
@@ -175,6 +183,20 @@ describe("useSessionSnapshots", () => {
             await change();
 
             expect(snapshots.write).toHaveBeenCalledWith(JSON.stringify(taken));
+        });
+
+        /** Tabbing through boxes would otherwise write one for every box. */
+        it("writes nothing for moving about a report with unsaved changes, only for editing it", async () => {
+            const snapshots = store();
+            const { browse, change } = mount(snapshots);
+            await settle();
+            await change();
+            snapshots.write.mockClear();
+
+            await browse();
+            await browse();
+
+            expect(snapshots.write).not.toHaveBeenCalled();
         });
 
         it("keeps nothing while the report holds no unsaved changes", async () => {

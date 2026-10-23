@@ -43,6 +43,12 @@ which is exactly what `ReportViewer` itself does. The sandbox's dropzone and eve
 **load-bearing**: `FAsyncLoader` runs its `op` once on mount, so without it a changed `identity` prop would leave
 the previously loaded form on screen.
 
+**A report that can't be opened says why in its place.** `loadForm` can still reject -- the host's `read` failing, a
+form or edition the catalog doesn't hold, a saved edition with no migration step -- and since notifications are
+mounted with the form, `ReportViewer` hands the loader an `error` slot: a danger `FBanner`, "The report could not be
+opened." with the error's own message (or "Something went wrong while it was loading."), and **Try again**, which
+reloads.
+
 ## Files
 
 | Path | Contents |
@@ -278,8 +284,11 @@ kept **as the user left it**, to resume after a crash or a closed tab. `useSessi
   the server at all, and clear them on sign-out. Text sealed under another key, or altered, reads as nothing to resume.
   A key the host cannot give makes the read "unreadable" ("could not be read"), and every write after it fails too,
   since sealing asks for the key, so what was kept is never written over until the key comes back.
-- **When:** sealed `snapshotSealDelay` (300ms) after the last controller change and written `snapshotQuietPeriod` (2s)
-  after it, only while the form is dirty. On `pagehide` what is already sealed is written at once, since sealing is
+- **When:** sealed `snapshotSealDelay` (300ms) after the last **change to the form** and written `snapshotQuietPeriod`
+  (2s) after it, only while the form is dirty. Only the form controller's changes schedule one: focus, pages, panels
+  and validating change often -- tabbing through boxes would write one per box -- and a snapshot is there for unsaved
+  edits. What the other controllers keep (the focused field, the page, the panel) still goes in, as it stood when the
+  last edit was sealed. On `pagehide` what is already sealed is written at once, since sealing is
   async and a page going away will not wait for it -- only the last 300ms of typing can be lost. **A save clears it at
   once**: `save` and `transition` clear `snapshots` as soon as the write succeeds, so a host that leaves straight after
   saving is not offered it back. A clear that fails does not fail the save; the hook clears it again once it sees the

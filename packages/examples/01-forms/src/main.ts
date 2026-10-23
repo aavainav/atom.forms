@@ -12,9 +12,9 @@ import { bootstrapper as AuditDemoBootstrapper } from "./demos/audit";
 import { bootstrapper as DropzoneDemoBootstrapper } from "./demos/dropzone";
 import { bootstrapper as EventsDemoBootstrapper } from "./demos/events";
 import { bootstrapper as FormModeDemoBootstrapper } from "./demos/form-mode";
+import { bootstrapper as HostFailuresDemoBootstrapper } from "./demos/host-failures";
 import { bootstrapper as LayoutDemoBootstrapper } from "./demos/layout";
 import { bootstrapper as MigrationDemoBootstrapper } from "./demos/migration";
-import { bootstrapper as NumbersDemoBootstrapper } from "./demos/numbers";
 import { bootstrapper as PreferencesDemoBootstrapper } from "./demos/preferences";
 import { bootstrapper as PresetsDemoBootstrapper } from "./demos/presets";
 import { bootstrapper as ReviewDemoBootstrapper } from "./demos/review";
@@ -36,9 +36,9 @@ await WorkbenchBootstrapper.start({
         FormsBootstrapper,
         GAUTCFormBootstrapper,
         HomeBootstrapper,
+        HostFailuresDemoBootstrapper,
         LayoutDemoBootstrapper,
         MigrationDemoBootstrapper,
-        NumbersDemoBootstrapper,
         OKParkingFormBootstrapper,
         OKTrafficFormBootstrapper,
         PreferencesDemoBootstrapper,

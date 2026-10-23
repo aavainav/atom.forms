@@ -1,0 +1,204 @@
+import React, { useCallback, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "react-router";
+import { IDemoCitationData } from "@forms/demo-citation";
+import { AuditRecord, IReportViewerDataManager, ReportViewer } from "@forms/report-viewer";
+
+import HostFailuresPanel, { HostFailure, IHostCall, NextSave, NumberState } from "./host-failures-panel";
+import AuditLog from "../audit/audit-log";
+import { fry } from "../../example-actors";
+import { clearExampleData, createExampleDataManager } from "../../example-data";
+
+const demoCitation = { name: "Demo Citation", version: "1.0" };
+
+/** A form the catalog holds no entry for, to open one that can't be. */
+const unregistered = { name: "Unregistered Form", version: "1.0" };
+
+/** No record named: the report the host saved, or a new one when it holds none. */
+const params = new URLSearchParams();
+
+/** The records that say what became of a number, and of a save. */
+const failureKinds: ReadonlyArray<AuditRecord["kind"]> = ["number-released", "saved", "save-failed"];
+
+/** The ticket number on each charge of a demo citation, in order. */
+function getTicketNumbers(data: IDemoCitationData): Array<string> {
+    return [data.chargeCitationNumber, ...(data.additionalCharges ?? []).map(charge => charge.chargeCitationNumber)].filter((number): number is string => !!number);
+}
+
+/** Demonstrates every failure a host can cause, and what the officer is told of each. */
+export default function HostFailuresDemoPage(): React.JSX.Element {
+    const [, setSearchParams] = useSearchParams();
+    const [calls, setCalls] = useState<ReadonlyArray<IHostCall>>([]);
+    const [failures, setFailures] = useState<ReadonlySet<HostFailure>>(new Set());
+    const [hostMessage, setHostMessage] = useState("The court is closed on the date of the hearing.");
+    const [isUnregistered, setIsUnregistered] = useState(false);
+    const [nextSave, setNextSave] = useState<NextSave>("keep");
+    const [numbers, setNumbers] = useState<ReadonlyMap<string, NumberState>>(new Map());
+    const [session, setSession] = useState(0);
+    const nextCallId = useRef(0);
+
+    // read as the host answers, so the manager is built once and switching a failure doesn't hand the viewer a new one
+    const failuresRef = useRef(failures);
+    failuresRef.current = failures;
+    const hostMessageRef = useRef(hostMessage);
+    hostMessageRef.current = hostMessage;
+    const nextSaveRef = useRef(nextSave);
+    nextSaveRef.current = nextSave;
+
+    const logCall = useCallback((call: string, asked: string, answered: string, isRefused = false) => {
+        setCalls(current => [{ answered, asked, at: Date.now(), call, id: nextCallId.current++, isRefused }, ...current]);
+    }, []);
+
+    const mark = useCallback((marked: ReadonlyArray<string>, state: NumberState) => {
+        setNumbers(current => new Map([...current, ...marked.map(number => [number, state] as const)]));
+    }, []);
+
+    // the sandbox's own manager, keeping history, with each call logged and refused while its failure is switched on
+    const dataManager = useMemo((): IReportViewerDataManager | undefined => {
+        const manager = createExampleDataManager(demoCitation, params, setSearchParams, true);
+
+        if (!manager) {
+            return undefined;
+        }
+
+        /** Makes a call on the host, logged, refused in the host's words while the failure is switched on. */
+        const attempt = async <TResult,>(failure: HostFailure, call: string, asked: string, run: () => Promise<TResult>, describe: (result: TResult) => string = () => "done"): Promise<TResult> => {
+            if (failuresRef.current.has(failure)) {
+                logCall(call, asked, "refused: unreachable", true);
+                throw new Error("The host is unreachable.");
+            }
+
+            const result = await run();
+            logCall(call, asked, describe(result));
+
+            return result;
+        };
+
+        const preferences = manager.preferences!;
+        const snapshots = manager.snapshots!;
+
+        return {
+            ...manager,
+            preferences: {
+                read: () => attempt("preferences-read", "preferences.read", "the user's", () => preferences.read(), stored => stored ? "kept ones" : "none yet"),
+                write: updated => attempt("preferences-write", "preferences.write", "the user's", () => preferences.write(updated))
+            },
+            snapshots: {
+                ...snapshots,
+                getKey: () => failuresRef.current.has("snapshot-key") ? Promise.reject(new Error("The key is unavailable.")) : snapshots.getKey(),
+                write: text => attempt("snapshot-write", "snapshots.write", `${text.length} characters, encrypted`, () => snapshots.write(text))
+            },
+            read: (reason, template) => attempt("read", "read", reason, () => manager.read(reason, template), result => result ? "a record" : "nothing"),
+            assignNumber: async (formIdentity, page) => {
+                const number = await attempt("numbers", "assignNumber", `${page.page} ${page.pageOrdinal + 1}`, () => manager.assignNumber!(formIdentity, page), dealt => dealt);
+                mark([number], "dealt");
+
+                return number;
+            },
+            releaseNumber: async (formIdentity, number, page) => {
+                await attempt("release", "releaseNumber", `${number} from ${page.page} ${page.pageOrdinal + 1}`, () => manager.releaseNumber!(formIdentity, number, page), () => "released");
+                mark([number], "released");
+            },
+            writeAudit: records => attempt("audit-write", "writeAudit", `${records.length} record(s)`, () => manager.writeAudit!(records)),
+            readPresets: () => attempt("presets-read", "readPresets", "the list", () => manager.readPresets!(), presets => `${presets.length} preset(s)`),
+            writePreset: preset => attempt("preset-write", "writePreset", preset.title, () => manager.writePreset!(preset)),
+            deletePreset: id => attempt("preset-delete", "deletePreset", id, () => manager.deletePreset!(id)),
+            write: async data => {
+                const held = getTicketNumbers(data as IDemoCitationData);
+                const answer = nextSaveRef.current;
+                // each failure is for one save, so the next shows the recovery
+                setNextSave("keep");
+
+                switch (answer) {
+                    case "in-use":
+                        logCall("write", held.join(", "), "numbers in use", true);
+                        mark(held, "in use");
+                        return { errors: [{ kind: "numbers-in-use", message: `Ticket number ${held.join(", ")} has already been used.`, numbers: held }] };
+                    case "host":
+                        logCall("write", held.join(", "), "host error", true);
+                        return { errors: [{ kind: "host", message: hostMessageRef.current }] };
+                    case "fail":
+                        logCall("write", held.join(", "), "rejected: unreachable", true);
+                        throw new Error("The report could not be saved: the host is unreachable.");
+                    default:
+                        await manager.write!(data);
+                        logCall("write", held.join(", "), "kept");
+                        mark(held, "saved");
+                }
+            }
+        };
+    }, [logCall, mark, setSearchParams]);
+
+    const switchFailure = (failure: HostFailure, isOn: boolean): void => {
+        setFailures(current => {
+            const next = new Set(current);
+
+            if (isOn) {
+                next.add(failure);
+            } else {
+                next.delete(failure);
+            }
+
+            return next;
+        });
+    };
+
+    /** Opens the demo citation again, as a crash or a reload would: the saved report, or a new one when nothing was saved. */
+    const reopen = (): void => {
+        setIsUnregistered(false);
+        setSession(current => current + 1);
+    };
+
+    /** Forgets the saved report and its snapshot, and starts a new one; the host's sequence carries on, as a real one does. */
+    const startOver = (): void => {
+        clearExampleData(demoCitation);
+        setCalls([]);
+        setNumbers(new Map());
+        reopen();
+    };
+
+    /** Asks for a form the catalog doesn't hold, which can't be opened. */
+    const openUnregistered = (): void => {
+        setIsUnregistered(true);
+        setSession(current => current + 1);
+    };
+
+    return (
+        <div className="d-flex flex-column">
+            <div className="text-muted mb-3">
+                The demo citation, with a host you can make fail. Switch a failure on, then do what calls on it: <strong>Close and
+                reopen</strong> for the opening failures; Add Page, Save, Issue and <strong>Try again</strong> for numbers; type and
+                wait a few seconds for the background writes; the Presets panel for presets. Review comments aren't covered: they
+                are only written for a report under review.
+            </div>
+            <div className="d-flex align-items-start" style={{ gap: "1rem" }}>
+                <div className="flex-grow-1" style={{ minWidth: 0 }}>
+                    {/* keyed so reopening reads the report, and the snapshot, as a host opening it does */}
+                    <ReportViewer
+                        key={session}
+                        identity={isUnregistered ? unregistered : demoCitation}
+                        dataManager={isUnregistered ? undefined : dataManager}
+                        role="author"
+                        settings={{ showOptions: true, user: fry }}
+                    />
+                </div>
+                <div style={{ width: 380, flexShrink: 0 }}>
+                    <HostFailuresPanel
+                        calls={calls}
+                        failures={failures}
+                        hostMessage={hostMessage}
+                        nextSave={nextSave}
+                        numbers={numbers}
+                        onClearCalls={() => setCalls([])}
+                        onFailureChange={switchFailure}
+                        onHostMessageChange={setHostMessage}
+                        onNextSaveChange={setNextSave}
+                        onOpenUnregistered={openUnregistered}
+                        onReopen={reopen}
+                        onStartOver={startOver}
+                    />
+                    <AuditLog kinds={failureKinds} />
+                </div>
+            </div>
+        </div>
+    );
+}

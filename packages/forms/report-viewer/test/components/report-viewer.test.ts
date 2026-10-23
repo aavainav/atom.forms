@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
@@ -12,15 +12,15 @@ vi.mock("../../src/components/report-viewer-form", () => ({ ReportViewerForm: ()
 const identity = { name: "Fake Form", version: "1.0" };
 const dataManager: IReportViewerDataManager = { read: async () => undefined };
 
-/** Mounts the report viewer over a service that loads nothing in particular, and gives back what it was asked to load. */
-async function mount(template?: string) {
-    const loadForm = vi.fn(async () => ({}));
+/** Mounts the report viewer over a service that loads nothing in particular, or loads as it is told, and gives back what it was asked to load. */
+async function mount(template?: string, load: () => Promise<object> = async () => ({})) {
+    const loadForm = vi.fn(load);
     const services = fakeServices([[IReportViewerService, { loadForm }]]);
 
-    mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ReportViewer, { dataManager, identity, role: "author", template })));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ReportViewer, { dataManager, identity, role: "author", template })));
     await settle();
 
-    return { loadForm };
+    return { container, loadForm };
 }
 
 describe("ReportViewer", () => {
@@ -36,5 +36,28 @@ describe("ReportViewer", () => {
 
         expect(loadForm).toHaveBeenCalledTimes(1);
         expect(loadForm).toHaveBeenCalledWith(identity, dataManager, "new", "speeding");
+    });
+
+    describe("a report that can't be opened", () => {
+        it("says why in its place, in the words of what failed", async () => {
+            const { container } = await mount(undefined, async () => { throw new Error("The host is unreachable."); });
+
+            expect(container.querySelector(".f-banner--danger")!.textContent).toContain("The report could not be opened. The host is unreachable.");
+        });
+
+        it("says only that it couldn't be opened when the failure gives no reason", async () => {
+            const { container } = await mount(undefined, () => Promise.reject(undefined));
+
+            expect(container.querySelector(".f-banner--danger")!.textContent).toContain("Something went wrong while it was loading.");
+        });
+
+        it("tries again on Try again", async () => {
+            const { container, loadForm } = await mount(undefined, async () => { throw new Error("offline"); });
+
+            act(() => container.querySelector<HTMLButtonElement>("#report-viewer-retry")!.click());
+            await settle();
+
+            expect(loadForm).toHaveBeenCalledTimes(2);
+        });
     });
 });

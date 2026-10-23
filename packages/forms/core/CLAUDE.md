@@ -474,6 +474,9 @@ Presentational and mostly prop-driven; they do not reach for the form themselves
 f-page--crash"`), and a component that renders as its own thing elsewhere is its own block (`f-comment-marker`,
 `f-comment-list`), not an element of another.
 
+- `FAsyncLoader` runs an `op` as it mounts, shows `loading` meanwhile and renders `children` with the result. Given an
+  `error` slot, a failed `op` is caught and shown there, with the controller whose `reload()` tries again; without one
+  the rejection is left uncaught, so a caller never loses a failure silently.
 - `FBanner` is a message across the form (`variant`, an optional `action`, its children as the message) that stays for
   as long as what it says holds: it has no close button, and whoever renders it takes it away.
 - Structure: `FForm`, `FPageCollection`, `FPage`, `FSection`, `FFormStackPanel`, `FBorder`, `FAccordion`,

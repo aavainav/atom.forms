@@ -1,6 +1,6 @@
 import React, { forwardRef } from "react";
 import { useService } from "@common/react";
-import { IActor, IFormIdentity, IReportData, FAsyncLoader, FLoadingIndicator, FormLayout, FormMode, ReportRole } from "@forms/core";
+import { IActor, IFormIdentity, IReportData, FAsyncLoader, FBanner, FButton, FLoadingIndicator, FormLayout, FormMode, ReportRole } from "@forms/core";
 
 import { IReportViewerComponent, ReportViewerForm } from "./report-viewer-form";
 import { IInitialForm, IReportViewerDataManager, IReportViewerService, ReportViewerOptionRuleOverrides } from "../services";
@@ -46,7 +46,13 @@ function ReportViewerInner<TData extends object = IReportData>({ identity, dataM
             <FAsyncLoader<IInitialForm>
                 key={`${identity.name}@${identity.version ?? ""}`}
                 op={() => reportViewerService.loadForm(identity, dataManager, template ? "new" : "open", template)}
-                loading={<FLoadingIndicator message={`Loading ${identity.name} form...`} />}>
+                loading={<FLoadingIndicator message={`Loading ${identity.name} form...`} />}
+                // notifications are mounted with the form, so a report that couldn't be opened says why in its place
+                error={(failure, loader) => (
+                    <FBanner variant="danger" action={<FButton id="report-viewer-retry" type="button" variant="outline-danger" text="Try again" onClick={() => loader.reload()} />}>
+                        <strong>The report could not be opened.</strong> {failure instanceof Error && failure.message ? failure.message : "Something went wrong while it was loading."}
+                    </FBanner>
+                )}>
                 {initialForm => (
                     <ReportViewerForm
                         ref={ref}

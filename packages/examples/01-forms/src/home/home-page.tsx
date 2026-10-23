@@ -30,6 +30,11 @@ const demoRoutes: ReadonlyArray<{ readonly description: string; readonly path: s
         title: "Form Mode"
     },
     {
+        description: "The demo citation with a host you can make fail: a report it can't read, numbers it runs out of or finds in use, saves it refuses, background writes that don't land, presets it can't keep -- and what the officer is told of each, with every call beside it.",
+        path: "/demo/host-failures",
+        title: "Host Failures"
+    },
+    {
         description: "The demo citation on paper or as a wizard, switched in place: one section per step, with printing and review staying paper.",
         path: "/demo/layout",
         title: "Layout"
@@ -38,11 +43,6 @@ const demoRoutes: ReadonlyArray<{ readonly description: string; readonly path: s
         description: "A demo crash report saved on Rev. 07/2024 opens on Rev. 10/2026: brought forward while it is still in progress, kept as filed once it is finished, with what changed, what the audit records, and where its comments went.",
         path: "/demo/migration",
         title: "Migration"
-    },
-    {
-        description: "The demo citation with a host whose numbers you control: out of numbers, a number already in use, a save refused with the host's own reason, and a release that fails -- with every call it was asked and the audit beside it.",
-        path: "/demo/numbers",
-        title: "Host Numbers"
     },
     {
         description: "Star a violation in the S438's selector and see the value IReportViewerComponent.onPreferencesChanged raises, listed live beside it.",

@@ -25,8 +25,8 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | [src/demos/dropzone/](src/demos/dropzone/) | `/demo/dropzone` — puts mock person, vehicle and violation records onto the S438's dropzones, by dragging or with each record's apply button. |
 | [src/demos/events/](src/demos/events/) | `/demo/events` — every hook and event the report viewer offers a host, logged as each is raised: the data manager's calls (`log-data-manager.ts`), the handle's `onPreferencesChanged`, the controllers' events, and the services'. Turns on the report-data option. |
 | [src/demos/form-mode/](src/demos/form-mode/) | `/demo/form-mode` — how a form's `FormMode` changes what's on screen: fields disabling, placeholders disappearing, and the watermark each `FormStatus` stamps. |
+| [src/demos/host-failures/](src/demos/host-failures/) | `/demo/host-failures` — the demo citation with a host the page can make fail, in every way the viewer handles: opening, numbers, saving, background writes and presets. See *The host failures demo* below. |
 | [src/demos/migration/](src/demos/migration/) | `/demo/migration` — demo crash reports saved on Rev. 07/2024 opened on Rev. 10/2026: one in progress, brought forward with a notice; one approved, kept on its own edition; one already current. The page keeps its own store (the sandbox's example data holds 2026-10 records), and a panel shows the record as held beside what the viewer opened, and where each comment went. |
-| [src/demos/numbers/](src/demos/numbers/) | `/demo/numbers` — the demo citation with a host whose numbers the page controls: out of numbers, a number already in use, a save refused with the host's own reason, a save that can't reach the host, and a release that fails. See *The numbers demo* below. |
 | [src/demos/preferences/](src/demos/preferences/) | `/demo/preferences` — `onPreferencesChanged`: star a violation in the S438's selector and the new preferences appear in the log beside it. |
 | [src/demos/presets/](src/demos/presets/) | `/demo/presets` — a form opened in a chosen state beside the presets the host gives for it and a live audit log narrowed to what a preset raises. See *The presets demo* below. |
 | [src/demos/workflow/](src/demos/workflow/) | `/demo/workflow` — a crash report (TR-310) moved from draft to approved by an officer and then a reviewer, and a citation (S438) from draft to issued. See *The workflow demo* below. |
@@ -40,7 +40,7 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | --- | --- | --- |
 | `/` | `HomePage` — the index route | [src/home/home-module.ts](src/home/home-module.ts) |
 | `/ga/utc` · `/ok/parking` · `/ok/traffic` · `/sc/432` · `/sc/s438` · `/sc/tr310` | **one** `FormRoutePage`, resolving its identity from the matched path | [src/forms/forms-module.ts](src/forms/forms-module.ts) |
-| `/demo/audit` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/migration` · `/demo/numbers` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/snapshots` · `/demo/workflow` | the demo pages | [src/demos/](src/demos/) |
+| `/demo/audit` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/host-failures` · `/demo/migration` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/snapshots` · `/demo/workflow` | the demo pages | [src/demos/](src/demos/) |
 | `*` | `NotFound` | `@forms/workbench` |
 
 Every route is a **child** of the workbench's `"app"` root route, registered through
@@ -271,24 +271,28 @@ shows what the store holds -- empty, or a snapshot with its age and how long unt
   clear; signing back in offers nothing.
 - **Start over** clears the record, the snapshot and the log.
 
-## The numbers demo plays out every way a host's numbers can go wrong
+## The host failures demo plays out every way a host can fail
 
-[numbers-demo-page.tsx](src/demos/numbers/numbers-demo-page.tsx) opens the demo citation as Fry through the sandbox's
-own data manager, with no record named, so it is the report saved for it or a new one. The manager is wrapped so each
-of the host's answers can be chosen on [numbers-host-panel.tsx](src/demos/numbers/numbers-host-panel.tsx), and every
-call is logged with what it was asked and what it answered:
+[host-failures-demo-page.tsx](src/demos/host-failures/host-failures-demo-page.tsx) opens the demo citation as Fry
+through the sandbox's own data manager, keeping history, with no record named, so it is the report saved for it or a
+new one. The manager is **built once** and wrapped so each call is logged with what it was asked and what it answered,
+and refused ("The host is unreachable.") while its failure is switched on in
+[host-failures-panel.tsx](src/demos/host-failures/host-failures-panel.tsx). The switches are read through refs, so
+flipping one never hands the viewer a new manager, which would read the preferences again.
 
-- **Out of numbers** -- `assignNumber` refuses every time: a new report opens with the banner, Add Page adds a blank
-  charge, Issue stops, and **Try again** fills them once it is turned off.
-- **The next save** -- keeps it, finds a number in use (`numbers-in-use` with the report's numbers, which the viewer
-  replaces), refuses it with the host's own reason (`host`, the message typed in), or can't be reached (a rejected
-  write). It applies to one save, then goes back to keeping it, so the recovery shows.
-- **Releases fail** -- `releaseNumber` rejects, so deleting a charge says the number could not be released.
+| Group | Failures | Shows on |
+| --- | --- | --- |
+| Opening | the report can't be read; the snapshot key is unavailable; preferences can't be read | **Close and reopen** |
+| Numbers | out of numbers; releases fail | Add Page, Save, Issue, Try again; deleting a charge |
+| Writing in the background | the audit history, preferences, or the report as left can't be kept | the writes as the report is worked on |
+| Presets | presets can't be listed, saved or deleted | the Presets panel |
+| Saving | the next save: kept, a number in use, refused with the host's own reason (typed in), or unreachable -- for one save, then kept again | Save, Issue |
 
+**Open a form that isn't registered** asks for an identity the catalog doesn't hold, to show the banner a report
+that can't be opened gets. Review comments aren't covered, since they are only written for a report under review.
 The panel also lists each number dealt and where it stands (dealt, saved, released, in use), and `AuditLog` beside it
-is narrowed to `number-released`, `saved` and `save-failed`. **Close and reopen** remounts the viewer, as a reload
-would; **Start over** clears the saved report and its snapshot and starts a new one -- the sequence carries on, as a
-real host's does.
+is narrowed to `number-released`, `saved` and `save-failed`. **Start over** clears the saved report and its snapshot
+and starts a new one -- the sequence carries on, as a real host's does.
 
 ## The workflow demo moves a report once per session
 
