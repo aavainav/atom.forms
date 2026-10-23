@@ -32,6 +32,8 @@ export function presetForm(answers: Record<string, unknown> = {}, readOnlyFields
         clean() { return this; },
         extractData: () => ({ ...identity, ...blankFields, ...answers }),
         getIsDirty: () => false,
+        // a fake has no pages, so no box waits for the host's number
+        getUnassignedNumbers: () => [],
         // a fake holds no hints, so hinting leaves it as it is
         hintFields() { return this; },
         mapper: { extract: (source: { answers: Record<string, unknown> }) => ({ ...source.answers }) },

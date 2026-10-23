@@ -418,6 +418,40 @@ describe("FormModel", () => {
         });
     });
 
+    describe("copyAssignedNumbers", () => {
+        it("fills each blank box from the same page, by id, of the form given", async () => {
+            const form = await createNumberedForm();
+            const numbered = await form.assignNumbers(createDealer().assign);
+
+            expect(getTicketNumbers(form.copyAssignedNumbers(numbered))).toEqual(["T-41"]);
+        });
+
+        /** A page added while the host was asked isn't on the form the numbers came from. */
+        it("leaves a page the form given doesn't hold", async () => {
+            const form = await createNumberedForm();
+            const numbered = await form.assignNumbers(createDealer().assign);
+            const grown = form.addPage(await chargePage.createPage().initialize(), chargePage);
+
+            expect(getTicketNumbers(grown.copyAssignedNumbers(numbered))).toEqual(["T-41", ""]);
+        });
+
+        it("hands back the same form when nothing is copied", async () => {
+            const form = await createNumberedForm();
+
+            expect(form.copyAssignedNumbers(await createNumberedForm())).toBe(form);
+        });
+    });
+
+    describe("getUnassignedNumbers", () => {
+        it("answers each label still waiting for the host's number once, across the pages", async () => {
+            let form = await createNumberedForm();
+            form = form.addPage(await chargePage.createPage().initialize(), chargePage);
+
+            expect(form.getUnassignedNumbers()).toEqual(["Ticket #"]);
+            expect((await form.assignNumbers(createDealer().assign)).getUnassignedNumbers()).toEqual([]);
+        });
+    });
+
     describe("addRuleCollection", () => {
         it("returns a new form whose rules include the ones added, leaving the original alone", () => {
             const rule = new RequiredFieldRule(violatorFields.firstName);

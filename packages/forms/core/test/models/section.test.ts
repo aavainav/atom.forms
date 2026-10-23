@@ -40,6 +40,27 @@ describe("SectionModel", () => {
         });
     });
 
+    describe("copyAssignedNumbers", () => {
+        it("fills a blank box from the same box on the section given", async () => {
+            const numbered = await (await blankCharge()).assignNumbers(createDealer().assign, { page: "charge", pageOrdinal: 0 });
+
+            expect(ticketNumberOf((await blankCharge()).copyAssignedNumbers(numbered))).toBe("T-41");
+        });
+
+        it("leaves a box that already holds a number, and hands back the same section when nothing is copied", async () => {
+            const held = await (await blankCharge()).assignNumbers(createDealer().assign, { page: "charge", pageOrdinal: 0 });
+            const other = await (await blankCharge()).assignNumbers(async () => "T-99", { page: "charge", pageOrdinal: 0 });
+
+            expect(held.copyAssignedNumbers(other)).toBe(held);
+        });
+
+        it("copies nothing from a box that is blank", async () => {
+            const section = await blankCharge();
+
+            expect(section.copyAssignedNumbers(await blankCharge())).toBe(section);
+        });
+    });
+
     describe("getAssignedNumbers", () => {
         it("answers the numbers the host gave, and none for a blank box", async () => {
             const section = await blankCharge();

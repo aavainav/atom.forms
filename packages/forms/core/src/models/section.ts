@@ -28,6 +28,8 @@ export interface ISectionModel extends ISection {
     assignNumbers(assign: AssignNumber, page: IPagePosition): Promise<this>;
     /** Returns the section with every field the form numbers set back to its default, or the same section when they already are. */
     clearAutoNumbered(): this;
+    /** Returns the section with each blank box the host numbers filled from the same box on the section given, where that one holds a number. */
+    copyAssignedNumbers(from: SectionModel): this;
     /** Gets the child entity registered for the specified field definition. */
     get<TField>(fieldDefinition: FieldDefinition<FieldModel<TValueType>>): TField;
     /** The numbers the host assigned the section's boxes. */
@@ -65,6 +67,12 @@ export class SectionModel extends Entity<FieldDefinition<FieldModel<TValueType>>
             // a host's number is given once and kept; only the form's own numbers move
             .filter(field => field.numberedBy === "form" && !this.get<FieldModel<TValueType>>(field).getIsEmpty())
             .reduce((section, field) => section.set(field, section.get<FieldModel<TValueType>>(field).setDefaultValue()), this);
+    }
+
+    public copyAssignedNumbers(from: SectionModel): this {
+        return this.getAssignedFields()
+            .filter(field => this.get<FieldModel<TValueType>>(field).getIsEmpty() && !from.get<FieldModel<TValueType>>(field).getIsEmpty())
+            .reduce((section, field) => section.set(field, section.get<FieldModel<TValueType>>(field).setValue(from.get<FieldModel<TValueType>>(field).getValue())), this);
     }
 
     public get<TField>(fieldDefinition: FieldDefinition<FieldModel<TValueType>>): TField {

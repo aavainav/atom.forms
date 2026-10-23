@@ -104,7 +104,11 @@ interface IReadDataResult<TData extends object = IReportData> extends IPopulateD
   charge's ticket number) is numbered for a **new** report by `loadForm`, after populating, and for each page the user
   adds, by the form controller, through the policy `ReportViewerForm` installs. A number the host can't give leaves its
   box blank: the report still opens, and the page is still added, with the officer told "A number could not be assigned
-  to the new page." A preset adding pages has them numbered the same way.
+  to the new page." A preset adding pages has them numbered the same way, once it is applied. While any such box is
+  blank on an editable report of a host with `assignNumber`, `NumbersBanner` shows an `FBanner` above the form ("This
+  report has no ticket number yet...") with **Try again**. The blanks are asked for again -- `FormController.fillNumbers`
+  -- from Try again, on every save (a refusal doesn't stop the save), and before any workflow move, which doesn't go
+  ahead without them.
   An opened report brings its numbers with it and is never numbered. `releaseNumber` is told each number a removed page
   held, with the page it was on, once the page is gone; voiding or returning it is the host's. A host template must not
   carry a number, since only empty boxes are numbered.

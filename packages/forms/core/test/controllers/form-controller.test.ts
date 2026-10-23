@@ -18,7 +18,7 @@ import {
     violatorSection
 } from "../fixtures/citation-form";
 import { createLinkedForm, personFields, personPage, unitFields, unitPage } from "../fixtures/linked-form";
-import { chargePage, createDealer, createNumberedForm, getTicketNumbers } from "../fixtures/numbered-form";
+import { chargePage, createDealer, createNumberedForm, getTicketNumbers, numberedChargeFields, numberedChargeSection } from "../fixtures/numbered-form";
 import { createRowsForm, rowFields, rowsDefinition, rowsPage, TestRowsForm } from "../fixtures/rows-form";
 import { HiddenFieldModel } from "../../src/models/hidden-field";
 
@@ -409,15 +409,56 @@ describe("FormController", () => {
             expect(release).toHaveBeenCalledWith("T-41", { page: "charge", pageOrdinal: 1 });
         });
 
-        /** As a preset adding pages has them numbered before it is applied. */
-        it("numbers a form it is handed through the policy, and hands one back unchanged without a policy", async () => {
-            const { formController } = await numbered();
-            const form = await createNumberedForm();
+        describe("fillNumbers", () => {
+            it("fills every blank box through the policy, and answers that the form holds them all", async () => {
+                const { formController } = await numbered();
+                await formController.addPage(chargePage);
+                formController.setAssignNumber(createDealer().assign);
 
-            expect(await formController.assignNumbers(form)).toBe(form);
+                await expect(formController.fillNumbers()).resolves.toBe(true);
+                expect(getTicketNumbers(formController.form)).toEqual(["T-41", "T-42"]);
+            });
 
-            formController.setAssignNumber(createDealer().assign);
-            expect(getTicketNumbers(await formController.assignNumbers(form))).toEqual(["T-41"]);
+            it("leaves the boxes blank, and answers false, when the host can't give one", async () => {
+                const { formController } = await numbered();
+                formController.setAssignNumber(async () => { throw new Error("offline"); });
+
+                await expect(formController.fillNumbers()).resolves.toBe(false);
+                expect(getTicketNumbers(formController.form)).toEqual([""]);
+            });
+
+            /** The officer may type while the host is asked. */
+            it("keeps an edit made while the host was asked", async () => {
+                const { formController } = await numbered();
+                const page = formController.form.getPages()[0];
+                formController.setAssignNumber(async () => {
+                    formController.getPageBinding(chargePage, page.id!).getSection(numberedChargeSection).setValue(numberedChargeFields.description, "Speeding");
+                    return "T-41";
+                });
+
+                await formController.fillNumbers();
+
+                const section = formController.form.getPages()[0].get<SectionModel>(numberedChargeSection);
+                expect(section.get<StringFieldModel>(numberedChargeFields.description).getValue()).toBe("Speeding");
+                expect(getTicketNumbers(formController.form)).toEqual(["T-41"]);
+            });
+
+            it("asks the host only once when asked twice at once", async () => {
+                const { formController } = await numbered();
+                const dealer = createDealer();
+                formController.setAssignNumber(dealer.assign);
+
+                await Promise.all([formController.fillNumbers(), formController.fillNumbers()]);
+
+                expect(dealer.asked).toHaveLength(1);
+            });
+
+            it("asks nothing without a policy, answering whether every box is filled", async () => {
+                const { formController } = await numbered();
+
+                await expect(formController.fillNumbers()).resolves.toBe(false);
+                expect(getTicketNumbers(formController.form)).toEqual([""]);
+            });
         });
     });
 

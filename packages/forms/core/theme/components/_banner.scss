@@ -1,0 +1,18 @@
+// a message across the form, its action at the end; it fills the width and sits flush against what is above and below it
+.f-banner {
+    align-items: center;
+    border-radius: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin: 0;
+}
+
+.f-banner__message {
+    flex: 1;
+    min-width: 0;
+}
+
+.f-banner__action {
+    flex-shrink: 0;
+}

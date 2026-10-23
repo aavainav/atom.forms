@@ -22,6 +22,8 @@ function issueOf(severity: RuleIssueSeverity): RuleIssueCollection {
 }
 
 interface IMountOptions {
+    /** The host's numbers; without it the host numbers nothing. */
+    readonly assignNumber?: IReportViewerDataManager<any>["assignNumber"];
     readonly canSave?: boolean;
     readonly form?: FormModel<any>;
     /** Whether the report was read from a record the host kept, rather than started and never saved -- the default. */
@@ -33,7 +35,7 @@ interface IMountOptions {
 }
 
 async function mount(options: IMountOptions = {}) {
-    const { canSave = true, isLoaded = false, issues = new RuleIssueCollection(), role = "author", user = officer } = options;
+    const { assignNumber, canSave = true, isLoaded = false, issues = new RuleIssueCollection(), role = "author", user = officer } = options;
     const form = options.form ?? await new WorkflowFakeForm().initialize();
     const controllers = new ControllerManager();
     controllers.setRole(role);
@@ -42,7 +44,7 @@ async function mount(options: IMountOptions = {}) {
         : { kind: "started", formId: form.id ?? "", reason: "new" });
     controllers.loadForm(form);
 
-    const dataManager: IReportViewerDataManager<any> = { read: async () => undefined };
+    const dataManager: IReportViewerDataManager<any> = { assignNumber, read: async () => undefined };
     const showConfirmModal = vi.fn((_: IConfirmOptions) => undefined);
     const showNotification = vi.fn();
     // the service keeps and moves the report; what is asked of it, and what it answers, is all the component sees
@@ -242,6 +244,59 @@ describe("WorkflowActions", () => {
 
             expect(validate).not.toHaveBeenCalled();
             expect(showConfirmModal).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("a report waiting for a number", () => {
+        /** The workflow fake has no box the host numbers, so the form saying it is waiting stands in for one. */
+        async function waiting(isGiven: boolean) {
+            const mounted = await mount({ assignNumber: async () => "T-41" });
+            const formController = mounted.controllers.getFormController();
+            vi.spyOn(formController.form, "getUnassignedNumbers").mockReturnValue(["Ticket number"]);
+            const fillNumbers = vi.spyOn(formController, "fillNumbers").mockResolvedValue(isGiven);
+
+            return { ...mounted, fillNumbers };
+        }
+
+        it("asks for the number again before the move, and carries on once it is given", async () => {
+            const { click, fillNumbers, showConfirmModal, validate } = await waiting(true);
+
+            click("submit");
+            await act(async () => undefined);
+
+            expect(fillNumbers).toHaveBeenCalledOnce();
+            expect(validate).toHaveBeenCalled();
+            expect(showConfirmModal).toHaveBeenCalledTimes(1);
+        });
+
+        it("doesn't move, saying why, when the host can't give it", async () => {
+            const { click, showConfirmModal, showNotification, validate } = await waiting(false);
+
+            click("submit");
+            await act(async () => undefined);
+
+            expect(validate).not.toHaveBeenCalled();
+            expect(showConfirmModal).not.toHaveBeenCalled();
+            expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "A number could not be assigned to this report." });
+        });
+
+        it("asks for nothing when the report holds its numbers", async () => {
+            const { click, controllers } = await mount({ assignNumber: async () => "T-41" });
+            const fillNumbers = vi.spyOn(controllers.getFormController(), "fillNumbers");
+
+            click("submit");
+
+            expect(fillNumbers).not.toHaveBeenCalled();
+        });
+
+        it("asks for nothing when the host numbers nothing", async () => {
+            const { click, controllers } = await mount();
+            vi.spyOn(controllers.getFormController().form, "getUnassignedNumbers").mockReturnValue(["Ticket number"]);
+            const fillNumbers = vi.spyOn(controllers.getFormController(), "fillNumbers");
+
+            click("submit");
+
+            expect(fillNumbers).not.toHaveBeenCalled();
         });
     });
 

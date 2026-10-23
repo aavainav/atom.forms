@@ -364,8 +364,11 @@ its confirmation is answered, rejecting with a `PageChangeBlockedError` (the blo
 `ReleaseNumber` policy (`setReleaseNumber`) each number the page held, and reports `number-released` for the audit.
 `SectionModel.assignNumbers` fills a section's blank host boxes, stopping at the first refusal and keeping what it was
 given; `PageModel` and `FormModel` do the same over their sections and pages, as a new report and a preset adding pages
-need (`FormController.assignNumbers(form)` does it through the policy). `getAssignedNumbers` answers the numbers a
-section or page holds, and `getUnassignedNumbers` the labels of its boxes still waiting for one. A loaded record is never numbered: its numbers come with it. The report viewer installs both
+need. `getAssignedNumbers` answers the numbers a section or page holds, and `getUnassignedNumbers` the labels of its (or
+the form's) boxes still waiting for one. **`FormController.fillNumbers()` is the retry**: it deals every blank box
+through the policy onto a copy of the form, then lays the numbers onto the form as it is by then with
+`copyAssignedNumbers` (by page id), so nothing typed while the host was asked is lost; two calls at once share one
+round, and it answers whether the form now holds every number. A loaded record is never numbered: its numbers come with it. The report viewer installs both
 policies from its data manager's `assignNumber` / `releaseNumber`.
 
 ## Validation
@@ -471,6 +474,8 @@ Presentational and mostly prop-driven; they do not reach for the form themselves
 f-page--crash"`), and a component that renders as its own thing elsewhere is its own block (`f-comment-marker`,
 `f-comment-list`), not an element of another.
 
+- `FBanner` is a message across the form (`variant`, an optional `action`, its children as the message) that stays for
+  as long as what it says holds: it has no close button, and whoever renders it takes it away.
 - Structure: `FForm`, `FPageCollection`, `FPage`, `FSection`, `FFormStackPanel`, `FBorder`, `FAccordion`,
   `FWatermark` (+ `getStatusWatermark`), `FNavTab` (tabs and panes; a pane's `content` is a component, lazy or not,
   and `onSelect` reports each tab selected -- `FPageCollection` composes its `Tab` and `Pane` parts directly),

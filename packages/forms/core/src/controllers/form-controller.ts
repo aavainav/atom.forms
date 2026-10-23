@@ -115,8 +115,8 @@ export interface IFormController<TForm extends FormModel<any> = FormModel<any>> 
 
     /** Creates, initializes and appends a page for the given definition, asking the host for the numbers it takes; rejects, adding nothing, for a page that doesn't repeat or one the form blocks adding. A number the host can't give leaves its box blank, and says so. */
     addPage(pageDefinition: PageDefinition): Promise<void>;
-    /** Returns the form given with its blank host-numbered boxes filled through the policy, as far as the host can, as a preset adding pages needs; the form unchanged without one. */
-    assignNumbers<TModel extends FormModel<any>>(form: TModel): Promise<TModel>;
+    /** Asks the host for every blank box it numbers, and answers whether the form now holds them all; a box it can't fill stays blank. */
+    fillNumbers(): Promise<boolean>;
     /** Gets the binding for a single page instance. */
     getPageBinding<TPage extends PageModel>(pageDefinition: PageDefinition<TPage>, pageId: string): IPageBinding<TPage>;
      /** Removes the identified page after asking the confirm policy, returning true if it was removed, and releasing the numbers the host gave it; false for a page that doesn't repeat, or one the form blocks removing. */
@@ -313,6 +313,7 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
     private readonly confirmDeletePage?: ConfirmPageDelete;
     private readonly releaseNumber?: ReleaseNumber;
     private _form?: TForm;
+    private filling?: Promise<boolean>;
     private notify?: (args: IFormActivityEventArgs<TForm>) => void;
 
     get form(): TForm {
@@ -364,8 +365,12 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
         this.reportUnassignedNumbers([page, partner]);
     }
 
-    public async assignNumbers<TModel extends FormModel<any>>(form: TModel): Promise<TModel> {
-        return this.assignNumber ? form.assignNumbers(this.assignNumber) : form;
+    public fillNumbers(): Promise<boolean> {
+        // one at a time, or two numbers would be dealt for the same box
+        const filling = this.filling ?? this.dealUnassignedNumbers().finally(() => { this.filling = undefined; });
+        this.filling = filling;
+
+        return filling;
     }
 
     public getPageBinding<TPage extends PageModel>(pageDefinition: PageDefinition<TPage>, pageId: string): IPageBinding<TPage> {
@@ -515,6 +520,16 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
 
             return result.set(sectionDefinition, section);
         }, page);
+    }
+
+    /** Deals the blank boxes onto the form as it is by then, since the officer may type while the host is asked. */
+    private async dealUnassignedNumbers(): Promise<boolean> {
+        if (this.assignNumber && this.form.getUnassignedNumbers().length > 0) {
+            const numbered = await this.form.assignNumbers(this.assignNumber);
+            this.update({ update: form => form.copyAssignedNumbers(numbered) });
+        }
+
+        return this.form.getUnassignedNumbers().length === 0;
     }
 
     /** The paired link a page definition is one end of, if any. */

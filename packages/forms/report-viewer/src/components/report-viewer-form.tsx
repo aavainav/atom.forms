@@ -23,6 +23,7 @@ import {
 
 import { ModalManager } from "./modal";
 import { NotificationManager } from "./notification";
+import { NumbersBanner } from "./numbers-banner";
 import { PanelManager } from "./panel";
 import { ReportViewerOptions } from "./report-viewer-options";
 import { ReviewManager } from "./review";
@@ -318,6 +319,7 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
                 </FToolbar>
                 <NotificationManager />
             </div>
+            <NumbersBanner controllers={formControllers} dataManager={dataManager} onError={onError} />
             <initialForm.Component controllers={formControllers} />
             {showStatusBar !== false && (
                 <StatusBar

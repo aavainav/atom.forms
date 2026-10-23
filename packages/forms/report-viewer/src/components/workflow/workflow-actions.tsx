@@ -68,7 +68,13 @@ export const WorkflowActions = ({ controllers, dataManager, user }: IWorkflowAct
         notificationService.showNotification({ type: "success", message: `${transition.title} complete.` });
     };
 
-    const handleSelect = (available: IAvailableTransition, by: IActor): void => {
+    const handleSelect = async (available: IAvailableTransition, by: IActor): Promise<void> => {
+        // a report still waiting for a number asks again first, and can't move without one
+        if (dataManager?.assignNumber && formController.form.getUnassignedNumbers().length > 0 && !await formController.fillNumbers()) {
+            notifyFailure("A number could not be assigned to this report.");
+            return;
+        }
+
         const issues = validationService.validate(controllers);
         const errors = issues.getIssues().filter(issue => issue.severity === RuleIssueSeverity.error);
 

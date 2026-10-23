@@ -459,6 +459,8 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
             throw new Error("The host cannot keep reports.");
         }
 
+        // a report still waiting for a number asks again as it is saved; one the host can't give doesn't stop the save
+        await formController.fillNumbers();
         // the form controller owns the current model and replaces it on every edit, so it is read now
         await this.persist(formController.form.incrementRevision(), controllers, dataManager);
         // the form as it is now, so what was typed while the save was under way is kept

@@ -132,6 +132,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     assignNumbers(assign: AssignNumber): Promise<this>;
     /** Returns a new form whose current data becomes the reference `getIsDirty()` compares against, going forward. */
     clean(): this;
+    /** Returns the form with each blank box the host numbers filled from the same box on the same page (by id) of the form given. */
+    copyAssignedNumbers(from: FormModel<any>): this;
     /** Extracts this form's data through its own mapper, stamped with the identity it carries. A form without a mapper returns just the identity. */
     extractData(): IReportData;
     /** Gets the child entity registered for the specified page definition. */
@@ -160,6 +162,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     getRuleCollection(): RuleCollection;
     /** The number the report is known by -- a citation's number, a crash report's -- for the viewer to show; undefined for a form without one, or before one is given. */
     getReportNumber(): string | undefined;
+    /** The labels of the boxes still waiting for the host's number, on every page, each once; empty when none are. */
+    getUnassignedNumbers(): Array<string>;
     /** Writes on each box what it asks for: its own hint, then its rules' that apply now. Comes back as itself unless a page is new or a conditional rule's condition moved, so most edits only look at the page ids. Called after `initialize`, `addRuleCollection`, `populate`, and every form controller update. */
     hintFields(): this;
     /** Returns a form with its revision advanced by one, for the record an actual save produces. */
@@ -290,6 +294,13 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
 
     public clean(): this {
         return withChanges(this, { snapshot: this.mapper?.extract(this) });
+    }
+
+    public copyAssignedNumbers(from: FormModel<any>): this {
+        return this.changePages((page, pageDefinition) => {
+            const source = from.get<PageCollection>(pageDefinition).findPageById(page.id!);
+            return source ? page.copyAssignedNumbers(source) : page;
+        });
     }
 
     public extractData(): IReportData {
@@ -458,6 +469,10 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return this.ruleCollection;
     }
 
+    public getUnassignedNumbers(): Array<string> {
+        return [...new Set(this.getPages().flatMap(page => page.getUnassignedNumbers()))];
+    }
+
     public hintFields(): this {
         const isNewPage = this.getPages().some(page => !this.hintedPages.has(page.id!));
 
@@ -595,6 +610,19 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     public static getSchema<TSchema extends ISchema>(ctor: Function): TSchema {
         const definition = Entity.resolveDefinition<Definition>(ctor as EntityConstructor<Definition>);
         return Entity.resolveSchema(definition) as TSchema;
+    }
+
+    /** Returns the form with each page changed, or the same form when none changed. */
+    private changePages(change: (page: PageModel, pageDefinition: PageDefinition) => PageModel): this {
+        return this.getChildDefinitions().reduce((form, pageDefinition) => {
+            const collection = form.get<PageCollection>(pageDefinition);
+            const changed = collection.getPages<PageModel>().reduce((pages, page, index) => {
+                const next = change(page, pageDefinition);
+                return next === page ? pages : pages.replace(index, next);
+            }, collection);
+
+            return changed === collection ? form : form.set(pageDefinition, changed);
+        }, this);
     }
 
     /** Every box a conditional hint can go under, by its id, on each page and row its rule is read on, with the texts whose conditions hold. */

@@ -13,6 +13,8 @@ export function fakeForm(members: Partial<FormModel<any>> = {}): FormModel<any> 
         type: "crash",
         version: "1.0",
         getIsDirty: () => false,
+        // a fake has no pages, so no box waits for the host's number
+        getUnassignedNumbers: () => [],
         // a fake holds no hints, so hinting leaves it as it is
         hintFields(this: FormModel<any>) {
             return this;

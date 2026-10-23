@@ -40,6 +40,8 @@ export interface IPageModel extends IPage {
     initialize(): Promise<this>;
     /** Returns the page with a number asked for each blank box the host numbers, in the order it holds them; the first the host can't give ends it, keeping those it gave. */
     assignNumbers(assign: AssignNumber, pageOrdinal: number): Promise<this>;
+    /** Returns the page with each blank box the host numbers filled from the same box on the page given. */
+    copyAssignedNumbers(from: PageModel): this;
     /** Gets the child entity registered for the specified section, or section collection, definition. */
     get<TValue>(definition: PageChildDefinition): TValue;
     /** The numbers the host assigned the page's boxes, for when the page is removed. */
@@ -91,6 +93,10 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
         return page;
     }
 
+    public copyAssignedNumbers(from: PageModel): this {
+        return this.changeSections((section, definition, row) => section.copyAssignedNumbers(from.getRows(definition)[row]));
+    }
+
     public get<TValue>(definition: PageChildDefinition): TValue {
         return super.get<TValue>(definition);
     }
@@ -131,6 +137,12 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
 
     public setName(name: string): this {
         return withChanges(this, { name });
+    }
+
+    /** Returns the page with each section changed, every row of a collection included, or the same page when none changed. */
+    private changeSections(change: (section: SectionModel, definition: PageChildDefinition, row: number) => SectionModel): this {
+        return this.getChildDefinitions().reduce((page, definition) =>
+            page.getRows(definition).reduce((result, section, row) => result.setRow(definition, row, change(section, definition, row)), page), this);
     }
 
     private getFieldsInPage<TField>(fieldDefinition: FieldDefinition<FieldModel<TValueType>>): Array<TField> {

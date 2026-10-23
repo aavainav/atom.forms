@@ -526,6 +526,17 @@ describe("ReportViewerService", () => {
         }
 
         describe("save", () => {
+            /** A report waiting for a number asks again; the save goes ahead whatever the host answers. */
+            it("asks for any number the report is waiting for before it writes, and saves even when none comes", async () => {
+                const { controllers } = await open();
+                const { manager, write } = keeping();
+                const fillNumbers = vi.spyOn(controllers.getFormController(), "fillNumbers").mockResolvedValue(false);
+
+                await createService(catalogItem).save(controllers, manager);
+
+                expect(fillNumbers.mock.invocationCallOrder[0]).toBeLessThan(write.mock.invocationCallOrder[0]);
+            });
+
             it("clears the report as the user left it, once it is written", async () => {
                 const { controllers } = await open();
                 const { clear, manager, write } = keeping();
@@ -609,12 +620,14 @@ describe("ReportViewerService", () => {
 
             it("keeps what was typed while the write was under way, at the revision that was written", async () => {
                 const { controllers, form } = await open();
-                let finish!: () => void;
+                let finish: (() => void) | undefined;
                 const { manager } = host(() => new Promise<void>(resolve => { finish = resolve; }));
 
                 const pending = createService(catalogItem).save(controllers, manager);
+                // the numbers are asked for first, so the write starts a moment later
+                const finishWrite = await vi.waitUntil(() => finish);
                 controllers.getFormController().update({ update: live => live.setStatus("inProgress") });
-                finish();
+                finishWrite();
                 await pending;
 
                 expect(form().status).toBe("inProgress");
