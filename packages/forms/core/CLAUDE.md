@@ -105,7 +105,8 @@ allowed, because that is what a hot reload does.
 Registration is an import side effect, so a controller only exists for managers created after something has imported
 its module. The manager imports the ones in this package for exactly that reason. `Controller` gives each one its
 `key` (from the decorator, on the class itself — a subclass that skips the decorator throws rather than sharing its
-parent's), `onChanged`, a protected `emitChanged()`, and no-op `start()`/`dispose()` to override.
+parent's), `onChanged`, a protected `emitChanged()`, a no-op `start()` and a `dispose()` to override -- an override that
+reports on change calls `super.dispose()`.
 
 Something that happened can be **reported** to whatever observes the manager, in two ways, and the manager relays both
 as its one `onActivity` (which survives the form controller being replaced):
@@ -119,8 +120,22 @@ as its one `onActivity` (which survives the form controller being replaced):
   which `addPage` and `removePage` pass themselves (`{ page, pageOrdinal }`, counting from zero); a package above it
   merges in its own (`@forms/violations` declares `violations-added`).
 
-Core also declares `page-focused` in `IControllerActivityMap`, which `NavigationController` reports itself. Nothing in
-core reads an activity. `@forms/audit` records each one as it comes.
+**Reporting a change, never the first value:** the protected `reportChange(name, value, activity)` emits the activity
+only when `value` differs from the last one seen for `name`. The first value seen is only remembered, since it is how
+the report arrived (the layout the host opened it in, the page it opened on), not something the officer did.
+`forgetChange(name)` drops the last value, so the next is first again -- for when something else already said the
+change. Core reports three activities this way, all in `IControllerActivityMap`:
+
+- `page-focused` (`NavigationController`, named per form, so the first page of a form swapped in is quiet too; a print's
+  `undefined` in between is never passed, so the page coming back after it is quiet);
+- `layout-changed` (`{ from, to }`, `LayoutController.setLayout`; the host's first layout is quiet, every switch after
+  it is reported either way);
+- `step-focused` (`IWizardStepFocus`: the step's title, and for a list's entry the entry's and its step's, by name since
+  ids change every load; reported on the wizard's moves, never on paper, never for a collection's row, and not for the
+  step a switch to the wizard opens on, which `layout-changed` already says).
+
+Nothing in core reads an activity. `@forms/audit` records each one as it comes, and marks these three and its own
+`print-ended` diagnostic.
 
 - **`FormController`** owns the current `FormModel` and is the single path for every edit. It is constructed empty
   like every other controller; `loadForm` seeds it through `load(form)` (which raises nothing and is a no-op once a

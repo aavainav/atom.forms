@@ -14,7 +14,7 @@ const day = 24 * 60 * 60 * 1000;
 const now = Date.now();
 
 /** A record's common part, made by Fry as the author at the time given. */
-const base = (at: number, id: string): IAuditRecordBase => ({ at, by: { id: "fry", name: "Philip J. Fry" }, form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, id, role: "author" });
+const base = (at: number, id: string): IAuditRecordBase => ({ at, by: { id: "fry", name: "Philip J. Fry" }, form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, id, isDiagnostic: false, role: "author" });
 
 /** Mounts the panel over a real controller manager holding the history given, against a real description service. */
 function mount(history: ReadonlyArray<AuditRecord> = []) {
@@ -106,9 +106,10 @@ describe("AuditContents", () => {
         });
     });
 
-    it("never shows what only a debugger wants", () => {
+    /** Diagnostic records are kept for troubleshooting a session, not for a person reading the report. */
+    it("never shows a diagnostic record", () => {
         const { titles, toggle } = mount([
-            { ...base(now - 1000, "r-1"), kind: "page-focused", page: "frontPage", pageOrdinal: 0 },
+            { ...base(now - 1000, "r-1"), isDiagnostic: true, kind: "page-focused", page: "frontPage", pageOrdinal: 0 },
             { ...base(now, "r-2"), kind: "saved" }
         ]);
 

@@ -88,6 +88,8 @@ export interface IAuditRecordBase {
     readonly form: IAuditFormIdentity;
     /** Identifies the record, so a host handed the same one twice can tell. */
     readonly id: string;
+    /** Kept for troubleshooting a session -- where the officer was, how the report was laid out -- rather than read as the report's history; the History panel leaves it out. */
+    readonly isDiagnostic: boolean;
     /** How the user stood to the report when it happened. */
     readonly role: ReportRole;
 }

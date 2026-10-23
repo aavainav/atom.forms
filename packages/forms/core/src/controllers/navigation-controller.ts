@@ -42,8 +42,6 @@ export class NavigationController extends Controller implements INavigationContr
     private _activePage?: Pick<IActivePage, "page" | "pageOrdinal">;
     private _activePageId?: string;
     private _pageIds: ReadonlyArray<string> = [];
-    private _shownFormId?: string;
-    private _shownPageId?: string;
     private _target?: INavigationTarget;
 
     get activePageId(): string | undefined {
@@ -90,17 +88,10 @@ export class NavigationController extends Controller implements INavigationContr
             this.emitChanged();
         }
 
-        // a print takes the tabs away and gives them back, so it is the last page shown that a page has to differ from
-        if (pageId !== undefined && pageId !== this._shownPageId) {
-            // a different form starts over: its first page is the one it opened on, whatever was shown for the last
-            const isFirst = this._shownPageId === undefined || this._shownFormId !== active?.formId;
-            this._shownFormId = active?.formId;
-            this._shownPageId = pageId;
-
-            // the first page is the one the form opened on, which `form-opened` already says
-            if (!isFirst && active) {
-                this.emitActivity({ kind: "page-focused", page: active.page, pageOrdinal: active.pageOrdinal });
-            }
+        // a print takes the tabs away and gives them back, so only a page shown counts; each form is remembered on its
+        // own, so the first page of a different form is the one it opened on, which its opening record says
+        if (pageId !== undefined && active) {
+            this.reportChange(`page:${active.formId ?? ""}`, pageId, { kind: "page-focused", page: active.page, pageOrdinal: active.pageOrdinal });
         }
     }
 
@@ -115,10 +106,9 @@ export class NavigationController extends Controller implements INavigationContr
     }
 
     public dispose(): void {
+        super.dispose();
         this._activePageId = undefined;
         this._pageIds = [];
-        this._shownFormId = undefined;
-        this._shownPageId = undefined;
         this._target = undefined;
     }
 

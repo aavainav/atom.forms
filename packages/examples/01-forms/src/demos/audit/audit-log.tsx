@@ -66,14 +66,17 @@ export default function AuditLog({ description = "Records name the fields touche
                 {shown.length === 0 && <div className="text-muted small">{records.length === 0 ? "Nothing recorded yet." : "Nothing of the kinds shown yet."}</div>}
                 <FListGroup>
                     {shown.map(({ id, record }) => {
-                        // undefined for a kind a person is not shown, which this log, being the host's view, still lists
                         const described = descriptionService.describe(record);
                         const colour = !described ? "light" : described.tone ? toneColours[described.tone] : categoryColours[described.category];
 
                         return (
                             <FListGroupItem key={id}>
                                 <div className="d-flex justify-content-between align-items-center">
-                                    <span className={`badge text-bg-${colour}`}>{record.kind}</span>
+                                    <span>
+                                        <span className={`badge text-bg-${colour}`}>{record.kind}</span>
+                                        {/* the History panel leaves these out; this log, being the host's view, lists them */}
+                                        {record.isDiagnostic && <span className="badge text-bg-light fw-normal ms-1">diagnostic</span>}
+                                    </span>
                                     <span className="text-muted small font-monospace">
                                         {new Date(record.at).toLocaleTimeString()} · {record.form.id.slice(0, 8)}
                                     </span>

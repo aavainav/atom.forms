@@ -1,15 +1,20 @@
+import { FormLayout, IWizardStepFocus } from "./layout-controller";
 import { FormModel } from "../models/form";
 import { DraggableItemType } from "../models/import/draggable-item";
 import { IPagePosition } from "../models/page";
 
 /** Every kind of activity a controller reports on its own, and what each carries. A package adds its own kinds by declaration merging. */
 export interface IControllerActivityMap {
+    /** The report was laid out differently, as the officer switched between the paper form and the wizard. */
+    "layout-changed": { readonly from: FormLayout; readonly to: FormLayout };
     /** A number the host gave a page was released, as the page was removed, and where the page sat. */
     "number-released": IPagePosition & { readonly number: string };
     /** A different page came into view. */
     "page-focused": IPagePosition;
     /** A report was brought forward one edition when it was opened. */
     "report-migrated": { readonly from: string; readonly to: string };
+    /** A different wizard step came into view: the step, and the entry and its step when it is inside a list. */
+    "step-focused": IWizardStepFocus;
 }
 
 /** Every kind of activity that comes with a change to the form, and what each carries. A package adds its own kinds by declaration merging. */

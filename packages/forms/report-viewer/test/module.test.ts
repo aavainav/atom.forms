@@ -112,7 +112,7 @@ describe("the descriptions the viewer adds", () => {
         const service = new ReportViewerService({} as never, new WorkflowService());
         const services = fakeServices([[IAuditDescriptionService, descriptions], [IReportViewerOptionRegistrationService, service], [IReportViewerService, service]]);
         void new ReportViewerModule().configure({ next: async () => { }, services } as never);
-        const base: IAuditRecordBase = { at: 1, form: { id: "form-1", name: "Fake", revision: 0, version: "1.0" }, id: "record-1", role: "author" };
+        const base: IAuditRecordBase = { at: 1, form: { id: "form-1", name: "Fake", revision: 0, version: "1.0" }, id: "record-1", isDiagnostic: false, role: "author" };
 
         expect(descriptions.describe({ ...base, kind: "comment-added", commentId: "c-1", target: "Plate Number" })).toEqual({ category: "review", title: "Commented", detail: "Plate Number" });
         expect(descriptions.describe({ ...base, kind: "comment-resolved", commentId: "c-1", target: "Plate Number" })?.title).toBe("Resolved a comment");

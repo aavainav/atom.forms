@@ -438,4 +438,77 @@ describe("LayoutController", () => {
             expect(layout.instance).toBeUndefined();
         });
     });
+
+    describe("what it reports", () => {
+        /** A report's layout controller, with what its manager relays caught. */
+        async function watched(form?: FormModel<any>) {
+            const { layout, manager } = await setup(form);
+            const reported: Array<unknown> = [];
+            manager.onActivity(args => reported.push(args.activity));
+
+            return { layout, reported };
+        }
+
+        /** The layout the host opens the report in is how it arrived. */
+        it("reports nothing for the first layout, and each switch after it, either way", async () => {
+            const { layout, reported } = await watched();
+
+            layout.setLayout("paper");
+            layout.setLayout("wizard");
+            layout.setLayout("wizard");
+            layout.setLayout("paper");
+
+            expect(reported).toEqual([{ kind: "layout-changed", from: "paper", to: "wizard" }, { kind: "layout-changed", from: "wizard", to: "paper" }]);
+        });
+
+        /** The layout change says where the officer is; the next move is the first step. */
+        it("reports each step moved to in the wizard, but not the one it opens on", async () => {
+            const { layout, reported } = await watched();
+            layout.setLayout("wizard");
+
+            layout.goToStep(1);
+            layout.goToStep(1);
+            layout.goToStep(0);
+
+            expect(reported).toEqual([{ kind: "step-focused", step: "Address" }, { kind: "step-focused", step: "Name" }]);
+        });
+
+        it("reports nothing opening on the wizard, and nothing for steps on paper", async () => {
+            const { layout, reported } = await watched();
+            layout.setLayout("wizard");
+            layout.setLayout("paper");
+            reported.length = 0;
+
+            layout.goToStep(1);
+
+            expect(reported).toEqual([]);
+        });
+
+        it("names an entry and its step, and reports closing it back to its list", async () => {
+            const form = await addCitationPage(await createTestForm());
+            const { layout, reported } = await watched(form);
+            layout.setLayout("wizard");
+            const listIndex = layout.getSteps().findIndex(step => step.kind === "list");
+            const list = layout.getSteps()[listIndex] as IWizardListStep;
+            layout.goToStep(listIndex);
+            reported.length = 0;
+
+            layout.editInstance(list.instances[1].pageId);
+            layout.closeInstance();
+
+            expect(reported).toEqual([
+                { kind: "step-focused", entry: list.instances[1].title, entryStep: list.instances[1].steps[0].title, step: list.title },
+                { kind: "step-focused", step: list.title }
+            ]);
+        });
+
+        it("reports nothing for a row of a collection, which is not a step", async () => {
+            const { layout, reported } = await watched(await createRowsForm());
+            layout.setLayout("wizard");
+
+            layout.goToRow(1);
+
+            expect(reported).toEqual([]);
+        });
+    });
 });

@@ -11,7 +11,7 @@ declare module "@forms/core" {
     }
 }
 
-const base: IAuditRecordBase = { at: 1, form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, id: "record-1", role: "author" };
+const base: IAuditRecordBase = { at: 1, form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, id: "record-1", isDiagnostic: false, role: "author" };
 
 describe("AuditDescriptionService", () => {
     describe("what changed the report", () => {
@@ -87,11 +87,16 @@ describe("AuditDescriptionService", () => {
         expect(service.describe({ ...base, kind: "print-started", layout: "top-down" })).toEqual({ category: "activity", title: "Printed", detail: undefined });
     });
 
-    it("leaves out what only a debugger wants", () => {
+    /** The History panel leaves these out, but a host's own log of them still reads. */
+    it("describes the records kept for troubleshooting", () => {
         const service = new AuditDescriptionService();
 
-        expect(service.describe({ ...base, kind: "page-focused", page: "frontPage", pageOrdinal: 0 })).toBeUndefined();
-        expect(service.describe({ ...base, kind: "print-ended" })).toBeUndefined();
+        expect(service.describe({ ...base, kind: "layout-changed", from: "paper", to: "wizard" })).toEqual({ category: "activity", title: "Switched to the wizard" });
+        expect(service.describe({ ...base, kind: "layout-changed", from: "wizard", to: "paper" })?.title).toBe("Switched to the paper form");
+        expect(service.describe({ ...base, kind: "page-focused", page: "frontPage", pageOrdinal: 0 })).toEqual({ category: "activity", title: "Turned to a page", detail: "Front page 1" });
+        expect(service.describe({ ...base, kind: "print-ended" })).toEqual({ category: "activity", title: "Left the print" });
+        expect(service.describe({ ...base, kind: "step-focused", step: "Vehicle" })).toEqual({ category: "activity", title: "Went to a step", detail: "Vehicle" });
+        expect(service.describe({ ...base, kind: "step-focused", entry: "Violation 2", entryStep: "Charge", step: "Violation" })?.detail).toBe("Violation: Violation 2, Charge");
     });
 
     it("names a kind nobody described in words, as activity, so it still shows", () => {

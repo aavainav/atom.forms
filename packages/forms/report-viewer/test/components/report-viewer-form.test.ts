@@ -24,7 +24,7 @@ import { fakeForm } from "../fixtures/fake-form";
 import { fakeRecognizer } from "../fixtures/fake-recognizer";
 
 const rivera: IActor = { agency: "Riverside Police Department", badgeId: "4471", id: "4471", name: "Sgt. Rivera", rank: "Sergeant" };
-const loadedRecord: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };
+const loadedRecord: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", isDiagnostic: false, kind: "saved", role: "author" };
 const heldComment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "held-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
 
 /** The form the viewer shows: the viewer, the controllers and the audit read only its identity, its mode and what extracting it gives. */

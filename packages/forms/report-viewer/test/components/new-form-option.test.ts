@@ -20,7 +20,7 @@ function formAt(id: string, isDirty: boolean, revision = 0, variants: ReadonlyAr
     });
 }
 
-const previousAudit: AuditRecord = { at: 1, form: { id: "form-2", name: "Fake Form", revision: 0, version: "1.0" }, id: "old-1", kind: "saved", role: "author" };
+const previousAudit: AuditRecord = { at: 1, form: { id: "form-2", name: "Fake Form", revision: 0, version: "1.0" }, id: "old-1", isDiagnostic: false, kind: "saved", role: "author" };
 const previousComment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "old-c", isResolved: false, target: { level: "form" }, text: "Left over." };
 
 const speeding: IReportTemplate = { id: "speeding", title: "Speeding, 15 over" };

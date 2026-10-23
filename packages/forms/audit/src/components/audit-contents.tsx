@@ -80,8 +80,9 @@ export function AuditContents({ controllers, onClose }: IAuditContentsProps): Re
     const history = useControllers(controllers, current => getAuditController(current).history);
     const [shown, setShown] = useState<ReadonlySet<AuditCategory>>(() => new Set(categoryOptions.filter(option => option.isShown).map(option => option.category)));
 
-    // described once per change to the history; what a person is not shown is left out here
+    // described once per change to the history; diagnostic records are for troubleshooting, not for a person reading the report
     const entries = useMemo(() => history
+        .filter(record => !record.isDiagnostic)
         .flatMap((record): Array<IAuditEntry> => {
             const description = descriptionService.describe(record);
             return description ? [{ description, record }] : [];

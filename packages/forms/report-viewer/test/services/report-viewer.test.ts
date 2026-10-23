@@ -264,7 +264,7 @@ describe("ReportViewerService", () => {
         });
 
         it("hands the audit history and the comments the data manager read along with the form", async () => {
-            const audit: ReadonlyArray<AuditRecord> = [{ at: 1, form: { id: "form-0", name: "Fake", revision: 0, version: "1.0" }, id: "a-1", kind: "saved", role: "author" }];
+            const audit: ReadonlyArray<AuditRecord> = [{ at: 1, form: { id: "form-0", name: "Fake", revision: 0, version: "1.0" }, id: "a-1", isDiagnostic: false, kind: "saved", role: "author" }];
             const comments: ReadonlyArray<IReviewComment> = [{ at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." }];
             const service = createService(catalogItem);
 
@@ -355,8 +355,8 @@ describe("ReportViewerService", () => {
 
     describe("getArrival", () => {
         const audit: ReadonlyArray<AuditRecord> = [
-            { at: 1, form: { id: "form-0", name: "Fake", revision: 0, version: "1.0" }, id: "a-1", kind: "saved", role: "author" },
-            { at: 2, form: { id: "form-0", name: "Fake", revision: 0, version: "1.0" }, id: "a-2", kind: "saved", role: "author" }
+            { at: 1, form: { id: "form-0", name: "Fake", revision: 0, version: "1.0" }, id: "a-1", isDiagnostic: false, kind: "saved", role: "author" },
+            { at: 2, form: { id: "form-0", name: "Fake", revision: 0, version: "1.0" }, id: "a-2", isDiagnostic: false, kind: "saved", role: "author" }
         ];
         const comments: ReadonlyArray<IReviewComment> = [{ at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." }];
         const entry: IWorkflowEntry = { at: 5, by: { id: "officer-1", name: "Officer One" }, from: "draft", role: "author", to: "inReview", transition: "submit" };
@@ -441,7 +441,7 @@ describe("ReportViewerService", () => {
     });
 
     describe("opening a form", () => {
-        const held: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake", revision: 0, version: "1.0" }, id: "old-1", kind: "saved", role: "author" };
+        const held: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake", revision: 0, version: "1.0" }, id: "old-1", isDiagnostic: false, kind: "saved", role: "author" };
         const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Left over." };
 
         /** A report in the controllers, as the viewer holds one, and a new one, as loaded, to put in its place. */
@@ -544,7 +544,7 @@ describe("ReportViewerService", () => {
     describe("keeping a report", () => {
         const officer: IActor = { id: "officer-1", name: "Officer One" };
         const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
-        const held: AuditRecord = { at: 1, form: { id: "form-1", name: "Fake", revision: 0, version: "1.0" }, id: "old-1", kind: "saved", role: "author" };
+        const held: AuditRecord = { at: 1, form: { id: "form-1", name: "Fake", revision: 0, version: "1.0" }, id: "old-1", isDiagnostic: false, kind: "saved", role: "author" };
         const noIssues = new RuleIssueCollection();
         let name: string;
 

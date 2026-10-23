@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { AuditRecord } from "../../src/models/audit-record";
 import { AuditService } from "../../src/services/audit";
 
-const record: AuditRecord = { at: 1, form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, id: "record-1", kind: "saved", role: "author" };
+const record: AuditRecord = { at: 1, form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, id: "record-1", isDiagnostic: false, kind: "saved", role: "author" };
 
 describe("AuditService", () => {
     it("hands a record to everyone listening", () => {

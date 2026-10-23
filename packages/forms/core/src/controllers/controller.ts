@@ -37,6 +37,8 @@ export abstract class Controller implements IController {
 
     private readonly _activity: EventEmitter<ControllerActivity>;
     private readonly _changed: EventEmitter<void>;
+    /** The last value seen for each thing reported on change, by name. */
+    private readonly lastSeen = new Map<string, string>();
 
     readonly key: string;
 
@@ -61,7 +63,9 @@ export abstract class Controller implements IController {
         return this._changed.event;
     }
 
+    /** Forgets what it reported on change; a controller that holds more calls this from its own. */
     public dispose(): void {
+        this.lastSeen.clear();
     }
 
     /** Called once after creation, when every other controller is reachable; observe here, raise nothing, as it can run during render. */
@@ -76,5 +80,20 @@ export abstract class Controller implements IController {
     /** Raises `onChanged`. */
     protected emitChanged(): void {
         this._changed.emit();
+    }
+
+    /** Forgets the last value seen for the name, so the next is only remembered: for when something else has already said the change. */
+    protected forgetChange(name: string): void {
+        this.lastSeen.delete(name);
+    }
+
+    /** Reports the activity when the value named differs from the last one seen. The first value seen for a name is only remembered, since it is how the report arrived, not something the officer did. */
+    protected reportChange(name: string, value: string, activity: ControllerActivity): void {
+        const last = this.lastSeen.get(name);
+        this.lastSeen.set(name, value);
+
+        if (last !== undefined && last !== value) {
+            this.emitActivity(activity);
+        }
     }
 }

@@ -1,7 +1,7 @@
 import { IEvent, IEventListener, EventEmitter } from "@common/event-emitter";
 import { IControllerChangedEventArgs, IControllerManager, IPrintController, IRulesController, ISnapshotController, ActivityEventArgs, Controller, ControllerKey, FormModel, RegisterController } from "@forms/core";
 
-import { IAuditFormIdentity, IPresetSkip, AuditRecord, AuditRecordDetail, SessionDiscardReason } from "../models/audit-record";
+import { IAuditFormIdentity, IPresetSkip, AuditRecord, AuditRecordDetail, AuditRecordDetailKind, SessionDiscardReason } from "../models/audit-record";
 import { getChangedPaths } from "../utils/changed-paths";
 
 declare module "@forms/core" {
@@ -16,6 +16,9 @@ export const editQuietPeriod = 1500;
 
 /** The most records held for the next listener while nothing is listening; the oldest are dropped. */
 export const maxPendingRecords = 100;
+
+/** The kinds kept for troubleshooting a session rather than read as the report's history. */
+const diagnosticKinds: ReadonlySet<AuditRecordDetailKind> = new Set(["layout-changed", "page-focused", "print-ended", "step-focused"]);
 
 /** The form being watched, as last seen. */
 interface IWatchedForm {
@@ -358,7 +361,7 @@ export class AuditController extends Controller implements IAuditController {
             return;
         }
 
-        const record: AuditRecord = { ...detail, at: Date.now(), by: this.manager.user, form: this.watched.identity, id: crypto.randomUUID(), role: this.manager.role };
+        const record: AuditRecord = { ...detail, at: Date.now(), by: this.manager.user, form: this.watched.identity, id: crypto.randomUUID(), isDiagnostic: diagnosticKinds.has(detail.kind), role: this.manager.role };
 
         this._session = [...this._session, record];
         this.refresh();

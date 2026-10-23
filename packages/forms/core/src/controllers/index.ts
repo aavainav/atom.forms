@@ -21,7 +21,7 @@ export type { IDictationCommandInfo, IDictationController, IDictationName, IDict
 export type { IDragAndDropController, IDropTarget, IReplaceRecord, ConfirmDropReplace } from "./drag-and-drop-controller";
 export type { IExternalEditorController, IExternalEditorInfo, IExternalEditRequest, OpenExternalEditor } from "./external-editor-controller";
 export type { IFormController, IFormUpdateOptions, IPageBinding, IPageUpdateOptions, ISectionBinding, ISectionCollectionBinding, ISectionCollectionUpdateOptions, ISectionUpdateOptions, ConfirmPageDelete } from "./form-controller";
-export type { ILayoutController, IWizardAddEntry, IWizardInstance, IWizardInstancePosition, IWizardListStep, IWizardLocation, IWizardReviewStep, IWizardSectionStep, FormLayout, WizardStep, WizardStepKind } from "./layout-controller";
+export type { ILayoutController, IWizardAddEntry, IWizardInstance, IWizardInstancePosition, IWizardListStep, IWizardLocation, IWizardReviewStep, IWizardSectionStep, IWizardStepFocus, FormLayout, WizardStep, WizardStepKind } from "./layout-controller";
 export type { IMigrationController } from "./migration-controller";
 export type { IActivePage, INavigationController, INavigationTarget } from "./navigation-controller";
 export type { IPrintController, IPrintState, PrintLayout } from "./print-controller";

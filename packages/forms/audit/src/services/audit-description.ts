@@ -52,9 +52,11 @@ export class AuditDescriptionService implements IAuditDescriptionService {
         this.register("preset-skipped", ({ field, preset, reason }) => ({ category: "activity", title: `Preset ${preset} left a field alone`, detail: `${field}, ${reason}` }));
         this.register("session-discarded", ({ reason }) => ({ category: "activity", title: "Discarded kept work", detail: reason }));
 
-        // what a debugger wants and a person does not
-        this.register("page-focused", () => undefined);
-        this.register("print-ended", () => undefined);
+        // kept for troubleshooting, which the History panel leaves out
+        this.register("layout-changed", ({ to }) => ({ category: "activity", title: to === "wizard" ? "Switched to the wizard" : "Switched to the paper form" }));
+        this.register("page-focused", ({ page, pageOrdinal }) => ({ category: "activity", title: "Turned to a page", detail: this.describePage(page, pageOrdinal) }));
+        this.register("print-ended", () => ({ category: "activity", title: "Left the print" }));
+        this.register("step-focused", ({ entry, entryStep, step }) => ({ category: "activity", title: "Went to a step", detail: entry ? `${step}: ${entry}, ${entryStep ?? ""}` : step }));
     }
 
     describe(record: AuditRecord): IAuditRecordDescription | undefined {

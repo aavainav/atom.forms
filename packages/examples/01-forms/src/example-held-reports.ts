@@ -20,7 +20,7 @@ const minute = 60_000;
 const day = 24 * 60 * minute;
 
 /** What a record of the history says, beside what every record carries. */
-type Detail = AuditRecord extends infer Each ? Each extends AuditRecord ? Omit<Each, "at" | "by" | "form" | "id" | "role"> : never : never;
+type Detail = AuditRecord extends infer Each ? Each extends AuditRecord ? Omit<Each, "at" | "by" | "form" | "id" | "isDiagnostic" | "role"> : never : never;
 
 /** How someone stands to the reports told here: Hermes reviews them, and Fry writes every one. */
 const roleOf = (by: IActor): ReportRole => by === hermes ? "reviewer" : "author";
@@ -54,7 +54,7 @@ function tell(prefix: string, report: IReportIdentity, start: number): IStory {
     const add = (by: IActor, detail: Detail, minutes = 5): AuditRecord => {
         at += minutes * minute;
 
-        const record: AuditRecord = { ...detail, at, by, form: { id: report.id, name: report.name, revision, version: report.version }, id: `${prefix}-${records.length + 1}`, role: roleOf(by) };
+        const record: AuditRecord = { ...detail, at, by, form: { id: report.id, name: report.name, revision, version: report.version }, id: `${prefix}-${records.length + 1}`, isDiagnostic: false, role: roleOf(by) };
         records.push(record);
 
         return record;

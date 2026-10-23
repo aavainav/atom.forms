@@ -95,6 +95,16 @@ export interface IWizardSectionStep {
     readonly title: string;
 }
 
+/** Which wizard step is showing, by name: the step, and for a list's entry, which entry and which of its steps. */
+export interface IWizardStepFocus {
+    /** The entry being filled in, such as "Violation 2"; undefined outside a list's entry. */
+    readonly entry?: string;
+    /** The entry's step showing, such as "Charge"; undefined outside a list's entry. */
+    readonly entryStep?: string;
+    /** The step showing, such as "Vehicle", "Violation" or "Review". */
+    readonly step: string;
+}
+
 export type WizardStep = IWizardListStep | IWizardReviewStep | IWizardSectionStep;
 
 /** The kinds of wizard step: a list of a repeating page's entries, the review, or one section. */
@@ -208,6 +218,7 @@ export class LayoutController extends Controller implements ILayoutController {
             this._instance = undefined;
             this._rowIndex = 0;
             this.emitChanged();
+            this.reportStep();
         }
     }
 
@@ -215,6 +226,7 @@ export class LayoutController extends Controller implements ILayoutController {
         this._instance = { pageId, stepIndex };
         this._rowIndex = 0;
         this.emitChanged();
+        this.reportStep();
     }
 
     getAnswers(steps: ReadonlyArray<IWizardSectionStep>): Array<IWizardAnswer> {
@@ -294,6 +306,7 @@ export class LayoutController extends Controller implements ILayoutController {
             this._isFromReview = false;
             this._rowIndex = 0;
             this.emitChanged();
+            this.reportStep();
         }
     }
 
@@ -342,10 +355,17 @@ export class LayoutController extends Controller implements ILayoutController {
     }
 
     setLayout(layout: FormLayout): void {
+        // the layout the host opens the report in is only remembered: the first value seen
+        this.reportChange("layout", layout, { kind: "layout-changed", from: this._layout, to: layout });
+
         if (layout !== this._layout) {
             this._layout = layout;
+            // the step the new layout opens on is said by the layout change
+            this.forgetChange("step");
             this.emitChanged();
         }
+
+        this.reportStep();
     }
 
     setReviewCardsOpen(keys: ReadonlyArray<string>, isOpen: boolean): void {
@@ -363,6 +383,7 @@ export class LayoutController extends Controller implements ILayoutController {
     }
 
     public dispose(): void {
+        super.dispose();
         this._addEntry = undefined;
         this._focusFieldId = undefined;
         this._instance = undefined;
@@ -371,6 +392,18 @@ export class LayoutController extends Controller implements ILayoutController {
         this._reviewCards = new Map();
         this._rowIndex = 0;
         this._stepIndex = 0;
+    }
+
+    /** The step showing, by name. */
+    private describeStep(): IWizardStepFocus {
+        const step = this.getSteps()[this._stepIndex];
+        const instance = this._instance;
+        const entry = step?.kind === "list" && instance ? step.instances.find(candidate => candidate.pageId === instance.pageId) : undefined;
+
+        return {
+            step: step?.title ?? "",
+            ...(entry && instance ? { entry: entry.title, entryStep: entry.steps[instance.stepIndex]?.title } : {})
+        };
     }
 
     /** What a filled box shows: an option's description, Yes for a ticked box, "Drawing" for a picture, the text as typed; undefined when empty. */
@@ -398,6 +431,14 @@ export class LayoutController extends Controller implements ILayoutController {
         this._rowIndex = location.rowIndex;
         this._stepIndex = location.stepIndex;
         this.emitChanged();
+        this.reportStep();
+    }
+
+    /** Reports a different wizard step coming into view; paper has no steps, and a row of a collection is not one. */
+    private reportStep(): void {
+        if (this._layout === "wizard") {
+            this.reportChange("step", `${this._stepIndex}:${this._instance?.pageId ?? ""}:${this._instance?.stepIndex ?? ""}`, { kind: "step-focused", ...this.describeStep() });
+        }
     }
 
     /** The list of a repeating page's entries: named by the one section that differs between pages, when there is one

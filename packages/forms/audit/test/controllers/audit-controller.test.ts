@@ -95,7 +95,7 @@ describe("AuditController", () => {
         it("records the form being opened, stamped with its identity and the time", () => {
             const { records } = watch();
 
-            expect(records).toEqual([{ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, kind: "form-opened", mode: "editable", role: "viewer", status: "draft" }]);
+            expect(records).toEqual([{ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, isDiagnostic: false, kind: "form-opened", mode: "editable", role: "viewer", status: "draft" }]);
         });
 
         it("stamps every record with how the user stands to the report, as the host set it before loading", () => {
@@ -257,7 +257,7 @@ describe("AuditController", () => {
 
             audit.recordClosed();
 
-            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, isDirty: true, kind: "form-closed", mode: "reviewable", role: "viewer", status: "inReview" });
+            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, isDiagnostic: false, isDirty: true, kind: "form-closed", mode: "reviewable", role: "viewer", status: "inReview" });
         });
 
         it("records edits still pending first", () => {
@@ -329,7 +329,7 @@ describe("AuditController", () => {
 
         it("keeps the history that was loaded for the report when it is opened again", () => {
             const { audit, manager } = watch();
-            const loaded: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };
+            const loaded: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", isDiagnostic: false, kind: "saved", role: "author" };
             audit.load([loaded]);
 
             manager.close();
@@ -368,7 +368,7 @@ describe("AuditController", () => {
 
             edit(manager, { name: "Dana" }, { status: "issued" });
 
-            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, from: "draft", kind: "status-changed", role: "viewer", to: "issued" });
+            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, isDiagnostic: false, from: "draft", kind: "status-changed", role: "viewer", to: "issued" });
         });
 
         it("records the edits made before it first", () => {
@@ -398,7 +398,7 @@ describe("AuditController", () => {
 
             edit(manager, { name: "Dana" }, { history: [submit], status: "inReview" });
 
-            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, from: "draft", kind: "workflow-transition", role: "viewer", to: "inReview", transition: "submit" });
+            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, isDiagnostic: false, from: "draft", kind: "workflow-transition", role: "viewer", to: "inReview", transition: "submit" });
         });
 
         it("records it instead of a change of status, since the transition is what changed it", () => {
@@ -483,7 +483,7 @@ describe("AuditController", () => {
 
             vi.advanceTimersByTime(1);
 
-            expect(records[1]).toEqual({ at: now + editQuietPeriod, id: expect.any(String), fields: ["name"], form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, kind: "fields-edited", role: "viewer" });
+            expect(records[1]).toEqual({ at: now + editQuietPeriod, id: expect.any(String), fields: ["name"], form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, isDiagnostic: false, kind: "fields-edited", role: "viewer" });
         });
 
         it("records a burst of edits as one", () => {
@@ -570,7 +570,7 @@ describe("AuditController", () => {
 
             reasonedEdit(manager, { city: "Aiken", name: "Riley" }, { kind: "dropped", type: "person" });
 
-            expect(records[1]).toEqual({ at: now, id: expect.any(String), fields: ["name"], form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, kind: "dropped", role: "viewer", type: "person" });
+            expect(records[1]).toEqual({ at: now, id: expect.any(String), fields: ["name"], form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, isDiagnostic: false, kind: "dropped", role: "viewer", type: "person" });
         });
 
         it("does not wait out the quiet period", () => {
@@ -620,7 +620,7 @@ describe("AuditController", () => {
 
             reasonedEdit(manager, { name: "Riley" }, { kind: "test-changed", note: "hello" });
 
-            expect(records[1]).toEqual({ at: now, id: expect.any(String), fields: ["name"], form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, kind: "test-changed", note: "hello", role: "viewer" });
+            expect(records[1]).toEqual({ at: now, id: expect.any(String), fields: ["name"], form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, isDiagnostic: false, kind: "test-changed", note: "hello", role: "viewer" });
         });
 
         it("records edits made before it first", () => {
@@ -647,7 +647,19 @@ describe("AuditController", () => {
 
             reporter(manager).report("hello");
 
-            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, kind: "test-reported", note: "hello", role: "viewer" });
+            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, isDiagnostic: false, kind: "test-reported", note: "hello", role: "viewer" });
+        });
+
+        /** Where the officer was is kept for troubleshooting, not as the report's history. */
+        it("marks a page coming into view diagnostic, and what a package reports not", () => {
+            const { manager, records } = watch();
+            const navigation = manager.getNavigationController();
+
+            navigation.setActivePage("page-1", { formId: "form-1", page: "citation", pageOrdinal: 0 });
+            navigation.setActivePage("page-2", { formId: "form-1", page: "citation", pageOrdinal: 1 });
+            reporter(manager).report("hello");
+
+            expect(records.slice(1).map(record => [record.kind, record.isDiagnostic])).toEqual([["page-focused", true], ["test-reported", false]]);
         });
 
         it("attributes it to the user", () => {
@@ -708,12 +720,23 @@ describe("AuditController", () => {
             expect(records.slice(1)).toMatchObject([{ kind: "print-started", layout: "top-down", pageNames: ["citation"] }, { kind: "print-ended" }]);
         });
 
+        /** The print is the report's history; leaving it is only where the officer went next. */
+        it("marks leaving the print diagnostic, and the print itself not", () => {
+            const { manager, records } = watch();
+            const print = manager.getPrintController();
+
+            print.begin({ layout: "top-down", pageNames: ["citation"] });
+            print.end();
+
+            expect(records.slice(1).map(record => [record.kind, record.isDiagnostic])).toEqual([["print-started", false], ["print-ended", true]]);
+        });
+
         it("leaves the page names out when every page prints", () => {
             const { manager, records } = watch();
 
             manager.getPrintController().begin({ layout: "side-by-side" });
 
-            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, kind: "print-started", layout: "side-by-side", role: "viewer" });
+            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, isDiagnostic: false, kind: "print-started", layout: "side-by-side", role: "viewer" });
         });
 
         it("records nothing for ending a print that never began", () => {
@@ -927,8 +950,8 @@ describe("AuditController", () => {
     });
 
     describe("session snapshots", () => {
-        const loaded: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "author" };
-        const raisedBefore: AuditRecord = { at: 2, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "raised-1", kind: "validated", fields: [], issueCount: 0, role: "author" };
+        const loaded: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", isDiagnostic: false, kind: "saved", role: "author" };
+        const raisedBefore: AuditRecord = { at: 2, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "raised-1", isDiagnostic: false, kind: "validated", fields: [], issueCount: 0, role: "author" };
 
         it("keeps the records the session raised", () => {
             const { audit } = watch();
@@ -957,7 +980,7 @@ describe("AuditController", () => {
     });
 
     describe("history", () => {
-        const loaded: AuditRecord = { at: 1, by: { id: "9", name: "Lt. Osei" }, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", kind: "saved", role: "reviewer" };
+        const loaded: AuditRecord = { at: 1, by: { id: "9", name: "Lt. Osei" }, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", isDiagnostic: false, kind: "saved", role: "reviewer" };
 
         it("holds what has been raised, in order", () => {
             const { audit } = watch();

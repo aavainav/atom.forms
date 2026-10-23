@@ -12,7 +12,7 @@ import { INotificationService } from "../../src/services/notification";
 import { IReportBundle, IReportViewerService } from "../../src/services/report-viewer";
 
 const bundle: IReportBundle = {
-    audit: [{ at: 1, form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, id: "a-1", kind: "saved", role: "author" }],
+    audit: [{ at: 1, form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, id: "a-1", isDiagnostic: false, kind: "saved", role: "author" }],
     comments: [{ at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." }],
     data: { name: "Fake Form", status: "draft", type: "none", version: "1.0" },
     exportedAt: 2,

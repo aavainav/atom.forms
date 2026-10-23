@@ -25,14 +25,16 @@ from. Carrying values would mean changing `getChangedPaths` and the record types
 | `fields-edited` | Edits settle for `editQuietPeriod` (1.5s) | Form controller changes, diffed |
 | `dropped` | A drag-and-drop populated fields, as `{ type, fields }` | An `update()` naming what it was, comparing before/after -- see below. Declared by core |
 | `form-closed` | A form stops being shown, as `{ status, mode, isDirty }` -- `isDirty` says whether it still held changes that were never saved. Once for each form opened | The manager closing (the viewer unmounting, or `pagehide`), or another form replacing it in the same manager; see "Closing" below |
-| `page-focused` | A different page comes into view, in any mode: `{ page, pageOrdinal }`. The first page shown is not recorded, since the form's opening record says it, and neither is a page returning after a print, nor the first page of another form loaded into the same manager | Reported by core's `NavigationController` through the manager's `onActivity` |
+| `page-focused` | **Diagnostic.** A different page comes into view, in any mode: `{ page, pageOrdinal }`. The first page shown is not recorded, since the form's opening record says it, and neither is a page returning after a print, nor the first page of another form loaded into the same manager | Reported by core's `NavigationController` through the manager's `onActivity` |
+| `layout-changed` | **Diagnostic.** The officer switched between the paper form and the wizard: `{ from, to }`. The layout the host opened the report in is not recorded | Reported by core's `LayoutController` |
+| `step-focused` | **Diagnostic.** A different wizard step comes into view: `{ step, entry?, entryStep? }`, by title. Not the step a switch to the wizard opens on, nor a collection's row | Reported by core's `LayoutController` |
 | `page-added` / `page-removed` | A page was added to, or removed from, a set of pages: `{ page, pageOrdinal, fields }`, the page definition's name and where the page sits, counting from zero | Same as `dropped`, from `FormController.addPage` / `removePage`. Declared by core |
 | `number-released` | A number the host gave a page was released as the page was removed: `{ number, page, pageOrdinal }`. The number is kept, unlike a field's value, since it names the report rather than describing anyone | Reported by core's `FormController.removePage` through the manager's `onActivity` |
 | `violations-added` | Violations were added from the panel, as `{ codes, fields }` | Same as `dropped`. Declared by `@forms/violations` |
 | `status-changed` | The form's `status` changes while it is open, as `{ from, to }`, **and no transition accounts for it** | Form controller changes, comparing `status` |
 | `workflow-transition` | The form makes a transition of its workflow: `{ transition, from, to, note? }` | Form controller changes, comparing `form.history` |
 | `validated` | The form is validated | Rules controller changing |
-| `print-started` / `print-ended` | The form enters and leaves its print layout | Print controller's `state` |
+| `print-started` / `print-ended` | The form enters and leaves its print layout; `print-ended` is **diagnostic** | Print controller's `state` |
 | `saved` / `save-failed` | A save finishes | **Pushed** by the caller; see below |
 | `session-restored` | A session the host kept was resumed over the report: `{ takenAt, fields }`, when it was kept and the paths it changed | An `update()` naming `session-restored` (declared by the report viewer), its fields from the diff |
 | `session-discarded` | A session the host kept was discarded: `{ takenAt, reason }` (`SessionDiscardReason`), `declined` by the user, `expired` past the host's `maxAge`, or `stale` because the record moved on | **Pushed** by the report viewer, through `recordSessionDiscarded(takenAt, reason)` |
@@ -43,8 +45,12 @@ from. Carrying values would mean changing `getChangedPaths` and the record types
 | `comment-added` / `comment-resolved` / `comment-reopened` | A reviewer comments on the report, or a comment is resolved or reopened: `{ commentId, target }`, the comment's id and where it is, never what it says | Reported by `@forms/review`, through the manager's `onActivity` |
 | Whatever a package reports | A controller calls `emitActivity({ kind, ... })` | The manager's `onActivity`; the package declares the kind by merging into core's `IControllerActivityMap` |
 
-Every record is `{ at, by?, form: { id, name, revision, version }, id, kind, role, … }` (`AuditRecord`). `id` is a uuid stamped
-when the record is raised, so a host handed one twice can tell. `by` is the `IActor` the manager was told is using
+Every record is `{ at, by?, form: { id, name, revision, version }, id, isDiagnostic, kind, role, … }` (`AuditRecord`). `id` is a uuid stamped
+when the record is raised, so a host handed one twice can tell. **`isDiagnostic`** marks a record kept for
+troubleshooting a session -- where the officer was, how the report was laid out -- rather than read as the report's
+history: `layout-changed`, `page-focused`, `print-ended` and `step-focused`, listed once in the controller's
+`diagnosticKinds`. The History panel leaves them out; a host can keep them for a shorter time or leave them out of an
+export. They still have descriptions, so a host's own log of them reads. `by` is the `IActor` the manager was told is using
 the report (`manager.setUser`), and is absent when the host did not say. `role` is how they stand to the report
 (`manager.role`, set with `setRole`), and is always there: `"viewer"` when the host did not say. It is read when a record is raised, so the
 manager is told **before the form is loaded** for the opening record, which is raised as the load creates this
