@@ -4,7 +4,7 @@ import { useForm, IActor, IAvailableTransition, IControllerManager, FButton, FIc
 import { getReviewController, useReviewComments } from "@forms/review";
 import { IWorkflowService } from "@forms/workflow";
 
-import { IModalService, INotificationService, IReportViewerDataManager, IReportViewerService } from "../../services";
+import { IModalService, INotificationService, IReportViewerDataManager, IReportViewerService, ReportNotKeptError } from "../../services";
 import { IValidationService } from "../../services/validation";
 
 interface IWorkflowActionsProps {
@@ -33,6 +33,12 @@ export const WorkflowActions = ({ controllers, dataManager, user }: IWorkflowAct
 
     const notifyFailure = (message: string): void => notificationService.showNotification({ type: "danger", message });
 
+    /** Says why the report wasn't kept: each of the host's errors as it worded them, or the error's own words. */
+    const notifyError = (error: unknown, fallback: string): void => {
+        const messages = error instanceof ReportNotKeptError ? error.errors.map(each => each.message) : [error instanceof Error ? error.message : fallback];
+        messages.forEach(notifyFailure);
+    };
+
     // the author writes the report, and only while its workflow leaves it open to editing; a status that closes it sets it viewable
     const canSave = controllers.role === "author" && form.mode === "editable" && reportViewerService.canSaveForm(form, dataManager);
 
@@ -47,7 +53,7 @@ export const WorkflowActions = ({ controllers, dataManager, user }: IWorkflowAct
             notificationService.showNotification({ type: "success", message: "Report saved." });
         }
         catch (error) {
-            notifyFailure(error instanceof Error ? error.message : "The report could not be saved.");
+            notifyError(error, "The report could not be saved.");
         }
     };
 
@@ -56,7 +62,7 @@ export const WorkflowActions = ({ controllers, dataManager, user }: IWorkflowAct
             await reportViewerService.transition(controllers, id, by, issues, dataManager);
         }
         catch (error) {
-            notifyFailure(error instanceof Error ? error.message : `${transition.title} could not be made.`);
+            notifyError(error, `${transition.title} could not be made.`);
             return;
         }
 

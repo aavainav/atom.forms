@@ -64,8 +64,8 @@ export function PresetsContents({ controllers, dataManager, onClose, onError }: 
     const current = useMemo(() => form.extractData(), [form]);
     const preset = presets.find(entry => entry.id === selected);
     const plan = useMemo(() => preset && presetService.plan(preset, current, form.readOnlyFields, overwrite), [current, form, overwrite, preset, presetService]);
-    // what the save step lists is worked out only while it is showing, since on a large report it runs to hundreds of rows
-    const groups = useMemo(() => isSaving ? presetService.getSavableGroups(current, form.readOnlyFields) : [], [current, form, isSaving, presetService]);
+    // what the save step lists is worked out only while it is showing, since on a large report it runs to hundreds of rows; a number belongs to this report alone, so it is never offered
+    const groups = useMemo(() => isSaving ? presetService.getSavableGroups(form.clearAssignedNumbers().extractData(), form.readOnlyFields) : [], [form, isSaving, presetService]);
     const lists = useMemo(() => isSaving ? presetService.getPageLists(current) : [], [current, isSaving, presetService]);
     // a preset for another variant of the form is listed but cannot be chosen, and says which it is for
     const unavailable = useMemo(() => new Map(presets

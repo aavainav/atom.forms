@@ -269,13 +269,15 @@ export class PresetService implements IPresetService {
 
         // the lock a host preset carries is applied with it
         const populated = await base.populate({ data: { ...plan.data, name: base.name, status: base.status, type: base.type, version: base.version }, readOnlyFields: plan.readOnlyFields });
+        // numbers are the host's: a preset never changes one, and a page it adds starts blank, for the host to number below
+        const kept = populated.clearAssignedNumbers().copyAssignedNumbers(base);
 
         // populate can take a moment on a form that adds pages, and a form edited meanwhile would be written over
         if (controller.form !== base) {
             throw new Error("The report changed while the preset was being applied. Apply it again.");
         }
 
-        controller.update({ update: () => populated, reason: { kind: "preset-applied", preset: preset.id } });
+        controller.update({ update: () => kept, reason: { kind: "preset-applied", preset: preset.id } });
         getAuditController(controllers).recordPresetSkipped(preset.id, plan.skipped);
         // pages it adds take their numbers as any added page does; the banner says if the host can't give them
         await controller.fillNumbers();
@@ -372,7 +374,8 @@ export class PresetService implements IPresetService {
         }
 
         const form = controllers.getFormController().form;
-        const current = form.extractData();
+        // a number belongs to this report alone, so a preset never carries one
+        const current = form.clearAssignedNumbers().extractData();
         const variant = form.getVariant();
         // stamped with the variant it was saved from, since its data holds only that variant's fields
         const saved: IReportPreset = { data: this.toPresetData(current, selected, pageCounts), id: crypto.randomUUID(), isPersonal: true, title, ...(variant ? { variants: [variant] } : {}) };

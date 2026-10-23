@@ -9,7 +9,7 @@ import { IWorkflowService, WorkflowService } from "@forms/workflow";
 import { WorkflowActions } from "../../src/components/workflow/workflow-actions";
 import { IConfirmOptions, IModalService } from "../../src/services/modal";
 import { INotificationService } from "../../src/services/notification";
-import { IReportViewerDataManager, IReportViewerService } from "../../src/services/report-viewer";
+import { IReportViewerDataManager, IReportViewerService, ReportNotKeptError } from "../../src/services/report-viewer";
 import { IValidationService } from "../../src/services/validation";
 import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
@@ -217,6 +217,21 @@ describe("WorkflowActions", () => {
 
             expect(showNotification).toHaveBeenCalledTimes(1);
             expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "The server is down." });
+        });
+
+        it("says each of the host's reasons, as it worded them, when the host didn't keep the report", async () => {
+            const { save, saveButton, showNotification } = await mount();
+            save.mockRejectedValueOnce(new ReportNotKeptError([
+                { kind: "numbers-in-use", message: "Ticket number T-41 has already been used.", numbers: ["T-41"] },
+                { kind: "host", message: "The court is closed that day." }
+            ]));
+
+            await act(async () => saveButton()!.click());
+
+            expect(showNotification.mock.calls.map(([notification]) => notification)).toEqual([
+                { type: "danger", message: "Ticket number T-41 has already been used." },
+                { type: "danger", message: "The court is closed that day." }
+            ]);
         });
 
         it("says the report could not be saved when it fails without a reason", async () => {
@@ -455,6 +470,17 @@ describe("WorkflowActions", () => {
 
                 expect(showNotification).toHaveBeenCalledTimes(1);
                 expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: '"approve" cannot be made while a comment is open.' });
+            });
+
+            it("says the host's reason, and not that it is done, when the host didn't keep the moved report", async () => {
+                const { click, confirm, showNotification, transition } = await mount();
+                transition.mockRejectedValueOnce(new ReportNotKeptError([{ kind: "host", message: "The court is closed that day." }]));
+                click("submit");
+
+                await confirm();
+
+                expect(showNotification).toHaveBeenCalledTimes(1);
+                expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "The court is closed that day." });
             });
 
             it("says it could not be made when the service fails without a reason", async () => {

@@ -693,6 +693,23 @@ describe("PresetService", () => {
                 expect(appliedFirst).toBe(true);
             });
 
+            /** A number belongs to the report; whatever a preset carried for one is dropped, and each page keeps its own. */
+            it("never changes a number the host gave, clearing what the preset wrote and laying the report's own back", async () => {
+                const { controllers, form$ } = open();
+                const base = form$();
+                const kept = presetForm({ agencyCity: "Columbia" });
+                const cleared = Object.assign(presetForm(), { copyAssignedNumbers: vi.fn(() => kept) });
+                const written = presetForm({ agencyCity: "Columbia", agencyName: "Columbia PD" });
+                vi.spyOn(base, "populate").mockResolvedValue(written);
+                const clearAssignedNumbers = vi.spyOn(written, "clearAssignedNumbers").mockReturnValue(cleared);
+
+                await service.apply(controllers, columbia, false);
+
+                expect(clearAssignedNumbers).toHaveBeenCalledWith();
+                expect(cleared.copyAssignedNumbers).toHaveBeenCalledWith(base);
+                expect(form$()).toBe(kept);
+            });
+
             it("makes one change to the report, so it is one step to undo", async () => {
                 const { controllers } = open();
                 const changed = vi.fn();
@@ -797,6 +814,17 @@ describe("PresetService", () => {
             function host(writePreset: (preset: IReportPreset) => Promise<void> = async () => undefined): IReportViewerDataManager<any> {
                 return { read: async () => undefined, writePreset: vi.fn(writePreset) };
             }
+
+            /** A number belongs to this report alone. */
+            it("saves from the report with its numbers cleared, so a preset never carries one", async () => {
+                const { controllers, form$ } = open({ ...answers, ticketNumber: "T-41" });
+                vi.spyOn(form$(), "clearAssignedNumbers").mockReturnValue(presetForm(answers));
+                const manager = host();
+
+                const saved = await service.save(controllers, manager, request(["agencyCity", "ticketNumber"]));
+
+                expect(saved.data).toEqual({ agencyCity: "Columbia" });
+            });
 
             it("hands the host a preset of the user's own, with what was ticked kept by position, and answers with it", async () => {
                 const { controllers } = open(answers);

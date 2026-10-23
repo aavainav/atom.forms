@@ -31,8 +31,10 @@ export function presetForm(answers: Record<string, unknown> = {}, readOnlyFields
         readOnlyFields,
         clean() { return this; },
         extractData: () => ({ ...identity, ...blankFields, ...answers }),
+        // a fake has no pages, so it holds no number the host gave, and no box waits for one
+        clearAssignedNumbers() { return this; },
+        copyAssignedNumbers() { return this; },
         getIsDirty: () => false,
-        // a fake has no pages, so no box waits for the host's number
         getUnassignedNumbers: () => [],
         // a fake holds no hints, so hinting leaves it as it is
         hintFields() { return this; },

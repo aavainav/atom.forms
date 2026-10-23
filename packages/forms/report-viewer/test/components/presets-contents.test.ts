@@ -332,6 +332,19 @@ describe("PresetsContents", () => {
             expect($("#presets-apply-button")).toBeNull();
         });
 
+        /** A number belongs to this report alone. */
+        it("never offers a number the host gave as something to keep", async () => {
+            const form = presetForm({ ...answers, ticketNumber: "T-41" });
+            vi.spyOn(form, "clearAssignedNumbers").mockReturnValue(presetForm(answers));
+            const { $, open } = mount({ form });
+            await open();
+
+            act(() => $<HTMLElement>("#presets-save-button")!.click());
+
+            expect(document.body.textContent).toContain("Agency City");
+            expect(document.body.textContent).not.toContain("Ticket Number");
+        });
+
         it("goes back to the list when the user cancels", async () => {
             const { $, open } = mount({ answers });
             await open();

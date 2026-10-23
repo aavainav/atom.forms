@@ -40,6 +40,11 @@ const demoRoutes: ReadonlyArray<{ readonly description: string; readonly path: s
         title: "Migration"
     },
     {
+        description: "The demo citation with a host whose numbers you control: out of numbers, a number already in use, a save refused with the host's own reason, and a release that fails -- with every call it was asked and the audit beside it.",
+        path: "/demo/numbers",
+        title: "Host Numbers"
+    },
+    {
         description: "Star a violation in the S438's selector and see the value IReportViewerComponent.onPreferencesChanged raises, listed live beside it.",
         path: "/demo/preferences",
         title: "Preferences"

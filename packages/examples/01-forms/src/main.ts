@@ -14,6 +14,7 @@ import { bootstrapper as EventsDemoBootstrapper } from "./demos/events";
 import { bootstrapper as FormModeDemoBootstrapper } from "./demos/form-mode";
 import { bootstrapper as LayoutDemoBootstrapper } from "./demos/layout";
 import { bootstrapper as MigrationDemoBootstrapper } from "./demos/migration";
+import { bootstrapper as NumbersDemoBootstrapper } from "./demos/numbers";
 import { bootstrapper as PreferencesDemoBootstrapper } from "./demos/preferences";
 import { bootstrapper as PresetsDemoBootstrapper } from "./demos/presets";
 import { bootstrapper as ReviewDemoBootstrapper } from "./demos/review";
@@ -37,6 +38,7 @@ await WorkbenchBootstrapper.start({
         HomeBootstrapper,
         LayoutDemoBootstrapper,
         MigrationDemoBootstrapper,
+        NumbersDemoBootstrapper,
         OKParkingFormBootstrapper,
         OKTrafficFormBootstrapper,
         PreferencesDemoBootstrapper,

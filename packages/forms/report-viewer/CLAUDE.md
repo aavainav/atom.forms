@@ -80,9 +80,9 @@ interface IReportViewerDataManager<TData extends object = IReportData> {
     read(reason: ReadReason, template?: string): Promise<IReadDataResult<TData> | undefined>;   // one object in
     readTemplates?(): Promise<ReadonlyArray<IReportTemplate>>;               // what a new report can start from
     releaseNumber?(identity, number, page): Promise<void>;                  // a number whose page the user removed
-    write?(data: IReportData): Promise<void>;                                // the record, on Save
+    write?(data: IReportData): Promise<IWriteResult | void>;                 // the record, on Save; errors for one not kept
     writeAudit?(records: ReadonlyArray<AuditRecord>): Promise<void>;         // the audit records not yet handed over
-    writeBundle?(bundle: IReportBundle): Promise<void>;                      // everything, on Save, in place of write
+    writeBundle?(bundle: IReportBundle): Promise<IWriteResult | void>;       // everything, on Save, in place of write
     writeComments?(comments: ReadonlyArray<IReviewComment>): Promise<void>;  // all the comments, on every change
     readonly preferences?: IUserPreferencesStore;                           // { read(), write(preferences) }: the user's own settings
     readonly snapshots?: ISessionSnapshotStore;                             // { maxAge, read(), write(text), clear(), getKey() }: the report as the user left it, encrypted
@@ -93,7 +93,23 @@ interface IReadDataResult<TData extends object = IReportData> extends IPopulateD
     readonly comments?: ReadonlyArray<IReviewComment>;  // the review comments made on it
     // and, from IPopulateData: data, readOnlyFields?, status?, workflow?
 }
+
+interface IWriteResult {
+    readonly errors?: ReadonlyArray<WriteError>;        // why the host didn't keep the report; none when it did
+}
+
+type WriteError =                                       // each carries the message the officer is told
+    | { kind: "numbers-in-use"; message: string; numbers: ReadonlyArray<string> }   // INumbersInUseError
+    | { kind: "host"; message: string };                                            // IHostWriteError
 ```
+
+- **A host that didn't keep the report answers `errors`; it rejects only when the write itself failed.** Either way
+  nothing moves on: the revision isn't advanced, a workflow move isn't made, the snapshot isn't cleared, and the audit
+  records `save-failed`. `save` and `transition` reject with a `ReportNotKeptError` holding the host's errors (its
+  message is theirs joined), and the toolbar shows each message as the host worded it. For `numbers-in-use` the viewer
+  first clears those numbers (`clearAssignedNumbers(numbers)`) and asks for fresh ones (`fillNumbers`), so the officer
+  sees the new number before trying again; the banner takes over if none comes. A host checks a number is unused when
+  it keeps the report, and says so this way -- the viewer never asks whether a number is fresh.
 
 - **The host stores everything; the viewer stores nothing in the browser.** Records, comments, audit, presets and the
   user's preferences all go through the data manager. `preferences` is one object with both methods, so a host has
@@ -110,9 +126,9 @@ interface IReadDataResult<TData extends object = IReportData> extends IPopulateD
   report has no ticket number yet...") with **Try again**. The blanks are asked for again -- `FormController.fillNumbers`
   -- from Try again, on every save (a refusal doesn't stop the save), and before any workflow move, which doesn't go
   ahead without them.
-  An opened report brings its numbers with it and is never numbered. `releaseNumber` is told each number a removed page
-  held, with the page it was on, once the page is gone; voiding or returning it is the host's. A host template must not
-  carry a number, since only empty boxes are numbered.
+  A report saved before brings its numbers with it and is never numbered on open. `releaseNumber` is told each number a
+  removed page held, with the page it was on, once the page is gone; voiding or returning it is the host's. A host
+  template must not carry a number; the viewer clears any a never-saved report comes with all the same.
 - **`read(reason, template?)` takes only why it is being called** -- `"open"` or `"new"` -- and, for a new one, the
   template the user picked. The host owns its own routing, so a manager closes over whichever record it was built for
   rather than being handed a context to guess from.
@@ -357,6 +373,11 @@ own with `writePreset(preset)` and `deletePreset(id)`, which the panel offers on
 `data` is in the form's own contract, so it can set a field on the report and, in a list of pages such as `persons`
 or `units`, a field on each page: the lists are **paired with the report's by position**, and one longer than the
 report's adds pages. The mapper adds them, from the array's length; it never removes one.
+
+**A preset never carries or changes a number the host gave.** Saving one reads the report with its assigned numbers
+cleared (`clearAssignedNumbers`), so no number is offered or kept; applying one clears whatever the preset wrote into a
+number box and lays each page's own numbers back (`copyAssignedNumbers`, by page id), and a page it adds is numbered by
+the host afterwards (`fillNumbers`).
 
 - **The logic and the actions are a service, and only the panel calls it.** `IPresetService` is registered by the module and public, with
   the types of what it answers (`IPresetPlan`, `ISavableGroup`, `IPageList` and the rest). The panel is the one

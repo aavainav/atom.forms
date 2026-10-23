@@ -6,7 +6,7 @@ import { withChanges, IActor, IFormMapper, IReportData, IRuleIssue, IWorkflowEnt
 import { getReviewController, IReviewComment } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
-import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ISessionSnapshot, ISessionSnapshotStore, ReportViewerService } from "../../src/services/report-viewer";
+import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ISessionSnapshot, ISessionSnapshotStore, IWriteResult, ReportNotKeptError, ReportViewerService, WriteError } from "../../src/services/report-viewer";
 import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
 // plain JSON in place of the cipher, which @common/crypto tests on its own and jsdom can't run
@@ -578,7 +578,7 @@ describe("ReportViewerService", () => {
         const rejected = (form: FormModel<any>): FormModel<any> => form.setStatus("rejected");
 
         /** A host that keeps what it is given, and the spy that says what it was given. */
-        function host(write: (data: IReportData) => Promise<void> = async () => undefined) {
+        function host(write: (data: IReportData) => Promise<IWriteResult | void> = async () => undefined) {
             const spy = vi.fn(write);
             const manager: IReportViewerDataManager<any> = { read: async () => undefined, write: spy };
 
@@ -586,13 +586,79 @@ describe("ReportViewerService", () => {
         }
 
         /** A host that keeps snapshots too, and the spy that says when the one it kept was cleared. */
-        function keeping(write?: (data: IReportData) => Promise<void>, clear: () => Promise<void> = async () => undefined) {
+        function keeping(write?: (data: IReportData) => Promise<IWriteResult | void>, clear: () => Promise<void> = async () => undefined) {
             const { manager, write: written } = host(write);
             const spy = vi.fn(clear);
             const snapshots: ISessionSnapshotStore = { maxAge: Infinity, clear: spy, getKey: async () => ({}) as CryptoKey, read: async () => undefined, write: async () => undefined };
 
             return { clear: spy, manager: { ...manager, snapshots }, write: written };
         }
+
+        describe("a report the host didn't keep", () => {
+            const usedNumber: WriteError = { kind: "numbers-in-use", message: "Ticket number T-41 has already been used.", numbers: ["T-41"] };
+            const courtClosed: WriteError = { kind: "host", message: "The court is closed that day." };
+
+            it("rejects with every error the host gave, keeping the revision and what the user left, and records the failure", async () => {
+                const { controllers, form, kinds } = await open();
+                const { clear, manager } = keeping(async () => ({ errors: [courtClosed] }));
+
+                const failure = await createService(catalogItem).save(controllers, manager).catch((error: unknown) => error);
+
+                expect(failure).toBeInstanceOf(ReportNotKeptError);
+                expect(failure).toMatchObject({ errors: [courtClosed], message: "The court is closed that day." });
+                expect(form().revision ?? 0).toBe(0);
+                expect(clear).not.toHaveBeenCalled();
+                expect(kinds()).toContain("save-failed");
+            });
+
+            it("doesn't make the move", async () => {
+                const { controllers, form } = await open();
+                const { manager } = host(async () => ({ errors: [courtClosed] }));
+
+                await expect(createService(catalogItem).transition(controllers, "submit", officer, noIssues, manager)).rejects.toBeInstanceOf(ReportNotKeptError);
+
+                expect(form().status).toBe("draft");
+            });
+
+            it("clears the numbers in use and asks for fresh ones", async () => {
+                const { controllers } = await open();
+                const formController = controllers.getFormController();
+                const clearAssignedNumbers = vi.spyOn(FormModel.prototype, "clearAssignedNumbers");
+                const fillNumbers = vi.spyOn(formController, "fillNumbers").mockResolvedValue(true);
+                const { manager } = host(async () => ({ errors: [usedNumber, courtClosed] }));
+
+                await createService(catalogItem).save(controllers, manager).catch(() => undefined);
+
+                expect(clearAssignedNumbers).toHaveBeenCalledWith(["T-41"]);
+                expect(fillNumbers.mock.invocationCallOrder.at(-1)).toBeGreaterThan(clearAssignedNumbers.mock.invocationCallOrder.at(-1)!);
+            });
+
+            it("replaces nothing for errors of other kinds", async () => {
+                const { controllers } = await open();
+                const clearAssignedNumbers = vi.spyOn(FormModel.prototype, "clearAssignedNumbers");
+                const { manager } = host(async () => ({ errors: [courtClosed] }));
+
+                await createService(catalogItem).save(controllers, manager).catch(() => undefined);
+
+                expect(clearAssignedNumbers).not.toHaveBeenCalled();
+            });
+
+            it("answers the same for a host that takes the whole bundle", async () => {
+                const { controllers } = await open();
+                const writeBundle = vi.fn(async (): Promise<IWriteResult> => ({ errors: [courtClosed] }));
+
+                await expect(createService(catalogItem).save(controllers, { read: async () => undefined, writeBundle })).rejects.toBeInstanceOf(ReportNotKeptError);
+            });
+
+            it("counts a write that answers no errors as kept", async () => {
+                const { controllers, form } = await open();
+                const { manager } = host(async () => ({ errors: [] }));
+
+                await createService(catalogItem).save(controllers, manager);
+
+                expect(form().revision).toBe(1);
+            });
+        });
 
         describe("save", () => {
             /** A report waiting for a number asks again; the save goes ahead whatever the host answers. */

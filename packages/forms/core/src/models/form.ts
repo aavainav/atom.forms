@@ -42,26 +42,35 @@ export const knownStatuses: Readonly<Record<FormStatus, true>> = { approved: tru
 
 /** A form's hints, sorted when its rules are added: those always shown, by box, and those shown only while their conditions hold. */
 interface IHintPlan {
+    /** The texts each box always shows, by its field definition. */
     readonly always: ReadonlyMap<AnyFieldDefinition, ReadonlyArray<string>>;
+    /** The hints that show only while their rules' conditions hold, checked again as answers change. */
     readonly conditional: ReadonlyArray<IConditionalHint>;
 }
 
 /** A hint shown only while its conditions hold, with the rule whose pages and rows it is read on. */
 interface IConditionalHint {
+    /** The hint itself: its text, the box it goes under and the conditions it shows under. */
     readonly hint: IRuleHint;
+    /** The rule it came from, which says which pages and rows its condition is read on. */
     readonly rule: Rule;
 }
 
 /** A box a conditional hint can go under, and the texts of those whose conditions hold now. */
 interface IConditionalBox {
+    /** The box's field definition. */
     readonly definition: AnyFieldDefinition;
+    /** The box on one page, or one row of a section collection. */
     readonly field: FieldModel<TValueType>;
+    /** The texts of the conditional hints on this box whose conditions hold now. */
     readonly texts: Array<string>;
 }
 
 /** Identifies a form registered with the form catalog. A missing version resolves to the latest. */
 export interface IFormIdentity {
+    /** The form's name in the catalog. */
     readonly name: string;
+    /** The edition of the form; the latest when omitted. */
     readonly version?: string;
 }
 

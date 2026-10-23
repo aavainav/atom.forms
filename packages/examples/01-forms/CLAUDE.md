@@ -26,6 +26,7 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | [src/demos/events/](src/demos/events/) | `/demo/events` — every hook and event the report viewer offers a host, logged as each is raised: the data manager's calls (`log-data-manager.ts`), the handle's `onPreferencesChanged`, the controllers' events, and the services'. Turns on the report-data option. |
 | [src/demos/form-mode/](src/demos/form-mode/) | `/demo/form-mode` — how a form's `FormMode` changes what's on screen: fields disabling, placeholders disappearing, and the watermark each `FormStatus` stamps. |
 | [src/demos/migration/](src/demos/migration/) | `/demo/migration` — demo crash reports saved on Rev. 07/2024 opened on Rev. 10/2026: one in progress, brought forward with a notice; one approved, kept on its own edition; one already current. The page keeps its own store (the sandbox's example data holds 2026-10 records), and a panel shows the record as held beside what the viewer opened, and where each comment went. |
+| [src/demos/numbers/](src/demos/numbers/) | `/demo/numbers` — the demo citation with a host whose numbers the page controls: out of numbers, a number already in use, a save refused with the host's own reason, a save that can't reach the host, and a release that fails. See *The numbers demo* below. |
 | [src/demos/preferences/](src/demos/preferences/) | `/demo/preferences` — `onPreferencesChanged`: star a violation in the S438's selector and the new preferences appear in the log beside it. |
 | [src/demos/presets/](src/demos/presets/) | `/demo/presets` — a form opened in a chosen state beside the presets the host gives for it and a live audit log narrowed to what a preset raises. See *The presets demo* below. |
 | [src/demos/workflow/](src/demos/workflow/) | `/demo/workflow` — a crash report (TR-310) moved from draft to approved by an officer and then a reviewer, and a citation (S438) from draft to issued. See *The workflow demo* below. |
@@ -39,7 +40,7 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | --- | --- | --- |
 | `/` | `HomePage` — the index route | [src/home/home-module.ts](src/home/home-module.ts) |
 | `/ga/utc` · `/ok/parking` · `/ok/traffic` · `/sc/432` · `/sc/s438` · `/sc/tr310` | **one** `FormRoutePage`, resolving its identity from the matched path | [src/forms/forms-module.ts](src/forms/forms-module.ts) |
-| `/demo/audit` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/migration` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/snapshots` · `/demo/workflow` | the demo pages | [src/demos/](src/demos/) |
+| `/demo/audit` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/migration` · `/demo/numbers` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/snapshots` · `/demo/workflow` | the demo pages | [src/demos/](src/demos/) |
 | `*` | `NotFound` | `@forms/workbench` |
 
 Every route is a **child** of the workbench's `"app"` root route, registered through
@@ -163,7 +164,9 @@ is the host's business, so this file is the reference for how a host might, not 
   each time, and what of it to lock, laid **under** the template's own data so a template can still set it. S438 uses it
   for the ticket number, which the form stamps none of: the next in a sequence the host keeps in `sessionStorage`
   (a reset of the record does not rewind it), and locked, since an officer cannot correct a number that was issued.
-  It is the pattern for any value that is the host's to give.
+  It is the pattern for any value that is the host's to give. The demo citation's ticket numbers come the newer way
+  instead, through the data manager's `assignNumber` from the same sequence -- one per charge, and again for each
+  charge added -- which S438 moves to next.
 - **A form with no default template starts as the form makes it** -- today's date and time -- which is the
   form's own default, built in and needing nothing from a host. TR-310 and GA UTC are like that.
 - **The other templates are what the officer chooses between.** S438 has Speeding, 15 over and Failure to stop at a stop
@@ -267,6 +270,25 @@ shows what the store holds -- empty, or a snapshot with its age and how long unt
 - **Sign out** unmounts the viewer, then clears the store in an effect, so a write already due cannot land after the
   clear; signing back in offers nothing.
 - **Start over** clears the record, the snapshot and the log.
+
+## The numbers demo plays out every way a host's numbers can go wrong
+
+[numbers-demo-page.tsx](src/demos/numbers/numbers-demo-page.tsx) opens the demo citation as Fry through the sandbox's
+own data manager, with no record named, so it is the report saved for it or a new one. The manager is wrapped so each
+of the host's answers can be chosen on [numbers-host-panel.tsx](src/demos/numbers/numbers-host-panel.tsx), and every
+call is logged with what it was asked and what it answered:
+
+- **Out of numbers** -- `assignNumber` refuses every time: a new report opens with the banner, Add Page adds a blank
+  charge, Issue stops, and **Try again** fills them once it is turned off.
+- **The next save** -- keeps it, finds a number in use (`numbers-in-use` with the report's numbers, which the viewer
+  replaces), refuses it with the host's own reason (`host`, the message typed in), or can't be reached (a rejected
+  write). It applies to one save, then goes back to keeping it, so the recovery shows.
+- **Releases fail** -- `releaseNumber` rejects, so deleting a charge says the number could not be released.
+
+The panel also lists each number dealt and where it stands (dealt, saved, released, in use), and `AuditLog` beside it
+is narrowed to `number-released`, `saved` and `save-failed`. **Close and reopen** remounts the viewer, as a reload
+would; **Start over** clears the saved report and its snapshot and starts a new one -- the sequence carries on, as a
+real host's does.
 
 ## The workflow demo moves a report once per session
 

@@ -63,12 +63,12 @@ export interface IReportViewerDataManager<TData extends object = IReportData> {
     readTemplates?(): Promise<ReadonlyArray<IReportTemplate>>;
     /** A number the host gave a page the user removed, and the page it was on, for the host to void or return as its rules say. */
     releaseNumber?(identity: Required<IFormIdentity>, number: string, page: IPagePosition): Promise<void>;
-    /** Hands the form's extracted data back to the host when the report is saved, unless the host has a `writeBundle`. A manager with neither leaves the form unsaveable. */
-    write?(data: IReportData): Promise<void>;
+    /** Hands the form's extracted data back to the host when the report is saved, unless the host has a `writeBundle`. Answers `errors` for a report it didn't keep, such as one holding a number already in use, and rejects only when the write itself failed. A manager with neither leaves the form unsaveable. */
+    write?(data: IReportData): Promise<IWriteResult | void>;
     /** Hands the audit records raised since the last write back to the host, after each settled batch of them. Append-only: the host adds them to what it holds, matching by id, and is never handed a record twice once it has taken it. */
     writeAudit?(records: ReadonlyArray<AuditRecord>): Promise<void>;
-    /** Hands the whole report back to the host in one call when it is saved, in place of `write`. For a host that keeps a report as one document. */
-    writeBundle?(bundle: IReportBundle): Promise<void>;
+    /** Hands the whole report back to the host in one call when it is saved, in place of `write`, answering as `write` does. For a host that keeps a report as one document. */
+    writeBundle?(bundle: IReportBundle): Promise<IWriteResult | void>;
     /** Hands the review comments back to the host each time one is added, resolved or reopened, all of them each time. They are review metadata, never part of what `write` receives. */
     writeComments?(comments: ReadonlyArray<IReviewComment>): Promise<void>;
     /** Keeps a preset the user saved from the report, and may refuse by throwing. Without it the panel offers no way to save one. */
@@ -120,6 +120,40 @@ export interface IReadDataResult<TData extends object = IReportData> extends IPo
     readonly audit?: ReadonlyArray<AuditRecord>;
     /** The review comments made on the report. */
     readonly comments?: ReadonlyArray<IReviewComment>;
+}
+
+/** What every write error carries; return a `WriteError`, which names its kind. */
+export interface IWriteError {
+    /** What the officer is told, as the host words it. */
+    readonly message: string;
+}
+
+/** Numbers the host dealt that are already in use: the viewer replaces them before telling the officer. */
+export interface INumbersInUseError extends IWriteError {
+    readonly kind: "numbers-in-use";
+    /** The numbers in use, as the report holds them. */
+    readonly numbers: ReadonlyArray<string>;
+}
+
+/** Anything else the host wants the officer told. */
+export interface IHostWriteError extends IWriteError {
+    readonly kind: "host";
+}
+
+/** Why the host didn't keep the report, by kind. */
+export type WriteError = INumbersInUseError | IHostWriteError;
+
+/** What the host found when it went to keep the report. */
+export interface IWriteResult {
+    /** Why it wasn't kept; empty or omitted when it was. */
+    readonly errors?: ReadonlyArray<WriteError>;
+}
+
+/** The host's answer when it didn't keep the report: every error it gave, worded as it gave them. */
+export class ReportNotKeptError extends Error {
+    constructor(readonly errors: ReadonlyArray<WriteError>) {
+        super(errors.map(error => error.message).join(" "));
+    }
 }
 
 /** Data the user can apply to the report they are writing. */
@@ -520,16 +554,21 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
     private async persist(form: FormModel<any>, controllers: IControllerManager, dataManager?: IReportViewerDataManager<any>): Promise<void> {
         try {
             const data = this.extractData(form);
+            const result = dataManager?.writeBundle
+                ? await dataManager.writeBundle({ ...this.getBundle(form, controllers), data })
+                : await dataManager?.write?.(data);
 
-            if (dataManager?.writeBundle) {
-                await dataManager.writeBundle({ ...this.getBundle(form, controllers), data });
-            }
-            else {
-                await dataManager?.write?.(data);
+            if (result?.errors?.length) {
+                throw new ReportNotKeptError(result.errors);
             }
         }
         catch (error) {
             getAuditController(controllers).recordSaveFailed();
+
+            if (error instanceof ReportNotKeptError) {
+                await this.replaceNumbersInUse(controllers, error.errors);
+            }
+
             throw error instanceof Error ? error : new Error("The report could not be saved.");
         }
 
@@ -537,7 +576,6 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         await dataManager?.snapshots?.clear().catch(() => undefined);
     }
 
-    /** Moves each comment on a field to where that field lives now; one on a field a step dropped, or above field level, stays as it was made, so review names it where it was. */
     /** Reads and opens the report as the user left it; one that can't be opened answers "unreadable", not nothing. */
     private async readSnapshot(store?: ISessionSnapshotStore): Promise<ISessionSnapshot | "unreadable" | undefined> {
         try {
@@ -548,6 +586,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         }
     }
 
+    /** Moves each comment on a field to where that field lives now; one on a field a step dropped, or above field level, stays as it was made, so review names it where it was. */
     private relocateComments(comments: ReadonlyArray<IReviewComment>, migration: IMigrationController): ReadonlyArray<IReviewComment> {
         if (!migration.isMigrated) {
             return comments;
@@ -561,6 +600,18 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
             const moved = migration.relocate(comment.target);
             return moved ? { ...comment, target: { ...moved, level: "field" } } : comment;
         });
+    }
+
+    /** Clears the numbers the host found in use and asks for fresh ones; a box it can't fill is left to the banner. */
+    private async replaceNumbersInUse(controllers: IControllerManager, errors: ReadonlyArray<WriteError>): Promise<void> {
+        const numbers = errors.flatMap(error => error.kind === "numbers-in-use" ? error.numbers : []);
+
+        if (numbers.length > 0) {
+            const formController = controllers.getFormController();
+
+            formController.update({ update: form => form.clearAssignedNumbers(numbers) });
+            await formController.fillNumbers();
+        }
     }
 
     /** The edition a report opens on: a finished one stays on the edition it was saved on, anything else opens on the edition asked for. */
