@@ -67,6 +67,8 @@ export function getAuditController(controllers: IControllerManager): IAuditContr
 /** Records what the form, rules and print controllers report, and any other controller's activity; edits are found by diffing the mapper's extract. */
 @RegisterController("audit", { eager: true })
 export class AuditController extends Controller implements IAuditController {
+    protected readonly initialState = {};
+
     private _history: ReadonlyArray<AuditRecord> = [];
     private _loaded: ReadonlyArray<AuditRecord> = [];
     private _session: ReadonlyArray<AuditRecord> = [];
@@ -238,7 +240,7 @@ export class AuditController extends Controller implements IAuditController {
             case ControllerKey.form:
                 this.observeForm();
                 break;
-            case ControllerKey.print:
+            case IPrintController.key:
                 this.observePrint(event.controller as IPrintController);
                 break;
             case ControllerKey.rules:

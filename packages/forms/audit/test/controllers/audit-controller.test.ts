@@ -54,6 +54,8 @@ declare module "@forms/core" {
 
 @RegisterController("audit-test-reporter")
 class ReporterController extends Controller {
+    protected readonly initialState = {};
+
     public report(note: string): void {
         this.emitActivity({ kind: "test-reported", note });
     }

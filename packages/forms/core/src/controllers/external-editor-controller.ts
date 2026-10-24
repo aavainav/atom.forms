@@ -38,6 +38,8 @@ export interface IExternalEditorController extends IController {
 /** Holds the host's opener for external fields, and which editors it has. */
 @RegisterController(ControllerKey.externalEditor)
 export class ExternalEditorController extends Controller implements IExternalEditorController {
+    protected readonly initialState = {};
+
     private readonly open?: OpenExternalEditor;
     private _editors: ReadonlyArray<IExternalEditorInfo> = [];
 

@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { Controller, ControllerConstructor, ControllerKey } from "../../src/controllers/controller";
+import { createController, IController, Controller, ControllerConstructor, ControllerKey } from "../../src/controllers/controller";
 import { ActivityEventArgs, ControllerActivity } from "../../src/controllers/controller-activity";
 import { IControllerChangedEventArgs, IControllerManager, ControllerManager } from "../../src/controllers/controller-manager";
 import { ControllerRegistry, RegisterController } from "../../src/controllers/controller-registry";
 import { IFormController } from "../../src/controllers/form-controller";
+import { IPrintController } from "../../src/controllers/print-controller";
 import { createTestForm } from "../fixtures/citation-form";
 
 /** Each fixture controller has its own key, since the registry is static; the manager's calls are logged in order. */
@@ -19,6 +20,8 @@ declare module "../../src/controllers/controller-activity" {
 
 @RegisterController("test-echo")
 class EchoController extends Controller {
+    protected readonly initialState = {};
+
     /** Hands back the manager the controller was created with, which the base class keeps protected. */
     getManager(): IControllerManager {
         return this.manager;
@@ -43,6 +46,8 @@ class EchoController extends Controller {
 
 @RegisterController("test-lazy")
 class LazyController extends Controller {
+    protected readonly initialState = {};
+
     constructor(manager: IControllerManager) {
         super(manager);
         log.push("create lazy");
@@ -55,6 +60,8 @@ class LazyController extends Controller {
 
 @RegisterController("test-eager", { eager: true })
 class EagerController extends Controller {
+    protected readonly initialState = {};
+
     starts = 0;
     startedWith?: string;
 
@@ -70,10 +77,42 @@ class EagerController extends Controller {
     }
 }
 
+/** What the counter controller holds. */
+interface ICounterState {
+    readonly count: number;
+    readonly label?: string;
+}
+
+/** A controller found by token, whose state the tests change directly. */
+interface ICounterController extends IController {
+    /** The state as it stands, which the base class keeps protected. */
+    readonly state: Readonly<ICounterState>;
+
+    change(changes: Partial<ICounterState>): void;
+}
+
+const ICounterController = createController<ICounterController>("test-counter");
+
+@RegisterController(ICounterController)
+class CounterController extends Controller<ICounterState> implements ICounterController {
+    protected readonly initialState: ICounterState = { count: 0 };
+
+    get state(): Readonly<ICounterState> {
+        return this.current;
+    }
+
+    change(changes: Partial<ICounterState>): void {
+        this.setState(changes);
+    }
+}
+
 /** Makes a fresh class named `Reloadable` on each call, the way a hot reload hands a module's class over again. */
 function reloadable(): ControllerConstructor {
-    return class Reloadable extends Controller { };
+    return class Reloadable extends Controller { protected readonly initialState = {}; };
 }
+
+/** The keys of the controllers this package owns, keyed or by token. */
+const ownedKeys = [...Object.values(ControllerKey), IPrintController.key];
 
 beforeEach(() => {
     log.length = 0;
@@ -93,8 +132,13 @@ describe("RegisterController", () => {
         expect(ControllerRegistry.getEager().map(registration => registration.ctor)).toContain(EagerController);
     });
 
+    it("registers a controller under its token's key", () => {
+        expect(ControllerRegistry.get(ICounterController.key)?.ctor).toBe(CounterController);
+        expect(CounterController.key).toBe("test-counter");
+    });
+
     it("registers the controllers this package owns under their keys", () => {
-        for (const key of Object.values(ControllerKey)) {
+        for (const key of ownedKeys) {
             expect(ControllerRegistry.get(key)?.key).toBe(key);
         }
     });
@@ -104,13 +148,13 @@ describe("RegisterController", () => {
         const manager = new ControllerManager();
         manager.loadForm(await createTestForm());
 
-        for (const key of Object.values(ControllerKey)) {
+        for (const key of ownedKeys) {
             expect(manager.getController(key).key).toBe(key);
         }
     });
 
     it("throws when a different controller already holds the key", () => {
-        class Impostor extends Controller { }
+        class Impostor extends Controller { protected readonly initialState = {}; }
 
         expect(() => RegisterController("test-echo")(Impostor)).toThrowError(/already registered under the key 'test-echo'/);
     });
@@ -161,7 +205,7 @@ describe("Controller", () => {
     });
 
     it("refuses to be created without a key", () => {
-        class Unregistered extends Controller { }
+        class Unregistered extends Controller { protected readonly initialState = {}; }
 
         expect(() => new Unregistered(new ControllerManager())).toThrowError(/Unregistered has no key/);
     });
@@ -171,6 +215,58 @@ describe("Controller", () => {
         class Child extends EchoController { }
 
         expect(() => new Child(new ControllerManager())).toThrowError(/Child has no key/);
+    });
+
+    it("is found by its token, the same controller as by its key", () => {
+        const manager = new ControllerManager();
+        const controller = manager.getController(ICounterController);
+
+        expect(controller).toBeInstanceOf(CounterController);
+        expect(manager.getController(ICounterController.key)).toBe(controller);
+    });
+
+    describe("setState", () => {
+        it("starts from its initial state, frozen", () => {
+            const controller = new ControllerManager().getController(ICounterController);
+
+            expect(controller.state).toEqual({ count: 0 });
+            expect(Object.isFrozen(controller.state)).toBe(true);
+        });
+
+        it("lays the changes over the state and raises onChanged once", () => {
+            const controller = new ControllerManager().getController(ICounterController);
+            let raised = 0;
+            controller.onChanged(() => { raised += 1; });
+
+            controller.change({ count: 2, label: "two" });
+
+            expect(controller.state).toEqual({ count: 2, label: "two" });
+            expect(Object.isFrozen(controller.state)).toBe(true);
+            expect(raised).toBe(1);
+        });
+
+        it("keeps the same state and raises nothing when no change differs", () => {
+            const controller = new ControllerManager().getController(ICounterController);
+            controller.change({ count: 1 });
+            const before = controller.state;
+            let raised = 0;
+            controller.onChanged(() => { raised += 1; });
+
+            controller.change({ count: 1 });
+            controller.change({});
+
+            expect(controller.state).toBe(before);
+            expect(raised).toBe(0);
+        });
+
+        it("goes back to its initial state when disposed", () => {
+            const controller = new ControllerManager().getController(ICounterController);
+            controller.change({ count: 3 });
+
+            controller.dispose();
+
+            expect(controller.state).toEqual({ count: 0 });
+        });
     });
 });
 

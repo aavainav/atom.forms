@@ -55,6 +55,8 @@ export interface IDragAndDropController extends IController {
 /** Relays drag signals, holds the policy asked before a drop replaces a record, and the dropzones mounted on the form; subscribers remove their own listeners. */
 @RegisterController(ControllerKey.dragAndDrop)
 export class DragAndDropController extends Controller implements IDragAndDropController {
+    protected readonly initialState = {};
+
     private readonly _dragStart = new EventEmitter<IDraggableItem>(`${this.key}:drag-start`);
     private readonly _dragEnd = new EventEmitter<void>(`${this.key}:drag-end`);
     private readonly confirm?: ConfirmDropReplace;

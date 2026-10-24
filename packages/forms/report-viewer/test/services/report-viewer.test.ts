@@ -548,8 +548,14 @@ describe("ReportViewerService", () => {
         const noIssues = new RuleIssueCollection();
         let name: string;
 
+        /** Edits the report as typing in a box does: what it extracts moves, on a new form, since a form never changes. */
+        const type = (controllers: ControllerManager, typed: string): void => {
+            name = typed;
+            controllers.getFormController().update({ update: form => withChanges(form, {}) });
+        };
+
         beforeEach(() => {
-            // what the form extracts moves with `name`, so a test makes the form dirty by changing it
+            // what the form extracts moves with `name`, so a test makes the form dirty by typing (`type`)
             name = "Fake";
             WorkflowFakeForm.mapper = { extract: () => record(name), populate: async form => form };
             vi.spyOn(Date, "now").mockReturnValue(1_700_000_000_000);
@@ -735,7 +741,7 @@ describe("ReportViewerService", () => {
 
             it("puts the saved form in the controllers, a revision on and clean", async () => {
                 const { controllers, form } = await open();
-                name = "Typed";
+                type(controllers, "Typed");
                 expect(form().getIsDirty()).toBe(true);
 
                 await createService(catalogItem).save(controllers, host().manager);
@@ -843,7 +849,7 @@ describe("ReportViewerService", () => {
 
             it("leaves the form clean, since what it holds is what was saved", async () => {
                 const { controllers, form } = await open();
-                name = "Typed";
+                type(controllers, "Typed");
                 expect(form().getIsDirty()).toBe(true);
 
                 await createService(catalogItem).transition(controllers, "submit", officer, noIssues, host().manager);

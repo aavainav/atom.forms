@@ -1,4 +1,5 @@
-import { ControllerConstructor } from "./controller";
+import { IController, IControllerToken, Controller, ControllerConstructor } from "./controller";
+import { IControllerManager } from "./controller-manager";
 
 /** Options for registering a controller. */
 export interface IRegisterControllerOptions {
@@ -16,9 +17,11 @@ export interface IControllerRegistration {
     readonly key: string;
 }
 
-/** Registers a `Controller` class under `key`; the manager constructs it with itself alone. */
-export function RegisterController(key: string, options?: IRegisterControllerOptions) {
-    return function <T extends ControllerConstructor>(target: T): void {
+/** Registers a `Controller` class under its token's key; the manager constructs it with itself alone. The class must implement the token's interface. A plain key is accepted until every controller has a token. */
+export function RegisterController<TController extends IController>(token: IControllerToken<TController> | string, options?: IRegisterControllerOptions) {
+    const key = typeof token === "string" ? token : token.key;
+
+    return function (target: new (manager: IControllerManager) => Controller<object> & TController): void {
         ControllerRegistry.register(key, target, options);
 
         // defined on the class itself, which is what `Controller` checks, so a subclass never inherits its parent's key

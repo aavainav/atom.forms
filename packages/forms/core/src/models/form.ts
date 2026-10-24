@@ -66,6 +66,14 @@ interface IConditionalBox {
     readonly texts: Array<string>;
 }
 
+/** A form's answer to whether it is dirty, kept with the form it was worked out for. */
+interface IDirtyCheck {
+    /** The form the answer is for. */
+    readonly form: FormModel<any>;
+    /** Whether its data differs from the snapshot. */
+    readonly isDirty: boolean;
+}
+
 /** Identifies a form registered with the form catalog. A missing version resolves to the latest. */
 export interface IFormIdentity {
     /** The form's name in the catalog. */
@@ -227,11 +235,13 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
 
     public readonly ruleCollection: RuleCollection = new RuleCollection([]);
 
+    private dirtyCheck?: IDirtyCheck;
     private readonly hintedPages: ReadonlySet<string> = new Set<string>();
     private readonly hintPlan: IHintPlan = { always: new Map(), conditional: [] };
     private readonly lockedPageSets: ReadonlySet<string> = new Set<string>();
     private readonly lockedSections: ReadonlySet<string> = new Set<string>();
-    private readonly snapshot?: TData;
+    /** The data as it stood at the last `clean()`, serialized once there rather than on every check. */
+    private readonly snapshot?: string;
 
     public async initialize(): Promise<this> {
         let form = this;
@@ -306,7 +316,11 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     public clean(): this {
-        return withChanges(this, { snapshot: this.mapper?.extract(this) });
+        const cleaned = withChanges(this, { snapshot: this.mapper && JSON.stringify(this.mapper.extract(this)) });
+        // just cleaned, so clean by definition: nothing to work out for the form a save puts in
+        cleaned.dirtyCheck = { form: cleaned, isDirty: false };
+
+        return cleaned;
     }
 
     public clearAssignedNumbers(numbers?: ReadonlyArray<string>): this {
@@ -409,7 +423,12 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     public getIsDirty(): boolean {
-        return !!this.mapper && !!this.snapshot && JSON.stringify(this.mapper.extract(this)) !== JSON.stringify(this.snapshot);
+        // the form never changes, so it is worked out once; a copy of the form carries this along, so it names the form it is for
+        if (this.dirtyCheck?.form !== this) {
+            this.dirtyCheck = { form: this, isDirty: !!this.mapper && this.snapshot !== undefined && JSON.stringify(this.mapper.extract(this)) !== this.snapshot };
+        }
+
+        return this.dirtyCheck.isDirty;
     }
 
     public getIsNew(): boolean {

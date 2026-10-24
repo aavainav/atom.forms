@@ -39,6 +39,8 @@ export interface INavigationController extends ISnapshotController<"navigation">
 
 @RegisterController(ControllerKey.navigation)
 export class NavigationController extends Controller implements INavigationController {
+    protected readonly initialState = {};
+
     private _activePage?: Pick<IActivePage, "page" | "pageOrdinal">;
     private _activePageId?: string;
     private _pageIds: ReadonlyArray<string> = [];

@@ -1,4 +1,4 @@
-import { IController, Controller, ControllerKey } from "./controller";
+import { createController, IController, Controller } from "./controller";
 import { RegisterController } from "./controller-registry";
 
 /** The arrangement the pages being printed are laid out in: beside one another on a sheet, or one beneath the next. */
@@ -25,28 +25,29 @@ export interface IPrintController extends IController {
     end(): void;
 }
 
-@RegisterController(ControllerKey.print)
-export class PrintController extends Controller implements IPrintController {
-    private _state?: IPrintState;
+/** Names the print controller. */
+export const IPrintController = createController<IPrintController>("print");
+
+/** What the print controller holds. */
+interface IPrintControllerState {
+    /** The print in progress, or undefined when there is none. */
+    readonly state?: IPrintState;
+}
+
+@RegisterController(IPrintController)
+export class PrintController extends Controller<IPrintControllerState> implements IPrintController {
+    protected readonly initialState: IPrintControllerState = {};
 
     get state(): IPrintState | undefined {
-        return this._state;
+        return this.current.state;
     }
 
     public begin(state: IPrintState): void {
-        // stored by reference, since it is useSyncExternalStore's snapshot
-        this._state = state;
-        this.emitChanged();
+        // kept by reference, since it is useSyncExternalStore's snapshot
+        this.setState({ state });
     }
 
     public end(): void {
-        if (this._state) {
-            this._state = undefined;
-            this.emitChanged();
-        }
-    }
-
-    public dispose(): void {
-        this._state = undefined;
+        this.setState({ state: undefined });
     }
 }

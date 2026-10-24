@@ -92,10 +92,15 @@ assume -- and which the audit stamps on every record and the report viewer reads
 template and as the variant the user picked, if they did. The audit reads it as it opens the form to say which, so it too is set before the
 form is loaded; it names the form it is about, and is ignored for any other.
 
-Every controller extends the abstract `Controller` and is declared with `@RegisterController(key, { eager? })`, which
-puts a **descriptor** — the key and the class — in the static `ControllerRegistry` when the class's module loads. The
-registry holds no controllers: each manager constructs its own, lazily, the first time a key is asked for
-(`getController(key)` or one of the typed `getXController()` accessors), always as `new ctor(manager)` followed by
+Every controller is named by a **token**, made with `createController<IFooController>("foo")` and exported beside its
+class under the interface's own name, the way a shrub service token is (`export const IFooController = ...`). The token
+carries the key, and its never-set `controller?` member carries the interface, so `getController(IFooController)` comes
+back typed. The class is declared with `@RegisterController(IFooController, { eager? })`, which requires the class to
+implement the token's interface and puts a **descriptor** — the key and the class — in the static `ControllerRegistry`
+when the class's module loads. Importing the token therefore registers the class. Only print and panel have tokens so
+far; the rest still register under a `ControllerKey` string, which `RegisterController` and `getController` accept
+until they move over. The registry holds no controllers: each manager constructs its own, lazily, the first time it
+is asked for (`getController(token)` or one of the typed `getXController()` accessors), always as `new ctor(manager)` followed by
 `start()`. A controller that needs another asks the manager for it, and does so in `start()` rather than the
 constructor, since the manager cannot yet be asked for anything mid-construction. `eager: true` creates it when a form
 is loaded instead, for a controller that observes the others and would otherwise miss what happened before it was
@@ -105,8 +110,15 @@ allowed, because that is what a hot reload does.
 Registration is an import side effect, so a controller only exists for managers created after something has imported
 its module. The manager imports the ones in this package for exactly that reason. `Controller` gives each one its
 `key` (from the decorator, on the class itself — a subclass that skips the decorator throws rather than sharing its
-parent's), `onChanged`, a protected `emitChanged()`, a no-op `start()` and a `dispose()` to override -- an override that
-reports on change calls `super.dispose()`.
+parent's), `onChanged`, a protected `emitChanged()`, a no-op `start()` and a `dispose()` to override -- an override
+calls `super.dispose()`.
+
+A controller's **state** is one object, `Controller<TState>`. It declares `protected readonly initialState: TState`
+(required by the base), reads the state through the protected `current` (frozen, and the same object until something
+changes), and changes it only with `setState(changes)`, which lays the changes over the state and, when any of them
+differs (`Object.is`), replaces it and raises `onChanged` once. The base `dispose()` puts the state back to
+`initialState`. Print and panel hold their state this way; the others still keep private fields behind an empty
+`initialState` until they are converted. Host policies a controller is given belong in its state too.
 
 Something that happened can be **reported** to whatever observes the manager, in two ways, and the manager relays both
 as its one `onActivity` (which survives the form controller being replaced):
@@ -698,13 +710,15 @@ way; a date carrying a value keeps rendering as `type="date"` so it still shows 
 **Add a field type**: new `FieldModel` subclass in `src/models/`, export it from `index.ts`. Override `getIsEmpty`
 if the type's default should read as empty.
 
-**Add a controller**: a class extending `Controller` in `src/controllers/`, decorated `@RegisterController(key)` (add
-`{ eager: true }` if it observes the others). Give it a key in `ControllerKey` if this package owns it, and an
-interface extending `IController` beside it. Do no work in the constructor; read other controllers through
-`this.manager` in `start()`, and call `this.emitChanged()` when its state changes. Add a side-effect import for its
-module to `controller-manager.ts` and a typed `getXController()` accessor if callers will want one. A controller from
-another package needs none of that: it imports `Controller` and `RegisterController` from `@forms/core`, picks its own
-key, and offers a typed accessor wrapping `manager.getController<T>(key)`.
+**Add a controller**: in `src/controllers/`, an interface extending `IController`, its token beside it
+(`export const IFooController = createController<IFooController>("foo")`), a state interface, and a class extending
+`Controller<IFooControllerState>` decorated `@RegisterController(IFooController)` (add `{ eager: true }` if it observes
+the others). Give it an `initialState`, read its state through `this.current`, and change it only with `setState`. Do
+no work in the constructor; read other controllers through `this.manager` in `start()`. Add a side-effect import for
+its module to `controller-manager.ts` and a typed `getXController()` accessor if callers will want one. A controller
+from another package does the same with `createController`, `Controller` and `RegisterController` from `@forms/core`,
+and its callers use `manager.getController(IFooController)`. A controller keeping a session snapshot gives its token
+the same key as its `IControllerSnapshotMap` entry.
 
 **Add a validation rule**: subclass `FieldRule` (single field) or `Rule` (anything else) in
 `src/validation/rules/`, give it a `static readonly ruleName` -- kebab case ending in `-rule`, the same as its file (`required-field-rule`) --

@@ -15,6 +15,8 @@ declare module "../../src/controllers/controller-snapshot" {
 /** Keeps a count, which it hands back when there is one. */
 @RegisterController("test-kept")
 class KeptController extends Controller implements ISnapshotController<"test-kept"> {
+    protected readonly initialState = {};
+
     count?: number;
 
     restore(count: number): void {
@@ -28,7 +30,7 @@ class KeptController extends Controller implements ISnapshotController<"test-kep
 
 /** Keeps nothing of a snapshot. */
 @RegisterController("test-unkept")
-class UnkeptController extends Controller { }
+class UnkeptController extends Controller { protected readonly initialState = {}; }
 
 describe("session snapshots", () => {
     it("tells a controller that keeps part of a snapshot from one that does not", () => {

@@ -138,6 +138,8 @@ const numberWords: Readonly<Record<string, number>> = {
 /** Holds the host's recognizer for the report, where dictation goes, and what it has heard. */
 @RegisterController(ControllerKey.dictation)
 export class DictationController extends Controller implements IDictationController {
+    protected readonly initialState = {};
+
     private helpOpener?: () => void;
     private listeners: Array<IEventListener> = [];
     private navigationListener?: IEventListener;

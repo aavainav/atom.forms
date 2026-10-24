@@ -67,6 +67,8 @@ function getTargetNames(target: Exclude<ReviewTarget, { readonly level: "form" }
 /** Holds the comments made on the report's form, and finds where in it a control or a comment belongs. */
 @RegisterController("review")
 export class ReviewController extends Controller implements IReviewController {
+    protected readonly initialState = {};
+
     private _comments: ReadonlyArray<IReviewComment> = [];
 
     get canComment(): boolean {

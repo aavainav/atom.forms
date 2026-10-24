@@ -31,6 +31,8 @@ export interface IRulesController extends IController {
 /** Manages a form's rules and issues, reading the form through the manager each time. */
 @RegisterController(ControllerKey.rules)
 export class RulesController extends Controller implements IRulesController {
+    protected readonly initialState = {};
+
     public checkedAt: number | undefined = undefined;
     public issueCollection: RuleIssueCollection = new RuleIssueCollection();
 

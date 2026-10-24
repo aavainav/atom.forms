@@ -1,4 +1,4 @@
-export { Controller, ControllerKey } from "./controller";
+export { createController, Controller, ControllerKey } from "./controller";
 export { ControllerManager } from "./controller-manager";
 export { RegisterController } from "./controller-registry";
 export { isSnapshotController } from "./controller-snapshot";
@@ -9,10 +9,10 @@ export { FormController, PageChangeBlockedError } from "./form-controller";
 export { LayoutController } from "./layout-controller";
 export { MigrationController } from "./migration-controller";
 export { NavigationController } from "./navigation-controller";
-export { PrintController } from "./print-controller";
+export { IPrintController, PrintController } from "./print-controller";
 export { RulesController } from "./rules-controller";
 
-export type { IController, ControllerConstructor } from "./controller";
+export type { IController, IControllerToken, ControllerConstructor } from "./controller";
 export type { IControllerActivityMap, IFormActivityEventArgs, IFormActivityMap, ActivityEventArgs, ControllerActivity, FormActivity } from "./controller-activity";
 export type { IControllerChangedEventArgs, IControllerManager } from "./controller-manager";
 export type { IRegisterControllerOptions } from "./controller-registry";
@@ -24,5 +24,5 @@ export type { IFormController, IFormUpdateOptions, IPageBinding, IPageUpdateOpti
 export type { ILayoutController, IWizardAddEntry, IWizardInstance, IWizardInstancePosition, IWizardListStep, IWizardLocation, IWizardReviewStep, IWizardSectionStep, IWizardStepFocus, FormLayout, WizardStep, WizardStepKind } from "./layout-controller";
 export type { IMigrationController } from "./migration-controller";
 export type { IActivePage, INavigationController, INavigationTarget } from "./navigation-controller";
-export type { IPrintController, IPrintState, PrintLayout } from "./print-controller";
+export type { IPrintState, PrintLayout } from "./print-controller";
 export type { IRulesController } from "./rules-controller";

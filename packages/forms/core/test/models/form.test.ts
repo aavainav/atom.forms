@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { IFormMapper } from "../../src/mapping/form-mapper";
 import { FieldModel, TValueType } from "../../src/models/field";
 import { PageCollection } from "../../src/models/page-collection";
 import { DefinitionFactory, defineFields } from "../../src/models/definition-factory";
@@ -14,6 +15,7 @@ import { RequiredFieldRule } from "../../src/validation/rules/required-field-rul
 import { RuleCollection } from "../../src/validation/rule-collection";
 import { RuleIssueCollection } from "../../src/validation/rule-issue-collection";
 import { RuleIssueSeverity } from "../../src/validation/rule-issue";
+import { withChanges } from "../../src/utils/clone";
 import {
     addCitationPage,
     chargeFields,
@@ -442,6 +444,59 @@ describe("FormModel", () => {
 
             expect(form.getIsNew()).toBe(true);
             expect(form.incrementRevision().getIsNew()).toBe(false);
+        });
+    });
+
+    describe("getIsDirty", () => {
+        /** The test citation with a mapper publishing the violator's first name, its extracts counted. */
+        async function mapped() {
+            const extract = vi.fn((form: FormModel<any>) => ({ firstName: getFieldValue(form, violatorSection, violatorFields.firstName, 0).getValue() }));
+            const mapper: IFormMapper<FormModel<any>, any> = { extract, populate: populated => populated };
+
+            return { extract, form: withChanges(await createTestForm(), { mapper }).clean() };
+        }
+
+        it("is clean once cleaned, and dirty after an edit", async () => {
+            const { form } = await mapped();
+
+            expect(form.getIsDirty()).toBe(false);
+            expect(setFieldValue(form, violatorSection, violatorFields.firstName, "Dana").getIsDirty()).toBe(true);
+        });
+
+        /** A form that was just cleaned holds what it was snapshotted from. */
+        it("answers a freshly cleaned form without extracting it again", async () => {
+            const { extract, form } = await mapped();
+            extract.mockClear();
+
+            form.getIsDirty();
+
+            expect(extract).not.toHaveBeenCalled();
+        });
+
+        it("extracts a form once, however often it is asked", async () => {
+            const { extract, form } = await mapped();
+            const edited = setFieldValue(form, violatorSection, violatorFields.firstName, "Dana");
+            extract.mockClear();
+
+            edited.getIsDirty();
+            edited.getIsDirty();
+
+            expect(extract).toHaveBeenCalledOnce();
+        });
+
+        /** Each edit copies the form, the answer worked out for the last one included. */
+        it("works a copied form out afresh, never reusing the answer of the form it came from", async () => {
+            const { form } = await mapped();
+            const edited = setFieldValue(form, violatorSection, violatorFields.firstName, "Dana");
+            expect(edited.getIsDirty()).toBe(true);
+
+            expect(setFieldValue(edited, violatorSection, violatorFields.firstName, "").getIsDirty()).toBe(false);
+        });
+
+        it("is never dirty without a mapper", async () => {
+            const form = (await createTestForm()).clean();
+
+            expect(setFieldValue(form, violatorSection, violatorFields.firstName, "Dana").getIsDirty()).toBe(false);
         });
     });
 

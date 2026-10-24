@@ -22,6 +22,8 @@ export interface IMigrationController extends IController {
 /** Holds the steps the form ran to bring the open report forward, so what points at fields can follow them and the officer can be told. */
 @RegisterController(ControllerKey.migration)
 export class MigrationController extends Controller implements IMigrationController {
+    protected readonly initialState = {};
+
     private applied: ReadonlyArray<IFormMigration> = [];
     private _from?: string;
     private loaded?: IMigrationResult;

@@ -12,7 +12,6 @@ export const ControllerKey = {
     form: "form",
     migration: "migration",
     navigation: "navigation",
-    print: "print",
     rules: "rules"
 } as const;
 
@@ -27,18 +26,35 @@ export interface IController {
     dispose(): void;
 }
 
-/** A controller class as a manager constructs it: with the manager itself and nothing else. */
-export type ControllerConstructor = new (manager: IControllerManager) => Controller;
+/** Names a controller, the way a shrub service token names a service: the key it is registered and found under, and the interface it is reached by. */
+export interface IControllerToken<TController extends IController> {
+    /** The key the controller is registered under. */
+    readonly key: string;
+    /** Never set, as on a shrub service token; it carries the interface, so a lookup by the token comes back typed. */
+    readonly controller?: TController;
+}
 
-/** The base of every controller: keyed by `@RegisterController`, constructed with the manager alone; read other controllers in `start`, not the constructor. */
-export abstract class Controller implements IController {
+/** A controller class as a manager constructs it: with the manager itself and nothing else. */
+export type ControllerConstructor = new (manager: IControllerManager) => Controller<object>;
+
+/** Creates the token naming a controller; declare it beside the controller's class, so importing the token registers the class. */
+export function createController<TController extends IController>(key: string): IControllerToken<TController> {
+    return { key };
+}
+
+/** The base of every controller: keyed by `@RegisterController`, constructed with the manager alone; read other controllers in `start`, not the constructor. Its state is one frozen object, changed only through `setState`. */
+export abstract class Controller<TState extends object = object> implements IController {
     /** The key the class was registered under. Defined on the class itself by `RegisterController`, so a subclass never inherits its parent's. */
     declare static readonly key: string;
 
     private readonly _activity: EventEmitter<ControllerActivity>;
     private readonly _changed: EventEmitter<void>;
+    private _current?: Readonly<TState>;
     /** The last value seen for each thing reported on change, by name. */
     private readonly lastSeen = new Map<string, string>();
+
+    /** What the controller holds before anything changes it, and again once it is disposed. */
+    protected abstract readonly initialState: TState;
 
     readonly key: string;
 
@@ -63,8 +79,15 @@ export abstract class Controller implements IController {
         return this._changed.event;
     }
 
-    /** Forgets what it reported on change; a controller that holds more calls this from its own. */
+    /** The state as it stands: frozen, and the same object until `setState` changes something. */
+    protected get current(): Readonly<TState> {
+        this._current ??= Object.freeze({ ...this.initialState });
+        return this._current;
+    }
+
+    /** Resets the state and forgets what it reported on change; a controller that holds more calls this from its own. */
     public dispose(): void {
+        this._current = undefined;
         this.lastSeen.clear();
     }
 
@@ -94,6 +117,19 @@ export abstract class Controller implements IController {
 
         if (last !== undefined && last !== value) {
             this.emitActivity(activity);
+        }
+    }
+
+    /** The one way a controller changes its state: when any change differs, the state is replaced and `onChanged` raised once. */
+    protected setState(changes: Partial<TState>): void {
+        const current = this.current;
+
+        for (const key in changes) {
+            if (!Object.is(current[key], changes[key])) {
+                this._current = Object.freeze({ ...current, ...changes });
+                this.emitChanged();
+                return;
+            }
         }
     }
 }

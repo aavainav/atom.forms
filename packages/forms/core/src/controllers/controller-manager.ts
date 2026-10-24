@@ -1,6 +1,6 @@
 import { EventEmitter, IEvent, IEventListener } from "@common/event-emitter";
 
-import { IController, ControllerKey } from "./controller";
+import { IController, IControllerToken, ControllerKey } from "./controller";
 import { ActivityEventArgs } from "./controller-activity";
 import { ControllerRegistry } from "./controller-registry";
 import { isSnapshotController, ControllerSnapshots, IControllerSnapshotMap } from "./controller-snapshot";
@@ -66,7 +66,9 @@ export interface IControllerManager {
     /** Gets the form controller, which owns the form model. The caller asserts the form type. */
     getFormController<TForm extends FormModel<any> = FormModel<any>>(): IFormController<TForm>;
 
-    /** Gets the controller registered under `key`, creating it on first ask; throws when none is registered. */
+    /** Gets the controller the token names, typed as its interface, creating it on first ask; throws when none is registered. */
+    getController<TController extends IController>(token: IControllerToken<TController>): TController;
+    /** Gets the controller registered under `key`; tokens replace this once every controller has one. */
     getController<TController extends IController>(key: string): TController;
     /** Gets the controller that sends what an officer says to the report's boxes. */
     getDictationController(): IDictationController;
@@ -218,7 +220,10 @@ export class ControllerManager implements IControllerManager {
         return controller;
     }
 
-    public getController<TController extends IController>(key: string): TController {
+    public getController<TController extends IController>(token: IControllerToken<TController>): TController;
+    public getController<TController extends IController>(key: string): TController;
+    public getController<TController extends IController>(tokenOrKey: IControllerToken<TController> | string): TController {
+        const key = typeof tokenOrKey === "string" ? tokenOrKey : tokenOrKey.key;
         let item = this.controllers.get(key);
 
         if (!item) {
@@ -267,7 +272,7 @@ export class ControllerManager implements IControllerManager {
     }
 
     public getPrintController(): IPrintController {
-        return this.getController<IPrintController>(ControllerKey.print);
+        return this.getController(IPrintController);
     }
 
     public getRulesController(ruleCollection?: RuleCollection): IRulesController {

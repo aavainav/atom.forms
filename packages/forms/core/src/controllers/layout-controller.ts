@@ -161,6 +161,8 @@ export interface ILayoutController extends IController {
 /** Holds a report's layout, and the wizard's step. */
 @RegisterController(ControllerKey.layout)
 export class LayoutController extends Controller implements ILayoutController {
+    protected readonly initialState = {};
+
     private _addEntry?: IWizardAddEntry;
     private _focusFieldId?: string;
     private _instance?: IWizardInstancePosition;

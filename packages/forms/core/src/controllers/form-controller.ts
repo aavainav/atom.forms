@@ -305,6 +305,8 @@ class PageBinding<TPage extends PageModel> implements IPageBinding<TPage> {
 
 @RegisterController(ControllerKey.form)
 export class FormController<TForm extends FormModel<any> = FormModel<any>> extends Controller implements IFormController<TForm> {
+    protected readonly initialState = {};
+
     public readonly locator: IFieldLocator = new FieldLocator(() => this.form);
 
     private readonly bindings: Map<string, IPageBinding<any>> = new Map<string, IPageBinding<any>>();
