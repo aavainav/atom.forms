@@ -1,6 +1,6 @@
-import { IController, Controller, ControllerKey } from "./controller";
+import { createController, IController, Controller } from "./controller";
 import { RegisterController } from "./controller-registry";
-import { INavigationTarget } from "./navigation-controller";
+import { INavigationController, INavigationTarget } from "./navigation-controller";
 
 import { FieldModel, TValueType } from "../models/field";
 import { FieldDefinition } from "../models/field-definition";
@@ -158,8 +158,11 @@ export interface ILayoutController extends IController {
     showTarget(target: INavigationTarget): void;
 }
 
+/** Names the layout controller. */
+export const ILayoutController = createController<ILayoutController>("layout");
+
 /** Holds a report's layout, and the wizard's step. */
-@RegisterController(ControllerKey.layout)
+@RegisterController(ILayoutController)
 export class LayoutController extends Controller implements ILayoutController {
     protected readonly initialState = {};
 
@@ -260,7 +263,7 @@ export class LayoutController extends Controller implements ILayoutController {
         const listed = new Set<PageDefinition>();
         const steps: Array<WizardStep> = [];
 
-        for (const pageId of this.manager.getNavigationController().pageIds) {
+        for (const pageId of this.manager.getController(INavigationController).pageIds) {
             const definition = pages.find(page => page.id === pageId)?.getDefinition<PageDefinition>();
 
             if (!definition || listed.has(definition)) {

@@ -1,6 +1,6 @@
 import React from "react";
 
-import { FGrid, FIcon, FListGroupItem, IControllerManager, IRuleIssue, RuleIssueSeverity } from "@forms/core";
+import { INavigationController, FGrid, FIcon, FListGroupItem, IControllerManager, IRuleIssue, RuleIssueSeverity } from "@forms/core";
 
 interface IValidationErrorEntryProps {
     /** The controllers belonging to the form this issue is for, so the entry can navigate to its field. */
@@ -23,7 +23,7 @@ export const ValidationErrorEntry = ({ controllers, issue }: IValidationErrorEnt
         const pageId = controllers.getFormController().form.getPageIdForIssue(issue);
 
         if (pageId && issue.field.id) {
-            controllers.getNavigationController().goTo({ pageId, fieldId: issue.field.id });
+            controllers.getController(INavigationController).goTo({ pageId, fieldId: issue.field.id });
         }
     };
 

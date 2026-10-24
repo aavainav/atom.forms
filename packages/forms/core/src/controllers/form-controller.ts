@@ -1,4 +1,4 @@
-import { IController, Controller, ControllerKey } from "./controller";
+import { createController, IController, Controller } from "./controller";
 import { IFormActivityEventArgs, FormActivity } from "./controller-activity";
 import { RegisterController } from "./controller-registry";
 
@@ -132,6 +132,9 @@ export interface IFormController<TForm extends FormModel<any> = FormModel<any>> 
     /** Replaces the form with the result of the update; returning the form unchanged raises nothing. */
     update(options: IFormUpdateOptions<TForm>): void;
 }
+
+/** Names the form controller. */
+export const IFormController = createController<IFormController>("form");
 
 class SectionBinding<TSection extends SectionModel> implements ISectionBinding<TSection> {
     constructor(private readonly page: IPageBinding<PageModel>, readonly sectionDefinition: SectionDefinition<TSection>) {
@@ -303,7 +306,7 @@ class PageBinding<TPage extends PageModel> implements IPageBinding<TPage> {
     }
 }
 
-@RegisterController(ControllerKey.form)
+@RegisterController(IFormController)
 export class FormController<TForm extends FormModel<any> = FormModel<any>> extends Controller implements IFormController<TForm> {
     protected readonly initialState = {};
 

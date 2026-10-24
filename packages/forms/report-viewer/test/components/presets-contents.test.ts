@@ -2,7 +2,7 @@ import { act, createElement, useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { getAuditController } from "@forms/audit";
+import { IAuditController } from "@forms/audit";
 import { ControllerManager, FOffCanvas, FormModel } from "@forms/core";
 
 import { PresetsContents } from "../../src/components/panel/presets-contents";
@@ -63,7 +63,7 @@ function mount({ answers, dataManager, form = presetForm(answers), presets = [co
     const choose = (id: string): void => { act(() => byId(`preset-${id}`)!.click()); };
     const apply = async (): Promise<void> => { await act(async () => { $("#presets-apply-button")!.click(); }); await settle(); };
     const form$ = (): FormModel<any> => controllers.getFormController().form;
-    const kinds = (): Array<string> => getAuditController(controllers).session.map(record => record.kind);
+    const kinds = (): Array<string> => controllers.getController(IAuditController).session.map(record => record.kind);
 
     return { $, apply, byId, choose, controllers, form$, kinds, manager, onError, open, readPresets, selector, settle, showConfirmModal };
 }
@@ -402,7 +402,7 @@ describe("PresetsContents", () => {
 
             expect(onError).toHaveBeenCalledWith("Presets may not hold a person's name.");
             expect($("#preset-title")).not.toBeNull();
-            expect(getAuditController(controllers).session.map(record => record.kind)).not.toContain("preset-saved");
+            expect(controllers.getController(IAuditController).session.map(record => record.kind)).not.toContain("preset-saved");
         });
     });
 

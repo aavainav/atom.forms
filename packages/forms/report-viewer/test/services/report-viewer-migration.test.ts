@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ActivityEventArgs, ControllerManager, IFieldLocation } from "@forms/core";
-import { getReviewController, IReviewComment } from "@forms/review";
+import { IMigrationController, ActivityEventArgs, ControllerManager, IFieldLocation } from "@forms/core";
+import { IReviewComment, IReviewController } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
 import { IInitialForm, ReportViewerService } from "../../src/services/report-viewer";
@@ -29,7 +29,7 @@ function open(initialForm: IInitialForm) {
     controllers.onActivity(args => activity.push(args.activity));
     service.restoreHistory(controllers, initialForm);
 
-    return { activity, comments: getReviewController(controllers).comments, migration: controllers.getMigrationController() };
+    return { activity, comments: controllers.getController(IReviewController).comments, migration: controllers.getController(IMigrationController) };
 }
 
 describe("ReportViewerService, opening a report saved on an earlier edition", () => {

@@ -1,4 +1,4 @@
-import { IController, Controller, ControllerKey } from "./controller";
+import { createController, IController, Controller } from "./controller";
 import { RegisterController } from "./controller-registry";
 import { FormModel } from "../models/form";
 import { RuleCollection } from "../validation/rule-collection";
@@ -28,8 +28,11 @@ export interface IRulesController extends IController {
     validate(): void;
 }
 
+/** Names the rules controller. */
+export const IRulesController = createController<IRulesController>("rules");
+
 /** Manages a form's rules and issues, reading the form through the manager each time. */
-@RegisterController(ControllerKey.rules)
+@RegisterController(IRulesController)
 export class RulesController extends Controller implements IRulesController {
     protected readonly initialState = {};
 

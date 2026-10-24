@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef } from "react";
 import { sealJson } from "@common/crypto";
 import { useService } from "@common/react";
-import { getAuditController, SessionDiscardReason } from "@forms/audit";
-import { IControllerManager, ControllerKey } from "@forms/core";
+import { IAuditController, SessionDiscardReason } from "@forms/audit";
+import { IControllerManager, IFormController } from "@forms/core";
 
 import { IInitialForm, IModalService, INotificationService, IReportViewerDataManager, IReportViewerService, ISessionSnapshot } from "../services";
 
@@ -112,7 +112,7 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
         };
 
         const discard = async (snapshot: ISessionSnapshot, reason: SessionDiscardReason): Promise<void> => {
-            getAuditController(controllers).recordSessionDiscarded(snapshot.takenAt, reason);
+            controllers.getController(IAuditController).recordSessionDiscarded(snapshot.takenAt, reason);
             await store.clear();
         };
 
@@ -129,7 +129,7 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
 
         // only an edit schedules one: focus, pages and panels change often, and a snapshot is there for unsaved edits
         const changed = controllers.onControllerChanged(({ key }) => {
-            if (key === ControllerKey.form) {
+            if (key === IFormController.key) {
                 schedule();
             }
         });

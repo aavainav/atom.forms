@@ -1,4 +1,4 @@
-import { Controller, ControllerKey } from "./controller";
+import { createController, Controller } from "./controller";
 import { RegisterController } from "./controller-registry";
 import { ISnapshotController } from "./controller-snapshot";
 
@@ -37,7 +37,10 @@ export interface INavigationController extends ISnapshotController<"navigation">
     setPageIds(pageIds: ReadonlyArray<string>): void;
 }
 
-@RegisterController(ControllerKey.navigation)
+/** Names the navigation controller; its key matches its snapshot's, "navigation". */
+export const INavigationController = createController<INavigationController>("navigation");
+
+@RegisterController(INavigationController)
 export class NavigationController extends Controller implements INavigationController {
     protected readonly initialState = {};
 

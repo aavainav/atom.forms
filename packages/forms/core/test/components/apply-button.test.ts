@@ -5,7 +5,8 @@ import { mount as mountElement } from "@common/testing";
 
 import FApplyButton from "../../src/components/apply-button/apply-button";
 import { ControllerManager } from "../../src/controllers/controller-manager";
-import { IDropTarget } from "../../src/controllers/drag-and-drop-controller";
+import { IDragAndDropController, IDropTarget } from "../../src/controllers/drag-and-drop-controller";
+import { INavigationController } from "../../src/controllers/navigation-controller";
 import { IDraggableItem } from "../../src/models/import/draggable-item";
 
 const person: IDraggableItem = { id: "person-1", type: "person", data: { firstName: "Dana", lastName: "Reyes" } };
@@ -18,8 +19,8 @@ function target(id: string, title: string, overrides: Partial<IDropTarget> = {})
 /** Mounts the button for the item over a form showing page-1, with the given dropzones registered. */
 function mount(targets: ReadonlyArray<IDropTarget>, disabled = false) {
     const controllers = new ControllerManager();
-    controllers.getNavigationController().setActivePage("page-1");
-    targets.forEach(entry => controllers.getDragAndDropController().registerTarget(entry));
+    controllers.getController(INavigationController).setActivePage("page-1");
+    targets.forEach(entry => controllers.getController(IDragAndDropController).registerTarget(entry));
 
     const { container } = mountElement(createElement(FApplyButton, { controllers, disabled, item: person }));
 

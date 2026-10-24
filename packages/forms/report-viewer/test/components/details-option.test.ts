@@ -4,7 +4,7 @@ import { mount as mountElement } from "@common/testing";
 import { ControllerManager } from "@forms/core";
 
 import { DetailsOption } from "../../src/components/options/details-option";
-import { getPanelController } from "../../src/controllers/panel-controller";
+import { IPanelController } from "../../src/controllers/panel-controller";
 import { fakeForm } from "../fixtures/fake-form";
 
 describe("DetailsOption", () => {
@@ -15,10 +15,10 @@ describe("DetailsOption", () => {
         const button = () => container.querySelector<HTMLButtonElement>("#details-button")!;
 
         act(() => button().click());
-        expect(getPanelController(controllers).open).toBe("details");
+        expect(controllers.getController(IPanelController).open).toBe("details");
 
         act(() => button().click());
-        expect(getPanelController(controllers).open).toBeUndefined();
+        expect(controllers.getController(IPanelController).open).toBeUndefined();
     });
 
     it("opens its tooltip where it is told", () => {

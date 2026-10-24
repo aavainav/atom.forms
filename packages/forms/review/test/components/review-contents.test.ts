@@ -1,6 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount } from "@common/testing";
+import { INavigationController } from "@forms/core";
 
 import { ReviewContents } from "../../src/components/review-contents";
 import { ReviewThread } from "../../src/components/review-thread";
@@ -61,7 +62,7 @@ describe("ReviewContents", () => {
 
         click(findButton(container, "Person > Person details > First name"));
 
-        expect(controllers.getNavigationController().target).toEqual({ fieldId: "field-1", pageId: "page-1" });
+        expect(controllers.getController(INavigationController).target).toEqual({ fieldId: "field-1", pageId: "page-1" });
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 

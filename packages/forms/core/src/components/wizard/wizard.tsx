@@ -1,7 +1,7 @@
 import React from "react";
 
 import { IControllerManager } from "../../controllers/controller-manager";
-import { WizardStep } from "../../controllers/layout-controller";
+import { ILayoutController, WizardStep } from "../../controllers/layout-controller";
 import { useControllers } from "../../hooks/use-controllers";
 import { useForm } from "../../hooks/use-form";
 import { PageChangeBlocker } from "../../models/form";
@@ -34,18 +34,18 @@ const sameSteps = (previous: ReadonlyArray<WizardStep>, next: ReadonlyArray<Wiza
 /** The wizard layout: the report a section at a time, with Back and Next; a repeating page is a list of entries to fill in one at a time. */
 export default function FWizard({ controllers, renderPage }: IFWizardProps): React.JSX.Element | null {
     const formController = controllers.getFormController();
-    const layout = controllers.getLayoutController();
+    const layout = controllers.getController(ILayoutController);
 
-    const addEntry = useControllers(controllers, current => current.getLayoutController().addEntry);
-    const focusFieldId = useControllers(controllers, current => current.getLayoutController().focusFieldId);
+    const addEntry = useControllers(controllers, current => current.getController(ILayoutController).addEntry);
+    const focusFieldId = useControllers(controllers, current => current.getController(ILayoutController).focusFieldId);
     const form = useForm(formController);
-    const instance = useControllers(controllers, current => current.getLayoutController().instance);
-    const isFromReview = useControllers(controllers, current => current.getLayoutController().isFromReview);
+    const instance = useControllers(controllers, current => current.getController(ILayoutController).instance);
+    const isFromReview = useControllers(controllers, current => current.getController(ILayoutController).isFromReview);
     const issues = useControllers(controllers, current => current.getRulesController().getIssueCollection());
-    const reviewCards = useControllers(controllers, current => current.getLayoutController().reviewCards);
-    const rowIndex = useControllers(controllers, current => current.getLayoutController().rowIndex);
-    const stepIndex = useControllers(controllers, current => current.getLayoutController().stepIndex);
-    const steps = useControllers(controllers, current => current.getLayoutController().getSteps(), sameSteps);
+    const reviewCards = useControllers(controllers, current => current.getController(ILayoutController).reviewCards);
+    const rowIndex = useControllers(controllers, current => current.getController(ILayoutController).rowIndex);
+    const stepIndex = useControllers(controllers, current => current.getController(ILayoutController).stepIndex);
+    const steps = useControllers(controllers, current => current.getController(ILayoutController).getSteps(), sameSteps);
 
     const index = Math.min(stepIndex, steps.length - 1);
     const step = steps[index];

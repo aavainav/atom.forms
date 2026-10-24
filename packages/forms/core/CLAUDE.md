@@ -97,10 +97,13 @@ class under the interface's own name, the way a shrub service token is (`export 
 carries the key, and its never-set `controller?` member carries the interface, so `getController(IFooController)` comes
 back typed. The class is declared with `@RegisterController(IFooController, { eager? })`, which requires the class to
 implement the token's interface and puts a **descriptor** — the key and the class — in the static `ControllerRegistry`
-when the class's module loads. Importing the token therefore registers the class. Only print and panel have tokens so
-far; the rest still register under a `ControllerKey` string, which `RegisterController` and `getController` accept
-until they move over. The registry holds no controllers: each manager constructs its own, lazily, the first time it
-is asked for (`getController(token)` or one of the typed `getXController()` accessors), always as `new ctor(manager)` followed by
+when the class's module loads. Importing the token therefore registers the class. A controller is reached only by its
+token, `controllers.getController(ILayoutController)`; the manager has no per-controller accessors, except
+`getFormController<TForm>()` (it throws until a form is loaded, and lets the caller assert the form type) and
+`getRulesController(ruleCollection?)` (it sets the rule collection). Keys are used bare only inside the manager, for
+snapshots and registrations, and to tell controllers apart in `onControllerChanged` (`key === IFormController.key`).
+The registry holds no controllers: each manager constructs its own, lazily, the first time it is asked for, always
+as `new ctor(manager)` followed by
 `start()`. A controller that needs another asks the manager for it, and does so in `start()` rather than the
 constructor, since the manager cannot yet be asked for anything mid-construction. `eager: true` creates it when a form
 is loaded instead, for a controller that observes the others and would otherwise miss what happened before it was
@@ -714,11 +717,12 @@ if the type's default should read as empty.
 (`export const IFooController = createController<IFooController>("foo")`), a state interface, and a class extending
 `Controller<IFooControllerState>` decorated `@RegisterController(IFooController)` (add `{ eager: true }` if it observes
 the others). Give it an `initialState`, read its state through `this.current`, and change it only with `setState`. Do
-no work in the constructor; read other controllers through `this.manager` in `start()`. Add a side-effect import for
-its module to `controller-manager.ts` and a typed `getXController()` accessor if callers will want one. A controller
-from another package does the same with `createController`, `Controller` and `RegisterController` from `@forms/core`,
-and its callers use `manager.getController(IFooController)`. A controller keeping a session snapshot gives its token
-the same key as its `IControllerSnapshotMap` entry.
+no work in the constructor; read other controllers through `this.manager.getController(IBarController)` in
+`start()`. Export the token as a value from `index.ts` and add a side-effect import for its module to
+`controller-manager.ts`; callers use `controllers.getController(IFooController)`, with no accessor added to the
+manager. A controller from another package does the same with `createController`, `Controller` and
+`RegisterController` from `@forms/core`. A controller keeping a session snapshot gives its token the same key as its
+`IControllerSnapshotMap` entry.
 
 **Add a validation rule**: subclass `FieldRule` (single field) or `Rule` (anything else) in
 `src/validation/rules/`, give it a `static readonly ruleName` -- kebab case ending in `-rule`, the same as its file (`required-field-rule`) --

@@ -5,7 +5,7 @@ import { mount as mountElement } from "@common/testing";
 
 import FExternalField from "../../src/components/fields/external-field";
 import { ControllerManager } from "../../src/controllers/controller-manager";
-import { IExternalEditorInfo, OpenExternalEditor } from "../../src/controllers/external-editor-controller";
+import { IExternalEditorController, IExternalEditorInfo, OpenExternalEditor } from "../../src/controllers/external-editor-controller";
 import { ExternalFieldModel } from "../../src/models/external-field";
 import { IExternalContent } from "../../src/models/field";
 import { RuleIssueSeverity } from "../../src/validation/rule-issue";
@@ -26,7 +26,7 @@ interface IMountOptions {
 /** Mounts the box over a diagram field, with the host's editors set as the options say. */
 function mount(options: IMountOptions = {}) {
     const { editors = [easyStreetDraw], hints = [], isEnabled = true, open = async () => undefined } = options;
-    const controller = new ControllerManager().getExternalEditorController();
+    const controller = new ControllerManager().getController(IExternalEditorController);
     let field = new ExternalFieldModel({ label: "Diagram", name: "diagram", value: null }).setIsEnabled(isEnabled).setHints(hints).setIssue(options.issueSeverity === undefined ? undefined : { message: "Draw the collision", severity: options.issueSeverity });
 
     if (options.content) {

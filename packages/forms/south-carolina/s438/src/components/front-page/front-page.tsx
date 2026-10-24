@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IPageBinding, FBorder, FDropzone, FShowIn } from "@forms/core";
+import { IControllerManager, IDragAndDropController, IPageBinding, FBorder, FDropzone, FShowIn } from "@forms/core";
 
 import { FrontPageModel } from "../../models/front-page/front-page";
 import { FrontPageOwnerDropzone } from "../../models/front-page/dropzones/front-page-owner-dropzone";
@@ -28,7 +28,7 @@ interface IFrontPageProps {
 
 /** Defines the front page of the S438 citation form. */
 export default function FrontPage({ controllers, binding }: IFrontPageProps): React.JSX.Element {
-    const dragAndDropController = controllers.getDragAndDropController();
+    const dragAndDropController = controllers.getController(IDragAndDropController);
     const s438CitationService = useService<IS438CitationService>(IS438CitationService);
     const frontPage = binding.get();
 

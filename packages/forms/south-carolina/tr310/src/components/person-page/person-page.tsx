@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IPageBinding, FDropzone } from "@forms/core";
+import { IControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
 
 import { PersonPageModel } from "../../models/person-page/person-page";
 import { PersonPagePersonDropzone } from "../../models/person-page/dropzones/person-page-person-dropzone";
@@ -27,7 +27,7 @@ interface IPersonPageProps {
 
 /** Defines one person page of the TR-310, recording a driver or a non-motorist and the passengers riding with them. */
 export default function PersonPage({ controllers, binding }: IPersonPageProps): React.JSX.Element {
-    const dragAndDropController = controllers.getDragAndDropController();
+    const dragAndDropController = controllers.getController(IDragAndDropController);
 
     const tr310Service = useService<ITR310Service>(ITR310Service);
     const page = binding.get();

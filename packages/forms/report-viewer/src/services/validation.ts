@@ -1,6 +1,6 @@
 import { EventEmitter, IEvent } from "@common/event-emitter";
 import { createService, Singleton } from "@shrub/core";
-import { IControllerManager, IRuleIssue, RuleIssueCollection } from "@forms/core";
+import { IControllerManager, ILayoutController, IRuleIssue, RuleIssueCollection } from "@forms/core";
 
 export const IValidationService = createService<IValidationService>("report-viewer-validation-service");
 
@@ -44,7 +44,7 @@ export class ValidationService implements IValidationService {
         const issueCollection = this.check(controllers);
 
         // the wizard says it under each box and on its review, so the panel is left for whoever opens it
-        if (controllers.getLayoutController().layout !== "wizard") {
+        if (controllers.getController(ILayoutController).layout !== "wizard") {
             this.showIssues(issueCollection.getIssues());
         }
 

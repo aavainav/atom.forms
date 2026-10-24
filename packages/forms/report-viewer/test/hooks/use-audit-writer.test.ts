@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fake, mount as mountElement, unmountAll } from "@common/testing";
-import { getAuditController, AuditRecord } from "@forms/audit";
+import { IAuditController, AuditRecord } from "@forms/audit";
 import { ControllerManager, PageModel, RuleCollection } from "@forms/core";
 
 import { useAuditWriter } from "../../src/hooks/use-audit-writer";
@@ -21,7 +21,7 @@ function mount(dataManager?: Partial<IReportViewerDataManager<any>>) {
     const controllers = new ControllerManager();
     controllers.loadForm(fakeForm({ getRuleCollection: () => new RuleCollection([]), getPagesFor: () => [fake(PageModel)] }));
 
-    const audit = getAuditController(controllers);
+    const audit = controllers.getController(IAuditController);
     const onError = vi.fn();
     const harness = (next = dataManager, handler: (message: string) => void = onError) => createElement(Harness, { controllers, dataManager: next, onError: handler });
     const mounted = mountElement(harness());

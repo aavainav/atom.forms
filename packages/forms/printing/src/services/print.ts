@@ -1,5 +1,5 @@
 import { IResolvedFormCatalogItem } from "@forms/catalog";
-import { IControllerManager, IFormIdentity, PageDefinition, PrintLayout } from "@forms/core";
+import { IControllerManager, IFormIdentity, IPrintController, PageDefinition, PrintLayout } from "@forms/core";
 import { createService, Singleton } from "@shrub/core";
 
 import { IPrintProfile, PrintOrientation, PrintPaper } from "../models/print-profile";
@@ -94,7 +94,7 @@ export class PrintService implements IPrintService, IPrintRegistrationService {
 
         this.validateProfile(catalogItem, profile);
 
-        const printController = controllers.getPrintController();
+        const printController = controllers.getController(IPrintController);
         const formController = controllers.getFormController();
 
         const originalForm = formController.form.mode === "viewable" ? undefined : formController.form;

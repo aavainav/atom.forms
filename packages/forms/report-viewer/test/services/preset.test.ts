@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { getAuditController } from "@forms/audit";
+import { IAuditController } from "@forms/audit";
 import { ControllerManager, FormModel, IReportData } from "@forms/core";
 
 import { IReportPreset, IReportViewerDataManager } from "../../src/services/report-viewer";
@@ -585,8 +585,8 @@ describe("PresetService", () => {
             return {
                 controllers,
                 form$: (): FormModel<any> => controllers.getFormController().form,
-                kinds: (): Array<string> => getAuditController(controllers).session.map(record => record.kind),
-                records: () => getAuditController(controllers).session
+                kinds: (): Array<string> => controllers.getController(IAuditController).session.map(record => record.kind),
+                records: () => controllers.getController(IAuditController).session
             };
         }
 

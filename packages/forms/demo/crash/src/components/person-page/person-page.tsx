@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IPageBinding, FDropzone } from "@forms/core";
+import { IControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
 
 import { PersonPagePersonDropzone } from "../../models/person-page/dropzones/person-page-person-dropzone";
 import { PersonPageModel } from "../../models/person-page/person-page";
@@ -26,7 +26,7 @@ export default function PersonPage({ controllers, binding }: IPersonPageProps): 
             <PersonHeaderSection binding={binding.getSection(page.personHeaderSection)} />
             <FDropzone
                 binding={binding}
-                controller={controllers.getDragAndDropController()}
+                controller={controllers.getController(IDragAndDropController)}
                 dropzone={page.getDropzone(PersonPagePersonDropzone)}
                 onDrop={(dropzone) => binding.update({ update: (current) => service.applyPersonDropzone(current, dropzone), reason: { kind: "dropped", type: dropzone.type } })}
             >

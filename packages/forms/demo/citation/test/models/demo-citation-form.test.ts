@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { citationWorkflow, formatIsoDate, ControllerManager, FormModel, IActor, IWizardListStep, RuleIssueCollection } from "@forms/core";
+import { citationWorkflow, formatIsoDate, ILayoutController, INavigationController, ControllerManager, FormModel, IActor, IWizardListStep, RuleIssueCollection } from "@forms/core";
 import { WorkflowService } from "@forms/workflow";
 
 import { DemoCitationFormModel } from "../../src/models/demo-citation-form";
@@ -52,9 +52,9 @@ describe("DemoCitationFormModel", () => {
         const controllers = new ControllerManager();
         const form = await createForm();
         controllers.loadForm(form);
-        controllers.getNavigationController().setPageIds(form.getPages().map(page => page.id!));
+        controllers.getController(INavigationController).setPageIds(form.getPages().map(page => page.id!));
 
-        const steps = controllers.getLayoutController().getSteps();
+        const steps = controllers.getController(ILayoutController).getSteps();
 
         expect(steps.map(step => [step.kind, step.title])).toEqual([["section", "Violator"], ["section", "Vehicle"], ["list", "Violation"], ["section", "Officer"], ["section", "Court"], ["review", "Review"]]);
         expect((steps[2] as IWizardListStep).instances.map(instance => instance.title)).toEqual(["Violation 1"]);

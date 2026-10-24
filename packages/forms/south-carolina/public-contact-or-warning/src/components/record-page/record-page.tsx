@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IPageBinding, FDropzone, FFormStackPanel } from "@forms/core";
+import { IControllerManager, IDragAndDropController, IPageBinding, FDropzone, FFormStackPanel } from "@forms/core";
 
 import { RecordPageModel } from "../../models/record-page/record-page";
 import { RecordPagePersonDropzone } from "../../models/record-page/dropzones/record-page-person-dropzone";
@@ -28,7 +28,7 @@ interface IRecordPageProps {
 
 /** Defines the record page of the public contact/warning form. */
 export default function RecordPage({ controllers, binding }: IRecordPageProps): React.JSX.Element {
-    const dragAndDropController = controllers.getDragAndDropController();
+    const dragAndDropController = controllers.getController(IDragAndDropController);
     
     const publicContactOrWarningService = useService<IPublicContactOrWarningService>(IPublicContactOrWarningService);
     const recordPage = binding.get();

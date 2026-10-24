@@ -1,30 +1,31 @@
 import { ComponentType } from "react";
 import { openJson } from "@common/crypto";
-import { getAuditController, AuditRecord } from "@forms/audit";
+import { IAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogService, IFormComponentProps, IResolvedFormCatalogItem } from "@forms/catalog";
-import { 
-    IActor, 
-    IControllerManager, 
-    IFieldLocation, 
-    IFormIdentity, 
-    IMigrationController, 
-    IMigrationResult, 
+import {
+    IActor,
+    IControllerManager,
+    IFieldLocation,
+    IFormIdentity,
+    IMigrationController,
+    IMigrationResult,
     IModalOptions,
+    INavigationController,
     IPagePosition,
     IPopulateData,
-    IReportData, 
-    IUserPreferences, 
-    ControllerSnapshots, 
-    FormArrival, 
-    FormModel, 
-    FormStatus, 
-    FormType, 
-    ReadOnlyFields, 
-    ReportRole, 
-    RuleIssueCollection, 
-    TooltipPlacement 
+    IReportData,
+    IUserPreferences,
+    ControllerSnapshots,
+    FormArrival,
+    FormModel,
+    FormStatus,
+    FormType,
+    ReadOnlyFields,
+    ReportRole,
+    RuleIssueCollection,
+    TooltipPlacement
 } from "@forms/core";
-import { getReviewController, IReviewComment } from "@forms/review";
+import { IReviewComment, IReviewController } from "@forms/review";
 import { IWorkflowService } from "@forms/workflow";
 import { createService, Singleton } from "@shrub/core";
 
@@ -374,8 +375,8 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
 
     getBundle(form: FormModel<any>, controllers: IControllerManager): IReportBundle {
         return {
-            audit: getAuditController(controllers).history,
-            comments: getReviewController(controllers).comments,
+            audit: controllers.getController(IAuditController).history,
+            comments: controllers.getController(IReviewController).comments,
             data: this.extractData(form),
             exportedAt: Date.now(),
             version: 1
@@ -472,13 +473,13 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
     }
 
     restoreHistory(controllers: IControllerManager, initialForm: IInitialForm): void {
-        const migration = controllers.getMigrationController();
+        const migration = controllers.getController(IMigrationController);
 
         // what was held for the last report goes with it
-        getAuditController(controllers).load(initialForm.audit ?? []);
+        controllers.getController(IAuditController).load(initialForm.audit ?? []);
         // after the history, so the audit lists the edition moves after what came before them
         migration.load(initialForm.migration ?? { data: initialForm.form.extractData(), from: undefined, steps: [] });
-        getReviewController(controllers).load(this.relocateComments(initialForm.comments ?? [], migration));
+        controllers.getController(IReviewController).load(this.relocateComments(initialForm.comments ?? [], migration));
     }
 
     async resumeSnapshot(controllers: IControllerManager, snapshot: ISessionSnapshot): Promise<void> {
@@ -496,7 +497,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         const target = snapshot.focus && formController.locator.find(snapshot.focus);
 
         if (target) {
-            controllers.getNavigationController().goTo(target);
+            controllers.getController(INavigationController).goTo(target);
         }
     }
 
@@ -514,7 +515,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         // the form as it is now, so what was typed while the save was under way is kept
         formController.update({ update: now => now.incrementRevision().clean() });
         // the audit reads the revision off the form it watches, so the saved form goes in first
-        getAuditController(controllers).recordSaved();
+        controllers.getController(IAuditController).recordSaved();
     }
 
     takeSnapshot(controllers: IControllerManager, focusedFieldId?: string): ISessionSnapshot {
@@ -534,7 +535,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
     async transition(controllers: IControllerManager, id: string, by: IActor, issues: RuleIssueCollection, dataManager?: IReportViewerDataManager<any>): Promise<void> {
         const formController = controllers.getFormController();
         // the form controller owns the current model and replaces it on every edit, so it is read now
-        let next = this.workflowService.transition(formController.form, id, by, { issues, openComments: getReviewController(controllers).openCount, role: controllers.role });
+        let next = this.workflowService.transition(formController.form, id, by, { issues, openComments: controllers.getController(IReviewController).openCount, role: controllers.role });
         const isSaved = this.canSaveForm(next, dataManager);
 
         if (isSaved) {
@@ -546,7 +547,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         formController.update({ update: () => next.clean() });
 
         if (isSaved) {
-            getAuditController(controllers).recordSaved();
+            controllers.getController(IAuditController).recordSaved();
         }
     }
 
@@ -563,7 +564,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
             }
         }
         catch (error) {
-            getAuditController(controllers).recordSaveFailed();
+            controllers.getController(IAuditController).recordSaveFailed();
 
             if (error instanceof ReportNotKeptError) {
                 await this.replaceNumbersInUse(controllers, error.errors);

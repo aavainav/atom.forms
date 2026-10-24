@@ -74,7 +74,7 @@ reloads.
 | [src/services/preset.ts](src/services/preset.ts) · [preset-selector.ts](src/services/preset-selector.ts) | `IPresetService` -- the logic the presets panel is built on: `plan` (what applying a preset comes to), `getSavableGroups` / `getPageLists` / `toPresetData` (what a preset could be saved from, and building one from what was ticked), and the two rules they share, `isAnswered` and `humanize` -- and `IPresetSelectorService`, the event that opens the panel. Two services, two files: one is stateless logic and the other holds a listener. |
 | [src/components/options/new-form-option.tsx](src/components/options/new-form-option.tsx) + [template-picker.tsx](src/components/options/template-picker.tsx) | The `#new-form-button`. A host that offers templates (`readTemplates`) has the user pick one first, in a modal: `TemplatePicker` is the **body** only, listing the form's own default as "Blank" (unless the host flags a default of its own, which replaces it) and then the host's templates, under their `group` headings. Only one thing to start from means no question asked, and cancelling the picker leaves the form as it is, without asking about its unsaved changes. See *Templates* below. |
 | [src/components/review/manager.tsx](src/components/review/manager.tsx) · [options/review-option.tsx](src/components/options/review-option.tsx) | `ReviewManager` mounts `@forms/review`'s markers (`ReviewLayer`) and writes the comments back through the data manager; `ReviewOption` is the button that toggles the review panel, which the panel manager holds. See *Review* below. |
-| [src/controllers/panel-controller.ts](src/controllers/panel-controller.ts) | `PanelController` (`getPanelController`): which of the report viewer's panels is open for the form -- `show`, `toggle`, `close` -- kept in a session snapshot (all but validation). |
+| [src/controllers/panel-controller.ts](src/controllers/panel-controller.ts) | `PanelController` (`IPanelController`, its token): which of the report viewer's panels is open for the form -- `show`, `toggle`, `close` -- kept in a session snapshot (all but validation). |
 | [src/hooks/use-session-snapshots.ts](src/hooks/use-session-snapshots.ts) | `useSessionSnapshots`: offers to resume a snapshot the host kept, then seals and keeps the report while it is unsaved. See *Session snapshots* below. |
 | [src/components/validation/](src/components/validation/) | `ValidationContents`, what the validation panel shows: the list of `IRuleIssue`s the panel manager last heard. Issues are grouped under one `FListGroupHeading` per page and section, with a count (a repeating page is numbered, "Front Page 2 · Violation Section", and a row of a section collection named, "Person Page 1 · Passengers Section, Row 2"), under a summary line ("2 errors · 1 warning"). Each entry is an `FListGroupItem`: the severity is said by its icon alone, the label bold (the field name spelled out when it has none) and the full rule message muted beneath it, each kept to one line (`FGrid.Column truncate`). Clicking one takes the form to its field and **leaves the panel open**, so the next issue is a click away. |
 
@@ -605,7 +605,7 @@ here, `ReviewContents` in `@forms/review`, `ViolationsContents` in `@forms/viola
 body and optional footer, closing through the `onClose` it is given. So:
 
 - **Opening a panel replaces the one showing**, instantly: there is one id, so two can never be open. The id is the
-  form's own, held by `PanelController` (`getPanelController`), so a session snapshot can keep it; the manager reads it
+  form's own, held by `PanelController` (`IPanelController`), so a session snapshot can keep it; the manager reads it
   with `useControllers`.
 - **A panel starts afresh each time it opens.** The others are unmounted, so a closed or replaced panel's half-made
   selection or save step goes with it, with no clean-up code anywhere.
@@ -698,7 +698,7 @@ report data dialog and the bundle show it ahead of this session's records. **The
 history back**: `writeAudit` is given only the session's records, for the host to append by `id`.
 
 **Saving is the one thing the audit cannot observe**, so `IReportViewerService.save` and `.transition` -- behind the Save
-button, the workflow buttons and the save path of `NewFormOption` -- tell it (`getAuditController(controllers).recordSaved()`
+button, the workflow buttons and the save path of `NewFormOption` -- tell it (`controllers.getController(IAuditController).recordSaved()`
 / `recordSaveFailed()`). A dirty→clean transition is ambiguous, since starting a new form calls `clean()` too. Anything
 new that saves must go through them, or do the same.
 

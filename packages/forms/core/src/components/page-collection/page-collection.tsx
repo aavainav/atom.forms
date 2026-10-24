@@ -2,6 +2,9 @@ import React from "react";
 
 import { IControllerManager } from "../../controllers/controller-manager";
 import { IPageBinding } from "../../controllers/form-controller";
+import { ILayoutController } from "../../controllers/layout-controller";
+import { INavigationController } from "../../controllers/navigation-controller";
+import { IPrintController } from "../../controllers/print-controller";
 import { useControllers } from "../../hooks/use-controllers";
 import { useForm } from "../../hooks/use-form";
 import { useNavigationTarget } from "../../hooks/use-navigation-target";
@@ -47,9 +50,9 @@ interface IPageEntry {
 export default function FPageCollection({ controllers, groups, watermark }: IFPageCollectionProps): React.JSX.Element {
     const controller = controllers.getFormController();
     const form = useForm(controller);
-    const printState = usePrintState(controllers.getPrintController());
-    const layout = useControllers(controllers, current => current.getLayoutController().layout);
-    const navigationController = controllers.getNavigationController();
+    const printState = usePrintState(controllers.getController(IPrintController));
+    const layout = useControllers(controllers, current => current.getController(ILayoutController).layout);
+    const navigationController = controllers.getController(INavigationController);
     const navigationTarget = useNavigationTarget(navigationController);
 
     const isEditable = form.mode === "editable";
@@ -156,7 +159,7 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
 
         // the wizard shows it on its own step; on paper the page's tab does, and the box is scrolled to
         if (layout === "wizard") {
-            controllers.getLayoutController().showTarget(navigationTarget);
+            controllers.getController(ILayoutController).showTarget(navigationTarget);
         } else if (navigationTarget.fieldId) {
             const field = document.getElementById(navigationTarget.fieldId);
             field?.scrollIntoView({ block: "center" });

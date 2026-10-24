@@ -1,4 +1,4 @@
-import { getAuditController, IPresetSkip } from "@forms/audit";
+import { IAuditController, IPresetSkip } from "@forms/audit";
 import { isExternalContent, isFieldGroup, FormModel, IControllerManager, IReportData, ReadOnlyFields } from "@forms/core";
 import { createService, Singleton } from "@shrub/core";
 
@@ -278,7 +278,7 @@ export class PresetService implements IPresetService {
         }
 
         controller.update({ update: () => kept, reason: { kind: "preset-applied", preset: preset.id } });
-        getAuditController(controllers).recordPresetSkipped(preset.id, plan.skipped);
+        controllers.getController(IAuditController).recordPresetSkipped(preset.id, plan.skipped);
         // pages it adds take their numbers as any added page does; the banner says if the host can't give them
         await controller.fillNumbers();
 
@@ -365,7 +365,7 @@ export class PresetService implements IPresetService {
         }
 
         await dataManager.deletePreset(id);
-        getAuditController(controllers).recordPresetDeleted(id);
+        controllers.getController(IAuditController).recordPresetDeleted(id);
     }
 
     async save(controllers: IControllerManager, dataManager: IReportViewerDataManager<any>, { pageCounts, selected, title }: ISaveRequest): Promise<IReportPreset> {
@@ -381,7 +381,7 @@ export class PresetService implements IPresetService {
         const saved: IReportPreset = { data: this.toPresetData(current, selected, pageCounts), id: crypto.randomUUID(), isPersonal: true, title, ...(variant ? { variants: [variant] } : {}) };
 
         await dataManager.writePreset(saved);
-        getAuditController(controllers).recordPresetSaved(saved.id, [...selected, ...pageCounts]);
+        controllers.getController(IAuditController).recordPresetSaved(saved.id, [...selected, ...pageCounts]);
 
         return saved;
     }

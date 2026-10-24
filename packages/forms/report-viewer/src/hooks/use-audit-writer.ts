@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { getAuditController } from "@forms/audit";
+import { IAuditController } from "@forms/audit";
 import { IControllerManager } from "@forms/core";
 
 import { IReportViewerDataManager } from "../services";
@@ -14,7 +14,7 @@ export function useAuditWriter(controllers: IControllerManager, dataManager: IRe
 
     useEffect(() => {
         controllers.attach("audit-writer", () => {
-            const audit = getAuditController(controllers);
+            const audit = controllers.getController(IAuditController);
             let isStale = false;
             let isWriting = false;
             // how many of the session's records the host has been given

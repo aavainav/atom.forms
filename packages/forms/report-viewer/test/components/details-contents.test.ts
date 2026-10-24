@@ -1,9 +1,9 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { getAuditController } from "@forms/audit";
-import { withChanges, ControllerManager, FormModel, IWorkflowEntry, RuleCollection } from "@forms/core";
-import { getReviewController, IReviewComment } from "@forms/review";
+import { IAuditController } from "@forms/audit";
+import { withChanges, IMigrationController, ControllerManager, FormModel, IWorkflowEntry, RuleCollection } from "@forms/core";
+import { IReviewComment, IReviewController } from "@forms/review";
 
 import { DetailsContents } from "../../src/components/panel/details-contents";
 import { PlateNumberMigration } from "../fixtures/edition-forms";
@@ -56,7 +56,7 @@ describe("DetailsContents", () => {
         it("says when it was created and last saved, and by whom, from the audit", () => {
             const { controllers, row } = mount();
 
-            act(() => getAuditController(controllers).recordSaved());
+            act(() => controllers.getController(IAuditController).recordSaved());
 
             expect(row("Created")).toMatch(/· Philip J\. Fry$/);
             expect(row("Last saved")).toMatch(/· Philip J\. Fry$/);
@@ -97,7 +97,7 @@ describe("DetailsContents", () => {
         it("says which edition a migrated report came from, and what changed", () => {
             const { controllers, text } = mount();
 
-            act(() => controllers.getMigrationController().load({ data: { name: "Fake Form", status: "draft", type: "crash", version: "2026-10" }, from: "2024-07", steps: [new PlateNumberMigration()] }));
+            act(() => controllers.getController(IMigrationController).load({ data: { name: "Fake Form", status: "draft", type: "crash", version: "2026-10" }, from: "2024-07", steps: [new PlateNumberMigration()] }));
 
             expect(text()).toContain("Brought forward from Rev. 2024-07");
             expect(text()).toContain("Plate was renamed Plate Number.");
@@ -123,7 +123,7 @@ describe("DetailsContents", () => {
 
             expect(row("Comments")).toBeUndefined();
 
-            act(() => getReviewController(controllers).load([comment]));
+            act(() => controllers.getController(IReviewController).load([comment]));
 
             expect(row("Comments")).toBe("1 open of 1");
         });

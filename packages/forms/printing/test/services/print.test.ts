@@ -41,7 +41,7 @@ function controllersFake(mode: FormMode) {
 
     const controllers = {
         getFormController: () => formController,
-        getPrintController: () => printController
+        getController: () => printController
     } as unknown as IControllerManager;
 
     return { controllers, formController, printController };

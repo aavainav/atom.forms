@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { useService } from "@common/react";
 import { IFormCatalogItem } from "@forms/catalog";
-import { emptyPreferences, useForm, IControllerManager, FAsyncLoader, FButton, FLoadingIndicator, FOffCanvas } from "@forms/core";
+import { emptyPreferences, useForm, IControllerManager, IDragAndDropController, FAsyncLoader, FButton, FLoadingIndicator, FOffCanvas } from "@forms/core";
 
 import { ViolationSelectionList } from "./violation-selection-list";
 import { isViolationsClosed, IViolation } from "../models";
@@ -132,7 +132,7 @@ export function ViolationsContents({ catalogItem, controllers, onClose, onError 
                             <FOffCanvas.Body>
                                 <ViolationSelectionList
                                     applied={applied}
-                                    controller={controllers.getDragAndDropController()}
+                                    controller={controllers.getController(IDragAndDropController)}
                                     favorites={favorites}
                                     maxSelected={maxSelectedViolations}
                                     selected={selected}

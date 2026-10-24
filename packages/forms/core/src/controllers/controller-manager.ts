@@ -1,17 +1,10 @@
 import { EventEmitter, IEvent, IEventListener } from "@common/event-emitter";
 
-import { IController, IControllerToken, ControllerKey } from "./controller";
+import { IController, IControllerToken } from "./controller";
 import { ActivityEventArgs } from "./controller-activity";
 import { ControllerRegistry } from "./controller-registry";
 import { isSnapshotController, ControllerSnapshots, IControllerSnapshotMap } from "./controller-snapshot";
-import { IDictationController } from "./dictation-controller";
-import { IDragAndDropController } from "./drag-and-drop-controller";
-import { IExternalEditorController } from "./external-editor-controller";
-import { FormController, IFormController } from "./form-controller";
-import { ILayoutController } from "./layout-controller";
-import { IMigrationController } from "./migration-controller";
-import { INavigationController } from "./navigation-controller";
-import { IPrintController } from "./print-controller";
+import { IFormController, FormController } from "./form-controller";
 
 import { IActor } from "../models/actor";
 import { FormModel } from "../models/form";
@@ -68,22 +61,6 @@ export interface IControllerManager {
 
     /** Gets the controller the token names, typed as its interface, creating it on first ask; throws when none is registered. */
     getController<TController extends IController>(token: IControllerToken<TController>): TController;
-    /** Gets the controller registered under `key`; tokens replace this once every controller has one. */
-    getController<TController extends IController>(key: string): TController;
-    /** Gets the controller that sends what an officer says to the report's boxes. */
-    getDictationController(): IDictationController;
-    /** Gets the drag-and-drop controller for the form. */
-    getDragAndDropController(): IDragAndDropController;
-    /** Gets the controller holding the host's opener for third-party editors. */
-    getExternalEditorController(): IExternalEditorController;
-    /** Gets the controller holding how the report is laid out, as paper or a wizard. */
-    getLayoutController(): ILayoutController;
-    /** Gets the controller that brings reports from earlier editions up to the loaded form's. */
-    getMigrationController(): IMigrationController;
-    /** Gets the navigation controller, which carries a one-shot instruction to show a specific page and focus a specific field on it. */
-    getNavigationController(): INavigationController;
-    /** Gets the print controller, which puts the form into its print layout. */
-    getPrintController(): IPrintController;
     /** Gets the rules controller, which reads the form the form controller currently holds. */
     getRulesController(ruleCollection?: RuleCollection): IRulesController;
 
@@ -116,8 +93,8 @@ export interface IControllerManager {
 
     /** Disposes every controller owned by this manager. */
     dispose(): void;
-    /** Disposes the controller registered under the specified key, if one has been created. */
-    disposeController(key: string): void;
+    /** Disposes the controller the token names, if one has been created; the next ask creates a fresh one. */
+    disposeController(token: IControllerToken<IController>): void;
 }
 
 export class ControllerManager implements IControllerManager {
@@ -180,17 +157,17 @@ export class ControllerManager implements IControllerManager {
     }
 
     public loadForm<TForm extends FormModel<any>>(form: TForm): IFormController<TForm> {
-        const existing = this.controllers.get(ControllerKey.form)?.[0] as FormController<TForm> | undefined;
+        const existing = this.controllers.get(IFormController.key)?.[0] as FormController<TForm> | undefined;
 
         // compared by id, so only a different form resets the controllers
         const isNewForm = !existing?.isLoaded || existing.form.id !== form.id;
 
         if (existing?.isLoaded && isNewForm) {
-            this.disposeController(ControllerKey.form);
-            this.disposeController(ControllerKey.rules);
+            this.disposeController(IFormController);
+            this.disposeController(IRulesController);
         }
 
-        const controller = this.getController<FormController<TForm>>(ControllerKey.form);
+        const controller = this.getController(IFormController) as FormController<TForm>;
 
         if (isNewForm) {
             controller.setNotifier(args => this._activity.emit(args));
@@ -200,19 +177,19 @@ export class ControllerManager implements IControllerManager {
 
         // created once the form controller exists, so an observer can read it on start
         for (const registration of ControllerRegistry.getEager()) {
-            this.getController(registration.key);
+            this.getByKey(registration.key);
         }
 
         // seeding raises nothing, so this is how an observer learns the form was replaced
         if (isNewForm) {
-            this._controllerChanged.emit({ key: ControllerKey.form, controller });
+            this._controllerChanged.emit({ key: IFormController.key, controller });
         }
 
         return controller;
     }
 
     public getFormController<TForm extends FormModel<any> = FormModel<any>>(): IFormController<TForm> {
-        const controller = this.controllers.get(ControllerKey.form)?.[0] as FormController<TForm> | undefined;
+        const controller = this.controllers.get(IFormController.key)?.[0] as FormController<TForm> | undefined;
         if (!controller?.isLoaded) {
             throw new Error("A form must be loaded before the form controller can be used.");
         }
@@ -220,66 +197,15 @@ export class ControllerManager implements IControllerManager {
         return controller;
     }
 
-    public getController<TController extends IController>(token: IControllerToken<TController>): TController;
-    public getController<TController extends IController>(key: string): TController;
-    public getController<TController extends IController>(tokenOrKey: IControllerToken<TController> | string): TController {
-        const key = typeof tokenOrKey === "string" ? tokenOrKey : tokenOrKey.key;
-        let item = this.controllers.get(key);
-
-        if (!item) {
-            const registration = ControllerRegistry.get(key);
-            if (!registration) {
-                throw new Error(`No controller is registered under the key '${key}'.`);
-            }
-
-            const controller = new registration.ctor(this);
-            const changed = controller.onChanged(() => this._controllerChanged.emit({ key, controller }));
-            const activity = controller.onActivity(reported => this._activity.emit({ activity: reported }));
-            const listener: IEventListener = { remove: () => { changed.remove(); activity.remove(); } };
-
-            item = [controller, listener];
-            this.controllers.set(key, item);
-
-            // started only once it can be found through the manager, so it may ask for the controllers it observes
-            controller.start();
-        }
-
-        return <TController>item[0];
-    }
-
-    public getDictationController(): IDictationController {
-        return this.getController<IDictationController>(ControllerKey.dictation);
-    }
-
-    public getDragAndDropController(): IDragAndDropController {
-        return this.getController<IDragAndDropController>(ControllerKey.dragAndDrop);
-    }
-
-    public getExternalEditorController(): IExternalEditorController {
-        return this.getController<IExternalEditorController>(ControllerKey.externalEditor);
-    }
-
-    public getLayoutController(): ILayoutController {
-        return this.getController<ILayoutController>(ControllerKey.layout);
-    }
-
-    public getMigrationController(): IMigrationController {
-        return this.getController<IMigrationController>(ControllerKey.migration);
-    }
-
-    public getNavigationController(): INavigationController {
-        return this.getController<INavigationController>(ControllerKey.navigation);
-    }
-
-    public getPrintController(): IPrintController {
-        return this.getController(IPrintController);
+    public getController<TController extends IController>(token: IControllerToken<TController>): TController {
+        return <TController>this.getByKey(token.key);
     }
 
     public getRulesController(ruleCollection?: RuleCollection): IRulesController {
         // asked first so that a form which has not been loaded fails here, with its own message
         this.getFormController();
 
-        const controller = this.getController<RulesController>(ControllerKey.rules);
+        const controller = this.getController(IRulesController) as RulesController;
 
         if (ruleCollection) {
             controller.ruleCollection = ruleCollection;
@@ -329,7 +255,7 @@ export class ControllerManager implements IControllerManager {
 
     public restoreSnapshot(snapshots: ControllerSnapshots): void {
         for (const [key, kept] of Object.entries(snapshots)) {
-            const controller = this.getController(key);
+            const controller = this.getByKey(key);
 
             if (kept !== undefined && isSnapshotController(controller)) {
                 controller.restore(kept);
@@ -384,13 +310,13 @@ export class ControllerManager implements IControllerManager {
         this.controllers.clear();
     }
 
-    public disposeController(key: string): void {
-        const item = this.controllers.get(key);
+    public disposeController(token: IControllerToken<IController>): void {
+        const item = this.controllers.get(token.key);
 
         if (item) {
             item[1].remove();
             item[0].dispose();
-            this.controllers.delete(key);
+            this.controllers.delete(token.key);
         }
     }
 
@@ -401,5 +327,30 @@ export class ControllerManager implements IControllerManager {
         }
 
         this.attachments.clear();
+    }
+
+    /** Gets the controller registered under the key, creating it on first ask: for snapshots and registrations, which carry only keys. */
+    private getByKey(key: string): IController {
+        let item = this.controllers.get(key);
+
+        if (!item) {
+            const registration = ControllerRegistry.get(key);
+            if (!registration) {
+                throw new Error(`No controller is registered under the key '${key}'.`);
+            }
+
+            const controller = new registration.ctor(this);
+            const changed = controller.onChanged(() => this._controllerChanged.emit({ key, controller }));
+            const activity = controller.onActivity(reported => this._activity.emit({ activity: reported }));
+            const listener: IEventListener = { remove: () => { changed.remove(); activity.remove(); } };
+
+            item = [controller, listener];
+            this.controllers.set(key, item);
+
+            // started only once it can be found through the manager, so it may ask for the controllers it observes
+            controller.start();
+        }
+
+        return item[0];
     }
 }

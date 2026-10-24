@@ -11,7 +11,7 @@ function fakeControllers(issues: RuleIssueCollection, layout: FormLayout = "pape
     const update = vi.fn();
     const controllers = {
         getFormController: () => ({ update }),
-        getLayoutController: () => ({ layout }),
+        getController: () => ({ layout }),
         getRulesController: () => ({ getIssueCollection: () => issues, validate })
     } as unknown as IControllerManager;
 

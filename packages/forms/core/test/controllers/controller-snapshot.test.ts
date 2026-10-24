@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { Controller } from "../../src/controllers/controller";
+import { createController, Controller } from "../../src/controllers/controller";
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { RegisterController } from "../../src/controllers/controller-registry";
 import { isSnapshotController, ISnapshotController } from "../../src/controllers/controller-snapshot";
@@ -12,8 +12,10 @@ declare module "../../src/controllers/controller-snapshot" {
     }
 }
 
+const IKeptController = createController<KeptController>("test-kept");
+
 /** Keeps a count, which it hands back when there is one. */
-@RegisterController("test-kept")
+@RegisterController(IKeptController)
 class KeptController extends Controller implements ISnapshotController<"test-kept"> {
     protected readonly initialState = {};
 
@@ -28,26 +30,28 @@ class KeptController extends Controller implements ISnapshotController<"test-kep
     }
 }
 
+const IUnkeptController = createController<UnkeptController>("test-unkept");
+
 /** Keeps nothing of a snapshot. */
-@RegisterController("test-unkept")
+@RegisterController(IUnkeptController)
 class UnkeptController extends Controller { protected readonly initialState = {}; }
 
 describe("session snapshots", () => {
     it("tells a controller that keeps part of a snapshot from one that does not", () => {
         const manager = new ControllerManager();
 
-        expect(isSnapshotController(manager.getController("test-kept"))).toBe(true);
-        expect(isSnapshotController(manager.getController("test-unkept"))).toBe(false);
+        expect(isSnapshotController(manager.getController(IKeptController))).toBe(true);
+        expect(isSnapshotController(manager.getController(IUnkeptController))).toBe(false);
     });
 
     it("gathers what each controller keeps, by key, leaving out one with nothing to keep", () => {
         const manager = new ControllerManager();
-        manager.getController<KeptController>("test-kept").count = 3;
-        manager.getController<UnkeptController>("test-unkept");
+        manager.getController(IKeptController).count = 3;
+        manager.getController(IUnkeptController);
 
         expect(manager.takeSnapshot()).toEqual({ "test-kept": 3 });
 
-        manager.getController<KeptController>("test-kept").count = undefined;
+        manager.getController(IKeptController).count = undefined;
 
         expect(manager.takeSnapshot()).toEqual({});
     });
@@ -57,6 +61,6 @@ describe("session snapshots", () => {
 
         manager.restoreSnapshot({ "test-kept": 7 });
 
-        expect(manager.getController<KeptController>("test-kept").count).toBe(7);
+        expect(manager.getController(IKeptController).count).toBe(7);
     });
 });

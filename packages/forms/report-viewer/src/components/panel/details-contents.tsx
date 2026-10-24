@@ -1,7 +1,7 @@
 import React from "react";
-import { getAuditController } from "@forms/audit";
-import { describeRole, useControllers, useForm, FBadge, FButton, FListGroup, FListGroupHeading, FListGroupItem, FOffCanvas, FormModel, IControllerManager } from "@forms/core";
-import { getReviewController, useReviewComments } from "@forms/review";
+import { IAuditController } from "@forms/audit";
+import { describeRole, useControllers, useForm, IMigrationController, FBadge, FButton, FListGroup, FListGroupHeading, FListGroupItem, FOffCanvas, FormModel, IControllerManager } from "@forms/core";
+import { useReviewComments, IReviewController } from "@forms/review";
 
 import { formatWhen, statusVariants } from "../status-bar/report-status";
 
@@ -35,16 +35,16 @@ export function DetailsContents({ controllers, onClose, onShowHistory }: IDetail
     const reportNumber = form.getReportNumber();
 
     // the audit's records for this report: what the host held, then what has been done since
-    const records = useControllers(controllers, current => getAuditController(current).history);
+    const records = useControllers(controllers, current => current.getController(IAuditController).history);
     const created = records.find(record => record.kind === "form-started");
     const lastSaved = records.filter(record => record.kind === "saved").at(-1);
 
     const checkedAt = useControllers(controllers, current => current.getRulesController().checkedAt);
     const issueCount = useControllers(controllers, current => current.getRulesController().issueCollection.getIssues().length);
 
-    const review = getReviewController(controllers);
+    const review = controllers.getController(IReviewController);
     const comments = useReviewComments(review);
-    const migration = controllers.getMigrationController();
+    const migration = controllers.getController(IMigrationController);
 
     const by = (name?: string): string => name ? ` · ${name}` : "";
 

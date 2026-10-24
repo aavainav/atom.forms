@@ -18,7 +18,7 @@ contract and never in a field's value.
 
 | Path | Contents |
 | --- | --- |
-| [src/controllers/review-controller.ts](src/controllers/review-controller.ts) | **The heart.** `IReviewController`, `ReviewController`, `getReviewController`. It keeps the comments in a session snapshot (`IControllerSnapshotMap["review"]`) and puts them back with `restore`. |
+| [src/controllers/review-controller.ts](src/controllers/review-controller.ts) | **The heart.** `IReviewController` (its token as well as its interface), `ReviewController`. It keeps the comments in a session snapshot (`IControllerSnapshotMap["review"]`) and puts them back with `restore`. |
 | [src/models/review-comment.ts](src/models/review-comment.ts) | `ReviewTarget`, `IReviewComment`, and `getTargetKey`, which names a target so equal ones match. |
 | [src/hooks/use-review-comments.ts](src/hooks/use-review-comments.ts) | `useReviewComments(controller)`: the comments, as a `useSyncExternalStore` snapshot. |
 | [src/hooks/use-can-comment.ts](src/hooks/use-can-comment.ts) | `useCanComment(controllers)`: whether a comment can be added, as a `useSyncExternalStore` snapshot over the form, so a change of status redraws what offers one. Not exported. |

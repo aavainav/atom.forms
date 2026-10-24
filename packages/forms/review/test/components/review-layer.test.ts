@@ -1,6 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount } from "@common/testing";
+import { INavigationController, IPrintController } from "@forms/core";
 
 import { ReviewLayer } from "../../src/components/review-layer";
 import { ReviewThread } from "../../src/components/review-thread";
@@ -32,7 +33,7 @@ function layer(options: IReviewOptions = {}, comments: ReadonlyArray<IReviewComm
     const reviewed = review(options);
     const showModal = vi.fn();
     reviewed.controller.load(comments);
-    reviewed.controllers.getNavigationController().setActivePage("page-1");
+    reviewed.controllers.getController(INavigationController).setActivePage("page-1");
 
     mount(createElement(ReviewLayer, { controllers: reviewed.controllers, showModal }));
 
@@ -74,7 +75,7 @@ describe("ReviewLayer", () => {
 
         const { controllers } = layer({ placements: new Map([["field-1", placement("first-name")], ["field-2", placement("first-name", { pageId: "page-2", pageOrdinal: 1 })]]) });
 
-        act(() => controllers.getNavigationController().setActivePage("page-2"));
+        act(() => controllers.getController(INavigationController).setActivePage("page-2"));
 
         expect(markers()).toHaveLength(1);
         expect(control("field-2").querySelector(".f-comment-marker")).not.toBeNull();
@@ -164,11 +165,11 @@ describe("ReviewLayer", () => {
 
         const { controllers } = layer();
 
-        act(() => controllers.getPrintController().begin({ layout: "top-down" }));
+        act(() => controllers.getController(IPrintController).begin({ layout: "top-down" }));
 
         expect(markers()).toHaveLength(0);
 
-        act(() => controllers.getPrintController().end());
+        act(() => controllers.getController(IPrintController).end());
 
         expect(markers()).toHaveLength(1);
     });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ControllerManager } from "@forms/core";
+import { ILayoutController, INavigationController, ControllerManager } from "@forms/core";
 
 import { createForm } from "../fixtures/form";
 
@@ -8,9 +8,9 @@ describe("the public contact or warning in the wizard layout", () => {
         const controllers = new ControllerManager();
         const form = await createForm();
         controllers.loadForm(form);
-        controllers.getNavigationController().setPageIds(form.getPages().map(page => page.id!));
+        controllers.getController(INavigationController).setPageIds(form.getPages().map(page => page.id!));
 
-        expect(controllers.getLayoutController().getSteps().map(step => step.title)).toEqual([
+        expect(controllers.getController(ILayoutController).getSteps().map(step => step.title)).toEqual([
             "Agency", "Person", "Route", "Stop", "Vehicle", "Officer", "Nature of Contact", "Primary Reason", "Searches", "Review"
         ]);
     });

@@ -1,18 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { ControllerManager } from "../../src/controllers/controller-manager";
-import { IDropTarget, IReplaceRecord } from "../../src/controllers/drag-and-drop-controller";
+import { IDragAndDropController, IDropTarget, IReplaceRecord } from "../../src/controllers/drag-and-drop-controller";
 
 const replacing: IReplaceRecord = { current: "James Whitfield", next: "Dana Price", type: "person" };
 
 describe("DragAndDropController", () => {
     describe("confirmReplace", () => {
         it("lets a drop replace a record when the host sets no policy", async () => {
-            await expect(new ControllerManager().getDragAndDropController().confirmReplace(replacing)).resolves.toBe(true);
+            await expect(new ControllerManager().getController(IDragAndDropController).confirmReplace(replacing)).resolves.toBe(true);
         });
 
         it("asks the host's policy, and answers as it does", async () => {
-            const controller = new ControllerManager().getDragAndDropController();
+            const controller = new ControllerManager().getController(IDragAndDropController);
             const confirm = vi.fn(async () => false);
             controller.setConfirmReplace(confirm);
 
@@ -21,7 +21,7 @@ describe("DragAndDropController", () => {
         });
 
         it("forgets the policy once it is cleared, or the controller is disposed", async () => {
-            const controller = new ControllerManager().getDragAndDropController();
+            const controller = new ControllerManager().getController(IDragAndDropController);
             const confirm = vi.fn(async () => false);
 
             controller.setConfirmReplace(confirm);
@@ -39,7 +39,7 @@ describe("DragAndDropController", () => {
         const target = (id: string, title = "Violator Section"): IDropTarget => ({ id, isClosed: false, pageId: "page-1", title, type: "person", fill: vi.fn(async () => undefined) });
 
         it("lists a dropzone once it registers, in the order they came", () => {
-            const controller = new ControllerManager().getDragAndDropController();
+            const controller = new ControllerManager().getController(IDragAndDropController);
             const violator = target("violator");
             const owner = target("owner", "Owner Section");
 
@@ -50,7 +50,7 @@ describe("DragAndDropController", () => {
         });
 
         it("replaces a dropzone registered again under its id, as one whose section has locked is", () => {
-            const controller = new ControllerManager().getDragAndDropController();
+            const controller = new ControllerManager().getController(IDragAndDropController);
             const locked = { ...target("violator"), isClosed: true };
 
             controller.registerTarget(target("violator"));
@@ -60,7 +60,7 @@ describe("DragAndDropController", () => {
         });
 
         it("drops it once it unregisters, leaving a newer one under the same id alone", () => {
-            const controller = new ControllerManager().getDragAndDropController();
+            const controller = new ControllerManager().getController(IDragAndDropController);
             const unregister = controller.registerTarget(target("violator"));
             const newer = target("violator");
             const unregisterNewer = controller.registerTarget(newer);
@@ -73,7 +73,7 @@ describe("DragAndDropController", () => {
         });
 
         it("says each change, with a list of its own each time so a snapshot compares unequal", () => {
-            const controller = new ControllerManager().getDragAndDropController();
+            const controller = new ControllerManager().getController(IDragAndDropController);
             const changed = vi.fn();
             controller.onChanged(changed);
             const before = controller.targets;
@@ -88,7 +88,7 @@ describe("DragAndDropController", () => {
         });
 
         it("forgets them all when it is disposed", () => {
-            const controller = new ControllerManager().getDragAndDropController();
+            const controller = new ControllerManager().getController(IDragAndDropController);
             controller.registerTarget(target("violator"));
 
             controller.dispose();

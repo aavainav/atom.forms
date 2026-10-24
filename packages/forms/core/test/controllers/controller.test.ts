@@ -1,11 +1,18 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { createController, IController, Controller, ControllerConstructor, ControllerKey } from "../../src/controllers/controller";
+import { createController, IController, IControllerToken, Controller, ControllerConstructor } from "../../src/controllers/controller";
 import { ActivityEventArgs, ControllerActivity } from "../../src/controllers/controller-activity";
 import { IControllerChangedEventArgs, IControllerManager, ControllerManager } from "../../src/controllers/controller-manager";
 import { ControllerRegistry, RegisterController } from "../../src/controllers/controller-registry";
+import { IDictationController } from "../../src/controllers/dictation-controller";
+import { IDragAndDropController } from "../../src/controllers/drag-and-drop-controller";
+import { IExternalEditorController } from "../../src/controllers/external-editor-controller";
 import { IFormController } from "../../src/controllers/form-controller";
+import { ILayoutController } from "../../src/controllers/layout-controller";
+import { IMigrationController } from "../../src/controllers/migration-controller";
+import { INavigationController } from "../../src/controllers/navigation-controller";
 import { IPrintController } from "../../src/controllers/print-controller";
+import { IRulesController } from "../../src/controllers/rules-controller";
 import { createTestForm } from "../fixtures/citation-form";
 
 /** Each fixture controller has its own key, since the registry is static; the manager's calls are logged in order. */
@@ -18,7 +25,10 @@ declare module "../../src/controllers/controller-activity" {
     }
 }
 
-@RegisterController("test-echo")
+/** Typed by the class, so the tests reach what only it offers. */
+const IEchoController = createController<EchoController>("test-echo");
+
+@RegisterController(IEchoController)
 class EchoController extends Controller {
     protected readonly initialState = {};
 
@@ -44,7 +54,9 @@ class EchoController extends Controller {
     }
 }
 
-@RegisterController("test-lazy")
+const ILazyController = createController<LazyController>("test-lazy");
+
+@RegisterController(ILazyController)
 class LazyController extends Controller {
     protected readonly initialState = {};
 
@@ -58,7 +70,9 @@ class LazyController extends Controller {
     }
 }
 
-@RegisterController("test-eager", { eager: true })
+const IEagerController = createController<EagerController>("test-eager");
+
+@RegisterController(IEagerController, { eager: true })
 class EagerController extends Controller {
     protected readonly initialState = {};
 
@@ -111,8 +125,8 @@ function reloadable(): ControllerConstructor {
     return class Reloadable extends Controller { protected readonly initialState = {}; };
 }
 
-/** The keys of the controllers this package owns, keyed or by token. */
-const ownedKeys = [...Object.values(ControllerKey), IPrintController.key];
+/** The tokens of the controllers this package owns. */
+const ownedTokens: ReadonlyArray<IControllerToken<IController>> = [IDictationController, IDragAndDropController, IExternalEditorController, IFormController, ILayoutController, IMigrationController, INavigationController, IPrintController, IRulesController];
 
 beforeEach(() => {
     log.length = 0;
@@ -138,8 +152,8 @@ describe("RegisterController", () => {
     });
 
     it("registers the controllers this package owns under their keys", () => {
-        for (const key of ownedKeys) {
-            expect(ControllerRegistry.get(key)?.key).toBe(key);
+        for (const token of ownedTokens) {
+            expect(ControllerRegistry.get(token.key)?.key).toBe(token.key);
         }
     });
 
@@ -148,19 +162,19 @@ describe("RegisterController", () => {
         const manager = new ControllerManager();
         manager.loadForm(await createTestForm());
 
-        for (const key of ownedKeys) {
-            expect(manager.getController(key).key).toBe(key);
+        for (const token of ownedTokens) {
+            expect(manager.getController(token).key).toBe(token.key);
         }
     });
 
     it("throws when a different controller already holds the key", () => {
         class Impostor extends Controller { protected readonly initialState = {}; }
 
-        expect(() => RegisterController("test-echo")(Impostor)).toThrowError(/already registered under the key 'test-echo'/);
+        expect(() => RegisterController(createController("test-echo"))(Impostor)).toThrowError(/already registered under the key 'test-echo'/);
     });
 
     it("accepts the class that already holds a key registering again", () => {
-        expect(() => RegisterController("test-echo")(EchoController)).not.toThrow();
+        expect(() => RegisterController(IEchoController)(EchoController)).not.toThrow();
     });
 
     /** A hot reload evaluates a controller's module again, so the same class name turning up for the key it holds is not a clash. */
@@ -168,8 +182,10 @@ describe("RegisterController", () => {
         const first = reloadable();
         const second = reloadable();
 
-        RegisterController("test-reloadable")(first);
-        RegisterController("test-reloadable")(second);
+        const token = createController("test-reloadable");
+
+        RegisterController(token)(first);
+        RegisterController(token)(second);
 
         expect(ControllerRegistry.get("test-reloadable")?.ctor).toBe(second);
     });
@@ -178,14 +194,14 @@ describe("RegisterController", () => {
 describe("Controller", () => {
     it("carries its key and is created with the manager that owns it", () => {
         const manager = new ControllerManager();
-        const controller = manager.getController<EchoController>("test-echo");
+        const controller = manager.getController(IEchoController);
 
         expect(controller.key).toBe("test-echo");
         expect(controller.getManager()).toBe(manager);
     });
 
     it("raises onChanged when it says it changed", () => {
-        const controller = new ControllerManager().getController<EchoController>("test-echo");
+        const controller = new ControllerManager().getController(IEchoController);
         let raised = 0;
         controller.onChanged(() => { raised += 1; });
 
@@ -195,7 +211,7 @@ describe("Controller", () => {
     });
 
     it("raises onActivity when it reports something", () => {
-        const controller = new ControllerManager().getController<EchoController>("test-echo");
+        const controller = new ControllerManager().getController(IEchoController);
         const reported: Array<ControllerActivity> = [];
         controller.onActivity(activity => reported.push(activity));
 
@@ -217,12 +233,8 @@ describe("Controller", () => {
         expect(() => new Child(new ControllerManager())).toThrowError(/Child has no key/);
     });
 
-    it("is found by its token, the same controller as by its key", () => {
-        const manager = new ControllerManager();
-        const controller = manager.getController(ICounterController);
-
-        expect(controller).toBeInstanceOf(CounterController);
-        expect(manager.getController(ICounterController.key)).toBe(controller);
+    it("is found by its token", () => {
+        expect(new ControllerManager().getController(ICounterController)).toBeInstanceOf(CounterController);
     });
 
     describe("setState", () => {
@@ -272,14 +284,14 @@ describe("Controller", () => {
 
 describe("ControllerManager", () => {
     describe("getController", () => {
-        it("creates a controller the first time its key is asked for and hands back the same one after", () => {
+        it("creates a controller the first time its token is asked for and hands back the same one after", () => {
             const manager = new ControllerManager();
 
-            expect(manager.getController("test-echo")).toBe(manager.getController("test-echo"));
+            expect(manager.getController(IEchoController)).toBe(manager.getController(IEchoController));
         });
 
         it("keeps a controller to the manager that made it", () => {
-            expect(new ControllerManager().getController("test-echo")).not.toBe(new ControllerManager().getController("test-echo"));
+            expect(new ControllerManager().getController(IEchoController)).not.toBe(new ControllerManager().getController(IEchoController));
         });
 
         it("does not create a controller nobody has asked for", () => {
@@ -287,21 +299,21 @@ describe("ControllerManager", () => {
 
             expect(log).not.toContain("create lazy");
 
-            expect(manager.getController<LazyController>("test-lazy")).toBeInstanceOf(LazyController);
+            expect(manager.getController(ILazyController)).toBeInstanceOf(LazyController);
             expect(log).toContain("create lazy");
         });
 
         it("starts a controller once, when it is created", () => {
             const manager = new ControllerManager();
 
-            manager.getController("test-echo");
-            manager.getController("test-echo");
+            manager.getController(IEchoController);
+            manager.getController(IEchoController);
 
             expect(log.filter(entry => entry === "start echo")).toHaveLength(1);
         });
 
-        it("throws for a key nothing is registered under", () => {
-            expect(() => new ControllerManager().getController("test-nothing")).toThrowError(/No controller is registered under the key 'test-nothing'/);
+        it("throws for a token nothing is registered under", () => {
+            expect(() => new ControllerManager().getController(createController("test-nothing"))).toThrowError(/No controller is registered under the key 'test-nothing'/);
         });
     });
 
@@ -311,18 +323,18 @@ describe("ControllerManager", () => {
             const relayed: Array<ActivityEventArgs> = [];
             manager.onActivity(args => relayed.push(args));
 
-            manager.getController<EchoController>("test-echo").report("hello");
+            manager.getController(IEchoController).report("hello");
 
             expect(relayed).toEqual([{ activity: { kind: "test-reported", note: "hello" } }]);
         });
 
         it("stops relaying a controller once it is disposed", () => {
             const manager = new ControllerManager();
-            const controller = manager.getController<EchoController>("test-echo");
+            const controller = manager.getController(IEchoController);
             const relayed: Array<ActivityEventArgs> = [];
             manager.onActivity(args => relayed.push(args));
 
-            manager.disposeController("test-echo");
+            manager.disposeController(IEchoController);
             controller.report("hello");
 
             expect(relayed).toEqual([]);
@@ -352,7 +364,7 @@ describe("ControllerManager", () => {
             manager.loadForm(form);
 
             // it read the form controller in start, which throws if the form controller had not been created yet
-            expect(manager.getController<EagerController>("test-eager").startedWith).toBe(form.id);
+            expect(manager.getController(IEagerController).startedWith).toBe(form.id);
         });
 
         it("starts an eager controller once however many times the same form is loaded", async () => {
@@ -362,7 +374,7 @@ describe("ControllerManager", () => {
             manager.loadForm(form);
             manager.loadForm(form);
 
-            expect(manager.getController<EagerController>("test-eager").starts).toBe(1);
+            expect(manager.getController(IEagerController).starts).toBe(1);
         });
 
         it("hands back the same form controller for the same form", async () => {
@@ -377,13 +389,13 @@ describe("ControllerManager", () => {
             const manager = new ControllerManager();
             const first = manager.loadForm(await createTestForm());
             const rules = manager.getRulesController();
-            const eager = manager.getController<EagerController>("test-eager");
+            const eager = manager.getController(IEagerController);
 
             const second = manager.loadForm(await createTestForm());
 
             expect(second).not.toBe(first);
             expect(manager.getRulesController()).not.toBe(rules);
-            expect(manager.getController("test-eager")).toBe(eager);
+            expect(manager.getController(IEagerController)).toBe(eager);
         });
     });
 
@@ -406,10 +418,10 @@ describe("ControllerManager", () => {
             expect(() => new ControllerManager().getFormController()).toThrowError(/A form must be loaded/);
         });
 
-        it("still throws when the form controller was created by key before a form was loaded", () => {
+        it("still throws when the form controller was created through its token before a form was loaded", () => {
             const manager = new ControllerManager();
 
-            expect(() => manager.getController<IFormController>(ControllerKey.form).form).toThrowError(/A form must be loaded/);
+            expect(() => manager.getController(IFormController).form).toThrowError(/A form must be loaded/);
             expect(() => manager.getFormController()).toThrowError(/A form must be loaded/);
         });
     });
@@ -420,9 +432,9 @@ describe("ControllerManager", () => {
             const events: Array<IControllerChangedEventArgs> = [];
             manager.onControllerChanged(event => events.push(event));
 
-            const echo = manager.getController<EchoController>("test-echo");
+            const echo = manager.getController(IEchoController);
             echo.notify();
-            manager.getPrintController().begin({ layout: "top-down" });
+            manager.getController(IPrintController).begin({ layout: "top-down" });
 
             expect(events.map(event => event.key)).toEqual(["test-echo", "print"]);
             expect(events[0].controller).toBe(echo);
@@ -438,11 +450,11 @@ describe("ControllerManager", () => {
             manager.loadForm(form);
             manager.loadForm(form);
 
-            expect(events.map(event => event.key)).toEqual([ControllerKey.form]);
+            expect(events.map(event => event.key)).toEqual([IFormController.key]);
 
             manager.loadForm(await createTestForm());
 
-            expect(events.map(event => event.key)).toEqual([ControllerKey.form, ControllerKey.form]);
+            expect(events.map(event => event.key)).toEqual([IFormController.key, IFormController.key]);
             expect(events[1].controller).toBe(manager.getFormController());
         });
 
@@ -450,9 +462,9 @@ describe("ControllerManager", () => {
             const manager = new ControllerManager();
             const events: Array<IControllerChangedEventArgs> = [];
             manager.onControllerChanged(event => events.push(event));
-            const echo = manager.getController<EchoController>("test-echo");
+            const echo = manager.getController(IEchoController);
 
-            manager.disposeController("test-echo");
+            manager.disposeController(IEchoController);
             echo.notify();
 
             expect(events).toHaveLength(0);
@@ -463,8 +475,8 @@ describe("ControllerManager", () => {
         /** A controller that observes another is released before what it observes. */
         it("disposes the controllers last created first", () => {
             const manager = new ControllerManager();
-            manager.getController("test-echo");
-            manager.getController("test-lazy");
+            manager.getController(IEchoController);
+            manager.getController(ILazyController);
             log.length = 0;
 
             manager.dispose();

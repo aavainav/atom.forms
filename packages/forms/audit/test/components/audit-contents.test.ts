@@ -5,7 +5,7 @@ import { ServicesContext } from "@common/react";
 import { ControllerManager } from "@forms/core";
 
 import { AuditContents } from "../../src/components/audit-contents";
-import { getAuditController } from "../../src/controllers/audit-controller";
+import { IAuditController } from "../../src/controllers/audit-controller";
 import { AuditRecord, IAuditRecordBase } from "../../src/models";
 import { AuditDescriptionService, IAuditDescriptionService } from "../../src/services/audit-description";
 import { fakeForm } from "../fixtures/fake-form";
@@ -20,7 +20,7 @@ const base = (at: number, id: string): IAuditRecordBase => ({ at, by: { id: "fry
 function mount(history: ReadonlyArray<AuditRecord> = []) {
     const controllers = new ControllerManager();
     controllers.loadForm(fakeForm());
-    getAuditController(controllers).load(history);
+    controllers.getController(IAuditController).load(history);
 
     const onClose = vi.fn();
     const services = fakeServices([[IAuditDescriptionService, new AuditDescriptionService()]]);
@@ -141,7 +141,7 @@ describe("AuditContents", () => {
     it("shows a record made while it is open, without being mounted again", () => {
         const { controllers, titles } = mount();
 
-        act(() => getAuditController(controllers).recordSaved());
+        act(() => controllers.getController(IAuditController).recordSaved());
 
         expect(titles()).toEqual(["Saved"]);
     });

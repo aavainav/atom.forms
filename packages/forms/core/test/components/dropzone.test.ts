@@ -5,6 +5,7 @@ import { mount as mountElement } from "@common/testing";
 
 import FDropzone from "../../src/components/dropzone/dropzone";
 import { ControllerManager } from "../../src/controllers/controller-manager";
+import { IDragAndDropController } from "../../src/controllers/drag-and-drop-controller";
 import { IPageBinding } from "../../src/controllers/form-controller";
 import { FormMode } from "../../src/models/form";
 import { PageDefinition } from "../../src/models/page-definition";
@@ -52,7 +53,7 @@ function pageBinding({ isLocked = false, mode = "editable" }: IZoneOptions): IPa
 }
 
 function mount(onDrop?: (dropzone: Dropzone) => void | Promise<void>, options: IZoneOptions = {}, title?: string) {
-    const controller = new ControllerManager().getDragAndDropController();
+    const controller = new ControllerManager().getController(IDragAndDropController);
     const { container, unmount } = mountElement(createElement(FDropzone, { binding: pageBinding(options), controller, dropzone: personDropzone(options.current), title, onDrop }, createElement("span", undefined, "Violator")));
 
     return { controller, element: container.firstElementChild as HTMLElement, unmount };

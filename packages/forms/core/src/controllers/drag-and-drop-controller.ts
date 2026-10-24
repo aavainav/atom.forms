@@ -1,6 +1,6 @@
 import { EventEmitter, IEvent } from "@common/event-emitter";
 
-import { IController, Controller, ControllerKey } from "./controller";
+import { createController, IController, Controller } from "./controller";
 import { RegisterController } from "./controller-registry";
 
 import { DraggableItemType, IDraggableItem } from "../models/import/draggable-item";
@@ -52,8 +52,11 @@ export interface IDragAndDropController extends IController {
     setConfirmReplace(confirm: ConfirmDropReplace | undefined): void;
 }
 
+/** Names the drag-and-drop controller. */
+export const IDragAndDropController = createController<IDragAndDropController>("drag-and-drop");
+
 /** Relays drag signals, holds the policy asked before a drop replaces a record, and the dropzones mounted on the form; subscribers remove their own listeners. */
-@RegisterController(ControllerKey.dragAndDrop)
+@RegisterController(IDragAndDropController)
 export class DragAndDropController extends Controller implements IDragAndDropController {
     protected readonly initialState = {};
 

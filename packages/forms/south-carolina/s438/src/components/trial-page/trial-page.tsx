@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IPageBinding, FBorder, FDropzone, FShowIn } from "@forms/core";
+import { IControllerManager, IDragAndDropController, IPageBinding, FBorder, FDropzone, FShowIn } from "@forms/core";
 
 import { TrialPageModel } from "../../models/trial-page/trial-page";
 import { TrialPageOwnerDropzone } from "../../models/trial-page/dropzones/trial-page-owner-dropzone";
@@ -29,7 +29,7 @@ interface ITrialPageProps {
 
 /** Defines the trial page of the S438 citation form -- the court's copy of the ticket. */
 export default function TrialPage({ controllers, binding }: ITrialPageProps): React.JSX.Element {
-    const dragAndDropController = controllers.getDragAndDropController();
+    const dragAndDropController = controllers.getController(IDragAndDropController);
     const s438CitationService = useService<IS438CitationService>(IS438CitationService);
     const trialPage = binding.get();
 

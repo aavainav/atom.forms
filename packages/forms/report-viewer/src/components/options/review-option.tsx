@@ -1,7 +1,7 @@
 import React from "react";
 import { useService } from "@common/react";
 import { FBadge, FButton, FIcon, FTooltip } from "@forms/core";
-import { getReviewController, useReviewComments } from "@forms/review";
+import { useReviewComments, IReviewController } from "@forms/review";
 
 import { IReportViewerOptionProps } from "../../services";
 import { IReviewService } from "../../services/review";
@@ -9,7 +9,7 @@ import { IReviewService } from "../../services/review";
 /** Defines the option for opening the review panel, which lists the comments made on the current report. */
 export const ReviewOption = ({ controllers, title, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
     const reviewService = useService<IReviewService>(IReviewService);
-    const review = getReviewController(controllers);
+    const review = controllers.getController(IReviewController);
 
     // the badge carries how many comments are still open, so it redraws as they are added and resolved
     useReviewComments(review);

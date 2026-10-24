@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { getAuditController } from "@forms/audit";
+import { IAuditController } from "@forms/audit";
 import { FButton, FIcon, FTooltip } from "@forms/core";
 
 import { IReportDataTab, ReportDataDialog } from "./report-data-dialog";
@@ -15,7 +15,7 @@ export const ReportDataOption = ({ controllers, title, tooltipPlacement }: IRepo
     const copy = async (tab: IReportDataTab): Promise<void> => {
         try {
             await navigator.clipboard.writeText(tab.json);
-            getAuditController(controllers).recordDataCopied(tab.id);
+            controllers.getController(IAuditController).recordDataCopied(tab.id);
             notificationService.showNotification({ type: "success", message: `${tab.title} copied.` });
         }
         catch (error) {
@@ -46,7 +46,7 @@ export const ReportDataOption = ({ controllers, title, tooltipPlacement }: IRepo
         modalService.showModal({
             title: "Report data",
             content: ReportDataDialog,
-            contentProps: { tabs, onChange: (tab: IReportDataTab) => { active = tab; getAuditController(controllers).recordDataViewed(tab.id); } },
+            contentProps: { tabs, onChange: (tab: IReportDataTab) => { active = tab; controllers.getController(IAuditController).recordDataViewed(tab.id); } },
             size: "xl",
             close: { invoke: async () => ({ result: true }) },
             actions: [
@@ -63,7 +63,7 @@ export const ReportDataOption = ({ controllers, title, tooltipPlacement }: IRepo
         });
 
         // the dialog opens on the first tab
-        getAuditController(controllers).recordDataViewed(tabs[0].id);
+        controllers.getController(IAuditController).recordDataViewed(tabs[0].id);
     };
 
     return (

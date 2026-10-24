@@ -2,15 +2,20 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffec
 import { useService } from "@common/react";
 import { EventEmitter, IEvent } from "@common/event-emitter";
 import { useAuditRecorder } from "@forms/audit";
-import { 
-    emptyPreferences, 
-    useControllers, 
-    useFormController, 
-    IActor, 
-    IControllerManager, 
-    IReplaceRecord, 
-    IReportData, 
-    IRuleIssue, 
+import {
+    emptyPreferences,
+    useControllers,
+    useFormController,
+    IActor,
+    IControllerManager,
+    IDictationController,
+    IDragAndDropController,
+    IExternalEditorController,
+    ILayoutController,
+    IMigrationController,
+    IReplaceRecord,
+    IReportData,
+    IRuleIssue,
     IUserPreferences,
     ConfirmPageDelete,
     ReportRole,
@@ -29,7 +34,7 @@ import { ReportViewerOptions } from "./report-viewer-options";
 import { ReviewManager } from "./review";
 import { StatusBar } from "./status-bar";
 import { WorkflowActions } from "./workflow";
-import { getPanelController } from "../controllers";
+import { IPanelController } from "../controllers";
 import { useAuditWriter, useSessionSnapshots } from "../hooks";
 import { IDictationService, IExternalEditorService, IInitialForm, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../services";
 
@@ -115,7 +120,7 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
 
     // an ordinary effect, since the notification manager below starts listening in its own, which runs first
     useEffect(() => {
-        const migration = formControllers.getMigrationController();
+        const migration = formControllers.getController(IMigrationController);
 
         if (migration.isMigrated && toldOfMigration.current !== initialForm) {
             toldOfMigration.current = initialForm;
@@ -243,7 +248,7 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
         })), [modalService]);
 
     useEffect(() => {
-        const dragAndDrop = formControllers.getDragAndDropController();
+        const dragAndDrop = formControllers.getController(IDragAndDropController);
 
         dragAndDrop.setConfirmReplace(confirmDropReplace);
         return () => dragAndDrop.setConfirmReplace(undefined);
@@ -251,7 +256,7 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
 
     // a reviewer reads the whole report, so review is always on paper
     useEffect(() => {
-        formControllers.getLayoutController().setLayout(mode === "reviewable" ? "paper" : layout ?? "paper");
+        formControllers.getController(ILayoutController).setLayout(mode === "reviewable" ? "paper" : layout ?? "paper");
     }, [formControllers, layout, mode]);
 
     // a form with a violation list adds a violation by picking it, which its own service lays onto the charge pages; the
@@ -261,10 +266,10 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
             return;
         }
 
-        const layoutController = formControllers.getLayoutController();
+        const layoutController = formControllers.getController(ILayoutController);
 
         layoutController.setAddEntry({
-            add: () => getPanelController(formControllers).show("violations"),
+            add: () => formControllers.getController(IPanelController).show("violations"),
             getDisabledReason: () => formControllers.getFormController().form.status === "draft" ? undefined : "Violations can only be added while the citation is a draft"
         });
 
@@ -273,7 +278,7 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
 
     // the host's third-party editors open for the form's external fields; with none, those fields show their picture only
     useEffect(() => {
-        const externalEditor = formControllers.getExternalEditorController();
+        const externalEditor = formControllers.getController(IExternalEditorController);
 
         externalEditor.setOpener(request => externalEditorService.open(request), externalEditorService.editors);
         return () => externalEditor.setOpener(undefined);
@@ -281,12 +286,12 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
 
     // the host's recognizer hears the officer for this report; the last box focused in it is where dictation goes
     useEffect(() => {
-        const dictation = formControllers.getDictationController();
+        const dictation = formControllers.getController(IDictationController);
         const onFocusIn = (event: FocusEvent): void => dictation.focusIn(event.target);
 
         dictation.setRecognizer(dictationService.recognizer);
         // "dictation help" opens the panel the ? button does
-        dictation.setHelpOpener(() => getPanelController(formControllers).show("dictation"));
+        dictation.setHelpOpener(() => formControllers.getController(IPanelController).show("dictation"));
         document.addEventListener("focusin", onFocusIn);
 
         return () => {
@@ -329,10 +334,10 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
                     tooltipPlacement="top"
                     // offered where its option is, so a host that turns the details off turns this off too
                     onShowDetails={reportViewerService.isOptionShown("details", reportViewerService.getOptionContext(formControllers, dataManager), optionRules)
-                        ? () => getPanelController(formControllers).toggle("details")
+                        ? () => formControllers.getController(IPanelController).toggle("details")
                         : undefined}
                     // offered where dictation is, so a host that turns dictation off turns its help off too
-                    onShowDictationHelp={isDictationOffered ? () => getPanelController(formControllers).toggle("dictation") : undefined}
+                    onShowDictationHelp={isDictationOffered ? () => formControllers.getController(IPanelController).toggle("dictation") : undefined}
                     onShowIssues={() => validationService.validate(formControllers)}
                     onShowReview={() => reviewService.togglePanel()}
                 />

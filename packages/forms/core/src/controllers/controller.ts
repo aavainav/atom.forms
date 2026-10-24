@@ -3,18 +3,6 @@ import { EventEmitter, IEvent } from "@common/event-emitter";
 import { ControllerActivity } from "./controller-activity";
 import { IControllerManager } from "./controller-manager";
 
-/** The keys identifying the controllers this package registers; a controller from another package brings a key of its own. */
-export const ControllerKey = {
-    dictation: "dictation",
-    dragAndDrop: "drag-and-drop",
-    externalEditor: "external-editor",
-    layout: "layout",
-    form: "form",
-    migration: "migration",
-    navigation: "navigation",
-    rules: "rules"
-} as const;
-
 /** Defines a controller owned by a controller manager. */
 export interface IController {
     /** The key the controller is registered under. */

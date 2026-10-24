@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { ControllerManager, IDictationName } from "@forms/core";
+import { IDictationController, ControllerManager, IDictationName } from "@forms/core";
 
 import { DictationContents } from "../../src/components/dictation/dictation-contents";
 import { fakeForm } from "../fixtures/fake-form";
@@ -11,7 +11,7 @@ function mount(names: Array<IDictationName> = []) {
     const controllers = new ControllerManager();
     controllers.loadForm(fakeForm());
     // the names are worked out from a real form's definitions, which the core tests cover
-    vi.spyOn(controllers.getDictationController(), "getDictationNames").mockReturnValue(names);
+    vi.spyOn(controllers.getController(IDictationController), "getDictationNames").mockReturnValue(names);
 
     const onClose = vi.fn();
     const { container } = mountElement(createElement(DictationContents, { controllers, onClose }));
@@ -23,7 +23,7 @@ describe("DictationContents", () => {
     it("lists every command the report's dictation understands, with what it does", () => {
         const { controllers, text } = mount();
 
-        for (const command of controllers.getDictationController().commands) {
+        for (const command of controllers.getController(IDictationController).commands) {
             expect(text()).toContain(command.phrase);
             expect(text()).toContain(command.description);
         }

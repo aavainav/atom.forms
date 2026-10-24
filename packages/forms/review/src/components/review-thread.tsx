@@ -1,7 +1,7 @@
 import React, { useId, useState } from "react";
 import { IControllerManager, FButton, FFieldTextArea, FLabel } from "@forms/core";
 
-import { getReviewController } from "../controllers";
+import { IReviewController } from "../controllers";
 import { useCanComment, useReviewComments } from "../hooks";
 import { ReviewTarget } from "../models";
 import { ResolvableComment } from "./resolvable-comment";
@@ -15,7 +15,7 @@ interface IReviewThreadProps {
 
 /** Defines the body of the thread modal: the comments made on one target, with the means to resolve them and to add another. */
 export const ReviewThread = ({ controllers, target }: IReviewThreadProps): React.JSX.Element => {
-    const review = getReviewController(controllers);
+    const review = controllers.getController(IReviewController);
 
     const commentId = useId();
     const [text, setText] = useState("");

@@ -1,7 +1,7 @@
 import React from "react";
-import { IControllerManager, FButton, FLabel } from "@forms/core";
+import { IControllerManager, INavigationController, FButton, FLabel } from "@forms/core";
 
-import { getReviewController } from "../controllers";
+import { IReviewController } from "../controllers";
 import { IReviewComment } from "../models";
 import { ResolvableComment } from "./resolvable-comment";
 
@@ -16,13 +16,13 @@ interface IReviewEntryProps {
 
 /** Defines an entry in the review panel: a comment, where in the form it was made -- which takes the user there -- and the means to resolve it. */
 export const ReviewEntry = ({ comment, controllers, onNavigate }: IReviewEntryProps): React.JSX.Element => {
-    const review = getReviewController(controllers);
+    const review = controllers.getController(IReviewController);
     const location = review.describeTarget(comment.target);
     const destination = review.getNavigationTarget(comment.target);
 
     const navigate = (): void => {
         if (destination) {
-            controllers.getNavigationController().goTo(destination);
+            controllers.getController(INavigationController).goTo(destination);
             onNavigate();
         }
     };

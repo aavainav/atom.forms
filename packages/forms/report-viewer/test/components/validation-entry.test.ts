@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { ControllerManager, IRuleIssue, RuleIssueSeverity } from "@forms/core";
+import { INavigationController, ControllerManager, IRuleIssue, RuleIssueSeverity } from "@forms/core";
 
 import { ValidationErrorEntry } from "../../src/components/validation/validation-entry";
 import { controllersFor, issue, IFakePage } from "../fixtures/validation-issues";
@@ -10,7 +10,7 @@ const record: IFakePage = { ids: ["record-1"], title: "Record Page" };
 const firstName = issue({ field: { id: "f1", label: "First Name", name: "first-name" }, message: "Person First Name is required", page: record, pageId: "record-1", section: "Person Section" });
 
 function mount(raised: IRuleIssue, controllers: ControllerManager = controllersFor([record])) {
-    const goTo = vi.spyOn(controllers.getNavigationController(), "goTo");
+    const goTo = vi.spyOn(controllers.getController(INavigationController), "goTo");
     const { container } = mountElement(createElement(ValidationErrorEntry, { controllers, issue: raised }));
 
     return { goTo, row: container.querySelector<HTMLElement>(".list-group-item")! };

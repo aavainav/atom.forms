@@ -2,8 +2,8 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { withChanges, IActor, IRuleIssue, ControllerManager, FormModel, ReportRole, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
-import { getReviewController, IReviewComment } from "@forms/review";
+import { withChanges, IActor, ILayoutController, IRuleIssue, ControllerManager, FormModel, ReportRole, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
+import { IReviewComment, IReviewController } from "@forms/review";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
 import { WorkflowActions } from "../../src/components/workflow/workflow-actions";
@@ -327,7 +327,7 @@ describe("WorkflowActions", () => {
         it("is enabled once a comment is open, without being remounted", async () => {
             const { button, controllers } = await mount({ form: await inReview() });
 
-            act(() => getReviewController(controllers).load([comment]));
+            act(() => controllers.getController(IReviewController).load([comment]));
 
             expect(button("reject")!.disabled).toBe(false);
         });
@@ -335,8 +335,8 @@ describe("WorkflowActions", () => {
         it("is disabled again when the comment is resolved", async () => {
             const { button, controllers } = await mount({ form: await inReview() });
 
-            act(() => getReviewController(controllers).load([comment]));
-            act(() => getReviewController(controllers).load([{ ...comment, isResolved: true }]));
+            act(() => controllers.getController(IReviewController).load([comment]));
+            act(() => controllers.getController(IReviewController).load([{ ...comment, isResolved: true }]));
 
             expect(button("reject")!.disabled).toBe(true);
         });
@@ -346,12 +346,12 @@ describe("WorkflowActions", () => {
         it("is disabled while a comment is open, and enabled once it is resolved, without being remounted", async () => {
             const { button, controllers, tooltip } = await mount({ form: await inReview() });
 
-            act(() => getReviewController(controllers).load([comment]));
+            act(() => controllers.getController(IReviewController).load([comment]));
 
             expect(button("approve")!.disabled).toBe(true);
             expect(tooltip("approve")).toBe("Resolve every open comment first.");
 
-            act(() => getReviewController(controllers).load([{ ...comment, isResolved: true }]));
+            act(() => controllers.getController(IReviewController).load([{ ...comment, isResolved: true }]));
 
             expect(button("approve")!.disabled).toBe(false);
         });
@@ -385,8 +385,8 @@ describe("WorkflowActions", () => {
             /** The review lists everything in the way, each with Fix. */
             it("goes to the review when an error stops it, still saying why", async () => {
                 const { click, controllers, showNotification } = await mount({ issues: issueOf(RuleIssueSeverity.error) });
-                controllers.getLayoutController().setLayout("wizard");
-                const backToReview = vi.spyOn(controllers.getLayoutController(), "backToReview");
+                controllers.getController(ILayoutController).setLayout("wizard");
+                const backToReview = vi.spyOn(controllers.getController(ILayoutController), "backToReview");
 
                 click("submit");
 
@@ -396,8 +396,8 @@ describe("WorkflowActions", () => {
 
             it("stays put for a warning, which stops nothing", async () => {
                 const { click, controllers, showConfirmModal } = await mount({ issues: issueOf(RuleIssueSeverity.warning) });
-                controllers.getLayoutController().setLayout("wizard");
-                const backToReview = vi.spyOn(controllers.getLayoutController(), "backToReview");
+                controllers.getController(ILayoutController).setLayout("wizard");
+                const backToReview = vi.spyOn(controllers.getController(ILayoutController), "backToReview");
 
                 click("submit");
 
@@ -409,7 +409,7 @@ describe("WorkflowActions", () => {
         /** The validation panel already lists what is in the way. */
         it("leaves the layout where it is on paper when an error stops it", async () => {
             const { click, controllers } = await mount({ issues: issueOf(RuleIssueSeverity.error) });
-            const backToReview = vi.spyOn(controllers.getLayoutController(), "backToReview");
+            const backToReview = vi.spyOn(controllers.getController(ILayoutController), "backToReview");
 
             click("submit");
 

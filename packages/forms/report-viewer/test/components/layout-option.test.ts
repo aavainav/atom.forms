@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { ControllerManager } from "@forms/core";
+import { ILayoutController, ControllerManager } from "@forms/core";
 
 import { LayoutOption } from "../../src/components/options/layout-option";
 import { fakeForm } from "../fixtures/fake-form";
@@ -34,12 +34,12 @@ describe("LayoutOption", () => {
 
         act(() => button().click());
 
-        expect(controllers.getLayoutController().layout).toBe("wizard");
+        expect(controllers.getController(ILayoutController).layout).toBe("wizard");
         expect(icon().contains("bi-file-earmark-text")).toBe(true);
         expect(tooltip()).toBe("Switch to paper");
 
         act(() => button().click());
 
-        expect(controllers.getLayoutController().layout).toBe("paper");
+        expect(controllers.getController(ILayoutController).layout).toBe("paper");
     });
 });

@@ -1,7 +1,7 @@
 import React from "react";
-import { getAuditController } from "@forms/audit";
-import { useControllers, useForm, FBadge, FButton, FIcon, FormModel, FTooltip, IControllerManager, TooltipPlacement } from "@forms/core";
-import { getReviewController, useReviewComments } from "@forms/review";
+import { IAuditController } from "@forms/audit";
+import { useControllers, useForm, IDictationController, FBadge, FButton, FIcon, FormModel, FTooltip, IControllerManager, TooltipPlacement } from "@forms/core";
+import { useReviewComments, IReviewController } from "@forms/review";
 
 import { formatWhen, statusVariants } from "./report-status";
 
@@ -28,22 +28,22 @@ export default function StatusBar({ controllers, hasReview, tooltipPlacement, on
     const reportNumber = form.getReportNumber();
 
     // the last save the audit knows of: what the host held for the report, then what has been done since
-    const savedAt = useControllers(controllers, current => getAuditController(current).history.filter(record => record.kind === "saved").at(-1)?.at);
+    const savedAt = useControllers(controllers, current => current.getController(IAuditController).history.filter(record => record.kind === "saved").at(-1)?.at);
 
     // the rules' last result, not a live one: running every rule as the officer types costs too much on a large form
     const checkedAt = useControllers(controllers, current => current.getRulesController().checkedAt);
     const issueCount = useControllers(controllers, current => current.getRulesController().issueCollection.getIssues().length);
 
-    const isListening = useControllers(controllers, current => current.getDictationController().isListening);
-    const heard = useControllers(controllers, current => current.getDictationController().heard);
-    const message = useControllers(controllers, current => current.getDictationController().message);
+    const isListening = useControllers(controllers, current => current.getController(IDictationController).isListening);
+    const heard = useControllers(controllers, current => current.getController(IDictationController).heard);
+    const message = useControllers(controllers, current => current.getController(IDictationController).message);
     // the box's own label, from where its field sits on the form
     const targetLabel = useControllers(controllers, current => {
-        const fieldId = current.getDictationController().targetFieldId;
+        const fieldId = current.getController(IDictationController).targetFieldId;
         return fieldId && current.getFormController().locator.placements.get(fieldId)?.definition.label;
     });
 
-    const review = getReviewController(controllers);
+    const review = controllers.getController(IReviewController);
     useReviewComments(review);
 
     const isDirty = form.getIsDirty();

@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { renderHook } from "@common/testing";
 
 import { ControllerManager } from "../../src/controllers/controller-manager";
-import { IPrintState } from "../../src/controllers/print-controller";
+import { INavigationController } from "../../src/controllers/navigation-controller";
+import { IPrintController, IPrintState } from "../../src/controllers/print-controller";
 import { useControllers } from "../../src/hooks/use-controllers";
 
 const state: IPrintState = { layout: "top-down", pageNames: ["citation"] };
@@ -12,18 +13,18 @@ const state: IPrintState = { layout: "top-down", pageNames: ["citation"] };
 describe("useControllers", () => {
     it("answers what select returns", () => {
         const controllers = new ControllerManager();
-        controllers.getNavigationController().setActivePage("page-1");
+        controllers.getController(INavigationController).setActivePage("page-1");
 
-        const hook = renderHook(() => useControllers(controllers, current => current.getNavigationController().activePageId));
+        const hook = renderHook(() => useControllers(controllers, current => current.getController(INavigationController).activePageId));
 
         expect(hook.result.current).toBe("page-1");
     });
 
     it("follows a change in any of the controllers", () => {
         const controllers = new ControllerManager();
-        const print = controllers.getPrintController();
-        const navigation = controllers.getNavigationController();
-        const hook = renderHook(() => useControllers(controllers, current => `${current.getPrintController().state?.layout}:${current.getNavigationController().activePageId}`));
+        const print = controllers.getController(IPrintController);
+        const navigation = controllers.getController(INavigationController);
+        const hook = renderHook(() => useControllers(controllers, current => `${current.getController(IPrintController).state?.layout}:${current.getController(INavigationController).activePageId}`));
 
         act(() => print.begin(state));
         expect(hook.result.current).toBe("top-down:undefined");
@@ -34,9 +35,9 @@ describe("useControllers", () => {
 
     it("does not render again when a controller changes but the answer does not", () => {
         const controllers = new ControllerManager();
-        const print = controllers.getPrintController();
-        controllers.getNavigationController();
-        const hook = renderHook(() => useControllers(controllers, current => current.getNavigationController().activePageId));
+        const print = controllers.getController(IPrintController);
+        controllers.getController(INavigationController);
+        const hook = renderHook(() => useControllers(controllers, current => current.getController(INavigationController).activePageId));
         const rendersBefore = hook.renders();
 
         act(() => print.begin(state));
@@ -46,9 +47,9 @@ describe("useControllers", () => {
 
     it("hands back the previous answer while isEqual counts the new one as equal", () => {
         const controllers = new ControllerManager();
-        const navigation = controllers.getNavigationController();
+        const navigation = controllers.getController(INavigationController);
         const sameId = (previous: { readonly id?: string }, next: { readonly id?: string }): boolean => previous.id === next.id;
-        const hook = renderHook(() => useControllers(controllers, current => ({ id: current.getNavigationController().activePageId }), sameId));
+        const hook = renderHook(() => useControllers(controllers, current => ({ id: current.getController(INavigationController).activePageId }), sameId));
         const first = hook.result.current;
         const rendersBefore = hook.renders();
 
@@ -62,11 +63,11 @@ describe("useControllers", () => {
 
     it("stops listening once unmounted", () => {
         const controllers = new ControllerManager();
-        const navigation = controllers.getNavigationController();
+        const navigation = controllers.getController(INavigationController);
         let selected = 0;
         const hook = renderHook(() => useControllers(controllers, current => {
             selected += 1;
-            return current.getNavigationController().activePageId;
+            return current.getController(INavigationController).activePageId;
         }));
 
         hook.unmount();
@@ -79,10 +80,10 @@ describe("useControllers", () => {
     it("follows the manager it is handed now when given another", () => {
         const first = new ControllerManager();
         const second = new ControllerManager();
-        const navigation = second.getNavigationController();
-        const hook = renderHook(() => useControllers(first, current => current.getNavigationController().activePageId));
+        const navigation = second.getController(INavigationController);
+        const hook = renderHook(() => useControllers(first, current => current.getController(INavigationController).activePageId));
 
-        hook.rerender(() => useControllers(second, current => current.getNavigationController().activePageId));
+        hook.rerender(() => useControllers(second, current => current.getController(INavigationController).activePageId));
         act(() => navigation.setActivePage("page-2"));
 
         expect(hook.result.current).toBe("page-2");

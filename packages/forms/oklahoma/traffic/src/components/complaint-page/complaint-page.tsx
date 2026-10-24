@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IPageBinding, FDropzone } from "@forms/core";
+import { IControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
 
 import { ComplaintPageModel } from "../../models/complaint-page/complaint-page";
 import { ComplaintPageDefendantDropzone } from "../../models/complaint-page/dropzones/complaint-page-defendant-dropzone";
@@ -29,7 +29,7 @@ interface IComplaintPageProps {
 
 /** Defines the complaint page of the Oklahoma City traffic citation form. */
 export default function ComplaintPage({ controllers, binding }: IComplaintPageProps): React.JSX.Element {
-    const dragAndDropController = controllers.getDragAndDropController();
+    const dragAndDropController = controllers.getController(IDragAndDropController);
 
     const okTrafficService = useService<IOKTrafficService>(IOKTrafficService);
     const complaintPage = binding.get();

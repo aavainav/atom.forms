@@ -1,2 +1,1 @@
-export { AuditController, editQuietPeriod, getAuditController, maxPendingRecords } from "./audit-controller";
-export type { IAuditController } from "./audit-controller";
+export { AuditController, editQuietPeriod, IAuditController, maxPendingRecords } from "./audit-controller";

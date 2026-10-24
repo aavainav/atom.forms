@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { useService } from "@common/react";
-import { ControllerManager, FApplyButton, FAsyncLoader, FDraggableItem, IDraggableItem, IImportablePerson, IImportableVehicle, IImportableViolation } from "@forms/core";
+import { IDragAndDropController, ControllerManager, FApplyButton, FAsyncLoader, FDraggableItem, IDraggableItem, IImportablePerson, IImportableVehicle, IImportableViolation } from "@forms/core";
 import { IInitialForm, IReportViewerService, ReportViewerForm } from "@forms/report-viewer";
 
 import { dropzoneDemoItems } from "./dropzone-demo-data";
@@ -31,7 +31,7 @@ export default function DropzoneDemoPage(): React.JSX.Element {
 
     // the draggable items are rendered outside the form, so the page owns the controllers and hands the same set to both
     const controllers = useMemo(() => new ControllerManager(), []);
-    const dragAndDropController = controllers.getDragAndDropController();
+    const dragAndDropController = controllers.getController(IDragAndDropController);
 
     const dataManager = useMemo(() => createExampleDataManager(catalogIdentity, searchParams, setSearchParams), [searchParams]);
 

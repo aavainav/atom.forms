@@ -1,9 +1,9 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement, settle } from "@common/testing";
-import { getAuditController } from "@forms/audit";
-import { ControllerManager, FormModel, RuleCollection } from "@forms/core";
-import { getReviewController, IReviewComment } from "@forms/review";
+import { IAuditController } from "@forms/audit";
+import { IDictationController, ControllerManager, FormModel, RuleCollection } from "@forms/core";
+import { IReviewComment, IReviewController } from "@forms/review";
 
 import StatusBar from "../../src/components/status-bar/status-bar";
 import { fakeForm } from "../fixtures/fake-form";
@@ -63,7 +63,7 @@ describe("StatusBar", () => {
         function listening() {
             const mounted = mount();
             const fake = fakeRecognizer();
-            const dictation = mounted.controllers.getDictationController();
+            const dictation = mounted.controllers.getController(IDictationController);
 
             act(() => {
                 dictation.setRecognizer(fake.recognizer);
@@ -116,7 +116,7 @@ describe("StatusBar", () => {
         it("goes once listening stops", () => {
             const { container, controllers } = listening();
 
-            act(() => controllers.getDictationController().stopListening());
+            act(() => controllers.getController(IDictationController).stopListening());
 
             expect(container.querySelector("#status-bar-dictation")).toBeNull();
         });
@@ -149,7 +149,7 @@ describe("StatusBar", () => {
         it("says when it was last saved, from the audit", () => {
             const { controllers, text } = mount();
 
-            act(() => getAuditController(controllers).recordSaved());
+            act(() => controllers.getController(IAuditController).recordSaved());
 
             expect(text()).toMatch(/Saved \d/);
         });
@@ -167,7 +167,7 @@ describe("StatusBar", () => {
             expect(saved().getAttribute("title")).toBe("Not saved yet");
 
             const { container, controllers } = mount();
-            act(() => getAuditController(controllers).recordSaved());
+            act(() => controllers.getController(IAuditController).recordSaved());
             expect(icon(container.querySelector(".f-status-bar__saved")!)).toContain("bi-check2-circle");
         });
     });
@@ -202,7 +202,7 @@ describe("StatusBar", () => {
             expect(mount().container.querySelector("#status-bar-review")).toBeNull();
 
             const { controllers, text } = mount({ hasReview: true });
-            act(() => getReviewController(controllers).load([comment]));
+            act(() => controllers.getController(IReviewController).load([comment]));
 
             expect(text()).toContain("1 open");
         });

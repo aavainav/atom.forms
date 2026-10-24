@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 
 import { IControllerManager } from "../../controllers/controller-manager";
+import { IDragAndDropController } from "../../controllers/drag-and-drop-controller";
+import { INavigationController } from "../../controllers/navigation-controller";
 import { useActivePageId } from "../../hooks/use-active-page-id";
 import { useDropTargets } from "../../hooks/use-drop-targets";
 import { IDraggableItem } from "../../models/import/draggable-item";
@@ -23,8 +25,8 @@ interface IFApplyButtonProps {
 export default function FApplyButton({ controllers, item, disabled = false }: IFApplyButtonProps): React.JSX.Element {
     const [isOpen, setIsOpen] = useState(false);
     
-    const activePageId = useActivePageId(controllers.getNavigationController());
-    const targets = useDropTargets(controllers.getDragAndDropController())
+    const activePageId = useActivePageId(controllers.getController(INavigationController));
+    const targets = useDropTargets(controllers.getController(IDragAndDropController))
         .filter(target => target.type === item.type && target.pageId === activePageId);
     const open = targets.filter(target => !target.isClosed);
 

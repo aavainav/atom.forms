@@ -5,7 +5,7 @@ import { ServicesContext } from "@common/react";
 import { ControllerManager } from "@forms/core";
 
 import { useAuditRecorder } from "../../src/hooks/use-audit-recorder";
-import { getAuditController } from "../../src/controllers/audit-controller";
+import { IAuditController } from "../../src/controllers/audit-controller";
 import { AuditRecord } from "../../src/models/audit-record";
 import { AuditService, IAuditService } from "../../src/services/audit";
 import { fakeForm, IFakeFormOptions } from "../fixtures/fake-form";
@@ -64,7 +64,7 @@ describe("useAuditRecorder", () => {
         expect(mount().records[0]).toMatchObject({ kind: "form-opened", mode: "editable" });
 
         const { manager, records } = mount({ mode: "viewable" });
-        getAuditController(manager).recordSaved();
+        manager.getController(IAuditController).recordSaved();
 
         expect(records[1]).not.toHaveProperty("mode");
     });
@@ -72,7 +72,7 @@ describe("useAuditRecorder", () => {
     it("forwards what is recorded while it is mounted", () => {
         const { manager, records } = mount();
 
-        getAuditController(manager).recordSaved();
+        manager.getController(IAuditController).recordSaved();
 
         expect(kinds(records)).toEqual(["form-opened", "saved"]);
     });
@@ -91,7 +91,7 @@ describe("useAuditRecorder", () => {
 
         manager.close();
         manager.reopen();
-        getAuditController(manager).recordSaved();
+        manager.getController(IAuditController).recordSaved();
 
         expect(kinds(records)).toEqual(["form-opened", "form-closed", "form-restored", "saved"]);
     });
@@ -102,7 +102,7 @@ describe("useAuditRecorder", () => {
         manager.retain();
         manager.release();
         await Promise.resolve();
-        getAuditController(manager).recordSaved();
+        manager.getController(IAuditController).recordSaved();
 
         expect(kinds(records)).toEqual(["form-opened", "form-closed"]);
     });
@@ -111,7 +111,7 @@ describe("useAuditRecorder", () => {
         const { manager, records, unmount } = mount();
 
         unmount();
-        getAuditController(manager).recordSaved();
+        manager.getController(IAuditController).recordSaved();
 
         expect(kinds(records)).toEqual(["form-opened", "saved"]);
     });
@@ -120,7 +120,7 @@ describe("useAuditRecorder", () => {
     it("forwards each record once for the remount React's StrictMode does in development", () => {
         const { manager, records } = mount(undefined, true);
 
-        getAuditController(manager).recordSaved();
+        manager.getController(IAuditController).recordSaved();
 
         expect(kinds(records)).toEqual(["form-opened", "saved"]);
     });
@@ -129,7 +129,7 @@ describe("useAuditRecorder", () => {
         const { manager, records, render } = mount();
 
         render(manager);
-        getAuditController(manager).recordSaved();
+        manager.getController(IAuditController).recordSaved();
 
         expect(kinds(records)).toEqual(["form-opened", "saved"]);
     });
@@ -140,7 +140,7 @@ describe("useAuditRecorder", () => {
         next.loadForm(fakeForm({ name: "Riley" }, { id: "form-2" }));
 
         render(next);
-        getAuditController(next).recordSaved();
+        next.getController(IAuditController).recordSaved();
 
         expect(records.map(record => [record.kind, record.form.id])).toEqual([["form-opened", "form-1"], ["form-opened", "form-2"], ["saved", "form-2"]]);
     });

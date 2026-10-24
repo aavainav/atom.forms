@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { fake, fakeServices } from "@common/testing";
-import { ISpeechRecognizer, ControllerManager, FormMapper, FormMode, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
+import { IDictationController, ISpeechRecognizer, ControllerManager, FormMapper, FormMode, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
 import { AuditDescriptionService, IAuditDescriptionService, IAuditRecordBase } from "@forms/audit";
-import { getReviewController, IReviewComment } from "@forms/review";
+import { IReviewComment, IReviewController } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportViewerModule } from "../src/module";
@@ -37,8 +37,8 @@ function shown({ comments = [], mode = "editable", optionRules, recognizer, role
     const controllers = new ControllerManager();
     controllers.setRole(role);
     controllers.loadForm(fakeForm({ mapper: fake(FormMapper<FormModel<any>, object>, { extract: () => ({}) }), mode, name: "Fake", status, type, violationListId: "list" }));
-    getReviewController(controllers).load(comments);
-    controllers.getDictationController().setRecognizer(recognizer);
+    controllers.getController(IReviewController).load(comments);
+    controllers.getController(IDictationController).setRecognizer(recognizer);
 
     return service.getOptions(service.getOptionContext(controllers, host), optionRules).map(option => option.id);
 }

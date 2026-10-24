@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { ControllerManager, IExternalContent, ISectionBinding } from "@forms/core";
+import { IExternalEditorController, ControllerManager, IExternalContent, ISectionBinding } from "@forms/core";
 
 import { DiagramSection } from "../../../src/components/narrative-page/diagram-section";
 import { DiagramSectionModel } from "../../../src/models/narrative-page/diagram-section";
@@ -28,7 +28,7 @@ async function mount({ content, hasEditor = true }: IMountOptions = {}) {
     const setValue = vi.fn();
     const binding: ISectionBinding<DiagramSectionModel> = { sectionDefinition: page.diagramSection, get: () => section, setValue, update: () => {} };
 
-    const controller = new ControllerManager().getExternalEditorController();
+    const controller = new ControllerManager().getController(IExternalEditorController);
     const open = vi.fn(async () => drawing);
     if (hasEditor) {
         controller.setOpener(open, [{ kind: "diagram", title: "Easy Street Draw", vendor: "easy-street-draw" }]);

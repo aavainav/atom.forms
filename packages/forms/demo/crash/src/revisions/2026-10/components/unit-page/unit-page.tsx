@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IPageBinding, FDropzone } from "@forms/core";
+import { IControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
 
 import { UnitHeaderSection } from "../../../../components/unit-page/unit-header-section";
 import { UnitPageVehicleDropzone } from "../../../../models/unit-page/dropzones/unit-page-vehicle-dropzone";
@@ -28,7 +28,7 @@ export default function UnitPage({ controllers, binding }: IUnitPageProps): Reac
             <UnitHeaderSection binding={binding.getSection(page.unitHeaderSection)} />
             <FDropzone
                 binding={binding}
-                controller={controllers.getDragAndDropController()}
+                controller={controllers.getController(IDragAndDropController)}
                 dropzone={page.getDropzone(UnitPageVehicleDropzone)}
                 // resolved before applying, since the names become codes through lists that have to load
                 onDrop={(dropzone) => service.resolveVehicleDropzone(dropzone)

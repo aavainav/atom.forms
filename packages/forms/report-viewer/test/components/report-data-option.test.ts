@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { getAuditController } from "@forms/audit";
+import { IAuditController } from "@forms/audit";
 import { IModalOptions, ControllerManager, FormModel } from "@forms/core";
 
 import { ReportDataOption } from "../../src/components/options/report-data-option";
@@ -95,7 +95,7 @@ describe("ReportDataOption", () => {
         it("is recorded when the dialog opens, on the tab it opens on", () => {
             const { controllers } = mount();
 
-            expect(getAuditController(controllers).session.at(-1)).toMatchObject({ kind: "report-data-viewed", tab: "data" });
+            expect(controllers.getController(IAuditController).session.at(-1)).toMatchObject({ kind: "report-data-viewed", tab: "data" });
         });
 
         it("is recorded for each tab the dialog is moved to", () => {
@@ -103,7 +103,7 @@ describe("ReportDataOption", () => {
 
             (options.contentProps!.onChange as (tab: IReportDataTab) => void)(tabs[2]);
 
-            expect(getAuditController(controllers).session.at(-1)).toMatchObject({ kind: "report-data-viewed", tab: "comments" });
+            expect(controllers.getController(IAuditController).session.at(-1)).toMatchObject({ kind: "report-data-viewed", tab: "comments" });
         });
     });
 
@@ -153,7 +153,7 @@ describe("ReportDataOption", () => {
 
             await copyAction(options).invoke();
 
-            expect(getAuditController(controllers).session.at(-1)).toMatchObject({ kind: "report-data-copied", tab: "data" });
+            expect(controllers.getController(IAuditController).session.at(-1)).toMatchObject({ kind: "report-data-copied", tab: "data" });
         });
 
         it("records no copy when the browser refuses it", async () => {
@@ -162,7 +162,7 @@ describe("ReportDataOption", () => {
 
             await copyAction(options).invoke();
 
-            expect(getAuditController(controllers).session.map(record => record.kind)).not.toContain("report-data-copied");
+            expect(controllers.getController(IAuditController).session.map(record => record.kind)).not.toContain("report-data-copied");
         });
 
         it("says so when the browser refuses the copy", async () => {

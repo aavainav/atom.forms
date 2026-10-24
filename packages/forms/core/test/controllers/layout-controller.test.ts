@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { ControllerManager } from "../../src/controllers/controller-manager";
-import { IWizardListStep, IWizardSectionStep, WizardStep } from "../../src/controllers/layout-controller";
+import { ILayoutController, IWizardListStep, IWizardSectionStep, WizardStep } from "../../src/controllers/layout-controller";
+import { INavigationController } from "../../src/controllers/navigation-controller";
 import { DefinitionFactory, defineFields } from "../../src/models/definition-factory";
 import { FieldDefinition } from "../../src/models/field-definition";
 import { FieldModel, TValueType } from "../../src/models/field";
@@ -39,9 +40,9 @@ async function setup(form?: FormModel<any>, order?: (pageIds: Array<string>) => 
     manager.loadForm(form ?? await new LinkOnlyTestForm().initialize());
 
     const pageIds = manager.getFormController().form.getPages().map(page => page.id!);
-    manager.getNavigationController().setPageIds(order ? order(pageIds) : pageIds);
+    manager.getController(INavigationController).setPageIds(order ? order(pageIds) : pageIds);
 
-    return { layout: manager.getLayoutController(), manager };
+    return { layout: manager.getController(ILayoutController), manager };
 }
 
 /** The steps, as the list step the form's only repeating page makes, then the review. */

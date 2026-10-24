@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager, FormLayout, IRuleIssue, RuleIssueCollection } from "@forms/core";
+import { ILayoutController, ControllerManager, FormLayout, IRuleIssue, RuleIssueCollection } from "@forms/core";
 
 import { ValidateOption } from "../../src/components/options/validate-option";
 import { INotificationService } from "../../src/services/notification";
@@ -15,7 +15,7 @@ const issue = { field: { name: "firstName" }, message: "Required.", section: {},
 function mount(issues: RuleIssueCollection, layout: FormLayout = "paper") {
     const controllers = new ControllerManager();
     controllers.loadForm(fakeForm({ getPages: () => [], getPagesFor: () => [] }));
-    controllers.getLayoutController().setLayout(layout);
+    controllers.getController(ILayoutController).setLayout(layout);
 
     const validate = vi.fn(() => issues);
     const showNotification = vi.fn();
@@ -55,6 +55,6 @@ describe("ValidateOption", () => {
 
         expect(validate).toHaveBeenCalledWith(controllers);
         expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "1 validation issue(s) found." });
-        expect(controllers.getLayoutController().stepIndex).toBe(0);
+        expect(controllers.getController(ILayoutController).stepIndex).toBe(0);
     });
 });

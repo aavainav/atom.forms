@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useService } from "@common/react";
 import { describeRole, useControllers, FButton, FLabel, FOffCanvas, FTimeline, FTimelineEntry, FTimelineEntryVariant, FTimelineHeading, IControllerManager } from "@forms/core";
 
-import { getAuditController } from "../controllers";
+import { IAuditController } from "../controllers";
 import { AuditCategory, AuditRecord, AuditTone, IAuditRecordDescription } from "../models";
 import { IAuditDescriptionService } from "../services";
 
@@ -77,7 +77,7 @@ const AuditFields = ({ fields }: IAuditFieldsProps): React.JSX.Element => fields
 /** The report's history as a person reads it: newest first, by day, filtered by category. Whoever mounts it supplies the off-canvas around it. */
 export function AuditContents({ controllers, onClose }: IAuditContentsProps): React.JSX.Element {
     const descriptionService = useService<IAuditDescriptionService>(IAuditDescriptionService);
-    const history = useControllers(controllers, current => getAuditController(current).history);
+    const history = useControllers(controllers, current => current.getController(IAuditController).history);
     const [shown, setShown] = useState<ReadonlySet<AuditCategory>>(() => new Set(categoryOptions.filter(option => option.isShown).map(option => option.category)));
 
     // described once per change to the history; diagnostic records are for troubleshooting, not for a person reading the report

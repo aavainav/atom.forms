@@ -4,7 +4,7 @@ import { mount as mountElement } from "@common/testing";
 import { ControllerManager } from "@forms/core";
 
 import { AuditOption } from "../../src/components/options/audit-option";
-import { getPanelController } from "../../src/controllers/panel-controller";
+import { IPanelController } from "../../src/controllers/panel-controller";
 import { fakeForm } from "../fixtures/fake-form";
 
 describe("AuditOption", () => {
@@ -15,9 +15,9 @@ describe("AuditOption", () => {
         const button = () => container.querySelector<HTMLButtonElement>("#audit-button")!;
 
         act(() => button().click());
-        expect(getPanelController(controllers).open).toBe("audit");
+        expect(controllers.getController(IPanelController).open).toBe("audit");
 
         act(() => button().click());
-        expect(getPanelController(controllers).open).toBeUndefined();
+        expect(controllers.getController(IPanelController).open).toBeUndefined();
     });
 });

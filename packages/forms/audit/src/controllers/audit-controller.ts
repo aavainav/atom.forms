@@ -1,5 +1,5 @@
 import { IEvent, IEventListener, EventEmitter } from "@common/event-emitter";
-import { IControllerChangedEventArgs, IControllerManager, IPrintController, IRulesController, ISnapshotController, ActivityEventArgs, Controller, ControllerKey, FormModel, RegisterController } from "@forms/core";
+import { createController, IControllerChangedEventArgs, IFormController, IPrintController, IRulesController, ISnapshotController, ActivityEventArgs, Controller, FormModel, RegisterController } from "@forms/core";
 
 import { IAuditFormIdentity, IPresetSkip, AuditRecord, AuditRecordDetail, AuditRecordDetailKind, SessionDiscardReason } from "../models/audit-record";
 import { getChangedPaths } from "../utils/changed-paths";
@@ -59,13 +59,11 @@ export interface IAuditController extends ISnapshotController<"audit"> {
     recordSessionDiscarded(takenAt: number, reason: SessionDiscardReason): void;
 }
 
-/** Gets the audit controller, which core's manager has no accessor for. */
-export function getAuditController(controllers: IControllerManager): IAuditController {
-    return controllers.getController<IAuditController>(AuditController.key);
-}
+/** Names the audit controller; its key matches its snapshot's, "audit". */
+export const IAuditController = createController<IAuditController>("audit");
 
 /** Records what the form, rules and print controllers report, and any other controller's activity; edits are found by diffing the mapper's extract. */
-@RegisterController("audit", { eager: true })
+@RegisterController(IAuditController, { eager: true })
 export class AuditController extends Controller implements IAuditController {
     protected readonly initialState = {};
 
@@ -237,13 +235,13 @@ export class AuditController extends Controller implements IAuditController {
 
     private observe(event: IControllerChangedEventArgs): void {
         switch (event.key) {
-            case ControllerKey.form:
+            case IFormController.key:
                 this.observeForm();
                 break;
             case IPrintController.key:
                 this.observePrint(event.controller as IPrintController);
                 break;
-            case ControllerKey.rules:
+            case IRulesController.key:
                 this.observeRules(event.controller as IRulesController);
                 break;
         }

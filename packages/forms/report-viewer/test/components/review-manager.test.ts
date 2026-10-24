@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement, unmountAll } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, FormMode } from "@forms/core";
-import { getReviewController, IReviewComment, ReviewTarget } from "@forms/review";
+import { IReviewComment, IReviewController, ReviewTarget } from "@forms/review";
 
 import ReviewManager from "../../src/components/review/manager";
 import { IReportViewerDataManager } from "../../src/services/report-viewer";
@@ -30,7 +30,7 @@ function mount(options: IMountOptions = {}) {
 
     // the report viewer form holds the user and the comments on the controller before this mounts
     controllers.setUser(rivera);
-    const review = getReviewController(controllers);
+    const review = controllers.getController(IReviewController);
     review.load(options.comments ?? []);
 
     const reviewService = new ReviewService();

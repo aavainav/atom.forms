@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IPageBinding, FDropzone, FLabel } from "@forms/core";
+import { IControllerManager, IDragAndDropController, IPageBinding, FDropzone, FLabel } from "@forms/core";
 
 import { DetailPageModel } from "../../models/detail-page/detail-page";
 import { DetailPageOwnerDropzone } from "../../models/detail-page/dropzones/detail-page-owner-dropzone";
@@ -20,7 +20,7 @@ interface IDetailPageProps {
 
 /** Defines the detail page of the Oklahoma City parking violation form. */
 export default function DetailPage({ controllers, binding }: IDetailPageProps): React.JSX.Element {
-    const dragAndDropController = controllers.getDragAndDropController();
+    const dragAndDropController = controllers.getController(IDragAndDropController);
 
     const okParkingService = useService<IOKParkingService>(IOKParkingService);
     const detailPage = binding.get();

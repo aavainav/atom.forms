@@ -1,4 +1,4 @@
-import { IController, Controller, ControllerKey } from "./controller";
+import { createController, IController, Controller } from "./controller";
 import { RegisterController } from "./controller-registry";
 
 import { IExternalContent } from "../models/field";
@@ -35,8 +35,11 @@ export interface IExternalEditorController extends IController {
     setOpener(open: OpenExternalEditor | undefined, editors?: ReadonlyArray<IExternalEditorInfo>): void;
 }
 
+/** Names the external editor controller. */
+export const IExternalEditorController = createController<IExternalEditorController>("external-editor");
+
 /** Holds the host's opener for external fields, and which editors it has. */
-@RegisterController(ControllerKey.externalEditor)
+@RegisterController(IExternalEditorController)
 export class ExternalEditorController extends Controller implements IExternalEditorController {
     protected readonly initialState = {};
 

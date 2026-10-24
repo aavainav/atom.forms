@@ -1,4 +1,4 @@
-import { IControllerManager, IFieldLocator, IFieldPlacement, IFieldTarget, INavigationTarget, ISnapshotController, Controller, FormModel, RegisterController } from "@forms/core";
+import { createController, IFieldLocator, IFieldPlacement, IFieldTarget, INavigationTarget, ISnapshotController, Controller, FormModel, RegisterController } from "@forms/core";
 
 import { IReviewComment, ReviewTarget, getTargetKey } from "../models/review-comment";
 
@@ -47,10 +47,8 @@ export interface IReviewController extends ISnapshotController<"review"> {
     setResolved(id: string, isResolved: boolean): void;
 }
 
-/** Gets the review controller, which core's manager has no accessor for. */
-export function getReviewController(controllers: IControllerManager): IReviewController {
-    return controllers.getController<IReviewController>(ReviewController.key);
-}
+/** Names the review controller; its key matches its snapshot's, "review". */
+export const IReviewController = createController<IReviewController>("review");
 
 /** Gets the names a target below the form was made with, outermost first. */
 function getTargetNames(target: Exclude<ReviewTarget, { readonly level: "form" }>): Array<string> {
@@ -65,7 +63,7 @@ function getTargetNames(target: Exclude<ReviewTarget, { readonly level: "form" }
 }
 
 /** Holds the comments made on the report's form, and finds where in it a control or a comment belongs. */
-@RegisterController("review")
+@RegisterController(IReviewController)
 export class ReviewController extends Controller implements IReviewController {
     protected readonly initialState = {};
 

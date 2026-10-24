@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount } from "@common/testing";
-import { ControllerManager, IExternalContent } from "@forms/core";
+import { IExternalEditorController, ControllerManager, IExternalContent } from "@forms/core";
 
 import { DiagramSection } from "../../../src/components/narrative-page/diagram-section";
 import { DemoCrashFormModel } from "../../../src/models/demo-crash-form";
@@ -15,12 +15,12 @@ async function mountDiagram(edited: IExternalContent | null = drawing) {
     controllers.loadForm(await createForm());
 
     const open = vi.fn(async () => edited ?? undefined);
-    controllers.getExternalEditorController().setOpener(open, [{ kind: "diagram", title: "Sketch pad", vendor: "sketch-pad" }]);
+    controllers.getController(IExternalEditorController).setOpener(open, [{ kind: "diagram", title: "Sketch pad", vendor: "sketch-pad" }]);
 
     const controller = controllers.getFormController<DemoCrashFormModel>();
     const page = controller.form.getNarrativePage();
     const binding = controller.getPageBinding(controller.form.narrativePage, page.id!).getSection(page.diagramSection);
-    const { container } = mount(createElement(DiagramSection, { binding, controller: controllers.getExternalEditorController() }));
+    const { container } = mount(createElement(DiagramSection, { binding, controller: controllers.getController(IExternalEditorController) }));
 
     return { container, controller, open };
 }

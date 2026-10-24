@@ -9,7 +9,7 @@ import { IViolationSelectorService } from "@forms/violations";
 import { ValidationContents } from "../validation";
 import { DictationContents } from "../dictation";
 import { DetailsContents } from "./details-contents";
-import { getPanelController, PanelId } from "../../controllers";
+import { IPanelController, PanelId } from "../../controllers";
 import { IModalService, IPresetSelectorService, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../../services";
 
 /** The violations selector, loaded the first time its panel opens. */
@@ -47,8 +47,8 @@ export default function PanelManager({ catalogItem, controllers, dataManager, on
     const violationSelectorService = useService<IViolationSelectorService>(IViolationSelectorService);
 
     // which panel is open is the form's, so a session snapshot can keep it
-    const panel = getPanelController(controllers);
-    const openPanel = useControllers(controllers, current => getPanelController(current).open);
+    const panel = controllers.getController(IPanelController);
+    const openPanel = useControllers(controllers, current => current.getController(IPanelController).open);
     const [issues, setIssues] = useState<ReadonlyArray<IRuleIssue>>([]);
 
     // a panel is offered exactly where its option is; validation has none and opens only on issues

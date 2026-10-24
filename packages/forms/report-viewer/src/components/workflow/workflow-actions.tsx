@@ -1,7 +1,7 @@
 import React from "react";
 import { useService } from "@common/react";
-import { useForm, IActor, IAvailableTransition, IControllerManager, FButton, FIcon, FormModel, FToolbarGroup, FTooltip, FWorkflowActions, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
-import { getReviewController, useReviewComments } from "@forms/review";
+import { useForm, IActor, IAvailableTransition, IControllerManager, ILayoutController, FButton, FIcon, FormModel, FToolbarGroup, FTooltip, FWorkflowActions, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
+import { useReviewComments, IReviewController } from "@forms/review";
 import { IWorkflowService } from "@forms/workflow";
 
 import { IModalService, INotificationService, IReportViewerDataManager, IReportViewerService, ReportNotKeptError } from "../../services";
@@ -25,7 +25,7 @@ export const WorkflowActions = ({ controllers, dataManager, user }: IWorkflowAct
     const workflowService = useService<IWorkflowService>(IWorkflowService);
 
     const formController = controllers.getFormController();
-    const review = getReviewController(controllers);
+    const review = controllers.getController(IReviewController);
 
     // the header and the buttons follow the form as it moves, and the comments a guard counts as they are added and resolved
     const form = useForm(formController);
@@ -83,7 +83,7 @@ export const WorkflowActions = ({ controllers, dataManager, user }: IWorkflowAct
             notifyFailure(`${errors.length} validation issue(s) must be fixed before "${available.transition.title}".`);
 
             // the wizard's review lists everything in the way, each with Fix; on paper the panel already does
-            const layout = controllers.getLayoutController();
+            const layout = controllers.getController(ILayoutController);
             if (layout.layout === "wizard") {
                 layout.backToReview();
             }

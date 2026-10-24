@@ -2,7 +2,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { ControllerManager } from "@forms/core";
+import { IDragAndDropController, ControllerManager } from "@forms/core";
 
 import { ViolationSelectionList } from "../../src/components/violation-selection-list";
 import { IViolation } from "../../src/models/violation";
@@ -26,7 +26,7 @@ function mount(options: IListOptions = {}) {
     const onToggleFavorite = vi.fn();
     const { container } = mountElement(createElement(ViolationSelectionList, {
         applied: new Set(options.applied),
-        controller: new ControllerManager().getDragAndDropController(),
+        controller: new ControllerManager().getController(IDragAndDropController),
         favorites: new Set(options.favorites),
         maxSelected: options.maxSelected ?? 10,
         selected: new Set(options.selected),

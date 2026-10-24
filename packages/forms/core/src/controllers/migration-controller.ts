@@ -1,4 +1,4 @@
-import { IController, Controller, ControllerKey } from "./controller";
+import { createController, IController, Controller } from "./controller";
 import { RegisterController } from "./controller-registry";
 
 import { IFieldLocation } from "../models/field-locator";
@@ -19,8 +19,11 @@ export interface IMigrationController extends IController {
     relocate(location: IFieldLocation): IFieldLocation | undefined;
 }
 
+/** Names the migration controller. */
+export const IMigrationController = createController<IMigrationController>("migration");
+
 /** Holds the steps the form ran to bring the open report forward, so what points at fields can follow them and the officer can be told. */
-@RegisterController(ControllerKey.migration)
+@RegisterController(IMigrationController)
 export class MigrationController extends Controller implements IMigrationController {
     protected readonly initialState = {};
 

@@ -1,7 +1,7 @@
 import { fake } from "@common/testing";
 import { IActor, IFieldPlacement, ControllerManager, FormMode, FormModel, FormStatus, PageModel } from "@forms/core";
 
-import { getReviewController } from "../../src/controllers/review-controller";
+import { IReviewController } from "../../src/controllers/review-controller";
 import { ReviewTarget } from "../../src/models/review-comment";
 
 const fieldLabels: Readonly<Record<string, string>> = { "first-name": "First name", "last-name": "Last name", make: "Make" };
@@ -79,7 +79,7 @@ export function review(options: IReviewOptions = {}) {
 
     manager.loadForm(form);
 
-    const controller = getReviewController(manager);
+    const controller = manager.getController(IReviewController);
 
     let changes = 0;
     controller.onChanged(() => { changes += 1; });

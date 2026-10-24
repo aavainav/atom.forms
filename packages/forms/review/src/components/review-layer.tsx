@@ -1,8 +1,8 @@
 import React from "react";
 import { createPortal } from "react-dom";
-import { getFieldControl, useActivePageId, usePrintState, IControllerManager, IModalOptions, FCommentMarker } from "@forms/core";
+import { getFieldControl, useActivePageId, usePrintState, IControllerManager, IModalOptions, INavigationController, IPrintController, FCommentMarker } from "@forms/core";
 
-import { getReviewController } from "../controllers";
+import { IReviewController } from "../controllers";
 import { useCanComment, useReviewComments } from "../hooks";
 import { getThreadModal } from "./thread-modal";
 
@@ -19,7 +19,7 @@ interface IFieldMarkerProps extends IReviewLayerProps {
 
 /** Puts a marker in the corner of one field's control: how many comments it has, or -- for a reviewer -- an invitation to add one. */
 const FieldMarker = ({ controllers, fieldId, showModal }: IFieldMarkerProps): React.JSX.Element | null => {
-    const review = getReviewController(controllers);
+    const review = controllers.getController(IReviewController);
     const control = getFieldControl(fieldId);
     const target = review.locateField(fieldId);
     const comments = review.getFieldComments(fieldId);
@@ -43,10 +43,10 @@ const FieldMarker = ({ controllers, fieldId, showModal }: IFieldMarkerProps): Re
 
 /** The comment markers over a form, one portaled into each field's control on the page showing; none while printing. */
 export const ReviewLayer = ({ controllers, showModal }: IReviewLayerProps): React.JSX.Element | null => {
-    const review = getReviewController(controllers);
+    const review = controllers.getController(IReviewController);
     const locator = controllers.getFormController().locator;
-    const activePageId = useActivePageId(controllers.getNavigationController());
-    const printState = usePrintState(controllers.getPrintController());
+    const activePageId = useActivePageId(controllers.getController(INavigationController));
+    const printState = usePrintState(controllers.getController(IPrintController));
 
     // redraws as the comments change and as whether one can be added changes
     useReviewComments(review);

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { useService } from "@common/react";
 import { IControllerManager } from "@forms/core";
-import { getReviewController, ReviewLayer } from "@forms/review";
+import { IReviewController, ReviewLayer } from "@forms/review";
 
 import { IModalService, IReportViewerDataManager } from "../../services";
 
@@ -19,7 +19,7 @@ interface IReviewManagerProps {
 export default function ReviewManager({ controllers, dataManager, onError }: IReviewManagerProps): React.JSX.Element {
     const modalService = useService<IModalService>(IModalService);
 
-    const review = getReviewController(controllers);
+    const review = controllers.getController(IReviewController);
 
     // read through a ref, so a data manager the host rebuilds on every render does not restart the writer
     const dataManagerRef = useRef(dataManager);

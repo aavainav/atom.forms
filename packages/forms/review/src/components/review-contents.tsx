@@ -1,7 +1,7 @@
 import React from "react";
 import { IControllerManager, IModalOptions, FButton, FLabel, FOffCanvas } from "@forms/core";
 
-import { getReviewController } from "../controllers";
+import { IReviewController } from "../controllers";
 import { useCanComment, useReviewComments } from "../hooks";
 import { ReviewEntry } from "./review-entry";
 import { getThreadModal } from "./thread-modal";
@@ -17,7 +17,7 @@ interface IReviewContentsProps {
 
 /** What the review panel shows: every comment, open ones first, and a way to comment on the report. */
 export const ReviewContents = ({ controllers, showModal, onClose }: IReviewContentsProps): React.JSX.Element => {
-    const review = getReviewController(controllers);
+    const review = controllers.getController(IReviewController);
     const comments = useReviewComments(review);
     const canComment = useCanComment(controllers);
 

@@ -1,7 +1,8 @@
 import { IEvent, IEventListener } from "@common/event-emitter";
 
-import { IController, Controller, ControllerKey } from "./controller";
+import { createController, IController, Controller } from "./controller";
 import { RegisterController } from "./controller-registry";
+import { INavigationController } from "./navigation-controller";
 
 import { IFieldPlacement } from "../models/field-locator";
 
@@ -68,6 +69,9 @@ export interface IDictationController extends IController {
     /** Starts or stops listening. */
     toggleListening(): void;
 }
+
+/** Names the dictation controller. */
+export const IDictationController = createController<IDictationController>("dictation");
 
 /** What the officer says to move about rather than to fill a box. */
 type DictationCommand = "erase" | "help" | "next" | "nextPage" | "previous" | "previousPage" | "stop";
@@ -136,7 +140,7 @@ const numberWords: Readonly<Record<string, number>> = {
 };
 
 /** Holds the host's recognizer for the report, where dictation goes, and what it has heard. */
-@RegisterController(ControllerKey.dictation)
+@RegisterController(IDictationController)
 export class DictationController extends Controller implements IDictationController {
     protected readonly initialState = {};
 
@@ -190,7 +194,7 @@ export class DictationController extends Controller implements IDictationControl
     }
 
     getDictationNames(): Array<IDictationName> {
-        const pageId = this.manager.getNavigationController().activePageId;
+        const pageId = this.manager.getController(INavigationController).activePageId;
         const locator = this.manager.getFormController().locator;
         const names = new Map<string, IDictationName>();
 
@@ -272,7 +276,7 @@ export class DictationController extends Controller implements IDictationControl
 
     public start(): void {
         // a page opened by voice focuses its first open box once it shows, so dictation carries on there
-        const navigation = this.manager.getNavigationController();
+        const navigation = this.manager.getController(INavigationController);
 
         this.navigationListener = navigation.onChanged(() => {
             const pageId = navigation.activePageId;
@@ -421,7 +425,7 @@ export class DictationController extends Controller implements IDictationControl
     }
 
     private async run(command: DictationCommand): Promise<void> {
-        const navigation = this.manager.getNavigationController();
+        const navigation = this.manager.getController(INavigationController);
         const tab = navigation.activePageId ? navigation.pageIds.indexOf(navigation.activePageId) : -1;
 
         switch (command) {
@@ -485,19 +489,19 @@ export class DictationController extends Controller implements IDictationControl
 
     /** Shows the tab at the position, counting from zero, and focuses its first open box once it shows. */
     private showTab(position: number): void {
-        const pageId = this.manager.getNavigationController().pageIds[position];
+        const pageId = this.manager.getController(INavigationController).pageIds[position];
 
         this.update(() => { this._message = pageId ? undefined : `There is no page ${position + 1}.`; });
 
         if (pageId) {
             this.pendingPageId = pageId;
-            this.manager.getNavigationController().goTo({ pageId });
+            this.manager.getController(INavigationController).goTo({ pageId });
         }
     }
 
     /** The fields the page showing offers by label: the marked boxes on it, a repeated label kept for the last target's section, else for the first in form order. */
     private spokenFields(): Array<ISpokenField> {
-        const pageId = this.manager.getNavigationController().activePageId;
+        const pageId = this.manager.getController(INavigationController).activePageId;
 
         if (!pageId) {
             return [];

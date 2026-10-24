@@ -5,6 +5,8 @@ import { mount } from "@common/testing";
 
 import { FWizardReview } from "../../src/components/wizard/wizard-review";
 import { ControllerManager } from "../../src/controllers/controller-manager";
+import { ILayoutController } from "../../src/controllers/layout-controller";
+import { INavigationController } from "../../src/controllers/navigation-controller";
 import { useControllers } from "../../src/hooks/use-controllers";
 import { FieldDefinition } from "../../src/models/field-definition";
 import { FieldModel, TValueType } from "../../src/models/field";
@@ -20,18 +22,18 @@ import { IRuleIssue, RuleIssueSeverity } from "../../src/validation/rule-issue";
 function review(form: FormModel<any>, isEditable = true, issues: ReadonlyArray<IRuleIssue> = []) {
     const controllers = new ControllerManager();
     controllers.loadForm(form);
-    controllers.getNavigationController().setPageIds(form.getPages().map(page => page.id!));
+    controllers.getController(INavigationController).setPageIds(form.getPages().map(page => page.id!));
 
     const onEdit = vi.fn();
     const onFix = vi.fn();
-    const layout = controllers.getLayoutController();
+    const layout = controllers.getController(ILayoutController);
     const locateIssue = (issue: IRuleIssue) => layout.locate({ fieldId: issue.field.id, pageId: form.getPageIdForIssue(issue) ?? "" });
 
     // as the wizard draws it: the cards open or closed as the layout controller holds them
     const Review = () => createElement(FWizardReview, {
         isEditable,
         issues,
-        openCards: useControllers(controllers, current => current.getLayoutController().reviewCards),
+        openCards: useControllers(controllers, current => current.getController(ILayoutController).reviewCards),
         steps: layout.getSteps(),
         getAnswers: steps => layout.getAnswers(steps),
         locateIssue,

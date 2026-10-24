@@ -1,4 +1,4 @@
-import { createController, IControllerManager, ISnapshotController, Controller, RegisterController } from "@forms/core";
+import { createController, ISnapshotController, Controller, RegisterController } from "@forms/core";
 
 /** The side panels the report viewer offers; at most one is open. */
 export type PanelId = "audit" | "details" | "dictation" | "presets" | "review" | "validation" | "violations";
@@ -25,11 +25,6 @@ export interface IPanelController extends ISnapshotController<"panel"> {
 
 /** Names the panel controller; its key matches its snapshot's, "panel". */
 export const IPanelController = createController<IPanelController>("panel");
-
-/** Gets the panel controller, which core's manager has no accessor for. */
-export function getPanelController(controllers: IControllerManager): IPanelController {
-    return controllers.getController(IPanelController);
-}
 
 /** What the panel controller holds. */
 interface IPanelControllerState {

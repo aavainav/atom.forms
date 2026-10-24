@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { ActivityEventArgs } from "../../src/controllers/controller-activity";
 import { ControllerManager } from "../../src/controllers/controller-manager";
+import { INavigationController } from "../../src/controllers/navigation-controller";
 import { PageCollection } from "../../src/models/page-collection";
 import { addCitationPage, citationPage, createTestForm } from "../fixtures/citation-form";
 
 /** Manages its own controllers, and asks for a navigation controller that no form has to be loaded for. */
 function navigation() {
     const manager = new ControllerManager();
-    const controller = manager.getNavigationController();
+    const controller = manager.getController(INavigationController);
 
     let changes = 0;
     controller.onChanged(() => { changes += 1; });
@@ -180,18 +181,18 @@ describe("NavigationController", () => {
             manager.loadForm(form);
             const pageId = form.get<PageCollection>(citationPage).findPageByIndex(1).id;
 
-            manager.getNavigationController().restore(second);
+            manager.getController(INavigationController).restore(second);
 
-            expect(manager.getNavigationController().target).toEqual({ pageId });
+            expect(manager.getController(INavigationController).target).toEqual({ pageId });
         });
 
         it("goes nowhere for a page the form no longer has", async () => {
             const manager = new ControllerManager();
             manager.loadForm(await createTestForm());
 
-            manager.getNavigationController().restore(second);
+            manager.getController(INavigationController).restore(second);
 
-            expect(manager.getNavigationController().target).toBeUndefined();
+            expect(manager.getController(INavigationController).target).toBeUndefined();
         });
     });
 

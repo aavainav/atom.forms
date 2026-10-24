@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { getAuditController } from "@forms/audit";
+import { IAuditController } from "@forms/audit";
 import { IActor, ControllerManager, FormDefinition, FormModel } from "@forms/core";
-import { getReviewController } from "@forms/review";
+import { IReviewController } from "@forms/review";
 
 const reviewer: IActor = { id: "reviewer-1", name: "Reviewer One" };
 
@@ -15,7 +15,7 @@ async function mount() {
     controllers.setUser(reviewer);
     controllers.loadForm((await new CommentFakeForm().initialize()).setStatus("inReview").setMode("reviewable"));
 
-    return { audit: getAuditController(controllers), review: getReviewController(controllers) };
+    return { audit: controllers.getController(IAuditController), review: controllers.getController(IReviewController) };
 }
 
 describe("comments in the audit", () => {

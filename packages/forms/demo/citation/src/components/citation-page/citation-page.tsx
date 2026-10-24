@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IPageBinding, FDropzone } from "@forms/core";
+import { IControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
 
 import { CitationPageModel } from "../../models/citation-page/citation-page";
 import { CitationChargeDropzone } from "../../models/citation-page/dropzones/citation-charge-dropzone";
@@ -23,7 +23,7 @@ interface ICitationPageProps {
 
 /** One citation page, a page per violation; a person, a vehicle or a violation can be dropped onto its section. */
 export default function CitationPage({ controllers, binding }: ICitationPageProps): React.JSX.Element {
-    const dragAndDropController = controllers.getDragAndDropController();
+    const dragAndDropController = controllers.getController(IDragAndDropController);
     const service = useService<IDemoCitationService>(IDemoCitationService);
     const page = binding.get();
 

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, FormModel } from "@forms/core";
-import { getReviewController, IReviewComment } from "@forms/review";
+import { IReviewComment, IReviewController } from "@forms/review";
 
 import { ReviewOption } from "../../src/components/options/review-option";
 import { IReviewService, ReviewService } from "../../src/services/review";
@@ -20,7 +20,7 @@ function mount() {
         value: services
     }, createElement(ReviewOption, { tooltipPlacement: "bottom", catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "Review comments" })));
 
-    return { container, review: getReviewController(controllers), reviewService };
+    return { container, review: controllers.getController(IReviewController), reviewService };
 }
 
 /** What the tooltip will say: bootstrap moves a title into this attribute when it builds the tooltip. */

@@ -1,5 +1,5 @@
 import React from "react";
-import { IControllerManager, IPageBinding } from "@forms/core";
+import { IControllerManager, IExternalEditorController, IPageBinding } from "@forms/core";
 
 import { NarrativePageModel } from "../../models/narrative-page/narrative-page";
 
@@ -24,7 +24,7 @@ export default function NarrativePage({ controllers, binding }: INarrativePagePr
         <>
             <NarrativeHeaderSection binding={binding.getSection(page.narrativeHeaderSection)} />
             <NarrativeSection binding={binding.getSection(page.narrativeSection)} />
-            <DiagramSection binding={binding.getSection(page.diagramSection)} controller={controllers.getExternalEditorController()} />
+            <DiagramSection binding={binding.getSection(page.diagramSection)} controller={controllers.getController(IExternalEditorController)} />
             <AdditionalPassengersSection binding={binding.getSectionCollection(page.additionalPassengersSection)} />
             <NarrativeOfficerSection binding={binding.getSection(page.narrativeOfficerSection)} />
         </>

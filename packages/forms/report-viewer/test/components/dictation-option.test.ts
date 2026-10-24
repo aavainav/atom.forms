@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { ControllerManager } from "@forms/core";
+import { IDictationController, ControllerManager } from "@forms/core";
 
 import { DictationOption } from "../../src/components/options/dictation-option";
 import { fakeForm } from "../fixtures/fake-form";
@@ -12,7 +12,7 @@ function mount() {
     const controllers = new ControllerManager();
     controllers.loadForm(fakeForm());
     const fake = fakeRecognizer();
-    controllers.getDictationController().setRecognizer(fake.recognizer);
+    controllers.getController(IDictationController).setRecognizer(fake.recognizer);
 
     const { container } = mountElement(createElement(DictationOption, { tooltipPlacement: "bottom", catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "Dictate" }));
     const button = () => container.querySelector<HTMLButtonElement>("#dictation-button")!;
@@ -25,11 +25,11 @@ describe("DictationOption", () => {
         const { button, controllers, fake } = mount();
 
         act(() => button().click());
-        expect(controllers.getDictationController().isListening).toBe(true);
+        expect(controllers.getController(IDictationController).isListening).toBe(true);
         expect(fake.recognizer.start).toHaveBeenCalledOnce();
 
         act(() => button().click());
-        expect(controllers.getDictationController().isListening).toBe(false);
+        expect(controllers.getController(IDictationController).isListening).toBe(false);
     });
 
     it("turns red, and offers to stop, while it listens", () => {
