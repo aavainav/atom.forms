@@ -10,6 +10,9 @@ import { RuleIssueSeverity } from "../../validation/rule-issue";
 
 import { FTooltip } from "../tooltip";
 
+/** Lets go of the lookup in flight, so its answer, if it comes, is ignored. */
+type CancelAsync = () => void;
+
 export type FIconColor = "primary" | "secondary" | "success" | "info" | "warning" | "danger" | "light" | "dark";
 export type FInputAutocomplete = "off" | "on";
 export type FInputFontWeight = "normal" | "bold";
@@ -38,6 +41,16 @@ export interface IFieldInputComponent {
 
 export interface IFormatOptions {
     readonly partial: boolean;
+}
+
+/** The input as it stood before the last keystroke, put back when the formatter refuses what was typed. */
+interface IFormatState {
+    /** What the input held. */
+    readonly oldInput: string;
+    /** Where the selection began, or null when the input had none. */
+    readonly oldSelectionStart: number | null;
+    /** Where the selection ended, or null when the input had none. */
+    readonly oldSelectionEnd: number | null;
 }
 
 export interface IInputFormatter {
@@ -228,19 +241,21 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
     displayValueRef.current = displayValue;
 
     const inputRef = useRef<HTMLInputElement>(null);
-    const formatStateRef = useRef({ oldInput: "", oldSelectionStart: null as number | null, oldSelectionEnd: null as number | null });
-    const cancelAsyncRef = useRef<() => void>(() => {});
+    const formatStateRef = useRef<IFormatState>({ oldInput: "", oldSelectionStart: null, oldSelectionEnd: null });
+    const cancelAsyncRef = useRef<CancelAsync>(() => {});
     const filterRef = useRef<IFilterRef<any> | undefined>(undefined);
 
     useImperativeHandle(ref, () => ({
         focus: () => inputRef.current?.focus()
     }), []);
 
-    // keep the displayed value in sync whenever the bound value changes externally
-    useEffect(() => {
+    // the displayed value follows the bound value when it changes from outside, set as it renders rather than a commit later
+    const [boundValue, setBoundValue] = useState(value);
+
+    if (boundValue !== value) {
+        setBoundValue(value);
         setDisplayValue(getInputValue(value, converter, formatter));
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [value]);
+    }
 
     // remove any filter applied to the filter target when unmounting or when the target itself changes
     useEffect(() => {

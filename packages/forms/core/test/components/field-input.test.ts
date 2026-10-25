@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, createElement, createRef } from "react";
+import { act, createElement, createRef, Profiler } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mount as mountElement, settle } from "@common/testing";
 
@@ -84,6 +84,18 @@ describe("FFieldInput", () => {
             render({ value: "Riley" });
 
             expect(input().value).toBe("Riley");
+        });
+        /** A value written from outside -- dictation, a drop, a preset -- would otherwise show the old text for a commit. */
+        it("shows a value changed from outside in the commit that brings it, not one later", () => {
+            let commits = 0;
+            const box = (value: string) => createElement(Profiler, { id: "box", onRender: () => { commits += 1; } }, createElement(FFieldInput, { value }));
+            const { container, render } = mountElement(box("Dana"));
+            commits = 0;
+
+            render(box("Riley"));
+
+            expect(commits).toBe(1);
+            expect(container.querySelector("input")!.value).toBe("Riley");
         });
 
         it("has an id, a type and a maximum length and value it is given", () => {
