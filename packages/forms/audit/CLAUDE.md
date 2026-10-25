@@ -33,7 +33,7 @@ from. Carrying values would mean changing `getChangedPaths` and the record types
 | `violations-added` | Violations were added from the panel, as `{ codes, fields }` | Same as `dropped`. Declared by `@forms/violations` |
 | `status-changed` | The form's `status` changes while it is open, as `{ from, to }`, **and no transition accounts for it** | Form controller changes, comparing `status` |
 | `workflow-transition` | The form makes a transition of its workflow: `{ transition, from, to, note? }` | Form controller changes, comparing `form.history` |
-| `validated` | The form is validated | Rules controller changing |
+| `validated` | The form is validated: `{ issueCount, fields }`, the failing fields each once | Reported by core's `RulesController` through the manager's `onActivity`; setting the rules changes the controller but is not a validation |
 | `print-started` / `print-ended` | The form enters and leaves its print layout; `print-ended` is **diagnostic** | Print controller's `state` |
 | `saved` / `save-failed` | A save finishes | **Pushed** by the caller; see below |
 | `session-restored` | A session the host kept was resumed over the report: `{ takenAt, fields }`, when it was kept and the paths it changed | An `update()` naming `session-restored` (declared by the report viewer), its fields from the diff |

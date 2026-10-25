@@ -183,6 +183,7 @@ export { createController, dictationEvent, dictationTargetAttribute, isSnapshotC
 export type { 
     IActivePage, 
     IController, 
+    IControllerActivityEventArgs,
     IControllerActivityMap, 
     IControllerChangedEventArgs, 
     IControllerManager, 

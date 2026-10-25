@@ -31,30 +31,43 @@ export interface IRulesController extends IController {
 /** Names the rules controller. */
 export const IRulesController = createController<IRulesController>("rules");
 
+/** What the rules controller holds. */
+interface IRulesControllerState {
+    /** When the rules last ran, or undefined until they first do. */
+    readonly checkedAt?: number;
+    /** The issues the last run found. */
+    readonly issueCollection: RuleIssueCollection;
+    /** The rules set or added through the controller, in place of the form's own; undefined to use the form's. */
+    readonly ruleCollection?: RuleCollection;
+}
+
 /** Manages a form's rules and issues, reading the form through the manager each time. */
 @RegisterController(IRulesController)
-export class RulesController extends Controller implements IRulesController {
-    protected readonly initialState = {};
+export class RulesController extends Controller<IRulesControllerState> implements IRulesController {
+    protected readonly initialState: IRulesControllerState = { issueCollection: new RuleIssueCollection() };
 
-    public checkedAt: number | undefined = undefined;
-    public issueCollection: RuleIssueCollection = new RuleIssueCollection();
-
-    private _ruleCollection?: RuleCollection;
+    get checkedAt(): number | undefined {
+        return this.current.checkedAt;
+    }
 
     get form(): FormModel<any> {
         return this.manager.getFormController().form;
     }
 
+    get issueCollection(): RuleIssueCollection {
+        return this.current.issueCollection;
+    }
+
     get ruleCollection(): RuleCollection {
-        return this._ruleCollection ?? this.form.getRuleCollection();
+        return this.current.ruleCollection ?? this.form.getRuleCollection();
     }
 
     set ruleCollection(ruleCollection: RuleCollection) {
-        this._ruleCollection = ruleCollection;
+        this.setState({ ruleCollection });
     }
 
     public addRuleCollection(ruleCollection: RuleCollection): void {
-        this._ruleCollection = this.ruleCollection.addRuleCollection(ruleCollection);
+        this.setState({ ruleCollection: this.ruleCollection.addRuleCollection(ruleCollection) });
     }
 
     public getRuleCollection(): RuleCollection {
@@ -94,13 +107,10 @@ export class RulesController extends Controller implements IRulesController {
             }
         }
 
-        this.issueCollection = issueCollection;
-        this.checkedAt = Date.now();
-        this.emitChanged();
-    }
+        this.setState({ issueCollection, checkedAt: Date.now() });
 
-    public dispose(): void {
-        this.issueCollection = new RuleIssueCollection();
-        this.checkedAt = undefined;
+        // setting the rules changes the controller too, so a validation is said as what happened
+        const issues = issueCollection.getIssues();
+        this.emitActivity({ kind: "validated", issueCount: issues.length, fields: [...new Set(issues.map(issue => issue.field.name))] });
     }
 }

@@ -2,18 +2,22 @@ import { createController, IController, Controller } from "./controller";
 import { RegisterController } from "./controller-registry";
 
 import { IExternalContent } from "../models/field";
-import { Mutable } from "../utils/mutable";
 
 /** An editor the host has: what it makes, and the product it is. */
 export interface IExternalEditorInfo {
+    /** What the editor makes, such as "diagram"; an external field asks for editors of its own kind. */
     readonly kind: string;
+    /** The product's name, as the picker shows it. */
     readonly title: string;
+    /** Identifies the product; content it made opens only in it again. */
     readonly vendor: string;
 }
 
 /** What the host is asked to open: the kind of editor, and what the field holds now. */
 export interface IExternalEditRequest {
+    /** What the field holds now, for the editor to open; undefined for an empty field. */
     readonly current?: IExternalContent;
+    /** The kind of editor to open. */
     readonly kind: string;
     /** The field's label, for the editor's window. */
     readonly title: string;
@@ -38,35 +42,38 @@ export interface IExternalEditorController extends IController {
 /** Names the external editor controller. */
 export const IExternalEditorController = createController<IExternalEditorController>("external-editor");
 
+/** No editors: one list, so clearing the opener twice is not a change. */
+const noEditors: ReadonlyArray<IExternalEditorInfo> = [];
+
+/** What the external editor controller holds. */
+interface IExternalEditorControllerState {
+    /** The editors behind the opener; none without one. */
+    readonly editors: ReadonlyArray<IExternalEditorInfo>;
+    /** The host's opener, or undefined when it has none. */
+    readonly open?: OpenExternalEditor;
+}
+
 /** Holds the host's opener for external fields, and which editors it has. */
 @RegisterController(IExternalEditorController)
-export class ExternalEditorController extends Controller implements IExternalEditorController {
-    protected readonly initialState = {};
-
-    private readonly open?: OpenExternalEditor;
-    private _editors: ReadonlyArray<IExternalEditorInfo> = [];
+export class ExternalEditorController extends Controller<IExternalEditorControllerState> implements IExternalEditorController {
+    protected readonly initialState: IExternalEditorControllerState = { editors: noEditors };
 
     get editors(): ReadonlyArray<IExternalEditorInfo> {
-        return this._editors;
+        return this.current.editors;
     }
 
     canEdit(kind: string, vendor?: string): boolean {
-        return !!this.open && this._editors.some(editor => editor.kind === kind && (!vendor || editor.vendor === vendor));
+        return !!this.current.open && this.current.editors.some(editor => editor.kind === kind && (!vendor || editor.vendor === vendor));
     }
 
     async edit(request: IExternalEditRequest): Promise<IExternalContent | undefined> {
-        return this.open && this.canEdit(request.kind, request.current?.vendor) ? this.open(request) : undefined;
+        const { open } = this.current;
+
+        return open && this.canEdit(request.kind, request.current?.vendor) ? open(request) : undefined;
     }
 
-    setOpener(open: OpenExternalEditor | undefined, editors: ReadonlyArray<IExternalEditorInfo> = []): void {
-        (<Mutable<OpenExternalEditor | undefined>>this.open) = open;
-        this._editors = open ? editors : [];
-        // the opener is set after the form first renders, so the fields learn they can open now
-        this.emitChanged();
-    }
-
-    public dispose(): void {
-        (<Mutable<OpenExternalEditor | undefined>>this.open) = undefined;
-        this._editors = [];
+    // set after the form first renders, so the fields learn they can open now
+    setOpener(open: OpenExternalEditor | undefined, editors: ReadonlyArray<IExternalEditorInfo> = noEditors): void {
+        this.setState({ open, editors: open ? editors : noEditors });
     }
 }

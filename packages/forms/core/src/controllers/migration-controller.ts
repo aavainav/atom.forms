@@ -22,49 +22,45 @@ export interface IMigrationController extends IController {
 /** Names the migration controller. */
 export const IMigrationController = createController<IMigrationController>("migration");
 
+/** What the migration controller holds. */
+interface IMigrationControllerState {
+    /** The result the form was loaded with, or undefined before one is. */
+    readonly result?: IMigrationResult;
+}
+
 /** Holds the steps the form ran to bring the open report forward, so what points at fields can follow them and the officer can be told. */
 @RegisterController(IMigrationController)
-export class MigrationController extends Controller implements IMigrationController {
-    protected readonly initialState = {};
-
-    private applied: ReadonlyArray<IFormMigration> = [];
-    private _from?: string;
-    private loaded?: IMigrationResult;
+export class MigrationController extends Controller<IMigrationControllerState> implements IMigrationController {
+    protected readonly initialState: IMigrationControllerState = {};
 
     get changes(): ReadonlyArray<string> {
-        return this.applied.flatMap(step => step.changes);
+        return this.steps.flatMap(step => step.changes);
     }
 
     get from(): string | undefined {
-        return this._from;
+        return this.current.result?.from;
     }
 
     get isMigrated(): boolean {
-        return this.applied.length > 0;
+        return this.steps.length > 0;
     }
 
     public load(result: IMigrationResult): void {
         // handed the same result again, as a host's effect set up twice hands it, there is nothing new to report
-        if (result === this.loaded) {
+        if (result === this.current.result) {
             return;
         }
 
-        const { from, steps } = result;
-
-        this.loaded = result;
-        this.applied = steps;
-        this._from = from;
-        steps.forEach(step => this.emitActivity({ kind: "report-migrated", from: step.from, to: step.to }));
-        this.emitChanged();
+        this.setState({ result });
+        result.steps.forEach(step => this.emitActivity({ kind: "report-migrated", from: step.from, to: step.to }));
     }
 
     public relocate(location: IFieldLocation): IFieldLocation | undefined {
-        return this.applied.reduce<IFieldLocation | undefined>((current, step) => current && step.relocate(current), location);
+        return this.steps.reduce<IFieldLocation | undefined>((current, step) => current && step.relocate(current), location);
     }
 
-    public dispose(): void {
-        this.applied = [];
-        this._from = undefined;
-        this.loaded = undefined;
+    /** The steps the form ran, none before a result is loaded. */
+    private get steps(): ReadonlyArray<IFormMigration> {
+        return this.current.result?.steps ?? [];
     }
 }

@@ -4,17 +4,20 @@ import { createController, IController, Controller } from "./controller";
 import { RegisterController } from "./controller-registry";
 
 import { DraggableItemType, IDraggableItem } from "../models/import/draggable-item";
-import { Mutable } from "../utils/mutable";
 
 /** The record a drop would replace, and the one it brings, each named for the officer when the fields say enough. */
 export interface IReplaceRecord {
+    /** The record the zone holds now, by name, or undefined when its fields don't say enough to name it. */
     readonly current?: string;
+    /** The record the drop brings, by name, or undefined when its fields don't say enough to name it. */
     readonly next?: string;
+    /** The kind of record being replaced. */
     readonly type: DraggableItemType;
 }
 
 /** A dropzone on the form, as something outside it can fill it: what it takes, where it is, and how to fill it. */
 export interface IDropTarget {
+    /** Identifies the zone; registering again under it replaces the one there. */
     readonly id: string;
     /** Whether it would refuse a drop now: the form isn't editable, or its section is locked. */
     readonly isClosed: boolean;
@@ -22,6 +25,7 @@ export interface IDropTarget {
     readonly pageId: string;
     /** What it is called where it is offered. */
     readonly title: string;
+    /** The kind of item it takes. */
     readonly type: DraggableItemType;
 
     /** Fills it with the item exactly as a drop would, asking first when it already holds a record. */
@@ -55,15 +59,21 @@ export interface IDragAndDropController extends IController {
 /** Names the drag-and-drop controller. */
 export const IDragAndDropController = createController<IDragAndDropController>("drag-and-drop");
 
+/** What the drag-and-drop controller holds. */
+interface IDragAndDropControllerState {
+    /** The policy asked before a drop replaces a record, or undefined to replace without asking. */
+    readonly confirm?: ConfirmDropReplace;
+    /** The dropzones mounted on the form, a new list on every change. */
+    readonly targets: ReadonlyArray<IDropTarget>;
+}
+
 /** Relays drag signals, holds the policy asked before a drop replaces a record, and the dropzones mounted on the form; subscribers remove their own listeners. */
 @RegisterController(IDragAndDropController)
-export class DragAndDropController extends Controller implements IDragAndDropController {
-    protected readonly initialState = {};
+export class DragAndDropController extends Controller<IDragAndDropControllerState> implements IDragAndDropController {
+    protected readonly initialState: IDragAndDropControllerState = { targets: [] };
 
     private readonly _dragStart = new EventEmitter<IDraggableItem>(`${this.key}:drag-start`);
     private readonly _dragEnd = new EventEmitter<void>(`${this.key}:drag-end`);
-    private readonly confirm?: ConfirmDropReplace;
-    private _targets: ReadonlyArray<IDropTarget> = [];
 
     get onDragStart(): IEvent<IDraggableItem> {
         return this._dragStart.event;
@@ -74,40 +84,30 @@ export class DragAndDropController extends Controller implements IDragAndDropCon
     }
 
     get targets(): ReadonlyArray<IDropTarget> {
-        return this._targets;
+        return this.current.targets;
     }
 
     async confirmReplace(replacing: IReplaceRecord): Promise<boolean> {
-        return this.confirm ? this.confirm(replacing) : true;
+        return this.current.confirm ? this.current.confirm(replacing) : true;
     }
 
+    // a drag changes no state, so it says so only through its own events
     dragStart(item: IDraggableItem): void {
         this._dragStart.emit(item);
-        this.emitChanged();
     }
 
     dragEnd(): void {
         this._dragEnd.emit();
-        this.emitChanged();
     }
 
     registerTarget(target: IDropTarget): () => void {
-        // a new array on every change, so a hook comparing snapshots sees it change, and only then
-        this._targets = [...this._targets.filter(entry => entry.id !== target.id), target];
-        this.emitChanged();
+        // a new list on every change, so a hook comparing snapshots sees it change
+        this.setState({ targets: [...this.targets.filter(entry => entry.id !== target.id), target] });
 
-        return () => {
-            this._targets = this._targets.filter(entry => entry !== target);
-            this.emitChanged();
-        };
+        return () => this.setState({ targets: this.targets.filter(entry => entry !== target) });
     }
 
     setConfirmReplace(confirm: ConfirmDropReplace | undefined): void {
-        (<Mutable<ConfirmDropReplace | undefined>>this.confirm) = confirm;
-    }
-
-    public dispose(): void {
-        (<Mutable<ConfirmDropReplace | undefined>>this.confirm) = undefined;
-        this._targets = [];
+        this.setState({ confirm });
     }
 }

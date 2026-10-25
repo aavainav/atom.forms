@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
+import { ActivityEventArgs } from "../../src/controllers/controller-activity";
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { IRulesController } from "../../src/controllers/rules-controller";
 import { RuleCollection } from "../../src/validation/rule-collection";
@@ -116,6 +117,29 @@ describe("RulesController", () => {
         expect(raised).toBe(1);
     });
 
+    it("reports each validation, with how many issues it found and the fields they are on, each once", () => {
+        const controllers = new ControllerManager();
+        controllers.loadForm(form);
+        const reported: Array<ActivityEventArgs> = [];
+        controllers.onActivity(args => reported.push(args));
+        const controller = controllers.getRulesController(new RuleCollection([new RequiredFieldRule(violatorFields.firstName), new RequiredFieldRule(violatorFields.dateOfBirth)]));
+
+        controller.validate();
+
+        expect(reported).toEqual([{ activity: { kind: "validated", issueCount: 2, fields: [violatorFields.firstName.name, violatorFields.dateOfBirth.name] } }]);
+    });
+
+    it("reports nothing when its rules are set, since no validation ran", () => {
+        const controllers = new ControllerManager();
+        controllers.loadForm(form);
+        const reported: Array<ActivityEventArgs> = [];
+        controllers.onActivity(args => reported.push(args));
+
+        controllers.getRulesController(new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]));
+
+        expect(reported).toEqual([]);
+    });
+
     it("throws for a rule type that was never registered", () => {
         expect(() => rulesFor(form).getTypeByName("NoSuchRule")).toThrowError(/not found in the registry/);
     });
@@ -126,6 +150,16 @@ describe("RulesController", () => {
         controller.addRuleCollection(new RuleCollection([new RequiredFieldRule(violatorFields.dateOfBirth)]));
 
         expect(controller.getRuleCollection().getRules()).toHaveLength(2);
+    });
+
+    it("raises onChanged once when rules are added to it", () => {
+        const controller = rulesFor(form, new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]));
+        let raised = 0;
+        controller.onChanged(() => { raised += 1; });
+
+        controller.addRuleCollection(new RuleCollection([new RequiredFieldRule(violatorFields.dateOfBirth)]));
+
+        expect(raised).toBe(1);
     });
 
     /** The form model is replaced on every edit, so a rules controller holding the one it started with would validate a stale form. */

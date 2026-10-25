@@ -1,5 +1,5 @@
 import { IEvent, IEventListener, EventEmitter } from "@common/event-emitter";
-import { createController, IControllerChangedEventArgs, IFormController, IPrintController, IRulesController, ISnapshotController, ActivityEventArgs, Controller, FormModel, RegisterController } from "@forms/core";
+import { createController, IControllerChangedEventArgs, IFormController, IPrintController, ISnapshotController, ActivityEventArgs, Controller, FormModel, RegisterController } from "@forms/core";
 
 import { IAuditFormIdentity, IPresetSkip, AuditRecord, AuditRecordDetail, AuditRecordDetailKind, SessionDiscardReason } from "../models/audit-record";
 import { getChangedPaths } from "../utils/changed-paths";
@@ -241,9 +241,6 @@ export class AuditController extends Controller implements IAuditController {
             case IPrintController.key:
                 this.observePrint(event.controller as IPrintController);
                 break;
-            case IRulesController.key:
-                this.observeRules(event.controller as IRulesController);
-                break;
         }
     }
 
@@ -337,13 +334,6 @@ export class AuditController extends Controller implements IAuditController {
             this.isPrinting = false;
             this.raise({ kind: "print-ended" });
         }
-    }
-
-    private observeRules(controller: IRulesController): void {
-        const issues = controller.getIssueCollection().getIssues();
-
-        this.flush();
-        this.raise({ kind: "validated", issueCount: issues.length, fields: [...new Set(issues.map(issue => issue.field.name))] });
     }
 
     private open(form: FormModel<any>): void {

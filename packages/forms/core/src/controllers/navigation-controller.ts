@@ -40,37 +40,40 @@ export interface INavigationController extends ISnapshotController<"navigation">
 /** Names the navigation controller; its key matches its snapshot's, "navigation". */
 export const INavigationController = createController<INavigationController>("navigation");
 
-@RegisterController(INavigationController)
-export class NavigationController extends Controller implements INavigationController {
-    protected readonly initialState = {};
+/** What the navigation controller holds. */
+interface INavigationControllerState {
+    /** What the page showing is, by name and position, for the session snapshot. */
+    readonly activePage?: Pick<IActivePage, "page" | "pageOrdinal">;
+    /** The id of the page showing, or undefined when none is. */
+    readonly activePageId?: string;
+    /** The page instances in the order their tabs show. */
+    readonly pageIds: ReadonlyArray<string>;
+    /** The pending navigation target, or undefined when there is none. */
+    readonly target?: INavigationTarget;
+}
 
-    private _activePage?: Pick<IActivePage, "page" | "pageOrdinal">;
-    private _activePageId?: string;
-    private _pageIds: ReadonlyArray<string> = [];
-    private _target?: INavigationTarget;
+@RegisterController(INavigationController)
+export class NavigationController extends Controller<INavigationControllerState> implements INavigationController {
+    protected readonly initialState: INavigationControllerState = { pageIds: [] };
 
     get activePageId(): string | undefined {
-        return this._activePageId;
+        return this.current.activePageId;
     }
 
     get pageIds(): ReadonlyArray<string> {
-        return this._pageIds;
+        return this.current.pageIds;
     }
 
     get target(): INavigationTarget | undefined {
-        return this._target;
+        return this.current.target;
     }
 
     public goTo(target: INavigationTarget): void {
-        this._target = target;
-        this.emitChanged();
+        this.setState({ target });
     }
 
     public clear(): void {
-        if (this._target) {
-            this._target = undefined;
-            this.emitChanged();
-        }
+        this.setState({ target: undefined });
     }
 
     public restore({ page, pageOrdinal }: Pick<IActivePage, "page" | "pageOrdinal">): void {
@@ -84,40 +87,35 @@ export class NavigationController extends Controller implements INavigationContr
     }
 
     public setActivePage(pageId: string | undefined, active?: IActivePage): void {
-        if (pageId !== undefined && active) {
-            this._activePage = { page: active.page, pageOrdinal: active.pageOrdinal };
-        }
+        const isShown = pageId !== undefined && !!active;
 
-        if (pageId !== this._activePageId) {
-            this._activePageId = pageId;
-            this.emitChanged();
-        }
+        this.setState({
+            activePageId: pageId,
+            // replaced only when it says another page, since the page collection reports after every commit
+            ...(isShown && !this.isActivePage(active) ? { activePage: { page: active.page, pageOrdinal: active.pageOrdinal } } : {})
+        });
 
         // a print takes the tabs away and gives them back, so only a page shown counts; each form is remembered on its
         // own, so the first page of a different form is the one it opened on, which its opening record says
-        if (pageId !== undefined && active) {
+        if (isShown) {
             this.reportChange(`page:${active.formId ?? ""}`, pageId, { kind: "page-focused", page: active.page, pageOrdinal: active.pageOrdinal });
         }
     }
 
     public setPageIds(pageIds: ReadonlyArray<string>): void {
-        if (pageIds.join(" ") === this._pageIds.join(" ")) {
-            return;
+        // a new list on every render, so it is compared by what it holds
+        if (pageIds.join(" ") !== this.pageIds.join(" ")) {
+            // the wizard's steps follow the tabs, so a page added or removed has to reach it
+            this.setState({ pageIds });
         }
-
-        this._pageIds = pageIds;
-        // the wizard's steps follow the tabs, so a page added or removed has to reach it
-        this.emitChanged();
-    }
-
-    public dispose(): void {
-        super.dispose();
-        this._activePageId = undefined;
-        this._pageIds = [];
-        this._target = undefined;
     }
 
     public snapshot(): Pick<IActivePage, "page" | "pageOrdinal"> | undefined {
-        return this._activePage;
+        return this.current.activePage;
+    }
+
+    /** Whether the page is the one already held for the snapshot. */
+    private isActivePage(active: IActivePage): boolean {
+        return this.current.activePage?.page === active.page && this.current.activePage.pageOrdinal === active.pageOrdinal;
     }
 }

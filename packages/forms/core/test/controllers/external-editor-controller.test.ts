@@ -66,6 +66,21 @@ describe("ExternalEditorController", () => {
             expect(changed).toHaveBeenCalledTimes(1);
         });
 
+        it("says nothing when the same opener and editors are set again, or none is cleared twice", () => {
+            const controller = new ControllerManager().getController(IExternalEditorController);
+            const open = async () => undefined;
+            const editors = [easyStreetDraw];
+            const changed = vi.fn();
+            controller.onChanged(changed);
+
+            controller.setOpener(open, editors);
+            controller.setOpener(open, editors);
+            controller.setOpener(undefined);
+            controller.setOpener(undefined);
+
+            expect(changed).toHaveBeenCalledTimes(2);
+        });
+
         it("forgets the editors with the opener, once it is cleared or the controller is disposed", () => {
             const controller = new ControllerManager().getController(IExternalEditorController);
 

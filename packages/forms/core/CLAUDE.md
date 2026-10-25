@@ -120,8 +120,10 @@ A controller's **state** is one object, `Controller<TState>`. It declares `prote
 (required by the base), reads the state through the protected `current` (frozen, and the same object until something
 changes), and changes it only with `setState(changes)`, which lays the changes over the state and, when any of them
 differs (`Object.is`), replaces it and raises `onChanged` once. The base `dispose()` puts the state back to
-`initialState`. Print and panel hold their state this way; the others still keep private fields behind an empty
-`initialState` until they are converted. Host policies a controller is given belong in its state too.
+`initialState`. Print, panel, migration, external editor, drag-and-drop, navigation and rules hold their state this
+way (a drag changes no state, so it is said only through `onDragStart` and `onDragEnd`); the others still keep private
+fields behind an empty `initialState` until they are converted. Host policies a controller is given belong in its state
+too.
 
 Something that happened can be **reported** to whatever observes the manager, in two ways, and the manager relays both
 as its one `onActivity` (which survives the form controller being replaced):
@@ -231,7 +233,8 @@ Nothing in core reads an activity. `@forms/audit` records each one as it comes, 
 - **`RulesController`** runs the rule collection and holds the resulting
   `RuleIssueCollection`. It reads `form` through the manager each time it is needed, so it can never be validating a
   stale model; its rules are the form's own unless `getRulesController(ruleCollection)` sets one or
-  `addRuleCollection` adds to it.
+  `addRuleCollection` adds to it. Each `validate()` reports a **`validated`** activity (`{ issueCount, fields }`, the
+  failing fields each once), since its `onChanged` also fires when the rules are set and so cannot say a validation ran.
 
 `loadForm(form)` compares by `form.id` — seeding the same form again is a no-op; a genuinely different
 form disposes the form and rules controllers. It also creates every eager controller, after the form controller, and

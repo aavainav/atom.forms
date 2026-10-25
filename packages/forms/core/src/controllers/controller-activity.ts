@@ -15,6 +15,8 @@ export interface IControllerActivityMap {
     "report-migrated": { readonly from: string; readonly to: string };
     /** A different wizard step came into view: the step, and the entry and its step when it is inside a list. */
     "step-focused": IWizardStepFocus;
+    /** The form was validated: how many issues were found, and the fields they are on, each once. */
+    "validated": { readonly issueCount: number; readonly fields: ReadonlyArray<string> };
 }
 
 /** Every kind of activity that comes with a change to the form, and what each carries. A package adds its own kinds by declaration merging. */
@@ -35,6 +37,12 @@ export type ControllerActivity = { [K in keyof IControllerActivityMap]: { readon
 /** Something that came with a change to the form: a kind, and what that kind carries. */
 export type FormActivity = { [K in keyof IFormActivityMap]: { readonly kind: K } & IFormActivityMap[K] }[keyof IFormActivityMap];
 
+/** An activity a controller reported. */
+export interface IControllerActivityEventArgs {
+    /** What it reported. */
+    readonly activity: ControllerActivity;
+}
+
 /** An activity that came with a change to the form, and the form it produced. */
 export interface IFormActivityEventArgs<TForm extends FormModel<any> = FormModel<any>> {
     /** What the change was. */
@@ -44,4 +52,4 @@ export interface IFormActivityEventArgs<TForm extends FormModel<any> = FormModel
 }
 
 /** What the manager relays: an activity, with the form it produced when it came with a change to one. */
-export type ActivityEventArgs = { readonly activity: ControllerActivity } | IFormActivityEventArgs;
+export type ActivityEventArgs = IControllerActivityEventArgs | IFormActivityEventArgs;

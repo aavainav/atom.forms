@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { IDragAndDropController, IDropTarget, IReplaceRecord } from "../../src/controllers/drag-and-drop-controller";
+import { IDraggableItem } from "../../src/models/import/draggable-item";
 
 const replacing: IReplaceRecord = { current: "James Whitfield", next: "Dana Price", type: "person" };
 
@@ -32,6 +33,36 @@ describe("DragAndDropController", () => {
             controller.dispose();
             await expect(controller.confirmReplace(replacing)).resolves.toBe(true);
             expect(confirm).not.toHaveBeenCalled();
+        });
+
+        it("says when the policy changes", () => {
+            const controller = new ControllerManager().getController(IDragAndDropController);
+            const changed = vi.fn();
+            controller.onChanged(changed);
+
+            controller.setConfirmReplace(async () => true);
+
+            expect(changed).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe("dragging", () => {
+        it("tells its listeners, without saying the controller changed, since a drag changes nothing it holds", () => {
+            const controller = new ControllerManager().getController(IDragAndDropController);
+            const started = vi.fn();
+            const ended = vi.fn();
+            const changed = vi.fn();
+            controller.onDragStart(started);
+            controller.onDragEnd(ended);
+            controller.onChanged(changed);
+            const item: IDraggableItem = { id: "person-1", type: "person", data: { firstName: "Dana", lastName: "Reyes" } };
+
+            controller.dragStart(item);
+            controller.dragEnd();
+
+            expect(started).toHaveBeenCalledWith(item);
+            expect(ended).toHaveBeenCalledTimes(1);
+            expect(changed).not.toHaveBeenCalled();
         });
     });
 

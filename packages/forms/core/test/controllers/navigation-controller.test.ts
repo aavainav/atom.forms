@@ -175,6 +175,24 @@ describe("NavigationController", () => {
             expect(controller.snapshot()).toEqual(second);
         });
 
+        it("raises nothing when the page collection reports the same page again after a commit", () => {
+            const { controller, getChanges } = navigation();
+
+            controller.setActivePage("page-2", { formId: "form-1", ...second });
+            controller.setActivePage("page-2", { formId: "form-1", ...second });
+
+            expect(getChanges()).toBe(1);
+        });
+
+        it("forgets the page it kept once disposed", () => {
+            const { controller } = navigation();
+            controller.setActivePage("page-2", { formId: "form-1", ...second });
+
+            controller.dispose();
+
+            expect(controller.snapshot()).toBeUndefined();
+        });
+
         it("goes back to the page it kept, found again in the form as it is now", async () => {
             const manager = new ControllerManager();
             const form = await addCitationPage(await createTestForm());
