@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { IAuditController } from "@forms/audit";
-import { IModalOptions, ControllerManager, FormModel } from "@forms/core";
+import { IModalOptions, ControllerManager, ControllerManagerContext, FormModel } from "@forms/core";
 
 import { ReportDataOption } from "../../src/components/options/report-data-option";
 import { IReportDataTab } from "../../src/components/options/report-data-dialog";
@@ -32,7 +32,7 @@ function mount(held: IReportBundle = bundle) {
         [INotificationService, { showNotification }],
         [IReportViewerService, { getBundle }]
     ]);
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ReportDataOption, { tooltipPlacement: "bottom", catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "View report data" })));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReportDataOption, { tooltipPlacement: "bottom", catalogItem: {} as never, onError: vi.fn(), showModal: vi.fn(), title: "View report data" }))));
 
     act(() => container.querySelector<HTMLElement>("#report-data-button")!.click());
 

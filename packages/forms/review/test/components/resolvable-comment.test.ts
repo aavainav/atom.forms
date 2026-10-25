@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { mount } from "@common/testing";
+import { ControllerManagerContext } from "@forms/core";
 
 import { ResolvableComment } from "../../src/components/resolvable-comment";
 import { IReviewComment } from "../../src/models/review-comment";
@@ -14,7 +15,7 @@ function show(comment: IReviewComment = held, options: IReviewOptions = {}) {
     const reviewed = review(options);
     reviewed.controller.load([comment]);
 
-    return { ...reviewed, container: mount(createElement(ResolvableComment, { comment, controllers: reviewed.controllers })).container };
+    return { ...reviewed, container: mount(createElement(ControllerManagerContext.Provider, { value: reviewed.controllers }, createElement(ResolvableComment, { comment }))).container };
 }
 
 describe("ResolvableComment", () => {

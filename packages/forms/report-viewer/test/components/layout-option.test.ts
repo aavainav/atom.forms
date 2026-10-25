@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { ILayoutController, ControllerManager } from "@forms/core";
+import { ILayoutController, ControllerManager, ControllerManagerContext } from "@forms/core";
 
 import { LayoutOption } from "../../src/components/options/layout-option";
 import { fakeForm } from "../fixtures/fake-form";
@@ -11,7 +11,7 @@ function mount() {
     const controllers = new ControllerManager();
     controllers.loadForm(fakeForm({ getPages: () => [], getPagesFor: () => [] }));
 
-    const { container } = mountElement(createElement(LayoutOption, { tooltipPlacement: "bottom", catalogItem: {} as never, controllers, onError: () => undefined, showModal: () => undefined, title: "Switch between paper and the wizard" }));
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(LayoutOption, { tooltipPlacement: "bottom", catalogItem: {} as never, onError: () => undefined, showModal: () => undefined, title: "Switch between paper and the wizard" })));
 
     return {
         button: () => container.querySelector<HTMLElement>("#layout-button")!,

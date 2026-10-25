@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { IDragAndDropController, ControllerManager } from "@forms/core";
+import { IDragAndDropController, ControllerManager, ControllerManagerContext } from "@forms/core";
 
 import TrialPage from "../../../src/components/trial-page/trial-page";
 import { S438FormModel } from "../../../src/models/s438-form";
@@ -21,7 +21,7 @@ async function mountPage() {
     const binding = controller.getPageBinding(controller.form.trialPage, page.id!);
     const services = fakeServices([[IS438CitationService, new S438CitationService()]]);
 
-    mount(createElement(ServicesContext.Provider, { value: services }, createElement(TrialPage, { controllers, binding })));
+    mount(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(TrialPage, { binding }))));
 
     return { controller, controllers, page };
 }

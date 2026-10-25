@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
+import { useControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
 
 import { UnitPageModel } from "../../models/unit-page/unit-page";
 import { UnitPageOwnerDropzone } from "../../models/unit-page/dropzones/unit-page-owner-dropzone";
@@ -20,14 +20,14 @@ import { ViolationsSection } from "./violations-section";
 import { UnitOfficerSection } from "./unit-officer-section";
 
 interface IUnitPageProps {
-    /** The controllers belonging to the form this page is part of. */
-    readonly controllers: IControllerManager;
     /** Binds this page instance to the form controller. */
     readonly binding: IPageBinding<UnitPageModel>;
 }
 
 /** Defines one unit page of the TR-310, recording a vehicle involved in the collision and its owner. */
-export default function UnitPage({ controllers, binding }: IUnitPageProps): React.JSX.Element {
+export default function UnitPage({ binding }: IUnitPageProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const dragAndDropController = controllers.getController(IDragAndDropController);
 
     const tr310Service = useService<ITR310Service>(ITR310Service);

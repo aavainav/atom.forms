@@ -10,6 +10,7 @@ import { IPageBinding } from "../../src/controllers/form-controller";
 import { ILayoutController } from "../../src/controllers/layout-controller";
 import { INavigationController } from "../../src/controllers/navigation-controller";
 import { IPrintController } from "../../src/controllers/print-controller";
+import { ControllerManagerContext } from "../../src/hooks/use-controller-manager";
 import { FormMode, FormStatus } from "../../src/models/form";
 import { FieldModel, TValueType } from "../../src/models/field";
 import { PageModel } from "../../src/models/page";
@@ -42,11 +43,10 @@ async function mount(options: IMountOptions = {}) {
     const controllers: IControllerManager = new ControllerManager();
     controllers.loadForm(form);
 
-    const { container } = mountElement(createElement(FPageCollection, {
-        controllers,
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(FPageCollection, {
         watermark: options.watermark,
         groups: [{ pageDefinition: citationPage, children: binding => createElement("div", { className: "page-body", "data-page": binding.pageId }, `Content of ${binding.pageId}`) }]
-    }));
+    })));
 
     return {
         container,
@@ -469,10 +469,9 @@ describe("FPageCollection", () => {
                 return String(page.getFields<StringFieldModel>(field)[0].getValue());
             };
 
-            const { container } = mountElement(createElement(FPageCollection, {
-                controllers,
+            const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(FPageCollection, {
                 groups: pageDefinitions.map(pageDefinition => ({ pageDefinition, children: (binding: IPageBinding<PageModel>) => createElement("div", { className: "page-body" }, describePage(binding)) }))
-            }));
+            })));
 
             return { container, controllers };
         }

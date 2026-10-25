@@ -1,6 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { mount } from "@common/testing";
+import { ControllerManagerContext } from "@forms/core";
 
 import { ReviewThread } from "../../src/components/review-thread";
 import { IReviewComment } from "../../src/models/review-comment";
@@ -14,7 +15,7 @@ function thread(options: IReviewOptions = {}, comments: ReadonlyArray<IReviewCom
     const reviewed = review(options);
     reviewed.controller.load(comments);
 
-    return { ...reviewed, container: mount(createElement(ReviewThread, { controllers: reviewed.controllers, target: firstName })).container };
+    return { ...reviewed, container: mount(createElement(ControllerManagerContext.Provider, { value: reviewed.controllers }, createElement(ReviewThread, { target: firstName }))).container };
 }
 
 describe("ReviewThread", () => {

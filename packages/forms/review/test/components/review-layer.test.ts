@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount } from "@common/testing";
-import { INavigationController, IPrintController } from "@forms/core";
+import { INavigationController, IPrintController, ControllerManagerContext } from "@forms/core";
 
 import { ReviewLayer } from "../../src/components/review-layer";
 import { ReviewThread } from "../../src/components/review-thread";
@@ -35,7 +35,7 @@ function layer(options: IReviewOptions = {}, comments: ReadonlyArray<IReviewComm
     reviewed.controller.load(comments);
     reviewed.controllers.getController(INavigationController).setActivePage("page-1");
 
-    mount(createElement(ReviewLayer, { controllers: reviewed.controllers, showModal }));
+    mount(createElement(ControllerManagerContext.Provider, { value: reviewed.controllers }, createElement(ReviewLayer, { showModal })));
 
     return { ...reviewed, showModal };
 }
@@ -56,7 +56,7 @@ describe("ReviewLayer", () => {
         drawControls("field-1");
         const reviewed = review();
 
-        mount(createElement(ReviewLayer, { controllers: reviewed.controllers, showModal: vi.fn() }));
+        mount(createElement(ControllerManagerContext.Provider, { value: reviewed.controllers }, createElement(ReviewLayer, { showModal: vi.fn() })));
 
         expect(markers()).toHaveLength(0);
     });

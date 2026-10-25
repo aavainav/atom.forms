@@ -1,9 +1,7 @@
 import React from "react";
-import { useControllers, IDictationController, FListGroup, FListGroupHeading, FListGroupItem, FOffCanvas, IControllerManager } from "@forms/core";
+import { useControllerManager, useControllers, IDictationController, FListGroup, FListGroupHeading, FListGroupItem, FOffCanvas } from "@forms/core";
 
 interface IDictationContentsProps {
-    /** The controllers of the report being dictated into. */
-    readonly controllers: IControllerManager;
     /** Closes the panel the contents are in. */
     readonly onClose: () => void;
 }
@@ -24,10 +22,12 @@ const DictationPhrase = ({ phrase, children }: React.PropsWithChildren<IDictatio
 );
 
 /** What dictation understands: how to fill boxes, the commands, and the box names on the page showing. Whoever mounts it supplies the off-canvas around it. */
-export function DictationContents({ controllers, onClose }: IDictationContentsProps): React.JSX.Element {
+export function DictationContents({ onClose }: IDictationContentsProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const dictation = controllers.getController(IDictationController);
     // each box as its label and its other names, joined, so it only redraws when the names change
-    const labels = useControllers(controllers, current => current.getController(IDictationController).getDictationNames()
+    const labels = useControllers(current => current.getController(IDictationController).getDictationNames()
         .map(box => box.names.length > 0 ? `${box.label} (${box.names.join(", ")})` : box.label)
         .join("\n")).split("\n").filter(Boolean);
 

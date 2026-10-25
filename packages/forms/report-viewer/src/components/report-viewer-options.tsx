@@ -1,15 +1,13 @@
 import React, { Fragment, Suspense } from "react";
 import { useService } from "@common/react";
 import { IResolvedFormCatalogItem } from "@forms/catalog";
-import { useControllers, IActor, IControllerManager, FToolbarDivider, FToolbarGroup } from "@forms/core";
+import { useControllers, IActor, FToolbarDivider, FToolbarGroup } from "@forms/core";
 
 import { IModalService, IReportViewerDataManager, IReportViewerOption, IReportViewerService, ReportViewerOptionGroup, ReportViewerOptionRuleOverrides } from "../services";
 
 interface IFormViewerOptionsProps {
     /** The catalog item the form was loaded from; printing/violations options resolve against it. */
     readonly catalogItem: IResolvedFormCatalogItem;
-    /** The controllers belonging to the form the options act on. */
-    readonly controllers: IControllerManager;
     /** Where the form's data goes when it is saved; the save option is offered only with one. */
     readonly dataManager?: IReportViewerDataManager<any>;
     /** The host's changes to the report viewer's own rules for its options, by option id. */
@@ -33,14 +31,12 @@ const groupOptions = (options: ReadonlyArray<IReportViewerOption>): ReadonlyArra
     groupOrder.map(group => options.filter(option => option.group === group)).filter(group => group.length > 0);
 
 /** The functionality options on the left of the toolbar, a divider between each group. */
-export const ReportViewerOptions = ({ catalogItem, controllers, dataManager, onError, optionRules, user }: IFormViewerOptionsProps): React.JSX.Element => {
+export const ReportViewerOptions = ({ catalogItem, dataManager, onError, optionRules, user }: IFormViewerOptionsProps): React.JSX.Element => {
     const modalService = useService<IModalService>(IModalService);
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
 
     // redrawn only when the options showing change, whichever controller's change decided it
-    const options = useControllers(
-        controllers,
-        current => reportViewerService.getOptions(reportViewerService.getOptionContext(current, dataManager), optionRules),
+    const options = useControllers(current => reportViewerService.getOptions(reportViewerService.getOptionContext(current, dataManager), optionRules),
         sameOptions
     );
 
@@ -53,7 +49,6 @@ export const ReportViewerOptions = ({ catalogItem, controllers, dataManager, onE
                         <Suspense key={id} fallback={null}>
                             <Component
                                 catalogItem={catalogItem}
-                                controllers={controllers}
                                 dataManager={dataManager}
                                 title={title}
                                 tooltipPlacement="bottom"

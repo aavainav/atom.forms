@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 
 import { useService } from "@common/react";
 import { AuditContents } from "@forms/audit";
 import { IResolvedFormCatalogItem } from "@forms/catalog";
-import { useControllers, FLoadingIndicator, FOffCanvas, IControllerManager, IRuleIssue } from "@forms/core";
+import { useControllerManager, useControllers, FLoadingIndicator, FOffCanvas, IRuleIssue } from "@forms/core";
 import { ReviewContents } from "@forms/review";
 import { IViolationSelectorService } from "@forms/violations";
 
@@ -27,8 +27,6 @@ const loadingMessages: Partial<Record<PanelId, string>> = {
 interface IPanelManagerProps {
     /** The catalog item the form was loaded from; printing/violations resolve against it. */
     readonly catalogItem: IResolvedFormCatalogItem;
-    /** The controllers belonging to the form the panels act on. */
-    readonly controllers: IControllerManager;
     /** Where the presets come from. */
     readonly dataManager?: IReportViewerDataManager<any>;
     /** Reports a panel's failure through the report viewer's notifications. */
@@ -38,7 +36,9 @@ interface IPanelManagerProps {
 }
 
 /** The report viewer's one side panel, holding only the open panel's contents; mounted at the root, outside the fixed options bar. */
-export default function PanelManager({ catalogItem, controllers, dataManager, onError, optionRules }: IPanelManagerProps): React.JSX.Element {
+export default function PanelManager({ catalogItem, dataManager, onError, optionRules }: IPanelManagerProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const modalService = useService<IModalService>(IModalService);
     const presetSelectorService = useService<IPresetSelectorService>(IPresetSelectorService);
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
@@ -48,7 +48,7 @@ export default function PanelManager({ catalogItem, controllers, dataManager, on
 
     // which panel is open is the form's, so a session snapshot can keep it
     const panel = controllers.getController(IPanelController);
-    const openPanel = useControllers(controllers, current => current.getController(IPanelController).open);
+    const openPanel = useControllers(current => current.getController(IPanelController).open);
     const [issues, setIssues] = useState<ReadonlyArray<IRuleIssue>>([]);
 
     // a panel is offered exactly where its option is; validation has none and opens only on issues
@@ -91,19 +91,19 @@ export default function PanelManager({ catalogItem, controllers, dataManager, on
     const contents = (): React.ReactNode => {
         switch (openPanel) {
             case "audit":
-                return <AuditContents controllers={controllers} onClose={close} />;
+                return <AuditContents onClose={close} />;
             case "details":
-                return <DetailsContents controllers={controllers} onClose={close} onShowHistory={canOffer("audit") ? () => panel.show("audit") : undefined} />;
+                return <DetailsContents onClose={close} onShowHistory={canOffer("audit") ? () => panel.show("audit") : undefined} />;
             case "dictation":
-                return <DictationContents controllers={controllers} onClose={close} />;
+                return <DictationContents onClose={close} />;
             case "presets":
-                return dataManager && <PresetsContents controllers={controllers} dataManager={dataManager} onClose={close} onError={onError} />;
+                return dataManager && <PresetsContents dataManager={dataManager} onClose={close} onError={onError} />;
             case "review":
-                return <ReviewContents controllers={controllers} showModal={options => modalService.showModal(options)} onClose={close} />;
+                return <ReviewContents showModal={options => modalService.showModal(options)} onClose={close} />;
             case "validation":
-                return <ValidationContents controllers={controllers} issues={issues} onClose={close} />;
+                return <ValidationContents issues={issues} onClose={close} />;
             case "violations":
-                return <ViolationsContents catalogItem={catalogItem} controllers={controllers} onClose={close} onError={onError} />;
+                return <ViolationsContents catalogItem={catalogItem} onClose={close} onError={onError} />;
             default:
                 return null;
         }

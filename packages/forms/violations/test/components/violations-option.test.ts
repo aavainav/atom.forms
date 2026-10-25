@@ -3,7 +3,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager, FormModel } from "@forms/core";
+import { ControllerManager, ControllerManagerContext, FormModel } from "@forms/core";
 
 import { ViolationsOption } from "../../src/components/violations-option";
 import { IViolationBinding } from "../../src/models/violation-binding";
@@ -19,7 +19,7 @@ function mount(form: FormModel<any>, binding: IViolationBinding | null = createB
         [IViolationSelectorService, { openSelector }],
         [IViolationService, { getBinding: () => binding ?? undefined }]
     ]);
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ViolationsOption, { tooltipPlacement: "bottom", catalogItem: {} as never, controllers, title: "Violations" })));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ViolationsOption, { tooltipPlacement: "bottom", catalogItem: {} as never, title: "Violations" }))));
 
     const button = () => container.querySelector<HTMLButtonElement>("#violations-button")!;
 

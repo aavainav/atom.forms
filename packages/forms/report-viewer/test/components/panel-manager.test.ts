@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fake, fakeServices, mount as mountElement, settle, waitFor } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { AuditDescriptionService, IAuditDescriptionService } from "@forms/audit";
-import { ControllerManager, FormMode, FormModel, FormType, PageModel, ReportRole } from "@forms/core";
+import { ControllerManager, ControllerManagerContext, FormMode, FormModel, FormType, PageModel, ReportRole } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { IViolationSelectorService, IViolationService, ViolationSelectorService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
@@ -82,7 +82,7 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
     void new ReportViewerModule().configure({ next: async () => { }, services } as never);
     const manager = dataManager && { ...dataManager, readPresets: dataManager.readPresets && readPresets } as IReportViewerDataManager<any>;
 
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(PanelManager, { catalogItem: {} as never, controllers, dataManager: manager, onError: vi.fn() })));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PanelManager, { catalogItem: {} as never, dataManager: manager, onError: vi.fn() }))));
 
     const panels = (): NodeListOf<HTMLElement> => container.querySelectorAll<HTMLElement>(".offcanvas");
     const panel = (): HTMLElement => panels()[0];

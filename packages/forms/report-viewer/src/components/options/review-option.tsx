@@ -1,13 +1,15 @@
 import React from "react";
 import { useService } from "@common/react";
-import { FBadge, FButton, FIcon, FTooltip } from "@forms/core";
+import { useControllerManager, FBadge, FButton, FIcon, FTooltip } from "@forms/core";
 import { useReviewComments, IReviewController } from "@forms/review";
 
 import { IReportViewerOptionProps } from "../../services";
 import { IReviewService } from "../../services/review";
 
 /** Defines the option for opening the review panel, which lists the comments made on the current report. */
-export const ReviewOption = ({ controllers, title, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
+export const ReviewOption = ({ title, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
+    const controllers = useControllerManager();
+
     const reviewService = useService<IReviewService>(IReviewService);
     const review = controllers.getController(IReviewController);
 

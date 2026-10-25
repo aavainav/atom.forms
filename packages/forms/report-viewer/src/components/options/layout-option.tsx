@@ -1,11 +1,13 @@
 import React from "react";
-import { useControllers, ILayoutController, FButton, FIcon, FTooltip } from "@forms/core";
+import { useControllerManager, useControllers, ILayoutController, FButton, FIcon, FTooltip } from "@forms/core";
 
 import { IReportViewerOptionProps } from "../../services";
 
 /** Switches the form between the paper layout and the wizard, a section at a time. */
-export const LayoutOption = ({ controllers, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
-    const layout = useControllers(controllers, current => current.getController(ILayoutController).layout);
+export const LayoutOption = ({ tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
+    const controllers = useControllerManager();
+
+    const layout = useControllers(current => current.getController(ILayoutController).layout);
     const isWizard = layout === "wizard";
 
     return (

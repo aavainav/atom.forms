@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 
-import { IControllerManager } from "../../controllers/controller-manager";
 import { IDragAndDropController } from "../../controllers/drag-and-drop-controller";
 import { INavigationController } from "../../controllers/navigation-controller";
 import { useActivePageId } from "../../hooks/use-active-page-id";
+import { useControllerManager } from "../../hooks/use-controller-manager";
 import { useDropTargets } from "../../hooks/use-drop-targets";
 import { IDraggableItem } from "../../models/import/draggable-item";
 
@@ -13,8 +13,6 @@ import { FListGroup } from "../list-group";
 import { FListGroupItem } from "../list-group-item";
 
 interface IFApplyButtonProps {
-    /** The controllers of the form the item is applied to: its dropzones, and the page showing. */
-    readonly controllers: IControllerManager;
     /** The item applied, as its draggable carries it. */
     readonly item: IDraggableItem;
     /** Whether the item cannot currently be applied, as when its draggable is disabled. Default false. */
@@ -22,7 +20,9 @@ interface IFApplyButtonProps {
 }
 
 /** Applies a draggable item without dragging: one matching zone on the page is filled straight away, several are listed. */
-export default function FApplyButton({ controllers, item, disabled = false }: IFApplyButtonProps): React.JSX.Element {
+export default function FApplyButton({ item, disabled = false }: IFApplyButtonProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const [isOpen, setIsOpen] = useState(false);
     
     const activePageId = useActivePageId(controllers.getController(INavigationController));

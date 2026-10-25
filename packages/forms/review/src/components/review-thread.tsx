@@ -1,5 +1,5 @@
 import React, { useId, useState } from "react";
-import { IControllerManager, FButton, FFieldTextArea, FLabel } from "@forms/core";
+import { useControllerManager, FButton, FFieldTextArea, FLabel } from "@forms/core";
 
 import { IReviewController } from "../controllers";
 import { useCanComment, useReviewComments } from "../hooks";
@@ -7,14 +7,14 @@ import { ReviewTarget } from "../models";
 import { ResolvableComment } from "./resolvable-comment";
 
 interface IReviewThreadProps {
-    /** The controllers belonging to the form being reviewed. */
-    readonly controllers: IControllerManager;
     /** What the comments are about. */
     readonly target: ReviewTarget;
 }
 
 /** Defines the body of the thread modal: the comments made on one target, with the means to resolve them and to add another. */
-export const ReviewThread = ({ controllers, target }: IReviewThreadProps): React.JSX.Element => {
+export const ReviewThread = ({ target }: IReviewThreadProps): React.JSX.Element => {
+    const controllers = useControllerManager();
+
     const review = controllers.getController(IReviewController);
 
     const commentId = useId();
@@ -22,7 +22,7 @@ export const ReviewThread = ({ controllers, target }: IReviewThreadProps): React
 
     // the subscription is what schedules a render when a comment is added or resolved; they are read through the controller
     useReviewComments(review);
-    const canComment = useCanComment(controllers);
+    const canComment = useCanComment();
 
     const comments = review.getComments(target);
 
@@ -37,7 +37,7 @@ export const ReviewThread = ({ controllers, target }: IReviewThreadProps): React
             {comments.length > 0 && (
                 <div className="f-comment-list">
                     {comments.map(comment => (
-                        <ResolvableComment key={comment.id} comment={comment} controllers={controllers} />
+                        <ResolvableComment key={comment.id} comment={comment} />
                     ))}
                 </div>
             )}

@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fake, fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { IPrintController, ControllerManager, FormMode, FormModel } from "@forms/core";
+import { IPrintController, ControllerManager, ControllerManagerContext, FormMode, FormModel } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
@@ -41,7 +41,7 @@ function mount(options: ReadonlyArray<IReportViewerOption>, reportViewerService:
     const { container } = mountElement(createElement(
         ServicesContext.Provider,
         { value: services },
-        createElement(ReportViewerOptions, { catalogItem: {} as never, controllers, onError: vi.fn() })
+        createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReportViewerOptions, { catalogItem: {} as never, onError: vi.fn() }))
     ));
 
     return { container, controllers };

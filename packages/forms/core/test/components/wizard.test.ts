@@ -7,6 +7,7 @@ import FWizard from "../../src/components/wizard/wizard";
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { ILayoutController } from "../../src/controllers/layout-controller";
 import { INavigationController } from "../../src/controllers/navigation-controller";
+import { ControllerManagerContext } from "../../src/hooks/use-controller-manager";
 import { FormModel } from "../../src/models/form";
 import { addCitationPage, chargeFields, chargeSection, citationPage, createTestForm, setFieldValue, violatorFields, violatorSection, TestCitationPage } from "../fixtures/citation-form";
 import { createLinkedForm, personPage, unitPage } from "../fixtures/linked-form";
@@ -27,10 +28,9 @@ async function mount(form?: FormModel<any>) {
     reportTabs();
     controllers.getFormController().onChanged(reportTabs);
 
-    const { container } = mountElement(createElement(FWizard, {
-        controllers,
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(FWizard, {
         renderPage: pageId => createElement("div", { className: "page-body", "data-page": pageId })
-    }));
+    })));
 
     const button = (text: string) => Array.from(container.querySelectorAll<HTMLButtonElement>("button")).find(candidate => candidate.textContent?.trim() === text);
 

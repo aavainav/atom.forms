@@ -1,14 +1,12 @@
 import React from "react";
 import { createPortal } from "react-dom";
-import { getFieldControl, useActivePageId, usePrintState, IControllerManager, IModalOptions, INavigationController, IPrintController, FCommentMarker } from "@forms/core";
+import { getFieldControl, useActivePageId, useControllerManager, usePrintState, IModalOptions, INavigationController, IPrintController, FCommentMarker } from "@forms/core";
 
 import { IReviewController } from "../controllers";
 import { useCanComment, useReviewComments } from "../hooks";
 import { getThreadModal } from "./thread-modal";
 
 interface IReviewLayerProps {
-    /** The controllers belonging to the form being reviewed. */
-    readonly controllers: IControllerManager;
     /** Opens a modal at the root of whatever is hosting the report -- never inside the report, which is scrolled and clipped. */
     readonly showModal: (options: IModalOptions) => void;
 }
@@ -18,7 +16,9 @@ interface IFieldMarkerProps extends IReviewLayerProps {
 }
 
 /** Puts a marker in the corner of one field's control: how many comments it has, or -- for a reviewer -- an invitation to add one. */
-const FieldMarker = ({ controllers, fieldId, showModal }: IFieldMarkerProps): React.JSX.Element | null => {
+const FieldMarker = ({ fieldId, showModal }: IFieldMarkerProps): React.JSX.Element | null => {
+    const controllers = useControllerManager();
+
     const review = controllers.getController(IReviewController);
     const control = getFieldControl(fieldId);
     const target = review.locateField(fieldId);
@@ -42,7 +42,9 @@ const FieldMarker = ({ controllers, fieldId, showModal }: IFieldMarkerProps): Re
 };
 
 /** The comment markers over a form, one portaled into each field's control on the page showing; none while printing. */
-export const ReviewLayer = ({ controllers, showModal }: IReviewLayerProps): React.JSX.Element | null => {
+export const ReviewLayer = ({ showModal }: IReviewLayerProps): React.JSX.Element | null => {
+    const controllers = useControllerManager();
+
     const review = controllers.getController(IReviewController);
     const locator = controllers.getFormController().locator;
     const activePageId = useActivePageId(controllers.getController(INavigationController));
@@ -50,7 +52,7 @@ export const ReviewLayer = ({ controllers, showModal }: IReviewLayerProps): Reac
 
     // redraws as the comments change and as whether one can be added changes
     useReviewComments(review);
-    useCanComment(controllers);
+    useCanComment();
 
     // a page not showing has no controls in the document, so only the active page's fields can be marked
     if (printState || !activePageId) {
@@ -60,7 +62,7 @@ export const ReviewLayer = ({ controllers, showModal }: IReviewLayerProps): Reac
     return (
         <>
             {locator.getFieldIds(activePageId).map(fieldId => (
-                <FieldMarker key={fieldId} controllers={controllers} fieldId={fieldId} showModal={showModal} />
+                <FieldMarker key={fieldId} fieldId={fieldId} showModal={showModal} />
             ))}
         </>
     );

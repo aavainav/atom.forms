@@ -1,30 +1,26 @@
 import React from "react";
-import { useForm, IControllerManager, FForm, FPageCollection } from "@forms/core";
+import { useControllerManager, useForm, FForm, FPageCollection } from "@forms/core";
 
 import { OKParkingFormModel } from "../models/parking-form";
 import CitationPage from "./citation-page/citation-page";
 import ComplaintPage from "./complaint-page/complaint-page";
 import DetailPage from "./detail-page/detail-page";
 
-interface IOKParkingFormProps {
-    /** The controllers belonging to this form. The form controller owns the form model. */
-    readonly controllers: IControllerManager;
-}
-
 /** The Oklahoma City parking violation form. Three page groups render as one continuous tab strip in print order, each holding a single page, so add/delete affordances never come into play. */
-export default function OKParkingForm({ controllers }: IOKParkingFormProps): React.JSX.Element {
+export default function OKParkingForm(): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const controller = controllers.getFormController<OKParkingFormModel>();
     const form = useForm(controller);
 
     return (
         <FForm form={form}>
             <FPageCollection
-                controllers={controllers}
                 groups={[
                     {
                         pageDefinition: form.citationPage,
                         children: (binding) => (
-                            <CitationPage controllers={controllers} binding={binding} />
+                            <CitationPage binding={binding} />
                         )
                     },
                     {
@@ -34,7 +30,7 @@ export default function OKParkingForm({ controllers }: IOKParkingFormProps): Rea
                     {
                         pageDefinition: form.detailPage,
                         children: (binding) => (
-                            <DetailPage controllers={controllers} binding={binding} />
+                            <DetailPage binding={binding} />
                         )
                     }
                 ]}

@@ -231,7 +231,7 @@ export type {
     WizardStepKind
 } from "./controllers";
 
-export { useActivePageId, useControllers, useDictation, useDropTargets, useEventValue, useForm, useFormController, useNavigationTarget, usePrintState } from "./hooks";
+export { useActivePageId, useController, useControllerManager, useControllers, useDictation, useDropTargets, useEventValue, useForm, useFormController, useNavigationTarget, usePrintState, ControllerManagerContext } from "./hooks";
 
 export { setOptionWithDependents } from "./utils/dependent-fields";
 export { getFieldControl, getFieldId } from "./utils/field-control";

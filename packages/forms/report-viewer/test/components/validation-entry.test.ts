@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { INavigationController, ControllerManager, IRuleIssue, RuleIssueSeverity } from "@forms/core";
+import { INavigationController, ControllerManager, IRuleIssue, ControllerManagerContext, RuleIssueSeverity } from "@forms/core";
 
 import { ValidationErrorEntry } from "../../src/components/validation/validation-entry";
 import { controllersFor, issue, IFakePage } from "../fixtures/validation-issues";
@@ -11,7 +11,7 @@ const firstName = issue({ field: { id: "f1", label: "First Name", name: "first-n
 
 function mount(raised: IRuleIssue, controllers: ControllerManager = controllersFor([record])) {
     const goTo = vi.spyOn(controllers.getController(INavigationController), "goTo");
-    const { container } = mountElement(createElement(ValidationErrorEntry, { controllers, issue: raised }));
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ValidationErrorEntry, { issue: raised })));
 
     return { goTo, row: container.querySelector<HTMLElement>(".list-group-item")! };
 }

@@ -4,6 +4,7 @@ import { EventEmitter, IEvent } from "@common/event-emitter";
 import { useAuditRecorder } from "@forms/audit";
 import {
     emptyPreferences,
+    useControllerManager,
     useControllers,
     useFormController,
     IActor,
@@ -20,6 +21,7 @@ import {
     ConfirmPageDelete,
     ReportRole,
     ControllerManager,
+    ControllerManagerContext,
     FormLayout,
     FormMode,
     FToolbar,
@@ -82,8 +84,10 @@ interface IReportViewerFormProps {
     readonly user?: IActor;
 }
 
-/** Renders a loaded form, owning the controllers that drive it. */
-export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewerFormProps>(function ReportViewerForm({ controllers, initialForm, dataManager, layout, mode, optionRules, role, showOptions, showStatusBar, user }, ref) {
+/** Renders a loaded form with the controllers provided above it. */
+const ReportViewerContents = forwardRef<IReportViewerComponent, Omit<IReportViewerFormProps, "controllers">>(function ReportViewerContents({ initialForm, dataManager, layout, mode, optionRules, role, showOptions, showStatusBar, user }, ref) {
+    const formControllers = useControllerManager();
+
     const dictationService = useService<IDictationService>(IDictationService);
     const externalEditorService = useService<IExternalEditorService>(IExternalEditorService);
     const modalService = useService<IModalService>(IModalService);
@@ -91,9 +95,6 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
     const reviewService = useService<IReviewService>(IReviewService);
     const validationService = useService<IValidationService>(IValidationService);
-
-    const ownedControllers = useMemo(() => controllers ? undefined : new ControllerManager(), [controllers, initialForm]);
-    const formControllers = controllers ?? ownedControllers!;
 
     const initialState = useMemo(() => mode === "editable" ? initialForm.form : initialForm.form.setMode(mode), [initialForm, mode]);
 
@@ -106,7 +107,7 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
     const controller = useFormController(formControllers, initialState);
 
     // read through the controllers once the form is loaded, so the help shows once the recognizer is handed over, which is after the first render
-    const isDictationOffered = useControllers(formControllers, current => reportViewerService.isOptionShown("dictation", reportViewerService.getOptionContext(current, dataManager), optionRules));
+    const isDictationOffered = useControllers(current => reportViewerService.isOptionShown("dictation", reportViewerService.getOptionContext(current, dataManager), optionRules));
 
     const preferencesChanged = useMemo(() => new EventEmitter<IUserPreferences>("report-viewer-form:preferences-changed"), []);
 
@@ -304,31 +305,31 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
     return (
         <>
             <ModalManager />
-            <PanelManager catalogItem={initialForm.catalogItem} controllers={formControllers} dataManager={dataManager} onError={onError} optionRules={optionRules} />
+            <PanelManager catalogItem={initialForm.catalogItem} dataManager={dataManager} onError={onError} optionRules={optionRules} />
             {reportViewerService.canReview(initialState, dataManager) && (
-                <ReviewManager controllers={formControllers} dataManager={dataManager} onError={onError} />
+                <ReviewManager dataManager={dataManager} onError={onError} />
             )}
             <div className="f-report-viewer__top">
                 <FToolbar>
                     {showOptions && (
                         <ReportViewerOptions
                             catalogItem={initialForm.catalogItem}
-                            controllers={formControllers}
+                           
                             dataManager={dataManager}
                             onError={onError}
                             optionRules={optionRules}
                             user={user}
                         />
                     )}
-                    <WorkflowActions controllers={formControllers} dataManager={dataManager} user={user} />
+                    <WorkflowActions dataManager={dataManager} user={user} />
                 </FToolbar>
                 <NotificationManager />
             </div>
-            <NumbersBanner controllers={formControllers} dataManager={dataManager} onError={onError} />
-            <initialForm.Component controllers={formControllers} />
+            <NumbersBanner dataManager={dataManager} onError={onError} />
+            <initialForm.Component />
             {showStatusBar !== false && (
                 <StatusBar
-                    controllers={formControllers}
+                   
                     hasReview={reportViewerService.canReview(controller.form, dataManager)}
                     // the bar sits at the bottom, so its tooltips open upwards
                     tooltipPlacement="top"
@@ -343,5 +344,17 @@ export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewer
                 />
             )}
         </>
+    );
+});
+
+/** Renders a loaded form, owning the controllers that drive it unless the host shares its own, and provides them to everything below. */
+export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewerFormProps>(function ReportViewerForm({ controllers, initialForm, ...props }, ref) {
+    // a new set for each form, unless the host shares its own
+    const ownedControllers = useMemo(() => controllers ? undefined : new ControllerManager(), [controllers, initialForm]);
+
+    return (
+        <ControllerManagerContext.Provider value={controllers ?? ownedControllers!}>
+            <ReportViewerContents ref={ref} initialForm={initialForm} {...props} />
+        </ControllerManagerContext.Provider>
     );
 });

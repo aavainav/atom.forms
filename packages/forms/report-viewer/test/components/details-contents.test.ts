@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 import { IAuditController } from "@forms/audit";
-import { withChanges, IMigrationController, ControllerManager, FormModel, IWorkflowEntry, RuleCollection } from "@forms/core";
+import { withChanges, IMigrationController, ControllerManager, ControllerManagerContext, FormModel, IWorkflowEntry, RuleCollection } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 
 import { DetailsContents } from "../../src/components/panel/details-contents";
@@ -20,7 +20,7 @@ function mount(form: FormModel<any> = fakeForm(), onShowHistory?: () => void) {
     controllers.loadForm(form);
 
     const onClose = vi.fn();
-    const { container } = mountElement(createElement(DetailsContents, { controllers, onClose, onShowHistory }));
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(DetailsContents, { onClose, onShowHistory })));
 
     /** A row's value, by its label. */
     const row = (label: string): string | undefined => Array.from(container.querySelectorAll(".f-details__row"))

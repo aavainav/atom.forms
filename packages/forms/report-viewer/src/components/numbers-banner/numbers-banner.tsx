@@ -1,11 +1,9 @@
 import React, { useState } from "react";
-import { useForm, IControllerManager, FBanner, FButton } from "@forms/core";
+import { useControllerManager, useForm, FBanner, FButton } from "@forms/core";
 
 import { IReportViewerDataManager } from "../../services";
 
 interface INumbersBannerProps {
-    /** The controllers of the form whose numbers it watches. */
-    readonly controllers: IControllerManager;
     /** Where numbers come from; without `assignNumber` the host numbers nothing, and there is nothing to wait for. */
     readonly dataManager?: IReportViewerDataManager<any>;
     /** Says a retry the host refused. */
@@ -13,7 +11,9 @@ interface INumbersBannerProps {
 }
 
 /** Says, for as long as it holds, that the report is waiting for a number from the host, and asks again on Try again. */
-export default function NumbersBanner({ controllers, dataManager, onError }: INumbersBannerProps): React.JSX.Element | null {
+export default function NumbersBanner({ dataManager, onError }: INumbersBannerProps): React.JSX.Element | null {
+    const controllers = useControllerManager();
+
     const formController = controllers.getFormController();
     const form = useForm(formController);
     const [isTrying, setIsTrying] = useState(false);

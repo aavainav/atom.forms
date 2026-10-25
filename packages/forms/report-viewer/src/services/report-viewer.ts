@@ -1,7 +1,7 @@
 import { ComponentType } from "react";
 import { openJson } from "@common/crypto";
 import { IAuditController, AuditRecord } from "@forms/audit";
-import { IFormCatalogService, IFormComponentProps, IResolvedFormCatalogItem } from "@forms/catalog";
+import { IFormCatalogService, IResolvedFormCatalogItem } from "@forms/catalog";
 import {
     IActor,
     IControllerManager,
@@ -226,7 +226,7 @@ export interface IInitialForm {
     /** The variant a new form was started as, if the form has them and the user picked one. */
     readonly variant?: string;
     /** The component used to render the form. */
-    readonly Component: ComponentType<IFormComponentProps>;
+    readonly Component: ComponentType;
 }
 
 export interface IReportViewerService {
@@ -319,8 +319,6 @@ export interface IReportViewerOptionRegistrationService {
 export interface IReportViewerPanelProps {
     /** The catalog item the form was loaded from, which carries its identity. */
     readonly catalogItem: IResolvedFormCatalogItem;
-    /** The controllers belonging to the form the panel acts on. */
-    readonly controllers: IControllerManager;
     /** Reports a failure to the user through the report viewer's own notifications. */
     readonly onError: (message: string) => void;
 }

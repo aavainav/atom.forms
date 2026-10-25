@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { IControllerManager, IPageBinding } from "@forms/core";
+import { IControllerManager, IPageBinding, ControllerManagerContext } from "@forms/core";
 
 import CollisionPage from "../../../src/components/collision-page/collision-page";
 import { CollisionPageModel } from "../../../src/models/collision-page/collision-page";
@@ -58,7 +58,7 @@ function fakeBinding(): IPageBinding<CollisionPageModel> {
 }
 
 function mount(): HTMLElement {
-    const { container } = mountElement(createElement(CollisionPage, { controllers: {} as IControllerManager, binding: fakeBinding() }));
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: {} as IControllerManager }, createElement(CollisionPage, { binding: fakeBinding() })));
 
     return container;
 }

@@ -3,7 +3,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager, FormModel } from "@forms/core";
+import { ControllerManager, ControllerManagerContext, FormModel } from "@forms/core";
 
 import { ViolationsContents } from "../../src/components/violations-contents";
 import { IViolation } from "../../src/models/violation";
@@ -32,7 +32,7 @@ function mountLoading(form: FormModel<any>, controllers: ControllerManager = new
     const services = fakeServices([
         [IViolationService, { getBinding: () => hasBinding ? createBinding(apply) : undefined, getViolations }]
     ]);
-    const { container } = mount(createElement(ServicesContext.Provider, { value: services }, createElement(ViolationsContents, { catalogItem: {} as never, controllers, onClose, onError })));
+    const { container } = mount(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ViolationsContents, { catalogItem: {} as never, onClose, onError }))));
 
     const settle = async (answer: () => void): Promise<void> => { await act(async () => { answer(); await Promise.resolve(); await Promise.resolve(); }); };
 

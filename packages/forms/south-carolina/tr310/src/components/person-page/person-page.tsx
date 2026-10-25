@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
+import { useControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
 
 import { PersonPageModel } from "../../models/person-page/person-page";
 import { PersonPagePersonDropzone } from "../../models/person-page/dropzones/person-page-person-dropzone";
@@ -19,14 +19,13 @@ import { PassengersSection } from "./passengers-section";
 import { PersonOfficerSection } from "./person-officer-section";
 
 interface IPersonPageProps {
-    /** The controllers belonging to the form this page is part of. */
-    readonly controllers: IControllerManager;
     /** Binds this page instance to the form controller. */
     readonly binding: IPageBinding<PersonPageModel>;
 }
 
 /** Defines one person page of the TR-310, recording a driver or a non-motorist and the passengers riding with them. */
-export default function PersonPage({ controllers, binding }: IPersonPageProps): React.JSX.Element {
+export default function PersonPage({ binding }: IPersonPageProps): React.JSX.Element {
+    const controllers = useControllerManager();
     const dragAndDropController = controllers.getController(IDragAndDropController);
 
     const tr310Service = useService<ITR310Service>(ITR310Service);

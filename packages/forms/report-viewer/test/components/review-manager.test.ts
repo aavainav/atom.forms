@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement, unmountAll } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager, FormMode } from "@forms/core";
+import { ControllerManager, ControllerManagerContext, FormMode } from "@forms/core";
 import { IReviewComment, IReviewController, ReviewTarget } from "@forms/review";
 
 import ReviewManager from "../../src/components/review/manager";
@@ -37,7 +37,7 @@ function mount(options: IMountOptions = {}) {
     const showModal = vi.fn();
     const onError = vi.fn();
     const services = fakeServices([[IModalService, { showModal }], [IReviewService, reviewService]]);
-    const manager = (dataManager = options.dataManager) => createElement(ServicesContext.Provider, { value: services }, createElement(ReviewManager, { controllers, dataManager: dataManager as IReportViewerDataManager<any>, onError }));
+    const manager = (dataManager = options.dataManager) => createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReviewManager, { dataManager: dataManager as IReportViewerDataManager<any>, onError })));
     const mounted = mountElement(manager());
     const { container } = mounted;
     const render = (dataManager = options.dataManager): void => mounted.render(manager(dataManager));

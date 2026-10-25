@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { IRuleIssue, RuleIssueSeverity } from "@forms/core";
+import { IRuleIssue, ControllerManagerContext, RuleIssueSeverity } from "@forms/core";
 
 import { ValidationContents } from "../../src/components/validation/validation-contents";
 import { controllersFor, issue, IFakePage } from "../fixtures/validation-issues";
@@ -15,7 +15,7 @@ const routeType = issue({ field: { id: "f3", label: "RT. Type", name: "route-typ
 const unusual = issue({ field: { id: "f4", label: "RT. # / Name", name: "route-number" }, message: "Route number looks unusual", page: record, pageId: "record-1", section: "Route Section", severity: RuleIssueSeverity.warning });
 
 function mount(issues: ReadonlyArray<IRuleIssue>, pages: ReadonlyArray<IFakePage> = [record], onClose = vi.fn()) {
-    const { container } = mountElement(createElement(ValidationContents, { controllers: controllersFor(pages), issues, onClose }));
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllersFor(pages) }, createElement(ValidationContents, { issues, onClose })));
 
     return container;
 }

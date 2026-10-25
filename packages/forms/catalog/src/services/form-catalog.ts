@@ -1,15 +1,9 @@
 import { ComponentType } from "react";
 import { createService, Singleton } from "@shrub/core";
-import { IControllerManager, IFormIdentity, FormModel, FormModelConstructor, FormType, Schema, SchemaConstructor } from "@forms/core";
+import { IFormIdentity, FormModel, FormModelConstructor, FormType, Schema, SchemaConstructor } from "@forms/core";
 
 export const IFormCatalogService = createService<IFormCatalogService>("forms-catalog-service");
 export const IFormCatalogRegistrationService = createService<IFormCatalogRegistrationService>("forms-catalog-registration-service");
-
-/** Defines the props required by a form catalog item's rendering component. */
-export interface IFormComponentProps {
-    /** The controllers belonging to this form. The form controller owns the form model and is how every edit is applied. */
-    readonly controllers: IControllerManager;
-}
 
 /** A form registered with the catalog by name and version; none of its code is imported until `load()`. */
 export interface IFormCatalogItem {
@@ -29,7 +23,7 @@ export interface ILoadedFormCatalogItem<TForm extends FormModel<any> = FormModel
     /** The form schema constructor. Constructing it builds the form's whole definition tree. */
     readonly schema: SchemaConstructor<TSchema>;
     /** The main form component to render the form in the ui. */
-    readonly component: ComponentType<IFormComponentProps>;
+    readonly component: ComponentType;
 }
 
 /** A registered catalog item together with what loading it resolved to. */

@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IDragAndDropController, IPageBinding, FBorder, FDropzone, FShowIn } from "@forms/core";
+import { useControllerManager, IDragAndDropController, IPageBinding, FBorder, FDropzone, FShowIn } from "@forms/core";
 
 import { FrontPageModel } from "../../models/front-page/front-page";
 import { FrontPageOwnerDropzone } from "../../models/front-page/dropzones/front-page-owner-dropzone";
@@ -20,14 +20,14 @@ import ArrestingOfficerSection from "./arresting-officer-section";
 import FooterSection from "./footer-section";
 
 interface IFrontPageProps {
-    /** The controllers belonging to the form this page is part of. */
-    readonly controllers: IControllerManager;
     /** Binds this page instance to the form controller. */
     readonly binding: IPageBinding<FrontPageModel>;
 }
 
 /** Defines the front page of the S438 citation form. */
-export default function FrontPage({ controllers, binding }: IFrontPageProps): React.JSX.Element {
+export default function FrontPage({ binding }: IFrontPageProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const dragAndDropController = controllers.getController(IDragAndDropController);
     const s438CitationService = useService<IS438CitationService>(IS438CitationService);
     const frontPage = binding.get();

@@ -1,13 +1,11 @@
 import React, { useEffect, useRef } from "react";
 import { useService } from "@common/react";
-import { IControllerManager } from "@forms/core";
+import { useControllerManager } from "@forms/core";
 import { IReviewController, ReviewLayer } from "@forms/review";
 
 import { IModalService, IReportViewerDataManager } from "../../services";
 
 interface IReviewManagerProps {
-    /** The controllers belonging to the form being reviewed. */
-    readonly controllers: IControllerManager;
     /** Where the comments are written back to. Without one, or one with no `writeComments`, they last only as long as the form is on screen. */
     readonly dataManager?: IReportViewerDataManager<any>;
 
@@ -16,7 +14,9 @@ interface IReviewManagerProps {
 }
 
 /** Mounts the review markers and writes the comments back through the host after every change. */
-export default function ReviewManager({ controllers, dataManager, onError }: IReviewManagerProps): React.JSX.Element {
+export default function ReviewManager({ dataManager, onError }: IReviewManagerProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const modalService = useService<IModalService>(IModalService);
 
     const review = controllers.getController(IReviewController);
@@ -55,5 +55,5 @@ export default function ReviewManager({ controllers, dataManager, onError }: IRe
         return () => listener.remove();
     }, [onError, review]);
 
-    return <ReviewLayer controllers={controllers} showModal={options => modalService.showModal(options)} />;
+    return <ReviewLayer showModal={options => modalService.showModal(options)} />;
 }

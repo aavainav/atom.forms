@@ -5,10 +5,10 @@ import { ServicesContext } from "@common/react";
 import {
     useForm,
     ControllerManager,
+    ControllerManagerContext,
     FieldDefinition,
     FieldModel,
     HiddenFieldModel,
-    IControllerManager,
     IDefinition,
     IFormController,
     IOptionValue,
@@ -107,10 +107,10 @@ export async function mountRows<TPage extends PageModel, TSection extends Sectio
 /** Mounts a page component over the first page of its kind on a freshly built form. */
 export async function mountPage<TPage extends PageModel>(
     page: ISectionPage<TPage>,
-    component: ComponentType<{ binding: IPageBinding<TPage>; controllers: IControllerManager }>,
+    component: ComponentType<{ binding: IPageBinding<TPage> }>,
     create: CreateForm = createForm): Promise<{ readonly container: HTMLElement; readonly page: TPage }> {
     const { controllers, controller, pageModel, pageBinding } = await load(page, create);
-    const container = await draw(controller, () => createElement(component, { binding: pageBinding, controllers }), {});
+    const container = await draw(controller, () => createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(component, { binding: pageBinding })), {});
 
     return { container, page: pageModel };
 }

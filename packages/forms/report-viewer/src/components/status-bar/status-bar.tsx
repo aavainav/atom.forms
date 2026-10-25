@@ -1,13 +1,11 @@
 import React from "react";
 import { IAuditController } from "@forms/audit";
-import { useControllers, useForm, IDictationController, FBadge, FButton, FIcon, FormModel, FTooltip, IControllerManager, TooltipPlacement } from "@forms/core";
+import { useControllerManager, useControllers, useForm, IDictationController, FBadge, FButton, FIcon, FormModel, FTooltip, TooltipPlacement } from "@forms/core";
 import { useReviewComments, IReviewController } from "@forms/review";
 
 import { formatWhen, statusVariants } from "./report-status";
 
 interface IStatusBarProps {
-    /** The controllers belonging to the form the bar describes. */
-    readonly controllers: IControllerManager;
     /** Whether the report has review, which is when its open comments are counted. */
     readonly hasReview: boolean;
     /** Where its tooltips open, as the viewer lays the bar out; set once, for every button on it. */
@@ -23,22 +21,24 @@ interface IStatusBarProps {
 }
 
 /** The line along the bottom of the viewer: what the report is, and how it stands right now. */
-export default function StatusBar({ controllers, hasReview, tooltipPlacement, onShowDetails, onShowDictationHelp, onShowIssues, onShowReview }: IStatusBarProps): React.JSX.Element {
+export default function StatusBar({ hasReview, tooltipPlacement, onShowDetails, onShowDictationHelp, onShowIssues, onShowReview }: IStatusBarProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const form = useForm(controllers.getFormController());
     const reportNumber = form.getReportNumber();
 
     // the last save the audit knows of: what the host held for the report, then what has been done since
-    const savedAt = useControllers(controllers, current => current.getController(IAuditController).history.filter(record => record.kind === "saved").at(-1)?.at);
+    const savedAt = useControllers(current => current.getController(IAuditController).history.filter(record => record.kind === "saved").at(-1)?.at);
 
     // the rules' last result, not a live one: running every rule as the officer types costs too much on a large form
-    const checkedAt = useControllers(controllers, current => current.getRulesController().checkedAt);
-    const issueCount = useControllers(controllers, current => current.getRulesController().issueCollection.getIssues().length);
+    const checkedAt = useControllers(current => current.getRulesController().checkedAt);
+    const issueCount = useControllers(current => current.getRulesController().issueCollection.getIssues().length);
 
-    const isListening = useControllers(controllers, current => current.getController(IDictationController).isListening);
-    const heard = useControllers(controllers, current => current.getController(IDictationController).heard);
-    const message = useControllers(controllers, current => current.getController(IDictationController).message);
+    const isListening = useControllers(current => current.getController(IDictationController).isListening);
+    const heard = useControllers(current => current.getController(IDictationController).heard);
+    const message = useControllers(current => current.getController(IDictationController).message);
     // the box's own label, from where its field sits on the form
-    const targetLabel = useControllers(controllers, current => {
+    const targetLabel = useControllers(current => {
         const fieldId = current.getController(IDictationController).targetFieldId;
         return fieldId && current.getFormController().locator.placements.get(fieldId)?.definition.label;
     });

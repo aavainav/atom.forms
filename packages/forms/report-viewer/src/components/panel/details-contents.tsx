@@ -1,13 +1,11 @@
 import React from "react";
 import { IAuditController } from "@forms/audit";
-import { describeRole, useControllers, useForm, IMigrationController, FBadge, FButton, FListGroup, FListGroupHeading, FListGroupItem, FOffCanvas, FormModel, IControllerManager } from "@forms/core";
+import { describeRole, useControllerManager, useControllers, useForm, IMigrationController, FBadge, FButton, FListGroup, FListGroupHeading, FListGroupItem, FOffCanvas, FormModel } from "@forms/core";
 import { useReviewComments, IReviewController } from "@forms/review";
 
 import { formatWhen, statusVariants } from "../status-bar/report-status";
 
 interface IDetailsContentsProps {
-    /** The controllers belonging to the form the details describe. */
-    readonly controllers: IControllerManager;
     /** Closes the panel the contents are in. */
     readonly onClose: () => void;
     /** Opens the report's full history; the link is left out without it. */
@@ -30,17 +28,19 @@ const DetailRow = ({ label, children }: React.PropsWithChildren<IDetailRowProps>
 );
 
 /** Everything about the report in one place: what it is, what has been done to it, how it was brought forward, and how it stands. Whoever mounts it supplies the off-canvas around it. */
-export function DetailsContents({ controllers, onClose, onShowHistory }: IDetailsContentsProps): React.JSX.Element {
+export function DetailsContents({ onClose, onShowHistory }: IDetailsContentsProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const form = useForm(controllers.getFormController());
     const reportNumber = form.getReportNumber();
 
     // the audit's records for this report: what the host held, then what has been done since
-    const records = useControllers(controllers, current => current.getController(IAuditController).history);
+    const records = useControllers(current => current.getController(IAuditController).history);
     const created = records.find(record => record.kind === "form-started");
     const lastSaved = records.filter(record => record.kind === "saved").at(-1);
 
-    const checkedAt = useControllers(controllers, current => current.getRulesController().checkedAt);
-    const issueCount = useControllers(controllers, current => current.getRulesController().issueCollection.getIssues().length);
+    const checkedAt = useControllers(current => current.getRulesController().checkedAt);
+    const issueCount = useControllers(current => current.getRulesController().issueCollection.getIssues().length);
 
     const review = controllers.getController(IReviewController);
     const comments = useReviewComments(review);

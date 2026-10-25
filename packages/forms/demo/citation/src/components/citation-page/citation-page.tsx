@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
+import { useControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
 
 import { CitationPageModel } from "../../models/citation-page/citation-page";
 import { CitationChargeDropzone } from "../../models/citation-page/dropzones/citation-charge-dropzone";
@@ -15,14 +15,14 @@ import { VehicleSection } from "./vehicle-section";
 import { ViolatorSection } from "./violator-section";
 
 interface ICitationPageProps {
-    /** The controllers belonging to the form this page is part of. */
-    readonly controllers: IControllerManager;
     /** Binds this page instance to the form controller. */
     readonly binding: IPageBinding<CitationPageModel>;
 }
 
 /** One citation page, a page per violation; a person, a vehicle or a violation can be dropped onto its section. */
-export default function CitationPage({ controllers, binding }: ICitationPageProps): React.JSX.Element {
+export default function CitationPage({ binding }: ICitationPageProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const dragAndDropController = controllers.getController(IDragAndDropController);
     const service = useService<IDemoCitationService>(IDemoCitationService);
     const page = binding.get();

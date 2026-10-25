@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { fakeServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager, PageModel } from "@forms/core";
+import { ControllerManager, ControllerManagerContext, PageModel } from "@forms/core";
 
 import TR310Form from "../../src/components/tr310-form";
 import { TR310FormModel } from "../../src/models/tr310-form";
@@ -15,7 +15,7 @@ async function mount() {
     const controllers = new ControllerManager();
     controllers.loadForm(await createForm());
 
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: fakeServices([[ITR310Service, createService()]]) }, createElement(TR310Form, { controllers })));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: fakeServices([[ITR310Service, createService()]]) }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(TR310Form, {}))));
     await settle();
 
     const controller = controllers.getFormController<TR310FormModel>();

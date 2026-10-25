@@ -1,12 +1,14 @@
 import React from "react";
 import { useService } from "@common/react";
-import { FButton, FIcon, FTooltip } from "@forms/core";
+import { useControllerManager, FButton, FIcon, FTooltip } from "@forms/core";
 
 import { INotificationService, IReportViewerOptionProps } from "../../services";
 import { IValidationService } from "../../services/validation";
 
 /** Defines the option for validating the current report. */
-export const ValidateOption = ({ controllers, title, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
+export const ValidateOption = ({ title, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
+    const controllers = useControllerManager();
+
     const notificationService = useService<INotificationService>(INotificationService);
     const validationService = useService<IValidationService>(IValidationService);
 

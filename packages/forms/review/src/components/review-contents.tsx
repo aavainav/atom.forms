@@ -1,5 +1,5 @@
 import React from "react";
-import { IControllerManager, IModalOptions, FButton, FLabel, FOffCanvas } from "@forms/core";
+import { useControllerManager, IModalOptions, FButton, FLabel, FOffCanvas } from "@forms/core";
 
 import { IReviewController } from "../controllers";
 import { useCanComment, useReviewComments } from "../hooks";
@@ -7,8 +7,6 @@ import { ReviewEntry } from "./review-entry";
 import { getThreadModal } from "./thread-modal";
 
 interface IReviewContentsProps {
-    /** The controllers belonging to the form being reviewed. */
-    readonly controllers: IControllerManager;
     /** Opens a modal at the root of whatever is hosting the report, for commenting on the report as a whole. */
     readonly showModal: (options: IModalOptions) => void;
     /** Closes the panel the contents are in: the header's close button, and after going to what a comment is about. */
@@ -16,10 +14,12 @@ interface IReviewContentsProps {
 }
 
 /** What the review panel shows: every comment, open ones first, and a way to comment on the report. */
-export const ReviewContents = ({ controllers, showModal, onClose }: IReviewContentsProps): React.JSX.Element => {
+export const ReviewContents = ({ showModal, onClose }: IReviewContentsProps): React.JSX.Element => {
+    const controllers = useControllerManager();
+
     const review = controllers.getController(IReviewController);
     const comments = useReviewComments(review);
-    const canComment = useCanComment(controllers);
+    const canComment = useCanComment();
 
     // a stable sort, so each group stays in the order its comments were made
     const ordered = [...comments].sort((a, b) => Number(a.isResolved) - Number(b.isResolved));
@@ -40,7 +40,7 @@ export const ReviewContents = ({ controllers, showModal, onClose }: IReviewConte
                     : (
                         <div className="f-comment-list">
                             {ordered.map(comment => (
-                                <ReviewEntry key={comment.id} comment={comment} controllers={controllers} onNavigate={onClose} />
+                                <ReviewEntry key={comment.id} comment={comment} onNavigate={onClose} />
                             ))}
                         </div>
                     )}

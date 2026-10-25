@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { IDictationController, ControllerManager, IDictationName } from "@forms/core";
+import { IDictationController, ControllerManager, IDictationName, ControllerManagerContext } from "@forms/core";
 
 import { DictationContents } from "../../src/components/dictation/dictation-contents";
 import { fakeForm } from "../fixtures/fake-form";
@@ -14,7 +14,7 @@ function mount(names: Array<IDictationName> = []) {
     vi.spyOn(controllers.getController(IDictationController), "getDictationNames").mockReturnValue(names);
 
     const onClose = vi.fn();
-    const { container } = mountElement(createElement(DictationContents, { controllers, onClose }));
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(DictationContents, { onClose })));
 
     return { container, controllers, onClose, text: () => container.textContent ?? "" };
 }

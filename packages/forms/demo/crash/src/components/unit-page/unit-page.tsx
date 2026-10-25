@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
+import { useControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
 
 import { UnitPageVehicleDropzone } from "../../models/unit-page/dropzones/unit-page-vehicle-dropzone";
 import { UnitPageModel } from "../../models/unit-page/unit-page";
@@ -9,14 +9,14 @@ import { UnitHeaderSection } from "./unit-header-section";
 import { VehicleSection } from "./vehicle-section";
 
 interface IUnitPageProps {
-    /** The controllers belonging to the form this page is part of. */
-    readonly controllers: IControllerManager;
     /** Binds this page instance to the form controller. */
     readonly binding: IPageBinding<UnitPageModel>;
 }
 
 /** One unit page: the vehicle, which can be dropped from a lookup. */
-export default function UnitPage({ controllers, binding }: IUnitPageProps): React.JSX.Element {
+export default function UnitPage({ binding }: IUnitPageProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const service = useService<IDemoCrashService>(IDemoCrashService);
     const page = binding.get();
 

@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager, PageCollection, SectionDefinition, SectionModel } from "@forms/core";
+import { ControllerManager, ControllerManagerContext, PageCollection, SectionDefinition, SectionModel } from "@forms/core";
 
 import S438Form from "../../src/components/s438-citation-form";
 import { S438FormModel } from "../../src/models/s438-form";
@@ -16,7 +16,7 @@ function mount(form: S438FormModel) {
     controllers.loadForm(form);
 
     const services = fakeServices([[IS438CitationService, new S438CitationService()]]);
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(S438Form, { controllers })));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(S438Form, {}))));
 
     return {
         container,

@@ -1,5 +1,5 @@
 import React from "react";
-import { IControllerManager, IPageBinding, FFormStackPanel } from "@forms/core";
+import { IPageBinding, FFormStackPanel } from "@forms/core";
 
 import { CollisionPageModel } from "../../models/collision-page/collision-page";
 
@@ -19,14 +19,12 @@ import { WitnessSection } from "./witness-section";
 import { CollisionOfficerSection } from "./collision-officer-section";
 
 interface ICollisionPageProps {
-    /** The controllers belonging to the form this page is part of. */
-    readonly controllers: IControllerManager;
     /** Binds this page instance to the form controller. */
     readonly binding: IPageBinding<CollisionPageModel>;
 }
 
 /** Defines the collision page of the TR-310, the one page describing the collision itself. */
-export default function CollisionPage({ controllers, binding }: ICollisionPageProps): React.JSX.Element {
+export default function CollisionPage({ binding }: ICollisionPageProps): React.JSX.Element {
     const page = binding.get();
 
     return (

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { AuditRecord } from "@forms/audit";
-import { IFormVariant, ControllerManager, FormModel } from "@forms/core";
+import { IFormVariant, ControllerManager, ControllerManagerContext, FormModel } from "@forms/core";
 import { IReviewComment } from "@forms/review";
 
 import { NewFormOption } from "../../src/components/options/new-form-option";
@@ -56,7 +56,7 @@ function mount(options: IMountOptions = {}) {
         [IReportViewerService, { canSaveForm: () => canSave, loadForm, openForm, save }]
     ]);
     const dataManager: IReportViewerDataManager<any> = { read: async () => undefined, ...(readTemplates ? { readTemplates } : {}) };
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(NewFormOption, { tooltipPlacement: "bottom", catalogItem: { name: "Fake Form", version: "1.0" } as never, controllers, dataManager, onError: vi.fn(), showModal: vi.fn(), title: "Start a new form" })));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(NewFormOption, { tooltipPlacement: "bottom", catalogItem: { name: "Fake Form", version: "1.0" } as never, dataManager, onError: vi.fn(), showModal: vi.fn(), title: "Start a new form" }))));
 
     const click = async (): Promise<void> => { await act(async () => { container.querySelector<HTMLElement>("#new-form-button")!.click(); }); };
 

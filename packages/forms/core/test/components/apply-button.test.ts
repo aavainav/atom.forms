@@ -7,6 +7,7 @@ import FApplyButton from "../../src/components/apply-button/apply-button";
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { IDragAndDropController, IDropTarget } from "../../src/controllers/drag-and-drop-controller";
 import { INavigationController } from "../../src/controllers/navigation-controller";
+import { ControllerManagerContext } from "../../src/hooks/use-controller-manager";
 import { IDraggableItem } from "../../src/models/import/draggable-item";
 
 const person: IDraggableItem = { id: "person-1", type: "person", data: { firstName: "Dana", lastName: "Reyes" } };
@@ -22,7 +23,7 @@ function mount(targets: ReadonlyArray<IDropTarget>, disabled = false) {
     controllers.getController(INavigationController).setActivePage("page-1");
     targets.forEach(entry => controllers.getController(IDragAndDropController).registerTarget(entry));
 
-    const { container } = mountElement(createElement(FApplyButton, { controllers, disabled, item: person }));
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(FApplyButton, { disabled, item: person })));
 
     const button = (): HTMLButtonElement => container.querySelector("button")!;
     const rows = (): Array<HTMLElement> => Array.from(container.querySelectorAll<HTMLElement>(".list-group-item"));

@@ -1,10 +1,8 @@
 import React from "react";
 
-import { INavigationController, FGrid, FIcon, FListGroupItem, IControllerManager, IRuleIssue, RuleIssueSeverity } from "@forms/core";
+import { useControllerManager, INavigationController, FGrid, FIcon, FListGroupItem, IRuleIssue, RuleIssueSeverity } from "@forms/core";
 
 interface IValidationErrorEntryProps {
-    /** The controllers belonging to the form this issue is for, so the entry can navigate to its field. */
-    readonly controllers: IControllerManager;
     /** The rule issue to display. */
     readonly issue: IRuleIssue;
 }
@@ -15,7 +13,9 @@ function toLabel(name: string): string {
 }
 
 /** Defines one issue in the validation panel: its field and its message, on one line. Clicking it shows the field's page and focuses it, leaving the panel open to work down the list. */
-export const ValidationErrorEntry = ({ controllers, issue }: IValidationErrorEntryProps): React.JSX.Element => {
+export const ValidationErrorEntry = ({ issue }: IValidationErrorEntryProps): React.JSX.Element => {
+    const controllers = useControllerManager();
+
     const isErrorSeverity = issue.severity === RuleIssueSeverity.error;
     const label = issue.field.label || toLabel(issue.field.name);
 

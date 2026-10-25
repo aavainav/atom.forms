@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager, FormModel } from "@forms/core";
+import { ControllerManager, ControllerManagerContext, FormModel } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 
 import { ReviewOption } from "../../src/components/options/review-option";
@@ -18,7 +18,7 @@ function mount() {
     const services = fakeServices([[IReviewService, reviewService]]);
     const { container } = mountElement(createElement(ServicesContext.Provider, {
         value: services
-    }, createElement(ReviewOption, { tooltipPlacement: "bottom", catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "Review comments" })));
+    }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReviewOption, { tooltipPlacement: "bottom", catalogItem: {} as never, onError: vi.fn(), showModal: vi.fn(), title: "Review comments" }))));
 
     return { container, review: controllers.getController(IReviewController), reviewService };
 }

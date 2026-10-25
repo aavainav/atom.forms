@@ -13,7 +13,7 @@ function mount(theme: Theme = "light") {
 
     const services = fakeServices([[IThemeService, themeService]]);
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services },
-        createElement(DayNightModeOption, { tooltipPlacement: "bottom", catalogItem: {} as never, controllers: {} as never, onError: () => undefined, showModal: () => undefined, title: "Day/night mode" })));
+        createElement(DayNightModeOption, { tooltipPlacement: "bottom", catalogItem: {} as never, onError: () => undefined, showModal: () => undefined, title: "Day/night mode" })));
 
     return {
         button: () => container.querySelector<HTMLElement>("#day-night-mode-button")!,

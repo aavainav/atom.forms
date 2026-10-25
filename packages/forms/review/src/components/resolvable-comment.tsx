@@ -1,5 +1,5 @@
 import React from "react";
-import { IControllerManager, FButton, FComment } from "@forms/core";
+import { useControllerManager, FButton, FComment } from "@forms/core";
 
 import { IReviewController } from "../controllers";
 import { IReviewComment } from "../models";
@@ -7,12 +7,12 @@ import { IReviewComment } from "../models";
 interface IResolvableCommentProps {
     /** The comment to display. */
     readonly comment: IReviewComment;
-    /** The controllers belonging to the form being reviewed. */
-    readonly controllers: IControllerManager;
 }
 
 /** A comment shown with the means to resolve or reopen it, used wherever comments are listed. */
-export const ResolvableComment = ({ comment, controllers }: IResolvableCommentProps): React.JSX.Element => {
+export const ResolvableComment = ({ comment }: IResolvableCommentProps): React.JSX.Element => {
+    const controllers = useControllerManager();
+
     const review = controllers.getController(IReviewController);
 
     return (

@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IDragAndDropController, IPageBinding, FBorder, FDropzone, FShowIn } from "@forms/core";
+import { useControllerManager, IDragAndDropController, IPageBinding, FBorder, FDropzone, FShowIn } from "@forms/core";
 
 import { TrialPageModel } from "../../models/trial-page/trial-page";
 import { TrialPageOwnerDropzone } from "../../models/trial-page/dropzones/trial-page-owner-dropzone";
@@ -21,14 +21,14 @@ import TrialViolationSection from "./violation-section";
 import TrialViolatorSection from "./violator-section";
 
 interface ITrialPageProps {
-    /** The controllers belonging to the form this page is part of. */
-    readonly controllers: IControllerManager;
     /** Binds this page instance to the form controller. */
     readonly binding: IPageBinding<TrialPageModel>;
 }
 
 /** Defines the trial page of the S438 citation form -- the court's copy of the ticket. */
-export default function TrialPage({ controllers, binding }: ITrialPageProps): React.JSX.Element {
+export default function TrialPage({ binding }: ITrialPageProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const dragAndDropController = controllers.getController(IDragAndDropController);
     const s438CitationService = useService<IS438CitationService>(IS438CitationService);
     const trialPage = binding.get();

@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
+import { useControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
 
 import { PersonPagePersonDropzone } from "../../models/person-page/dropzones/person-page-person-dropzone";
 import { PersonPageModel } from "../../models/person-page/person-page";
@@ -10,14 +10,14 @@ import { PersonHeaderSection } from "./person-header-section";
 import { PersonSection } from "./person-section";
 
 interface IPersonPageProps {
-    /** The controllers belonging to the form this page is part of. */
-    readonly controllers: IControllerManager;
     /** Binds this page instance to the form controller. */
     readonly binding: IPageBinding<PersonPageModel>;
 }
 
 /** One person page: the person, who can be dropped from a lookup, and the passengers riding with them. */
-export default function PersonPage({ controllers, binding }: IPersonPageProps): React.JSX.Element {
+export default function PersonPage({ binding }: IPersonPageProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const service = useService<IDemoCrashService>(IDemoCrashService);
     const page = binding.get();
 

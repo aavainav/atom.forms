@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { IAuditController } from "@forms/audit";
-import { ControllerManager, FOffCanvas, FormModel } from "@forms/core";
+import { ControllerManager, ControllerManagerContext, FOffCanvas, FormModel } from "@forms/core";
 
 import { PresetsContents } from "../../src/components/panel/presets-contents";
 import { IModalService } from "../../src/services/modal";
@@ -25,7 +25,6 @@ interface IMountOptions {
 }
 
 interface IShellProps {
-    readonly controllers: ControllerManager;
     readonly dataManager: IReportViewerDataManager<any>;
     readonly selector: PresetSelectorService;
 
@@ -33,7 +32,7 @@ interface IShellProps {
 }
 
 /** Stands in for the panel manager: opens on the selector's request, mounts the contents only while open, and closes when they ask. */
-function Shell({ controllers, dataManager, selector, onError }: IShellProps) {
+function Shell({ dataManager, selector, onError }: IShellProps) {
     const [isOpen, setIsOpen] = useState(false);
 
     useEffect(() => {
@@ -41,7 +40,7 @@ function Shell({ controllers, dataManager, selector, onError }: IShellProps) {
         return () => listener.remove();
     }, [selector]);
 
-    return createElement(FOffCanvas, { id: "presets", isOpen, placement: "end" }, isOpen && createElement(PresetsContents, { controllers, dataManager, onClose: () => setIsOpen(false), onError }));
+    return createElement(FOffCanvas, { id: "presets", isOpen, placement: "end" }, isOpen && createElement(PresetsContents, { dataManager, onClose: () => setIsOpen(false), onError }));
 }
 
 /** Mounts the real contents, as the panel manager does, over a fake form, against the real selector service and audit. */
@@ -55,7 +54,7 @@ function mount({ answers, dataManager, form = presetForm(answers), presets = [co
     const readPresets = vi.fn(async () => presets);
     const manager: IReportViewerDataManager<any> = { deletePreset: vi.fn(async () => undefined), read: async () => undefined, readPresets, writePreset: vi.fn(async () => undefined), ...dataManager };
     const services = fakeServices([[IModalService, { showConfirmModal }], [IPresetSelectorService, selector], [IPresetService, new PresetService()]]);
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(Shell, { controllers, dataManager: manager, selector, onError })));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(Shell, { dataManager: manager, selector, onError }))));
 
     const $ = <T extends HTMLElement>(selectors: string): T | null => container.querySelector<T>(selectors);
     const byId = (id: string): HTMLElement | null => container.querySelector<HTMLElement>(`[id="${id}"]`);

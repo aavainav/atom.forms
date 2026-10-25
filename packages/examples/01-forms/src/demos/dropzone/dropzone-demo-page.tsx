@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { useService } from "@common/react";
-import { IDragAndDropController, ControllerManager, FApplyButton, FAsyncLoader, FDraggableItem, IDraggableItem, IImportablePerson, IImportableVehicle, IImportableViolation } from "@forms/core";
+import { IDragAndDropController, ControllerManager, ControllerManagerContext, FApplyButton, FAsyncLoader, FDraggableItem, IDraggableItem, IImportablePerson, IImportableVehicle, IImportableViolation } from "@forms/core";
 import { IInitialForm, IReportViewerService, ReportViewerForm } from "@forms/report-viewer";
 
 import { dropzoneDemoItems } from "./dropzone-demo-data";
@@ -29,39 +29,41 @@ export default function DropzoneDemoPage(): React.JSX.Element {
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
     const [searchParams, setSearchParams] = useSearchParams();
 
-    // the draggable items are rendered outside the form, so the page owns the controllers and hands the same set to both
+    // the draggable items are rendered outside the form, so the page owns the controllers, provides them to its apply buttons, and hands the same set to the form
     const controllers = useMemo(() => new ControllerManager(), []);
     const dragAndDropController = controllers.getController(IDragAndDropController);
 
     const dataManager = useMemo(() => createExampleDataManager(catalogIdentity, searchParams, setSearchParams), [searchParams]);
 
     return (
-        <div className="d-flex" style={{ gap: "1rem" }}>
-            <div style={{ width: 220, flexShrink: 0 }}>
-                <h6>Drag onto the form, or apply</h6>
-                {dropzoneDemoItems.map((item) => (
-                    <FDraggableItem key={item.id} controller={dragAndDropController} itemData={item}>
-                        <div className="card mb-2 p-2" style={{ cursor: "grab" }}>
-                            <div className="mb-1">{describeItem(item)}</div>
-                            <FApplyButton controllers={controllers} item={item} />
-                        </div>
-                    </FDraggableItem>
-                ))}
+        <ControllerManagerContext.Provider value={controllers}>
+            <div className="d-flex" style={{ gap: "1rem" }}>
+                <div style={{ width: 220, flexShrink: 0 }}>
+                    <h6>Drag onto the form, or apply</h6>
+                    {dropzoneDemoItems.map((item) => (
+                        <FDraggableItem key={item.id} controller={dragAndDropController} itemData={item}>
+                            <div className="card mb-2 p-2" style={{ cursor: "grab" }}>
+                                <div className="mb-1">{describeItem(item)}</div>
+                                <FApplyButton item={item} />
+                            </div>
+                        </FDraggableItem>
+                    ))}
+                </div>
+                <div className="flex-grow-1">
+                    <FAsyncLoader<IInitialForm> op={() => reportViewerService.loadForm(catalogIdentity, dataManager)}>
+                        {(initialForm) => (
+                            <ReportViewerForm
+                                controllers={controllers}
+                                initialForm={initialForm}
+                                dataManager={dataManager}
+                                mode="editable"
+                                role="author"
+                                showOptions
+                            />
+                        )}
+                    </FAsyncLoader>
+                </div>
             </div>
-            <div className="flex-grow-1">
-                <FAsyncLoader<IInitialForm> op={() => reportViewerService.loadForm(catalogIdentity, dataManager)}>
-                    {(initialForm) => (
-                        <ReportViewerForm
-                            controllers={controllers}
-                            initialForm={initialForm}
-                            dataManager={dataManager}
-                            mode="editable"
-                            role="author"
-                            showOptions
-                        />
-                    )}
-                </FAsyncLoader>
-            </div>
-        </div>
+        </ControllerManagerContext.Provider>
     );
 }

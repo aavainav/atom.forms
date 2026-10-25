@@ -1,11 +1,13 @@
 import React from "react";
-import { useControllers, IDictationController, FButton, FIcon, FTooltip } from "@forms/core";
+import { useControllerManager, useControllers, IDictationController, FButton, FIcon, FTooltip } from "@forms/core";
 
 import { IReportViewerOptionProps } from "../../services";
 
 /** Defines the option for dictating into the report's boxes: red while it listens. */
-export const DictationOption = ({ controllers, title, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
-    const isListening = useControllers(controllers, current => current.getController(IDictationController).isListening);
+export const DictationOption = ({ title, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
+    const controllers = useControllerManager();
+
+    const isListening = useControllers(current => current.getController(IDictationController).isListening);
 
     return (
         // keyed on what it says, so the tooltip follows the state

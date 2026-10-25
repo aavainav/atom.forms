@@ -715,6 +715,14 @@ is a component; mount it wherever the host's router puts it.
   it is what acts in the user's name now.
 - `ReportViewerForm` creates its own `ControllerManager` unless one is passed in. **Pass one in** when something
   outside the form (a panel of draggable items) needs the same controllers.
+- `ReportViewerForm` **provides the manager** through core's `ControllerManagerContext`: it is split into the outer
+  component, which resolves the manager (passed in or owned) and provides it, and `ReportViewerContents`, which reads
+  it with `useControllerManager()` like everything below. So no component, panel or option takes `controllers` as a
+  prop: `IReportViewerPanelProps` and `IReportViewerOptionProps` carry none, and a form's root component takes no props.
+  Services and `canShow` (`IReportViewerOptionContext`) still take the manager, since they are not components. Only
+  the hooks `ReportViewerContents` calls with it -- `useFormController`, `useAuditRecorder`, `useAuditWriter`,
+  `useSessionSnapshots` -- still take it as an argument. A test mounts a component inside
+  `createElement(ControllerManagerContext.Provider, { value: controllers }, ...)`.
 - Any mode but `"editable"` is applied by `form.setMode(mode)` (disables every field and stamps `mode` on the model).
   Everything downstream — add/delete page, drop handlers, the watermark, placeholders — reads `form.mode` (or
   `binding.mode`) off the model itself rather than taking a separate prop; see [`@forms/core`](../core/CLAUDE.md)'s

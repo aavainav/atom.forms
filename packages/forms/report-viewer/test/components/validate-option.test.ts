@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ILayoutController, ControllerManager, FormLayout, IRuleIssue, RuleIssueCollection } from "@forms/core";
+import { ILayoutController, ControllerManager, ControllerManagerContext, FormLayout, IRuleIssue, RuleIssueCollection } from "@forms/core";
 
 import { ValidateOption } from "../../src/components/options/validate-option";
 import { INotificationService } from "../../src/services/notification";
@@ -23,7 +23,7 @@ function mount(issues: RuleIssueCollection, layout: FormLayout = "paper") {
         [INotificationService, { showNotification }],
         [IValidationService, { validate }]
     ]);
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ValidateOption, { tooltipPlacement: "bottom", catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "Validate" })));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ValidateOption, { tooltipPlacement: "bottom", catalogItem: {} as never, onError: vi.fn(), showModal: vi.fn(), title: "Validate" }))));
 
     act(() => container.querySelector<HTMLElement>("#validate-button")!.click());
 

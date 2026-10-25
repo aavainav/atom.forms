@@ -7,6 +7,7 @@ import { FWizardReview } from "../../src/components/wizard/wizard-review";
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { ILayoutController } from "../../src/controllers/layout-controller";
 import { INavigationController } from "../../src/controllers/navigation-controller";
+import { ControllerManagerContext } from "../../src/hooks/use-controller-manager";
 import { useControllers } from "../../src/hooks/use-controllers";
 import { FieldDefinition } from "../../src/models/field-definition";
 import { FieldModel, TValueType } from "../../src/models/field";
@@ -33,7 +34,7 @@ function review(form: FormModel<any>, isEditable = true, issues: ReadonlyArray<I
     const Review = () => createElement(FWizardReview, {
         isEditable,
         issues,
-        openCards: useControllers(controllers, current => current.getController(ILayoutController).reviewCards),
+        openCards: useControllers(current => current.getController(ILayoutController).reviewCards),
         steps: layout.getSteps(),
         getAnswers: steps => layout.getAnswers(steps),
         locateIssue,
@@ -41,7 +42,7 @@ function review(form: FormModel<any>, isEditable = true, issues: ReadonlyArray<I
         onFix,
         onOpenCards: (keys, isOpen) => layout.setReviewCardsOpen(keys, isOpen)
     });
-    const { container } = mount(createElement(Review));
+    const { container } = mount(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(Review)));
 
     const cards = () => Array.from(container.querySelectorAll(".f-accordion"), card => ({
         answers: Array.from(card.querySelectorAll("dt"), term => `${term.textContent}: ${term.nextElementSibling!.textContent}`),

@@ -5,10 +5,10 @@ import { fakeServices, mount, settle } from "@common/testing";
 import {
     useForm,
     ControllerManager,
+    ControllerManagerContext,
     FieldDefinition,
     FieldModel,
     HiddenFieldModel,
-    IControllerManager,
     IDefinition,
     IFormController,
     IOptionValue,
@@ -77,9 +77,9 @@ export async function mountSection<TPage extends PageModel, TSection extends Sec
 /** Mounts a page component over the first page of its kind on a freshly built form. */
 export async function mountPage<TPage extends PageModel>(
     page: ISectionPage<TPage>,
-    component: ComponentType<{ binding: IPageBinding<TPage>; controllers: IControllerManager }>): Promise<{ readonly container: HTMLElement; readonly page: TPage }> {
+    component: ComponentType<{ binding: IPageBinding<TPage> }>): Promise<{ readonly container: HTMLElement; readonly page: TPage }> {
     const { controllers, controller, pageModel, pageBinding } = await load(page);
-    const container = await draw(controller, () => createElement(component, { binding: pageBinding, controllers }), {});
+    const container = await draw(controller, () => createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(component, { binding: pageBinding })), {});
 
     return { container, page: pageModel };
 }

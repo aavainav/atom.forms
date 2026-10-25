@@ -1,12 +1,10 @@
 import React from "react";
 
-import { FListGroup, FListGroupHeading, FOffCanvas, FormModel, IControllerManager, IRuleIssue, RuleIssueSeverity } from "@forms/core";
+import { useControllerManager, FListGroup, FListGroupHeading, FOffCanvas, FormModel, IRuleIssue, RuleIssueSeverity } from "@forms/core";
 
 import { ValidationErrorEntry } from "./validation-entry";
 
 interface IValidationContentsProps {
-    /** The controllers belonging to the form the issues are on, so an entry can navigate to its field. */
-    readonly controllers: IControllerManager;
     /** The issues the last validation found. */
     readonly issues: ReadonlyArray<IRuleIssue>;
     /** Closes the panel the contents are in. */
@@ -47,7 +45,9 @@ function describeCounts(issues: ReadonlyArray<IRuleIssue>): string {
 }
 
 /** What the validation panel shows: the form's issues, grouped by the page and section they are in. Whoever mounts it supplies the off-canvas around it. */
-export function ValidationContents({ controllers, issues, onClose }: IValidationContentsProps): React.JSX.Element {
+export function ValidationContents({ issues, onClose }: IValidationContentsProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const form = controllers.getFormController().form;
 
     return (
@@ -64,7 +64,7 @@ export function ValidationContents({ controllers, issues, onClose }: IValidation
                                     <FListGroup shadow>
                                         <FListGroupHeading>{heading} ({members.length})</FListGroupHeading>
                                         {members.map((issue, index) => (
-                                            <ValidationErrorEntry key={index} controllers={controllers} issue={issue} />
+                                            <ValidationErrorEntry key={index} issue={issue} />
                                         ))}
                                     </FListGroup>
                                 </div>

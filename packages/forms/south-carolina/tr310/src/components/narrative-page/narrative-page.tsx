@@ -1,5 +1,5 @@
 import React from "react";
-import { IControllerManager, IExternalEditorController, IPageBinding } from "@forms/core";
+import { useControllerManager, IExternalEditorController, IPageBinding } from "@forms/core";
 
 import { NarrativePageModel } from "../../models/narrative-page/narrative-page";
 
@@ -10,14 +10,13 @@ import { AdditionalPassengersSection } from "./additional-passengers-section";
 import { NarrativeOfficerSection } from "./narrative-officer-section";
 
 interface INarrativePageProps {
-    /** The controllers belonging to the form this page is part of. */
-    readonly controllers: IControllerManager;
     /** Binds this page instance to the form controller. */
     readonly binding: IPageBinding<NarrativePageModel>;
 }
 
 /** Defines the narrative page of the TR-310, carrying the officer's account, the diagram, and the passengers that did not fit on a person page. */
-export default function NarrativePage({ controllers, binding }: INarrativePageProps): React.JSX.Element {
+export default function NarrativePage({ binding }: INarrativePageProps): React.JSX.Element {
+    const controllers = useControllerManager();
     const page = binding.get();
 
     return (

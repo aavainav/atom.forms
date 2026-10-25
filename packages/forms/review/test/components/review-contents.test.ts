@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount } from "@common/testing";
-import { INavigationController } from "@forms/core";
+import { INavigationController, ControllerManagerContext } from "@forms/core";
 
 import { ReviewContents } from "../../src/components/review-contents";
 import { ReviewThread } from "../../src/components/review-thread";
@@ -18,7 +18,7 @@ function panel(options: IReviewOptions = {}, comments: ReadonlyArray<IReviewComm
     const showModal = vi.fn();
     reviewed.controller.load(comments);
 
-    return { ...reviewed, container: mount(createElement(ReviewContents, { controllers: reviewed.controllers, onClose, showModal })).container, onClose, showModal };
+    return { ...reviewed, container: mount(createElement(ControllerManagerContext.Provider, { value: reviewed.controllers }, createElement(ReviewContents, { onClose, showModal }))).container, onClose, showModal };
 }
 
 describe("ReviewContents", () => {

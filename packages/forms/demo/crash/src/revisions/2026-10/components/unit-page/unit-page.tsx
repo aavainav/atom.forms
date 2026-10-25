@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
+import { useControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
 
 import { UnitHeaderSection } from "../../../../components/unit-page/unit-header-section";
 import { UnitPageVehicleDropzone } from "../../../../models/unit-page/dropzones/unit-page-vehicle-dropzone";
@@ -10,14 +10,14 @@ import { DemoCrashFormModel } from "../../models/demo-crash-form";
 import { VehicleSection } from "./vehicle-section";
 
 interface IUnitPageProps {
-    /** The controllers belonging to the form this page is part of. */
-    readonly controllers: IControllerManager;
     /** Binds this page instance to the form controller. */
     readonly binding: IPageBinding<UnitPageModel>;
 }
 
 /** One unit page on Rev. 10/2026: the base's, drawing the edition's own vehicle. */
-export default function UnitPage({ controllers, binding }: IUnitPageProps): React.JSX.Element {
+export default function UnitPage({ binding }: IUnitPageProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const service = useService<IDemoCrashService>(IDemoCrashService);
     const page = binding.get();
     // the edition's vehicle section, typed as the edition holds it; definitions never change, so it is read as it stands

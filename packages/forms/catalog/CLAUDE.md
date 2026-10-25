@@ -10,7 +10,7 @@ files; the whole package is one service and one shrub module.
 | Path | Contents |
 | --- | --- |
 | [src/module.ts](src/module.ts) | `FormCatalogModule` + `IFormCatalogConfiguration` (`registerCatalogItem` — the only registration seam). Registers `FormCatalogService` under both service interfaces via one `SingletonServiceFactory`. |
-| [src/services/form-catalog.ts](src/services/form-catalog.ts) | `IFormCatalogItem` (cheap, registered), `ILoadedFormCatalogItem` (what `load()` resolves to), `IResolvedFormCatalogItem` (the intersection), `IFormComponentProps`, `IFormCatalogService` (read), `IFormCatalogRegistrationService` (write), and the `FormCatalogService` implementing both. |
+| [src/services/form-catalog.ts](src/services/form-catalog.ts) | `IFormCatalogItem` (cheap, registered), `ILoadedFormCatalogItem` (what `load()` resolves to), `IResolvedFormCatalogItem` (the intersection), `IFormCatalogService` (read), `IFormCatalogRegistrationService` (write), and the `FormCatalogService` implementing both. |
 | [src/services/index.ts](src/services/index.ts) · [src/index.ts](src/index.ts) | Barrels. |
 
 ## `IFormCatalogItem` — the cheap, always-available half
@@ -26,15 +26,15 @@ the form:
 ```ts
 { ctor:      FormModelConstructor<TForm>,     // creates a new, uninitialized instance of the form
   schema:    SchemaConstructor<TSchema>,      // constructing it builds the form's whole definition tree
-  component: ComponentType<IFormComponentProps> }
+  component: ComponentType }
 ```
 
 `IResolvedFormCatalogItem` is `IFormCatalogItem & ILoadedFormCatalogItem` — a registered item together with what
 loading it resolved to, which is what `FormCatalogService.get()` hands back.
 
-`IFormComponentProps` is `{ controllers: IControllerManager }` — the contract every form's root component
-implements. A component reads its own form's mode off the model (`useForm(controller).mode`) rather than taking it
-as a prop -- see [`@forms/core`](../core/CLAUDE.md)'s `FormModel.mode`.
+A form's root component takes no props: it reads the report's manager with `useControllerManager()` from
+`@forms/core`, which the report viewer provides. A component reads its own form's mode off the model
+(`useForm(controller).mode`) rather than taking it as a prop -- see [`@forms/core`](../core/CLAUDE.md)'s `FormModel.mode`.
 
 **Nothing about a form's own code — its model, schema, or component — is imported or evaluated until `load()` is
 called.** `type` is the one piece of metadata declared eagerly, because it is the one thing worth showing (a

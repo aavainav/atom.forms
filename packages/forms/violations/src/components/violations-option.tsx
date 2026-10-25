@@ -1,7 +1,7 @@
 import React from "react";
 import { useService } from "@common/react";
 import { IFormCatalogItem } from "@forms/catalog";
-import { useForm, IControllerManager, FButton, FIcon, FTooltip, TooltipPlacement } from "@forms/core";
+import { useControllerManager, useForm, FButton, FIcon, FTooltip, TooltipPlacement } from "@forms/core";
 
 import { isViolationsClosed } from "../models";
 import { IViolationSelectorService, IViolationService } from "../services";
@@ -10,8 +10,6 @@ import { IViolationSelectorService, IViolationService } from "../services";
 export interface IViolationsOptionProps {
     /** The catalog item the form was loaded from, which the binding is resolved by. */
     readonly catalogItem: IFormCatalogItem;
-    /** The controllers belonging to the form the violations are chosen for. */
-    readonly controllers: IControllerManager;
     /** The name the option is offered under, shown as its tooltip. */
     readonly title: string;
     /** Where its tooltip opens, as whoever renders it lays it out. */
@@ -19,7 +17,9 @@ export interface IViolationsOptionProps {
 }
 
 /** Defines the option for choosing the violations the citation is written for. It is disabled once the form has closed its violations. */
-export const ViolationsOption = ({ catalogItem, controllers, title, tooltipPlacement }: IViolationsOptionProps): React.JSX.Element => {
+export const ViolationsOption = ({ catalogItem, title, tooltipPlacement }: IViolationsOptionProps): React.JSX.Element => {
+    const controllers = useControllerManager();
+
     const violationSelectorService = useService<IViolationSelectorService>(IViolationSelectorService);
     const violationService = useService<IViolationService>(IViolationService);
 

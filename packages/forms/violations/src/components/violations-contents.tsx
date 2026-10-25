@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { useService } from "@common/react";
 import { IFormCatalogItem } from "@forms/catalog";
-import { emptyPreferences, useForm, IControllerManager, IDragAndDropController, FAsyncLoader, FButton, FLoadingIndicator, FOffCanvas } from "@forms/core";
+import { emptyPreferences, useControllerManager, useForm, IDragAndDropController, FAsyncLoader, FButton, FLoadingIndicator, FOffCanvas } from "@forms/core";
 
 import { ViolationSelectionList } from "./violation-selection-list";
 import { isViolationsClosed, IViolation } from "../models";
@@ -14,8 +14,6 @@ const maxSelectedViolations = 5;
 export interface IViolationsContentsProps {
     /** The catalog item the form was loaded from, which the binding is resolved by. */
     readonly catalogItem: IFormCatalogItem;
-    /** The controllers belonging to the form the panel acts on. */
-    readonly controllers: IControllerManager;
     /** Closes the panel the contents are in: the header's close button, and once the chosen violations are applied. */
     readonly onClose: () => void;
     /** Invoked when the list cannot be loaded or a chosen violation cannot be applied. */
@@ -23,7 +21,9 @@ export interface IViolationsContentsProps {
 }
 
 /** What the violation selector panel shows: the searchable list and the button adding the chosen ones. */
-export function ViolationsContents({ catalogItem, controllers, onClose, onError }: IViolationsContentsProps): React.JSX.Element {
+export function ViolationsContents({ catalogItem, onClose, onError }: IViolationsContentsProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const violationService = useService<IViolationService>(IViolationService);
 
     const [isApplying, setIsApplying] = useState(false);

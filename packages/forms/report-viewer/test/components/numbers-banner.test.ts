@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { ControllerManager, FormModel } from "@forms/core";
+import { ControllerManager, ControllerManagerContext, FormModel } from "@forms/core";
 
 import NumbersBanner from "../../src/components/numbers-banner/numbers-banner";
 import { IReportViewerDataManager } from "../../src/services/report-viewer";
@@ -26,7 +26,7 @@ function mount(options: IMountOptions = {}) {
 
     const onError = vi.fn();
     const dataManager: IReportViewerDataManager<any> = { assignNumber: assignNumber ?? undefined, read: async () => undefined };
-    const { container } = mountElement(createElement(NumbersBanner, { controllers, dataManager, onError }));
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(NumbersBanner, { dataManager, onError })));
 
     return { container, controllers, onError, retry: () => container.querySelector<HTMLButtonElement>("#numbers-banner-retry") };
 }

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { IResolvedFormCatalogItem } from "@forms/catalog";
-import { ControllerManager, IModalOptions } from "@forms/core";
+import { ControllerManager, IModalOptions, ControllerManagerContext } from "@forms/core";
 
 import { PrintDialog } from "../../src/components/print-dialog";
 import { PrintOption } from "../../src/components/print-option";
@@ -21,7 +21,7 @@ function open(profiles: ReadonlyArray<IPrintProfile> = [courtCopy, violatorCopy]
     const showModal = vi.fn<(options: IModalOptions) => void>();
     const services = fakeServices([[IPrintService, { getProfiles: () => [...profiles], print }]]);
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services },
-        createElement(PrintOption, { tooltipPlacement: "bottom", catalogItem, controllers, title: "Print", showModal, onError })));
+        createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PrintOption, { tooltipPlacement: "bottom", catalogItem, title: "Print", showModal, onError }))));
 
     act(() => container.querySelector<HTMLElement>("#print-button")!.click());
 

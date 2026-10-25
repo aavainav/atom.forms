@@ -1,10 +1,10 @@
 import React from "react";
 
-import { IControllerManager } from "../../controllers/controller-manager";
 import { IPageBinding } from "../../controllers/form-controller";
 import { ILayoutController } from "../../controllers/layout-controller";
 import { INavigationController } from "../../controllers/navigation-controller";
 import { IPrintController } from "../../controllers/print-controller";
+import { useControllerManager } from "../../hooks/use-controller-manager";
 import { useControllers } from "../../hooks/use-controllers";
 import { useForm } from "../../hooks/use-form";
 import { useNavigationTarget } from "../../hooks/use-navigation-target";
@@ -29,8 +29,6 @@ interface IPageCollectionGroup<TPage extends PageModel = PageModel> {
 }
 
 interface IFPageCollectionProps {
-    /** The controllers belonging to the form these pages belong to; the form controller owns the form and the print controller decides whether the pages render for print. */
-    readonly controllers: IControllerManager;
     /** The page collections to render as one continuous tab strip, in display order. */
     readonly groups: ReadonlyArray<IPageCollectionGroup<any>>;
     /** The content stamped diagonally across every page in the collection, overriding the watermark the form's status would otherwise carry. */
@@ -47,11 +45,13 @@ interface IPageEntry {
 }
 
 /** A page collection is a group of related pages rendered together as a single continuous tab strip. Pages are numbered by position across all `groups` combined, not per group — e.g. adding a second front page numbers it "Page 2", even though front pages are their own group. Two groups joined by a paired link are woven into pairs instead -- each page of the earlier group, then the pages linked to it -- so a person and their unit sit side by side, in print as on screen. While a print is in progress the tab strip gives way to the pages that print is for, laid out flat. */
-export default function FPageCollection({ controllers, groups, watermark }: IFPageCollectionProps): React.JSX.Element {
+export default function FPageCollection({ groups, watermark }: IFPageCollectionProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const controller = controllers.getFormController();
     const form = useForm(controller);
     const printState = usePrintState(controllers.getController(IPrintController));
-    const layout = useControllers(controllers, current => current.getController(ILayoutController).layout);
+    const layout = useControllers(current => current.getController(ILayoutController).layout);
     const navigationController = controllers.getController(INavigationController);
     const navigationTarget = useNavigationTarget(navigationController);
 
@@ -187,7 +187,6 @@ export default function FPageCollection({ controllers, groups, watermark }: IFPa
         // the page is drawn bare: no paper, and no add or delete, which the wizard's list steps offer instead
         return (
             <FWizard
-                controllers={controllers}
                 renderPage={pageId => {
                     const entry = entries.find(candidate => candidate.page.id === pageId);
                     return entry && <FPage formType={form.type}>{entry.group.children(entry.binding)}</FPage>;

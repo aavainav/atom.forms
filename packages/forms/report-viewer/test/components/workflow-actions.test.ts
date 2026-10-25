@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { withChanges, IActor, ILayoutController, IRuleIssue, ControllerManager, FormModel, ReportRole, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
+import { withChanges, IActor, ILayoutController, IRuleIssue, ControllerManager, ControllerManagerContext, FormModel, ReportRole, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
@@ -58,7 +58,7 @@ async function mount(options: IMountOptions = {}) {
         [IValidationService, { validate }],
         [IWorkflowService, new WorkflowService()]
     ]);
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(WorkflowActions, { controllers, dataManager, user: user ?? undefined })));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(WorkflowActions, { dataManager, user: user ?? undefined }))));
 
     return {
         button: (id: string) => container.querySelector<HTMLButtonElement>(`#workflow-${id}-button`),

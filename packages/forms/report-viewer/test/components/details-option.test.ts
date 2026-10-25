@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { ControllerManager } from "@forms/core";
+import { ControllerManager, ControllerManagerContext } from "@forms/core";
 
 import { DetailsOption } from "../../src/components/options/details-option";
 import { IPanelController } from "../../src/controllers/panel-controller";
@@ -11,7 +11,7 @@ describe("DetailsOption", () => {
     it("opens the details panel, and closes it again", () => {
         const controllers = new ControllerManager();
         controllers.loadForm(fakeForm());
-        const { container } = mountElement(createElement(DetailsOption, { tooltipPlacement: "bottom", catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "Report details" }));
+        const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(DetailsOption, { tooltipPlacement: "bottom", catalogItem: {} as never, onError: vi.fn(), showModal: vi.fn(), title: "Report details" })));
         const button = () => container.querySelector<HTMLButtonElement>("#details-button")!;
 
         act(() => button().click());
@@ -24,7 +24,7 @@ describe("DetailsOption", () => {
     it("opens its tooltip where it is told", () => {
         const controllers = new ControllerManager();
         controllers.loadForm(fakeForm());
-        const { container } = mountElement(createElement(DetailsOption, { tooltipPlacement: "left", catalogItem: {} as never, controllers, onError: vi.fn(), showModal: vi.fn(), title: "Report details" }));
+        const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(DetailsOption, { tooltipPlacement: "left", catalogItem: {} as never, onError: vi.fn(), showModal: vi.fn(), title: "Report details" })));
 
         expect(container.querySelector("[data-bs-toggle=tooltip]")!.getAttribute("data-bs-placement")).toBe("left");
     });

@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IControllerManager, IDragAndDropController, IPageBinding, FDropzone, FLabel } from "@forms/core";
+import { useControllerManager, IDragAndDropController, IPageBinding, FDropzone, FLabel } from "@forms/core";
 
 import { CitationPageModel } from "../../models/citation-page/citation-page";
 import { CitationPageVehicleDropzone } from "../../models/citation-page/dropzones/citation-page-vehicle-dropzone";
@@ -14,14 +14,14 @@ import { VehicleSection } from "./vehicle-section";
 import { ViolationSection } from "./violation-section";
 
 interface ICitationPageProps {
-    /** The controllers belonging to the form this page is part of. */
-    readonly controllers: IControllerManager;
     /** Binds this page instance to the form controller. */
     readonly binding: IPageBinding<CitationPageModel>;
 }
 
 /** Defines the citation page of the Oklahoma City parking violation form. */
-export default function CitationPage({ controllers, binding }: ICitationPageProps): React.JSX.Element {
+export default function CitationPage({ binding }: ICitationPageProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const dragAndDropController = controllers.getController(IDragAndDropController);
 
     const okParkingService = useService<IOKParkingService>(IOKParkingService);

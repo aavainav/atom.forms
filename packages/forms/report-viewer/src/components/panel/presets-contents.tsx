@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useService } from "@common/react";
-import { useForm, FormModel, IControllerManager, FButton, FListGroup, FListGroupCheckbox, FLoadingIndicator, FOffCanvas } from "@forms/core";
+import { useControllerManager, useForm, FormModel, FButton, FListGroup, FListGroupCheckbox, FLoadingIndicator, FOffCanvas } from "@forms/core";
 
 import { PresetList } from "./preset-list";
 import { PresetPreview } from "./preset-preview";
@@ -8,8 +8,6 @@ import { emptySaveRequest, getSaveBlocker, PresetSaveForm } from "./preset-save-
 import { IModalService, IPresetService, IReportPreset, IReportViewerDataManager, ISaveRequest } from "../../services";
 
 interface IPresetsContentsProps {
-    /** The controllers belonging to the form the panel acts on. */
-    readonly controllers: IControllerManager;
     /** Where the presets come from, and where a saved one goes. */
     readonly dataManager: IReportViewerDataManager<any>;
     /** Closes the panel the contents are in. */
@@ -27,7 +25,9 @@ function describeVariants(preset: IReportPreset<any>, form: FormModel<any>): str
 }
 
 /** What the presets panel shows: the presets, what one would do, and the step saving one. */
-export function PresetsContents({ controllers, dataManager, onClose, onError }: IPresetsContentsProps): React.JSX.Element {
+export function PresetsContents({ dataManager, onClose, onError }: IPresetsContentsProps): React.JSX.Element {
+    const controllers = useControllerManager();
+
     const modalService = useService<IModalService>(IModalService);
     const presetService = useService<IPresetService>(IPresetService);
 

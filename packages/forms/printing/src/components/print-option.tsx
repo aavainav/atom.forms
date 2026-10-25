@@ -1,7 +1,7 @@
 import React from "react";
 import { useService } from "@common/react";
 import { IResolvedFormCatalogItem } from "@forms/catalog";
-import { IControllerManager, IModalOptions, FButton, FIcon, FTooltip, TooltipPlacement } from "@forms/core";
+import { useControllerManager, IModalOptions, FButton, FIcon, FTooltip, TooltipPlacement } from "@forms/core";
 
 import { PrintDialog } from "./print-dialog";
 import { IPrintRequest, IPrintService } from "../services";
@@ -10,8 +10,6 @@ import { IPrintRequest, IPrintService } from "../services";
 export interface IPrintOptionProps {
     /** The catalog item the form was loaded from, which its printable copies are resolved by. */
     readonly catalogItem: IResolvedFormCatalogItem;
-    /** The controllers belonging to the form being printed. */
-    readonly controllers: IControllerManager;
     /** The name the option is offered under, shown as its tooltip. */
     readonly title: string;
     /** Where its tooltip opens, as whoever renders it lays it out. */
@@ -23,7 +21,9 @@ export interface IPrintOptionProps {
 }
 
 /** Defines the option for printing the current report as one of the copies the form publishes. */
-export const PrintOption = ({ catalogItem, controllers, title, tooltipPlacement, showModal, onError }: IPrintOptionProps): React.JSX.Element => {
+export const PrintOption = ({ catalogItem, title, tooltipPlacement, showModal, onError }: IPrintOptionProps): React.JSX.Element => {
+    const controllers = useControllerManager();
+
     const printService = useService<IPrintService>(IPrintService);
 
     const print = async (request: IPrintRequest): Promise<void> => {

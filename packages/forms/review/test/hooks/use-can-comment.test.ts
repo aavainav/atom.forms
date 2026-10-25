@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { mount, unmountAll } from "@common/testing";
-import { FormStatus } from "@forms/core";
+import { ControllerManagerContext, FormStatus } from "@forms/core";
 
 import { useCanComment } from "../../src/hooks/use-can-comment";
 import { osei, review } from "../fixtures/review-form";
@@ -12,10 +12,10 @@ describe("useCanComment", () => {
         let renders = 0;
         const Probe = () => {
             renders += 1;
-            return createElement("output", undefined, String(useCanComment(controllers)));
+            return createElement("output", undefined, String(useCanComment()));
         };
 
-        return { container: mount(createElement(Probe)).container, renders: () => renders };
+        return { container: mount(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(Probe))).container, renders: () => renders };
     }
 
     /** Puts the form in the given status, as a transition does. */

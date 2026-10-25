@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { useForm, IActor, IAvailableTransition, IControllerManager, ILayoutController, FButton, FIcon, FormModel, FToolbarGroup, FTooltip, FWorkflowActions, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
+import { useControllerManager, useForm, IActor, IAvailableTransition, ILayoutController, FButton, FIcon, FormModel, FToolbarGroup, FTooltip, FWorkflowActions, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 import { useReviewComments, IReviewController } from "@forms/review";
 import { IWorkflowService } from "@forms/workflow";
 
@@ -8,8 +8,6 @@ import { IModalService, INotificationService, IReportViewerDataManager, IReportV
 import { IValidationService } from "../../services/validation";
 
 interface IWorkflowActionsProps {
-    /** The controllers belonging to the form this workflow actions is for. */
-    readonly controllers: IControllerManager;
     /** Where the form's data goes when it is saved; the save option is offered only with one. */
     readonly dataManager?: IReportViewerDataManager<any>;
     /** The user who is acting upon this form, whether it is an officer, or reviewer. */
@@ -17,7 +15,9 @@ interface IWorkflowActionsProps {
 }
 
 /** The right of the toolbar: Save, and a button per transition the form can make now. */
-export const WorkflowActions = ({ controllers, dataManager, user }: IWorkflowActionsProps): React.JSX.Element | null => {
+export const WorkflowActions = ({ dataManager, user }: IWorkflowActionsProps): React.JSX.Element | null => {
+    const controllers = useControllerManager();
+
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);

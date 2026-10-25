@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement, settle } from "@common/testing";
 import { IAuditController } from "@forms/audit";
-import { IDictationController, ControllerManager, FormModel, RuleCollection } from "@forms/core";
+import { IDictationController, ControllerManager, ControllerManagerContext, FormModel, RuleCollection } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 
 import StatusBar from "../../src/components/status-bar/status-bar";
@@ -29,15 +29,14 @@ function mount(options: IMountOptions = {}) {
     const onShowDictationHelp = vi.fn();
     const onShowIssues = vi.fn();
     const onShowReview = vi.fn();
-    const { container } = mountElement(createElement(StatusBar, {
-        controllers,
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(StatusBar, {
         hasReview: options.hasReview ?? false,
         tooltipPlacement: "top",
         onShowDetails: options.withDetails ? onShowDetails : undefined,
         onShowDictationHelp: options.withDictationHelp ? onShowDictationHelp : undefined,
         onShowIssues,
         onShowReview
-    }));
+    })));
 
     return { container, controllers, onShowDetails, onShowDictationHelp, onShowIssues, onShowReview, text: () => container.textContent ?? "" };
 }
