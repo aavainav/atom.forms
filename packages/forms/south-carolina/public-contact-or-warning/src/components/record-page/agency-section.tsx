@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection, FSelectField, FShowIn, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FSelectField, FShowIn, FTextField } from "@forms/core";
 
 import { AgencySectionModel } from "../../models/record-page/agency-section";
 import { IPublicContactOrWarningService } from "../../services";
@@ -11,8 +11,8 @@ interface IAgencySectionProps {
 }
 
 /** Defines the agency section of the public contact/warning record. */
-export const AgencySection = ({ binding }: IAgencySectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const AgencySection = memo(function AgencySection({ binding }: IAgencySectionProps): React.JSX.Element {
+    const section = useSection<AgencySectionModel>(binding);
     const publicContactOrWarningService = useService<IPublicContactOrWarningService>(IPublicContactOrWarningService);
 
     const loadCountyOptions = useCallback(() => publicContactOrWarningService.getCountyOptions(), [publicContactOrWarningService]);
@@ -51,4 +51,4 @@ export const AgencySection = ({ binding }: IAgencySectionProps): React.JSX.Eleme
             </FFormStackPanel>
         </FSection>
     );
-};
+});

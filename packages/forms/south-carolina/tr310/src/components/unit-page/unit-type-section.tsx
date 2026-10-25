@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { UnitTypeSectionModel } from "../../models/unit-page/unit-type-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IUnitTypeSectionProps {
 }
 
 /** Defines the unit type section of the TR-310 - what kind of unit it was, its emergency use, and its special function. */
-export const UnitTypeSection = ({ binding }: IUnitTypeSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const UnitTypeSection = memo(function UnitTypeSection({ binding }: IUnitTypeSectionProps): React.JSX.Element {
+    const section = useSection<UnitTypeSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const loadUnitTypeOptions = useCallback(() => tr310Service.getUnitTypeOptions(), [tr310Service]);
@@ -159,4 +159,4 @@ export const UnitTypeSection = ({ binding }: IUnitTypeSectionProps): React.JSX.E
             </FBorder>
         </FSection>
     );
-};
+});

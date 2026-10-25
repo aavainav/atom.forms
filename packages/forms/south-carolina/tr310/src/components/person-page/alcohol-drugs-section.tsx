@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { AlcoholDrugsSectionModel } from "../../models/person-page/alcohol-drugs-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IAlcoholDrugsSectionProps {
 }
 
 /** Defines the alcohol and drugs section of the TR-310 - what the officer suspected and what the tests found. */
-export const AlcoholDrugsSection = ({ binding }: IAlcoholDrugsSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const AlcoholDrugsSection = memo(function AlcoholDrugsSection({ binding }: IAlcoholDrugsSectionProps): React.JSX.Element {
+    const section = useSection<AlcoholDrugsSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const loadSuspectedOptions = useCallback(() => tr310Service.getSuspectedSubstanceUseOptions(), [tr310Service]);
@@ -83,4 +83,4 @@ export const AlcoholDrugsSection = ({ binding }: IAlcoholDrugsSectionProps): Rea
             </FFormStackPanel>
         </FSection>
     );
-};
+});

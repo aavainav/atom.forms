@@ -698,7 +698,7 @@ report data dialog and the bundle show it ahead of this session's records. **The
 history back**: `writeAudit` is given only the session's records, for the host to append by `id`.
 
 **Saving is the one thing the audit cannot observe**, so `IReportViewerService.save` and `.transition` -- behind the Save
-button, the workflow buttons and the save path of `NewFormOption` -- tell it (`controllers.getController(IAuditController).recordSaved()`
+button, the workflow buttons and the save path of `NewFormOption` -- tell it (`controllers.getController<IAuditController>(IAuditController).recordSaved()`
 / `recordSaveFailed()`). A dirty→clean transition is ambiguous, since starting a new form calls `clean()` too. Anything
 new that saves must go through them, or do the same.
 

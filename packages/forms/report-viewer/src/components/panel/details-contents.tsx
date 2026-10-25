@@ -1,5 +1,5 @@
 import React from "react";
-import { IAuditController } from "@forms/audit";
+import { IAuditController, AuditRecord } from "@forms/audit";
 import { describeRole, useControllerManager, useControllers, useForm, IMigrationController, FBadge, FButton, FListGroup, FListGroupHeading, FListGroupItem, FOffCanvas, FormModel } from "@forms/core";
 import { useReviewComments, IReviewController } from "@forms/review";
 
@@ -31,20 +31,20 @@ const DetailRow = ({ label, children }: React.PropsWithChildren<IDetailRowProps>
 export function DetailsContents({ onClose, onShowHistory }: IDetailsContentsProps): React.JSX.Element {
     const controllers = useControllerManager();
 
-    const form = useForm(controllers.getFormController());
+    const form = useForm<FormModel<any>>(controllers.getFormController());
     const reportNumber = form.getReportNumber();
 
     // the audit's records for this report: what the host held, then what has been done since
-    const records = useControllers(current => current.getController(IAuditController).history);
+    const records = useControllers<ReadonlyArray<AuditRecord>>(current => current.getController<IAuditController>(IAuditController).history);
     const created = records.find(record => record.kind === "form-started");
     const lastSaved = records.filter(record => record.kind === "saved").at(-1);
 
-    const checkedAt = useControllers(current => current.getRulesController().checkedAt);
-    const issueCount = useControllers(current => current.getRulesController().issueCollection.getIssues().length);
+    const checkedAt = useControllers<number | undefined>(current => current.getRulesController().checkedAt);
+    const issueCount = useControllers<number>(current => current.getRulesController().issueCollection.getIssues().length);
 
-    const review = controllers.getController(IReviewController);
+    const review = controllers.getController<IReviewController>(IReviewController);
     const comments = useReviewComments(review);
-    const migration = controllers.getController(IMigrationController);
+    const migration = controllers.getController<IMigrationController>(IMigrationController);
 
     const by = (name?: string): string => name ? ` · ${name}` : "";
 

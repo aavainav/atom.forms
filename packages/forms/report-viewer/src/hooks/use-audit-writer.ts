@@ -14,7 +14,7 @@ export function useAuditWriter(controllers: IControllerManager, dataManager: IRe
 
     useEffect(() => {
         controllers.attach("audit-writer", () => {
-            const audit = controllers.getController(IAuditController);
+            const audit = controllers.getController<IAuditController>(IAuditController);
             let isStale = false;
             let isWriting = false;
             // how many of the session's records the host has been given

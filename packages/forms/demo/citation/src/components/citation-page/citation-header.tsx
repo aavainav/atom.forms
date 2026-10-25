@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FLabel, FSection, FShowIn, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FLabel, FSection, FShowIn, FTextField } from "@forms/core";
 
 import { ChargeSectionModel } from "../../models/citation-page/charge-section";
 
@@ -9,8 +9,8 @@ interface ICitationHeaderProps {
 }
 
 /** The top of a citation page: the demo citation's title, and the number this page's charge is issued under, which the host deals and nobody types. */
-export const CitationHeader = ({ binding }: ICitationHeaderProps): React.JSX.Element => {
-    const section = binding.get();
+export const CitationHeader = memo(function CitationHeader({ binding }: ICitationHeaderProps): React.JSX.Element {
+    const section = useSection<ChargeSectionModel>(binding);
 
     // marked with the charge, so the wizard shows the number at the top of the charge's step
     return (
@@ -32,4 +32,4 @@ export const CitationHeader = ({ binding }: ICitationHeaderProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-};
+});

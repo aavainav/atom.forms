@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { dateMask, zipCodeMask, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSelectField, FShowIn, FTextField } from "@forms/core";
+import { dateMask, useSection, zipCodeMask, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSelectField, FShowIn, FTextField } from "@forms/core";
 
 import { ViolatorSectionModel } from "../../models/citation-page/violator-section";
 import { IDemoCitationService } from "../../services";
@@ -11,8 +11,8 @@ interface IViolatorSectionProps {
 }
 
 /** The person cited, shared by every citation page. */
-export const ViolatorSection = ({ binding }: IViolatorSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const ViolatorSection = memo(function ViolatorSection({ binding }: IViolatorSectionProps): React.JSX.Element {
+    const section = useSection<ViolatorSectionModel>(binding);
     const service = useService<IDemoCitationService>(IDemoCitationService);
 
     const loadSexOptions = useCallback(() => service.getSexOptions(), [service]);
@@ -40,4 +40,4 @@ export const ViolatorSection = ({ binding }: IViolatorSectionProps): React.JSX.E
             </FFormStackPanel>
         </FSection>
     );
-};
+});

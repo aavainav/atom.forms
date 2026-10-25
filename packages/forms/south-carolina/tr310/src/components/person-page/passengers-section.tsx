@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionCollectionBinding, FLabel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSectionCollection, ISectionCollectionBinding, FLabel, FSection } from "@forms/core";
 
 import { PassengersSectionModel } from "../../models/person-page/passengers-section";
 import { PassengerRows } from "../passenger-rows";
@@ -10,8 +10,8 @@ interface IPassengersSectionProps {
 }
 
 /** Defines the passengers section of the person page; a fifth passenger goes on the narrative page's additional passengers. */
-export const PassengersSection = ({ binding }: IPassengersSectionProps): React.JSX.Element => {
-    const rows = binding.get().getSections<PassengersSectionModel>().map((_, index) => binding.getSection(index));
+export const PassengersSection = memo(function PassengersSection({ binding }: IPassengersSectionProps): React.JSX.Element {
+    const rows = useSectionCollection<PassengersSectionModel>(binding).getSections<PassengersSectionModel>().map((_, index) => binding.getSection(index));
 
     return (
         <FSection>
@@ -19,4 +19,4 @@ export const PassengersSection = ({ binding }: IPassengersSectionProps): React.J
             <PassengerRows rows={rows} />
         </FSection>
     );
-};
+});

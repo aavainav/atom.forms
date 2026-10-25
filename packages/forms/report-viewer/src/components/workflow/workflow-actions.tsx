@@ -25,10 +25,10 @@ export const WorkflowActions = ({ dataManager, user }: IWorkflowActionsProps): R
     const workflowService = useService<IWorkflowService>(IWorkflowService);
 
     const formController = controllers.getFormController();
-    const review = controllers.getController(IReviewController);
+    const review = controllers.getController<IReviewController>(IReviewController);
 
     // the header and the buttons follow the form as it moves, and the comments a guard counts as they are added and resolved
-    const form = useForm(formController);
+    const form = useForm<FormModel<any>>(formController);
     useReviewComments(review);
 
     const notifyFailure = (message: string): void => notificationService.showNotification({ type: "danger", message });
@@ -83,7 +83,7 @@ export const WorkflowActions = ({ dataManager, user }: IWorkflowActionsProps): R
             notifyFailure(`${errors.length} validation issue(s) must be fixed before "${available.transition.title}".`);
 
             // the wizard's review lists everything in the way, each with Fix; on paper the panel already does
-            const layout = controllers.getController(ILayoutController);
+            const layout = controllers.getController<ILayoutController>(ILayoutController);
             if (layout.layout === "wizard") {
                 layout.backToReview();
             }

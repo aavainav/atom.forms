@@ -1,5 +1,5 @@
-import React from "react";
-import { dateMask, timeMask, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { dateMask, timeMask, useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { CourtSectionModel } from "../../models/notice-page/court-section";
 
@@ -9,8 +9,8 @@ interface ICourtSectionProps {
 }
 
 /** The court the violator answers to, and when. */
-export const CourtSection = ({ binding }: ICourtSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const CourtSection = memo(function CourtSection({ binding }: ICourtSectionProps): React.JSX.Element {
+    const section = useSection<CourtSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -21,4 +21,4 @@ export const CourtSection = ({ binding }: ICourtSectionProps): React.JSX.Element
             </FFormStackPanel>
         </FSection>
     );
-};
+});

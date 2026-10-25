@@ -13,7 +13,7 @@ interface IResolvableCommentProps {
 export const ResolvableComment = ({ comment }: IResolvableCommentProps): React.JSX.Element => {
     const controllers = useControllerManager();
 
-    const review = controllers.getController(IReviewController);
+    const review = controllers.getController<IReviewController>(IReviewController);
 
     return (
         <FComment at={comment.at} author={comment.author.name} isResolved={comment.isResolved} text={comment.text}>

@@ -25,8 +25,8 @@ export default function FApplyButton({ item, disabled = false }: IFApplyButtonPr
 
     const [isOpen, setIsOpen] = useState(false);
     
-    const activePageId = useActivePageId(controllers.getController(INavigationController));
-    const targets = useDropTargets(controllers.getController(IDragAndDropController))
+    const activePageId = useActivePageId(controllers.getController<INavigationController>(INavigationController));
+    const targets = useDropTargets(controllers.getController<IDragAndDropController>(IDragAndDropController))
         .filter(target => target.type === item.type && target.pageId === activePageId);
     const open = targets.filter(target => !target.isClosed);
 

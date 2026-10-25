@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { IOptionValue, ISectionBinding, FFieldControl, FFieldSelect, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, IOptionValue, ISectionBinding, FFieldControl, FFieldSelect, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { PersonSectionModel } from "../../models/person-page/person-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IPersonSectionProps {
 }
 
 /** Defines the person section of the TR-310 - the driver or non-motorist the page records, and where they live. */
-export const PersonSection = ({ binding }: IPersonSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const PersonSection = memo(function PersonSection({ binding }: IPersonSectionProps): React.JSX.Element {
+    const section = useSection<PersonSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const state = section.getState();
@@ -68,4 +68,4 @@ export const PersonSection = ({ binding }: IPersonSectionProps): React.JSX.Eleme
             </FFormStackPanel>
         </FSection>
     );
-};
+});

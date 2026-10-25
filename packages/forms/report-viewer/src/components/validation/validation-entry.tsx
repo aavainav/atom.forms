@@ -23,7 +23,7 @@ export const ValidationErrorEntry = ({ issue }: IValidationErrorEntryProps): Rea
         const pageId = controllers.getFormController().form.getPageIdForIssue(issue);
 
         if (pageId && issue.field.id) {
-            controllers.getController(INavigationController).goTo({ pageId, fieldId: issue.field.id });
+            controllers.getController<INavigationController>(INavigationController).goTo({ pageId, fieldId: issue.field.id });
         }
     };
 

@@ -1,7 +1,7 @@
 import React from "react";
 
 import { IPageBinding } from "../../controllers/form-controller";
-import { ILayoutController } from "../../controllers/layout-controller";
+import { ILayoutController, FormLayout } from "../../controllers/layout-controller";
 import { INavigationController } from "../../controllers/navigation-controller";
 import { IPrintController } from "../../controllers/print-controller";
 import { useControllerManager } from "../../hooks/use-controller-manager";
@@ -199,12 +199,12 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
     const controllers = useControllerManager();
 
     const controller = controllers.getFormController();
-    const layout = useControllers(current => current.getController(ILayoutController).layout);
-    const navigationController = controllers.getController(INavigationController);
+    const layout = useControllers<FormLayout>(current => current.getController<ILayoutController>(ILayoutController).layout);
+    const navigationController = controllers.getController<INavigationController>(INavigationController);
     const navigationTarget = useNavigationTarget(navigationController);
-    const printState = usePrintState(controllers.getController(IPrintController));
+    const printState = usePrintState(controllers.getController<IPrintController>(IPrintController));
     // the pages and their chrome, compared by what they hold, so an edit inside a page redraws nothing here
-    const view = useControllers(current => selectView(current.getFormController().form, groups), sameView);
+    const view = useControllers<IPageCollectionView>(current => selectView(current.getFormController().form, groups), sameView);
 
     const isEditable = view.mode === "editable";
 
@@ -305,7 +305,7 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
 
         // the wizard shows it on its own step; on paper the page's tab does, and the box is scrolled to
         if (layout === "wizard") {
-            controllers.getController(ILayoutController).showTarget(navigationTarget);
+            controllers.getController<ILayoutController>(ILayoutController).showTarget(navigationTarget);
         } else if (navigationTarget.fieldId) {
             const field = document.getElementById(navigationTarget.fieldId);
             field?.scrollIntoView({ block: "center" });

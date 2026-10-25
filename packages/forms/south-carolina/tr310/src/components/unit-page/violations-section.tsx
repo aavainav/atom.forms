@@ -1,5 +1,5 @@
-import React from "react";
-import { FieldDefinition, ISectionBinding, StringFieldModel, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, FieldDefinition, ISectionBinding, StringFieldModel, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { ViolationsSectionModel } from "../../models/unit-page/violations-section";
 
@@ -16,8 +16,8 @@ interface IViolationRow {
 }
 
 /** Defines the violations section of the TR-310 unit page; the form prints a fixed two rows. */
-export const ViolationsSection = ({ binding }: IViolationsSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const ViolationsSection = memo(function ViolationsSection({ binding }: IViolationsSectionProps): React.JSX.Element {
+    const section = useSection<ViolationsSectionModel>(binding);
 
     const rows: ReadonlyArray<IViolationRow> = [
         { statuteNumber: section.oneStatuteNumber, charge: section.oneCharge, ticketNumber: section.oneTicketNumber },
@@ -36,4 +36,4 @@ export const ViolationsSection = ({ binding }: IViolationsSectionProps): React.J
             ))}
         </FSection>
     );
-};
+});

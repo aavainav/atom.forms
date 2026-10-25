@@ -167,7 +167,7 @@ export class ControllerManager implements IControllerManager {
             this.disposeController(IRulesController);
         }
 
-        const controller = this.getController(IFormController) as FormController<TForm>;
+        const controller = this.getController<IFormController>(IFormController) as FormController<TForm>;
 
         if (isNewForm) {
             controller.setNotifier(args => this._activity.emit(args));
@@ -201,7 +201,7 @@ export class ControllerManager implements IControllerManager {
         // asked first so that a form which has not been loaded fails here, with its own message
         this.getFormController();
 
-        const controller = this.getController(IRulesController) as RulesController;
+        const controller = this.getController<IRulesController>(IRulesController) as RulesController;
 
         if (ruleCollection) {
             controller.ruleCollection = ruleCollection;

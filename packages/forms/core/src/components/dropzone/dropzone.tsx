@@ -71,7 +71,7 @@ export default function FDropzone({ binding, controller, dropzone, title, childr
 
     // closed on a form that isn't editable, and on a locked section, so no page has to gate its own drops;
     // followed here, since its page no longer redraws it on every change
-    const isClosedByForm = useEventValue(binding.onChanged, () => binding.mode !== "editable" || binding.isSectionLocked(sectionDefinition));
+    const isClosedByForm = useEventValue<boolean>(binding.onChanged, () => binding.mode !== "editable" || binding.isSectionLocked(sectionDefinition));
     const isClosed = !onDrop || isClosedByForm;
     const isOfType = draggingItem?.type === dropzone.type;
     const accepts = isOfType && !isClosed;

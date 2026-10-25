@@ -1,5 +1,5 @@
-import React from "react";
-import { dateMask, timeMask, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FShowIn, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { dateMask, timeMask, useSection, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FShowIn, FTextField } from "@forms/core";
 
 import { CollisionSectionModel } from "../../models/collision-page/collision-section";
 
@@ -9,8 +9,8 @@ interface ICollisionSectionProps {
 }
 
 /** When and where the collision happened; the form stamps today's date, closed, and the time, which the officer may correct. */
-export const CollisionSection = ({ binding }: ICollisionSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const CollisionSection = memo(function CollisionSection({ binding }: ICollisionSectionProps): React.JSX.Element {
+    const section = useSection<CollisionSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -28,4 +28,4 @@ export const CollisionSection = ({ binding }: ICollisionSectionProps): React.JSX
             </FFormStackPanel>
         </FSection>
     );
-};
+});

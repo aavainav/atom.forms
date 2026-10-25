@@ -16,13 +16,13 @@ interface IReviewEntryProps {
 export const ReviewEntry = ({ comment, onNavigate }: IReviewEntryProps): React.JSX.Element => {
     const controllers = useControllerManager();
 
-    const review = controllers.getController(IReviewController);
+    const review = controllers.getController<IReviewController>(IReviewController);
     const location = review.describeTarget(comment.target);
     const destination = review.getNavigationTarget(comment.target);
 
     const navigate = (): void => {
         if (destination) {
-            controllers.getController(INavigationController).goTo(destination);
+            controllers.getController<INavigationController>(INavigationController).goTo(destination);
             onNavigate();
         }
     };

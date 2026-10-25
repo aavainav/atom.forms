@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { RouteSectionModel } from "../../models/collision-page/route-section";
 
@@ -9,8 +9,8 @@ interface IRouteSectionProps {
 }
 
 /** Defines the on-route section of the TR-310 - the route the collision occurred on, the lane, and the offset from the base intersection. */
-export const RouteSection = ({ binding }: IRouteSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const RouteSection = memo(function RouteSection({ binding }: IRouteSectionProps): React.JSX.Element {
+    const section = useSection<RouteSectionModel>(binding);
 
     return (
         <FSection>
@@ -31,4 +31,4 @@ export const RouteSection = ({ binding }: IRouteSectionProps): React.JSX.Element
             </FFormStackPanel>
         </FSection>
     );
-};
+});

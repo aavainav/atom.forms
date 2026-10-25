@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { PersonSectionModel } from "../../models/record-page/person-section";
 import { IPublicContactOrWarningService } from "../../services";
@@ -11,8 +11,8 @@ interface IPersonRaceSectionProps {
 }
 
 /** Defines the person race section (the person contacted) of the public contact/warning record. */
-export const PersonRaceSection = ({ binding }: IPersonRaceSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const PersonRaceSection = memo(function PersonRaceSection({ binding }: IPersonRaceSectionProps): React.JSX.Element {
+    const section = useSection<PersonSectionModel>(binding);
     const publicContactOrWarningService = useService<IPublicContactOrWarningService>(IPublicContactOrWarningService);
 
     const loadGenderOptions = useCallback(() => publicContactOrWarningService.getGenderOptions(), [publicContactOrWarningService]);
@@ -43,4 +43,4 @@ export const PersonRaceSection = ({ binding }: IPersonRaceSectionProps): React.J
             </FFormStackPanel>
         </FSection>
     );
-};
+});

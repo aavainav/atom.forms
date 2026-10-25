@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { ConditionsSectionModel } from "../../models/collision-page/conditions-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IConditionsSectionProps {
 }
 
 /** Defines the conditions section of the TR-310 - light, weather, road surface, and the manner in which the units came together. */
-export const ConditionsSection = ({ binding }: IConditionsSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const ConditionsSection = memo(function ConditionsSection({ binding }: IConditionsSectionProps): React.JSX.Element {
+    const section = useSection<ConditionsSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const loadLightOptions = useCallback(() => tr310Service.getLightConditionOptions(), [tr310Service]);
@@ -170,4 +170,4 @@ export const ConditionsSection = ({ binding }: IConditionsSectionProps): React.J
             </FFormStackPanel>
         </FSection>
     );
-};
+});

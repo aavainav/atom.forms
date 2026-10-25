@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { OfficerSectionModel } from "../../models/collision-page/officer-section";
 
@@ -9,8 +9,8 @@ interface IOfficerSectionProps {
 }
 
 /** The officer investigating the collision; the last row of the page, so it closes the border. */
-export const OfficerSection = ({ binding }: IOfficerSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const OfficerSection = memo(function OfficerSection({ binding }: IOfficerSectionProps): React.JSX.Element {
+    const section = useSection<OfficerSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -20,4 +20,4 @@ export const OfficerSection = ({ binding }: IOfficerSectionProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-};
+});

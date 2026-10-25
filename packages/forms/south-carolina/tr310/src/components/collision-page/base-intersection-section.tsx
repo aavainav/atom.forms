@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { BaseIntersectionSectionModel } from "../../models/collision-page/base-intersection-section";
 
@@ -9,8 +9,8 @@ interface IBaseIntersectionSectionProps {
 }
 
 /** Defines the base route and base intersection section of the TR-310, the junction the collision's distance offset is measured from. */
-export const BaseIntersectionSection = ({ binding }: IBaseIntersectionSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const BaseIntersectionSection = memo(function BaseIntersectionSection({ binding }: IBaseIntersectionSectionProps): React.JSX.Element {
+    const section = useSection<BaseIntersectionSectionModel>(binding);
 
     return (
         <FSection>
@@ -23,4 +23,4 @@ export const BaseIntersectionSection = ({ binding }: IBaseIntersectionSectionPro
             </FFormStackPanel>
         </FSection>
     );
-};
+});

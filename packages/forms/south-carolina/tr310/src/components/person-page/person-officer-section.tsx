@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { PersonOfficerSectionModel } from "../../models/person-page/person-officer-section";
 
@@ -9,8 +9,8 @@ interface IPersonOfficerSectionProps {
 }
 
 /** Defines the person page's officer footer. */
-export const PersonOfficerSection = ({ binding }: IPersonOfficerSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const PersonOfficerSection = memo(function PersonOfficerSection({ binding }: IPersonOfficerSectionProps): React.JSX.Element {
+    const section = useSection<PersonOfficerSectionModel>(binding);
 
     return (
         <FSection>
@@ -22,4 +22,4 @@ export const PersonOfficerSection = ({ binding }: IPersonOfficerSectionProps): R
             </FFormStackPanel>
         </FSection>
     );
-};
+});

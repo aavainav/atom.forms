@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { TrafficwaySectionModel } from "../../models/collision-page/trafficway-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface ITrafficwaySectionProps {
 }
 
 /** Defines the trafficway section of the TR-310 - how the trafficway runs and how it is divided. */
-export const TrafficwaySection = ({ binding }: ITrafficwaySectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const TrafficwaySection = memo(function TrafficwaySection({ binding }: ITrafficwaySectionProps): React.JSX.Element {
+    const section = useSection<TrafficwaySectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const loadDirectionOptions = useCallback(() => tr310Service.getTrafficwayDirectionOptions(), [tr310Service]);
@@ -74,4 +74,4 @@ export const TrafficwaySection = ({ binding }: ITrafficwaySectionProps): React.J
             </FFormStackPanel>
         </FSection>
     );
-};
+});

@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { TrialHeaderSectionModel } from "../../models/trial-page/header-section";
 
@@ -9,8 +9,8 @@ interface ITrialHeaderSectionProps {
 }
 
 /** Defines the header section for the trial page of the S438 citation form: whether the copy is void, notes on it, and the ticket's title. */
-export default function TrialHeaderSection({ binding }: ITrialHeaderSectionProps): React.JSX.Element {
-    const section = binding.get();
+export default memo(function TrialHeaderSection({ binding }: ITrialHeaderSectionProps): React.JSX.Element {
+    const section = useSection<TrialHeaderSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -26,4 +26,4 @@ export default function TrialHeaderSection({ binding }: ITrialHeaderSectionProps
             </FBorder>
         </FSection>
     );
-}
+});

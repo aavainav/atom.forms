@@ -201,7 +201,7 @@ export class DictationController extends Controller<IDictationControllerState> i
     }
 
     getDictationNames(): Array<IDictationName> {
-        const pageId = this.manager.getController(INavigationController).activePageId;
+        const pageId = this.manager.getController<INavigationController>(INavigationController).activePageId;
         const locator = this.manager.getFormController().locator;
         const names = new Map<string, IDictationName>();
 
@@ -278,7 +278,7 @@ export class DictationController extends Controller<IDictationControllerState> i
 
     public start(): void {
         // a page opened by voice focuses its first open box once it shows, so dictation carries on there
-        const navigation = this.manager.getController(INavigationController);
+        const navigation = this.manager.getController<INavigationController>(INavigationController);
 
         this.navigationListener = navigation.onChanged(() => {
             const pageId = navigation.activePageId;
@@ -425,7 +425,7 @@ export class DictationController extends Controller<IDictationControllerState> i
     }
 
     private async run(command: DictationCommand): Promise<void> {
-        const navigation = this.manager.getController(INavigationController);
+        const navigation = this.manager.getController<INavigationController>(INavigationController);
         const tab = navigation.activePageId ? navigation.pageIds.indexOf(navigation.activePageId) : -1;
 
         switch (command) {
@@ -492,19 +492,19 @@ export class DictationController extends Controller<IDictationControllerState> i
 
     /** Shows the tab at the position, counting from zero, and focuses its first open box once it shows. */
     private showTab(position: number): void {
-        const pageId = this.manager.getController(INavigationController).pageIds[position];
+        const pageId = this.manager.getController<INavigationController>(INavigationController).pageIds[position];
 
         this.setState({ message: pageId ? undefined : `There is no page ${position + 1}.` });
 
         if (pageId) {
             this.pendingPageId = pageId;
-            this.manager.getController(INavigationController).goTo({ pageId });
+            this.manager.getController<INavigationController>(INavigationController).goTo({ pageId });
         }
     }
 
     /** The fields the page showing offers by label: the marked boxes on it, a repeated label kept for the last target's section, else for the first in form order. */
     private spokenFields(): Array<ISpokenField> {
-        const pageId = this.manager.getController(INavigationController).activePageId;
+        const pageId = this.manager.getController<INavigationController>(INavigationController).activePageId;
 
         if (!pageId) {
             return [];

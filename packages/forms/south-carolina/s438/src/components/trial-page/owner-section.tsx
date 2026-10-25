@@ -1,5 +1,5 @@
-import React from "react";
-import { zipCodeMask, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, zipCodeMask, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { TrialOwnerSectionModel } from "../../models/trial-page/owner-section";
 
@@ -9,8 +9,8 @@ interface ITrialOwnerSectionProps {
 }
 
 /** Defines the vehicle owner section for the trial page of the S438 citation form. */
-export default function TrialOwnerSection({ binding }: ITrialOwnerSectionProps): React.JSX.Element {
-    const section = binding.get();
+export default memo(function TrialOwnerSection({ binding }: ITrialOwnerSectionProps): React.JSX.Element {
+    const section = useSection<TrialOwnerSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -27,4 +27,4 @@ export default function TrialOwnerSection({ binding }: ITrialOwnerSectionProps):
             </FFormStackPanel>
         </FSection>
     );
-}
+});

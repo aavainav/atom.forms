@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { NarrativeHeaderSectionModel } from "../../models/narrative-page/narrative-header-section";
 
@@ -9,8 +9,8 @@ interface INarrativeHeaderSectionProps {
 }
 
 /** Defines the narrative page's header. */
-export const NarrativeHeaderSection = ({ binding }: INarrativeHeaderSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const NarrativeHeaderSection = memo(function NarrativeHeaderSection({ binding }: INarrativeHeaderSectionProps): React.JSX.Element {
+    const section = useSection<NarrativeHeaderSectionModel>(binding);
 
     return (
         <FSection>
@@ -20,4 +20,4 @@ export const NarrativeHeaderSection = ({ binding }: INarrativeHeaderSectionProps
             </FFormStackPanel>
         </FSection>
     );
-};
+});

@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FCheckboxField, FFormStackPanel, FSection, FShowIn, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FCheckboxField, FFormStackPanel, FSection, FShowIn, FTextField } from "@forms/core";
 
 import { SearchesSectionModel } from "../../models/record-page/searches-section";
 
@@ -9,8 +9,8 @@ interface ISearchesSectionProps {
 }
 
 /** Defines the "Searches" section of the public contact/warning record. */
-export const SearchesSection = ({ binding }: ISearchesSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const SearchesSection = memo(function SearchesSection({ binding }: ISearchesSectionProps): React.JSX.Element {
+    const section = useSection<SearchesSectionModel>(binding);
     const ofDriver = section.getOfDriver();
     const ofPedestrian = section.getOfPedestrian();
     const ofVehicle = section.getOfVehicle();
@@ -105,4 +105,4 @@ export const SearchesSection = ({ binding }: ISearchesSectionProps): React.JSX.E
             
         </FSection>
     );
-};
+});

@@ -26,7 +26,7 @@ export default function PersonPage({ binding }: IPersonPageProps): React.JSX.Ele
             <PersonHeaderSection binding={binding.getSection(page.personHeaderSection)} />
             <FDropzone
                 binding={binding}
-                controller={controllers.getController(IDragAndDropController)}
+                controller={controllers.getController<IDragAndDropController>(IDragAndDropController)}
                 dropzone={page.getDropzone(PersonPagePersonDropzone)}
                 onDrop={(dropzone) => binding.update({ update: (current) => service.applyPersonDropzone(current, dropzone), reason: { kind: "dropped", type: dropzone.type } })}
             >

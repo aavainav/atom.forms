@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { TravelSectionModel } from "../../models/unit-page/travel-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface ITravelSectionProps {
 }
 
 /** Defines the travel section of the TR-310 unit page - which way the unit was going and how speed was involved. */
-export const TravelSection = ({ binding }: ITravelSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const TravelSection = memo(function TravelSection({ binding }: ITravelSectionProps): React.JSX.Element {
+    const section = useSection<TravelSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const loadDirectionOptions = useCallback(() => tr310Service.getTravelDirectionOptions(), [tr310Service]);
@@ -44,4 +44,4 @@ export const TravelSection = ({ binding }: ITravelSectionProps): React.JSX.Eleme
             </FFormStackPanel>
         </FSection>
     );
-};
+});

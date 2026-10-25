@@ -1,5 +1,5 @@
-import React from "react";
-import { zipCodeMask, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, zipCodeMask, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { OwnerSectionModel } from "../../models/front-page/owner-section";
 
@@ -9,8 +9,8 @@ interface IOwnerSectionProps {
 }
 
 /** Defines the vehicle owner section for the front page of the S438 citation form. */
-export default function OwnerSection({ binding }: IOwnerSectionProps): React.JSX.Element {
-    const section = binding.get();
+export default memo(function OwnerSection({ binding }: IOwnerSectionProps): React.JSX.Element {
+    const section = useSection<OwnerSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -27,4 +27,4 @@ export default function OwnerSection({ binding }: IOwnerSectionProps): React.JSX
             </FFormStackPanel>
         </FSection>
     );
-}
+});

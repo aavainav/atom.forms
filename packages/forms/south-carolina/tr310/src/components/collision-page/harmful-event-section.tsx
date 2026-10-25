@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { HarmfulEventSectionModel } from "../../models/collision-page/harmful-event-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IHarmfulEventSectionProps {
 }
 
 /** Defines the first harmful event section of the TR-310 - what first caused injury or damage, and where on the trafficway it happened. */
-export const HarmfulEventSection = ({ binding }: IHarmfulEventSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const HarmfulEventSection = memo(function HarmfulEventSection({ binding }: IHarmfulEventSectionProps): React.JSX.Element {
+    const section = useSection<HarmfulEventSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const loadEventOptions = useCallback(() => tr310Service.getFirstHarmfulEventOptions(), [tr310Service]);
@@ -133,4 +133,4 @@ export const HarmfulEventSection = ({ binding }: IHarmfulEventSectionProps): Rea
             </FBorder>
         </FSection>
     );
-};
+});

@@ -35,7 +35,7 @@ interface IFExternalFieldProps {
 /** A box showing what a third-party editor made, which opens that editor while the field can be changed. */
 export default function FExternalField({ border, borderEdges, controller, emptyText = "Click to add.", field, height, kind, label, showLabel = true, onChange }: IFExternalFieldProps): React.JSX.Element {
     const content = field.getValue();
-    const canEdit = useEventValue(controller.onChanged, () => controller.canEdit(kind, content?.vendor));
+    const canEdit = useEventValue<boolean>(controller.onChanged, () => controller.canEdit(kind, content?.vendor));
     const isOpen = field.getIsEnabled() && canEdit;
 
     const issueClass = getIssueClass(field.getIssueSeverity());

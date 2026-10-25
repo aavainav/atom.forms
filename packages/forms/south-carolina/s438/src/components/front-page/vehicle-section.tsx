@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FNumberField, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FNumberField, FSection, FTextField } from "@forms/core";
 
 import { VehicleSectionModel } from "../../models/front-page/vehicle-section";
 
@@ -9,8 +9,8 @@ interface IVehicleSectionProps {
 }
 
 /** Defines the vehicle section for the front page of the S438 citation form. */
-export default function VehicleSection({ binding }: IVehicleSectionProps): React.JSX.Element {
-    const section = binding.get();
+export default memo(function VehicleSection({ binding }: IVehicleSectionProps): React.JSX.Element {
+    const section = useSection<VehicleSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -22,4 +22,4 @@ export default function VehicleSection({ binding }: IVehicleSectionProps): React
             </FFormStackPanel>
         </FSection>
     );
-}
+});

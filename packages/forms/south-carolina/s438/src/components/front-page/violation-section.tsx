@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FNumberField, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FNumberField, FSection, FTextField } from "@forms/core";
 
 import { ViolationSectionModel } from "../../models/front-page/violation-section";
 import { s438DateMask, s438TimeMask } from "../../models/s438-formats";
@@ -10,8 +10,8 @@ interface IViolationSectionProps {
 }
 
 /** Defines the violation section for the front page of the S438 citation form. */
-export default function ViolationSection({ binding }: IViolationSectionProps): React.JSX.Element {
-    const section = binding.get();
+export default memo(function ViolationSection({ binding }: IViolationSectionProps): React.JSX.Element {
+    const section = useSection<ViolationSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -30,4 +30,4 @@ export default function ViolationSection({ binding }: IViolationSectionProps): R
             </FFormStackPanel>
         </FSection>
     );
-}
+});

@@ -28,7 +28,7 @@ interface IFrontPageProps {
 export default function FrontPage({ binding }: IFrontPageProps): React.JSX.Element {
     const controllers = useControllerManager();
 
-    const dragAndDropController = controllers.getController(IDragAndDropController);
+    const dragAndDropController = controllers.getController<IDragAndDropController>(IDragAndDropController);
     const s438CitationService = useService<IS438CitationService>(IS438CitationService);
     const frontPage = binding.get();
 

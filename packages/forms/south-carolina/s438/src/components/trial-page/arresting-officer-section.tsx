@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { TrialArrestingOfficerSectionModel } from "../../models/trial-page/arresting-officer-section";
 import { s438DateMask, s438SccjaNumberMask } from "../../models/s438-formats";
@@ -10,8 +10,8 @@ interface ITrialArrestingOfficerSectionProps {
 }
 
 /** Defines the arresting officer section for the trial page of the S438 citation form, with the bail and when it was received. */
-export default function TrialArrestingOfficerSection({ binding }: ITrialArrestingOfficerSectionProps): React.JSX.Element {
-    const section = binding.get();
+export default memo(function TrialArrestingOfficerSection({ binding }: ITrialArrestingOfficerSectionProps): React.JSX.Element {
+    const section = useSection<TrialArrestingOfficerSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -31,4 +31,4 @@ export default function TrialArrestingOfficerSection({ binding }: ITrialArrestin
             </FFormStackPanel>
         </FSection>
     );
-}
+});

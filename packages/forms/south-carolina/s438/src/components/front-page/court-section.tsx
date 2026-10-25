@@ -1,5 +1,5 @@
-import React from "react";
-import { zipCodeMask, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, zipCodeMask, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { CourtSectionModel } from "../../models/front-page/court-section";
 import { s438DateMask, s438TimeMask } from "../../models/s438-formats";
@@ -10,8 +10,8 @@ interface ICourtSectionProps {
 }
 
 /** Defines the trial court section for the front page of the S438 citation form. */
-export default function CourtSection({ binding }: ICourtSectionProps): React.JSX.Element {
-    const section = binding.get();
+export default memo(function CourtSection({ binding }: ICourtSectionProps): React.JSX.Element {
+    const section = useSection<CourtSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -28,4 +28,4 @@ export default function CourtSection({ binding }: ICourtSectionProps): React.JSX
             </FFormStackPanel>
         </FSection>
     );
-}
+});

@@ -19,7 +19,7 @@ export default function ReviewManager({ dataManager, onError }: IReviewManagerPr
 
     const modalService = useService<IModalService>(IModalService);
 
-    const review = controllers.getController(IReviewController);
+    const review = controllers.getController<IReviewController>(IReviewController);
 
     // read through a ref, so a data manager the host rebuilds on every render does not restart the writer
     const dataManagerRef = useRef(dataManager);

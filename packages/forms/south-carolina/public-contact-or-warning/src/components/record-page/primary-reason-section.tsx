@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FCheckboxField, FFormStackPanel, FSection, FShowIn, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FCheckboxField, FFormStackPanel, FSection, FShowIn, FTextField } from "@forms/core";
 
 import { PrimaryReasonSectionModel } from "../../models/record-page/primary-reason-section";
 
@@ -9,8 +9,8 @@ interface IPrimaryReasonSectionProps {
 }
 
 /** Defines the "Primary Reason for Contact" section (check only one) of the public contact/warning record. */
-export const PrimaryReasonSection = ({ binding }: IPrimaryReasonSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const PrimaryReasonSection = memo(function PrimaryReasonSection({ binding }: IPrimaryReasonSectionProps): React.JSX.Element {
+    const section = useSection<PrimaryReasonSectionModel>(binding);
     const movingViolation = section.getMovingViolation();
     const nonMovingViolation = section.getNonMovingViolation();
     const motoristAssistance = section.getMotoristAssistance();
@@ -70,4 +70,4 @@ export const PrimaryReasonSection = ({ binding }: IPrimaryReasonSectionProps): R
             </div>
         </FSection>
     );
-};
+});

@@ -19,7 +19,7 @@ export default function NarrativePage({ binding }: INarrativePageProps): React.J
     return (
         <>
             <NarrativeSection binding={binding.getSection(page.narrativeSection)} />
-            <DiagramSection binding={binding.getSection(page.diagramSection)} controller={controllers.getController(IExternalEditorController)} />
+            <DiagramSection binding={binding.getSection(page.diagramSection)} controller={controllers.getController<IExternalEditorController>(IExternalEditorController)} />
         </>
     );
 }

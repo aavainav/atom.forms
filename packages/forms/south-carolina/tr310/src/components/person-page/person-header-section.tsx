@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { PersonHeaderSectionModel } from "../../models/person-page/person-header-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IPersonHeaderSectionProps {
 }
 
 /** Defines the person page's header, identifying which person of which unit the page records. */
-export const PersonHeaderSection = ({ binding }: IPersonHeaderSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const PersonHeaderSection = memo(function PersonHeaderSection({ binding }: IPersonHeaderSectionProps): React.JSX.Element {
+    const section = useSection<PersonHeaderSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const loadPersonTypeOptions = useCallback(() => tr310Service.getPersonTypeOptions(), [tr310Service]);
@@ -50,4 +50,4 @@ export const PersonHeaderSection = ({ binding }: IPersonHeaderSectionProps): Rea
             </FFormStackPanel>
         </FSection>
     );
-};
+});

@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { RouteSectionModel } from "../../models/record-page/route-section";
 
@@ -9,8 +9,8 @@ interface IRouteSectionProps {
 }
 
 /** Defines the route section of the public contact/warning record. */
-export const RouteSection = ({ binding }: IRouteSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const RouteSection = memo(function RouteSection({ binding }: IRouteSectionProps): React.JSX.Element {
+    const section = useSection<RouteSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -20,4 +20,4 @@ export const RouteSection = ({ binding }: IRouteSectionProps): React.JSX.Element
             </FFormStackPanel>
         </FSection>
     );
-};
+});

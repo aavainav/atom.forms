@@ -1,7 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { useService } from "@common/react";
 import { IFormCatalogItem } from "@forms/catalog";
-import { emptyPreferences, useControllerManager, useForm, IDragAndDropController, FAsyncLoader, FButton, FLoadingIndicator, FOffCanvas } from "@forms/core";
+import { emptyPreferences, useControllerManager, useForm, IDragAndDropController, FAsyncLoader, FButton, FLoadingIndicator, FOffCanvas, FormModel } from "@forms/core";
 
 import { ViolationSelectionList } from "./violation-selection-list";
 import { isViolationsClosed, IViolation } from "../models";
@@ -32,7 +32,7 @@ export function ViolationsContents({ catalogItem, onClose, onError }: IViolation
     const binding = violationService.getBinding(catalogItem);
 
     // read through the hook so a deleted page frees its violation here too
-    const form = useForm(controllers.getFormController());
+    const form = useForm<FormModel<any>>(controllers.getFormController());
 
     /** The violations the citation already carries, by id: ticked and locked in the list, and counted against the cap. Read afresh each render, so a deleted page frees its violation. */
     const getApplied = (violations: ReadonlyArray<IViolation>): ReadonlySet<string> =>
@@ -132,7 +132,7 @@ export function ViolationsContents({ catalogItem, onClose, onError }: IViolation
                             <FOffCanvas.Body>
                                 <ViolationSelectionList
                                     applied={applied}
-                                    controller={controllers.getController(IDragAndDropController)}
+                                    controller={controllers.getController<IDragAndDropController>(IDragAndDropController)}
                                     favorites={favorites}
                                     maxSelected={maxSelectedViolations}
                                     selected={selected}

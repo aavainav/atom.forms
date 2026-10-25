@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FShowIn, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FShowIn, FTextField } from "@forms/core";
 
 import { PersonSectionModel } from "../../models/record-page/person-section";
 
@@ -9,8 +9,8 @@ interface ILatitudeLongitudeSectionProps {
 }
 
 /** Defines the latitude/longitude section of the public contact/warning record. */
-export const LatitudeLongitudeSection = ({ binding }: ILatitudeLongitudeSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const LatitudeLongitudeSection = memo(function LatitudeLongitudeSection({ binding }: ILatitudeLongitudeSectionProps): React.JSX.Element {
+    const section = useSection<PersonSectionModel>(binding);
 
     // paper labels each box in a cell beside it; the wizard labels it above, as any field
     return (
@@ -51,4 +51,4 @@ export const LatitudeLongitudeSection = ({ binding }: ILatitudeLongitudeSectionP
             </FFormStackPanel>
         </FSection>
     );
-};
+});

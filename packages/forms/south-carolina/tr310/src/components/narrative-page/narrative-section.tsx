@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { NarrativeSectionModel } from "../../models/narrative-page/narrative-section";
 
@@ -9,8 +9,8 @@ interface INarrativeSectionProps {
 }
 
 /** Defines the narrative section of the TR-310 - the officer's account of the collision and the notes explaining an amendment. */
-export const NarrativeSection = ({ binding }: INarrativeSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const NarrativeSection = memo(function NarrativeSection({ binding }: INarrativeSectionProps): React.JSX.Element {
+    const section = useSection<NarrativeSectionModel>(binding);
 
     return (
         <FSection>
@@ -20,4 +20,4 @@ export const NarrativeSection = ({ binding }: INarrativeSectionProps): React.JSX
             </FFormStackPanel>
         </FSection>
     );
-};
+});

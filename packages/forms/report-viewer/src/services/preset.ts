@@ -278,7 +278,7 @@ export class PresetService implements IPresetService {
         }
 
         controller.update({ update: () => kept, reason: { kind: "preset-applied", preset: preset.id } });
-        controllers.getController(IAuditController).recordPresetSkipped(preset.id, plan.skipped);
+        controllers.getController<IAuditController>(IAuditController).recordPresetSkipped(preset.id, plan.skipped);
         // pages it adds take their numbers as any added page does; the banner says if the host can't give them
         await controller.fillNumbers();
 
@@ -365,7 +365,7 @@ export class PresetService implements IPresetService {
         }
 
         await dataManager.deletePreset(id);
-        controllers.getController(IAuditController).recordPresetDeleted(id);
+        controllers.getController<IAuditController>(IAuditController).recordPresetDeleted(id);
     }
 
     async save(controllers: IControllerManager, dataManager: IReportViewerDataManager<any>, { pageCounts, selected, title }: ISaveRequest): Promise<IReportPreset> {
@@ -381,7 +381,7 @@ export class PresetService implements IPresetService {
         const saved: IReportPreset = { data: this.toPresetData(current, selected, pageCounts), id: crypto.randomUUID(), isPersonal: true, title, ...(variant ? { variants: [variant] } : {}) };
 
         await dataManager.writePreset(saved);
-        controllers.getController(IAuditController).recordPresetSaved(saved.id, [...selected, ...pageCounts]);
+        controllers.getController<IAuditController>(IAuditController).recordPresetSaved(saved.id, [...selected, ...pageCounts]);
 
         return saved;
     }

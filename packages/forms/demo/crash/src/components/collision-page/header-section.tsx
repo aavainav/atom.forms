@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { HeaderSectionModel } from "../../models/collision-page/header-section";
 
@@ -9,8 +9,8 @@ interface IHeaderSectionProps {
 }
 
 /** The demo crash report's title and the report number the state assigns. */
-export const HeaderSection = ({ binding }: IHeaderSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const HeaderSection = memo(function HeaderSection({ binding }: IHeaderSectionProps): React.JSX.Element {
+    const section = useSection<HeaderSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -22,4 +22,4 @@ export const HeaderSection = ({ binding }: IHeaderSectionProps): React.JSX.Eleme
             </FFormStackPanel>
         </FSection>
     );
-};
+});

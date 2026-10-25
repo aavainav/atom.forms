@@ -29,7 +29,7 @@ interface IComplaintPageProps {
 export default function ComplaintPage({ binding }: IComplaintPageProps): React.JSX.Element {
     const controllers = useControllerManager();
 
-    const dragAndDropController = controllers.getController(IDragAndDropController);
+    const dragAndDropController = controllers.getController<IDragAndDropController>(IDragAndDropController);
 
     const okTrafficService = useService<IOKTrafficService>(IOKTrafficService);
     const complaintPage = binding.get();

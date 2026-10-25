@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { SecondIntersectionSectionModel } from "../../models/collision-page/second-intersection-section";
 
@@ -9,8 +9,8 @@ interface ISecondIntersectionSectionProps {
 }
 
 /** Defines the second route and second intersection section of the TR-310, recorded when the collision occurred where two routes meet. */
-export const SecondIntersectionSection = ({ binding }: ISecondIntersectionSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const SecondIntersectionSection = memo(function SecondIntersectionSection({ binding }: ISecondIntersectionSectionProps): React.JSX.Element {
+    const section = useSection<SecondIntersectionSectionModel>(binding);
 
     return (
         <FSection>
@@ -23,4 +23,4 @@ export const SecondIntersectionSection = ({ binding }: ISecondIntersectionSectio
             </FFormStackPanel>
         </FSection>
     );
-};
+});

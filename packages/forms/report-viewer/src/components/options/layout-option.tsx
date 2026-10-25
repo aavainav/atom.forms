@@ -1,5 +1,5 @@
 import React from "react";
-import { useControllerManager, useControllers, ILayoutController, FButton, FIcon, FTooltip } from "@forms/core";
+import { useControllerManager, useControllers, ILayoutController, FButton, FIcon, FormLayout, FTooltip } from "@forms/core";
 
 import { IReportViewerOptionProps } from "../../services";
 
@@ -7,13 +7,13 @@ import { IReportViewerOptionProps } from "../../services";
 export const LayoutOption = ({ tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
     const controllers = useControllerManager();
 
-    const layout = useControllers(current => current.getController(ILayoutController).layout);
+    const layout = useControllers<FormLayout>(current => current.getController<ILayoutController>(ILayoutController).layout);
     const isWizard = layout === "wizard";
 
     return (
         // keyed on the layout, since bootstrap reads a tooltip's title once, as it is set up
         <FTooltip key={layout} title={isWizard ? "Switch to paper" : "Switch to the wizard"} placement={tooltipPlacement}>
-            <FButton id="layout-button" variant="light" type="button" onClick={() => controllers.getController(ILayoutController).setLayout(isWizard ? "paper" : "wizard")}>
+            <FButton id="layout-button" variant="light" type="button" onClick={() => controllers.getController<ILayoutController>(ILayoutController).setLayout(isWizard ? "paper" : "wizard")}>
                 <FIcon icon={isWizard ? "file-earmark-text" : "list-ol"} />
             </FButton>
         </FTooltip>

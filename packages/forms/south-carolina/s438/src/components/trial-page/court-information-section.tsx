@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FLabel, FNumberField, FSection, FShowIn, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FLabel, FNumberField, FSection, FShowIn, FTextField } from "@forms/core";
 
 import { TrialCourtInformationSectionModel } from "../../models/trial-page/court-information-section";
 import { s438DateMask } from "../../models/s438-formats";
@@ -10,8 +10,8 @@ interface ITrialCourtInformationSectionProps {
 }
 
 /** Defines the court information section for the trial page of the S438 citation form: the court the case went before, how it was tried, the disposition and the sentence. */
-export default function TrialCourtInformationSection({ binding }: ITrialCourtInformationSectionProps): React.JSX.Element {
-    const section = binding.get();
+export default memo(function TrialCourtInformationSection({ binding }: ITrialCourtInformationSectionProps): React.JSX.Element {
+    const section = useSection<TrialCourtInformationSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -86,4 +86,4 @@ export default function TrialCourtInformationSection({ binding }: ITrialCourtInf
             </FFormStackPanel>
         </FSection>
     );
-}
+});

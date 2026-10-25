@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FLabel, FSection, FShowIn, FTextAreaField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FLabel, FSection, FShowIn, FTextAreaField } from "@forms/core";
 
 import { NarrativeSectionModel } from "../../models/narrative-page/narrative-section";
 
@@ -9,8 +9,8 @@ interface INarrativeSectionProps {
 }
 
 /** The officer's account of the collision. */
-export const NarrativeSection = ({ binding }: INarrativeSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const NarrativeSection = memo(function NarrativeSection({ binding }: INarrativeSectionProps): React.JSX.Element {
+    const section = useSection<NarrativeSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -22,4 +22,4 @@ export const NarrativeSection = ({ binding }: INarrativeSectionProps): React.JSX
             </FFormStackPanel>
         </FSection>
     );
-};
+});

@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { DriverActionsSectionModel } from "../../models/person-page/driver-actions-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IDriverActionsSectionProps {
 }
 
 /** Defines the driver distraction and actions section of the TR-310; the four action boxes share one printed legend. */
-export const DriverActionsSection = ({ binding }: IDriverActionsSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const DriverActionsSection = memo(function DriverActionsSection({ binding }: IDriverActionsSectionProps): React.JSX.Element {
+    const section = useSection<DriverActionsSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const loadDistractionOptions = useCallback(() => tr310Service.getDriverDistractionOptions(), [tr310Service]);
@@ -138,4 +138,4 @@ export const DriverActionsSection = ({ binding }: IDriverActionsSectionProps): R
             </FFormStackPanel>
         </FSection>
     );
-};
+});

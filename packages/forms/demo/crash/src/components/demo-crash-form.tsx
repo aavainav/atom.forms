@@ -1,5 +1,5 @@
 import React from "react";
-import { useControllerManager, useForm, FForm, FPageCollection } from "@forms/core";
+import { useControllerManager, useControllers, FForm, FPageCollection } from "@forms/core";
 
 import { DemoCrashFormModel } from "../models/demo-crash-form";
 import CollisionPage from "./collision-page/collision-page";
@@ -11,11 +11,13 @@ import UnitPage from "./unit-page/unit-page";
 export default function DemoCrashForm(): React.JSX.Element {
     const controllers = useControllerManager();
 
-    const controller = controllers.getFormController<DemoCrashFormModel>();
-    const form = useForm(controller);
+    // only the id: the pages and sections follow their own changes, so the root redraws only for a different form
+    const formId = useControllers<string | undefined>(current => current.getFormController().form.id);
+    // read for its page definitions, which never change for the life of a form
+    const form = controllers.getFormController<DemoCrashFormModel>().form;
 
     return (
-        <FForm id={form.id}>
+        <FForm id={formId}>
             <FPageCollection
                 groups={[
                     { pageDefinition: form.collisionPage, children: (binding) => <CollisionPage binding={binding} /> },

@@ -1,5 +1,5 @@
-import React from "react";
-import { IExternalEditorController, ISectionBinding, FExternalField, FFormStackPanel, FLabel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, IExternalEditorController, ISectionBinding, FExternalField, FFormStackPanel, FLabel, FSection } from "@forms/core";
 
 import { DiagramSectionModel } from "../../models/narrative-page/diagram-section";
 
@@ -11,8 +11,8 @@ interface IDiagramSectionProps {
 }
 
 /** The diagram section of the TR-310: the picture a third-party diagram editor made, which opens that editor while it can be changed. */
-export const DiagramSection = ({ binding, controller }: IDiagramSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const DiagramSection = memo(function DiagramSection({ binding, controller }: IDiagramSectionProps): React.JSX.Element {
+    const section = useSection<DiagramSectionModel>(binding);
 
     return (
         <FSection>
@@ -36,4 +36,4 @@ export const DiagramSection = ({ binding, controller }: IDiagramSectionProps): R
             </div>
         </FSection>
     );
-};
+});

@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { dateMask, zipCodeMask, ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
+import { dateMask, useSection, zipCodeMask, ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { PersonSectionModel } from "../../models/person-page/person-section";
 import { IDemoCrashService } from "../../services";
@@ -11,8 +11,8 @@ interface IPersonSectionProps {
 }
 
 /** The driver or person the page records, and how badly they were hurt. */
-export const PersonSection = ({ binding }: IPersonSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const PersonSection = memo(function PersonSection({ binding }: IPersonSectionProps): React.JSX.Element {
+    const section = useSection<PersonSectionModel>(binding);
     const service = useService<IDemoCrashService>(IDemoCrashService);
 
     const loadInjuryOptions = useCallback(() => service.getInjuryStatusOptions(), [service]);
@@ -34,4 +34,4 @@ export const PersonSection = ({ binding }: IPersonSectionProps): React.JSX.Eleme
             </FFormStackPanel>
         </FSection>
     );
-};
+});

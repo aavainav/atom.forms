@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { OfficerSectionModel } from "../../models/record-page/officer-section";
 import { publicContactOrWarningSccjaNumberMask } from "../../models/public-contact-or-warning-formats";
@@ -10,8 +10,8 @@ interface IOfficerSectionProps {
 }
 
 /** Defines the officer section of the public contact/warning record. */
-export const OfficerSection = ({ binding }: IOfficerSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const OfficerSection = memo(function OfficerSection({ binding }: IOfficerSectionProps): React.JSX.Element {
+    const section = useSection<OfficerSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -22,4 +22,4 @@ export const OfficerSection = ({ binding }: IOfficerSectionProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-};
+});

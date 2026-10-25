@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { IOptionValue, ISectionCollectionBinding, FBorder, OptionFieldModel, StringFieldModel, FFieldControl, FFieldSelect, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import { useSectionCollection, IOptionValue, ISectionCollectionBinding, FBorder, OptionFieldModel, StringFieldModel, FFieldControl, FFieldSelect, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { WitnessSectionModel } from "../../models/collision-page/witness-section";
 import { ITR310Service } from "../../services";
@@ -11,11 +11,11 @@ interface IWitnessSectionProps {
 }
 
 /** The witness and property owner section of the TR-310: a fixed three rows, each its own section instance in a collection. */
-export const WitnessSection = ({ binding }: IWitnessSectionProps): React.JSX.Element => {
+export const WitnessSection = memo(function WitnessSection({ binding }: IWitnessSectionProps): React.JSX.Element {
     const tr310Service = useService<ITR310Service>(ITR310Service);
     const loadStateOptions = useCallback(() => tr310Service.getStateOptions(), [tr310Service]);
 
-    const rows = binding.get().getSections<WitnessSectionModel>().map((_, index) => binding.getSection(index));
+    const rows = useSectionCollection<WitnessSectionModel>(binding).getSections<WitnessSectionModel>().map((_, index) => binding.getSection(index));
     const headerSection = rows[0].get();
 
     return (
@@ -67,4 +67,4 @@ export const WitnessSection = ({ binding }: IWitnessSectionProps): React.JSX.Ele
             })}
         </FSection>
     );
-};
+});

@@ -203,7 +203,7 @@ update (`IFormActivityMap`, declared by the report viewer), so its `fields` come
 
 The save flow lives in the report viewer, above this package, and a dirty→clean transition is ambiguous: starting a
 new form calls `clean()` too. So the report viewer's `IReportViewerService.save` and `.transition` (behind its Save
-button, the workflow buttons and the save path of `NewFormOption`) call `controllers.getController(IAuditController).recordSaved()`
+button, the workflow buttons and the save path of `NewFormOption`) call `controllers.getController<IAuditController>(IAuditController).recordSaved()`
 / `recordSaveFailed()`. **Anything else that saves must go through them, or do the same.** `recordSaved` is called
 **after** the form controller holds the saved form: a record's `form.revision` is read off the form the audit is
 watching, so recording first would stamp the save with the revision from before it.
@@ -235,7 +235,7 @@ watching, so recording first would stamp the save with the revision from before 
   printing is recorded.
 - **The controller registers when its module loads.** `src/index.ts` exports it so importing the package is enough;
   giving this package `"sideEffects": false` would silently break that.
-- **`getController(IAuditController)` throws if no form is loaded**, because `start()` reads the form controller.
+- **`getController<IAuditController>(IAuditController)` throws if no form is loaded**, because `start()` reads the form controller.
 - **`useAuditRecorder` attaches under a fixed key**, so calling it more than once for a manager forwards each record once.
 - **`by` is only as good as what the host says.** The viewer stamps it from `settings.user` on the client, so a host that
   needs it trusted must check it on the way in.

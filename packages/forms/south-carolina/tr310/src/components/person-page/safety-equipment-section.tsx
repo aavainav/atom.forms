@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { SafetyEquipmentSectionModel } from "../../models/person-page/safety-equipment-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface ISafetyEquipmentSectionProps {
 }
 
 /** Defines the safety equipment section of the TR-310; every box takes the same yes/no/unknown/not-applicable answer, so one legend serves all six. */
-export const SafetyEquipmentSection = ({ binding }: ISafetyEquipmentSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const SafetyEquipmentSection = memo(function SafetyEquipmentSection({ binding }: ISafetyEquipmentSectionProps): React.JSX.Element {
+    const section = useSection<SafetyEquipmentSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const load = useCallback(() => tr310Service.getSafetyEquipmentUseOptions(), [tr310Service]);
@@ -68,4 +68,4 @@ export const SafetyEquipmentSection = ({ binding }: ISafetyEquipmentSectionProps
             </FBorder>
         </FSection>
     );
-};
+});

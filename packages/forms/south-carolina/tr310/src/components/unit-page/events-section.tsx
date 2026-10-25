@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { EventsSectionModel } from "../../models/unit-page/events-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IEventsSectionProps {
 }
 
 /** Defines the most harmful event and sequence of events section of the TR-310 unit page; all five boxes share one printed legend. */
-export const EventsSection = ({ binding }: IEventsSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const EventsSection = memo(function EventsSection({ binding }: IEventsSectionProps): React.JSX.Element {
+    const section = useSection<EventsSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const load = useCallback(() => tr310Service.getSequenceOfEventsOptions(), [tr310Service]);
@@ -123,4 +123,4 @@ export const EventsSection = ({ binding }: IEventsSectionProps): React.JSX.Eleme
             </FBorder>
         </FSection>
     );
-};
+});

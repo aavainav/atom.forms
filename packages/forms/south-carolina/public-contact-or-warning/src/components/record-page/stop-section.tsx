@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { StopSectionModel } from "../../models/record-page/stop-section";
 import { IPublicContactOrWarningService } from "../../services";
@@ -11,8 +11,8 @@ interface IStopSectionProps {
 }
 
 /** Defines the stop section (CTY/Date/Time/CAD Call Number) of the public contact/warning record. */
-export const StopSection = ({ binding }: IStopSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const StopSection = memo(function StopSection({ binding }: IStopSectionProps): React.JSX.Element {
+    const section = useSection<StopSectionModel>(binding);
     const publicContactOrWarningService = useService<IPublicContactOrWarningService>(IPublicContactOrWarningService);
 
     const loadCountyOptions = useCallback(() => publicContactOrWarningService.getCountyOptions(), [publicContactOrWarningService]);
@@ -35,4 +35,4 @@ export const StopSection = ({ binding }: IStopSectionProps): React.JSX.Element =
             </FFormStackPanel>
         </FSection>
     );
-};
+});

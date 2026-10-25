@@ -1,14 +1,29 @@
 import { act, createElement } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext, PageCollection, SectionDefinition, SectionModel } from "@forms/core";
 
 import S438Form from "../../src/components/s438-citation-form";
+import { FrontPageModel } from "../../src/models/front-page/front-page";
 import { S438FormModel } from "../../src/models/s438-form";
 import { IS438CitationService, S438CitationService } from "../../src/services";
 import { createForm, createTrialForm } from "../fixtures/form";
 import { getFieldIds } from "../fixtures/mount";
+
+/** How many times each text box has been drawn, by its field's name. */
+const boxRenders = vi.hoisted(() => new Map<string, number>());
+
+// each text box counted as it is drawn, so a test can tell which sections an edit redrew
+vi.mock("@forms/core", async importOriginal => {
+    const core = await importOriginal<typeof import("@forms/core")>();
+    const FTextField: typeof core.FTextField = props => {
+        boxRenders.set(props.field.name, (boxRenders.get(props.field.name) ?? 0) + 1);
+        return createElement(core.FTextField, props);
+    };
+
+    return { ...core, FTextField };
+});
 
 /** Mounts the whole form over a real form controller holding the form given. */
 function mount(form: S438FormModel) {
@@ -37,6 +52,21 @@ function isDrawn(pages: PageCollection): boolean {
 }
 
 describe("S438Form", () => {
+    /** Each section follows its own data, so typing in one leaves the rest of the page as it was drawn. */
+    it("redraws only the section an edit is made in", async () => {
+        const { controller } = mount(await createForm());
+        const form = controller.form;
+        const page = form.getFrontPageCollection().getFirstPage<FrontPageModel>();
+        const violator = page.getViolatorSection();
+        const drawn = (name: string) => boxRenders.get(name) ?? 0;
+        const before = { firstName: drawn(violator.getFirstName().name), officer: drawn(page.getArrestingOfficerSection().getOfficerName().name) };
+
+        act(() => controller.getPageBinding(form.frontPage, page.id!).getSection(page.violatorSection).setValue(violator.firstName, "Dana"));
+
+        expect(drawn(violator.getFirstName().name)).toBeGreaterThan(before.firstName);
+        expect(drawn(page.getArrestingOfficerSection().getOfficerName().name)).toBe(before.officer);
+    });
+
     it("lays a court citation out as its front page and then its notice page", async () => {
         const form = await createForm();
         const { tabs } = mount(form);

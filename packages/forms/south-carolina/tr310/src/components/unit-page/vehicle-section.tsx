@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { IOptionValue, ISectionBinding, FFieldControl, FFieldSelect, FFormStackPanel, FSection, FSelectField, FTextField, setOptionWithDependents } from "@forms/core";
+import { useSection, IOptionValue, ISectionBinding, FFieldControl, FFieldSelect, FFormStackPanel, FSection, FSelectField, FTextField, setOptionWithDependents } from "@forms/core";
 
 import { VehicleSectionModel } from "../../models/unit-page/vehicle-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IVehicleSectionProps {
 }
 
 /** Defines the vehicle section of the TR-310 unit page - the plate, the VIN, and how badly the vehicle was damaged. */
-export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const VehicleSection = memo(function VehicleSection({ binding }: IVehicleSectionProps): React.JSX.Element {
+    const section = useSection<VehicleSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const state = section.getState();
@@ -115,4 +115,4 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-};
+});

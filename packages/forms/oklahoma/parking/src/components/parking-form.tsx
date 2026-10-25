@@ -11,7 +11,7 @@ export default function OKParkingForm(): React.JSX.Element {
     const controllers = useControllerManager();
 
     const controller = controllers.getFormController<OKParkingFormModel>();
-    const form = useForm(controller);
+    const form = useForm<OKParkingFormModel>(controller);
 
     return (
         <FForm id={form.id}>

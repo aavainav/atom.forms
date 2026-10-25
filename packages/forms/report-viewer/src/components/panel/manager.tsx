@@ -47,8 +47,8 @@ export default function PanelManager({ catalogItem, dataManager, onError, option
     const violationSelectorService = useService<IViolationSelectorService>(IViolationSelectorService);
 
     // which panel is open is the form's, so a session snapshot can keep it
-    const panel = controllers.getController(IPanelController);
-    const openPanel = useControllers(current => current.getController(IPanelController).open);
+    const panel = controllers.getController<IPanelController>(IPanelController);
+    const openPanel = useControllers<PanelId | undefined>(current => current.getController<IPanelController>(IPanelController).open);
     const [issues, setIssues] = useState<ReadonlyArray<IRuleIssue>>([]);
 
     // a panel is offered exactly where its option is; validation has none and opens only on issues

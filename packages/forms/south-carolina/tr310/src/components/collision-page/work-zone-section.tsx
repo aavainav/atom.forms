@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { WorkZoneSectionModel } from "../../models/collision-page/work-zone-section";
 import { ITR310Service } from "../../services";
@@ -14,8 +14,8 @@ interface IWorkZoneSectionProps {
 const yes = "1";
 
 /** The work zone section of the TR-310. Detail boxes stay shut until the collision is recorded as work-zone related, so one that happened nowhere near a work zone never offers boxes it has no answer for; the rules ask for them on the same condition. */
-export const WorkZoneSection = ({ binding }: IWorkZoneSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZoneSectionProps): React.JSX.Element {
+    const section = useSection<WorkZoneSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const related = section.getRelated();
@@ -162,4 +162,4 @@ export const WorkZoneSection = ({ binding }: IWorkZoneSectionProps): React.JSX.E
             </FFormStackPanel>
         </FSection>
     );
-};
+});

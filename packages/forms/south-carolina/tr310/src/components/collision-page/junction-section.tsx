@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { JunctionSectionModel } from "../../models/collision-page/junction-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IJunctionSectionProps {
 }
 
 /** Defines the junction section of the TR-310 - the collision's relation to a junction, the contributing roadway factors, and whether a school bus was involved. */
-export const JunctionSection = ({ binding }: IJunctionSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const JunctionSection = memo(function JunctionSection({ binding }: IJunctionSectionProps): React.JSX.Element {
+    const section = useSection<JunctionSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const loadRelationOptions = useCallback(() => tr310Service.getRelationToJunctionOptions(), [tr310Service]);
@@ -142,4 +142,4 @@ export const JunctionSection = ({ binding }: IJunctionSectionProps): React.JSX.E
             </FBorder>
         </FSection>
     );
-};
+});

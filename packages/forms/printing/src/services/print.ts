@@ -94,7 +94,7 @@ export class PrintService implements IPrintService, IPrintRegistrationService {
 
         this.validateProfile(catalogItem, profile);
 
-        const printController = controllers.getController(IPrintController);
+        const printController = controllers.getController<IPrintController>(IPrintController);
         const formController = controllers.getFormController();
 
         const originalForm = formController.form.mode === "viewable" ? undefined : formController.form;

@@ -19,7 +19,7 @@ interface IFieldMarkerProps extends IReviewLayerProps {
 const FieldMarker = ({ fieldId, showModal }: IFieldMarkerProps): React.JSX.Element | null => {
     const controllers = useControllerManager();
 
-    const review = controllers.getController(IReviewController);
+    const review = controllers.getController<IReviewController>(IReviewController);
     const control = getFieldControl(fieldId);
     const target = review.locateField(fieldId);
     const comments = review.getFieldComments(fieldId);
@@ -45,10 +45,10 @@ const FieldMarker = ({ fieldId, showModal }: IFieldMarkerProps): React.JSX.Eleme
 export const ReviewLayer = ({ showModal }: IReviewLayerProps): React.JSX.Element | null => {
     const controllers = useControllerManager();
 
-    const review = controllers.getController(IReviewController);
+    const review = controllers.getController<IReviewController>(IReviewController);
     const locator = controllers.getFormController().locator;
-    const activePageId = useActivePageId(controllers.getController(INavigationController));
-    const printState = usePrintState(controllers.getController(IPrintController));
+    const activePageId = useActivePageId(controllers.getController<INavigationController>(INavigationController));
+    const printState = usePrintState(controllers.getController<IPrintController>(IPrintController));
 
     // redraws as the comments change and as whether one can be added changes
     useReviewComments(review);

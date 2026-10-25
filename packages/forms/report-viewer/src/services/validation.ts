@@ -44,7 +44,7 @@ export class ValidationService implements IValidationService {
         const issueCollection = this.check(controllers);
 
         // the wizard says it under each box and on its review, so the panel is left for whoever opens it
-        if (controllers.getController(ILayoutController).layout !== "wizard") {
+        if (controllers.getController<ILayoutController>(ILayoutController).layout !== "wizard") {
             this.showIssues(issueCollection.getIssues());
         }
 

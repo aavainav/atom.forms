@@ -1,5 +1,5 @@
-import React from "react";
-import { zipCodeMask, ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FLabel, FNumberField, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, zipCodeMask, ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FLabel, FNumberField, FSection, FTextField } from "@forms/core";
 
 import { ViolatorSectionModel } from "../../models/front-page/violator-section";
 import { s438DateMask } from "../../models/s438-formats";
@@ -10,8 +10,8 @@ interface IViolatorSectionProps {
 }
 
 /** Defines the violator section for the front page of the S438 citation form. */
-export default function ViolatorSection({ binding }: IViolatorSectionProps): React.JSX.Element {
-    const section = binding.get();
+export default memo(function ViolatorSection({ binding }: IViolatorSectionProps): React.JSX.Element {
+    const section = useSection<ViolatorSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -51,4 +51,4 @@ export default function ViolatorSection({ binding }: IViolatorSectionProps): Rea
             </FFormStackPanel>
         </FSection>
     );
-}
+});

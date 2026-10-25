@@ -17,7 +17,7 @@ interface IReviewContentsProps {
 export const ReviewContents = ({ showModal, onClose }: IReviewContentsProps): React.JSX.Element => {
     const controllers = useControllerManager();
 
-    const review = controllers.getController(IReviewController);
+    const review = controllers.getController<IReviewController>(IReviewController);
     const comments = useReviewComments(review);
     const canComment = useCanComment();
 

@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { OccupantSectionModel } from "../../models/person-page/occupant-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IOccupantSectionProps {
 }
 
 /** Defines the occupant section of the TR-310 - where the person sat, whether they were ejected, and what restrained them. */
-export const OccupantSection = ({ binding }: IOccupantSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const OccupantSection = memo(function OccupantSection({ binding }: IOccupantSectionProps): React.JSX.Element {
+    const section = useSection<OccupantSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const loadEjectionOptions = useCallback(() => tr310Service.getEjectionOptions(), [tr310Service]);
@@ -173,4 +173,4 @@ export const OccupantSection = ({ binding }: IOccupantSectionProps): React.JSX.E
             </FFormStackPanel>
         </FSection>
     );
-};
+});

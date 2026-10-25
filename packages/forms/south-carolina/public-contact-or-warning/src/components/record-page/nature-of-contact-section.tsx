@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FCheckboxField, FFormStackPanel, FSection, FShowIn, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FCheckboxField, FFormStackPanel, FSection, FShowIn, FTextField } from "@forms/core";
 
 import { NatureOfContactSectionModel } from "../../models/record-page/nature-of-contact-section";
 
@@ -9,8 +9,8 @@ interface INatureOfContactSectionProps {
 }
 
 /** Defines the "Nature of Contact" section (check only one) of the public contact/warning record. */
-export const NatureOfContactSection = ({ binding }: INatureOfContactSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const NatureOfContactSection = memo(function NatureOfContactSection({ binding }: INatureOfContactSectionProps): React.JSX.Element {
+    const section = useSection<NatureOfContactSectionModel>(binding);
     const speeding = section.getSpeeding();
     const contactOnly = section.getContactOnly();
     const improperLaneUse = section.getImproperLaneUse();
@@ -108,4 +108,4 @@ export const NatureOfContactSection = ({ binding }: INatureOfContactSectionProps
             </FFormStackPanel>
         </FSection>
     );
-};
+});

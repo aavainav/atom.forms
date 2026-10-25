@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { setOptionWithDependents, ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FNumberField, FSection, FSelectField, FTextField } from "@forms/core";
+import { setOptionWithDependents, useSection, ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FNumberField, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { VehicleSectionModel } from "../../models/record-page/vehicle-section";
 import { IPublicContactOrWarningService } from "../../services";
@@ -11,8 +11,8 @@ interface IVehicleSectionProps {
 }
 
 /** Defines the vehicle section of the public contact/warning record. */
-export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const VehicleSection = memo(function VehicleSection({ binding }: IVehicleSectionProps): React.JSX.Element {
+    const section = useSection<VehicleSectionModel>(binding);
     const publicContactOrWarningService = useService<IPublicContactOrWarningService>(IPublicContactOrWarningService);
     const model = section.getModel();
 
@@ -62,4 +62,4 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-};
+});

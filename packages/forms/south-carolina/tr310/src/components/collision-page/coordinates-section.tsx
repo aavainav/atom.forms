@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { CoordinatesSectionModel } from "../../models/collision-page/coordinates-section";
 import { tr310LatitudeMask, tr310LongitudeMask } from "../../models/tr310-formats";
@@ -10,8 +10,8 @@ interface ICoordinatesSectionProps {
 }
 
 /** Defines the GPS coordinates section of the TR-310. The bounds printed beside the boxes are South Carolina's, and the rules enforce them. */
-export const CoordinatesSection = ({ binding }: ICoordinatesSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const CoordinatesSection = memo(function CoordinatesSection({ binding }: ICoordinatesSectionProps): React.JSX.Element {
+    const section = useSection<CoordinatesSectionModel>(binding);
 
     return (
         <FSection>
@@ -32,4 +32,4 @@ export const CoordinatesSection = ({ binding }: ICoordinatesSectionProps): React
             </FFormStackPanel>
         </FSection>
     );
-};
+});

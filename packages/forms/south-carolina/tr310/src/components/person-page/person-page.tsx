@@ -26,7 +26,7 @@ interface IPersonPageProps {
 /** Defines one person page of the TR-310, recording a driver or a non-motorist and the passengers riding with them. */
 export default function PersonPage({ binding }: IPersonPageProps): React.JSX.Element {
     const controllers = useControllerManager();
-    const dragAndDropController = controllers.getController(IDragAndDropController);
+    const dragAndDropController = controllers.getController<IDragAndDropController>(IDragAndDropController);
 
     const tr310Service = useService<ITR310Service>(ITR310Service);
     const page = binding.get();

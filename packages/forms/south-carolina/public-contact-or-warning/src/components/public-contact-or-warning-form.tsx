@@ -1,5 +1,5 @@
 import React from "react";
-import { useControllerManager, useForm, FForm, FPageCollection } from "@forms/core";
+import { useControllerManager, useControllers, FForm, FPageCollection } from "@forms/core";
 
 import { PublicContactOrWarningFormModel } from "../models/public-contact-or-warning-form";
 import RecordPage from "./record-page/record-page";
@@ -8,11 +8,13 @@ import RecordPage from "./record-page/record-page";
 export default function PublicContactOrWarningForm(): React.JSX.Element {
     const controllers = useControllerManager();
 
-    const controller = controllers.getFormController<PublicContactOrWarningFormModel>();
-    const form = useForm(controller);
+    // only the id: the pages and sections follow their own changes, so the root redraws only for a different form
+    const formId = useControllers<string | undefined>(current => current.getFormController().form.id);
+    // read for its page definitions, which never change for the life of a form
+    const form = controllers.getFormController<PublicContactOrWarningFormModel>().form;
 
     return (
-        <FForm id={form.id}>
+        <FForm id={formId}>
             <FPageCollection
                 groups={[
                     {

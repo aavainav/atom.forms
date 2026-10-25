@@ -17,7 +17,7 @@ export const ReportDataOption = ({ title, tooltipPlacement }: IReportViewerOptio
     const copy = async (tab: IReportDataTab): Promise<void> => {
         try {
             await navigator.clipboard.writeText(tab.json);
-            controllers.getController(IAuditController).recordDataCopied(tab.id);
+            controllers.getController<IAuditController>(IAuditController).recordDataCopied(tab.id);
             notificationService.showNotification({ type: "success", message: `${tab.title} copied.` });
         }
         catch (error) {
@@ -48,7 +48,7 @@ export const ReportDataOption = ({ title, tooltipPlacement }: IReportViewerOptio
         modalService.showModal({
             title: "Report data",
             content: ReportDataDialog,
-            contentProps: { tabs, onChange: (tab: IReportDataTab) => { active = tab; controllers.getController(IAuditController).recordDataViewed(tab.id); } },
+            contentProps: { tabs, onChange: (tab: IReportDataTab) => { active = tab; controllers.getController<IAuditController>(IAuditController).recordDataViewed(tab.id); } },
             size: "xl",
             close: { invoke: async () => ({ result: true }) },
             actions: [
@@ -65,7 +65,7 @@ export const ReportDataOption = ({ title, tooltipPlacement }: IReportViewerOptio
         });
 
         // the dialog opens on the first tab
-        controllers.getController(IAuditController).recordDataViewed(tabs[0].id);
+        controllers.getController<IAuditController>(IAuditController).recordDataViewed(tabs[0].id);
     };
 
     return (

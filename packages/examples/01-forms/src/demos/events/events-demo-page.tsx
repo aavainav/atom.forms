@@ -83,7 +83,7 @@ export default function EventsDemoPage(): React.JSX.Element {
 
     // the controllers: whole-form events, what each change was, and the controllers that make them up
     useEffect(() => {
-        const dragAndDrop = controllers.getController(IDragAndDropController);
+        const dragAndDrop = controllers.getController<IDragAndDropController>(IDragAndDropController);
         // opened and closed are the page being put away and brought back, as switching tabs or the back-forward cache do
         const listeners: Array<IEventListener> = [
             controllers.onOpened(() => log("Controller", "onOpened")),
@@ -122,7 +122,7 @@ export default function EventsDemoPage(): React.JSX.Element {
 
         const listeners: Array<IEventListener> = [
             component.onPreferencesChanged(preferences => log("Component", "onPreferencesChanged", preferences)),
-            controllers.getController(IAuditController).onRecord(record => log("Controller", "audit: onRecord", record))
+            controllers.getController<IAuditController>(IAuditController).onRecord(record => log("Controller", "audit: onRecord", record))
         ];
 
         return () => listeners.forEach(listener => listener.remove());
@@ -156,7 +156,7 @@ export default function EventsDemoPage(): React.JSX.Element {
                 </ul>
                 <div className="d-flex mb-3" style={{ gap: ".5rem" }}>
                     {people.map(item => (
-                        <FDraggableItem key={item.id} controller={controllers.getController(IDragAndDropController)} itemData={item}>
+                        <FDraggableItem key={item.id} controller={controllers.getController<IDragAndDropController>(IDragAndDropController)} itemData={item}>
                             <div className="card p-2 small" style={{ cursor: "grab" }}>Drag {"firstName" in item.data ? item.data.firstName : item.id}</div>
                         </FDraggableItem>
                     ))}

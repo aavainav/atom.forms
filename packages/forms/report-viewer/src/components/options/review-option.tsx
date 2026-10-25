@@ -11,7 +11,7 @@ export const ReviewOption = ({ title, tooltipPlacement }: IReportViewerOptionPro
     const controllers = useControllerManager();
 
     const reviewService = useService<IReviewService>(IReviewService);
-    const review = controllers.getController(IReviewController);
+    const review = controllers.getController<IReviewController>(IReviewController);
 
     // the badge carries how many comments are still open, so it redraws as they are added and resolved
     useReviewComments(review);

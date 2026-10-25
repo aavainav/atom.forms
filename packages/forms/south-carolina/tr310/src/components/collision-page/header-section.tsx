@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { HeaderSectionModel } from "../../models/collision-page/header-section";
 
@@ -9,8 +9,8 @@ interface IHeaderSectionProps {
 }
 
 /** Defines the header of the TR-310, carrying the page numbering, the report number, and the times the report records. */
-export const HeaderSection = ({ binding }: IHeaderSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const HeaderSection = memo(function HeaderSection({ binding }: IHeaderSectionProps): React.JSX.Element {
+    const section = useSection<HeaderSectionModel>(binding);
 
     return (
         <FSection>
@@ -34,4 +34,4 @@ export const HeaderSection = ({ binding }: IHeaderSectionProps): React.JSX.Eleme
             </FFormStackPanel>
         </FSection>
     );
-};
+});

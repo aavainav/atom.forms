@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { TrialViolationLocationSectionModel } from "../../models/trial-page/violation-location-section";
 import { s438LatitudeMask, s438LongitudeMask } from "../../models/s438-formats";
@@ -10,8 +10,8 @@ interface ITrialViolationLocationSectionProps {
 }
 
 /** Defines the violation location section for the trial page of the S438 citation form. */
-export default function TrialViolationLocationSection({ binding }: ITrialViolationLocationSectionProps): React.JSX.Element {
-    const section = binding.get();
+export default memo(function TrialViolationLocationSection({ binding }: ITrialViolationLocationSectionProps): React.JSX.Element {
+    const section = useSection<TrialViolationLocationSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -26,4 +26,4 @@ export default function TrialViolationLocationSection({ binding }: ITrialViolati
             </FFormStackPanel>
         </FSection>
     );
-}
+});

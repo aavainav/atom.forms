@@ -20,7 +20,7 @@ interface IDetailPageProps {
 export default function DetailPage({ binding }: IDetailPageProps): React.JSX.Element {
     const controllers = useControllerManager();
 
-    const dragAndDropController = controllers.getController(IDragAndDropController);
+    const dragAndDropController = controllers.getController<IDragAndDropController>(IDragAndDropController);
 
     const okParkingService = useService<IOKParkingService>(IOKParkingService);
     const detailPage = binding.get();

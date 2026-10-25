@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { IOptionValue, ISectionBinding, FBorder, FFieldCheckbox, FFieldControl, FFieldSelect, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, IOptionValue, ISectionBinding, FBorder, FFieldCheckbox, FFieldControl, FFieldSelect, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { CollisionSectionModel } from "../../models/collision-page/collision-section";
 import { tr310TimeMask } from "../../models/tr310-formats";
@@ -12,8 +12,8 @@ interface ICollisionSectionProps {
 }
 
 /** Defines the collision section of the TR-310 - when and where the collision happened, and the three questions asked about it. */
-export const CollisionSection = ({ binding }: ICollisionSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const CollisionSection = memo(function CollisionSection({ binding }: ICollisionSectionProps): React.JSX.Element {
+    const section = useSection<CollisionSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const county = section.getCounty();
@@ -82,4 +82,4 @@ export const CollisionSection = ({ binding }: ICollisionSectionProps): React.JSX
             </FFormStackPanel>
         </FSection>
     );
-};
+});

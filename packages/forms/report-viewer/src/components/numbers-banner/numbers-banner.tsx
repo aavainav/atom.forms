@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useControllerManager, useForm, FBanner, FButton } from "@forms/core";
+import { useControllerManager, useForm, FBanner, FButton, FormModel } from "@forms/core";
 
 import { IReportViewerDataManager } from "../../services";
 
@@ -15,7 +15,7 @@ export default function NumbersBanner({ dataManager, onError }: INumbersBannerPr
     const controllers = useControllerManager();
 
     const formController = controllers.getFormController();
-    const form = useForm(formController);
+    const form = useForm<FormModel<any>>(formController);
     const [isTrying, setIsTrying] = useState(false);
     const unassigned = form.getUnassignedNumbers();
 

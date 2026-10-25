@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSelectField, FShowIn } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSelectField, FShowIn } from "@forms/core";
 
 import { ConditionsSectionModel } from "../../models/collision-page/conditions-section";
 import { IDemoCrashService } from "../../services";
@@ -11,8 +11,8 @@ interface IConditionsSectionProps {
 }
 
 /** The light and the weather at the time of the collision. */
-export const ConditionsSection = ({ binding }: IConditionsSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const ConditionsSection = memo(function ConditionsSection({ binding }: IConditionsSectionProps): React.JSX.Element {
+    const section = useSection<ConditionsSectionModel>(binding);
     const service = useService<IDemoCrashService>(IDemoCrashService);
 
     const loadLightOptions = useCallback(() => service.getLightConditionOptions(), [service]);
@@ -32,4 +32,4 @@ export const ConditionsSection = ({ binding }: IConditionsSectionProps): React.J
             </FFormStackPanel>
         </FSection>
     );
-};
+});

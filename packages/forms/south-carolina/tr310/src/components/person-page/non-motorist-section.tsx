@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { NonMotoristSectionModel } from "../../models/person-page/non-motorist-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface INonMotoristSectionProps {
 }
 
 /** Defines the non-motorist section of the TR-310, which stands in for the driver fields when the page records one. */
-export const NonMotoristSection = ({ binding }: INonMotoristSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const NonMotoristSection = memo(function NonMotoristSection({ binding }: INonMotoristSectionProps): React.JSX.Element {
+    const section = useSection<NonMotoristSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const loadUnitTypeOptions = useCallback(() => tr310Service.getNonMotoristUnitTypeOptions(), [tr310Service]);
@@ -81,4 +81,4 @@ export const NonMotoristSection = ({ binding }: INonMotoristSectionProps): React
             </FFormStackPanel>
         </FSection>
     );
-};
+});

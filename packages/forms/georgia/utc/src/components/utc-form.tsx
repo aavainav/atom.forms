@@ -10,7 +10,7 @@ export default function GAUTCForm(): React.JSX.Element {
     const controllers = useControllerManager();
 
     const controller = controllers.getFormController<GAUTCFormModel>();
-    const form = useForm(controller);
+    const form = useForm<GAUTCFormModel>(controller);
 
     return (
         <FForm id={form.id}>

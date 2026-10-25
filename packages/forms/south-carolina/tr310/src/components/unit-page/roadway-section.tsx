@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { RoadwaySectionModel } from "../../models/unit-page/roadway-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IRoadwaySectionProps {
 }
 
 /** Defines the roadway section of the TR-310 unit page - the grade and alignment, what the vehicle was doing, the traffic control devices, and the vehicle's own contributing circumstances. */
-export const RoadwaySection = ({ binding }: IRoadwaySectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const RoadwaySection = memo(function RoadwaySection({ binding }: IRoadwaySectionProps): React.JSX.Element {
+    const section = useSection<RoadwaySectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const loadGradeOptions = useCallback(() => tr310Service.getRoadwayGradeOptions(), [tr310Service]);
@@ -222,4 +222,4 @@ export const RoadwaySection = ({ binding }: IRoadwaySectionProps): React.JSX.Ele
             </FBorder>
         </FSection>
     );
-};
+});

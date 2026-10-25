@@ -1,12 +1,13 @@
 import React from "react";
 
-import { ILayoutController, WizardStep } from "../../controllers/layout-controller";
+import { ILayoutController, IWizardAddEntry, IWizardInstancePosition, WizardStep } from "../../controllers/layout-controller";
 import { useControllerManager } from "../../hooks/use-controller-manager";
 import { useControllers } from "../../hooks/use-controllers";
 import { useForm } from "../../hooks/use-form";
-import { PageChangeBlocker } from "../../models/form";
+import { FormModel, PageChangeBlocker } from "../../models/form";
 import { SectionCollectionDefinition } from "../../models/section-collection-definition";
 import { IRuleIssue } from "../../validation/rule-issue";
+import { RuleIssueCollection } from "../../validation/rule-issue-collection";
 
 import { FButton } from "../button";
 import { describePageChangeFailure, pageChangeReasons } from "../page/page";
@@ -35,18 +36,18 @@ export default function FWizard({ renderPage }: IFWizardProps): React.JSX.Elemen
     const controllers = useControllerManager();
 
     const formController = controllers.getFormController();
-    const layout = controllers.getController(ILayoutController);
+    const layout = controllers.getController<ILayoutController>(ILayoutController);
 
-    const addEntry = useControllers(current => current.getController(ILayoutController).addEntry);
-    const focusFieldId = useControllers(current => current.getController(ILayoutController).focusFieldId);
-    const form = useForm(formController);
-    const instance = useControllers(current => current.getController(ILayoutController).instance);
-    const isFromReview = useControllers(current => current.getController(ILayoutController).isFromReview);
-    const issues = useControllers(current => current.getRulesController().getIssueCollection());
-    const reviewCards = useControllers(current => current.getController(ILayoutController).reviewCards);
-    const rowIndex = useControllers(current => current.getController(ILayoutController).rowIndex);
-    const stepIndex = useControllers(current => current.getController(ILayoutController).stepIndex);
-    const steps = useControllers(current => current.getController(ILayoutController).getSteps(), sameSteps);
+    const addEntry = useControllers<IWizardAddEntry | undefined>(current => current.getController<ILayoutController>(ILayoutController).addEntry);
+    const focusFieldId = useControllers<string | undefined>(current => current.getController<ILayoutController>(ILayoutController).focusFieldId);
+    const form = useForm<FormModel<any>>(formController);
+    const instance = useControllers<IWizardInstancePosition | undefined>(current => current.getController<ILayoutController>(ILayoutController).instance);
+    const isFromReview = useControllers<boolean>(current => current.getController<ILayoutController>(ILayoutController).isFromReview);
+    const issues = useControllers<RuleIssueCollection>(current => current.getRulesController().getIssueCollection());
+    const reviewCards = useControllers<ReadonlyMap<string, boolean>>(current => current.getController<ILayoutController>(ILayoutController).reviewCards);
+    const rowIndex = useControllers<number>(current => current.getController<ILayoutController>(ILayoutController).rowIndex);
+    const stepIndex = useControllers<number>(current => current.getController<ILayoutController>(ILayoutController).stepIndex);
+    const steps = useControllers<Array<WizardStep>>(current => current.getController<ILayoutController>(ILayoutController).getSteps(), sameSteps);
 
     const index = Math.min(stepIndex, steps.length - 1);
     const step = steps[index];

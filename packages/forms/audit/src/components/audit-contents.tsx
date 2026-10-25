@@ -75,7 +75,7 @@ const AuditFields = ({ fields }: IAuditFieldsProps): React.JSX.Element => fields
 /** The report's history as a person reads it: newest first, by day, filtered by category. Whoever mounts it supplies the off-canvas around it. */
 export function AuditContents({ onClose }: IAuditContentsProps): React.JSX.Element {
     const descriptionService = useService<IAuditDescriptionService>(IAuditDescriptionService);
-    const history = useControllers(current => current.getController(IAuditController).history);
+    const history = useControllers<ReadonlyArray<AuditRecord>>(current => current.getController<IAuditController>(IAuditController).history);
     const [shown, setShown] = useState<ReadonlySet<AuditCategory>>(() => new Set(categoryOptions.filter(option => option.isShown).map(option => option.category)));
 
     // described once per change to the history; diagnostic records are for troubleshooting, not for a person reading the report

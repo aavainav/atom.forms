@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FNumberField, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FNumberField, FSection, FTextField } from "@forms/core";
 
 import { TrialVehicleSectionModel } from "../../models/trial-page/vehicle-section";
 
@@ -9,8 +9,8 @@ interface ITrialVehicleSectionProps {
 }
 
 /** Defines the vehicle section for the trial page of the S438 citation form. */
-export default function TrialVehicleSection({ binding }: ITrialVehicleSectionProps): React.JSX.Element {
-    const section = binding.get();
+export default memo(function TrialVehicleSection({ binding }: ITrialVehicleSectionProps): React.JSX.Element {
+    const section = useSection<TrialVehicleSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -33,4 +33,4 @@ export default function TrialVehicleSection({ binding }: ITrialVehicleSectionPro
             </FBorder>
         </FSection>
     );
-}
+});

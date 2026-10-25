@@ -7,12 +7,12 @@ import { IReportViewerOptionProps } from "../../services";
 export const DictationOption = ({ title, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
     const controllers = useControllerManager();
 
-    const isListening = useControllers(current => current.getController(IDictationController).isListening);
+    const isListening = useControllers<boolean>(current => current.getController<IDictationController>(IDictationController).isListening);
 
     return (
         // keyed on what it says, so the tooltip follows the state
         <FTooltip key={isListening ? "stop" : "start"} title={isListening ? "Stop dictating" : title} placement={tooltipPlacement}>
-            <FButton id="dictation-button" variant={isListening ? "danger" : "light"} type="button" onClick={() => controllers.getController(IDictationController).toggleListening()}>
+            <FButton id="dictation-button" variant={isListening ? "danger" : "light"} type="button" onClick={() => controllers.getController<IDictationController>(IDictationController).toggleListening()}>
                 <FIcon icon={isListening ? "mic-fill" : "mic"} />
             </FButton>
         </FTooltip>

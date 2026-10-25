@@ -24,7 +24,7 @@ export const ViolationsOption = ({ catalogItem, title, tooltipPlacement }: IViol
     const binding = violationService.getBinding(catalogItem);
 
     // only whether it is closed, so the button follows the form closing (on being issued, say) and not every edit
-    const isClosed = useControllers(current => !!binding && isViolationsClosed(current.getFormController().form, binding));
+    const isClosed = useControllers<boolean>(current => !!binding && isViolationsClosed(current.getFormController().form, binding));
 
     return (
         <FTooltip title={title} placement={tooltipPlacement}>

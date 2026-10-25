@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { TrialFooterSectionModel } from "../../models/trial-page/footer-section";
 
@@ -9,8 +9,8 @@ interface ITrialFooterSectionProps {
 }
 
 /** Defines the footer section for the trial page of the S438 citation form: which copy this is, and the ticket number. */
-export default function TrialFooterSection({ binding }: ITrialFooterSectionProps): React.JSX.Element {
-    const section = binding.get();
+export default memo(function TrialFooterSection({ binding }: ITrialFooterSectionProps): React.JSX.Element {
+    const section = useSection<TrialFooterSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -23,4 +23,4 @@ export default function TrialFooterSection({ binding }: ITrialFooterSectionProps
             </FFormStackPanel>
         </FSection>
     );
-}
+});

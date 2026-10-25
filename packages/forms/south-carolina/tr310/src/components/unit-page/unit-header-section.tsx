@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { UnitHeaderSectionModel } from "../../models/unit-page/unit-header-section";
 
@@ -9,8 +9,8 @@ interface IUnitHeaderSectionProps {
 }
 
 /** Defines the unit page's header, identifying which unit the page records. */
-export const UnitHeaderSection = ({ binding }: IUnitHeaderSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const UnitHeaderSection = memo(function UnitHeaderSection({ binding }: IUnitHeaderSectionProps): React.JSX.Element {
+    const section = useSection<UnitHeaderSectionModel>(binding);
 
     return (
         <FSection>
@@ -21,4 +21,4 @@ export const UnitHeaderSection = ({ binding }: IUnitHeaderSectionProps): React.J
             </FFormStackPanel>
         </FSection>
     );
-};
+});

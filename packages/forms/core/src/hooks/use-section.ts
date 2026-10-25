@@ -35,7 +35,7 @@ function useObservable<TModel extends ObservableModel>(binding: IObservableBindi
     // a page being removed is asked once more before its sections unmount, so the last one shown stands in
     const last = useRef<TModel>(undefined);
 
-    return useEventValue(binding.onChanged, () => {
+    return useEventValue<TModel>(binding.onChanged, () => {
         last.current = binding.find() ?? last.current ?? binding.get();
         return last.current;
     });

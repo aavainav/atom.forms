@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { InjurySectionModel } from "../../models/person-page/injury-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IInjurySectionProps {
 }
 
 /** Defines the injury section of the TR-310 - how badly the person was hurt, what they contributed, and what they were doing before the impact. */
-export const InjurySection = ({ binding }: IInjurySectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const InjurySection = memo(function InjurySection({ binding }: IInjurySectionProps): React.JSX.Element {
+    const section = useSection<InjurySectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const loadInjuryOptions = useCallback(() => tr310Service.getInjuryStatusOptions(), [tr310Service]);
@@ -134,4 +134,4 @@ export const InjurySection = ({ binding }: IInjurySectionProps): React.JSX.Eleme
             </FFormStackPanel>
         </FSection>
     );
-};
+});

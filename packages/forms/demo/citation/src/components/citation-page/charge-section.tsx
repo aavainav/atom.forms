@@ -1,5 +1,5 @@
-import React from "react";
-import { dateMask, timeMask, ISectionBinding, FBorder, FFormStackPanel, FLabel, FNumberField, FSection, FShowIn, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { dateMask, timeMask, useSection, ISectionBinding, FBorder, FFormStackPanel, FLabel, FNumberField, FSection, FShowIn, FTextField } from "@forms/core";
 
 import { ChargeSectionModel } from "../../models/citation-page/charge-section";
 
@@ -9,8 +9,8 @@ interface IChargeSectionProps {
 }
 
 /** The one violation a citation page is for. A violation picked from the list locks its statute, description and fine. */
-export const ChargeSection = ({ binding }: IChargeSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const ChargeSection = memo(function ChargeSection({ binding }: IChargeSectionProps): React.JSX.Element {
+    const section = useSection<ChargeSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -32,4 +32,4 @@ export const ChargeSection = ({ binding }: IChargeSectionProps): React.JSX.Eleme
             </FFormStackPanel>
         </FSection>
     );
-};
+});

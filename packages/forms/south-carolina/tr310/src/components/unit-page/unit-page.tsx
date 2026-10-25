@@ -28,7 +28,7 @@ interface IUnitPageProps {
 export default function UnitPage({ binding }: IUnitPageProps): React.JSX.Element {
     const controllers = useControllerManager();
 
-    const dragAndDropController = controllers.getController(IDragAndDropController);
+    const dragAndDropController = controllers.getController<IDragAndDropController>(IDragAndDropController);
 
     const tr310Service = useService<ITR310Service>(ITR310Service);
     const page = binding.get();

@@ -72,7 +72,11 @@ in one is a change in all three in the same places.
 2. **Models** (`src/models/<page>/…`) — a `PageModel` per page and a `SectionModel` per section, each pulling its
    definitions off the schema and exposing typed `getX()` accessors. Immutable.
 3. **Components** (`src/components/<page>/…`) — one `.tsx` per section model, mirroring the models tree file for
-   file. Reads via `binding.get()`, writes via `binding.setValue()`.
+   file. A section is `memo(function Name(...))` and reads with `useSection<XSectionModel>(binding)` (`useSectionCollection<…>` for a
+   collection), so an edit redraws only the section it is in; it writes via `binding.setValue()`. A page reads only
+   definitions and dropzones (`binding.get()`), and the form root follows only the form's id
+   (`useControllers(current => current.getFormController().form.id)`). The demos and every South Carolina form are
+   converted; OK and GA (on hold) still redraw the whole page.
 4. **Mapping** (`src/mapping/`) — the form's own data contract (`I<Form>Data`) and its hand-written `FormMapper`.
 5. **Wiring** (`src/module.ts`, `src/services/`, `src/value-lists.ts`, `src/bootstrapper.ts`).
 
@@ -118,6 +122,9 @@ in one is a change in all three in the same places.
 - **Prefer `@common/event-emitter` over React Context** for cross-component broadcast, and model-owned state plus
   explicit props over Context for things like enabled/read-only.
 - **Doc comments are JSDoc `/** */`**, not `//`. Trivial single-field getters are one-liners with no doc comment.
+- **A generic call spells out its type argument**, even where TypeScript could infer it: `useService<IFooService>(IFooService)`,
+  `useSection<XSectionModel>(binding)`, `controllers.getController<ILayoutController>(ILayoutController)`,
+  `useControllers<FormLayout>(...)`. The type is then visible at the call.
 - **Keep new dependencies to a minimum.**
 - **Tests live in a package's `test/` directory, not beside the source.** Every package's `tsconfig.json` sets
   `include: ["src"]` and `rootDir: "src"`, so a colocated test would be compiled into `dist/` — the build output

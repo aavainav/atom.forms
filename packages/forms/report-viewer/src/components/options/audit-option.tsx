@@ -6,7 +6,7 @@ import { IReportViewerOptionProps } from "../../services";
 
 /** Defines the option for opening the report's history. */
 export const AuditOption = ({ title, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
-    const panel = useController(IPanelController);
+    const panel = useController<IPanelController>(IPanelController);
 
     return (
         <FTooltip title={title} placement={tooltipPlacement}>

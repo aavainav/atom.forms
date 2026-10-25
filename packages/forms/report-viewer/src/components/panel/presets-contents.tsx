@@ -41,7 +41,7 @@ export function PresetsContents({ dataManager, onClose, onError }: IPresetsConte
     const [selected, setSelected] = useState<string | undefined>();
 
     // read through the hook, so the preview follows the form as it is edited and as presets are applied
-    const form = useForm(controllers.getFormController());
+    const form = useForm<FormModel<any>>(controllers.getFormController());
 
     const loadPresets = useCallback(async (): Promise<void> => {
         try {

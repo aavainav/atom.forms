@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { InsuranceSectionModel } from "../../models/unit-page/insurance-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IInsuranceSectionProps {
 }
 
 /** Defines the insurance and towing section of the TR-310 unit page. */
-export const InsuranceSection = ({ binding }: IInsuranceSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const InsuranceSection = memo(function InsuranceSection({ binding }: IInsuranceSectionProps): React.JSX.Element {
+    const section = useSection<InsuranceSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const loadCdlOptions = useCallback(() => tr310Service.getCdlRequirementOptions(), [tr310Service]);
@@ -45,4 +45,4 @@ export const InsuranceSection = ({ binding }: IInsuranceSectionProps): React.JSX
             </FFormStackPanel>
         </FSection>
     );
-};
+});

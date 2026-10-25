@@ -31,7 +31,7 @@ export default function DropzoneDemoPage(): React.JSX.Element {
 
     // the draggable items are rendered outside the form, so the page owns the controllers, provides them to its apply buttons, and hands the same set to the form
     const controllers = useMemo(() => new ControllerManager(), []);
-    const dragAndDropController = controllers.getController(IDragAndDropController);
+    const dragAndDropController = controllers.getController<IDragAndDropController>(IDragAndDropController);
 
     const dataManager = useMemo(() => createExampleDataManager(catalogIdentity, searchParams, setSearchParams), [searchParams]);
 

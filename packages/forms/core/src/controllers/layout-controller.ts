@@ -268,7 +268,7 @@ export class LayoutController extends Controller<ILayoutControllerState> impleme
         const listed = new Set<PageDefinition>();
         const steps: Array<WizardStep> = [];
 
-        for (const pageId of this.manager.getController(INavigationController).pageIds) {
+        for (const pageId of this.manager.getController<INavigationController>(INavigationController).pageIds) {
             const definition = pages.find(page => page.id === pageId)?.getDefinition<PageDefinition>();
 
             if (!definition || listed.has(definition)) {

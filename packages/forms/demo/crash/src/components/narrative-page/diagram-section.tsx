@@ -1,5 +1,5 @@
-import React from "react";
-import { IExternalEditorController, ISectionBinding, FExternalField, FBorder, FFormStackPanel, FLabel, FSection, FShowIn } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, IExternalEditorController, ISectionBinding, FExternalField, FBorder, FFormStackPanel, FLabel, FSection, FShowIn } from "@forms/core";
 
 import { DiagramSectionModel } from "../../models/narrative-page/diagram-section";
 
@@ -11,8 +11,8 @@ interface IDiagramSectionProps {
 }
 
 /** The diagram of the collision, drawn in whichever third-party editor the host offers. */
-export const DiagramSection = ({ binding, controller }: IDiagramSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const DiagramSection = memo(function DiagramSection({ binding, controller }: IDiagramSectionProps): React.JSX.Element {
+    const section = useSection<DiagramSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -35,4 +35,4 @@ export const DiagramSection = ({ binding, controller }: IDiagramSectionProps): R
             </FFormStackPanel>
         </FSection>
     );
-};
+});

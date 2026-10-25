@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { dateMask, ISectionCollectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSectionRow, FSelectField, FShowIn, FTextField } from "@forms/core";
+import { dateMask, useSectionCollection, ISectionCollectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSectionRow, FSelectField, FShowIn, FTextField } from "@forms/core";
 
 import { PassengersSectionModel } from "../../models/person-page/passengers-section";
 import { IDemoCrashService } from "../../services";
@@ -11,11 +11,11 @@ interface IPassengersSectionProps {
 }
 
 /** The passengers riding with the person on the page, a row each. The form numbers a filled row, so its Person # and Unit # are closed. */
-export const PassengersSection = ({ binding }: IPassengersSectionProps): React.JSX.Element => {
+export const PassengersSection = memo(function PassengersSection({ binding }: IPassengersSectionProps): React.JSX.Element {
     const service = useService<IDemoCrashService>(IDemoCrashService);
     const loadInjuryOptions = useCallback(() => service.getInjuryStatusOptions(), [service]);
 
-    const rows = binding.get().getSections<PassengersSectionModel>().map((_, index) => binding.getSection(index));
+    const rows = useSectionCollection<PassengersSectionModel>(binding).getSections<PassengersSectionModel>().map((_, index) => binding.getSection(index));
 
     return (
         <FSection binding={binding}>
@@ -49,4 +49,4 @@ export const PassengersSection = ({ binding }: IPassengersSectionProps): React.J
             })}
         </FSection>
     );
-};
+});

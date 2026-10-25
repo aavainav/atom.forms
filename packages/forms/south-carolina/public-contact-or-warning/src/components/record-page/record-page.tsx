@@ -28,7 +28,7 @@ interface IRecordPageProps {
 export default function RecordPage({ binding }: IRecordPageProps): React.JSX.Element {
     const controllers = useControllerManager();
 
-    const dragAndDropController = controllers.getController(IDragAndDropController);
+    const dragAndDropController = controllers.getController<IDragAndDropController>(IDragAndDropController);
     
     const publicContactOrWarningService = useService<IPublicContactOrWarningService>(IPublicContactOrWarningService);
     const recordPage = binding.get();

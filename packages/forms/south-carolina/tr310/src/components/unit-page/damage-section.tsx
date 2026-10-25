@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { FieldDefinition, ISectionBinding, OptionFieldModel, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
+import { useSection, FieldDefinition, ISectionBinding, OptionFieldModel, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { DamageSectionModel } from "../../models/unit-page/damage-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IDamageSectionProps {
 }
 
 /** The location of damaged areas section of the unit page. The initial point of contact and twelve other areas draw on the same list, whose codes 01-12 are the clock positions on the vehicle diagram printed beside these boxes. */
-export const DamageSection = ({ binding }: IDamageSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const DamageSection = memo(function DamageSection({ binding }: IDamageSectionProps): React.JSX.Element {
+    const section = useSection<DamageSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const load = useCallback(() => tr310Service.getDamageAreaOptions(), [tr310Service]);
@@ -85,4 +85,4 @@ export const DamageSection = ({ binding }: IDamageSectionProps): React.JSX.Eleme
             </FBorder>
         </FSection>
     );
-};
+});

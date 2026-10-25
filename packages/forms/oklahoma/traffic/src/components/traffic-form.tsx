@@ -11,7 +11,7 @@ export default function OKTrafficForm(): React.JSX.Element {
     const controllers = useControllerManager();
 
     const controller = controllers.getFormController<OKTrafficFormModel>();
-    const form = useForm(controller);
+    const form = useForm<OKTrafficFormModel>(controller);
 
     return (
         <FForm id={form.id}>

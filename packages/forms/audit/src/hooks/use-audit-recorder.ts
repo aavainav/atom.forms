@@ -11,7 +11,7 @@ export function useAuditRecorder(controllers: IControllerManager): void {
 
     useEffect(() => {
         controllers.attach("audit-recorder", () => {
-            const listener = controllers.getController(IAuditController).onRecord(record => auditService.record(record));
+            const listener = controllers.getController<IAuditController>(IAuditController).onRecord(record => auditService.record(record));
 
             return () => listener.remove();
         });

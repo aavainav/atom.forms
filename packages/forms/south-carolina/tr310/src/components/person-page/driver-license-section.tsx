@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { IOptionValue, ISectionBinding, FBorder, FFieldControl, FFieldSelect, FFormStackPanel, FGrid, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, IOptionValue, ISectionBinding, FBorder, FFieldControl, FFieldSelect, FFormStackPanel, FGrid, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { DriverLicenseSectionModel } from "../../models/person-page/driver-license-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IDriverLicenseSectionProps {
 }
 
 /** Defines the driver licence section of the TR-310, which applies when the page records a driver rather than a non-motorist. */
-export const DriverLicenseSection = ({ binding }: IDriverLicenseSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const DriverLicenseSection = memo(function DriverLicenseSection({ binding }: IDriverLicenseSectionProps): React.JSX.Element {
+    const section = useSection<DriverLicenseSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const state = section.getState();
@@ -74,4 +74,4 @@ export const DriverLicenseSection = ({ binding }: IDriverLicenseSectionProps): R
             </FFormStackPanel>
         </FSection>
     );
-};
+});

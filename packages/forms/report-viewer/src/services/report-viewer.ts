@@ -373,8 +373,8 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
 
     getBundle(form: FormModel<any>, controllers: IControllerManager): IReportBundle {
         return {
-            audit: controllers.getController(IAuditController).history,
-            comments: controllers.getController(IReviewController).comments,
+            audit: controllers.getController<IAuditController>(IAuditController).history,
+            comments: controllers.getController<IReviewController>(IReviewController).comments,
             data: this.extractData(form),
             exportedAt: Date.now(),
             version: 1
@@ -471,13 +471,13 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
     }
 
     restoreHistory(controllers: IControllerManager, initialForm: IInitialForm): void {
-        const migration = controllers.getController(IMigrationController);
+        const migration = controllers.getController<IMigrationController>(IMigrationController);
 
         // what was held for the last report goes with it
-        controllers.getController(IAuditController).load(initialForm.audit ?? []);
+        controllers.getController<IAuditController>(IAuditController).load(initialForm.audit ?? []);
         // after the history, so the audit lists the edition moves after what came before them
         migration.load(initialForm.migration ?? { data: initialForm.form.extractData(), from: undefined, steps: [] });
-        controllers.getController(IReviewController).load(this.relocateComments(initialForm.comments ?? [], migration));
+        controllers.getController<IReviewController>(IReviewController).load(this.relocateComments(initialForm.comments ?? [], migration));
     }
 
     async resumeSnapshot(controllers: IControllerManager, snapshot: ISessionSnapshot): Promise<void> {
@@ -495,7 +495,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         const target = snapshot.focus && formController.locator.find(snapshot.focus);
 
         if (target) {
-            controllers.getController(INavigationController).goTo(target);
+            controllers.getController<INavigationController>(INavigationController).goTo(target);
         }
     }
 
@@ -513,7 +513,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         // the form as it is now, so what was typed while the save was under way is kept
         formController.update({ update: now => now.incrementRevision().clean() });
         // the audit reads the revision off the form it watches, so the saved form goes in first
-        controllers.getController(IAuditController).recordSaved();
+        controllers.getController<IAuditController>(IAuditController).recordSaved();
     }
 
     takeSnapshot(controllers: IControllerManager, focusedFieldId?: string): ISessionSnapshot {
@@ -533,7 +533,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
     async transition(controllers: IControllerManager, id: string, by: IActor, issues: RuleIssueCollection, dataManager?: IReportViewerDataManager<any>): Promise<void> {
         const formController = controllers.getFormController();
         // the form controller owns the current model and replaces it on every edit, so it is read now
-        let next = this.workflowService.transition(formController.form, id, by, { issues, openComments: controllers.getController(IReviewController).openCount, role: controllers.role });
+        let next = this.workflowService.transition(formController.form, id, by, { issues, openComments: controllers.getController<IReviewController>(IReviewController).openCount, role: controllers.role });
         const isSaved = this.canSaveForm(next, dataManager);
 
         if (isSaved) {
@@ -545,7 +545,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         formController.update({ update: () => next.clean() });
 
         if (isSaved) {
-            controllers.getController(IAuditController).recordSaved();
+            controllers.getController<IAuditController>(IAuditController).recordSaved();
         }
     }
 
@@ -562,7 +562,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
             }
         }
         catch (error) {
-            controllers.getController(IAuditController).recordSaveFailed();
+            controllers.getController<IAuditController>(IAuditController).recordSaveFailed();
 
             if (error instanceof ReportNotKeptError) {
                 await this.replaceNumbersInUse(controllers, error.errors);

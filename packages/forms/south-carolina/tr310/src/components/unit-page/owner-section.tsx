@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { IOptionValue, ISectionBinding, FFieldControl, FFieldSelect, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import { useSection, IOptionValue, ISectionBinding, FFieldControl, FFieldSelect, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { OwnerSectionModel } from "../../models/unit-page/owner-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IOwnerSectionProps {
 }
 
 /** Defines the registered owner section of the TR-310 unit page. */
-export const OwnerSection = ({ binding }: IOwnerSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const OwnerSection = memo(function OwnerSection({ binding }: IOwnerSectionProps): React.JSX.Element {
+    const section = useSection<OwnerSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const state = section.getState();
@@ -46,4 +46,4 @@ export const OwnerSection = ({ binding }: IOwnerSectionProps): React.JSX.Element
             </FFormStackPanel>
         </FSection>
     );
-};
+});

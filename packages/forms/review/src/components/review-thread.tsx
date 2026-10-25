@@ -15,7 +15,7 @@ interface IReviewThreadProps {
 export const ReviewThread = ({ target }: IReviewThreadProps): React.JSX.Element => {
     const controllers = useControllerManager();
 
-    const review = controllers.getController(IReviewController);
+    const review = controllers.getController<IReviewController>(IReviewController);
 
     const commentId = useId();
     const [text, setText] = useState("");

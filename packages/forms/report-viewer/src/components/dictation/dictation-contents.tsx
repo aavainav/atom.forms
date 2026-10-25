@@ -25,9 +25,9 @@ const DictationPhrase = ({ phrase, children }: React.PropsWithChildren<IDictatio
 export function DictationContents({ onClose }: IDictationContentsProps): React.JSX.Element {
     const controllers = useControllerManager();
 
-    const dictation = controllers.getController(IDictationController);
+    const dictation = controllers.getController<IDictationController>(IDictationController);
     // each box as its label and its other names, joined, so it only redraws when the names change
-    const labels = useControllers(current => current.getController(IDictationController).getDictationNames()
+    const labels = useControllers<string>(current => current.getController<IDictationController>(IDictationController).getDictationNames()
         .map(box => box.names.length > 0 ? `${box.label} (${box.names.join(", ")})` : box.label)
         .join("\n")).split("\n").filter(Boolean);
 

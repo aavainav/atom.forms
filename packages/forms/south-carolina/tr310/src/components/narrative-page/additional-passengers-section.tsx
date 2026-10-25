@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionCollectionBinding, FLabel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSectionCollection, ISectionCollectionBinding, FLabel, FSection } from "@forms/core";
 
 import { AdditionalPassengersSectionModel } from "../../models/narrative-page/additional-passengers-section";
 import { PassengerRows } from "../passenger-rows";
@@ -10,8 +10,8 @@ interface IAdditionalPassengersSectionProps {
 }
 
 /** Defines the additional passengers section of the narrative page, which takes the same columns as the person page's own passenger rows. */
-export const AdditionalPassengersSection = ({ binding }: IAdditionalPassengersSectionProps): React.JSX.Element => {
-    const rows = binding.get().getSections<AdditionalPassengersSectionModel>().map((_, index) => binding.getSection(index));
+export const AdditionalPassengersSection = memo(function AdditionalPassengersSection({ binding }: IAdditionalPassengersSectionProps): React.JSX.Element {
+    const rows = useSectionCollection<AdditionalPassengersSectionModel>(binding).getSections<AdditionalPassengersSectionModel>().map((_, index) => binding.getSection(index));
 
     return (
         <FSection>
@@ -19,4 +19,4 @@ export const AdditionalPassengersSection = ({ binding }: IAdditionalPassengersSe
             <PassengerRows canTypeUnitNumber rows={rows} />
         </FSection>
     );
-};
+});

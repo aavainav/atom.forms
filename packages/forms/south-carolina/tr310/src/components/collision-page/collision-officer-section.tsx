@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { CollisionOfficerSectionModel } from "../../models/collision-page/collision-officer-section";
 
@@ -9,8 +9,8 @@ interface ICollisionOfficerSectionProps {
 }
 
 /** Defines the collision page's officer footer, which carries the reviewer as well as the investigating officer. */
-export const CollisionOfficerSection = ({ binding }: ICollisionOfficerSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const CollisionOfficerSection = memo(function CollisionOfficerSection({ binding }: ICollisionOfficerSectionProps): React.JSX.Element {
+    const section = useSection<CollisionOfficerSectionModel>(binding);
 
     return (
         <FSection>
@@ -28,4 +28,4 @@ export const CollisionOfficerSection = ({ binding }: ICollisionOfficerSectionPro
             </FFormStackPanel>
         </FSection>
     );
-};
+});

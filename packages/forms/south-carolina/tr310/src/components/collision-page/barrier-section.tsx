@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField } from "@forms/core";
 
 import { BarrierSectionModel } from "../../models/collision-page/barrier-section";
 import { ITR310Service } from "../../services";
@@ -11,8 +11,8 @@ interface IBarrierSectionProps {
 }
 
 /** Defines the barrier and intersection type section of the TR-310. */
-export const BarrierSection = ({ binding }: IBarrierSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const BarrierSection = memo(function BarrierSection({ binding }: IBarrierSectionProps): React.JSX.Element {
+    const section = useSection<BarrierSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const loadBarrierOptions = useCallback(() => tr310Service.getBarrierTypeOptions(), [tr310Service]);
@@ -84,4 +84,4 @@ export const BarrierSection = ({ binding }: IBarrierSectionProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-};
+});

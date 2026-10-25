@@ -77,7 +77,7 @@ export class ReportViewerModule implements IModule {
             rules: { formTypes: ["crash"], roles: ["author", "reviewer"] },
             // a reviewer is offered it wherever review can be done, to make the first comment; an author only once there is one to read
             canShow: ({ controllers, dataManager, form, role }) => reportViewerService.canReview(form, dataManager)
-                && (role === "reviewer" || controllers.getController(IReviewController).comments.length > 0)
+                && (role === "reviewer" || controllers.getController<IReviewController>(IReviewController).comments.length > 0)
         });
 
         options.registerOption({
@@ -105,7 +105,7 @@ export class ReportViewerModule implements IModule {
             Component: lazy(() => import("./components/options").then(module => ({ default: module.DictationOption }))),
             rules: { statuses: ["draft"] },
             // offered only where the host gave something to hear the officer with
-            canShow: ({ controllers, form }) => controllers.getController(IDictationController).canDictate && form.mode === "editable"
+            canShow: ({ controllers, form }) => controllers.getController<IDictationController>(IDictationController).canDictate && form.mode === "editable"
         });
 
         options.registerOption({

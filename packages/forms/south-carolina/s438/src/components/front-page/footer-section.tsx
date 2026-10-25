@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { FooterSectionModel } from "../../models/front-page/footer-section";
 
@@ -11,8 +11,8 @@ interface IFooterSectionProps {
 const smallTextStyle: React.CSSProperties = { fontSize: "0.65rem" };
 
 /** Defines the footer section for the front page of the S438 citation form. */
-export default function FooterSection({ binding }: IFooterSectionProps): React.JSX.Element {
-    const section = binding.get();
+export default memo(function FooterSection({ binding }: IFooterSectionProps): React.JSX.Element {
+    const section = useSection<FooterSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -37,4 +37,4 @@ export default function FooterSection({ binding }: IFooterSectionProps): React.J
             </FFormStackPanel>
         </FSection>
     );
-}
+});

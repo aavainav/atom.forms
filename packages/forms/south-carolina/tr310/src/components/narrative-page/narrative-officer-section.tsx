@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { NarrativeOfficerSectionModel } from "../../models/narrative-page/narrative-officer-section";
 
@@ -9,8 +9,8 @@ interface INarrativeOfficerSectionProps {
 }
 
 /** Defines the narrative page's officer footer. */
-export const NarrativeOfficerSection = ({ binding }: INarrativeOfficerSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const NarrativeOfficerSection = memo(function NarrativeOfficerSection({ binding }: INarrativeOfficerSectionProps): React.JSX.Element {
+    const section = useSection<NarrativeOfficerSectionModel>(binding);
 
     return (
         <FSection>
@@ -22,4 +22,4 @@ export const NarrativeOfficerSection = ({ binding }: INarrativeOfficerSectionPro
             </FFormStackPanel>
         </FSection>
     );
-};
+});

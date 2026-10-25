@@ -62,8 +62,9 @@ package's `CLAUDE.md`.
 ## 5. Components
 
 - [ ] Form component: `FForm` + `FPageCollection` with a group per page definition, in printed order.
-- [ ] A component per page and **one per section**, mirroring the models tree. Read with `binding.get()`, write with
-      `binding.setValue()`.
+- [ ] A component per page and **one per section**, mirroring the models tree. A section is wrapped in `memo` (a named
+      function) and reads with `useSection<XSectionModel>(binding)` (`useSectionCollection<…>` for a collection); write with
+      `binding.setValue()`. A page reads only definitions and dropzones, and the form root follows only `form.id`.
 - [ ] Fields through the bound `F*` boxes (`FTextField`, `FTextAreaField` for narratives, `FNumberField`,
       `FSelectField`, `FCheckboxField`, `FExternalField`), masks from core or the formats file.
 - [ ] Bands as `FBorder background="black"` + `FLabel textColor="white"`; colours from the form palette, not Bootstrap

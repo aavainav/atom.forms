@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { PersonHeaderSectionModel } from "../../models/person-page/person-header-section";
 
@@ -9,8 +9,8 @@ interface IPersonHeaderSectionProps {
 }
 
 /** Which person of which unit the page records. The form numbers both, so their boxes are closed; the link to the unit is never drawn. */
-export const PersonHeaderSection = ({ binding }: IPersonHeaderSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const PersonHeaderSection = memo(function PersonHeaderSection({ binding }: IPersonHeaderSectionProps): React.JSX.Element {
+    const section = useSection<PersonHeaderSectionModel>(binding);
 
     return (
         <FSection binding={binding}>
@@ -23,4 +23,4 @@ export const PersonHeaderSection = ({ binding }: IPersonHeaderSectionProps): Rea
             </FFormStackPanel>
         </FSection>
     );
-};
+});

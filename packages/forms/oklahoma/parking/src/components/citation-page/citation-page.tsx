@@ -22,7 +22,7 @@ interface ICitationPageProps {
 export default function CitationPage({ binding }: ICitationPageProps): React.JSX.Element {
     const controllers = useControllerManager();
 
-    const dragAndDropController = controllers.getController(IDragAndDropController);
+    const dragAndDropController = controllers.getController<IDragAndDropController>(IDragAndDropController);
 
     const okParkingService = useService<IOKParkingService>(IOKParkingService);
     const citationPage = binding.get();

@@ -112,7 +112,7 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
         };
 
         const discard = async (snapshot: ISessionSnapshot, reason: SessionDiscardReason): Promise<void> => {
-            controllers.getController(IAuditController).recordSessionDiscarded(snapshot.takenAt, reason);
+            controllers.getController<IAuditController>(IAuditController).recordSessionDiscarded(snapshot.takenAt, reason);
             await store.clear();
         };
 

@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { setOptionWithDependents, ISectionBinding, FFormStackPanel, FNumberField, FSection, FSelectField, FTextField } from "@forms/core";
+import { setOptionWithDependents, useSection, ISectionBinding, FFormStackPanel, FNumberField, FSection, FSelectField, FTextField } from "@forms/core";
 import { IValueListService } from "@forms/value-lists";
 
 import { IDemoCrashService } from "../../../../services";
@@ -13,8 +13,8 @@ interface IVehicleSectionProps {
 }
 
 /** The vehicle on Rev. 10/2026; the model box hangs off the make, and the plate type closes the row and the border. */
-export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const VehicleSection = memo(function VehicleSection({ binding }: IVehicleSectionProps): React.JSX.Element {
+    const section = useSection<VehicleSectionModel>(binding);
     const service = useService<IDemoCrashService>(IDemoCrashService);
     const valueLists = useService<IValueListService>(IValueListService);
 
@@ -51,4 +51,4 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-};
+});

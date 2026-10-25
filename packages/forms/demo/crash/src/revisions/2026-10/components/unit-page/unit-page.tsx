@@ -28,7 +28,7 @@ export default function UnitPage({ binding }: IUnitPageProps): React.JSX.Element
             <UnitHeaderSection binding={binding.getSection(page.unitHeaderSection)} />
             <FDropzone
                 binding={binding}
-                controller={controllers.getController(IDragAndDropController)}
+                controller={controllers.getController<IDragAndDropController>(IDragAndDropController)}
                 dropzone={page.getDropzone(UnitPageVehicleDropzone)}
                 // resolved before applying, since the names become codes through lists that have to load
                 onDrop={(dropzone) => service.resolveVehicleDropzone(dropzone)
