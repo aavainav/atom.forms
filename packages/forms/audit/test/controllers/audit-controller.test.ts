@@ -1005,6 +1005,16 @@ describe("AuditController", () => {
             expect(audit.history).not.toBe(before);
         });
 
+        it("is emptied, with the session, once disposed", () => {
+            const { audit } = watch();
+            audit.recordSaved();
+
+            audit.dispose();
+
+            expect(audit.history).toEqual([]);
+            expect(audit.session).toEqual([]);
+        });
+
         it("puts what was loaded ahead of what has been raised, and raises a change", () => {
             const { audit } = watch();
             let changes = 0;

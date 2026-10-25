@@ -400,6 +400,19 @@ describe("LayoutController", () => {
                 reset(() => layout.dispose())
             ]).toEqual([0, 0, 0, 0]);
         });
+
+        it("stays where it is when the wizard goes to the step already showing", async () => {
+            const { layout } = await setup();
+            layout.goToStep(1);
+            layout.goToRow(2);
+            const changed = vi.fn();
+            layout.onChanged(changed);
+
+            layout.goToStep(1);
+
+            expect(layout.rowIndex).toBe(2);
+            expect(changed).not.toHaveBeenCalled();
+        });
     });
 
     describe("an entry of a list", () => {

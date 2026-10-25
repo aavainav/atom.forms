@@ -285,9 +285,9 @@ kept **as the user left it**, to resume after a crash or a closed tab. `useSessi
   A key the host cannot give makes the read "unreadable" ("could not be read"), and every write after it fails too,
   since sealing asks for the key, so what was kept is never written over until the key comes back.
 - **When:** sealed `snapshotSealDelay` (300ms) after the last **change to the form** and written `snapshotQuietPeriod`
-  (2s) after it, only while the form is dirty. Only the form controller's changes schedule one: focus, pages, panels
-  and validating change often -- tabbing through boxes would write one per box -- and a snapshot is there for unsaved
-  edits. What the other controllers keep (the focused field, the page, the panel) still goes in, as it stood when the
+  (2s) after it, only while the form is dirty. Only an edit schedules one: a change of the form controller that brings a
+  different form, since setting a policy on it changes the controller and not the form. Focus, pages, panels and
+  validating change often -- tabbing through boxes would write one per box -- and a snapshot is there for unsaved edits. What the other controllers keep (the focused field, the page, the panel) still goes in, as it stood when the
   last edit was sealed. On `pagehide` what is already sealed is written at once, since sealing is
   async and a page going away will not wait for it -- only the last 300ms of typing can be lost. **A save clears it at
   once**: `save` and `transition` clear `snapshots` as soon as the write succeeds, so a host that leaves straight after

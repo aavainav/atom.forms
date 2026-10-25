@@ -48,6 +48,7 @@ export interface IDictationController extends IController {
     readonly commands: ReadonlyArray<IDictationCommandInfo>;
     /** The words heard so far of the phrase being spoken. */
     readonly heard?: string;
+    /** An indicator that the controller is listening for commands. */
     readonly isListening: boolean;
     /** What the officer should know, such as the boxes a phrase filled or one it did not fit. */
     readonly message?: string;
@@ -139,25 +140,34 @@ const numberWords: Readonly<Record<string, number>> = {
     eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20
 };
 
+/** What the dictation controller holds. */
+interface IDictationControllerState {
+    /** What the recognizer has heard of the phrase so far, or undefined between phrases. */
+    readonly heard?: string;
+    /** The host's way of opening the dictation help, or undefined when it has none. */
+    readonly helpOpener?: () => void;
+    /** Whether this report is the one listening. */
+    readonly isListening: boolean;
+    /** What the status bar says of the last thing heard, or undefined for nothing. */
+    readonly message?: string;
+    /** The host's recognizer, or undefined when it has none. */
+    readonly recognizer?: ISpeechRecognizer;
+    /** The box dictation goes to, or undefined until one is focused. */
+    readonly targetFieldId?: string;
+}
+
 /** Holds the host's recognizer for the report, where dictation goes, and what it has heard. */
 @RegisterController(IDictationController)
-export class DictationController extends Controller implements IDictationController {
-    protected readonly initialState = {};
+export class DictationController extends Controller<IDictationControllerState> implements IDictationController {
+    protected readonly initialState: IDictationControllerState = { isListening: false };
 
-    private helpOpener?: () => void;
     private listeners: Array<IEventListener> = [];
     private navigationListener?: IEventListener;
     /** A page opened by voice, whose first box is focused once it shows. */
     private pendingPageId?: string;
-    private recognizer?: ISpeechRecognizer;
-
-    private _heard?: string;
-    private _isListening = false;
-    private _message?: string;
-    private _targetFieldId?: string;
 
     get canDictate(): boolean {
-        return !!this.recognizer;
+        return !!this.current.recognizer;
     }
 
     get commands(): ReadonlyArray<IDictationCommandInfo> {
@@ -165,19 +175,19 @@ export class DictationController extends Controller implements IDictationControl
     }
 
     get heard(): string | undefined {
-        return this._heard;
+        return this.current.heard;
     }
 
     get isListening(): boolean {
-        return this._isListening;
+        return this.current.isListening;
     }
 
     get message(): string | undefined {
-        return this._message;
+        return this.current.message;
     }
 
     get targetFieldId(): string | undefined {
-        return this._targetFieldId;
+        return this.current.targetFieldId;
     }
 
     focusIn(target: EventTarget | null): void {
@@ -186,10 +196,7 @@ export class DictationController extends Controller implements IDictationControl
 
         // a box of this report's, not another viewer's on the same page
         if (fieldId && this.manager.getFormController().locator.placements.has(fieldId)) {
-            this.update(() => {
-                this._message = undefined;
-                this._targetFieldId = fieldId;
-            });
+            this.setState({ message: undefined, targetFieldId: fieldId });
         }
     }
 
@@ -215,47 +222,43 @@ export class DictationController extends Controller implements IDictationControl
     }
 
     listen(): void {
-        if (this.recognizer && !this._isListening) {
-            this.update(() => {
-                this._isListening = true;
-                this._message = undefined;
-            });
-            this.recognizer.start();
+        const { recognizer } = this.current;
+
+        if (recognizer && !this.isListening) {
+            this.setState({ isListening: true, message: undefined });
+            recognizer.start();
         }
     }
 
-    setHelpOpener(open: (() => void) | undefined): void {
-        this.helpOpener = open;
+    setHelpOpener(helpOpener: (() => void) | undefined): void {
+        this.setState({ helpOpener });
     }
 
     setRecognizer(recognizer: ISpeechRecognizer | undefined): void {
         this.stopListening();
         this.listeners.forEach(listener => listener.remove());
-        this.recognizer = recognizer;
 
         // one recognizer serves every report, so each answers it only while it is the one listening
         this.listeners = recognizer ? [
-            recognizer.onInterim(heard => this._isListening && this.update(() => { this._heard = heard; })),
-            recognizer.onPhrase(phrase => this._isListening && void this.hear(phrase)),
-            recognizer.onStopped(message => this._isListening && this.update(() => {
-                this._heard = undefined;
-                this._isListening = false;
-                this._message = message;
-            }))
+            recognizer.onInterim(heard => this.isListening && this.setState({ heard })),
+            recognizer.onPhrase(phrase => this.isListening && void this.hear(phrase)),
+            recognizer.onStopped(message => this.isListening && this.setState({ heard: undefined, isListening: false, message }))
         ] : [];
 
         // set after the form first renders, so the microphone learns it can show
-        this.emitChanged();
+        this.setState({ recognizer });
     }
 
     stopListening(): void {
-        if (this.recognizer && this._isListening) {
-            this.recognizer.stop();
+        const { recognizer } = this.current;
+
+        if (recognizer && this.isListening) {
+            recognizer.stop();
         }
     }
 
     toggleListening(): void {
-        if (this._isListening) {
+        if (this.isListening) {
             this.stopListening();
         } else {
             this.listen();
@@ -266,12 +269,11 @@ export class DictationController extends Controller implements IDictationControl
         this.stopListening();
         this.listeners.forEach(listener => listener.remove());
         this.listeners = [];
-        this.helpOpener = undefined;
         this.navigationListener?.remove();
         this.navigationListener = undefined;
         this.pendingPageId = undefined;
-        this.recognizer = undefined;
-        this._targetFieldId = undefined;
+        // last, so stopping still finds the recognizer
+        super.dispose();
     }
 
     public start(): void {
@@ -307,11 +309,11 @@ export class DictationController extends Controller implements IDictationControl
 
         const done = [...filled, ...erased];
 
-        this.update(() => {
-            this._targetFieldId = done.at(-1)?.fieldId ?? this._targetFieldId;
-            this._message = refused
+        this.setState({
+            targetFieldId: done.at(-1)?.fieldId ?? this.targetFieldId,
+            message: refused
                 ? refused.text ? `"${refused.text}" doesn't fit ${refused.field.label}.` : `Say a value after ${refused.field.label}.`
-                : [filled.length > 0 && `Filled ${this.listLabels(filled)}.`, erased.length > 0 && `Erased ${this.listLabels(erased)}.`].filter(Boolean).join(" ");
+                : [filled.length > 0 && `Filled ${this.listLabels(filled)}.`, erased.length > 0 && `Erased ${this.listLabels(erased)}.`].filter(Boolean).join(" ")
         });
     }
 
@@ -334,7 +336,7 @@ export class DictationController extends Controller implements IDictationControl
         const command = commands.find(entry => entry.phrase === words.join(" "))?.command;
         const pageNumber = this.readPageNumber(words);
 
-        this.update(() => { this._heard = undefined; });
+        this.setState({ heard: undefined });
 
         if (command) {
             await this.run(command);
@@ -362,11 +364,9 @@ export class DictationController extends Controller implements IDictationControl
             return;
         }
 
-        const outcome = this._targetFieldId ? await this.send(this._targetFieldId, text) : "unanswered";
+        const outcome = this.targetFieldId ? await this.send(this.targetFieldId, text) : "unanswered";
 
-        this.update(() => {
-            this._message = outcome === "accepted" ? undefined : outcome === "refused" ? `"${text}" doesn't fit that box.` : "Click a box to dictate into it.";
-        });
+        this.setState({ message: outcome === "accepted" ? undefined : outcome === "refused" ? `"${text}" doesn't fit that box.` : "Click a box to dictate into it." });
     }
 
     /** The boxes' labels, as a list for the status bar. */
@@ -408,7 +408,7 @@ export class DictationController extends Controller implements IDictationControl
     /** Focuses the box before or after the target, in page order; the focus makes it the target. */
     private move(step: 1 | -1): void {
         const boxes = Array.from(document.querySelectorAll<HTMLElement>(`[${dictationTargetAttribute}]`));
-        this.focusBox(boxes[boxes.findIndex(box => box.getAttribute(dictationTargetAttribute) === this._targetFieldId) + step]);
+        this.focusBox(boxes[boxes.findIndex(box => box.getAttribute(dictationTargetAttribute) === this.targetFieldId) + step]);
     }
 
     /** "page two", "go to page 2", "open page two": the tab asked for, counting from one; undefined for anything else. */
@@ -430,17 +430,20 @@ export class DictationController extends Controller implements IDictationControl
 
         switch (command) {
             case "erase":
-                if (this._targetFieldId) {
-                    await this.send(this._targetFieldId, undefined);
+                if (this.targetFieldId) {
+                    await this.send(this.targetFieldId, undefined);
                 }
                 break;
-            case "help":
-                if (this.helpOpener) {
-                    this.helpOpener();
+            case "help": {
+                const { helpOpener } = this.current;
+
+                if (helpOpener) {
+                    helpOpener();
                 } else {
-                    this.update(() => { this._message = "Help isn't available here."; });
+                    this.setState({ message: "Help isn't available here." });
                 }
                 break;
+            }
             case "next":
                 this.move(1);
                 break;
@@ -491,7 +494,7 @@ export class DictationController extends Controller implements IDictationControl
     private showTab(position: number): void {
         const pageId = this.manager.getController(INavigationController).pageIds[position];
 
-        this.update(() => { this._message = pageId ? undefined : `There is no page ${position + 1}.`; });
+        this.setState({ message: pageId ? undefined : `There is no page ${position + 1}.` });
 
         if (pageId) {
             this.pendingPageId = pageId;
@@ -508,7 +511,7 @@ export class DictationController extends Controller implements IDictationControl
         }
 
         const locator = this.manager.getFormController().locator;
-        const target = this._targetFieldId ? locator.placements.get(this._targetFieldId) : undefined;
+        const target = this.targetFieldId ? locator.placements.get(this.targetFieldId) : undefined;
         const marked = new Set(Array.from(document.querySelectorAll(`[${dictationTargetAttribute}]`), box => box.getAttribute(dictationTargetAttribute)));
         const byName = new Map<string, ISpokenField>();
 
@@ -556,10 +559,5 @@ export class DictationController extends Controller implements IDictationControl
     /** Lower case words, punctuation dropped and # read as "number", so "Plate #." reads as ["plate", "number"]. */
     private toWords(text: string): Array<string> {
         return text.toLowerCase().replace(/#/g, " number ").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
-    }
-
-    private update(change: () => void): void {
-        change();
-        this.emitChanged();
     }
 }

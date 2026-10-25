@@ -72,8 +72,9 @@ be a `useSyncExternalStore` snapshot. `getComments(target)` builds a new array o
 
 ### The components
 
-None of them takes a form, a context or a store -- each takes the **controller manager** and finds the review
-controller (and, for the layer, the navigation and print controllers) through it.
+None of them takes a form or a store -- each reads the report's **controller manager** from core's
+`ControllerManagerContext` (`useControllerManager`) and finds the review controller (and, for the layer, the
+navigation and print controllers) through it.
 
 - **Markers are portaled, and follow the page showing.** `ReviewLayer` asks the form controller's locator for the ids of
   the fields on the active page (`getFieldIds`) and, for each one, portals an `FCommentMarker` into the control found by

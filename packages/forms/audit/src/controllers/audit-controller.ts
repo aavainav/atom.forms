@@ -62,14 +62,20 @@ export interface IAuditController extends ISnapshotController<"audit"> {
 /** Names the audit controller; its key matches its snapshot's, "audit". */
 export const IAuditController = createController<IAuditController>("audit");
 
-/** Records what the form, rules and print controllers report, and any other controller's activity; edits are found by diffing the mapper's extract. */
-@RegisterController(IAuditController, { eager: true })
-export class AuditController extends Controller implements IAuditController {
-    protected readonly initialState = {};
+/** What the audit controller holds. */
+interface IAuditControllerState {
+    /** What is shown and exported: the records loaded for the report, then the session's for the form now on screen. */
+    readonly history: ReadonlyArray<AuditRecord>;
+    /** The history the host held for the report. */
+    readonly loaded: ReadonlyArray<AuditRecord>;
+    /** Every record raised since the controller started, for whichever form. */
+    readonly session: ReadonlyArray<AuditRecord>;
+}
 
-    private _history: ReadonlyArray<AuditRecord> = [];
-    private _loaded: ReadonlyArray<AuditRecord> = [];
-    private _session: ReadonlyArray<AuditRecord> = [];
+/** Records what the form and print controllers report, and any other controller's activity; edits are found by diffing the mapper's extract. */
+@RegisterController(IAuditController, { eager: true })
+export class AuditController extends Controller<IAuditControllerState> implements IAuditController {
+    protected readonly initialState: IAuditControllerState = { history: [], loaded: [], session: [] };
 
     private readonly _record = new EventEmitter<AuditRecord>(`${this.key}:record`, { onFirstListenerAdd: () => this.deliverPending() });
 
@@ -85,7 +91,7 @@ export class AuditController extends Controller implements IAuditController {
     private watched?: IWatchedForm;
 
     get history(): ReadonlyArray<AuditRecord> {
-        return this._history;
+        return this.current.history;
     }
 
     get onRecord(): IEvent<AuditRecord> {
@@ -93,7 +99,7 @@ export class AuditController extends Controller implements IAuditController {
     }
 
     get session(): ReadonlyArray<AuditRecord> {
-        return this._session;
+        return this.current.session;
     }
 
     public dispose(): void {
@@ -108,9 +114,7 @@ export class AuditController extends Controller implements IAuditController {
         this.openedListener?.remove();
         this.openedListener = undefined;
         this.pending = [];
-        this._history = [];
-        this._loaded = [];
-        this._session = [];
+        super.dispose();
     }
 
     public flush(): void {
@@ -133,8 +137,7 @@ export class AuditController extends Controller implements IAuditController {
     }
 
     public load(records: ReadonlyArray<AuditRecord>): void {
-        this._loaded = records;
-        this.refresh();
+        this.refresh({ loaded: records });
     }
 
     public recordClosed(): void {
@@ -194,12 +197,12 @@ export class AuditController extends Controller implements IAuditController {
 
     public restore(records: ReadonlyArray<AuditRecord>): void {
         // what the host already holds is not carried twice
-        const known = new Set(this._loaded.map(record => record.id));
-        this.load([...this._loaded, ...records.filter(record => !known.has(record.id))]);
+        const known = new Set(this.current.loaded.map(record => record.id));
+        this.load([...this.current.loaded, ...records.filter(record => !known.has(record.id))]);
     }
 
     public snapshot(): ReadonlyArray<AuditRecord> | undefined {
-        return this._session.length > 0 ? this._session : undefined;
+        return this.session.length > 0 ? this.session : undefined;
     }
 
     public start(): void {
@@ -338,9 +341,9 @@ export class AuditController extends Controller implements IAuditController {
 
     private open(form: FormModel<any>): void {
         this.isClosed = false;
-        // what was loaded is the history of the report the last form was, which this one is not
-        this._loaded = [];
         this.watched = { form, identity: { id: form.id ?? "", revision: form.revision ?? 0, name: form.name, version: form.version } };
+        // what was loaded is the history of the report the last form was, which this one is not
+        this.refresh({ loaded: [] });
         this.baseline = form.mapper?.extract(form);
 
         this.raise(this.getOpening(form));
@@ -353,8 +356,7 @@ export class AuditController extends Controller implements IAuditController {
 
         const record: AuditRecord = { ...detail, at: Date.now(), by: this.manager.user, form: this.watched.identity, id: crypto.randomUUID(), isDiagnostic: diagnosticKinds.has(detail.kind), role: this.manager.role };
 
-        this._session = [...this._session, record];
-        this.refresh();
+        this.refresh({ session: [...this.session, record] });
 
         if (this._record.count > 0) {
             this._record.emit(record);
@@ -369,12 +371,14 @@ export class AuditController extends Controller implements IAuditController {
         }
     }
 
-    private refresh(): void {
+    /** Lays the changes over what is loaded and kept, and works the history out again from them. */
+    private refresh(changes: Partial<Pick<IAuditControllerState, "loaded" | "session">>): void {
+        const loaded = changes.loaded ?? this.current.loaded;
+        const session = changes.session ?? this.current.session;
         // a form swapped in after this one leaves its records in the session, for whoever is writing them, but not in this history
         const current = this.watched?.identity.id;
 
-        this._history = [...this._loaded, ...this._session.filter(record => record.form.id === current)];
-        this.emitChanged();
+        this.setState({ ...changes, history: [...loaded, ...session.filter(record => record.form.id === current)] });
     }
 
     private reopen(): void {

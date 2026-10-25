@@ -293,6 +293,27 @@ describe("DictationController", () => {
         expect(fake.recognizer.stop).toHaveBeenCalledTimes(2);
     });
 
+    it("forgets what it last said once disposed", async () => {
+        const { dictation, fake } = await setup();
+        dictation.listen();
+        fake.fail("The microphone is off.");
+
+        dictation.dispose();
+
+        expect(dictation.message).toBeUndefined();
+        expect(dictation.isListening).toBe(false);
+    });
+
+    it("says nothing when it is given the recognizer it already has", async () => {
+        const { dictation, fake } = await setup();
+        const changed = vi.fn();
+        dictation.onChanged(changed);
+
+        dictation.setRecognizer(fake.recognizer);
+
+        expect(changed).not.toHaveBeenCalled();
+    });
+
     it("does not start listening when its manager starts it", () => {
         const manager = new ControllerManager();
         const fake = fakeRecognizer();

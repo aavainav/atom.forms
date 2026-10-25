@@ -127,9 +127,14 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
             }
         };
 
-        // only an edit schedules one: focus, pages and panels change often, and a snapshot is there for unsaved edits
+        // only an edit schedules one: focus, pages and panels change often, and a snapshot is there for unsaved edits;
+        // a policy set on the form controller changes it too, but only a different form is an edit
+        let scheduledFor = controllers.getFormController().form;
         const changed = controllers.onControllerChanged(({ key }) => {
-            if (key === IFormController.key) {
+            const { form } = controllers.getFormController();
+
+            if (key === IFormController.key && form !== scheduledFor) {
+                scheduledFor = form;
                 schedule();
             }
         });

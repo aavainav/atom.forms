@@ -17,7 +17,6 @@ import { SectionCollectionDefinition } from "../models/section-collection-defini
 import { SectionDefinition } from "../models/section-definition";
 import { SectionModel } from "../models/section";
 
-import { Mutable } from "../utils/mutable";
 
 /** Asked before a page is removed, with the pages removed along with it -- a paired page's partner, none for a page that stands alone; resolve false to cancel the removal. */
 export type ConfirmPageDelete = (page: PageModel, linked: ReadonlyArray<PageModel>) => Promise<boolean>;
@@ -306,32 +305,42 @@ class PageBinding<TPage extends PageModel> implements IPageBinding<TPage> {
     }
 }
 
+/** What the form controller holds. */
+interface IFormControllerState<TForm extends FormModel<any>> {
+    /** The host's policy for dealing a number to a new page, or undefined to leave its boxes blank. */
+    readonly assignNumber?: AssignNumber;
+    /** The policy asked before a page is removed, or undefined to remove without asking. */
+    readonly confirmDeletePage?: ConfirmPageDelete;
+    /** The form held, or undefined until one is loaded. */
+    readonly form?: TForm;
+    /** The host's policy told each number a removed page gave back, or undefined to tell no one. */
+    readonly releaseNumber?: ReleaseNumber;
+}
+
 @RegisterController(IFormController)
-export class FormController<TForm extends FormModel<any> = FormModel<any>> extends Controller implements IFormController<TForm> {
-    protected readonly initialState = {};
+export class FormController<TForm extends FormModel<any> = FormModel<any>> extends Controller<IFormControllerState<TForm>> implements IFormController<TForm> {
+    protected readonly initialState: IFormControllerState<TForm> = {};
 
     public readonly locator: IFieldLocator = new FieldLocator(() => this.form);
 
     private readonly bindings: Map<string, IPageBinding<any>> = new Map<string, IPageBinding<any>>();
 
-    private readonly assignNumber?: AssignNumber;
-    private readonly confirmDeletePage?: ConfirmPageDelete;
-    private readonly releaseNumber?: ReleaseNumber;
-    private _form?: TForm;
     private filling?: Promise<boolean>;
     private notify?: (args: IFormActivityEventArgs<TForm>) => void;
 
     get form(): TForm {
-        if (!this._form) {
+        const { form } = this.current;
+
+        if (!form) {
             throw new Error("A form must be loaded before the form controller can be used.");
         }
 
-        return this._form;
+        return form;
     }
 
     /** Whether a form has been loaded into the controller yet. */
     get isLoaded(): boolean {
-        return !!this._form;
+        return !!this.current.form;
     }
 
     public async addPage(pageDefinition: PageDefinition): Promise<void> {
@@ -390,10 +399,10 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
         return binding;
     }
 
-    /** Seeds the controller with its form, raising nothing; later calls are no-ops, so use `setForm` to replace it. */
+    /** Seeds the controller with its form, announced through `onChanged`; later calls are no-ops, so use `setForm` to replace it. */
     public load(form: TForm): void {
-        if (!this._form) {
-            this._form = form;
+        if (!this.current.form) {
+            this.setState({ form });
         }
     }
 
@@ -407,7 +416,9 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
         const link = this.findPairedLink(pageDefinition);
         const linked = link ? this.form.getLinkedPages(link, page) : [];
 
-        if (this.confirmDeletePage && !await this.confirmDeletePage(page, linked)) {
+        const { confirmDeletePage } = this.current;
+
+        if (confirmDeletePage && !await confirmDeletePage(page, linked)) {
             return false;
         }
 
@@ -441,20 +452,20 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
         return true;
     }
 
-    public setAssignNumber(assign: AssignNumber | undefined): void {
-        (<Mutable<AssignNumber | undefined>>this.assignNumber) = assign;
+    public setAssignNumber(assignNumber: AssignNumber | undefined): void {
+        this.setState({ assignNumber });
     }
 
-    public setConfirmDeletePage(confirm: ConfirmPageDelete | undefined): void {
-        (<Mutable<ConfirmPageDelete | undefined>>this.confirmDeletePage) = confirm;
+    public setConfirmDeletePage(confirmDeletePage: ConfirmPageDelete | undefined): void {
+        this.setState({ confirmDeletePage });
     }
 
     public setForm(form: TForm): void {
         this.update({ update: () => form });
     }
 
-    public setReleaseNumber(release: ReleaseNumber | undefined): void {
-        (<Mutable<ReleaseNumber | undefined>>this.releaseNumber) = release;
+    public setReleaseNumber(releaseNumber: ReleaseNumber | undefined): void {
+        this.setState({ releaseNumber });
     }
 
     /** Wired by the manager once, right after this controller is created -- not part of the public interface. */
@@ -472,20 +483,17 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
             return;
         }
 
-        this._form = form;
-
+        // the activity first, so the audit records it ahead of the change it came with
         if (reason) {
             this.notify?.({ activity: reason, form });
         }
 
-        this.emitChanged();
+        this.setState({ form });
     }
 
     public dispose(): void {
         this.bindings.clear();
-        (<Mutable<AssignNumber | undefined>>this.assignNumber) = undefined;
-        (<Mutable<ConfirmPageDelete | undefined>>this.confirmDeletePage) = undefined;
-        (<Mutable<ReleaseNumber | undefined>>this.releaseNumber) = undefined;
+        super.dispose();
     }
 
     /** Appends one page to its set, raising page-added for it. */
@@ -529,8 +537,10 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
 
     /** Deals the blank boxes onto the form as it is by then, since the officer may type while the host is asked. */
     private async dealUnassignedNumbers(): Promise<boolean> {
-        if (this.assignNumber && this.form.getUnassignedNumbers().length > 0) {
-            const numbered = await this.form.assignNumbers(this.assignNumber);
+        const { assignNumber } = this.current;
+
+        if (assignNumber && this.form.getUnassignedNumbers().length > 0) {
+            const numbered = await this.form.assignNumbers(assignNumber);
             this.update({ update: form => form.copyAssignedNumbers(numbered) });
         }
 
@@ -553,14 +563,16 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
 
     /** Asks the host for the numbers a new page takes, as the next of its definition's pages; the page as it is without a policy. */
     private async numberNewPage<TPage extends PageModel>(page: TPage, pageDefinition: PageDefinition): Promise<TPage> {
-        return this.assignNumber ? page.assignNumbers(this.assignNumber, this.getNextPosition(pageDefinition).pageOrdinal) : page;
+        const { assignNumber } = this.current;
+
+        return assignNumber ? page.assignNumbers(assignNumber, this.getNextPosition(pageDefinition).pageOrdinal) : page;
     }
 
     /** Tells the host each number a removed page held, to void or return as its rules say; reported too, for the audit. */
     private releaseNumbers(page: PageModel, position: IPagePosition): void {
         for (const number of page.getAssignedNumbers()) {
             this.emitActivity({ kind: "number-released", number, ...position });
-            void this.releaseNumber?.(number, position);
+            void this.current.releaseNumber?.(number, position);
         }
     }
 

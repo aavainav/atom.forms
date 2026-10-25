@@ -59,6 +59,27 @@ describe("FormController", () => {
         return { formController, relayed };
     }
 
+    describe("the host's policies", () => {
+        it("say the controller changed when one is set, holding the same form", () => {
+            const form = controller.form;
+            const changed = vi.fn();
+            controller.onChanged(changed);
+
+            controller.setConfirmDeletePage(async () => true);
+
+            expect(changed).toHaveBeenCalledOnce();
+            expect(controller.form).toBe(form);
+        });
+
+        it("are forgotten with the form once disposed", () => {
+            controller.setConfirmDeletePage(async () => false);
+
+            controller.dispose();
+
+            expect(() => controller.form).toThrowError(/A form must be loaded/);
+        });
+    });
+
     describe("a shared section's binding", () => {
         /** Run per page so each page keeps its own field ids, which are DOM ids. */
         it("fans a write out to every page while leaving each page its own field identities", async () => {

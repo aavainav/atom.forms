@@ -120,10 +120,11 @@ A controller's **state** is one object, `Controller<TState>`. It declares `prote
 (required by the base), reads the state through the protected `current` (frozen, and the same object until something
 changes), and changes it only with `setState(changes)`, which lays the changes over the state and, when any of them
 differs (`Object.is`), replaces it and raises `onChanged` once. The base `dispose()` puts the state back to
-`initialState`. Print, panel, migration, external editor, drag-and-drop, navigation and rules hold their state this
-way (a drag changes no state, so it is said only through `onDragStart` and `onDragEnd`); the others still keep private
-fields behind an empty `initialState` until they are converted. Host policies a controller is given belong in its state
-too.
+`initialState`. **State is what the controller's readers see**, and the host policies it is given; **its working memory
+is not** -- listeners, timers, handles, a queue, what it last compared against -- and stays in private fields, since
+changing it tells nobody anything. A controller holding working memory overrides `dispose` to let it go and then calls
+`super.dispose()`. Every controller holds its state this way; a drag changes no state, so it is said only through
+`onDragStart` and `onDragEnd`.
 
 Something that happened can be **reported** to whatever observes the manager, in two ways, and the manager relays both
 as its one `onActivity` (which survives the form controller being replaced):
@@ -155,8 +156,8 @@ Nothing in core reads an activity. `@forms/audit` records each one as it comes, 
 `print-ended` diagnostic.
 
 - **`FormController`** owns the current `FormModel` and is the single path for every edit. It is constructed empty
-  like every other controller; `loadForm` seeds it through `load(form)` (which raises nothing and is a no-op once a
-  form is held), and `form` throws until then. `update(fn)` computes a new form and, if the identity changed, emits
+  like every other controller; `loadForm` seeds it through `load(form)` (which announces the form through `onChanged` and is
+  a no-op once a form is held), and `form` throws until then. `update(fn)` computes a new form and, if the identity changed, emits
   synchronously — deliberately **not** deferred through `startTransition`, since subscribers read `controller.form`
   directly.
   - `getPageBinding(pageDefinition, pageId)` → `IPageBinding`; `binding.getSection(sectionDefinition)` →
@@ -238,9 +239,11 @@ Nothing in core reads an activity. `@forms/audit` records each one as it comes, 
 
 `loadForm(form)` compares by `form.id` — seeding the same form again is a no-op; a genuinely different
 form disposes the form and rules controllers. It also creates every eager controller, after the form controller, and
-those survive a form swap. When the form is new to the manager it raises `onControllerChanged` for the form
-controller, since seeding raises nothing itself and that is how an observer (`@forms/audit`) learns of a swap. `dispose()` releases controllers last created first, so one that observes another goes
-before what it observes.
+those survive a form swap. A form new to the manager is announced by the form controller's own `onChanged` as it is
+seeded, which the manager relays as `onControllerChanged`; that is how an observer (`@forms/audit`) learns of a swap.
+The host's policies (`setAssignNumber`, `setReleaseNumber`, `setConfirmDeletePage`) are in its state too, so setting
+one raises `onChanged` with the same form: a listener that means "the form changed" compares the form. `dispose()`
+releases controllers last created first, so one that observes another goes before what it observes.
 
 **A form remembers the fields the host closed.** `FormModel.populate` keeps the `readOnlyFields` it was given on the form it
 returns (`FormModel.readOnlyFields`), merged with those it already held (`mergeReadOnlyFields`: a field either marks

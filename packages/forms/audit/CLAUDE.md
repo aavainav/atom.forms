@@ -104,8 +104,8 @@ during render, after the form controller. `start()` opens the form and subscribe
   controller starts during render and `useAuditRecorder` subscribes in an effect, so a form's opening record is always
   raised too early to be heard live. A host that reuses one manager remounts the hook for each form, and a form loaded in
   between is heard by the next one.
-- **A different form is announced by the manager.** `loadForm` raises `onControllerChanged` for the form controller
-  when the form is new to it, and `setForm` raises it on the controller. The audit sees the id change, flushes the old
+- **A different form is announced by the form controller.** Seeding it (`load`, which `loadForm` calls for a form new to
+  the manager) and `setForm` both raise its `onChanged`, which the manager relays. The audit sees the id change, flushes the old
   form's edits under the old identity, and opens the new one from the state it arrived in. Without the announcement
   it would take the first edit to the new form as its baseline and swallow it.
 - **Everything a package reports arrives through one channel, the manager's `onActivity`**, and the audit has no code of

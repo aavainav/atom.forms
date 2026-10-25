@@ -120,6 +120,7 @@ export interface ILayoutController extends IController {
     readonly instance?: IWizardInstancePosition;
     /** Whether the step showing was opened from the review step, which it offers to go back to in place of moving on. */
     readonly isFromReview: boolean;
+    /** The form layout type. */
     readonly layout: FormLayout;
     /** The review cards the officer opened or closed, by key; a card left alone is open only while it has an issue. */
     readonly reviewCards: ReadonlyMap<string, boolean>;
@@ -161,50 +162,61 @@ export interface ILayoutController extends IController {
 /** Names the layout controller. */
 export const ILayoutController = createController<ILayoutController>("layout");
 
+/** What the layout controller holds. */
+interface ILayoutControllerState {
+    /** The host's Add for a list step, or undefined for the form's own. */
+    readonly addEntry?: IWizardAddEntry;
+    /** The box to put the officer in once its step is drawn, or undefined when there is none waiting. */
+    readonly focusFieldId?: string;
+    /** The list entry open, and the step within it, or undefined when none is. */
+    readonly instance?: IWizardInstancePosition;
+    /** Whether the step showing was opened from the review, so it offers Back to review. */
+    readonly isFromReview: boolean;
+    /** How the report is laid out. */
+    readonly layout: FormLayout;
+    /** Which of the review's cards are open, by key. */
+    readonly reviewCards: ReadonlyMap<string, boolean>;
+    /** The row of a section collection showing. */
+    readonly rowIndex: number;
+    /** The wizard step showing. */
+    readonly stepIndex: number;
+}
+
 /** Holds a report's layout, and the wizard's step. */
 @RegisterController(ILayoutController)
-export class LayoutController extends Controller implements ILayoutController {
-    protected readonly initialState = {};
-
-    private _addEntry?: IWizardAddEntry;
-    private _focusFieldId?: string;
-    private _instance?: IWizardInstancePosition;
-    private _isFromReview = false;
-    private _layout: FormLayout = "paper";
-    private _reviewCards: ReadonlyMap<string, boolean> = new Map();
-    private _rowIndex = 0;
-    private _stepIndex = 0;
+export class LayoutController extends Controller<ILayoutControllerState> implements ILayoutController {
+    protected readonly initialState: ILayoutControllerState = { isFromReview: false, layout: "paper", reviewCards: new Map(), rowIndex: 0, stepIndex: 0 };
 
     get addEntry(): IWizardAddEntry | undefined {
-        return this._addEntry;
+        return this.current.addEntry;
     }
 
     get focusFieldId(): string | undefined {
-        return this._focusFieldId;
+        return this.current.focusFieldId;
     }
 
     get instance(): IWizardInstancePosition | undefined {
-        return this._instance;
+        return this.current.instance;
     }
 
     get isFromReview(): boolean {
-        return this._isFromReview;
+        return this.current.isFromReview;
     }
 
     get layout(): FormLayout {
-        return this._layout;
+        return this.current.layout;
     }
 
     get reviewCards(): ReadonlyMap<string, boolean> {
-        return this._reviewCards;
+        return this.current.reviewCards;
     }
 
     get rowIndex(): number {
-        return this._rowIndex;
+        return this.current.rowIndex;
     }
 
     get stepIndex(): number {
-        return this._stepIndex;
+        return this.current.stepIndex;
     }
 
     backToReview(): void {
@@ -212,25 +224,18 @@ export class LayoutController extends Controller implements ILayoutController {
     }
 
     clearFocus(): void {
-        if (this._focusFieldId) {
-            this._focusFieldId = undefined;
-            this.emitChanged();
-        }
+        this.setState({ focusFieldId: undefined });
     }
 
     closeInstance(): void {
-        if (this._instance) {
-            this._instance = undefined;
-            this._rowIndex = 0;
-            this.emitChanged();
+        if (this.instance) {
+            this.setState({ instance: undefined, rowIndex: 0 });
             this.reportStep();
         }
     }
 
     editInstance(pageId: string, stepIndex = 0): void {
-        this._instance = { pageId, stepIndex };
-        this._rowIndex = 0;
-        this.emitChanged();
+        this.setState({ instance: { pageId, stepIndex }, rowIndex: 0 });
         this.reportStep();
     }
 
@@ -296,21 +301,15 @@ export class LayoutController extends Controller implements ILayoutController {
     }
 
     goToRow(index: number): void {
-        if (index !== this._rowIndex) {
-            this._rowIndex = index;
-            this.emitChanged();
-        }
+        this.setState({ rowIndex: index });
     }
 
     goToStep(index: number): void {
         const next = Math.max(0, Math.min(index, this.getSteps().length - 1));
 
-        if (next !== this._stepIndex || this._instance || this._isFromReview) {
-            this._stepIndex = next;
-            this._instance = undefined;
-            this._isFromReview = false;
-            this._rowIndex = 0;
-            this.emitChanged();
+        // going to the step showing keeps its row
+        if (next !== this.stepIndex || this.instance || this.isFromReview) {
+            this.setState({ instance: undefined, isFromReview: false, rowIndex: 0, stepIndex: next });
             this.reportStep();
         }
     }
@@ -353,21 +352,17 @@ export class LayoutController extends Controller implements ILayoutController {
     }
 
     setAddEntry(addEntry: IWizardAddEntry | undefined): void {
-        if (addEntry !== this._addEntry) {
-            this._addEntry = addEntry;
-            this.emitChanged();
-        }
+        this.setState({ addEntry });
     }
 
     setLayout(layout: FormLayout): void {
         // the layout the host opens the report in is only remembered: the first value seen
-        this.reportChange("layout", layout, { kind: "layout-changed", from: this._layout, to: layout });
+        this.reportChange("layout", layout, { kind: "layout-changed", from: this.layout, to: layout });
 
-        if (layout !== this._layout) {
-            this._layout = layout;
+        if (layout !== this.layout) {
             // the step the new layout opens on is said by the layout change
             this.forgetChange("step");
-            this.emitChanged();
+            this.setState({ layout });
         }
 
         this.reportStep();
@@ -375,8 +370,7 @@ export class LayoutController extends Controller implements ILayoutController {
 
     setReviewCardsOpen(keys: ReadonlyArray<string>, isOpen: boolean): void {
         // a new map, so whoever reads it sees the change
-        this._reviewCards = new Map([...this._reviewCards, ...keys.map(key => [key, isOpen] as const)]);
-        this.emitChanged();
+        this.setState({ reviewCards: new Map([...this.reviewCards, ...keys.map(key => [key, isOpen] as const)]) });
     }
 
     showTarget(target: INavigationTarget): void {
@@ -387,22 +381,10 @@ export class LayoutController extends Controller implements ILayoutController {
         }
     }
 
-    public dispose(): void {
-        super.dispose();
-        this._addEntry = undefined;
-        this._focusFieldId = undefined;
-        this._instance = undefined;
-        this._isFromReview = false;
-        this._layout = "paper";
-        this._reviewCards = new Map();
-        this._rowIndex = 0;
-        this._stepIndex = 0;
-    }
-
     /** The step showing, by name. */
     private describeStep(): IWizardStepFocus {
-        const step = this.getSteps()[this._stepIndex];
-        const instance = this._instance;
+        const step = this.getSteps()[this.stepIndex];
+        const instance = this.instance;
         const entry = step?.kind === "list" && instance ? step.instances.find(candidate => candidate.pageId === instance.pageId) : undefined;
 
         return {
@@ -430,19 +412,14 @@ export class LayoutController extends Controller implements ILayoutController {
 
     /** Moves to a place in one change, remembering whether it came from the review, and which box to put the officer in. */
     private moveTo(location: IWizardLocation, isFromReview: boolean, focusFieldId?: string): void {
-        this._focusFieldId = focusFieldId;
-        this._instance = location.instance;
-        this._isFromReview = isFromReview;
-        this._rowIndex = location.rowIndex;
-        this._stepIndex = location.stepIndex;
-        this.emitChanged();
+        this.setState({ focusFieldId, instance: location.instance, isFromReview, rowIndex: location.rowIndex, stepIndex: location.stepIndex });
         this.reportStep();
     }
 
     /** Reports a different wizard step coming into view; paper has no steps, and a row of a collection is not one. */
     private reportStep(): void {
-        if (this._layout === "wizard") {
-            this.reportChange("step", `${this._stepIndex}:${this._instance?.pageId ?? ""}:${this._instance?.stepIndex ?? ""}`, { kind: "step-focused", ...this.describeStep() });
+        if (this.layout === "wizard") {
+            this.reportChange("step", `${this.stepIndex}:${this.instance?.pageId ?? ""}:${this.instance?.stepIndex ?? ""}`, { kind: "step-focused", ...this.describeStep() });
         }
     }
 

@@ -173,16 +173,12 @@ export class ControllerManager implements IControllerManager {
             controller.setNotifier(args => this._activity.emit(args));
         }
 
+        // a form new to the controller is announced through its onChanged, which is how an observer learns it was replaced
         controller.load(form);
 
         // created once the form controller exists, so an observer can read it on start
         for (const registration of ControllerRegistry.getEager()) {
             this.getByKey(registration.key);
-        }
-
-        // seeding raises nothing, so this is how an observer learns the form was replaced
-        if (isNewForm) {
-            this._controllerChanged.emit({ key: IFormController.key, controller });
         }
 
         return controller;

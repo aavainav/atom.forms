@@ -62,12 +62,16 @@ function getTargetNames(target: Exclude<ReviewTarget, { readonly level: "form" }
     }
 }
 
+/** What the review controller holds. */
+interface IReviewControllerState {
+    /** The comments made on the report, in the order they were made. */
+    readonly comments: ReadonlyArray<IReviewComment>;
+}
+
 /** Holds the comments made on the report's form, and finds where in it a control or a comment belongs. */
 @RegisterController(IReviewController)
-export class ReviewController extends Controller implements IReviewController {
-    protected readonly initialState = {};
-
-    private _comments: ReadonlyArray<IReviewComment> = [];
+export class ReviewController extends Controller<IReviewControllerState> implements IReviewController {
+    protected readonly initialState: IReviewControllerState = { comments: [] };
 
     get canComment(): boolean {
         return this.isInReview && !!this.manager.user;
@@ -78,11 +82,11 @@ export class ReviewController extends Controller implements IReviewController {
     }
 
     get comments(): ReadonlyArray<IReviewComment> {
-        return this._comments;
+        return this.current.comments;
     }
 
     get openCount(): number {
-        return this._comments.filter(comment => !comment.isResolved).length;
+        return this.comments.filter(comment => !comment.isResolved).length;
     }
 
     private get form(): FormModel<any> {
@@ -114,7 +118,7 @@ export class ReviewController extends Controller implements IReviewController {
 
         const comment: IReviewComment = { at: Date.now(), author: user, id: crypto.randomUUID(), isResolved: false, target, text: text.trim() };
 
-        this.replace([...this._comments, comment]);
+        this.replace([...this.comments, comment]);
         this.emitActivity({ kind: "comment-added", commentId: comment.id, target: this.describeTarget(target) });
 
         return comment;
@@ -151,14 +155,10 @@ export class ReviewController extends Controller implements IReviewController {
         return titles.join(" > ");
     }
 
-    public dispose(): void {
-        this._comments = [];
-    }
-
     public getComments(target: ReviewTarget): Array<IReviewComment> {
         const key = getTargetKey(target);
 
-        return this._comments.filter(comment => getTargetKey(comment.target) === key);
+        return this.comments.filter(comment => getTargetKey(comment.target) === key);
     }
 
     public getFieldComments(fieldId: string): Array<IReviewComment> {
@@ -190,10 +190,10 @@ export class ReviewController extends Controller implements IReviewController {
             throw new Error("Comments cannot be resolved or reopened while the form is viewable.");
         }
 
-        const before = this._comments.find(comment => comment.id === id);
+        const before = this.comments.find(comment => comment.id === id);
 
         if (before) {
-            this.replace(this._comments.map(comment => comment.id === id ? { ...comment, isResolved } : comment));
+            this.replace(this.comments.map(comment => comment.id === id ? { ...comment, isResolved } : comment));
 
             if (before.isResolved !== isResolved) {
                 this.emitActivity({ kind: isResolved ? "comment-resolved" : "comment-reopened", commentId: id, target: this.describeTarget(before.target) });
@@ -202,7 +202,7 @@ export class ReviewController extends Controller implements IReviewController {
     }
 
     public snapshot(): ReadonlyArray<IReviewComment> | undefined {
-        return this._comments.length > 0 ? this._comments : undefined;
+        return this.comments.length > 0 ? this.comments : undefined;
     }
 
     private find(target: ReviewTarget): IFieldTarget | undefined {
@@ -223,8 +223,7 @@ export class ReviewController extends Controller implements IReviewController {
     }
 
     private replace(comments: ReadonlyArray<IReviewComment>): void {
-        this._comments = comments;
-        this.emitChanged();
+        this.setState({ comments });
     }
 
     /** The target a field is as itself, its section, or its page. */

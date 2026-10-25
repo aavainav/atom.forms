@@ -321,6 +321,16 @@ describe("ReviewController", () => {
             expect(controller.openCount).toBe(0);
             expect(getChanges()).toBe(2);
         });
+
+        it("raises nothing when handed the comments it already holds", () => {
+            const { controller, getChanges } = review();
+            const held: ReadonlyArray<IReviewComment> = [{ at: 1, author: osei, id: "held-1", isResolved: true, target: report, text: "Approved once fixed." }];
+
+            controller.load(held);
+            controller.load(held);
+
+            expect(getChanges()).toBe(1);
+        });
     });
 
     describe("session snapshots", () => {

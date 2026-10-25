@@ -199,6 +199,20 @@ describe("useSessionSnapshots", () => {
             expect(snapshots.write).not.toHaveBeenCalled();
         });
 
+        /** The report viewer sets the form controller's policies as it mounts, which changes the controller but not the form. */
+        it("writes nothing for a policy set on the form controller, only for editing the report", async () => {
+            const snapshots = store();
+            const { change, controllers } = mount(snapshots);
+            await settle();
+            await change();
+            snapshots.write.mockClear();
+
+            act(() => controllers.getFormController().setConfirmDeletePage(async () => true));
+            await act(async () => { vi.advanceTimersByTime(snapshotQuietPeriod); });
+
+            expect(snapshots.write).not.toHaveBeenCalled();
+        });
+
         it("keeps nothing while the report holds no unsaved changes", async () => {
             const snapshots = store();
             const { change } = mount(snapshots);
