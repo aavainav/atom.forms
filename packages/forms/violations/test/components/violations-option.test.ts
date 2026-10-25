@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, createElement } from "react";
+import { act, createElement, Profiler } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
@@ -19,11 +19,13 @@ function mount(form: FormModel<any>, binding: IViolationBinding | null = createB
         [IViolationSelectorService, { openSelector }],
         [IViolationService, { getBinding: () => binding ?? undefined }]
     ]);
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ViolationsOption, { tooltipPlacement: "bottom", catalogItem: {} as never, title: "Violations" }))));
+    let renders = 0;
+    const option = createElement(ViolationsOption, { tooltipPlacement: "bottom", catalogItem: {} as never, title: "Violations" });
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(Profiler, { id: "option", onRender: () => { renders += 1; } }, option))));
 
     const button = () => container.querySelector<HTMLButtonElement>("#violations-button")!;
 
-    return { button, controllers, openSelector };
+    return { button, controllers, getRenders: () => renders, openSelector };
 }
 
 describe("ViolationsOption", () => {
@@ -59,6 +61,24 @@ describe("ViolationsOption", () => {
         expect(button().disabled).toBe(false);
 
         act(() => controllers.getFormController().update({ update: () => createFakeForm({ lockedPageSets: ["citation"] }) }));
+
+        expect(button().disabled).toBe(true);
+    });
+
+    it("redraws nothing for an edit that leaves it open", () => {
+        const { controllers, getRenders } = mount(createFakeForm());
+        const before = getRenders();
+
+        act(() => controllers.getFormController().update({ update: () => createFakeForm() }));
+
+        expect(getRenders()).toBe(before);
+    });
+
+    /** Starting a new form replaces the form controller, which the button must not be left listening to. */
+    it("follows a new form swapped into the same manager", () => {
+        const { button, controllers } = mount(createFakeForm());
+
+        act(() => { controllers.loadForm(createFakeForm({ id: "form-2", mode: "viewable" })); });
 
         expect(button().disabled).toBe(true);
     });

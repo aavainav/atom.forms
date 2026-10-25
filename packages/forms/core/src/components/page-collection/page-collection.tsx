@@ -199,12 +199,12 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
     const controllers = useControllerManager();
 
     const controller = controllers.getFormController();
-    // the pages and their chrome, compared by what they hold, so an edit inside a page redraws nothing here
-    const view = useControllers(current => selectView(current.getFormController().form, groups), sameView);
-    const printState = usePrintState(controllers.getController(IPrintController));
     const layout = useControllers(current => current.getController(ILayoutController).layout);
     const navigationController = controllers.getController(INavigationController);
     const navigationTarget = useNavigationTarget(navigationController);
+    const printState = usePrintState(controllers.getController(IPrintController));
+    // the pages and their chrome, compared by what they hold, so an edit inside a page redraws nothing here
+    const view = useControllers(current => selectView(current.getFormController().form, groups), sameView);
 
     const isEditable = view.mode === "editable";
 

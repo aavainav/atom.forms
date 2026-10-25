@@ -1,7 +1,7 @@
 import React from "react";
 import { useService } from "@common/react";
 import { IFormCatalogItem } from "@forms/catalog";
-import { useControllerManager, useForm, FButton, FIcon, FTooltip, TooltipPlacement } from "@forms/core";
+import { useControllers, FButton, FIcon, FTooltip, TooltipPlacement } from "@forms/core";
 
 import { isViolationsClosed } from "../models";
 import { IViolationSelectorService, IViolationService } from "../services";
@@ -18,18 +18,17 @@ export interface IViolationsOptionProps {
 
 /** Defines the option for choosing the violations the citation is written for. It is disabled once the form has closed its violations. */
 export const ViolationsOption = ({ catalogItem, title, tooltipPlacement }: IViolationsOptionProps): React.JSX.Element => {
-    const controllers = useControllerManager();
-
     const violationSelectorService = useService<IViolationSelectorService>(IViolationSelectorService);
     const violationService = useService<IViolationService>(IViolationService);
 
-    // read through the hook, so the button closes as the form does: on being issued, say
-    const form = useForm(controllers.getFormController());
     const binding = violationService.getBinding(catalogItem);
+
+    // only whether it is closed, so the button follows the form closing (on being issued, say) and not every edit
+    const isClosed = useControllers(current => !!binding && isViolationsClosed(current.getFormController().form, binding));
 
     return (
         <FTooltip title={title} placement={tooltipPlacement}>
-            <FButton id="violations-button" variant="light" type="button" disabled={!!binding && isViolationsClosed(form, binding)} onClick={() => violationSelectorService.openSelector()}>
+            <FButton id="violations-button" variant="light" type="button" disabled={isClosed} onClick={() => violationSelectorService.openSelector()}>
                 <FIcon icon="card-checklist" />
             </FButton>
         </FTooltip>
