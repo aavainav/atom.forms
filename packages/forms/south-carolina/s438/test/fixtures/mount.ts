@@ -1,6 +1,7 @@
 import { act, createElement, ComponentType } from "react";
 import { mount } from "@common/testing";
 import { vi, Mock } from "vitest";
+import { EventEmitter } from "@common/event-emitter";
 import { ISectionBinding, FieldDefinition, FieldModel, PageModel, SectionDefinition, SectionModel, TValueType } from "@forms/core";
 
 import { FrontPageModel } from "../../src/models/front-page/front-page";
@@ -39,7 +40,7 @@ function mountSection<TSection extends SectionModel>(page: PageModel, definition
     const section = page.get<TSection>(definition);
     const setValue = vi.fn<ISectionBinding<TSection>["setValue"]>();
     const update = vi.fn<ISectionBinding<TSection>["update"]>();
-    const binding: ISectionBinding<TSection> = { sectionDefinition: definition, get: () => section, setValue, update };
+    const binding: ISectionBinding<TSection> = { onChanged: new EventEmitter<void>("fake-binding:changed").event, sectionDefinition: definition, find: () => section, get: () => section, setValue, update };
 
     mount(createElement(component, { binding }));
 

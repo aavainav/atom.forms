@@ -1,6 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
+import { EventEmitter } from "@common/event-emitter";
 import { IExternalEditorController, ControllerManager, IExternalContent, ISectionBinding } from "@forms/core";
 
 import { DiagramSection } from "../../../src/components/narrative-page/diagram-section";
@@ -26,7 +27,7 @@ async function mount({ content, hasEditor = true }: IMountOptions = {}) {
     }
 
     const setValue = vi.fn();
-    const binding: ISectionBinding<DiagramSectionModel> = { sectionDefinition: page.diagramSection, get: () => section, setValue, update: () => {} };
+    const binding: ISectionBinding<DiagramSectionModel> = { onChanged: new EventEmitter<void>("fake-binding:changed").event, sectionDefinition: page.diagramSection, find: () => section, get: () => section, setValue, update: () => {} };
 
     const controller = new ControllerManager().getController(IExternalEditorController);
     const open = vi.fn(async () => drawing);

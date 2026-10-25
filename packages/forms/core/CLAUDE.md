@@ -51,7 +51,7 @@ FormModel      ── PageCollection ── PageModel ── SectionModel ──
 | [src/models/import/](src/models/import/) | Drag-and-drop import: `Dropzone`, `PersonDropzone`, `VehicleDropzone`, `ViolationDropzone`, `IDraggableItem`, and the zod-validated `IImportablePerson`/`IImportableVehicle`/`IImportableViolation`. A form registers a `ViolationDropzone` with only the fields it actually prints; a dropzone ignores a key it holds no field for. |
 | [src/validation/](src/validation/) | Rules, conditions, contexts, collections, and the rule registry (`RuleRegistry`, `@RegisterRule`). See below. |
 | [src/controllers/](src/controllers/) | The `Controller` base class, `@RegisterController` and its registry, `ControllerManager`, and the seven controllers, `RulesController` and `MigrationController` among them. See below. |
-| [src/hooks/use-form.ts](src/hooks/use-form.ts) · [use-print-state.ts](src/hooks/use-print-state.ts) · [use-active-page-id.ts](src/hooks/use-active-page-id.ts) | `useEventValue(event, read)` ([use-event-value.ts](src/hooks/use-event-value.ts)), the one `useSyncExternalStore` wrapper every subscribing hook goes through: it re-renders with `read()` whenever an `IEvent<void>` fires, and `read` must return a stored value. `ControllerManagerContext`, `useControllerManager()` and `useController(token)` ([use-controller-manager.ts](src/hooks/use-controller-manager.ts)): the report's manager, provided where it is made, so no component takes it as a prop; `useController` looks a controller up once, as shrub's `useService` does a service, and does not re-render on change. `useControllers(select, isEqual?)` ([use-controllers.ts](src/hooks/use-controllers.ts)) reads across the provided manager's controllers, re-rendering when `onControllerChanged` gives a different answer; `isEqual` lets a selector that builds something (a filtered list) keep its last answer. `useForm(controller)`, `useFormController(manager, form)` (which also holds the manager while mounted), `usePrintState(controller)`, and `useActivePageId(controller)`. |
+| [src/hooks/use-form.ts](src/hooks/use-form.ts) · [use-print-state.ts](src/hooks/use-print-state.ts) · [use-active-page-id.ts](src/hooks/use-active-page-id.ts) | `useEventValue(event, read)` ([use-event-value.ts](src/hooks/use-event-value.ts)), the one `useSyncExternalStore` wrapper every subscribing hook goes through: it re-renders with `read()` whenever an `IEvent<void>` fires, and `read` must return a stored value. `ControllerManagerContext`, `useControllerManager()` and `useController(token)` ([use-controller-manager.ts](src/hooks/use-controller-manager.ts)): the report's manager, provided where it is made, so no component takes it as a prop; `useController` looks a controller up once, as shrub's `useService` does a service, and does not re-render on change. `useControllers(select, isEqual?)` ([use-controllers.ts](src/hooks/use-controllers.ts)) reads across the provided manager's controllers, re-rendering when `onControllerChanged` gives a different answer; `isEqual` lets a selector that builds something (a filtered list) keep its last answer. `useForm(controller)`, `useFormController(manager, form)` (which also holds the manager while mounted), `usePrintState(controller)`, and `useActivePageId(controller)`. `useSection(binding)` and `useSectionCollection(binding)` ([use-section.ts](src/hooks/use-section.ts)) subscribe a component to its own section or collection: an edit replaces only the section it touched, so another section's instance stays the same and it does not re-render; once its page is removed the hook answers the last one shown rather than throwing. |
 | [src/mapping/](src/mapping/) | `FormMapper` base and the `FieldMapper` it extends, which holds `read` and `write` alone -- the base of a page mapper, for a form that maps a page at a time so an edition can swap one page's mapper -- `IPopulateData` (`data`, `readOnlyFields?`, `status?`, `workflow?`)/`ReadOnlyFields`, and the common `ICrash` / `IReportData` contracts. `read` and `write` mirror each other — target first, key named once — so every field a mapper writes is lockable by threading `populate`'s optional `readOnlyFields` through its section methods. |
 | [src/components/](src/components/) | The `F*` components. See below. |
 | [src/utils/](src/utils/) | `withChanges` (`clone.ts`), `buildClasses`, `useDisposables`, `IFilterable`, `Mutable`, `setOptionWithDependents`, and the date and time formats a form stamps its own boxes with: `formatIsoDate` (`YYYY-MM-DD`), `formatUsDate` (`MM/DD/YYYY`) -- the two orders `DateRangeFieldRule` parses -- `formatMilitaryTime` (`HHmm`) and `militaryTimePattern`, which a time box's rule checks it against -- and `parseFormDate`, which reads either date order back, for `DateRangeFieldRule` and `DateComparisonRule` alike. |
@@ -162,7 +162,9 @@ Nothing in core reads an activity. `@forms/audit` records each one as it comes, 
   directly.
   - `getPageBinding(pageDefinition, pageId)` → `IPageBinding`; `binding.getSection(sectionDefinition)` →
     `ISectionBinding`. Bindings are cached and address a page by **id**, so they survive other pages being
-    added or removed.
+    added or removed. Every binding carries the form controller's `onChanged` and a `find()`, which answers
+    `undefined` once its page has been removed where `get()` throws -- React asks a section on a page being removed
+    for its value once more before it unmounts it.
   - **Always compute from the argument** the update callback hands you, never from a section/page captured during
     render — a captured one may already be stale.
   - `addPage`/`removePage` (removal goes through the `ConfirmPageDelete` policy set by `ReportViewerForm`, which is
@@ -515,7 +517,7 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
   the rejection is left uncaught, so a caller never loses a failure silently.
 - `FBanner` is a message across the form (`variant`, an optional `action`, its children as the message) that stays for
   as long as what it says holds: it has no close button, and whoever renders it takes it away.
-- Structure: `FForm`, `FPageCollection`, `FPage`, `FSection`, `FFormStackPanel`, `FBorder`, `FAccordion`,
+- Structure: `FForm` (taking the report's `id`, not the form, so a root need not hold the form to render it), `FPageCollection`, `FPage`, `FSection`, `FFormStackPanel`, `FBorder`, `FAccordion`,
   `FWatermark` (+ `getStatusWatermark`), `FNavTab` (tabs and panes; a pane's `content` is a component, lazy or not,
   and `onSelect` reports each tab selected -- `FPageCollection` composes its `Tab` and `Pane` parts directly),
   `FFormHeader` (title, optional subtitle, optional `borderVisibility`, and `children` as an actions slot -- no
@@ -585,7 +587,8 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
   cannot currently be dragged — it clears `draggable` and refuses `dragStart`, which is what stops a panel's
   locked row reaching the form by the one route a disabled checkbox does not cover. `FDropzone` takes the page's
   `binding` and gates itself: closed when the form isn't editable, the zone's section is locked, or it has no `onDrop`,
-  so no page writes its own gate. **A drop replaces the whole record** its zone maps (NCIC: a field the item lacks is
+  so no page writes its own gate. It follows the mode and the lock through the binding's `onChanged`, since its page no
+  longer redraws it on every change. **A drop replaces the whole record** its zone maps (NCIC: a field the item lacks is
   cleared, never kept), so when the zone already holds one -- `Dropzone.getIsOccupied(page)`, any mapped field answered
   on the page as it stands, read through `getCurrentFields(page)` since the dropzone's own `fields` are the snapshot
   taken when the page was built -- it asks `confirmReplace` first, naming both records with `describe` (person: first
@@ -672,7 +675,9 @@ values `FBorder` takes, and applied only when given), and `padding` (pixels, six
 otherwise, with per-side overrides that leave the other sides at sixteen).
 
 `FPageCollection` reads the manager from `ControllerManagerContext` (resolving the form and print controllers from
-it) and takes `groups` of `{pageDefinition, children(binding)}`, and renders them as **one continuous tab
+it) and redraws only when what it draws changes: it selects a plain **view** of the form (`IPageCollectionView` --
+the pages in tab order with their place and their Add and Delete blockers, and the mode, status, type and id), compared
+by value, so an edit inside a page redraws neither it nor any page. It takes `groups` of `{pageDefinition, children(binding)}`, and renders them as **one continuous tab
 strip numbered across all groups combined**. Two groups joined by a paired link (`IPageLink.isPaired`, see *Page links*)
 are **woven into pairs** instead: each page of whichever group comes first, then the pages linked to it, found by link
 rather than position, with any page left unlinked after the pairs -- in the tab strip and in print alike. A paired group

@@ -80,6 +80,46 @@ describe("FormController", () => {
         });
     });
 
+    describe("what a binding finds and says", () => {
+        it("says when the form changes, whichever section the edit was in", () => {
+            const changed = vi.fn();
+            controller.getPageBinding(citationPage, firstPageId()).getSection(chargeSection).onChanged(changed);
+
+            setFirstName("Dana");
+
+            expect(changed).toHaveBeenCalledOnce();
+        });
+
+        it("finds what it gets, for a page, a section and a shared section", () => {
+            const page = controller.getPageBinding(citationPage, firstPageId());
+
+            expect(page.find()).toBe(page.get());
+            expect(page.getSection(chargeSection).find()).toBe(page.getSection(chargeSection).get());
+            expect(page.getSection(violatorSection).find()).toBe(page.getSection(violatorSection).get());
+        });
+
+        it("finds what it gets, for a section collection and one of its rows", async () => {
+            const rowsController = new ControllerManager().loadForm(await createRowsForm());
+            const collection = rowsController.getPageBinding(rowsPage, rowsController.form.getPages()[0].id!).getSectionCollection(rowsDefinition);
+
+            expect(collection.find()).toBe(collection.get());
+            expect(collection.getSection(1).find()).toBe(collection.getSection(1).get());
+        });
+
+        /** React asks a section on a page being removed for its value once more, before it unmounts it. */
+        it("finds nothing once its page is removed, where get still throws", async () => {
+            await controller.addPage(citationPage);
+            const removed = controller.getPageBinding(citationPage, controller.form.getPages()[1].id!);
+            const section = removed.getSection(chargeSection);
+
+            await controller.removePage(citationPage, removed.pageId);
+
+            expect(removed.find()).toBeUndefined();
+            expect(section.find()).toBeUndefined();
+            expect(() => section.get()).toThrowError(/no longer part of/);
+        });
+    });
+
     describe("a shared section's binding", () => {
         /** Run per page so each page keeps its own field ids, which are DOM ids. */
         it("fans a write out to every page while leaving each page its own field identities", async () => {

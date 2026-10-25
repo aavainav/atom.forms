@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { mount as mountElement } from "@common/testing";
+import { EventEmitter } from "@common/event-emitter";
 import { getRenderedHiddenFieldIds, ISectionBinding } from "@forms/core";
 
 import { UnitHeaderSection } from "../../../src/components/unit-page/unit-header-section";
@@ -13,7 +14,9 @@ async function mount() {
     const page = form.getUnitPages()[0];
     const section = page.getUnitHeaderSection();
     const binding: ISectionBinding<UnitHeaderSectionModel> = {
+        onChanged: new EventEmitter<void>("fake-binding:changed").event,
         sectionDefinition: page.unitHeaderSection,
+        find: () => section,
         get: () => section,
         setValue: () => {},
         update: () => {}

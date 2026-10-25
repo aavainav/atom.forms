@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
+import { EventEmitter } from "@common/event-emitter";
 import { IControllerManager, IPageBinding, ControllerManagerContext } from "@forms/core";
 
 import CollisionPage from "../../../src/components/collision-page/collision-page";
@@ -47,8 +48,10 @@ function fakeBinding(): IPageBinding<CollisionPageModel> {
 
     return {
         mode: "editable",
+        onChanged: new EventEmitter<void>("fake-binding:changed").event,
         pageDefinition: {} as IPageBinding<CollisionPageModel>["pageDefinition"],
         pageId: "page-1",
+        find: () => page,
         get: () => page,
         getSection: (definition: unknown) => ({ sectionDefinition: definition }) as any,
         getSectionCollection: (definition: unknown) => ({ sectionDefinition: definition }) as any,

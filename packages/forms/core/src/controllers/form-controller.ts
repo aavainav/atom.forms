@@ -1,3 +1,5 @@
+import { IEvent } from "@common/event-emitter";
+
 import { createController, IController, Controller } from "./controller";
 import { IFormActivityEventArgs, FormActivity } from "./controller-activity";
 import { RegisterController } from "./controller-registry";
@@ -54,8 +56,12 @@ export interface IFormUpdateOptions<TForm extends FormModel<any>> {
 
 /** Binds a single section within a page, so its values can be read and written without knowing where it sits in the form. */
 export interface ISectionBinding<TSection extends SectionModel = SectionModel> {
+    /** Raised whenever the form controller changes; find the section again to see whether this one did. */
+    readonly onChanged: IEvent<void>;
     readonly sectionDefinition: SectionDefinition<TSection> | SectionCollectionDefinition<TSection>;
 
+    /** The section as it stands, or undefined once its page has been removed. */
+    find(): TSection | undefined;
     /** Gets the section as it currently stands on the form. */
     get(): TSection;
     /** Sets a single field's value, saying why when the change is more than an edit. */
@@ -74,8 +80,12 @@ export interface ISectionCollectionUpdateOptions<TSection extends SectionModel> 
 
 /** Binds a section collection within a page, so one of its sections can be read and replaced without knowing where the collection sits in the form. */
 export interface ISectionCollectionBinding<TSection extends SectionModel = SectionModel> {
+    /** Raised whenever the form controller changes; find the collection again to see whether this one did. */
+    readonly onChanged: IEvent<void>;
     readonly sectionDefinition: SectionCollectionDefinition<TSection>;
 
+    /** The collection as it stands, or undefined once its page has been removed. */
+    find(): SectionCollection<TSection> | undefined;
     /** Gets the collection as it currently stands on the form. */
     get(): SectionCollection<TSection>;
     /** Binds one section within the collection, by its index -- stable, since nothing here ever adds or removes one. */
@@ -88,11 +98,15 @@ export interface ISectionCollectionBinding<TSection extends SectionModel = Secti
 export interface IPageBinding<TPage extends PageModel = PageModel> {
     /** The mode of the form this page belongs to. */
     readonly mode: FormMode;
+    /** Raised whenever the form controller changes; find the page again to see whether this one did. */
+    readonly onChanged: IEvent<void>;
     /** The page definition that is used to get the corresponding page model. */
     readonly pageDefinition: PageDefinition<TPage>;
     /** The page instance's id, which is stable for the life of the page unlike its index in the collection. */
     readonly pageId: string;
 
+    /** The page as it stands, or undefined once it has been removed. */
+    find(): TPage | undefined;
     /** Gets the page as it currently stands on the form. */
     get(): TPage;
     /** Gets the binding for one of the page's sections. */
@@ -139,6 +153,14 @@ class SectionBinding<TSection extends SectionModel> implements ISectionBinding<T
     constructor(private readonly page: IPageBinding<PageModel>, readonly sectionDefinition: SectionDefinition<TSection>) {
     }
 
+    get onChanged(): IEvent<void> {
+        return this.page.onChanged;
+    }
+
+    public find(): TSection | undefined {
+        return this.page.find()?.get<TSection>(this.sectionDefinition);
+    }
+
     public get(): TSection {
         return this.page.get().get<TSection>(this.sectionDefinition);
     }
@@ -158,6 +180,14 @@ class SharedSectionBinding<TSection extends SectionModel> implements ISectionBin
         private readonly controller: IFormController,
         private readonly page: IPageBinding<PageModel>,
         readonly sectionDefinition: SectionDefinition<TSection>) {
+    }
+
+    get onChanged(): IEvent<void> {
+        return this.page.onChanged;
+    }
+
+    public find(): TSection | undefined {
+        return this.page.find()?.get<TSection>(this.sectionDefinition);
     }
 
     public get(): TSection {
@@ -195,6 +225,14 @@ class SectionCollectionItemBinding<TSection extends SectionModel> implements ISe
         readonly sectionDefinition: SectionCollectionDefinition<TSection>) {
     }
 
+    get onChanged(): IEvent<void> {
+        return this.collection.onChanged;
+    }
+
+    public find(): TSection | undefined {
+        return this.collection.find()?.getSections<TSection>()[this.index];
+    }
+
     public get(): TSection {
         return this.collection.get().getSections<TSection>()[this.index];
     }
@@ -212,6 +250,14 @@ class SectionCollectionBinding<TSection extends SectionModel> implements ISectio
     private readonly items: Map<number, ISectionBinding<TSection>> = new Map<number, ISectionBinding<TSection>>();
 
     constructor(private readonly page: IPageBinding<PageModel>, readonly sectionDefinition: SectionCollectionDefinition<TSection>) {
+    }
+
+    get onChanged(): IEvent<void> {
+        return this.page.onChanged;
+    }
+
+    public find(): SectionCollection<TSection> | undefined {
+        return this.page.find()?.get<SectionCollection<TSection>>(this.sectionDefinition);
     }
 
     public get(): SectionCollection<TSection> {
@@ -248,8 +294,16 @@ class PageBinding<TPage extends PageModel> implements IPageBinding<TPage> {
         return this.controller.form.mode;
     }
 
+    get onChanged(): IEvent<void> {
+        return this.controller.onChanged;
+    }
+
+    public find(): TPage | undefined {
+        return this.controller.form.get<PageCollection>(this.pageDefinition).findPageById<TPage>(this.pageId);
+    }
+
     public get(): TPage {
-        const page = this.controller.form.get<PageCollection>(this.pageDefinition).findPageById<TPage>(this.pageId);
+        const page = this.find();
         if (!page) {
             throw new Error(`Page ${this.pageId} is no longer part of ${this.pageDefinition.name}.`);
         }

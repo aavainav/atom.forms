@@ -2,6 +2,7 @@ import { act, createElement, ComponentType } from "react";
 import { vi, Mock } from "vitest";
 import { fakeServices, mount } from "@common/testing";
 import { ServicesContext } from "@common/react";
+import { EventEmitter } from "@common/event-emitter";
 import { ISectionBinding, FieldDefinition, FieldModel, SectionDefinition, SectionModel, TValueType } from "@forms/core";
 
 import { RecordPageModel } from "../../src/models/record-page/record-page";
@@ -42,7 +43,7 @@ export async function mountRecordSection<TSection extends SectionModel>(
     const section = prepare(page.get<TSection>(definition));
     const setValue = vi.fn<ISectionBinding<TSection>["setValue"]>();
     const update = vi.fn<ISectionBinding<TSection>["update"]>();
-    const binding: ISectionBinding<TSection> = { sectionDefinition: definition, get: () => section, setValue, update };
+    const binding: ISectionBinding<TSection> = { onChanged: new EventEmitter<void>("fake-binding:changed").event, sectionDefinition: definition, find: () => section, get: () => section, setValue, update };
 
     mount(createElement(ServicesContext.Provider, { value: services }, createElement(component, { binding })));
 

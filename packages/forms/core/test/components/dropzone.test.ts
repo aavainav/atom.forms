@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-import { act, createElement } from "react";
+import { act, createElement, Profiler } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { EventEmitter } from "@common/event-emitter";
 import { mount as mountElement } from "@common/testing";
 
 import FDropzone from "../../src/components/dropzone/dropzone";
@@ -38,25 +39,45 @@ function personDropzone(current?: string): Dropzone {
     } as unknown as Dropzone;
 }
 
-/** A page binding as the zone reads it: the form's mode, whether the section is locked, and the page as it stands. */
-function pageBinding({ isLocked = false, mode = "editable" }: IZoneOptions): IPageBinding {
+/** The form under the zone, as a test changes it: its mode, and whether the zone's section is locked. */
+interface IPageState {
+    isLocked: boolean;
+    mode: FormMode;
+}
+
+/** A page binding as the zone reads it: the form's mode, whether the section is locked, the page as it stands, and the change that says either moved. */
+function pageBinding(state: IPageState, changed: EventEmitter<void>): IPageBinding {
     return {
-        mode,
+        get mode() {
+            return state.mode;
+        },
+        onChanged: changed.event,
         pageDefinition: {} as PageDefinition,
         pageId: "page-1",
+        find: vi.fn(),
         get: vi.fn(),
         getSection: vi.fn(),
         getSectionCollection: vi.fn(),
-        isSectionLocked: () => isLocked,
+        isSectionLocked: () => state.isLocked,
         update: vi.fn()
     };
 }
 
 function mount(onDrop?: (dropzone: Dropzone) => void | Promise<void>, options: IZoneOptions = {}, title?: string) {
     const controller = new ControllerManager().getController(IDragAndDropController);
-    const { container, unmount } = mountElement(createElement(FDropzone, { binding: pageBinding(options), controller, dropzone: personDropzone(options.current), title, onDrop }, createElement("span", undefined, "Violator")));
+    const state: IPageState = { isLocked: options.isLocked ?? false, mode: options.mode ?? "editable" };
+    const changed = new EventEmitter<void>("fake-page:changed");
+    let renders = 0;
+    const zone = createElement(FDropzone, { binding: pageBinding(state, changed), controller, dropzone: personDropzone(options.current), title, onDrop }, createElement("span", undefined, "Violator"));
+    const { container, unmount } = mountElement(createElement(Profiler, { id: "zone", onRender: () => { renders += 1; } }, zone));
 
-    return { controller, element: container.firstElementChild as HTMLElement, unmount };
+    /** Changes the form under the zone, as a mode change or a workflow lock does, without its page redrawing it. */
+    const change = (next: Partial<IPageState>): void => act(() => {
+        Object.assign(state, next);
+        changed.emit();
+    });
+
+    return { change, controller, element: container.firstElementChild as HTMLElement, getRenders: () => renders, unmount };
 }
 
 /** Drops the item onto the element, letting the drop's awaits settle. */
@@ -144,6 +165,26 @@ describe("FDropzone", () => {
 
             expect(element.className).toBe("f-dropzone");
             expect(badge(element)).toBe("Locked");
+        });
+
+        it.each([["the form stops being editable", { mode: "viewable" as FormMode }], ["its section is locked", { isLocked: true }]])("closes once %s, without its page redrawing it", (_, next) => {
+            const { change, controller, element } = mount(vi.fn());
+
+            change(next);
+            act(() => controller.dragStart(person));
+            enter(element);
+
+            expect(badge(element)).toBe("Locked");
+            expect(controller.targets[0].isClosed).toBe(true);
+        });
+
+        it("redraws nothing for a change that leaves it open", () => {
+            const { change, getRenders } = mount(vi.fn());
+            const before = getRenders();
+
+            change({});
+
+            expect(getRenders()).toBe(before);
         });
 
         it("goes back to nothing to say when the drag ends", () => {

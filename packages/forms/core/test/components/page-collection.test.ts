@@ -18,7 +18,7 @@ import { SectionModel } from "../../src/models/section";
 import { PageDefinition } from "../../src/models/page-definition";
 import { StringFieldModel } from "../../src/models/string-field";
 import { addCitationPage, chargeFields, chargeSection, citationPage, createTestForm, TestCitationForm } from "../fixtures/citation-form";
-import { createLinkedForm, personFields, personPage, unitFields, unitPage, LinkedTestForm } from "../fixtures/linked-form";
+import { createLinkedForm, personFields, personPage, personSection, unitFields, unitPage, LinkedTestForm } from "../fixtures/linked-form";
 
 interface IMountOptions {
     readonly form?: TestCitationForm;
@@ -42,15 +42,23 @@ async function mount(options: IMountOptions = {}) {
 
     const controllers: IControllerManager = new ControllerManager();
     controllers.loadForm(form);
+    let pageRenders = 0;
 
     const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(FPageCollection, {
         watermark: options.watermark,
-        groups: [{ pageDefinition: citationPage, children: binding => createElement("div", { className: "page-body", "data-page": binding.pageId }, `Content of ${binding.pageId}`) }]
+        groups: [{
+            pageDefinition: citationPage,
+            children: binding => {
+                pageRenders += 1;
+                return createElement("div", { className: "page-body", "data-page": binding.pageId }, `Content of ${binding.pageId}`);
+            }
+        }]
     })));
 
     return {
         container,
         controllers,
+        pageRenders: () => pageRenders,
         pageIds: () => controllers.getFormController().form.getPages().map(page => page.id!),
         showing: () => container.querySelector<HTMLElement>(".page-body")?.getAttribute("data-page"),
         tabs: () => Array.from(container.querySelectorAll(".nav-link")).map(tab => tab.textContent),
@@ -63,6 +71,37 @@ beforeEach(() => {
 });
 
 describe("FPageCollection", () => {
+    describe("what redraws it", () => {
+        it("redraws no page for an edit inside one", async () => {
+            const { controllers, pageIds, pageRenders } = await mount();
+            const binding = controllers.getFormController().getPageBinding(citationPage, pageIds()[0]);
+            const before = pageRenders();
+
+            act(() => binding.getSection(chargeSection).setValue(chargeFields.offenseDescription, "Speeding"));
+
+            expect(pageRenders()).toBe(before);
+        });
+
+        it("redraws for a page added", async () => {
+            const { controllers, pageRenders, tabs } = await mount();
+            const before = pageRenders();
+
+            await act(() => controllers.getFormController().addPage(citationPage));
+
+            expect(pageRenders()).toBeGreaterThan(before);
+            expect(tabs()).toEqual(["Page 1", "Page 2"]);
+        });
+
+        it("redraws when the form stops being editable, taking add and delete away", async () => {
+            const { container, controllers } = await mount({ form: await addCitationPage(await createTestForm()) });
+
+            act(() => controllers.getFormController().update({ update: form => form.setMode("viewable") }));
+
+            expect(container.querySelector(".btn-danger")).toBeNull();
+            expect(container.textContent).not.toContain("Add Page");
+        });
+    });
+
     describe("the tabs", () => {
         it("has a tab for each page, numbered from one", async () => {
             const form = await addCitationPage(await createTestForm());
@@ -488,6 +527,16 @@ describe("FPageCollection", () => {
             const { container } = mountGroups(await crash(), [personPage, unitPage]);
 
             expect(strip(container)).toEqual(["Dana", "motorcycle", "Alex", "car", "Sam"]);
+        });
+
+        it("weaves the pairs again when a person is linked to another unit", async () => {
+            const { container, controllers } = mountGroups(await crash(), [personPage, unitPage]);
+            const controller = controllers.getFormController();
+            const dana = controller.form.getPagesFor(personPage)[0];
+
+            act(() => controller.getPageBinding(personPage, dana.id!).getSection(personSection).setValue(personFields.unitId, ""));
+
+            expect(strip(container)).toEqual(["Dana", "Alex", "car", "Sam", "motorcycle"]);
         });
 
         it("leads with whichever paired group comes first", async () => {

@@ -1,5 +1,6 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
+import { EventEmitter } from "@common/event-emitter";
 import { ISectionBinding, OptionFieldModel, StringFieldModel } from "@forms/core";
 
 import { PassengerRows } from "../../src/components/passenger-rows";
@@ -13,7 +14,9 @@ async function mount(canTypeUnitNumber?: boolean) {
     const page = form.getPersonPages()[0];
     const sections = page.getPassengersSection().getSections<PassengersSectionModel>();
     const rows: Array<ISectionBinding<PassengersSectionModel>> = sections.map((section, index) => ({
+        onChanged: new EventEmitter<void>("fake-binding:changed").event,
         sectionDefinition: page.passengersSection,
+        find: () => sections[index],
         get: () => sections[index],
         setValue: () => {},
         update: () => {}

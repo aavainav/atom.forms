@@ -14,7 +14,7 @@ export default function OKParkingForm(): React.JSX.Element {
     const form = useForm(controller);
 
     return (
-        <FForm form={form}>
+        <FForm id={form.id}>
             <FPageCollection
                 groups={[
                     {

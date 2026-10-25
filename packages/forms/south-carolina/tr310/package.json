@@ -24,6 +24,7 @@
         "@forms/workflow": "1.0.0"
     },
     "devDependencies": {
+        "@common/event-emitter": "1.0.0",
         "@common/testing": "1.0.0"
     }
 }

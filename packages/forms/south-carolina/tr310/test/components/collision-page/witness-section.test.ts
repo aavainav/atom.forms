@@ -1,5 +1,6 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
+import { EventEmitter } from "@common/event-emitter";
 import { ISectionCollectionBinding, OptionFieldModel, StringFieldModel } from "@forms/core";
 
 import { WitnessSection } from "../../../src/components/collision-page/witness-section";
@@ -13,10 +14,14 @@ async function mount() {
     const page = form.getCollisionPage();
     const collection = page.getWitnessSection();
     const binding: ISectionCollectionBinding<WitnessSectionModel> = {
+        onChanged: new EventEmitter<void>("fake-binding:changed").event,
         sectionDefinition: page.witnessSection,
+        find: () => collection,
         get: () => collection,
         getSection: (index) => ({
+            onChanged: new EventEmitter<void>("fake-binding:changed").event,
             sectionDefinition: page.witnessSection,
+            find: () => collection.getSections<WitnessSectionModel>()[index],
             get: () => collection.getSections<WitnessSectionModel>()[index],
             setValue: () => {},
             update: () => {}

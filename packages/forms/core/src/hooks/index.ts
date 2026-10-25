@@ -7,3 +7,4 @@ export { useEventValue } from "./use-event-value";
 export { useForm, useFormController } from "./use-form";
 export { useNavigationTarget } from "./use-navigation-target";
 export { usePrintState } from "./use-print-state";
+export { useSection, useSectionCollection } from "./use-section";

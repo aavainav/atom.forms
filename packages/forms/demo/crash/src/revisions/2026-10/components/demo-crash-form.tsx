@@ -15,7 +15,7 @@ export default function DemoCrashForm(): React.JSX.Element {
     const form = useForm(controller);
 
     return (
-        <FForm form={form}>
+        <FForm id={form.id}>
             <FPageCollection
                 groups={[
                     { pageDefinition: form.collisionPage, children: (binding) => <CollisionPage binding={binding} /> },

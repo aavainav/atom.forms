@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from "react";
 
 import { IDragAndDropController } from "../../controllers/drag-and-drop-controller";
 import { IPageBinding } from "../../controllers/form-controller";
+import { useEventValue } from "../../hooks/use-event-value";
 import { IDraggableItem, DraggableItemType } from "../../models/import/draggable-item";
 import { Dropzone } from "../../models/import/dropzone";
 import { DropzoneHelper } from "../../models/import/dropzone-helper";
@@ -66,8 +67,12 @@ export default function FDropzone({ binding, controller, dropzone, title, childr
         };
     }, [controller, draggingItem]);
 
-    // closed on a form that isn't editable, and on a locked section, so no page has to gate its own drops
-    const isClosed = !onDrop || binding.mode !== "editable" || binding.isSectionLocked(dropzone.getSection().getDefinition<SectionDefinition>());
+    const sectionDefinition = dropzone.getSection().getDefinition<SectionDefinition>();
+
+    // closed on a form that isn't editable, and on a locked section, so no page has to gate its own drops;
+    // followed here, since its page no longer redraws it on every change
+    const isClosedByForm = useEventValue(binding.onChanged, () => binding.mode !== "editable" || binding.isSectionLocked(sectionDefinition));
+    const isClosed = !onDrop || isClosedByForm;
     const isOfType = draggingItem?.type === dropzone.type;
     const accepts = isOfType && !isClosed;
 
@@ -99,7 +104,6 @@ export default function FDropzone({ binding, controller, dropzone, title, childr
     };
 
     const id = useId();
-    const sectionDefinition = dropzone.getSection().getDefinition<SectionDefinition>();
 
     // the one way into the form, for a drop and for a button alike
     const fill = async (item: IDraggableItem): Promise<void> => {

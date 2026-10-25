@@ -6,10 +6,9 @@ import { INavigationController } from "../../controllers/navigation-controller";
 import { IPrintController } from "../../controllers/print-controller";
 import { useControllerManager } from "../../hooks/use-controller-manager";
 import { useControllers } from "../../hooks/use-controllers";
-import { useForm } from "../../hooks/use-form";
 import { useNavigationTarget } from "../../hooks/use-navigation-target";
 import { usePrintState } from "../../hooks/use-print-state";
-import { FormModel, PageChangeBlocker } from "../../models/form";
+import { FormMode, FormModel, FormStatus, FormType, PageChangeBlocker } from "../../models/form";
 import { PageModel } from "../../models/page";
 import { PageCollection } from "../../models/page-collection";
 import { PageDefinition } from "../../models/page-definition";
@@ -35,13 +34,164 @@ interface IFPageCollectionProps {
     readonly watermark?: React.ReactNode;
 }
 
-interface IPageEntry {
-    /** The group this page belongs to. */
-    readonly group: IPageCollectionGroup<any>;
-    /** The page instance itself. */
+/** What the page collection draws from the form: its pages in tab order, and what decides their chrome. Plain values only, so an edit inside a page answers an equal view. */
+interface IPageCollectionView {
+    /** The id of the form the pages belong to, so the first page shown for a different form is told apart. */
+    readonly formId?: string;
+    /** Whether the form can be edited, which decides Add and Delete, and whether its status is stamped across the pages. */
+    readonly mode: FormMode;
+    /** The pages, in tab order, a paired link's woven into pairs. */
+    readonly pages: ReadonlyArray<IPageView>;
+    /** The form's status, stamped across the pages as their watermark while it can't be edited. */
+    readonly status: FormStatus;
+    /** The form's family, which decides how each page is drawn. */
+    readonly type: FormType;
+}
+
+/** One page as the collection draws it. */
+interface IPageView {
+    /** Why Add is closed on this page, or undefined while it is open. */
+    readonly addBlocker?: PageChangeBlocker;
+    /** Which of the groups it belongs to, by position. */
+    readonly groupIndex: number;
+    /** The page instance's id, which its tab and pane are keyed by and its binding addresses it with. */
+    readonly pageId: string;
+    /** Where it sits among its definition's pages, counting from zero. */
+    readonly pageOrdinal: number;
+    /** Why Delete is closed on this page, or undefined while it is open. */
+    readonly removeBlocker?: PageChangeBlocker;
+}
+
+/** A page of the form, and which of the groups it belongs to, as the pages are laid out in tab order. */
+interface IPlacedPage {
+    /** Which of the groups it belongs to, by position. */
+    readonly groupIndex: number;
+    /** The page itself, read for the link that pairs it. */
     readonly page: PageModel;
+}
+
+/** A page ready to draw: what the view says of it, its group, and the binding its group renders it with. */
+interface IPageEntry {
     /** The binding for this page instance. */
     readonly binding: IPageBinding<any>;
+    /** The group this page belongs to. */
+    readonly group: IPageCollectionGroup<any>;
+    /** What the view says of the page. */
+    readonly view: IPageView;
+}
+
+/** What the collection draws from the form as it stands: its pages in tab order, each with its place and why Add or Delete is closed, and the form-wide mode, status and type. */
+function selectView(form: FormModel<any>, groups: ReadonlyArray<IPageCollectionGroup<any>>): IPageCollectionView {
+    const placed = arrangePairs(form, groups, groups.map((group, groupIndex) => form.get<PageCollection>(group.pageDefinition).pages.map(page => ({ groupIndex, page }))));
+
+    return {
+        formId: form.id,
+        mode: form.mode,
+        status: form.status,
+        type: form.type,
+        pages: placed.map(({ groupIndex, page }) => {
+            const pageDefinition = groups[groupIndex].pageDefinition;
+            const pageId = page.id!;
+
+            return {
+                addBlocker: form.getAddPageBlocker(pageDefinition),
+                groupIndex,
+                pageId,
+                pageOrdinal: form.get<PageCollection>(pageDefinition).indexOfPage(pageId),
+                removeBlocker: form.getRemovePageBlocker(pageDefinition, pageId)
+            };
+        })
+    };
+}
+
+/** Whether two views draw the same: the same form-wide values, and the same pages in the same order with the same chrome. */
+function sameView(previous: IPageCollectionView, next: IPageCollectionView): boolean {
+    return previous.formId === next.formId
+        && previous.mode === next.mode
+        && previous.status === next.status
+        && previous.type === next.type
+        && previous.pages.length === next.pages.length
+        && previous.pages.every((page, index) => samePage(page, next.pages[index]));
+}
+
+/** Whether two pages draw the same. */
+function samePage(previous: IPageView, next: IPageView): boolean {
+    return previous.pageId === next.pageId
+        && previous.groupIndex === next.groupIndex
+        && previous.pageOrdinal === next.pageOrdinal
+        && previous.addBlocker === next.addBlocker
+        && previous.removeBlocker === next.removeBlocker;
+}
+
+/** Lays the groups' pages out in order, except that the two groups of a paired link are woven into pairs, led by whichever comes first. */
+function arrangePairs(form: FormModel<any>, groups: ReadonlyArray<IPageCollectionGroup<any>>, entries: ReadonlyArray<Array<IPlacedPage>>): Array<IPlacedPage> {
+    const woven = new Set<number>();
+
+    return groups.flatMap((_, index) => {
+        if (woven.has(index)) {
+            return [];
+        }
+
+        const pairing = findPairing(form, groups, index);
+        if (!pairing) {
+            return entries[index];
+        }
+
+        woven.add(pairing.partner);
+        return interleave(form, pairing.link, entries[index], entries[pairing.partner]);
+    });
+}
+
+/** Finds a paired link joining the group at the index to one later in the list; the earlier group leads. */
+function findPairing(form: FormModel<any>, groups: ReadonlyArray<IPageCollectionGroup<any>>, index: number): { readonly link: IPageLink; readonly partner: number } | undefined {
+    const pageDefinition = groups[index].pageDefinition;
+
+    for (const link of form.pageLinks.filter((pageLink) => pageLink.isPaired)) {
+        const ends = [link.from.getPageDefinition(), link.to.getPageDefinition()];
+        if (!ends.includes(pageDefinition)) {
+            continue;
+        }
+
+        const other = ends.find((end) => end !== pageDefinition);
+        const partner = groups.findIndex((candidate, candidateIndex) => candidateIndex > index && candidate.pageDefinition === other);
+        if (partner >= 0) {
+            return { link, partner };
+        }
+    }
+
+    return undefined;
+}
+
+/** Orders a paired link's pages as pairs, by link rather than position: each lead page, then the pages linked to it; any left unlinked go last, where the link rule flags them. */
+function interleave(form: FormModel<any>, link: IPageLink, lead: ReadonlyArray<IPlacedPage>, follow: ReadonlyArray<IPlacedPage>): Array<IPlacedPage> {
+    const placed = new Set<PageModel>();
+
+    const paired = lead.flatMap((entry) => {
+        const linked = form.getLinkedPages(link, entry.page);
+        const partners = follow.filter((other) => linked.includes(other.page));
+
+        partners.forEach((partner) => placed.add(partner.page));
+        return [entry, ...partners];
+    });
+
+    return [...paired, ...follow.filter((entry) => !placed.has(entry.page))];
+}
+
+/** Builds the inline style carrying the scale the printed pages are shrunk by; the stylesheet falls back to their natural size when none was measured. */
+function getPrintStyle(scale?: number): React.CSSProperties | undefined {
+    // a custom property is not part of CSSProperties, so the literal is asserted into it
+    return scale === undefined ? undefined : ({ "--f-print-scale": scale } as React.CSSProperties);
+}
+
+/** Narrows the groups to a print's pages by definition name, in its order; a repeating type contributes every instance. */
+function selectPrintGroups(groups: ReadonlyArray<IPageCollectionGroup<any>>, pageNames?: ReadonlyArray<string>): ReadonlyArray<IPageCollectionGroup<any>> {
+    if (!pageNames) {
+        return groups;
+    }
+
+    return pageNames
+        .map((pageName) => groups.find((group) => group.pageDefinition.name === pageName))
+        .filter((group): group is IPageCollectionGroup<any> => group !== undefined);
 }
 
 /** A page collection is a group of related pages rendered together as a single continuous tab strip. Pages are numbered by position across all `groups` combined, not per group — e.g. adding a second front page numbers it "Page 2", even though front pages are their own group. Two groups joined by a paired link are woven into pairs instead -- each page of the earlier group, then the pages linked to it -- so a person and their unit sit side by side, in print as on screen. While a print is in progress the tab strip gives way to the pages that print is for, laid out flat. */
@@ -49,55 +199,51 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
     const controllers = useControllerManager();
 
     const controller = controllers.getFormController();
-    const form = useForm(controller);
+    // the pages and their chrome, compared by what they hold, so an edit inside a page redraws nothing here
+    const view = useControllers(current => selectView(current.getFormController().form, groups), sameView);
     const printState = usePrintState(controllers.getController(IPrintController));
     const layout = useControllers(current => current.getController(ILayoutController).layout);
     const navigationController = controllers.getController(INavigationController);
     const navigationTarget = useNavigationTarget(navigationController);
 
-    const isEditable = form.mode === "editable";
+    const isEditable = view.mode === "editable";
 
     // only a viewable form is stamped with its status; a given watermark wins
-    const pageWatermark = watermark ?? (form.mode === "viewable" ? getStatusWatermark(form.status) : undefined);
+    const pageWatermark = watermark ?? (view.mode === "viewable" ? getStatusWatermark(view.status) : undefined);
 
-    const toEntries = (source: ReadonlyArray<IPageCollectionGroup<any>>): Array<IPageEntry> => arrangePairs(form, source, source.map((group) => {
-        const pageCollection = form.get<PageCollection>(group.pageDefinition);
-        return pageCollection.pages.map((page) => ({
-            group,
-            page,
-            binding: controller.getPageBinding(group.pageDefinition, page.id!)
-        }));
+    const toEntries = (source: ReadonlyArray<IPageCollectionGroup<any>>, pages: ReadonlyArray<IPageView>): Array<IPageEntry> => pages.map((page) => ({
+        binding: controller.getPageBinding(source[page.groupIndex].pageDefinition, page.pageId),
+        group: source[page.groupIndex],
+        view: page
     }));
 
-    const entries: Array<IPageEntry> = toEntries(groups);
+    const entries: Array<IPageEntry> = toEntries(groups, view.pages);
 
-    // a paired group adds through the group it pairs with, so only the group leading the pair offers to add
+    // a paired group adds through the group it pairs with, so only the group leading the pair offers to add; the
+    // links are the form's definitions, fixed for its life, so they are read as it stands
     const followers = new Set(groups.flatMap((_, index) => {
-        const pairing = findPairing(form, groups, index);
+        const pairing = findPairing(controller.form, groups, index);
         return pairing ? [groups[pairing.partner].pageDefinition] : [];
     }));
-    
-    // a repeating page offers both while the form is editable, closed with a reason when the form blocks one
-    const addBlocker = (pageDefinition: PageDefinition) => form.getAddPageBlocker(pageDefinition);
-    const removeBlocker = (entry: IPageEntry) => form.getRemovePageBlocker(entry.group.pageDefinition, entry.page.id!);
+
     const reason = (blocker?: PageChangeBlocker) => blocker && pageChangeReasons[blocker];
 
-    const [activeId, setActiveId] = React.useState<string | undefined>(entries[0]?.page.id);
+    const [activeId, setActiveId] = React.useState<string | undefined>(entries[0]?.view.pageId);
 
     // a pending navigation overrides the clicked tab until consumed
     const effectiveActiveId = navigationTarget?.pageId ?? activeId;
-    const activeEntry = entries.find((entry) => entry.page.id === effectiveActiveId) ?? entries[0];
-    const activePageId = activeEntry?.page.id;
+    const activeEntry = entries.find((entry) => entry.view.pageId === effectiveActiveId) ?? entries[0];
+    const activePageId = activeEntry?.view.pageId;
 
     // a page not showing has no controls in the document, so whoever marks controls has to know which one is
     React.useEffect(() => {
-        const active = activeEntry && { formId: form.id, page: activeEntry.group.pageDefinition.name, pageOrdinal: form.getPagesFor(activeEntry.group.pageDefinition).indexOf(activeEntry.page) };
+        const active = activeEntry && { formId: view.formId, page: activeEntry.group.pageDefinition.name, pageOrdinal: activeEntry.view.pageOrdinal };
 
         navigationController.setActivePage(printState ? undefined : activePageId, active);
     }, [activePageId, navigationController, printState]);
 
     // the tabs' order, so a page can be asked for by its number; joined, so it only reports when the order changes
-    const tabOrder = entries.map(entry => entry.page.id ?? "").join(" ");
+    const tabOrder = entries.map(entry => entry.view.pageId).join(" ");
 
     const tabsRef = React.useRef<HTMLUListElement>(null);
 
@@ -171,11 +317,14 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
 
     if (printState) {
         // rendered flat so a print has every page at once; add and delete stay with the tabs. it is for paper, so it is
-        // always the day theme, whatever the screen is set to
+        // always the day theme, whatever the screen is set to. the form is viewable while it prints, so nothing edits it
+        // meanwhile and it is read as it stands
+        const printGroups = selectPrintGroups(groups, printState.pageNames);
+
         return (
             <div className={buildClasses("f-print", `f-print--${printState.layout}`)} data-bs-theme="light" style={getPrintStyle(printState.scale)}>
-                {toEntries(selectPrintGroups(groups, printState.pageNames)).map((entry) => (
-                    <FPage key={entry.page.id} formType={form.type} watermark={pageWatermark}>
+                {toEntries(printGroups, selectView(controller.form, printGroups).pages).map((entry) => (
+                    <FPage key={entry.view.pageId} formType={view.type} watermark={pageWatermark}>
                         {entry.group.children(entry.binding)}
                     </FPage>
                 ))}
@@ -188,23 +337,23 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
         return (
             <FWizard
                 renderPage={pageId => {
-                    const entry = entries.find(candidate => candidate.page.id === pageId);
-                    return entry && <FPage formType={form.type}>{entry.group.children(entry.binding)}</FPage>;
+                    const entry = entries.find(candidate => candidate.view.pageId === pageId);
+                    return entry && <FPage formType={view.type}>{entry.group.children(entry.binding)}</FPage>;
                 }}
             />
         );
     }
 
     // the resolved tab falls back to the first when the active page was deleted
-    const resolvedActiveTab = activeEntry?.page.id ?? "";
+    const resolvedActiveTab = activeEntry?.view.pageId ?? "";
 
     return (
         <div className="page-collection">
             <ul ref={tabsRef} className="nav nav-tabs">
                 {entries.map((entry, index) => (
                     <FNavTab.Tab
-                        key={entry.page.id}
-                        id={entry.page.id ?? ""}
+                        key={entry.view.pageId}
+                        id={entry.view.pageId}
                         title={`Page ${index + 1}`}
                         activeTab={resolvedActiveTab}
                         onSelect={setActiveId}
@@ -213,19 +362,19 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
             </ul>
             <div className="tab-content">
                 {entries.map((entry) => (
-                    <FNavTab.Pane key={entry.page.id} id={entry.page.id ?? ""} activeTab={resolvedActiveTab}>
+                    <FNavTab.Pane key={entry.view.pageId} id={entry.view.pageId} activeTab={resolvedActiveTab}>
                         <FPage
-                            formType={form.type}
+                            formType={view.type}
                             watermark={pageWatermark}
-                            addPageDisabledReason={reason(addBlocker(entry.group.pageDefinition))}
-                            deletePageDisabledReason={reason(removeBlocker(entry))}
+                            addPageDisabledReason={reason(entry.view.addBlocker)}
+                            deletePageDisabledReason={reason(entry.view.removeBlocker)}
                             // a page that couldn't be added or removed says why, to whoever shows the user
                             onAddPage={isEditable && entry.group.pageDefinition.isRepeating && !followers.has(entry.group.pageDefinition)
                                 ? () => controller.addPage(entry.group.pageDefinition).catch(error => controllers.reportError(describePageChangeFailure(error, "added")))
                                 : undefined}
                             // the controller asks its confirm-delete policy, so the confirmation cannot be skipped by a host that forgets to supply one
                             onDeletePage={isEditable && entry.group.pageDefinition.isRepeating
-                                ? () => controller.removePage(entry.group.pageDefinition, entry.page.id!).catch(error => controllers.reportError(describePageChangeFailure(error, "removed")))
+                                ? () => controller.removePage(entry.group.pageDefinition, entry.view.pageId).catch(error => controllers.reportError(describePageChangeFailure(error, "removed")))
                                 : undefined}
                         >
                             {entry.group.children(entry.binding)}
@@ -235,75 +384,4 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
             </div>
         </div>
     );
-}
-
-/** Lays the groups' pages out in order, except that the two groups of a paired link are woven into pairs, led by whichever comes first. */
-function arrangePairs(form: FormModel<any>, groups: ReadonlyArray<IPageCollectionGroup<any>>, entries: ReadonlyArray<Array<IPageEntry>>): Array<IPageEntry> {
-    const woven = new Set<number>();
-
-    return groups.flatMap((_, index) => {
-        if (woven.has(index)) {
-            return [];
-        }
-
-        const pairing = findPairing(form, groups, index);
-        if (!pairing) {
-            return entries[index];
-        }
-
-        woven.add(pairing.partner);
-        return interleave(form, pairing.link, entries[index], entries[pairing.partner]);
-    });
-}
-
-/** Finds a paired link joining the group at the index to one later in the list; the earlier group leads. */
-function findPairing(form: FormModel<any>, groups: ReadonlyArray<IPageCollectionGroup<any>>, index: number): { readonly link: IPageLink; readonly partner: number } | undefined {
-    const pageDefinition = groups[index].pageDefinition;
-
-    for (const link of form.pageLinks.filter((pageLink) => pageLink.isPaired)) {
-        const ends = [link.from.getPageDefinition(), link.to.getPageDefinition()];
-        if (!ends.includes(pageDefinition)) {
-            continue;
-        }
-
-        const other = ends.find((end) => end !== pageDefinition);
-        const partner = groups.findIndex((candidate, candidateIndex) => candidateIndex > index && candidate.pageDefinition === other);
-        if (partner >= 0) {
-            return { link, partner };
-        }
-    }
-
-    return undefined;
-}
-
-/** Orders a paired link's pages as pairs, by link rather than position: each lead page, then the pages linked to it; any left unlinked go last, where the link rule flags them. */
-function interleave(form: FormModel<any>, link: IPageLink, lead: ReadonlyArray<IPageEntry>, follow: ReadonlyArray<IPageEntry>): Array<IPageEntry> {
-    const placed = new Set<PageModel>();
-
-    const paired = lead.flatMap((entry) => {
-        const linked = form.getLinkedPages(link, entry.page);
-        const partners = follow.filter((other) => linked.includes(other.page));
-
-        partners.forEach((partner) => placed.add(partner.page));
-        return [entry, ...partners];
-    });
-
-    return [...paired, ...follow.filter((entry) => !placed.has(entry.page))];
-}
-
-/** Builds the inline style carrying the scale the printed pages are shrunk by; the stylesheet falls back to their natural size when none was measured. */
-function getPrintStyle(scale?: number): React.CSSProperties | undefined {
-    // a custom property is not part of CSSProperties, so the literal is asserted into it
-    return scale === undefined ? undefined : ({ "--f-print-scale": scale } as React.CSSProperties);
-}
-
-/** Narrows the groups to a print's pages by definition name, in its order; a repeating type contributes every instance. */
-function selectPrintGroups(groups: ReadonlyArray<IPageCollectionGroup<any>>, pageNames?: ReadonlyArray<string>): ReadonlyArray<IPageCollectionGroup<any>> {
-    if (!pageNames) {
-        return groups;
-    }
-
-    return pageNames
-        .map((pageName) => groups.find((group) => group.pageDefinition.name === pageName))
-        .filter((group): group is IPageCollectionGroup<any> => group !== undefined);
 }

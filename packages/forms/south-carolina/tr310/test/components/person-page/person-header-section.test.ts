@@ -1,5 +1,6 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
+import { EventEmitter } from "@common/event-emitter";
 import { getRenderedHiddenFieldIds, ISectionBinding } from "@forms/core";
 
 import { PersonHeaderSection } from "../../../src/components/person-page/person-header-section";
@@ -13,7 +14,9 @@ async function mount() {
     const page = form.getPersonPages()[0];
     const section = page.getPersonHeaderSection();
     const binding: ISectionBinding<PersonHeaderSectionModel> = {
+        onChanged: new EventEmitter<void>("fake-binding:changed").event,
         sectionDefinition: page.personHeaderSection,
+        find: () => section,
         get: () => section,
         setValue: () => {},
         update: () => {}
