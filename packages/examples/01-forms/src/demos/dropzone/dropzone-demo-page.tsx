@@ -8,7 +8,7 @@ import { dropzoneDemoItems } from "./dropzone-demo-data";
 import { createExampleDataManager } from "../../example-data";
 
 /** The catalog form the items are put onto: its violator and owner both take a person, so applying one offers a choice. */
-const catalogIdentity = { name: "S438 Citation Form", version: "1.0" };
+const catalogIdentity = { name: "S438 Citation", version: "1.0" };
 
 function describeItem(item: IDraggableItem<IImportablePerson | IImportableVehicle | IImportableViolation>): string {
     if (item.type === "person") {

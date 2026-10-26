@@ -150,7 +150,7 @@ const dataManager: IReportViewerDataManager = {
 };
 
 <ReportViewer
-  identity={{ name: "S438 Citation Form", version: "1.0" }}
+  identity={{ name: "S438 Citation", version: "1.0" }}
   dataManager={dataManager}
   settings={{ showOptions: true, user: { id: "officer-1", name: "Officer Smith" } }}
 />

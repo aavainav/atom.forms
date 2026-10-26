@@ -121,5 +121,5 @@ violation list never registered, until a form that actually uses it has been ope
 A host then renders the form by that identity, with whatever data manager it holds for the record:
 
 ```tsx
-<ReportViewer identity={{ name: "S438 Citation Form", version: "1.0" }} dataManager={myDataManager} />
+<ReportViewer identity={{ name: "S438 Citation", version: "1.0" }} dataManager={myDataManager} />
 ```

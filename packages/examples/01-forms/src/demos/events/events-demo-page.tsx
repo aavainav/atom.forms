@@ -23,7 +23,7 @@ import { logDataManager } from "./log-data-manager";
 import { dropzoneDemoItems } from "../dropzone/dropzone-demo-data";
 import { createExampleDataManager } from "../../example-data";
 
-const identity = { name: "S438 Citation Form", version: "1.0" };
+const identity = { name: "S438 Citation", version: "1.0" };
 const officer: IActor = { agency: "Planet Express", badgeId: "2999", id: "fry", name: "Philip J. Fry", rank: "Delivery Boy" };
 
 /** The most entries the log keeps, so a long session doesn't grow the page without end. */

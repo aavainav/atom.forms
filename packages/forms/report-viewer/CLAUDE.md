@@ -22,7 +22,7 @@ even the workbench.
 ## The whole API
 
 ```tsx
-<ReportViewer identity={{ name: "S438 Citation Form", version: "1.0" }} dataManager={…} role="author" settings={{ showOptions: true }} />
+<ReportViewer identity={{ name: "S438 Citation", version: "1.0" }} dataManager={…} role="author" settings={{ showOptions: true }} />
 ```
 
 Five props, nothing else:

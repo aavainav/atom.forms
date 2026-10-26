@@ -1,6 +1,6 @@
 # `@forms/s438` — SC S438 Uniform Traffic Ticket
 
-Catalog identity: **name `"S438 Citation Form"`, version `"1.0"`**. Sandbox route `sc/s438`, which the host owns. Module name `s438-citation-form`.
+Catalog identity: **name `"S438 Citation"`, version `"1.0"`**. Sandbox route `sc/s438`, which the host owns. Module name `s438-citation-form`.
 Form type `"citation"` (extends `CitationForm`).
 
 The simplest of the citation packages: three page types, no value lists. Reach for this one as the template for

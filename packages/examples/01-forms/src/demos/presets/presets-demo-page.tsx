@@ -22,7 +22,7 @@ interface IDemoStart {
 
 const forms: Record<DemoForm, IDemoForm> = {
     gautc: { identity: { name: "GA Uniform Traffic Citation", version: "1.0" }, label: "Georgia citation (GA UTC)" },
-    s438: { identity: { name: "S438 Citation Form", version: "1.0" }, label: "Citation (S438)" },
+    s438: { identity: { name: "S438 Citation", version: "1.0" }, label: "Citation (S438)" },
     sc432: { identity: { name: "SC Form 432 - Public Contact / Warning", version: "1.0" }, label: "Public contact / warning (SC 432)" },
     tr310: { identity: { name: "SC TR-310 - Traffic Collision Report", version: "1.0" }, label: "Crash report (TR-310)" }
 };

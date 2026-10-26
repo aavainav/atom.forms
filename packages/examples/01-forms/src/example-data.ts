@@ -162,7 +162,7 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
         held: getCrashReport
     }),
     defineForm<IS438Data>({
-        identity: { name: "S438 Citation Form", version: "1.0" },
+        identity: { name: "S438 Citation", version: "1.0" },
         type: "citation",
         records: mockCitations,
         presets: [

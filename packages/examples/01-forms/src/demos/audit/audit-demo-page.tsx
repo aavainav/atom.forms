@@ -12,7 +12,7 @@ type DemoRole = "officer" | "reviewer" | "viewer";
 /** The form each option opens, and what to call it in the switcher. */
 const forms: Record<DemoForm, { readonly identity: { readonly name: string; readonly version: string }; readonly label: string }> = {
     // S438 repeats its front page per charge, so adding one shows a record being added
-    s438: { identity: { name: "S438 Citation Form", version: "1.0" }, label: "Citation (S438)" },
+    s438: { identity: { name: "S438 Citation", version: "1.0" }, label: "Citation (S438)" },
     tr310: { identity: { name: "SC TR-310 - Traffic Collision Report", version: "1.0" }, label: "Crash report (TR-310)" }
 };
 

@@ -115,7 +115,7 @@ export function getCrashReport(now: number): IHeldReport {
 
 /** The citation as the officer left it: written, saved and validated, and not yet issued, so nothing in its workflow and no comment. */
 export function getCitationReport(now: number): IHeldReport {
-    const report = { id: "held-s438-0000-4471", name: "S438 Citation Form", version: "1.0" };
+    const report = { id: "held-s438-0000-4471", name: "S438 Citation", version: "1.0" };
     const story = tell("held-s438", report, now - day);
 
     story.add(fry, { kind: "form-started", mode: "editable", reason: "open", status: "draft" });

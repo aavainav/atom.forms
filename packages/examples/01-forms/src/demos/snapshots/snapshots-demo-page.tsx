@@ -8,7 +8,7 @@ import AuditLog from "../audit/audit-log";
 import { fry } from "../../example-actors";
 import { clearExampleData, createExampleDataManager } from "../../example-data";
 
-const identity = { name: "S438 Citation Form", version: "1.0" };
+const identity = { name: "S438 Citation", version: "1.0" };
 
 /** The report the demo opens: the S438 the host holds, or what was saved over it since. */
 const heldParams = new URLSearchParams({ record: "held" });

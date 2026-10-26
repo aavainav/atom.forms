@@ -31,7 +31,7 @@ const forms: Record<DemoForm, IDemoForm> = {
             { label: "Issued", status: "issued" }
         ],
         description: "A citation goes from draft to issued in a single move, by the officer. In South Carolina issuing closes only what the citation charges -- the violations, where they were, and the pages carrying them -- and the officer can correct the rest until the court takes it.",
-        identity: { name: "S438 Citation Form", version: "1.0" },
+        identity: { name: "S438 Citation", version: "1.0" },
         label: "Citation (S438)",
         next: {
             draft: "Open it as the Officer, and issue it.",

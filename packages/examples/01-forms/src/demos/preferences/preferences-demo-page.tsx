@@ -5,7 +5,7 @@ import { IActor, IReportViewerComponent, ReportViewer } from "@forms/report-view
 import PreferencesLog from "./preferences-log";
 import { createExampleDataManager } from "../../example-data";
 
-const identity = { name: "S438 Citation Form", version: "1.0" };
+const identity = { name: "S438 Citation", version: "1.0" };
 const officer: IActor = { agency: "Planet Express", badgeId: "2999", id: "fry", name: "Philip J. Fry", rank: "Delivery Boy" };
 
 /** Demonstrates `onPreferencesChanged`: star a violation and the new preferences appear in the log; this host keeps them in sessionStorage. */
