@@ -7,6 +7,7 @@ import { IReviewComment, IReviewController } from "@forms/review";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
 import { WorkflowActions } from "../../src/components/workflow/workflow-actions";
+import { ISaveController } from "../../src/controllers/save-controller";
 import { IConfirmOptions, IModalService } from "../../src/services/modal";
 import { INotificationService } from "../../src/services/notification";
 import { IReportViewerDataManager, IReportViewerService, ReportNotKeptError } from "../../src/services/report-viewer";
@@ -207,6 +208,44 @@ describe("WorkflowActions", () => {
             expect(save).toHaveBeenCalledTimes(1);
             expect(save).toHaveBeenCalledWith(controllers, dataManager);
             expect(showNotification).toHaveBeenCalledWith({ type: "success", message: "Report saved." });
+        });
+
+        it("says that what was typed while it saved isn't saved yet, when the report still has changes after the save", async () => {
+            const { controllers, save, saveButton, showNotification } = await mount({ form: await editable() });
+            // typed while the write was under way, so the report still reads unsaved once it is done
+            save.mockImplementationOnce(async () => {
+                controllers.getFormController().update({
+                    update: form => {
+                        const next = withChanges(form, {});
+                        typed.set(next, "Dana");
+                        return next;
+                    }
+                });
+            });
+
+            await act(async () => saveButton()!.click());
+
+            expect(showNotification).toHaveBeenCalledWith({ type: "success", message: "Report saved. Changes made while saving aren't saved yet." });
+        });
+
+        it("is disabled, saying so, while a save is under way, and enabled again once it is done", async () => {
+            const { controllers, saveButton } = await mount({ form: await editable() });
+            let finish: () => void = () => undefined;
+            const writing = new Promise<void>(resolve => { finish = resolve; });
+            let saved: Promise<void> = Promise.resolve();
+
+            act(() => { saved = controllers.getController<ISaveController>(ISaveController).run(() => writing); });
+
+            expect(saveButton()!.disabled).toBe(true);
+            expect(tooltipOf(saveButton())).toBe("Saving...");
+
+            await act(async () => {
+                finish();
+                await saved;
+            });
+
+            expect(saveButton()!.disabled).toBe(false);
+            expect(tooltipOf(saveButton())).toBe("Save");
         });
 
         it("says why, and does not say it saved, when it fails", async () => {

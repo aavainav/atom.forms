@@ -759,7 +759,9 @@ describe("ReportViewerService", () => {
                 expect(records().at(-1)).toMatchObject({ kind: "saved", form: { revision: 1 } });
             });
 
-            it("keeps what was typed while the write was under way, at the revision that was written", async () => {
+            it("keeps what was typed while the write was under way, unsaved, at the revision that was written", async () => {
+                // what the form extracts follows its status, which a copy of the form carries, so the form written and the form after can differ
+                WorkflowFakeForm.mapper = { extract: form => ({ ...record("Fake"), status: form.status }), populate: async form => form };
                 const { controllers, form } = await open();
                 let finish: (() => void) | undefined;
                 const { manager } = host(() => new Promise<void>(resolve => { finish = resolve; }));
@@ -772,6 +774,22 @@ describe("ReportViewerService", () => {
                 await pending;
 
                 expect(form().status).toBe("inProgress");
+                expect(form().revision).toBe(1);
+                expect(form().getIsDirty()).toBe(true);
+            });
+
+            it("writes once when asked to save again while a save is under way", async () => {
+                const { controllers, form } = await open();
+                let finish: (() => void) | undefined;
+                const { manager, write } = host(() => new Promise<void>(resolve => { finish = resolve; }));
+                const service = createService(catalogItem);
+
+                const first = service.save(controllers, manager);
+                const second = service.save(controllers, manager);
+                (await vi.waitUntil(() => finish))();
+                await Promise.all([first, second]);
+
+                expect(write).toHaveBeenCalledTimes(1);
                 expect(form().revision).toBe(1);
             });
 
@@ -933,6 +951,21 @@ describe("ReportViewerService", () => {
                 expect(form().status).toBe("inReview");
                 expect(form().revision ?? 0).toBe(0);
                 expect(kinds()).toEqual(["form-opened", "workflow-transition"]);
+            });
+
+            it("is refused, writing nothing of its own, while a save is under way", async () => {
+                const { controllers, form } = await open();
+                let finish: (() => void) | undefined;
+                const { manager, write } = host(() => new Promise<void>(resolve => { finish = resolve; }));
+                const service = createService(catalogItem);
+
+                const saving = service.save(controllers, manager);
+                await expect(service.transition(controllers, "submit", officer, noIssues, manager)).rejects.toThrow("The report is still being saved");
+                (await vi.waitUntil(() => finish))();
+                await saving;
+
+                expect(write).toHaveBeenCalledTimes(1);
+                expect(form().status).toBe("draft");
             });
         });
     });

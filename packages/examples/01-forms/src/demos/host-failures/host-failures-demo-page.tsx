@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router";
 import { IDemoCitationData } from "@forms/demo-citation";
 import { AuditRecord, IReportViewerDataManager, ReportViewer } from "@forms/report-viewer";
 
-import HostFailuresPanel, { HostFailure, IHostCall, NextSave, NumberState } from "./host-failures-panel";
+import HostFailuresPanel, { slowSaveSeconds, IHostCall, HostFailure, NextSave, NumberState } from "./host-failures-panel";
 import AuditLog from "../audit/audit-log";
 import { fry } from "../../example-actors";
 import { clearExampleData, createExampleDataManager } from "../../example-data";
@@ -30,6 +30,7 @@ export default function HostFailuresDemoPage(): React.JSX.Element {
     const [calls, setCalls] = useState<ReadonlyArray<IHostCall>>([]);
     const [failures, setFailures] = useState<ReadonlySet<HostFailure>>(new Set());
     const [hostMessage, setHostMessage] = useState("The court is closed on the date of the hearing.");
+    const [isSlowSave, setIsSlowSave] = useState(false);
     const [isUnregistered, setIsUnregistered] = useState(false);
     const [nextSave, setNextSave] = useState<NextSave>("keep");
     const [numbers, setNumbers] = useState<ReadonlyMap<string, NumberState>>(new Map());
@@ -41,6 +42,8 @@ export default function HostFailuresDemoPage(): React.JSX.Element {
     failuresRef.current = failures;
     const hostMessageRef = useRef(hostMessage);
     hostMessageRef.current = hostMessage;
+    const isSlowSaveRef = useRef(isSlowSave);
+    isSlowSaveRef.current = isSlowSave;
     const nextSaveRef = useRef(nextSave);
     nextSaveRef.current = nextSave;
 
@@ -108,6 +111,12 @@ export default function HostFailuresDemoPage(): React.JSX.Element {
                 // each failure is for one save, so the next shows the recovery
                 setNextSave("keep");
 
+                // a slow connection: whatever the host answers, it takes a while to say it
+                if (isSlowSaveRef.current) {
+                    logCall("write", held.join(", "), `waiting ${slowSaveSeconds}s`);
+                    await new Promise<void>(resolve => setTimeout(resolve, slowSaveSeconds * 1000));
+                }
+
                 switch (answer) {
                     case "in-use":
                         logCall("write", held.join(", "), "numbers in use", true);
@@ -167,8 +176,9 @@ export default function HostFailuresDemoPage(): React.JSX.Element {
             <div className="text-muted mb-3">
                 The demo citation, with a host you can make fail. Switch a failure on, then do what calls on it: <strong>Close and
                 reopen</strong> for the opening failures; Add Page, Save, Issue and <strong>Try again</strong> for numbers; type and
-                wait a few seconds for the background writes; the Presets panel for presets. Review comments aren't covered: they
-                are only written for a report under review.
+                wait a few seconds for the background writes; the Presets panel for presets. Switch on slow saves, then type while one
+                is under way, to see what was typed stay unsaved. Review comments aren't covered: they are only written for a report
+                under review.
             </div>
             <div className="d-flex align-items-start" style={{ gap: "1rem" }}>
                 <div className="flex-grow-1" style={{ minWidth: 0 }}>
@@ -186,6 +196,7 @@ export default function HostFailuresDemoPage(): React.JSX.Element {
                         calls={calls}
                         failures={failures}
                         hostMessage={hostMessage}
+                        isSlowSave={isSlowSave}
                         nextSave={nextSave}
                         numbers={numbers}
                         onClearCalls={() => setCalls([])}
@@ -194,6 +205,7 @@ export default function HostFailuresDemoPage(): React.JSX.Element {
                         onNextSaveChange={setNextSave}
                         onOpenUnregistered={openUnregistered}
                         onReopen={reopen}
+                        onSlowSaveChange={setIsSlowSave}
                         onStartOver={startOver}
                     />
                     <AuditLog kinds={failureKinds} />

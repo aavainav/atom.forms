@@ -1,9 +1,10 @@
 import React from "react";
 import { useService } from "@common/react";
-import { useControllerManager, useForm, IActor, IAvailableTransition, ILayoutController, FButton, FIcon, FormModel, FToolbarGroup, FTooltip, FWorkflowActions, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
+import { useControllerManager, useControllerState, useForm, IActor, IAvailableTransition, ILayoutController, FButton, FIcon, FormModel, FToolbarGroup, FTooltip, FWorkflowActions, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 import { useReviewComments, IReviewController } from "@forms/review";
 import { IWorkflowService } from "@forms/workflow";
 
+import { ISaveController } from "../../controllers";
 import { IModalService, INotificationService, IReportViewerDataManager, IReportViewerService, ReportNotKeptError } from "../../services";
 import { IValidationService } from "../../services/validation";
 
@@ -46,11 +47,16 @@ export const WorkflowActions = ({ dataManager, user }: IWorkflowActionsProps): R
     const arrival = controllers.arrival;
     const isNeverSaved = arrival?.kind === "started" && arrival.formId === form.id && !form.revision;
     const hasChanges = isNeverSaved || form.getIsDirty();
+    const isSaving = useControllerState<ISaveController, boolean>(ISaveController, save => save.isSaving);
+    const saveTitle = isSaving ? "Saving..." : hasChanges ? "Save" : "No changes to save";
 
     const handleSave = async (): Promise<void> => {
         try {
             await reportViewerService.save(controllers, dataManager);
-            notificationService.showNotification({ type: "success", message: "Report saved." });
+
+            // anything typed while the write was under way wasn't in it, so it still reads unsaved
+            const message = formController.form.getIsDirty() ? "Report saved. Changes made while saving aren't saved yet." : "Report saved.";
+            notificationService.showNotification({ type: "success", message });
         }
         catch (error) {
             notifyError(error, "The report could not be saved.");
@@ -108,9 +114,9 @@ export const WorkflowActions = ({ dataManager, user }: IWorkflowActionsProps): R
         <FToolbarGroup align="end">
             {canSave && (
                 // a disabled button raises no mouse events, so its tooltip wraps it, keyed on what it says
-                <FTooltip key={hasChanges ? "save" : "saved"} title={hasChanges ? "Save" : "No changes to save"} placement="bottom">
+                <FTooltip key={saveTitle} title={saveTitle} placement="bottom">
                     <span className="d-inline-block">
-                        <FButton id="save-button" variant="light" type="button" disabled={!hasChanges} onClick={handleSave}>
+                        <FButton id="save-button" variant="light" type="button" disabled={!hasChanges || isSaving} onClick={handleSave}>
                             <FIcon icon="floppy" />
                         </FButton>
                     </span>

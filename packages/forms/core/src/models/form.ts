@@ -147,8 +147,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     addRuleCollection(ruleCollection: RuleCollection): this;
     /** Returns the form with a number asked for every blank box the host numbers, page by page, as a new report needs; the first the host can't give ends it, keeping those it gave. */
     assignNumbers(assign: AssignNumber): Promise<this>;
-    /** Returns a new form whose current data becomes the reference `getIsDirty()` compares against, going forward. */
-    clean(): this;
+    /** Returns a new form whose reference for `getIsDirty()` is its own data, or the data of the form given -- what a save wrote, so anything typed while it was under way still reads dirty. */
+    clean(reference?: this): this;
     /** Returns the form with its assigned numbers blanked: those given, or every one. */
     clearAssignedNumbers(numbers?: ReadonlyArray<string>): this;
     /** Returns the form with each blank box the host numbers filled from the same box on the same page (by id) of the form given. */
@@ -315,10 +315,13 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return form;
     }
 
-    public clean(): this {
-        const cleaned = withChanges(this, { snapshot: this.mapper && JSON.stringify(this.mapper.extract(this)) });
-        // just cleaned, so clean by definition: nothing to work out for the form a save puts in
-        cleaned.dirtyCheck = { form: cleaned, isDirty: false };
+    public clean(reference: this = this): this {
+        const cleaned = withChanges(this, { snapshot: this.mapper && JSON.stringify(this.mapper.extract(reference)) });
+
+        // cleaned against itself, so clean by definition; against another form it is worked out when asked
+        if (reference === this) {
+            cleaned.dirtyCheck = { form: cleaned, isDirty: false };
+        }
 
         return cleaned;
     }

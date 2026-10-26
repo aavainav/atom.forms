@@ -286,7 +286,7 @@ flipping one never hands the viewer a new manager, which would read the preferen
 | Numbers | out of numbers; releases fail | Add Page, Save, Issue, Try again; deleting a charge |
 | Writing in the background | the audit history, preferences, or the report as left can't be kept | the writes as the report is worked on |
 | Presets | presets can't be listed, saved or deleted | the Presets panel |
-| Saving | the next save: kept, a number in use, refused with the host's own reason (typed in), or unreachable -- for one save, then kept again | Save, Issue |
+| Saving | the next save: kept, a number in use, refused with the host's own reason (typed in), or unreachable -- for one save, then kept again; and, separately, every save taking 3 seconds (a slow connection), to type while one is under way | Save, Issue |
 
 **Open a form that isn't registered** asks for an identity the catalog doesn't hold, to show the banner a report
 that can't be opened gets. Review comments aren't covered, since they are only written for a report under review.

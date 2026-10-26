@@ -75,6 +75,7 @@ reloads.
 | [src/components/options/new-form-option.tsx](src/components/options/new-form-option.tsx) + [template-picker.tsx](src/components/options/template-picker.tsx) | The `#new-form-button`. A host that offers templates (`readTemplates`) has the user pick one first, in a modal: `TemplatePicker` is the **body** only, listing the form's own default as "Blank" (unless the host flags a default of its own, which replaces it) and then the host's templates, under their `group` headings. Only one thing to start from means no question asked, and cancelling the picker leaves the form as it is, without asking about its unsaved changes. See *Templates* below. |
 | [src/components/review/manager.tsx](src/components/review/manager.tsx) · [options/review-option.tsx](src/components/options/review-option.tsx) | `ReviewManager` mounts `@forms/review`'s markers (`ReviewLayer`) and writes the comments back through the data manager; `ReviewOption` is the button that toggles the review panel, which the panel manager holds. See *Review* below. |
 | [src/controllers/panel-controller.ts](src/controllers/panel-controller.ts) | `PanelController` (`IPanelController`, its token): which of the report viewer's panels is open for the form -- `show`, `toggle`, `close` -- kept in a session snapshot (all but validation). |
+| [src/controllers/save-controller.ts](src/controllers/save-controller.ts) | `SaveController` (`ISaveController`, its token): runs the report's writes one at a time (`run(write: WriteReport)`, a second caller sharing the write under way) and says `isSaving` meanwhile, which the Save button reads. `save` and `transition` write through it. |
 | [src/hooks/use-session-snapshots.ts](src/hooks/use-session-snapshots.ts) | `useSessionSnapshots`: offers to resume a snapshot the host kept, then seals and keeps the report while it is unsaved. See *Session snapshots* below. |
 | [src/components/validation/](src/components/validation/) | `ValidationContents`, what the validation panel shows: the list of `IRuleIssue`s the panel manager last heard. Issues are grouped under one `FListGroupHeading` per page and section, with a count (a repeating page is numbered, "Front Page 2 · Violation Section", and a row of a section collection named, "Person Page 1 · Passengers Section, Row 2"), under a summary line ("2 errors · 1 warning"). Each entry is an `FListGroupItem`: the severity is said by its icon alone, the label bold (the field name spelled out when it has none) and the full rule message muted beneath it, each kept to one line (`FGrid.Column truncate`). Clicking one takes the form to its field and **leaves the panel open**, so the next issue is a click away. |
 
@@ -223,16 +224,21 @@ Like the preset service's actions they take the controllers rather than holding 
 (a reason of their own when the host gives none), and leave the report as it was when they do. The write itself is a
 private step they share, so a caller cannot write a report and leave the audit blind to it.
 
+- **One write at a time.** Both run their write through the report's `SaveController` (`ISaveController.run`), which
+  says `isSaving` while it is under way. A `save` asked for meanwhile shares the write already under way; a
+  `transition` is refused ("The report is still being saved"), since a save isn't the move it was asked for.
 - **`save(controllers, dataManager?)`** writes the form a revision on, puts the **live** form back in the controllers
-  a revision on and clean, and only then records `saved`, so the record carries the revision it saved. It rejects
-  without writing when the host cannot write (`canSaveForm`).
+  a revision on and cleaned against what was written (`clean(written)`), and only then records `saved`, so the record
+  carries the revision it saved. It rejects without writing when the host cannot write (`canSaveForm`).
 - **`transition(controllers, id, by, issues, dataManager?)`** builds the candidate with `IWorkflowService.transition`
   (reading the open comments off the review controller, and the role off `controllers.role` for the history entry), saves it when the host can write, and only then replaces the
   form with it and records `saved`. With nothing to write to it moves the report in memory and records no save.
 - **A write that fails records `save-failed`** and rejects; nothing else is recorded and the form is left alone.
-- **The two differ on what was typed while the write was under way.** `save` keeps the live form, so it is kept -- but
-  cleaned, so it counts as saved and the unsaved-changes guard will not warn about it. `transition` replaces the form
-  with the candidate built before the write, so it is lost. Both are as they were before the move into the service.
+- **The two differ on what was typed while the write was under way.** `save` keeps the live form, and since it is
+  cleaned against what was written, anything typed during the write still reads unsaved: Save stays on, the
+  unsaved-changes guard warns, and the snapshot hook keeps it. The Save button says so ("Report saved. Changes made
+  while saving aren't saved yet."). `transition` replaces the form with the candidate built before the write, so what
+  was typed is lost -- the move usually locks the form, so it can't simply be laid back on.
 
 `canExtractData(form)` is `!!form.mapper`. `canSaveForm(form, dataManager?)` is that *plus* `write` or `writeBundle`.
 They are different gates on purpose: a form with a mapper but nowhere to write still produces perfectly good
@@ -556,7 +562,8 @@ rule of its own, since its workflow's lock sets the form viewable (`inReview`, `
 that leaves it open keeps Save (a rejected crash report, an issued S438). Reviewers and viewers never see it -- a
 reviewer's comments are written as they change. It is enabled when the form is dirty, or has never been saved: it
 arrived `started` (`controllers.arrival`, naming this form) and has no `revision` yet, so a report started from a
-template can be saved untouched. Disabled, it says "No changes to save" through a tooltip on a wrapper, keyed on its
+template can be saved untouched. It is disabled while a write is under way (`ISaveController.isSaving`), saying
+"Saving...". Disabled, it says why ("No changes to save", "Saving...") through a tooltip on a wrapper, keyed on its
 text, as the workflow buttons do.
 
 ### Icons, not text

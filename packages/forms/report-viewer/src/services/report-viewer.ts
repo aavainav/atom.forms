@@ -32,6 +32,8 @@ import { IReviewComment, IReviewController } from "@forms/review";
 import { IWorkflowService } from "@forms/workflow";
 import { createService, Singleton } from "@shrub/core";
 
+import { ISaveController } from "../controllers/save-controller";
+
 declare module "@forms/core" {
     interface IFormActivityMap {
         /** A preset was applied to the report. `preset` is its id; the fields it changed are worked out from the form. */
@@ -525,14 +527,20 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
             throw new Error("The host cannot keep reports.");
         }
 
-        // a report still waiting for a number asks again as it is saved; one the host can't give doesn't stop the save
-        await formController.fillNumbers();
-        // the form controller owns the current model and replaces it on every edit, so it is read now
-        await this.persist(formController.form.incrementRevision(), controllers, dataManager);
-        // the form as it is now, so what was typed while the save was under way is kept
-        formController.update({ update: now => now.incrementRevision().clean() });
-        // the audit reads the revision off the form it watches, so the saved form goes in first
-        controllers.getController<IAuditController>(IAuditController).recordSaved();
+        // one write at a time: a save asked for while one is under way shares it
+        return controllers.getController<ISaveController>(ISaveController).run(async () => {
+            // a report still waiting for a number asks again as it is saved; one the host can't give doesn't stop the save
+            await formController.fillNumbers();
+
+            // read now, since the form controller replaces the form on every edit
+            const written = formController.form.incrementRevision();
+            await this.persist(written, controllers, dataManager);
+
+            // the form as it is now, against what was written, so anything typed while the save was under way still reads unsaved
+            formController.update({ update: now => now.incrementRevision().clean(written) });
+            // the audit reads the revision off the form it watches, so the saved form goes in first
+            controllers.getController<IAuditController>(IAuditController).recordSaved();
+        });
     }
 
     takeSnapshot(controllers: IControllerManager, focusedFieldId?: string): ISessionSnapshot {
@@ -550,22 +558,31 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
     }
 
     async transition(controllers: IControllerManager, id: string, by: IActor, issues: RuleIssueCollection, dataManager?: IReportViewerDataManager<any>): Promise<void> {
-        const formController = controllers.getFormController();
-        // the form controller owns the current model and replaces it on every edit, so it is read now
-        let next = this.workflowService.transition(formController.form, id, by, { issues, openComments: controllers.getController<IReviewController>(IReviewController).openCount, role: controllers.role });
-        const isSaved = this.canSaveForm(next, dataManager);
+        const saving = controllers.getController<ISaveController>(ISaveController);
 
-        if (isSaved) {
-            next = next.incrementRevision();
-            await this.persist(next, controllers, dataManager);
+        // refused rather than shared, since a save under way isn't this move
+        if (saving.isSaving) {
+            throw new Error("The report is still being saved; try again once it is.");
         }
 
-        // the audit records the transition as the form is replaced, and then the save that kept it
-        formController.update({ update: () => next.clean() });
+        return saving.run(async () => {
+            const formController = controllers.getFormController();
+            // the form controller owns the current model and replaces it on every edit, so it is read now
+            let next = this.workflowService.transition(formController.form, id, by, { issues, openComments: controllers.getController<IReviewController>(IReviewController).openCount, role: controllers.role });
+            const isSaved = this.canSaveForm(next, dataManager);
 
-        if (isSaved) {
-            controllers.getController<IAuditController>(IAuditController).recordSaved();
-        }
+            if (isSaved) {
+                next = next.incrementRevision();
+                await this.persist(next, controllers, dataManager);
+            }
+
+            // the audit records the transition as the form is replaced, and then the save that kept it
+            formController.update({ update: () => next.clean() });
+
+            if (isSaved) {
+                controllers.getController<IAuditController>(IAuditController).recordSaved();
+            }
+        });
     }
 
     /** Writes the form to the host, telling the audit when it could not; once it is kept, the report as the user left it is cleared. */

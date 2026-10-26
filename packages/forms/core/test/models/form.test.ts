@@ -498,6 +498,23 @@ describe("FormModel", () => {
 
             expect(setFieldValue(form, violatorSection, violatorFields.firstName, "Dana").getIsDirty()).toBe(false);
         });
+
+        /** As a save does: what was typed while it wrote was not written. */
+        it("compares against the form it was cleaned against, when given one", async () => {
+            const { form } = await mapped();
+            const written = setFieldValue(form, violatorSection, violatorFields.firstName, "Dana");
+            const typedSince = setFieldValue(written, violatorSection, violatorFields.firstName, "Dana Lee");
+
+            expect(typedSince.clean(written).getIsDirty()).toBe(true);
+            expect(written.clean(written).getIsDirty()).toBe(false);
+        });
+
+        it("is clean against a form holding the same data", async () => {
+            const { form } = await mapped();
+            const written = setFieldValue(form, violatorSection, violatorFields.firstName, "Dana");
+
+            expect(written.incrementRevision().clean(written).getIsDirty()).toBe(false);
+        });
     });
 
     describe("copyAssignedNumbers", () => {

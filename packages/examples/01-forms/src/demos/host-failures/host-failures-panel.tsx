@@ -21,6 +21,9 @@ export type NextSave = "fail" | "host" | "in-use" | "keep";
 /** Where a number the host dealt stands. */
 export type NumberState = "dealt" | "in use" | "released" | "saved";
 
+/** How long a save takes while slow saves are on. */
+export const slowSaveSeconds = 3;
+
 /** One call the report viewer made on the host. */
 export interface IHostCall {
     /** What the host answered. */
@@ -117,6 +120,8 @@ interface IHostFailuresPanelProps {
     readonly failures: ReadonlySet<HostFailure>;
     /** What the host says when it refuses a save with its own reason. */
     readonly hostMessage: string;
+    /** Whether every save takes a few seconds, as on a slow connection. */
+    readonly isSlowSave: boolean;
     /** What the host does with the next save. */
     readonly nextSave: NextSave;
     /** Each number the host dealt, and where it stands. */
@@ -133,13 +138,15 @@ interface IHostFailuresPanelProps {
     readonly onOpenUnregistered: () => void;
     /** Opens the report again: the saved one, or a new one. */
     readonly onReopen: () => void;
+    /** Switches slow saves on or off. */
+    readonly onSlowSaveChange: (isSlow: boolean) => void;
     /** Forgets the saved report and starts a new one. */
     readonly onStartOver: () => void;
 }
 
 /** The ways the host can fail, switched on and off; what the next save does; each number dealt; and the calls made on the host. */
 export default function HostFailuresPanel(props: IHostFailuresPanelProps): React.JSX.Element {
-    const { calls, failures, hostMessage, nextSave, numbers } = props;
+    const { calls, failures, hostMessage, isSlowSave, nextSave, numbers } = props;
 
     return (
         <div className="mb-3">
@@ -168,6 +175,10 @@ export default function HostFailuresPanel(props: IHostFailuresPanelProps): React
             {nextSave === "host" && (
                 <input id="host-failures-host-message" className="form-control form-control-sm mb-2" value={hostMessage} onChange={e => props.onHostMessageChange(e.target.value)} />
             )}
+            <div className="form-check form-switch mb-2">
+                <input id="host-failures-slow-save" className="form-check-input" type="checkbox" checked={isSlowSave} onChange={e => props.onSlowSaveChange(e.target.checked)} />
+                <label className="form-check-label small" htmlFor="host-failures-slow-save">Every save takes {slowSaveSeconds} seconds</label>
+            </div>
 
             <div className="small fw-semibold mb-1 mt-3">Numbers dealt</div>
             <div id="host-failures-numbers" className="border rounded p-2 small mb-3">
