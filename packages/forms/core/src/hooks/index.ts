@@ -1,5 +1,6 @@
 export { useActivePageId } from "./use-active-page-id";
 export { useController, useControllerManager, ControllerManagerContext } from "./use-controller-manager";
+export { useControllerState } from "./use-controller-state";
 export { useControllers } from "./use-controllers";
 export { useDictation } from "./use-dictation";
 export { useDropTargets } from "./use-drop-targets";

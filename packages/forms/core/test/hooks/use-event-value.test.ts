@@ -66,6 +66,23 @@ describe("useEventValue", () => {
         expect(store.listeners).toBe(0);
     });
 
+    it("answers anew only for an event accept takes", () => {
+        const named = new EventEmitter<string>("named");
+        const accept = (name: string): boolean => name === "wanted";
+        let value = "first";
+        const hook = renderHook(() => useEventValue<string, string>(named.event, () => value, accept));
+        const rendersBefore = hook.renders();
+
+        value = "second";
+        act(() => void named.emit("other"));
+
+        expect(hook.renders()).toBe(rendersBefore);
+
+        act(() => void named.emit("wanted"));
+
+        expect(hook.result.current).toBe("second");
+    });
+
     it("listens to the event it is handed now when given another", () => {
         const first = new Store("first");
         const second = new Store("second");

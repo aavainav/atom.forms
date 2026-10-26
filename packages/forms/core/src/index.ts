@@ -236,6 +236,7 @@ export {
     useActivePageId,
     useController,
     useControllerManager,
+    useControllerState,
     useControllers,
     useDictation,
     useDropTargets,

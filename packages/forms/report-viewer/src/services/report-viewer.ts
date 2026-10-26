@@ -4,8 +4,11 @@ import { IAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogService, IResolvedFormCatalogItem } from "@forms/catalog";
 import {
     IActor,
+    IController,
     IControllerManager,
+    IControllerToken,
     IFieldLocation,
+    IFormController,
     IFormIdentity,
     IMigrationController,
     IMigrationResult,
@@ -246,6 +249,8 @@ export interface IReportViewerService {
     getOptions: (context: IReportViewerOptionContext, overrides?: ReportViewerOptionRuleOverrides) => Array<IReportViewerOption>;
     /** The context options are decided in: the form as it stands, its host, and how the user stands to it. */
     getOptionContext: (controllers: IControllerManager, dataManager?: IReportViewerDataManager<any>) => IReportViewerOptionContext;
+    /** The controllers whether an option shows is worked out from: the form, which the rules read, and what each option's `dependencies` names. */
+    getOptionDependencies: () => ReadonlyArray<IControllerToken<IController>>;
     /** How a snapshot stands to a loaded form, against how long the host keeps one: the same report from the revision loaded, one kept too long, another report, or the same report since saved again. */
     getSnapshotMatch: (snapshot: ISessionSnapshot, form: FormModel<any>, maxAge: number) => SnapshotMatch;
     /** Whether the identified option is offered: its rules, the host's over them, then its `canShow`. False for an id never registered. */
@@ -304,7 +309,9 @@ export interface IReportViewerOption {
     readonly Component: ComponentType<IReportViewerOptionProps>;
     /** When it is offered, in the terms most options need: role, status, form type. Offered always when omitted. */
     readonly rules?: IReportViewerOptionRules;
-    
+    /** The controllers `canShow` reads besides the form, so the bar asks again when one changes. */
+    readonly dependencies?: ReadonlyArray<IControllerToken<IController>>;
+
     /** Anything the rules cannot say -- whether the host has presets, whether there are comments yet -- asked after them. */
     readonly canShow?: (context: IReportViewerOptionContext) => boolean;
 }
@@ -383,6 +390,18 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
 
     getOptionContext(controllers: IControllerManager, dataManager?: IReportViewerDataManager<any>): IReportViewerOptionContext {
         return { controllers, dataManager, form: controllers.getFormController().form, role: controllers.role };
+    }
+
+    getOptionDependencies(): ReadonlyArray<IControllerToken<IController>> {
+        const tokens = new Map<string, IControllerToken<IController>>([[IFormController.key, IFormController]]);
+
+        for (const option of this.options.values()) {
+            for (const token of option.dependencies ?? []) {
+                tokens.set(token.key, token);
+            }
+        }
+
+        return [...tokens.values()];
     }
 
     getOptions(context: IReportViewerOptionContext, overrides?: ReportViewerOptionRuleOverrides): Array<IReportViewerOption> {

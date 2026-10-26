@@ -1,5 +1,5 @@
 import React from "react";
-import { useControllerManager, useControllers, ILayoutController, FButton, FIcon, FormLayout, FTooltip } from "@forms/core";
+import { useControllerManager, useControllerState, ILayoutController, FButton, FIcon, FormLayout, FTooltip } from "@forms/core";
 
 import { IReportViewerOptionProps } from "../../services";
 
@@ -7,7 +7,7 @@ import { IReportViewerOptionProps } from "../../services";
 export const LayoutOption = ({ tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
     const controllers = useControllerManager();
 
-    const layout = useControllers<FormLayout>(current => current.getController<ILayoutController>(ILayoutController).layout);
+    const layout = useControllerState<ILayoutController, FormLayout>(ILayoutController, current => current.layout);
     const isWizard = layout === "wizard";
 
     return (

@@ -120,6 +120,41 @@ class CounterController extends Controller<ICounterState> implements ICounterCon
     }
 }
 
+/** A controller that says it changed when told to, for the dependency tests; each is registered under its own key below. */
+abstract class Notifier extends Controller {
+    protected readonly initialState = {};
+
+    notify(): void {
+        this.emitChanged();
+    }
+}
+
+const IFollowerController = createController<FollowerController>("test-follower");
+const ISecondFollowerController = createController<SecondFollowerController>("test-second-follower");
+const IJoinedController = createController<JoinedController>("test-joined");
+const ICycleAController = createController<CycleAController>("test-cycle-a");
+const ICycleBController = createController<CycleBController>("test-cycle-b");
+
+/** Depends on the counter. */
+@RegisterController(IFollowerController, { dependencies: [ICounterController] })
+class FollowerController extends Notifier { }
+
+/** Depends on the counter too, so the joined controller is reached by two paths. */
+@RegisterController(ISecondFollowerController, { dependencies: [ICounterController] })
+class SecondFollowerController extends Notifier { }
+
+/** Depends on both followers. */
+@RegisterController(IJoinedController, { dependencies: [IFollowerController, ISecondFollowerController] })
+class JoinedController extends Notifier { }
+
+/** Depends on the other half of the cycle. */
+@RegisterController(ICycleAController, { dependencies: [ICycleBController] })
+class CycleAController extends Notifier { }
+
+/** Depends on the first half of the cycle. */
+@RegisterController(ICycleBController, { dependencies: [ICycleAController] })
+class CycleBController extends Notifier { }
+
 /** Makes a fresh class named `Reloadable` on each call, the way a hot reload hands a module's class over again. */
 function reloadable(): ControllerConstructor {
     return class Reloadable extends Controller { protected readonly initialState = {}; };
@@ -149,6 +184,22 @@ describe("RegisterController", () => {
     it("registers a controller under its token's key", () => {
         expect(ControllerRegistry.get(ICounterController.key)?.ctor).toBe(CounterController);
         expect(CounterController.key).toBe("test-counter");
+    });
+
+    it("keeps the keys of the controllers a controller depends on, and none when it names none", () => {
+        expect(ControllerRegistry.get("test-follower")?.dependencies).toEqual([ICounterController.key]);
+        expect(ControllerRegistry.get("test-echo")?.dependencies).toEqual([]);
+    });
+
+    it("finds the controllers that depend on a key", () => {
+        expect(ControllerRegistry.getDependents(ICounterController.key).map(registration => registration.ctor)).toEqual([FollowerController, SecondFollowerController]);
+    });
+
+    /** Their answers are worked out from the form and the tabs' order, so a change to either is a change to them. */
+    it("has the layout and dictation controllers depend on the form and navigation controllers", () => {
+        for (const token of [ILayoutController, IDictationController]) {
+            expect(ControllerRegistry.get(token.key)?.dependencies).toEqual([IFormController.key, INavigationController.key]);
+        }
     });
 
     it("registers the controllers this package owns under their keys", () => {
@@ -456,6 +507,66 @@ describe("ControllerManager", () => {
 
             expect(events.map(event => event.key)).toEqual([IFormController.key, IFormController.key]);
             expect(events[1].controller).toBe(manager.getFormController());
+        });
+
+        it("announces a controller that depends on the one that changed, after it", () => {
+            const manager = new ControllerManager();
+            const events: Array<IControllerChangedEventArgs> = [];
+            const follower = manager.getController<FollowerController>(IFollowerController);
+            manager.onControllerChanged(event => events.push(event));
+
+            manager.getController<ICounterController>(ICounterController).change({ count: 1 });
+
+            expect(events.map(event => event.key)).toEqual([ICounterController.key, IFollowerController.key]);
+            expect(events[1].controller).toBe(follower);
+        });
+
+        /** Reading a controller creates it, so one never created has nothing reading it. */
+        it("does not announce a dependent that was never created", () => {
+            const manager = new ControllerManager();
+            const events: Array<IControllerChangedEventArgs> = [];
+            manager.onControllerChanged(event => events.push(event));
+
+            manager.getController<ICounterController>(ICounterController).change({ count: 1 });
+
+            expect(events.map(event => event.key)).toEqual([ICounterController.key]);
+        });
+
+        it("follows dependents of dependents, announcing one reached two ways once", () => {
+            const manager = new ControllerManager();
+            const events: Array<IControllerChangedEventArgs> = [];
+            manager.getController<FollowerController>(IFollowerController);
+            manager.getController<SecondFollowerController>(ISecondFollowerController);
+            manager.getController<JoinedController>(IJoinedController);
+            manager.onControllerChanged(event => events.push(event));
+
+            manager.getController<ICounterController>(ICounterController).change({ count: 1 });
+
+            expect(events.map(event => event.key)).toEqual([ICounterController.key, IFollowerController.key, ISecondFollowerController.key, IJoinedController.key]);
+        });
+
+        it("announces each controller of a cycle once", () => {
+            const manager = new ControllerManager();
+            const events: Array<IControllerChangedEventArgs> = [];
+            const first = manager.getController<CycleAController>(ICycleAController);
+            manager.getController<CycleBController>(ICycleBController);
+            manager.onControllerChanged(event => events.push(event));
+
+            first.notify();
+
+            expect(events.map(event => event.key)).toEqual([ICycleAController.key, ICycleBController.key]);
+        });
+
+        it("announces the layout and dictation controllers when the tabs change", () => {
+            const manager = new ControllerManager();
+            const events: Array<IControllerChangedEventArgs> = [];
+            manager.getController<ILayoutController>(ILayoutController);
+            manager.getController<IDictationController>(IDictationController);
+            manager.onControllerChanged(event => events.push(event));
+
+            manager.getController<INavigationController>(INavigationController).setActivePage("page-1");
+
+            expect(events.map(event => event.key).sort()).toEqual([IDictationController.key, ILayoutController.key, INavigationController.key].sort());
         });
 
         it("stops re-broadcasting a controller once it has been disposed", () => {

@@ -63,7 +63,7 @@ reloads.
 | [src/services/validation.ts](src/services/validation.ts) | `IValidationService`: `showIssues` (event only, same shape as notification; `PanelManager` listens) and `validate(controllers)`, which runs the rules, shows what they found, marks the failing fields on the form and answers with the `RuleIssueCollection`. The Validate button and the workflow option both go through it. |
 | [src/components/report-viewer.tsx](src/components/report-viewer.tsx) | `ReportViewer` and `IReportViewerSettings`. Also the one `import "@forms/core/theme/_main.scss"` in the graph. |
 | [src/components/report-viewer-form.tsx](src/components/report-viewer-form.tsx) | Owns the `ControllerManager`, wires `useFormController`, applies the form's mode, sets the delete-page confirmation, builds the `onError` the plugin components report through, calls `useAuditRecorder`, and renders `WorkflowActions` above the form. |
-| [src/components/report-viewer-options.tsx](src/components/report-viewer-options.tsx) + [options/](src/components/options/) | The floating bottom-left column: it renders whatever `getOptions` answers with, stacked vertically, under a suspense boundary, and draws again only when the options showing change, selecting them with `useControllers` (a rule can turn on more than the form). `options/` holds this package's own. |
+| [src/components/report-viewer-options.tsx](src/components/report-viewer-options.tsx) + [options/](src/components/options/) | The floating bottom-left column: it renders whatever `getOptions` answers with, stacked vertically, under a suspense boundary, and draws again only when the options showing change, selecting them with `useControllers` over `getOptionDependencies()` -- the form, and whatever each option's `dependencies` names (a `canShow` can turn on more than the form). `options/` holds this package's own. |
 | [src/components/workflow/workflow-actions.tsx](src/components/workflow/workflow-actions.tsx) | `WorkflowActions` — **not** an options-bar entry; see *Workflow* below. |
 | [src/components/options/report-data-option.tsx](src/components/options/report-data-option.tsx) + [report-data-dialog.tsx](src/components/options/report-data-dialog.tsx) | The `#report-data-button`, and the modal showing the bundle on tabs -- Report data, Audit history, Comments, Workflow (the record's `workflow` stamp, only when the form has one), and All data (the whole bundle, as `writeBundle` receives it) -- as formatted JSON, with a Copy action that copies the tab showing. Opening the dialog, moving to a tab and copying one are each recorded by the audit (`report-data-viewed`, `report-data-copied`), naming the tab and never its contents; a copy the browser refuses is not. The dialog is the **body** only — the chrome belongs to `IModalService`. |
 | [src/hooks/use-audit-writer.ts](src/hooks/use-audit-writer.ts) | `useAuditWriter`: hands the audit controller's session records to the data manager's `writeAudit`, only the ones it has not yet handed over. |
@@ -471,6 +471,12 @@ steps:
 2. **`canShow(context)`**, asked only once the rules allow the option, for what a rule cannot say. The context
    (`IReportViewerOptionContext`) is `{ controllers, dataManager?, form, role }`, built by `getOptionContext`.
 
+**A `canShow` that reads a controller other than the form names it in `dependencies`** (`review` names
+`IReviewController`, `dictation` `IDictationController`). The bar asks again only when the form or one of those
+changes -- `getOptionDependencies()` gathers them -- so an option reading an undeclared controller shows late. An answer
+from outside the controllers (the sandbox's `load-test-data` reads its own storage) is asked again only as one of them
+changes.
+
 | id | rules | `canShow` |
 | --- | --- | --- |
 | `validate` | draft | |
@@ -606,7 +612,7 @@ body and optional footer, closing through the `onClose` it is given. So:
 
 - **Opening a panel replaces the one showing**, instantly: there is one id, so two can never be open. The id is the
   form's own, held by `PanelController` (`IPanelController`), so a session snapshot can keep it; the manager reads it
-  with `useControllers`.
+  with `useControllerState`.
 - **A panel starts afresh each time it opens.** The others are unmounted, so a closed or replaced panel's half-made
   selection or save step goes with it, with no clean-up code anywhere.
 - **The option buttons are unchanged.** They raise the services they always did (`IPresetSelectorService`,

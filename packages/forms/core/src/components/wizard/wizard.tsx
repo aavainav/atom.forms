@@ -1,8 +1,9 @@
 import React from "react";
 
 import { ILayoutController, IWizardAddEntry, IWizardInstancePosition, WizardStep } from "../../controllers/layout-controller";
+import { IRulesController } from "../../controllers/rules-controller";
 import { useControllerManager } from "../../hooks/use-controller-manager";
-import { useControllers } from "../../hooks/use-controllers";
+import { useControllerState } from "../../hooks/use-controller-state";
 import { useForm } from "../../hooks/use-form";
 import { FormModel, PageChangeBlocker } from "../../models/form";
 import { SectionCollectionDefinition } from "../../models/section-collection-definition";
@@ -38,16 +39,16 @@ export default function FWizard({ renderPage }: IFWizardProps): React.JSX.Elemen
     const formController = controllers.getFormController();
     const layout = controllers.getController<ILayoutController>(ILayoutController);
 
-    const addEntry = useControllers<IWizardAddEntry | undefined>(current => current.getController<ILayoutController>(ILayoutController).addEntry);
-    const focusFieldId = useControllers<string | undefined>(current => current.getController<ILayoutController>(ILayoutController).focusFieldId);
+    const addEntry = useControllerState<ILayoutController, IWizardAddEntry | undefined>(ILayoutController, current => current.addEntry);
+    const focusFieldId = useControllerState<ILayoutController, string | undefined>(ILayoutController, current => current.focusFieldId);
     const form = useForm<FormModel<any>>(formController);
-    const instance = useControllers<IWizardInstancePosition | undefined>(current => current.getController<ILayoutController>(ILayoutController).instance);
-    const isFromReview = useControllers<boolean>(current => current.getController<ILayoutController>(ILayoutController).isFromReview);
-    const issues = useControllers<RuleIssueCollection>(current => current.getRulesController().getIssueCollection());
-    const reviewCards = useControllers<ReadonlyMap<string, boolean>>(current => current.getController<ILayoutController>(ILayoutController).reviewCards);
-    const rowIndex = useControllers<number>(current => current.getController<ILayoutController>(ILayoutController).rowIndex);
-    const stepIndex = useControllers<number>(current => current.getController<ILayoutController>(ILayoutController).stepIndex);
-    const steps = useControllers<Array<WizardStep>>(current => current.getController<ILayoutController>(ILayoutController).getSteps(), sameSteps);
+    const instance = useControllerState<ILayoutController, IWizardInstancePosition | undefined>(ILayoutController, current => current.instance);
+    const isFromReview = useControllerState<ILayoutController, boolean>(ILayoutController, current => current.isFromReview);
+    const issues = useControllerState<IRulesController, RuleIssueCollection>(IRulesController, rules => rules.getIssueCollection());
+    const reviewCards = useControllerState<ILayoutController, ReadonlyMap<string, boolean>>(ILayoutController, current => current.reviewCards);
+    const rowIndex = useControllerState<ILayoutController, number>(ILayoutController, current => current.rowIndex);
+    const stepIndex = useControllerState<ILayoutController, number>(ILayoutController, current => current.stepIndex);
+    const steps = useControllerState<ILayoutController, Array<WizardStep>>(ILayoutController, current => current.getSteps(), sameSteps);
 
     const index = Math.min(stepIndex, steps.length - 1);
     const step = steps[index];

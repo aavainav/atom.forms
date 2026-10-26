@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
-import { withChanges, IActor, IFormMapper, INavigationController, IReportData, IRuleIssue, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, RuleIssueSeverity, Schema } from "@forms/core";
+import { withChanges, IActor, IFormController, IFormMapper, INavigationController, IReportData, IRuleIssue, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, RuleIssueSeverity, Schema } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
@@ -1123,6 +1123,25 @@ describe("ReportViewerService", () => {
             service.registerOption({ id: "dup", ...noopOption });
 
             expect(() => service.registerOption({ id: "dup", ...noopOption })).toThrow();
+        });
+    });
+
+    describe("getOptionDependencies", () => {
+        it("depends on the form alone when no option names anything else, since the rules read it", () => {
+            const service = createService(catalogItem);
+
+            service.registerOption({ id: "always", ...noopOption });
+
+            expect(service.getOptionDependencies().map(token => token.key)).toEqual([IFormController.key]);
+        });
+
+        it("adds what each option depends on, each once", () => {
+            const service = createService(catalogItem);
+
+            service.registerOption({ id: "review", ...noopOption, dependencies: [IReviewController] });
+            service.registerOption({ id: "comments", ...noopOption, dependencies: [IReviewController, IFormController] });
+
+            expect(service.getOptionDependencies().map(token => token.key)).toEqual([IFormController.key, IReviewController.key]);
         });
     });
 });

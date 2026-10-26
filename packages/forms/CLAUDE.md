@@ -75,7 +75,7 @@ in one is a change in all three in the same places.
    file. A section is `memo(function Name(...))` and reads with `useSection<XSectionModel>(binding)` (`useSectionCollection<…>` for a
    collection), so an edit redraws only the section it is in; it writes via `binding.setValue()`. A page reads only
    definitions and dropzones (`binding.get()`), and the form root follows only the form's id
-   (`useControllers(current => current.getFormController().form.id)`). The demos and every South Carolina form are
+   (`useControllerState<IFormController, string | undefined>(IFormController, formController => formController.form.id)`). The demos and every South Carolina form are
    converted; OK and GA (on hold) still redraw the whole page.
 4. **Mapping** (`src/mapping/`) — the form's own data contract (`I<Form>Data`) and its hand-written `FormMapper`.
 5. **Wiring** (`src/module.ts`, `src/services/`, `src/value-lists.ts`, `src/bootstrapper.ts`).
@@ -124,7 +124,7 @@ in one is a change in all three in the same places.
 - **Doc comments are JSDoc `/** */`**, not `//`. Trivial single-field getters are one-liners with no doc comment.
 - **A generic call spells out its type argument**, even where TypeScript could infer it: `useService<IFooService>(IFooService)`,
   `useSection<XSectionModel>(binding)`, `controllers.getController<ILayoutController>(ILayoutController)`,
-  `useControllers<FormLayout>(...)`. The type is then visible at the call.
+  `useControllerState<ILayoutController, FormLayout>(...)`. The type is then visible at the call.
 - **Keep new dependencies to a minimum.**
 - **Tests live in a package's `test/` directory, not beside the source.** Every package's `tsconfig.json` sets
   `include: ["src"]` and `rootDir: "src"`, so a colocated test would be compiled into `dist/` — the build output

@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fake, fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { IPrintController, ControllerManager, ControllerManagerContext, FormMode, FormModel } from "@forms/core";
+import { IFormController, IPrintController, ControllerManager, ControllerManagerContext, FormMode, FormModel } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
@@ -18,7 +18,7 @@ function formIn(mode: FormMode = "editable"): FormModel<any> {
 /** An option whose component renders nothing but its own id, so a mount can be checked for which options showed up, and in what order. */
 /** A service that offers the given options whatever the context. */
 function fakeService(options: ReadonlyArray<IReportViewerOption>): IReportViewerService {
-    return fake(ReportViewerService, { getOptions: () => [...options] });
+    return fake(ReportViewerService, { getOptionDependencies: () => [IFormController], getOptions: () => [...options] });
 }
 
 function fakeOption(id: string, group: ReportViewerOptionGroup = "report"): IReportViewerOption {
@@ -94,10 +94,10 @@ describe("ReportViewerOptions", () => {
         expect(seen.at(-1)!.tooltipPlacement).toBe("bottom");
     });
 
-    it("draws itself again when a controller changes, so an option waiting on one shows once it has", () => {
+    it("draws itself again when a controller an option depends on changes, so an option waiting on one shows once it has", () => {
         const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
         const service = new ReportViewerService({} as never, new WorkflowService());
-        service.registerOption({ ...fakeOption("review"), canShow: ({ controllers }) => controllers.getController(IReviewController).comments.length > 0 });
+        service.registerOption({ ...fakeOption("review"), dependencies: [IReviewController], canShow: ({ controllers }) => controllers.getController(IReviewController).comments.length > 0 });
         const { container, controllers } = mount([], service);
 
         expect(container.querySelector("[data-testid='review']")).toBeNull();

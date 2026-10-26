@@ -36,7 +36,8 @@ export const ReportViewerOptions = ({ catalogItem, dataManager, onError, optionR
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
 
     // redrawn only when the options showing change, whichever controller's change decided it
-    const options = useControllers<Array<IReportViewerOption>>(current => reportViewerService.getOptions(reportViewerService.getOptionContext(current, dataManager), optionRules),
+    const options = useControllers<Array<IReportViewerOption>>(reportViewerService.getOptionDependencies(),
+        current => reportViewerService.getOptions(reportViewerService.getOptionContext(current, dataManager), optionRules),
         sameOptions
     );
 

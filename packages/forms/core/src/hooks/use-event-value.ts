@@ -1,13 +1,17 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { IEvent } from "@common/event-emitter";
 
-/** Re-renders with what `read` answers whenever `event` fires; `read` must return a stored value, never a fresh object. */
-export function useEventValue<T, TArgs = void>(event: IEvent<TArgs>, read: () => T): T {
-    // keyed on the event, which an emitter creates once, so React subscribes once
+/** Re-renders with what `read` answers whenever `event` fires and `accept`, when given, takes its args; `read` must return a stored value, never a fresh object. */
+export function useEventValue<T, TArgs = void>(event: IEvent<TArgs>, read: () => T, accept?: (args: TArgs) => boolean): T {
+    // keyed on the event and the filter, so React subscribes again only when either changes
     const subscribe = useCallback((onStoreChange: () => void) => {
-        const listener = event(onStoreChange);
+        const listener = event(args => {
+            if (!accept || accept(args)) {
+                onStoreChange();
+            }
+        });
         return () => listener.remove();
-    }, [event]);
+    }, [event, accept]);
 
     return useSyncExternalStore(subscribe, read, read);
 }

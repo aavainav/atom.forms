@@ -316,6 +316,25 @@ export class ControllerManager implements IControllerManager {
         }
     }
 
+    /** Raises `onControllerChanged` for the controller, then for each created controller depending on it, each once. */
+    private announce(key: string): void {
+        const announced = new Set<string>();
+        const queue = [key];
+
+        for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
+            const item = this.controllers.get(next);
+
+            // one never created has nothing reading it yet, since reading it creates it
+            if (!item || announced.has(next)) {
+                continue;
+            }
+
+            announced.add(next);
+            this._controllerChanged.emit({ key: next, controller: item[0] });
+            queue.push(...ControllerRegistry.getDependents(next).map(dependent => dependent.key));
+        }
+    }
+
     private detach(): void {
         // after `onClosed`, last attached first, so what is said as it closes still reaches what it was attached for
         for (const teardown of [...this.attachments.values()].reverse()) {
@@ -336,7 +355,7 @@ export class ControllerManager implements IControllerManager {
             }
 
             const controller = new registration.ctor(this);
-            const changed = controller.onChanged(() => this._controllerChanged.emit({ key, controller }));
+            const changed = controller.onChanged(() => this.announce(key));
             const activity = controller.onActivity(reported => this._activity.emit({ activity: reported }));
             const listener: IEventListener = { remove: () => { changed.remove(); activity.remove(); } };
 

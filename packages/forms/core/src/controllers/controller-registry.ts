@@ -3,6 +3,8 @@ import { IControllerManager } from "./controller-manager";
 
 /** Options for registering a controller. */
 export interface IRegisterControllerOptions {
+    /** The controllers its answers are worked out from, so a change to one is announced as a change to it too. */
+    readonly dependencies?: ReadonlyArray<IControllerToken<IController>>;
     /** Whether the controller is created when a form loads rather than on first ask, for one observing the others. */
     readonly eager?: boolean;
 }
@@ -11,6 +13,8 @@ export interface IRegisterControllerOptions {
 export interface IControllerRegistration {
     /** The class a manager constructs. */
     readonly ctor: ControllerConstructor;
+    /** The keys of the controllers it depends on. */
+    readonly dependencies: ReadonlyArray<string>;
     /** Whether a manager creates the controller when a form is loaded rather than when it is first asked for. */
     readonly eager: boolean;
     /** The key the controller is registered under. */
@@ -36,6 +40,11 @@ export class ControllerRegistry {
         return ControllerRegistry.registrations.get(key);
     }
 
+    /** Gets the registrations that depend on the key. */
+    public static getDependents(key: string): Array<IControllerRegistration> {
+        return [...ControllerRegistry.registrations.values()].filter(registration => registration.dependencies.includes(key));
+    }
+
     /** Gets the registrations a manager creates when a form is loaded. */
     public static getEager(): Array<IControllerRegistration> {
         return [...ControllerRegistry.registrations.values()].filter(registration => registration.eager);
@@ -50,6 +59,6 @@ export class ControllerRegistry {
             throw new Error(`A controller is already registered under the key '${key}' (${existing.ctor.name}), so ${ctor.name} cannot be registered under it as well.`);
         }
 
-        ControllerRegistry.registrations.set(key, { ctor, eager: options.eager ?? false, key });
+        ControllerRegistry.registrations.set(key, { ctor, dependencies: (options.dependencies ?? []).map(token => token.key), eager: options.eager ?? false, key });
     }
 }

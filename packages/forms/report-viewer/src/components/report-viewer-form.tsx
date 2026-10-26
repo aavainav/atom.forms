@@ -107,7 +107,8 @@ const ReportViewerContents = forwardRef<IReportViewerComponent, Omit<IReportView
     const controller = useFormController(formControllers, initialState);
 
     // read through the controllers once the form is loaded, so the help shows once the recognizer is handed over, which is after the first render
-    const isDictationOffered = useControllers<boolean>(current => reportViewerService.isOptionShown("dictation", reportViewerService.getOptionContext(current, dataManager), optionRules));
+    const isDictationOffered = useControllers<boolean>(reportViewerService.getOptionDependencies(),
+        current => reportViewerService.isOptionShown("dictation", reportViewerService.getOptionContext(current, dataManager), optionRules));
 
     const preferencesChanged = useMemo(() => new EventEmitter<IUserPreferences>("report-viewer-form:preferences-changed"), []);
 

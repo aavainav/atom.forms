@@ -1,5 +1,6 @@
 import { createController, IController, Controller } from "./controller";
 import { RegisterController } from "./controller-registry";
+import { IFormController } from "./form-controller";
 import { INavigationController, INavigationTarget } from "./navigation-controller";
 
 import { FieldModel, TValueType } from "../models/field";
@@ -183,7 +184,7 @@ interface ILayoutControllerState {
 }
 
 /** Holds a report's layout, and the wizard's step. */
-@RegisterController(ILayoutController)
+@RegisterController(ILayoutController, { dependencies: [IFormController, INavigationController] })
 export class LayoutController extends Controller<ILayoutControllerState> implements ILayoutController {
     protected readonly initialState: ILayoutControllerState = { isFromReview: false, layout: "paper", reviewCards: new Map(), rowIndex: 0, stepIndex: 0 };
 

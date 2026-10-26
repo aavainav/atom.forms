@@ -17,7 +17,7 @@ export function useControllerManager(): IControllerManager {
     return manager;
 }
 
-/** Gets the controller the token names from the report's manager, as `useService` does a service; it does not re-render on change, so read state with `useControllers`. */
+/** Gets the controller the token names from the report's manager, as `useService` does a service; it does not re-render on change, so read state with `useControllerState`. */
 export function useController<TController extends IController>(token: IControllerToken<TController>): TController {
     return useControllerManager().getController(token);
 }

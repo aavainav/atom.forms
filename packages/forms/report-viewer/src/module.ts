@@ -75,6 +75,7 @@ export class ReportViewerModule implements IModule {
             group: "checks",
             Component: lazy(() => import("./components/options").then(module => ({ default: module.ReviewOption }))),
             rules: { formTypes: ["crash"], roles: ["author", "reviewer"] },
+            dependencies: [IReviewController],
             // a reviewer is offered it wherever review can be done, to make the first comment; an author only once there is one to read
             canShow: ({ controllers, dataManager, form, role }) => reportViewerService.canReview(form, dataManager)
                 && (role === "reviewer" || controllers.getController<IReviewController>(IReviewController).comments.length > 0)
@@ -104,6 +105,7 @@ export class ReportViewerModule implements IModule {
             group: "entry",
             Component: lazy(() => import("./components/options").then(module => ({ default: module.DictationOption }))),
             rules: { statuses: ["draft"] },
+            dependencies: [IDictationController],
             // offered only where the host gave something to hear the officer with
             canShow: ({ controllers, form }) => controllers.getController<IDictationController>(IDictationController).canDictate && form.mode === "editable"
         });

@@ -2,6 +2,7 @@ import { IEvent, IEventListener } from "@common/event-emitter";
 
 import { createController, IController, Controller } from "./controller";
 import { RegisterController } from "./controller-registry";
+import { IFormController } from "./form-controller";
 import { INavigationController } from "./navigation-controller";
 
 import { IFieldPlacement } from "../models/field-locator";
@@ -54,6 +55,8 @@ export interface IDictationController extends IController {
     readonly message?: string;
     /** The field id of the box dictation goes to. */
     readonly targetFieldId?: string;
+    /** The label of the box dictation goes to, from where its field sits on the form. */
+    readonly targetLabel?: string;
 
     /** Takes note of where focus went: a box of this report's becomes the target, and anything else leaves it as it was. */
     focusIn(target: EventTarget | null): void;
@@ -157,7 +160,7 @@ interface IDictationControllerState {
 }
 
 /** Holds the host's recognizer for the report, where dictation goes, and what it has heard. */
-@RegisterController(IDictationController)
+@RegisterController(IDictationController, { dependencies: [IFormController, INavigationController] })
 export class DictationController extends Controller<IDictationControllerState> implements IDictationController {
     protected readonly initialState: IDictationControllerState = { isListening: false };
 
@@ -188,6 +191,11 @@ export class DictationController extends Controller<IDictationControllerState> i
 
     get targetFieldId(): string | undefined {
         return this.current.targetFieldId;
+    }
+
+    get targetLabel(): string | undefined {
+        const fieldId = this.targetFieldId;
+        return fieldId && this.manager.getFormController().locator.placements.get(fieldId)?.definition.label;
     }
 
     focusIn(target: EventTarget | null): void {

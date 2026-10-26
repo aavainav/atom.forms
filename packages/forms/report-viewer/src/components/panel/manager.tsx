@@ -2,7 +2,7 @@ import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 
 import { useService } from "@common/react";
 import { AuditContents } from "@forms/audit";
 import { IResolvedFormCatalogItem } from "@forms/catalog";
-import { useControllerManager, useControllers, FLoadingIndicator, FOffCanvas, IRuleIssue } from "@forms/core";
+import { useControllerManager, useControllerState, FLoadingIndicator, FOffCanvas, IRuleIssue } from "@forms/core";
 import { ReviewContents } from "@forms/review";
 import { IViolationSelectorService } from "@forms/violations";
 
@@ -48,7 +48,7 @@ export default function PanelManager({ catalogItem, dataManager, onError, option
 
     // which panel is open is the form's, so a session snapshot can keep it
     const panel = controllers.getController<IPanelController>(IPanelController);
-    const openPanel = useControllers<PanelId | undefined>(current => current.getController<IPanelController>(IPanelController).open);
+    const openPanel = useControllerState<IPanelController, PanelId | undefined>(IPanelController, current => current.open);
     const [issues, setIssues] = useState<ReadonlyArray<IRuleIssue>>([]);
 
     // a panel is offered exactly where its option is; validation has none and opens only on issues

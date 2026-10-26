@@ -69,9 +69,10 @@ officer once a citation is issued (see the S438 workflow). `isViolationsClosed(f
 "can the violations still change?": true when the form is not `"editable"`, **or** when it has locked the page set the
 binding names (`binding.pageName`, since a violation lands as a page). Three places ask it, so they cannot disagree:
 
-- `ViolationsOption` selects only whether the violations are closed (`useControllers` over `isViolationsClosed`) and
+- `ViolationsOption` selects only whether the violations are closed (`useControllerState` on the form controller's token, over `isViolationsClosed`) and
   disables the button, so it closes *as the form does* -- on being issued, with no remount -- without redrawing on every
-  edit. It goes through the manager rather than the form controller, which "Start a new form" replaces.
+  edit. It looks the form controller up by token through the manager on every read rather than holding it, since "Start a
+  new form" replaces it.
 - `ViolationsContents.add` checks again and reports through `onError` instead of applying, because the panel may already
   have been open when the form closed.
 - `FDropzone` asks the form's section lock itself, for the drag route the panel does not cover.

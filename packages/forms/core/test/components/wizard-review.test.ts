@@ -8,7 +8,7 @@ import { ControllerManager } from "../../src/controllers/controller-manager";
 import { ILayoutController } from "../../src/controllers/layout-controller";
 import { INavigationController } from "../../src/controllers/navigation-controller";
 import { ControllerManagerContext } from "../../src/hooks/use-controller-manager";
-import { useControllers } from "../../src/hooks/use-controllers";
+import { useControllerState } from "../../src/hooks/use-controller-state";
 import { FieldDefinition } from "../../src/models/field-definition";
 import { FieldModel, TValueType } from "../../src/models/field";
 import { FormModel } from "../../src/models/form";
@@ -34,7 +34,7 @@ function review(form: FormModel<any>, isEditable = true, issues: ReadonlyArray<I
     const Review = () => createElement(FWizardReview, {
         isEditable,
         issues,
-        openCards: useControllers(current => current.getController(ILayoutController).reviewCards),
+        openCards: useControllerState<ILayoutController, ReadonlyMap<string, boolean>>(ILayoutController, current => current.reviewCards),
         steps: layout.getSteps(),
         getAnswers: steps => layout.getAnswers(steps),
         locateIssue,

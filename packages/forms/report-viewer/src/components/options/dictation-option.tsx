@@ -1,5 +1,5 @@
 import React from "react";
-import { useControllerManager, useControllers, IDictationController, FButton, FIcon, FTooltip } from "@forms/core";
+import { useControllerManager, useControllerState, IDictationController, FButton, FIcon, FTooltip } from "@forms/core";
 
 import { IReportViewerOptionProps } from "../../services";
 
@@ -7,7 +7,7 @@ import { IReportViewerOptionProps } from "../../services";
 export const DictationOption = ({ title, tooltipPlacement }: IReportViewerOptionProps): React.JSX.Element => {
     const controllers = useControllerManager();
 
-    const isListening = useControllers<boolean>(current => current.getController<IDictationController>(IDictationController).isListening);
+    const isListening = useControllerState<IDictationController, boolean>(IDictationController, dictation => dictation.isListening);
 
     return (
         // keyed on what it says, so the tooltip follows the state

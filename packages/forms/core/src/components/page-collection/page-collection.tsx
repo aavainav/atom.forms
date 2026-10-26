@@ -1,11 +1,11 @@
 import React from "react";
 
-import { IPageBinding } from "../../controllers/form-controller";
+import { IFormController, IPageBinding } from "../../controllers/form-controller";
 import { ILayoutController, FormLayout } from "../../controllers/layout-controller";
 import { INavigationController } from "../../controllers/navigation-controller";
 import { IPrintController } from "../../controllers/print-controller";
 import { useControllerManager } from "../../hooks/use-controller-manager";
-import { useControllers } from "../../hooks/use-controllers";
+import { useControllerState } from "../../hooks/use-controller-state";
 import { useNavigationTarget } from "../../hooks/use-navigation-target";
 import { usePrintState } from "../../hooks/use-print-state";
 import { FormMode, FormModel, FormStatus, FormType, PageChangeBlocker } from "../../models/form";
@@ -199,12 +199,12 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
     const controllers = useControllerManager();
 
     const controller = controllers.getFormController();
-    const layout = useControllers<FormLayout>(current => current.getController<ILayoutController>(ILayoutController).layout);
+    const layout = useControllerState<ILayoutController, FormLayout>(ILayoutController, layoutController => layoutController.layout);
     const navigationController = controllers.getController<INavigationController>(INavigationController);
     const navigationTarget = useNavigationTarget(navigationController);
     const printState = usePrintState(controllers.getController<IPrintController>(IPrintController));
     // the pages and their chrome, compared by what they hold, so an edit inside a page redraws nothing here
-    const view = useControllers<IPageCollectionView>(current => selectView(current.getFormController().form, groups), sameView);
+    const view = useControllerState<IFormController, IPageCollectionView>(IFormController, formController => selectView(formController.form, groups), sameView);
 
     const isEditable = view.mode === "editable";
 

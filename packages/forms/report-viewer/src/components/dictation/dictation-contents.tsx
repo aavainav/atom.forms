@@ -1,5 +1,5 @@
 import React from "react";
-import { useControllerManager, useControllers, IDictationController, FListGroup, FListGroupHeading, FListGroupItem, FOffCanvas } from "@forms/core";
+import { useControllerManager, useControllerState, IDictationController, FListGroup, FListGroupHeading, FListGroupItem, FOffCanvas } from "@forms/core";
 
 interface IDictationContentsProps {
     /** Closes the panel the contents are in. */
@@ -27,7 +27,7 @@ export function DictationContents({ onClose }: IDictationContentsProps): React.J
 
     const dictation = controllers.getController<IDictationController>(IDictationController);
     // each box as its label and its other names, joined, so it only redraws when the names change
-    const labels = useControllers<string>(current => current.getController<IDictationController>(IDictationController).getDictationNames()
+    const labels = useControllerState<IDictationController, string>(IDictationController, current => current.getDictationNames()
         .map(box => box.names.length > 0 ? `${box.label} (${box.names.join(", ")})` : box.label)
         .join("\n")).split("\n").filter(Boolean);
 

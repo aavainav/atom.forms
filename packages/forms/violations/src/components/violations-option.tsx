@@ -1,7 +1,7 @@
 import React from "react";
 import { useService } from "@common/react";
 import { IFormCatalogItem } from "@forms/catalog";
-import { useControllers, FButton, FIcon, FTooltip, TooltipPlacement } from "@forms/core";
+import { useControllerState, IFormController, FButton, FIcon, FTooltip, TooltipPlacement } from "@forms/core";
 
 import { isViolationsClosed } from "../models";
 import { IViolationSelectorService, IViolationService } from "../services";
@@ -24,7 +24,7 @@ export const ViolationsOption = ({ catalogItem, title, tooltipPlacement }: IViol
     const binding = violationService.getBinding(catalogItem);
 
     // only whether it is closed, so the button follows the form closing (on being issued, say) and not every edit
-    const isClosed = useControllers<boolean>(current => !!binding && isViolationsClosed(current.getFormController().form, binding));
+    const isClosed = useControllerState<IFormController, boolean>(IFormController, formController => !!binding && isViolationsClosed(formController.form, binding));
 
     return (
         <FTooltip title={title} placement={tooltipPlacement}>

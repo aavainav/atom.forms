@@ -1,6 +1,6 @@
 import React from "react";
 import { IAuditController, AuditRecord } from "@forms/audit";
-import { describeRole, useControllerManager, useControllers, useForm, IMigrationController, FBadge, FButton, FListGroup, FListGroupHeading, FListGroupItem, FOffCanvas, FormModel } from "@forms/core";
+import { describeRole, useControllerManager, useControllerState, useForm, IMigrationController, IRulesController, FBadge, FButton, FListGroup, FListGroupHeading, FListGroupItem, FOffCanvas, FormModel } from "@forms/core";
 import { useReviewComments, IReviewController } from "@forms/review";
 
 import { formatWhen, statusVariants } from "../status-bar/report-status";
@@ -35,12 +35,12 @@ export function DetailsContents({ onClose, onShowHistory }: IDetailsContentsProp
     const reportNumber = form.getReportNumber();
 
     // the audit's records for this report: what the host held, then what has been done since
-    const records = useControllers<ReadonlyArray<AuditRecord>>(current => current.getController<IAuditController>(IAuditController).history);
+    const records = useControllerState<IAuditController, ReadonlyArray<AuditRecord>>(IAuditController, audit => audit.history);
     const created = records.find(record => record.kind === "form-started");
     const lastSaved = records.filter(record => record.kind === "saved").at(-1);
 
-    const checkedAt = useControllers<number | undefined>(current => current.getRulesController().checkedAt);
-    const issueCount = useControllers<number>(current => current.getRulesController().issueCollection.getIssues().length);
+    const checkedAt = useControllerState<IRulesController, number | undefined>(IRulesController, rules => rules.checkedAt);
+    const issueCount = useControllerState<IRulesController, number>(IRulesController, rules => rules.issueCollection.getIssues().length);
 
     const review = controllers.getController<IReviewController>(IReviewController);
     const comments = useReviewComments(review);
