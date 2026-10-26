@@ -7,7 +7,8 @@ interface IFFormProps {
 
 export default function FForm({ id, children }: React.PropsWithChildren<IFFormProps>): React.JSX.Element {
     return (
-        <div id={id} className="f-form container-fluid min-vh-100">
+        // fills what is left of the column it sits in, which the report viewer gives it
+        <div id={id} className="f-form container-fluid flex-grow-1">
             <div className="f-form__body">{children}</div>
         </div>
     );

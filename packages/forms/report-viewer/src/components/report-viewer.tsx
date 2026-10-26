@@ -41,7 +41,8 @@ function ReportViewerInner<TData extends object = IReportData>({ identity, dataM
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
 
     return (
-        <div id="report-viewer" className="d-flex flex-column">
+        // grows too, so the room the host gives reaches the viewer inside
+        <div id="report-viewer" className="d-flex flex-column flex-grow-1">
             {/* keyed so a changed identity remounts the loader, which runs its op only once */}
             <FAsyncLoader<IInitialForm>
                 key={`${identity.name}@${identity.version ?? ""}`}

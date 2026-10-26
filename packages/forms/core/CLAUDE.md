@@ -526,7 +526,7 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
   the rejection is left uncaught, so a caller never loses a failure silently.
 - `FBanner` is a message across the form (`variant`, an optional `action`, its children as the message) that stays for
   as long as what it says holds: it has no close button, and whoever renders it takes it away.
-- Structure: `FForm` (taking the report's `id`, not the form, so a root need not hold the form to render it), `FPageCollection`, `FPage`, `FSection`, `FFormStackPanel`, `FBorder`, `FAccordion`,
+- Structure: `FForm` (taking the report's `id`, not the form, so a root need not hold the form to render it; it fills what is left of the column it sits in, `flex-grow-1`, which the report viewer's column gives it, rather than a whole window of its own), `FPageCollection`, `FPage`, `FSection`, `FFormStackPanel`, `FBorder`, `FAccordion`,
   `FWatermark` (+ `getStatusWatermark`), `FNavTab` (tabs and panes; a pane's `content` is a component, lazy or not,
   and `onSelect` reports each tab selected -- `FPageCollection` composes its `Tab` and `Pane` parts directly),
   `FFormHeader` (title, optional subtitle, optional `borderVisibility`, and `children` as an actions slot -- no

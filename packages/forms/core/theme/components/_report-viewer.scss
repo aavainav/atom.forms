@@ -1,3 +1,11 @@
+// the viewer fills the room the host gives it: placed in a column of a set height, it takes what is left, the toolbar
+// and status bar at its edges and the form taking the rest; anywhere else, only the height it needs
+.f-report-viewer {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
 // the report viewer's top: the toolbar, pinned so it stays in reach however far down the form the officer is
 .f-report-viewer__top {
     position: sticky;

@@ -13,8 +13,8 @@ describe("FForm", () => {
         expect(renderToStaticMarkup(createElement(FForm, { id: undefined }))).not.toContain("id=");
     });
 
-    it("fills the width and height of the viewport", () => {
-        expect(renderToStaticMarkup(createElement(FForm, { id: "form-1" }))).toContain("f-form container-fluid min-vh-100");
+    it("fills the width, and what is left of the height of the column it sits in", () => {
+        expect(renderToStaticMarkup(createElement(FForm, { id: "form-1" }))).toContain("f-form container-fluid flex-grow-1");
     });
 
     it("stacks its children in a column that centres them safely", () => {

@@ -21,7 +21,13 @@ describe("AppLayout", () => {
         expect(mountAt("/forms/s438").querySelector("#host-route")?.textContent).toBe("The S438");
     });
 
-    it("draws nothing of its own", () => {
-        expect(mountAt("/").innerHTML).toBe("");
+    /** A report viewer fills the column, so a form fills the window and no more. */
+    it("draws only a column the window's height, the route inside it", () => {
+        const container = mountAt("/forms/s438");
+        const column = container.firstElementChild!;
+
+        expect(column.className).toBe("d-flex flex-column min-vh-100");
+        expect(column.querySelector("#host-route")).not.toBeNull();
+        expect(mountAt("/").innerHTML).toBe('<div class="d-flex flex-column min-vh-100"></div>');
     });
 });

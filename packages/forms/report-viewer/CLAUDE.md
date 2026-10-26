@@ -39,6 +39,12 @@ There is deliberately **no `controllers` prop**. A host needing shared controlle
 takes the advanced path instead: `IReportViewerService.loadForm(identity, dataManager)` then `<ReportViewerForm />`,
 which is exactly what `ReportViewer` itself does. The sandbox's dropzone and events demos sit on that path.
 
+**The viewer fills the room the host gives it.** Placed in a flex column with a set height -- the workbench's
+`AppLayout` is `d-flex flex-column min-vh-100`, and a host with a header of its own does the same around both -- it
+takes what is left: the toolbar at its top, the status bar at its bottom and the form the rest, so a short form does not
+scroll. Anywhere else it takes only the height it needs. It is `ReportViewerForm`'s own `f-report-viewer` wrapper that
+fills (`ReportViewer`'s `#report-viewer` grows to pass the room through), so the advanced path fills the same way.
+
 `ReportViewer` keys its inner `FAsyncLoader` on `` `${identity.name}@${identity.version}` ``. That key is
 **load-bearing**: `FAsyncLoader` runs its `op` once on mount, so without it a changed `identity` prop would leave
 the previously loaded form on screen.
@@ -62,7 +68,7 @@ reloads.
 | [src/services/review.ts](src/services/review.ts) | `IReviewService.togglePanel` — event only, same shape as validation; `PanelManager` listens. |
 | [src/services/validation.ts](src/services/validation.ts) | `IValidationService`: `showIssues` (event only, same shape as notification; `PanelManager` listens) and `validate(controllers)`, which runs the rules, shows what they found, marks the failing fields on the form and answers with the `RuleIssueCollection`. The Validate button and the workflow option both go through it. |
 | [src/components/report-viewer.tsx](src/components/report-viewer.tsx) | `ReportViewer` and `IReportViewerSettings`. Also the one `import "@forms/core/theme/_main.scss"` in the graph. |
-| [src/components/report-viewer-form.tsx](src/components/report-viewer-form.tsx) | Owns the `ControllerManager`, wires `useFormController`, applies the form's mode, sets the delete-page confirmation, builds the `onError` the plugin components report through, calls `useAuditRecorder`, and renders `WorkflowActions` above the form. |
+| [src/components/report-viewer-form.tsx](src/components/report-viewer-form.tsx) | Owns the `ControllerManager`, wires `useFormController`, applies the form's mode, sets the delete-page confirmation, builds the `onError` the plugin components report through, calls `useAuditRecorder`, and renders `WorkflowActions` above the form, all inside the `f-report-viewer` column that fills the room the host gives it. |
 | [src/components/report-viewer-options.tsx](src/components/report-viewer-options.tsx) + [options/](src/components/options/) | The floating bottom-left column: it renders whatever `getOptions` answers with, stacked vertically, under a suspense boundary, and draws again only when the options showing change, selecting them with `useControllers` over `getOptionDependencies()` -- the form, and whatever each option's `dependencies` names (a `canShow` can turn on more than the form). `options/` holds this package's own. |
 | [src/components/workflow/workflow-actions.tsx](src/components/workflow/workflow-actions.tsx) | `WorkflowActions` — **not** an options-bar entry; see *Workflow* below. |
 | [src/components/options/report-data-option.tsx](src/components/options/report-data-option.tsx) + [report-data-dialog.tsx](src/components/options/report-data-dialog.tsx) | The `#report-data-button`, and the modal showing the bundle on tabs -- Report data, Audit history, Comments, Workflow (the record's `workflow` stamp, only when the form has one), and All data (the whole bundle, as `writeBundle` receives it) -- as formatted JSON, with a Copy action that copies the tab showing. Opening the dialog, moving to a tab and copying one are each recorded by the audit (`report-data-viewed`, `report-data-copied`), naming the tab and never its contents; a copy the browser refuses is not. The dialog is the **body** only — the chrome belongs to `IModalService`. |

@@ -304,7 +304,7 @@ const ReportViewerContents = forwardRef<IReportViewerComponent, Omit<IReportView
     }, [dictationService, formControllers]);
 
     return (
-        <>
+        <div className="f-report-viewer">
             <ModalManager />
             <PanelManager catalogItem={initialForm.catalogItem} dataManager={dataManager} onError={onError} optionRules={optionRules} />
             {reportViewerService.canReview(initialState, dataManager) && (
@@ -344,7 +344,7 @@ const ReportViewerContents = forwardRef<IReportViewerComponent, Omit<IReportView
                     onShowReview={() => reviewService.togglePanel()}
                 />
             )}
-        </>
+        </div>
     );
 });
 
