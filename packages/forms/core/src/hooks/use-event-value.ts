@@ -1,8 +1,14 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { IEvent } from "@common/event-emitter";
 
+/** Whether an event's args are ones to answer anew for. */
+export type AcceptEvent<TArgs> = (args: TArgs) => boolean;
+
+/** Reads the value an event's source holds now; a stored value, never a fresh object. */
+export type ReadEventValue<T> = () => T;
+
 /** Re-renders with what `read` answers whenever `event` fires and `accept`, when given, takes its args; `read` must return a stored value, never a fresh object. */
-export function useEventValue<T, TArgs = void>(event: IEvent<TArgs>, read: () => T, accept?: (args: TArgs) => boolean): T {
+export function useEventValue<T, TArgs = void>(event: IEvent<TArgs>, read: ReadEventValue<T>, accept?: AcceptEvent<TArgs>): T {
     // keyed on the event and the filter, so React subscribes again only when either changes
     const subscribe = useCallback((onStoreChange: () => void) => {
         const listener = event(args => {

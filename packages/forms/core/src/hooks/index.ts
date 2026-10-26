@@ -1,3 +1,7 @@
+export type { SelectState } from "./use-controller-state";
+export type { IsSameAnswer, SelectFromControllers } from "./use-controllers";
+export type { AcceptEvent, ReadEventValue } from "./use-event-value";
+
 export { useActivePageId } from "./use-active-page-id";
 export { useController, useControllerManager, ControllerManagerContext } from "./use-controller-manager";
 export { useControllerState } from "./use-controller-state";

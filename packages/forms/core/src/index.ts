@@ -226,11 +226,20 @@ export type {
     ControllerSnapshots,
     FormActivity, 
     FormLayout,
+    OpenDictationHelp,
     OpenExternalEditor,
     PrintLayout,
     WizardStep,
     WizardStepKind
 } from "./controllers";
+
+export type {
+    AcceptEvent,
+    IsSameAnswer,
+    ReadEventValue,
+    SelectFromControllers,
+    SelectState
+} from "./hooks";
 
 export {
     useActivePageId,

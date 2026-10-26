@@ -10,8 +10,14 @@ interface ISelectedValue<T> {
     readonly value: T;
 }
 
+/** Whether a new answer is the same as the last, so the last is kept and nothing re-renders. */
+export type IsSameAnswer<T> = (previous: T, next: T) => boolean;
+
+/** Works out an answer from the report's controllers. */
+export type SelectFromControllers<T> = (controllers: IControllerManager) => T;
+
 /** Re-renders with what `select` answers whenever one of the controllers named changes, or one they depend on; `isEqual` keeps an equal answer from re-rendering. For a reader whose controllers are declared elsewhere, as the options bar's are; one controller is `useControllerState`. */
-export function useControllers<T>(tokens: ReadonlyArray<IControllerToken<IController>>, select: (controllers: IControllerManager) => T, isEqual: (previous: T, next: T) => boolean = Object.is): T {
+export function useControllers<T>(tokens: ReadonlyArray<IControllerToken<IController>>, select: SelectFromControllers<T>, isEqual: IsSameAnswer<T> = Object.is): T {
     const controllers = useControllerManager();
 
     // the last answer, handed back while an equal one is selected, so the snapshot stays the same object

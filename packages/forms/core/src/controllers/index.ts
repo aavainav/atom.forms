@@ -1,3 +1,16 @@
+export type { IController, IControllerToken, ControllerConstructor } from "./controller";
+export type { IControllerActivityEventArgs, IControllerActivityMap, IFormActivityEventArgs, IFormActivityMap, ActivityEventArgs, ControllerActivity, FormActivity } from "./controller-activity";
+export type { IControllerChangedEventArgs, IControllerManager } from "./controller-manager";
+export type { IRegisterControllerOptions } from "./controller-registry";
+export type { ControllerSnapshots, IControllerSnapshotMap, ISnapshotController } from "./controller-snapshot";
+export type { IDictationCommandInfo, IDictationName, IDictationEventDetail, ISpeechRecognizer, OpenDictationHelp } from "./dictation-controller";
+export type { IDropTarget, IReplaceRecord, ConfirmDropReplace } from "./drag-and-drop-controller";
+export type { IExternalEditorInfo, IExternalEditRequest, OpenExternalEditor } from "./external-editor-controller";
+export type { IFormUpdateOptions, IPageBinding, IPageUpdateOptions, ISectionBinding, ISectionCollectionBinding, ISectionCollectionUpdateOptions, ISectionUpdateOptions, ConfirmPageDelete } from "./form-controller";
+export type { IWizardAddEntry, IWizardInstance, IWizardInstancePosition, IWizardListStep, IWizardLocation, IWizardReviewStep, IWizardSectionStep, IWizardStepFocus, FormLayout, WizardStep, WizardStepKind } from "./layout-controller";
+export type { IActivePage, INavigationTarget } from "./navigation-controller";
+export type { IPrintState, PrintLayout } from "./print-controller";
+
 export { createController, Controller } from "./controller";
 export { ControllerManager } from "./controller-manager";
 export { RegisterController } from "./controller-registry";
@@ -11,16 +24,3 @@ export { IMigrationController, MigrationController } from "./migration-controlle
 export { INavigationController, NavigationController } from "./navigation-controller";
 export { IPrintController, PrintController } from "./print-controller";
 export { IRulesController, RulesController } from "./rules-controller";
-
-export type { IController, IControllerToken, ControllerConstructor } from "./controller";
-export type { IControllerActivityEventArgs, IControllerActivityMap, IFormActivityEventArgs, IFormActivityMap, ActivityEventArgs, ControllerActivity, FormActivity } from "./controller-activity";
-export type { IControllerChangedEventArgs, IControllerManager } from "./controller-manager";
-export type { IRegisterControllerOptions } from "./controller-registry";
-export type { ControllerSnapshots, IControllerSnapshotMap, ISnapshotController } from "./controller-snapshot";
-export type { IDictationCommandInfo, IDictationName, IDictationEventDetail, ISpeechRecognizer } from "./dictation-controller";
-export type { IDropTarget, IReplaceRecord, ConfirmDropReplace } from "./drag-and-drop-controller";
-export type { IExternalEditorInfo, IExternalEditRequest, OpenExternalEditor } from "./external-editor-controller";
-export type { IFormUpdateOptions, IPageBinding, IPageUpdateOptions, ISectionBinding, ISectionCollectionBinding, ISectionCollectionUpdateOptions, ISectionUpdateOptions, ConfirmPageDelete } from "./form-controller";
-export type { IWizardAddEntry, IWizardInstance, IWizardInstancePosition, IWizardListStep, IWizardLocation, IWizardReviewStep, IWizardSectionStep, IWizardStepFocus, FormLayout, WizardStep, WizardStepKind } from "./layout-controller";
-export type { IActivePage, INavigationTarget } from "./navigation-controller";
-export type { IPrintState, PrintLayout } from "./print-controller";

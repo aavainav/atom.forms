@@ -28,6 +28,9 @@ declare global {
     }
 }
 
+/** Opens the dictation help, the host's way; "dictation help" calls it. */
+export type OpenDictationHelp = () => void;
+
 /** Hears speech; a host supplies one, and each report's dictation controller decides when it listens. */
 export interface ISpeechRecognizer {
     /** Raised with the words heard so far of a phrase still being spoken. */
@@ -65,7 +68,7 @@ export interface IDictationController extends IController {
     /** Starts listening. */
     listen(): void;
     /** Sets how its help is opened, for "dictation help"; the report viewer sets it where dictation is offered. */
-    setHelpOpener(open: (() => void) | undefined): void;
+    setHelpOpener(open: OpenDictationHelp | undefined): void;
     /** Sets what hears the officer; when unset, the report cannot be dictated into, and any listening stops. */
     setRecognizer(recognizer: ISpeechRecognizer | undefined): void;
     /** Stops listening. */
@@ -148,7 +151,7 @@ interface IDictationControllerState {
     /** What the recognizer has heard of the phrase so far, or undefined between phrases. */
     readonly heard?: string;
     /** The host's way of opening the dictation help, or undefined when it has none. */
-    readonly helpOpener?: () => void;
+    readonly helpOpener?: OpenDictationHelp;
     /** Whether this report is the one listening. */
     readonly isListening: boolean;
     /** What the status bar says of the last thing heard, or undefined for nothing. */
@@ -238,7 +241,7 @@ export class DictationController extends Controller<IDictationControllerState> i
         }
     }
 
-    setHelpOpener(helpOpener: (() => void) | undefined): void {
+    setHelpOpener(helpOpener: OpenDictationHelp | undefined): void {
         this.setState({ helpOpener });
     }
 
