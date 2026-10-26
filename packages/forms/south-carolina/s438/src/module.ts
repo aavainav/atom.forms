@@ -10,7 +10,7 @@ export interface IS438CitationConfiguration {
 }
 
 export const CATALOG_IDENTITY = {
-    name: "S438 Citation Form",
+    name: "S438 Citation",
     description: "The south carolina S438 UTT citation form.",
     version: "1.0"
 } as const;

@@ -71,6 +71,10 @@ mapping itself (see the sandbox's `src/form-routes.ts`).
 - `get` calls `load()` the first time an identity is asked for and **caches the promise it returns**, keyed by
   `` `${name}@${version}` `` — so a form opened twice in quick succession shares one load, `load()`'s own schema
   construction never runs more than once, and a form nobody opens costs nothing beyond its registration.
+- **A load that fails is forgotten**, so the next `get` -- the report viewer's Try again -- loads again rather than
+  handing back the same failure until the page reloads. Every form's `load()` downloads its chunks before it builds or
+  registers anything, so a failed download leaves nothing half done, and a load that built its schema has succeeded,
+  so the schema is still built once.
 - `get` throws for an unknown name, and for a known name with an unknown version.
 
 ## Recipe: register a form

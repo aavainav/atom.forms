@@ -94,7 +94,7 @@ describe("FormCatalogService", () => {
         });
 
         /** `load` builds the form's schema as a side effect, which must never run twice -- a second run would mint a second, incompatible definition tree. */
-        it("calls load at most once per identity, even across repeated or concurrent resolutions", async () => {
+        it("calls load once per identity once it has loaded, even across repeated or concurrent resolutions", async () => {
             let loadCount = 0;
             const once = new FormCatalogService();
             once.registerCatalogItem({
@@ -112,6 +112,40 @@ describe("FormCatalogService", () => {
             await once.get({ name: "s438" });
 
             expect(loadCount).toBe(1);
+        });
+
+        /** A chunk that failed to download, say: asking again tries again, rather than handing back the same failure for good. */
+        it("loads again after a load that failed, handing the failure to whoever asked", async () => {
+            let attempts = 0;
+            const retried = new FormCatalogService();
+            retried.registerCatalogItem({
+                ...item("s438", "1.0.0"),
+                load: () => {
+                    attempts++;
+                    return attempts === 1 ? Promise.reject(new Error("The form could not be downloaded.")) : item("s438", "1.0.0").load();
+                }
+            });
+
+            await expect(retried.get({ name: "s438" })).rejects.toThrowError("The form could not be downloaded.");
+            await expect(retried.get({ name: "s438" })).resolves.toMatchObject({ version: "1.0.0" });
+            expect(attempts).toBe(2);
+        });
+
+        it("hands everyone asking during a failed load the same failure, loading once", async () => {
+            let attempts = 0;
+            const failing = new FormCatalogService();
+            failing.registerCatalogItem({
+                ...item("s438", "1.0.0"),
+                load: () => {
+                    attempts++;
+                    return Promise.reject(new Error("The form could not be downloaded."));
+                }
+            });
+
+            const results = await Promise.allSettled([failing.get({ name: "s438" }), failing.get({ name: "s438" })]);
+
+            expect(results.map(result => result.status)).toEqual(["rejected", "rejected"]);
+            expect(attempts).toBe(1);
         });
     });
 

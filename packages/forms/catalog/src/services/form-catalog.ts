@@ -59,8 +59,14 @@ export class FormCatalogService implements IFormCatalogService, IFormCatalogRegi
         let resolved = this._resolved.get(key);
 
         if (!resolved) {
-            // the promise is cached, so two quick opens share one load
-            resolved = catalogItem.load().then(loaded => ({ ...catalogItem, ...loaded }));
+            // the promise is cached, so two quick opens share one load; one that fails is forgotten, so asking again loads again
+            resolved = catalogItem.load().then(
+                loaded => ({ ...catalogItem, ...loaded }),
+                error => {
+                    this._resolved.delete(key);
+                    throw error;
+                });
+                
             this._resolved.set(key, resolved);
         }
 

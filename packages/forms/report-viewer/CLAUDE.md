@@ -179,7 +179,7 @@ type WriteError =                                       // each carries the mess
 
 `loadForm(identity, dataManager?)`:
 1. `await dataManager?.read(reason, template)` first, since the record decides the edition. `resolveEdition` asks
-   `formCatalogService.get(identity)` -- resolved and cached, its `load()` called at most once per identity, ever -- and
+   `formCatalogService.get(identity)` -- resolved and cached, its `load()` called once per identity once it has loaded, and again after one that failed -- and
    **a finished report stays on the edition it was saved on**: when the record names another edition and its status
    carries a workflow lock (`form.workflow?.locks?.[status]`), that edition is resolved instead. Anything else opens on
    the edition asked for -- the latest when the identity names no version.
