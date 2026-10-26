@@ -51,10 +51,13 @@ interface IPlacementCache {
     readonly placements: ReadonlyMap<string, IFieldPlacement>;
 }
 
+/** Reads the form as it stands now. */
+export type ReadForm = () => FormModel<any>;
+
 export class FieldLocator implements IFieldLocator {
     private cache?: IPlacementCache;
 
-    constructor(private readonly getForm: () => FormModel<any>) {
+    constructor(private readonly getForm: ReadForm) {
     }
 
     get placements(): ReadonlyMap<string, IFieldPlacement> {

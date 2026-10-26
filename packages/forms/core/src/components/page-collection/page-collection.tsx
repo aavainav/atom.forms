@@ -70,6 +70,14 @@ interface IPlacedPage {
     readonly page: PageModel;
 }
 
+/** A paired link joining a group to a later one, and where the later one sits. */
+interface IPairing {
+    /** The link joining the two groups. */
+    readonly link: IPageLink;
+    /** The later group's position among the groups. */
+    readonly partner: number;
+}
+
 /** A page ready to draw: what the view says of it, its group, and the binding its group renders it with. */
 interface IPageEntry {
     /** The binding for this page instance. */
@@ -143,7 +151,7 @@ function arrangePairs(form: FormModel<any>, groups: ReadonlyArray<IPageCollectio
 }
 
 /** Finds a paired link joining the group at the index to one later in the list; the earlier group leads. */
-function findPairing(form: FormModel<any>, groups: ReadonlyArray<IPageCollectionGroup<any>>, index: number): { readonly link: IPageLink; readonly partner: number } | undefined {
+function findPairing(form: FormModel<any>, groups: ReadonlyArray<IPageCollectionGroup<any>>, index: number): IPairing | undefined {
     const pageDefinition = groups[index].pageDefinition;
 
     for (const link of form.pageLinks.filter((pageLink) => pageLink.isPaired)) {

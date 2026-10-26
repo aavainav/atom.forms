@@ -6,9 +6,14 @@ import { getIsInvalid, getIssueClass } from "../../utils/issue-class";
 import { getMarginStyle, IFMargin, FMarginSize } from "../../utils/spacing";
 import { RuleIssueSeverity } from "../../validation/rule-issue";
 
+/** How heavy the text area's text is drawn. */
+export type FTextAreaFontWeight = "normal" | "bold";
+
 interface IFFieldTextAreaProps {
     /** Whether the text area is disabled. */
     readonly disabled?: boolean;
+    /** How heavy the text is drawn; bold by default. */
+    readonly fontWeight?: FTextAreaFontWeight;
     /** The id attribute applied to the text area. */
     readonly id?: string;
     /** The worst issue validation found on the field: an error draws it red, a warning amber. */
@@ -31,7 +36,7 @@ interface IFFieldTextAreaProps {
 }
 
 /** A multi-line text input. */
-export default function FFieldTextArea({ disabled = false, id, issueSeverity, label, margin, maxlength, placeholder, rows = 3, value, onChange }: IFFieldTextAreaProps): React.JSX.Element {
+export default function FFieldTextArea({ disabled = false, fontWeight = "bold", id, issueSeverity, label, margin, maxlength, placeholder, rows = 3, value, onChange }: IFFieldTextAreaProps): React.JSX.Element {
     const textAreaRef = useRef<HTMLTextAreaElement>(null);
     const takesDictation = !disabled && !!id;
 
@@ -60,7 +65,7 @@ export default function FFieldTextArea({ disabled = false, id, issueSeverity, la
             aria-invalid={getIsInvalid(issueSeverity) || undefined}
             aria-label={label}
             style={getMarginStyle(undefined, margin)}
-            className={buildClasses("f-field-textarea", "form-control", getIssueClass(issueSeverity))}
+            className={buildClasses("f-field-textarea", "form-control", fontWeight === "bold" ? "fw-bold" : "fw-normal", getIssueClass(issueSeverity))}
             disabled={disabled}
             maxLength={maxlength}
             placeholder={disabled ? undefined : placeholder}

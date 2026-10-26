@@ -18,6 +18,9 @@ export interface ICompositeRule extends IRule {
     getRules(): Array<Rule>;
 }
 
+/** Builds the rules a group holds for a field. */
+export type BuildRules = (fieldDefinition: FieldDefinition<FieldModel<TValueType>>) => Array<Rule>;
+
 /** Groups rules under `and` (every issue) or `or` (none once one passes, else theirs or the group's message). */
 @RegisterRule(CompositeRule.ruleName)
 export class CompositeRule extends Rule implements ICompositeRule {
@@ -60,7 +63,7 @@ export class CompositeRule extends Rule implements ICompositeRule {
     }
 
     /** Creates a group in which every rule built for the given field must pass. */
-    public static and(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, build: (fieldDefinition: FieldDefinition<FieldModel<TValueType>>) => Array<Rule>): CompositeRule {
+    public static and(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, build: BuildRules): CompositeRule {
         return new CompositeRule(LogicalOperator.and, build(fieldDefinition));
     }
 
@@ -75,7 +78,7 @@ export class CompositeRule extends Rule implements ICompositeRule {
     }
 
     /** Creates a group in which at least one of the rules built for the given field must pass. */
-    public static or(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, build: (fieldDefinition: FieldDefinition<FieldModel<TValueType>>) => Array<Rule>, message?: string, severity?: RuleIssueSeverity): CompositeRule {
+    public static or(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, build: BuildRules, message?: string, severity?: RuleIssueSeverity): CompositeRule {
         return new CompositeRule(LogicalOperator.or, build(fieldDefinition), message, severity);
     }
 

@@ -77,6 +77,7 @@ export type {
     TimeFormat
 } from "./components/field-input";
 export type { IFModal, IModalAction, IModalCloseAction, IModalOptions, IModalResult, FModalSize } from "./components/modal";
+export type { FTextAreaFontWeight } from "./components/field-textarea";
 export type { FFormHeaderBorderVisibility } from "./components/form-header";
 export type { FStackPanelDirection } from "./components/form-stackpanel";
 
@@ -141,7 +142,7 @@ export type { ICompositeCondition } from "./validation/conditions/composite-cond
 export type { IFieldValueCondition, ConditionValue } from "./validation/conditions/field-value-condition";
 export type { ILinkedPageCondition } from "./validation/conditions/linked-page-condition";
 export type { IAlphanumericFieldRule } from "./validation/rules/alphanumeric-field-rule";
-export type { ICompositeRule } from "./validation/rules/composite-rule";
+export type { ICompositeRule, BuildRules } from "./validation/rules/composite-rule";
 export type { IDateComparisonRule, DateComparison } from "./validation/rules/date-comparison-rule";
 export type { IDateRange, IDateRangeFieldRule } from "./validation/rules/date-range-field-rule";
 export type { IDistinctFieldsRule } from "./validation/rules/distinct-fields-rule";
@@ -218,7 +219,9 @@ export type {
     ISectionUpdateOptions,
     ISnapshotController,
     ISpeechRecognizer,
-    ActivityEventArgs, 
+    ActivityEventArgs,
+    AttachmentSetup,
+    AttachmentTeardown,
     ConfirmDropReplace,
     ConfirmPageDelete, 
     ControllerActivity, 
@@ -235,6 +238,7 @@ export type {
 
 export type {
     AcceptEvent,
+    Dictate,
     IsSameAnswer,
     ReadEventValue,
     SelectFromControllers,

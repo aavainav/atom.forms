@@ -13,6 +13,9 @@ import { Dropzone, DropzoneConstructor } from "./import/dropzone";
 /** A page's child is either an ordinary section, holding one instance, or a section collection, holding a fixed number of them. */
 type PageChildDefinition = SectionDefinition | SectionCollectionDefinition;
 
+/** Changes one section of a page, or one row of a collection. */
+type ChangeSection = (section: SectionModel, definition: PageChildDefinition, row: number) => SectionModel;
+
 export type PageModelConstructor<T extends PageModel> = new (options: IEntityCreateOptions) => T;
 
 /** Describes the raw shape of a page. */
@@ -146,7 +149,7 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
     }
 
     /** Returns the page with each section changed, every row of a collection included, or the same page when none changed. */
-    private changeSections(change: (section: SectionModel, definition: PageChildDefinition, row: number) => SectionModel): this {
+    private changeSections(change: ChangeSection): this {
         return this.getChildDefinitions().reduce((page, definition) =>
             page.getRows(definition).reduce((result, section, row) => result.setRow(definition, row, change(section, definition, row)), page), this);
     }

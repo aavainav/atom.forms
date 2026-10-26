@@ -5,6 +5,14 @@ import { IFormController } from "../controllers/form-controller";
 import { FormModel } from "../models/form";
 import { useEventValue } from "./use-event-value";
 
+/** The form a manager was last seeded with, so a form swapped in since isn't undone. */
+interface ISeededForm<TForm extends FormModel<any>> {
+    /** The manager it was seeded into. */
+    readonly controllers: IControllerManager;
+    /** The form it was seeded with. */
+    readonly form: TForm;
+}
+
 /** Subscribes to the form controller, re-rendering with the current form whenever an edit is applied. */
 export function useForm<TForm extends FormModel<any>>(controller: IFormController<TForm>) {
     // the form's identity changes exactly when an edit lands
@@ -33,7 +41,7 @@ export function useFormController<TForm extends FormModel<any>>(controllers: ICo
         };
     }, [controllers]);
 
-    const seeded = useRef<{ readonly controllers: IControllerManager; readonly form: TForm } | undefined>(undefined);
+    const seeded = useRef<ISeededForm<TForm> | undefined>(undefined);
 
     // resolved during render, only for a form or manager not yet seeded, so a swapped-in form is not undone
     if (seeded.current?.controllers !== controllers || seeded.current.form !== form) {

@@ -33,6 +33,12 @@ export interface IControllerChangedEventArgs {
     readonly controller: IController;
 }
 
+/** Lets go of what an attachment set up. */
+export type AttachmentTeardown = () => void;
+
+/** Sets an attachment up, answering how to let it go. */
+export type AttachmentSetup = () => AttachmentTeardown;
+
 /** Defines the manager that creates and caches the controllers belonging to a single form. */
 export interface IControllerManager {
     /** How the form now in the manager arrived, as whoever loaded it said. Controllers read it as they open a form, so set it before the form is loaded. */
@@ -67,7 +73,7 @@ export interface IControllerManager {
     /** Points the manager at its form, resetting the controllers for a different one; a repeat load is a no-op, and eager controllers start here. */
     loadForm<TForm extends FormModel<any>>(form: TForm): IFormController<TForm>;
     /** Runs `setup` once for the key and its teardown when the manager is let go for good, after `onClosed`. The same key again does nothing, so a remount does not attach twice. */
-    attach(key: string, setup: () => () => void): void;
+    attach(key: string, setup: AttachmentSetup): void;
     /** Closes the manager now, as when the page is put away. It closes once, however many reasons there are. What is attached stays attached, since a page put away may come back. */
     close(): void;
     /** Says one thing is done with the manager. It closes, and lets go of what is attached, a microtask later unless something retains it again by then, as React's development remount does. */
@@ -98,7 +104,7 @@ export interface IControllerManager {
 }
 
 export class ControllerManager implements IControllerManager {
-    private readonly attachments = new Map<string, () => void>();
+    private readonly attachments = new Map<string, AttachmentTeardown>();
     private readonly controllers: Map<string, [IController, IEventListener]> = new Map<string, [IController, IEventListener]>();
 
     private readonly _activity = new EventEmitter<ActivityEventArgs>("controller-manager:activity");
@@ -210,7 +216,7 @@ export class ControllerManager implements IControllerManager {
         return controller;
     }
 
-    public attach(key: string, setup: () => () => void): void {
+    public attach(key: string, setup: AttachmentSetup): void {
         if (!this.attachments.has(key)) {
             this.attachments.set(key, setup());
         }

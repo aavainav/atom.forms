@@ -37,6 +37,12 @@ export type FormType = "crash" | "citation" | "tow" | "warning" | "none";
 /** Why the officer can't add or remove a page of a repeating set. */
 export type PageChangeBlocker = "atLimit" | "firstPage" | "locked";
 
+/** Changes one page of a form. */
+type ChangePage = (page: PageModel, pageDefinition: PageDefinition) => PageModel;
+
+/** Replaces a field, given its definition too. */
+type MapField = (field: FieldModel<TValueType>, definition: AnyFieldDefinition) => FieldModel<TValueType>;
+
 /** Every status, as a record so that a status added to `FormStatus` will not compile until it is added here too. `@forms/workflow` checks a status a report is stored with against this when the report is loaded. */
 export const knownStatuses: Readonly<Record<FormStatus, true>> = { approved: true, canceled: true, draft: true, inProgress: true, inReview: true, issued: true, rejected: true, voided: true };
 
@@ -662,7 +668,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     /** Returns the form with each page changed, or the same form when none changed. */
-    private changePages(change: (page: PageModel, pageDefinition: PageDefinition) => PageModel): this {
+    private changePages(change: ChangePage): this {
         return this.getChildDefinitions().reduce((form, pageDefinition) => {
             const collection = form.get<PageCollection>(pageDefinition);
             const changed = collection.getPages<PageModel>().reduce((pages, page, index) => {
@@ -732,7 +738,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     /** Returns a new form with every field on every page replaced by the result of the given mapping, which is also handed the field's definition. */
-    private mapFields(map: (field: FieldModel<TValueType>, definition: AnyFieldDefinition) => FieldModel<TValueType>): this {
+    private mapFields(map: MapField): this {
         let form = this;
 
         form.getChildDefinitions().forEach(pageDefinition => {
@@ -755,7 +761,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     /** Returns a new form with every field of the section, on every page, replaced by the result of the given mapping. */
-    private mapSectionFields(sectionDefinition: SectionDefinition | SectionCollectionDefinition, map: (field: FieldModel<TValueType>) => FieldModel<TValueType>): this {
+    private mapSectionFields(sectionDefinition: SectionDefinition | SectionCollectionDefinition, map: MapField): this {
         const pageDefinition = sectionDefinition.getPageDefinition();
         const pages = this.getPagesFor(pageDefinition).map(page => FormModel.mapPageSection(page, sectionDefinition, map));
 
@@ -803,7 +809,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     /** Returns a page's section, or every section of a collection, with each field replaced by the result of the given mapping. */
-    private static mapPageSection(page: PageModel, sectionDefinition: SectionDefinition | SectionCollectionDefinition, map: (field: FieldModel<TValueType>, definition: AnyFieldDefinition) => FieldModel<TValueType>): PageModel {
+    private static mapPageSection(page: PageModel, sectionDefinition: SectionDefinition | SectionCollectionDefinition, map: MapField): PageModel {
         const value = page.get<SectionModel | SectionCollection<SectionModel>>(sectionDefinition);
 
         if (value instanceof SectionCollection) {
@@ -815,7 +821,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     /** Returns a section with each of its fields replaced by the result of the given mapping. */
-    private static mapSection(section: SectionModel, sectionDefinition: SectionDefinition | SectionCollectionDefinition, map: (field: FieldModel<TValueType>, definition: AnyFieldDefinition) => FieldModel<TValueType>): SectionModel {
+    private static mapSection(section: SectionModel, sectionDefinition: SectionDefinition | SectionCollectionDefinition, map: MapField): SectionModel {
         let mapped = section;
 
         sectionDefinition.children.forEach(fieldDefinition => {

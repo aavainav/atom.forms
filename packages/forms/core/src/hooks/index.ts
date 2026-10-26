@@ -1,5 +1,6 @@
 export type { SelectState } from "./use-controller-state";
 export type { IsSameAnswer, SelectFromControllers } from "./use-controllers";
+export type { Dictate } from "./use-dictation";
 export type { AcceptEvent, ReadEventValue } from "./use-event-value";
 
 export { useActivePageId } from "./use-active-page-id";

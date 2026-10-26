@@ -1,6 +1,6 @@
 export type { IController, IControllerToken, ControllerConstructor } from "./controller";
 export type { IControllerActivityEventArgs, IControllerActivityMap, IFormActivityEventArgs, IFormActivityMap, ActivityEventArgs, ControllerActivity, FormActivity } from "./controller-activity";
-export type { IControllerChangedEventArgs, IControllerManager } from "./controller-manager";
+export type { IControllerChangedEventArgs, IControllerManager, AttachmentSetup, AttachmentTeardown } from "./controller-manager";
 export type { IRegisterControllerOptions } from "./controller-registry";
 export type { ControllerSnapshots, IControllerSnapshotMap, ISnapshotController } from "./controller-snapshot";
 export type { IDictationCommandInfo, IDictationName, IDictationEventDetail, ISpeechRecognizer, OpenDictationHelp } from "./dictation-controller";

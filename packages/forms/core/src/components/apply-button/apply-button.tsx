@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 
-import { IDragAndDropController } from "../../controllers/drag-and-drop-controller";
+import { IDragAndDropController, IDropTarget } from "../../controllers/drag-and-drop-controller";
 import { INavigationController } from "../../controllers/navigation-controller";
 import { useActivePageId } from "../../hooks/use-active-page-id";
 import { useControllerManager } from "../../hooks/use-controller-manager";
@@ -30,9 +30,9 @@ export default function FApplyButton({ item, disabled = false }: IFApplyButtonPr
         .filter(target => target.type === item.type && target.pageId === activePageId);
     const open = targets.filter(target => !target.isClosed);
 
-    const apply = async (fill: (item: IDraggableItem) => Promise<void>): Promise<void> => {
+    const apply = async (target: IDropTarget): Promise<void> => {
         setIsOpen(false);
-        await fill(item);
+        await target.fill(item);
     };
 
     if (targets.length === 0) {
@@ -42,7 +42,7 @@ export default function FApplyButton({ item, disabled = false }: IFApplyButtonPr
     if (targets.length === 1) {
         const [target] = targets;
 
-        return <FButton type="button" variant="light" size="small" text={target.isClosed ? `${target.title} is locked` : `Fill ${target.title}`} disabled={disabled || target.isClosed} onClick={() => apply(target.fill)} />;
+        return <FButton type="button" variant="light" size="small" text={target.isClosed ? `${target.title} is locked` : `Fill ${target.title}`} disabled={disabled || target.isClosed} onClick={() => apply(target)} />;
     }
 
     // Escape closes the list, as a menu does
@@ -52,7 +52,7 @@ export default function FApplyButton({ item, disabled = false }: IFApplyButtonPr
             {isOpen && (
                 <FListGroup>
                     {targets.map(target => (
-                        <FListGroupItem key={target.id} disabled={target.isClosed} onClick={() => apply(target.fill)}>
+                        <FListGroupItem key={target.id} disabled={target.isClosed} onClick={() => apply(target)}>
                             {target.title} {target.isClosed && <FBadge variant="secondary">Locked</FBadge>}
                         </FListGroupItem>
                     ))}

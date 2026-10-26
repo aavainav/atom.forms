@@ -119,6 +119,9 @@ export interface IPageBinding<TPage extends PageModel = PageModel> {
     update(options: IPageUpdateOptions<TPage>): void;
 }
 
+/** Tells the manager about an update that named what it was. */
+export type NotifyActivity<TForm extends FormModel<any>> = (args: IFormActivityEventArgs<TForm>) => void;
+
 /** Defines the controller that owns the current form model and is the single path through which every edit is applied. */
 export interface IFormController<TForm extends FormModel<any> = FormModel<any>> extends IController {
     /** The form as it currently stands. A new instance replaces it on every edit, after which `onChanged` is raised. */
@@ -380,7 +383,7 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
     private readonly bindings: Map<string, IPageBinding<any>> = new Map<string, IPageBinding<any>>();
 
     private filling?: Promise<boolean>;
-    private notify?: (args: IFormActivityEventArgs<TForm>) => void;
+    private notify?: NotifyActivity<TForm>;
 
     get form(): TForm {
         const { form } = this.current;
@@ -523,7 +526,7 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
     }
 
     /** Wired by the manager once, right after this controller is created -- not part of the public interface. */
-    public setNotifier(notify: (args: IFormActivityEventArgs<TForm>) => void): void {
+    public setNotifier(notify: NotifyActivity<TForm>): void {
         this.notify = notify;
     }
 

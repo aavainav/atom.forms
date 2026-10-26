@@ -8,8 +8,17 @@ import { FFormStackPanel } from "../form-stackpanel";
 import { FIcon } from "../icon";
 import { FTooltip } from "../tooltip";
 
+/** What a guard needs before its transition can be made, and what to tell the user meanwhile. */
+interface IGuardCheck {
+    /** What the user is told while the guard does not hold. */
+    readonly message: string;
+
+    /** Whether the guard holds, given how many comments are open. */
+    isMet(openComments: number): boolean;
+}
+
 /** What each guard needs before its transition can be made, and what to tell the user while it is not so. */
-const guards: Record<WorkflowGuard, { readonly isMet: (openComments: number) => boolean; readonly message: string }> = {
+const guards: Record<WorkflowGuard, IGuardCheck> = {
     hasOpenComments: { isMet: openComments => openComments > 0, message: "Add a comment first, so the author knows what to fix." },
     noOpenComments: { isMet: openComments => openComments === 0, message: "Resolve every open comment first." }
 };

@@ -1,6 +1,11 @@
 @use "../mixins" as m;
 @use "../variables";
 
+// a hint, not an answer, so it stays out of the text's bold
+.f-field-textarea::placeholder {
+    font-weight: normal;
+}
+
 // its own, as an input's is, where bootstrap's focus ring would not take the night colour
 .f-field-textarea.form-control:is(:focus, :active) {
     @include m.glow(focus, $important: true);
