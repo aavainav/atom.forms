@@ -195,6 +195,10 @@ export class AuditController extends Controller<IAuditControllerState> implement
         this.raise({ kind: "session-discarded", reason, takenAt });
     }
 
+    /** Follows a swapped form itself, and the next report's history is handed to load as it opens. */
+    public reset(): void {
+    }
+
     public restore(records: ReadonlyArray<AuditRecord>): void {
         // what the host already holds is not carried twice
         const known = new Set(this.current.loaded.map(record => record.id));

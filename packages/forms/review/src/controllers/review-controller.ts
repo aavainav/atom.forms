@@ -181,6 +181,10 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
         return placement && this.toTarget(placement, "field");
     }
 
+    /** The next report's comments are handed to load as it opens. */
+    public reset(): void {
+    }
+
     public restore(comments: ReadonlyArray<IReviewComment>): void {
         this.replace(comments);
     }

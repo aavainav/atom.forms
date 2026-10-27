@@ -183,6 +183,20 @@ describe("DictationController", () => {
             expect(dictation.isListening).toBe(false);
             expect(dictation.message).toBe("The microphone was not allowed.");
         });
+
+        /** Another report comes in: nothing it heard or aimed at belongs to it, but the host's recognizer still does. */
+        it("stops and forgets what it heard and where it was going when reset, keeping the recognizer", async () => {
+            const { dictation, fake, fieldIds } = await setup();
+            addBox(fieldIds[0]).focus();
+            dictation.listen();
+            fake.hearing("four four");
+
+            dictation.reset();
+
+            expect(fake.recognizer.stop).toHaveBeenCalledOnce();
+            expect([dictation.isListening, dictation.heard, dictation.message, dictation.targetFieldId]).toEqual([false, undefined, undefined, undefined]);
+            expect(dictation.canDictate).toBe(true);
+        });
     });
 
     describe("a phrase", () => {

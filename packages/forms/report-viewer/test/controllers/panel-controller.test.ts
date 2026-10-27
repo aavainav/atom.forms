@@ -47,6 +47,28 @@ describe("PanelController", () => {
         expect(controller.open).toBeUndefined();
     });
 
+    describe("a different report coming in", () => {
+        /** Its issues were the last report's check; the new one has not been checked. */
+        it("closes the validation panel", () => {
+            const { controller } = panel();
+            controller.show("validation");
+
+            controller.reset();
+
+            expect(controller.open).toBeUndefined();
+        });
+
+        /** Every other panel reads the report live, so it follows the new one. */
+        it("leaves any other panel open", () => {
+            const { controller } = panel();
+            controller.show("presets");
+
+            controller.reset();
+
+            expect(controller.open).toBe("presets");
+        });
+    });
+
     describe("session snapshots", () => {
         it("keeps the panel open, but not validation, whose issues are found again by validating", () => {
             const { controller } = panel();

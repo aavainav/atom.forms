@@ -21,6 +21,9 @@ class KeptController extends Controller implements ISnapshotController<"test-kep
 
     count?: number;
 
+    reset(): void {
+    }
+
     restore(count: number): void {
         this.count = count;
     }
@@ -34,7 +37,7 @@ const IUnkeptController = createController<UnkeptController>("test-unkept");
 
 /** Keeps nothing of a snapshot. */
 @RegisterController(IUnkeptController)
-class UnkeptController extends Controller { protected readonly initialState = {}; }
+class UnkeptController extends Controller { protected readonly initialState = {}; reset(): void { } }
 
 describe("session snapshots", () => {
     it("tells a controller that keeps part of a snapshot from one that does not", () => {

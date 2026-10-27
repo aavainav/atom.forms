@@ -189,6 +189,32 @@ describe("FModal", () => {
             expect(button(container, "Print")!.querySelector(".spinner-border")).toBeNull();
             expect(button(container, "Cancel")!.disabled).toBe(false);
         });
+
+        /** A host that is down rejects a save; the user must still be able to try again or choose another. */
+        it("stays open and usable when an action fails, and says why", async () => {
+            const onClose = vi.fn();
+            const onError = vi.fn();
+            const { container } = mount({ actions: actions(async () => { throw new Error("The host is unreachable."); }), onClose, onError });
+
+            act(() => button(container, "Print")!.click());
+            await settle();
+
+            expect(onError).toHaveBeenCalledWith("The host is unreachable.");
+            expect(onClose).not.toHaveBeenCalled();
+            expect(button(container, "Print")!.querySelector(".spinner-border")).toBeNull();
+            expect(button(container, "Print")!.disabled).toBe(false);
+            expect(button(container, "Cancel")!.disabled).toBe(false);
+        });
+
+        it("names the action that failed when the failure gives no reason", async () => {
+            const onError = vi.fn();
+            const { container } = mount({ actions: actions(() => Promise.reject("down")), onError });
+
+            act(() => button(container, "Print")!.click());
+            await settle();
+
+            expect(onError).toHaveBeenCalledWith("Print didn't work. Try again, or choose another option.");
+        });
     });
 
     describe("closing", () => {
@@ -216,6 +242,18 @@ describe("FModal", () => {
             act(() => container.querySelector<HTMLElement>(".btn-close")!.click());
             await settle();
 
+            expect(onClose).not.toHaveBeenCalled();
+        });
+
+        it("stays open when the close action fails, with a plain reason when it gives none", async () => {
+            const onClose = vi.fn();
+            const onError = vi.fn();
+            const { container } = mount({ close: { invoke: () => Promise.reject(new Error()) }, onClose, onError });
+
+            act(() => container.querySelector<HTMLElement>(".btn-close")!.click());
+            await settle();
+
+            expect(onError).toHaveBeenCalledWith("That didn't work. Try again.");
             expect(onClose).not.toHaveBeenCalled();
         });
 

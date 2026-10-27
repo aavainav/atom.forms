@@ -2,21 +2,34 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
+import { ControllerManager, ControllerManagerContext } from "@forms/core";
 
 import NotificationManager from "../../src/components/notification/manager";
 import { maxNotifications } from "../../src/components/notification/notification-items";
 import { INotificationService, NotificationService } from "../../src/services/notification";
+import { fakeForm } from "../fixtures/fake-form";
 
 // without AnimationEvent react-dom takes jsdom for an old browser and listens for the webkit-prefixed event
 vi.hoisted(() => { (globalThis as { AnimationEvent?: unknown }).AnimationEvent = class extends Event { }; });
 
-/** Mounts the real manager, and the real notification it renders, against a real service. */
-function mount(): { readonly container: HTMLElement; readonly service: NotificationService } {
+/** What a mounted manager is tested through. */
+interface IMounted {
+    readonly container: HTMLElement;
+    readonly controllers: ControllerManager;
+    readonly service: NotificationService;
+}
+
+/** Mounts the real manager, and the real notification it renders, against a real service, for a report's controllers. */
+function mount(): IMounted {
     const service = new NotificationService();
     const services = fakeServices([[INotificationService, service]]);
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(NotificationManager)));
+    const controllers = new ControllerManager();
+    controllers.loadForm(fakeForm());
 
-    return { container, service };
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services },
+        createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(NotificationManager))));
+
+    return { container, controllers, service };
 }
 
 function shown(container: HTMLElement): Array<Element> {
@@ -87,5 +100,24 @@ describe("NotificationManager", () => {
         act(() => { (container.querySelector(".btn-close") as HTMLElement).click(); });
 
         expect(shown(container).map(element => element.textContent)).toEqual(["Second"]);
+    });
+
+    /** "3 validation issue(s) found." was of the last report, not the blank one started in its place. */
+    it("clears what it shows when a different report comes in", () => {
+        const { container, controllers, service } = mount();
+        act(() => service.showNotification({ message: "3 validation issue(s) found.", type: "danger" }));
+
+        act(() => controllers.getFormController().setForm(fakeForm({ id: "form-2" })));
+
+        expect(shown(container)).toHaveLength(0);
+    });
+
+    it("keeps what it shows through a change to the same report", () => {
+        const { container, controllers, service } = mount();
+        act(() => service.showNotification({ message: "Saved.", type: "success" }));
+
+        act(() => controllers.getFormController().setForm(fakeForm({ status: "issued" })));
+
+        expect(shown(container)).toHaveLength(1);
     });
 });

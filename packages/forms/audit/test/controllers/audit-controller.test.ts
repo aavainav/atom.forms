@@ -61,6 +61,9 @@ class ReporterController extends Controller {
     public report(note: string): void {
         this.emitActivity({ kind: "test-reported", note });
     }
+
+    public reset(): void {
+    }
 }
 
 function reporter(manager: ControllerManager): ReporterController {

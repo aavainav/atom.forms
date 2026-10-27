@@ -147,6 +147,21 @@ describe("LayoutController", () => {
 
             expect([layout.layout, layout.stepIndex, layout.instance, layout.addEntry]).toEqual(["paper", 0, undefined, undefined]);
         });
+
+        /** Another report comes in: it opens on its first step, in the layout the officer chose. */
+        it("goes back to the first step when reset, keeping the layout", async () => {
+            const { layout } = await setup();
+            layout.setLayout("wizard");
+            layout.goToStep(1);
+            layout.editInstance("a-page");
+            layout.goToRow(2);
+            layout.setReviewCardsOpen(["name"], true);
+            layout.setAddEntry({ add: () => undefined, getDisabledReason: () => undefined });
+
+            layout.reset();
+
+            expect([layout.layout, layout.stepIndex, layout.instance, layout.rowIndex, layout.reviewCards.size, layout.addEntry]).toEqual(["wizard", 0, undefined, 0, 0, undefined]);
+        });
     });
 
     describe("what takes over a list's Add", () => {
@@ -485,6 +500,19 @@ describe("LayoutController", () => {
             layout.goToStep(0);
 
             expect(reported).toEqual([{ kind: "step-focused", step: "Address" }, { kind: "step-focused", step: "Name" }]);
+        });
+
+        /** The step another report opens on is where it arrived, not a move; the officer's next move is. */
+        it("reports nothing for the step a reset goes back to, and the next move after it", async () => {
+            const { layout, reported } = await watched();
+            layout.setLayout("wizard");
+            layout.goToStep(1);
+            reported.length = 0;
+
+            layout.reset();
+            layout.goToStep(1);
+
+            expect(reported).toEqual([{ kind: "step-focused", step: "Address" }]);
         });
 
         it("reports nothing opening on the wizard, and nothing for steps on paper", async () => {

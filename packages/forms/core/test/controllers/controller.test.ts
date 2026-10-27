@@ -45,6 +45,10 @@ class EchoController extends Controller {
         this.emitActivity({ kind: "test-reported", note });
     }
 
+    reset(): void {
+        log.push("reset echo");
+    }
+
     start(): void {
         log.push("start echo");
     }
@@ -65,6 +69,10 @@ class LazyController extends Controller {
         log.push("create lazy");
     }
 
+    reset(): void {
+        log.push("reset lazy");
+    }
+
     dispose(): void {
         log.push("dispose lazy");
     }
@@ -82,6 +90,9 @@ class EagerController extends Controller {
     constructor(manager: IControllerManager) {
         super(manager);
         log.push("create eager");
+    }
+
+    reset(): void {
     }
 
     /** Reads the form controller, which throws if the manager started this before one was loaded. */
@@ -118,6 +129,9 @@ class CounterController extends Controller<ICounterState> implements ICounterCon
     change(changes: Partial<ICounterState>): void {
         this.setState(changes);
     }
+
+    reset(): void {
+    }
 }
 
 /** A controller that says it changed when told to, for the dependency tests; each is registered under its own key below. */
@@ -126,6 +140,9 @@ abstract class Notifier extends Controller {
 
     notify(): void {
         this.emitChanged();
+    }
+
+    reset(): void {
     }
 }
 
@@ -157,7 +174,7 @@ class CycleBController extends Notifier { }
 
 /** Makes a fresh class named `Reloadable` on each call, the way a hot reload hands a module's class over again. */
 function reloadable(): ControllerConstructor {
-    return class Reloadable extends Controller { protected readonly initialState = {}; };
+    return class Reloadable extends Controller { protected readonly initialState = {}; reset(): void { } };
 }
 
 /** The tokens of the controllers this package owns. */
@@ -219,7 +236,7 @@ describe("RegisterController", () => {
     });
 
     it("throws when a different controller already holds the key", () => {
-        class Impostor extends Controller { protected readonly initialState = {}; }
+        class Impostor extends Controller { protected readonly initialState = {}; reset(): void { } }
 
         expect(() => RegisterController(createController("test-echo"))(Impostor)).toThrowError(/already registered under the key 'test-echo'/);
     });
@@ -272,7 +289,7 @@ describe("Controller", () => {
     });
 
     it("refuses to be created without a key", () => {
-        class Unregistered extends Controller { protected readonly initialState = {}; }
+        class Unregistered extends Controller { protected readonly initialState = {}; reset(): void { } }
 
         expect(() => new Unregistered(new ControllerManager())).toThrowError(/Unregistered has no key/);
     });
@@ -593,6 +610,20 @@ describe("ControllerManager", () => {
             manager.dispose();
 
             expect(log).toEqual(["dispose lazy", "dispose echo"]);
+        });
+    });
+
+    describe("reset", () => {
+        /** A different report in the same manager: each controller clears what it held of the last, and stays the same object. */
+        it("resets every controller created so far, and creates none", () => {
+            const manager = new ControllerManager();
+            const echo = manager.getController(IEchoController);
+            log.length = 0;
+
+            manager.reset();
+
+            expect(log).toEqual(["reset echo"]);
+            expect(manager.getController(IEchoController)).toBe(echo);
         });
     });
 

@@ -24,6 +24,18 @@ const first = { page: "citation", pageOrdinal: 0 };
 const second = { page: "citation", pageOrdinal: 1 };
 
 describe("NavigationController", () => {
+    /** A jump still waiting was to a page of the report before; the pages showing are reported again by the next. */
+    it("drops a pending target when reset, keeping the page showing", () => {
+        const { controller } = navigation();
+        controller.setActivePage("page-1");
+        controller.goTo({ pageId: "page-2" });
+
+        controller.reset();
+
+        expect(controller.target).toBeUndefined();
+        expect(controller.activePageId).toBe("page-1");
+    });
+
     describe("setActivePage", () => {
         it("records the page showing, and raises a change", () => {
             const { controller, getChanges } = navigation();

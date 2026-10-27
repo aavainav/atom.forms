@@ -9,7 +9,7 @@ import { IViolationSelectorService } from "@forms/violations";
 import { ValidationContents } from "../validation";
 import { DictationContents } from "../dictation";
 import { DetailsContents } from "./details-contents";
-import { IPanelController, PanelId } from "../../controllers";
+import { IPanelController, SidePanel } from "../../controllers";
 import { IModalService, IPresetSelectorService, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../../services";
 
 /** The violations selector, loaded the first time its panel opens. */
@@ -19,7 +19,7 @@ const ViolationsContents = lazy(() => import("@forms/violations").then(module =>
 const PresetsContents = lazy(() => import("./presets-contents").then(module => ({ default: module.PresetsContents })));
 
 /** What the spinner says while a lazily loaded panel arrives. */
-const loadingMessages: Partial<Record<PanelId, string>> = {
+const loadingMessages: Partial<Record<SidePanel, string>> = {
     presets: "Loading presets...",
     violations: "Loading violations..."
 };
@@ -48,21 +48,21 @@ export default function PanelManager({ catalogItem, dataManager, onError, option
 
     // which panel is open is the form's, so a session snapshot can keep it
     const panel = controllers.getController<IPanelController>(IPanelController);
-    const openPanel = useControllerState<IPanelController, PanelId | undefined>(IPanelController, current => current.open);
+    const openPanel = useControllerState<IPanelController, SidePanel | undefined>(IPanelController, current => current.open);
     const [issues, setIssues] = useState<ReadonlyArray<IRuleIssue>>([]);
 
     // a panel is offered exactly where its option is; validation has none and opens only on issues
-    const canOffer = (id: PanelId): boolean =>
-        id === "validation" || reportViewerService.isOptionShown(id, reportViewerService.getOptionContext(controllers, dataManager), optionRules);
+    const canOffer = (panel: SidePanel): boolean =>
+        panel === "validation" || reportViewerService.isOptionShown(panel, reportViewerService.getOptionContext(controllers, dataManager), optionRules);
 
     // read through a ref, so the listeners below see the form and host as they are now without subscribing again
     const canOfferRef = useRef(canOffer);
     canOfferRef.current = canOffer;
 
     useEffect(() => {
-        const open = (id: PanelId): void => {
-            if (canOfferRef.current(id)) {
-                panel.show(id);
+        const open = (sidePanel: SidePanel): void => {
+            if (canOfferRef.current(sidePanel)) {
+                panel.show(sidePanel);
             }
         };
 

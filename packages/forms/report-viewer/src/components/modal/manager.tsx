@@ -3,11 +3,13 @@ import { useService } from "@common/react";
 import { FModal } from "@forms/core";
 
 import { IModalService, IModalEvent } from "../../services/modal";
+import { INotificationService } from "../../services/notification";
 
-/** Defines a manager component for displaying modals in the window. */
+/** Defines a manager component for displaying modals in the window; an action that fails is shown as a notification. */
 export default function ModalManager(): React.JSX.Element | null {
     const modalService = useService<IModalService>(IModalService);
-    
+    const notificationService = useService<INotificationService>(INotificationService);
+
     const [modals, setModals] = React.useState<Array<IModalEvent>>([]);
 
     useEffect(() => {
@@ -49,6 +51,7 @@ export default function ModalManager(): React.JSX.Element | null {
                         actions={modal.options.actions}
                         modalIndex={modal.id}
                         onClose={() => modalService.closeModal(modal.id)}
+                        onError={message => notificationService.showNotification({ type: "danger", message })}
                     >
                         {content}
                     </FModal>

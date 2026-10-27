@@ -82,6 +82,8 @@ export interface IControllerManager {
     reopen(): void;
     /** Says something done for the user failed, for whoever shows them. */
     reportError(message: string): void;
+    /** Resets every controller created so far, for a different report: each clears what it held of the last one. */
+    reset(): void;
     /** Hands each controller back what it kept of a session snapshot, once the form is loaded. */
     restoreSnapshot(snapshots: ControllerSnapshots): void;
     /** Says something is showing the manager, such as a mounted viewer. */
@@ -253,6 +255,12 @@ export class ControllerManager implements IControllerManager {
 
     public reportError(message: string): void {
         this._error.emit(message);
+    }
+
+    public reset(): void {
+        for (const [controller] of this.controllers.values()) {
+            controller.reset();
+        }
     }
 
     public restoreSnapshot(snapshots: ControllerSnapshots): void {

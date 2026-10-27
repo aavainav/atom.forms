@@ -107,6 +107,10 @@ export class DragAndDropController extends Controller<IDragAndDropControllerStat
         return () => this.setState({ targets: this.targets.filter(entry => entry !== target) });
     }
 
+    /** Holds only the drop targets on screen and the host's confirm. */
+    reset(): void {
+    }
+
     setConfirmReplace(confirm: ConfirmDropReplace | undefined): void {
         this.setState({ confirm });
     }

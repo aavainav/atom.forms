@@ -76,6 +76,11 @@ export class NavigationController extends Controller<INavigationControllerState>
         this.setState({ target: undefined });
     }
 
+    public reset(): void {
+        // a jump still pending was to the old report's page; the pages are reported again as the new form renders
+        this.setState({ target: undefined });
+    }
+
     public restore({ page, pageOrdinal }: Pick<IActivePage, "page" | "pageOrdinal">): void {
         const form = this.manager.getFormController().form;
         const definition = form.getChildDefinitions().find(child => child.name === page);

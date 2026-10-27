@@ -287,6 +287,13 @@ export class DictationController extends Controller<IDictationControllerState> i
         super.dispose();
     }
 
+    public reset(): void {
+        // the recognizer and help stay
+        this.stopListening();
+        this.pendingPageId = undefined;
+        this.setState({ heard: undefined, isListening: false, message: undefined, targetFieldId: undefined });
+    }
+
     public start(): void {
         // a page opened by voice focuses its first open box once it shows, so dictation carries on there
         const navigation = this.manager.getController<INavigationController>(INavigationController);

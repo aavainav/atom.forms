@@ -352,6 +352,13 @@ export class LayoutController extends Controller<ILayoutControllerState> impleme
         this.moveTo(location, true, focusFieldId);
     }
 
+    reset(): void {
+        // the new report's first step is where it opens, not a step the officer moved to; paper or wizard stays as chosen
+        this.forgetChange("step");
+        this.setState({ addEntry: undefined, focusFieldId: undefined, instance: undefined, isFromReview: false, reviewCards: new Map(), rowIndex: 0, stepIndex: 0 });
+        this.reportStep();
+    }
+
     setAddEntry(addEntry: IWizardAddEntry | undefined): void {
         this.setState({ addEntry });
     }

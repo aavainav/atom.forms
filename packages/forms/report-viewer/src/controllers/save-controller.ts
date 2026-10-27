@@ -43,6 +43,10 @@ export class SaveController extends Controller<ISaveControllerState> implements 
         super.dispose();
     }
 
+    /** Nothing of the report: a save is never under way when another report comes in. */
+    public reset(): void {
+    }
+
     /** Runs the write, saying it is under way until it settles, however it does. */
     private async write(write: WriteReport): Promise<void> {
         this.setState({ isSaving: true });

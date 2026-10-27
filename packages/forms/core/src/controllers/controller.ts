@@ -12,6 +12,8 @@ export interface IController {
 
     /** Releases any resources held by the controller. */
     dispose(): void;
+    /** Clears what it holds of the report, keeping what the host or viewer handed in; for a different report in the same manager. */
+    reset(): void;
 }
 
 /** Names a controller, the way a shrub service token names a service: the key it is registered and found under, and the interface it is reached by. */
@@ -78,6 +80,9 @@ export abstract class Controller<TState extends object = object> implements ICon
         this._current = undefined;
         this.lastSeen.clear();
     }
+
+    /** Clears what it holds of the report for the next one, keeping what the host or viewer handed in; empty when it holds nothing of the report. */
+    public abstract reset(): void;
 
     /** Called once after creation, when every other controller is reachable; observe here, raise nothing, as it can run during render. */
     public start(): void {

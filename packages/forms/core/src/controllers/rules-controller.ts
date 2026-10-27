@@ -82,6 +82,11 @@ export class RulesController extends Controller<IRulesControllerState> implement
         return this.issueCollection;
     }
 
+    public reset(): void {
+        // the rules the host set stay
+        this.setState({ checkedAt: undefined, issueCollection: new RuleIssueCollection() });
+    }
+
     public validate(): void {
         // read once, so every rule is evaluated against the same form
         const form = this.form;

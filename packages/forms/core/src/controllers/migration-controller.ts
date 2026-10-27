@@ -59,6 +59,10 @@ export class MigrationController extends Controller<IMigrationControllerState> i
         return this.steps.reduce<IFieldLocation | undefined>((current, step) => current && step.relocate(current), location);
     }
 
+    /** The next report's result is handed to load as it opens. */
+    public reset(): void {
+    }
+
     /** The steps the form ran, none before a result is loaded. */
     private get steps(): ReadonlyArray<IFormMigration> {
         return this.current.result?.steps ?? [];

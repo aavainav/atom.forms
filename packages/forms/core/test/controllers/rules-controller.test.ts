@@ -56,6 +56,19 @@ describe("RulesController", () => {
         expect(controller.checkedAt).toBeUndefined();
     });
 
+    /** Another report comes into the same manager, which has not been checked yet. */
+    it("forgets the issues and when it checked once it is reset, keeping the rules it was given", () => {
+        const rules = new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]);
+        const controller = rulesFor(form, rules);
+
+        controller.validate();
+        controller.reset();
+
+        expect(controller.getIssueCollection().getIssues()).toHaveLength(0);
+        expect(controller.checkedAt).toBeUndefined();
+        expect(controller.ruleCollection).toBe(rules);
+    });
+
     it("reports an issue for a field left empty", () => {
         const controller = rulesFor(form, new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]));
 

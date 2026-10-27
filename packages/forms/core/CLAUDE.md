@@ -135,6 +135,15 @@ changing it tells nobody anything. A controller holding working memory overrides
 `super.dispose()`. Every controller holds its state this way; a drag changes no state, so it is said only through
 `onDragStart` and `onDragEnd`.
 
+**Every controller says what it clears for the next report**, through `reset()`, which the base declares abstract.
+Another report can come into the same manager (the report viewer's New Form does this), and the controllers stay the
+same objects, so hooks and subscriptions carry on. Most state mixes the report's (issues, the wizard step, what
+dictation heard) with what the host or viewer handed in (the rule set, the recognizer, the number functions), so each
+controller clears only the first: rules its issues and `checkedAt`, layout its step, row, entry and review cards (the
+paper/wizard choice stays), dictation stops listening and forgets what it heard and its target, navigation a pending
+target. The rest hold nothing of the report and say why in an empty body. `ControllerManager.reset()` resets every
+controller created so far, and creates none.
+
 Something that happened can be **reported** to whatever observes the manager, in two ways, and the manager relays both
 as its one `onActivity` (which survives the form controller being replaced):
 
@@ -591,7 +600,9 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
   `FOffCanvas`, `FNotification`, `FLoadingIndicator`, `FAsyncLoader`. `FCode` is a `<pre><code>` panel whose
   colors are bootstrap's theme-aware custom properties, so it follows the day/night toggle. `FBadge` is a bootstrap
   badge with a prop for each concern -- `variant`, `pill`, `overlay` (on the corner of the `FButton` it is in, which
-  the theme positions) and a `label` read by assistive technology.
+  the theme positions) and a `label` read by assistive technology. An `FModal` action that rejects leaves the modal
+  open with its buttons usable again, and hands `onError` the error's message, or one naming the failed button when
+  there is none; core has no notifications, so showing it is the host's.
 - Import: `FDraggableItem`, `FDropzone`. `FDraggableItem` takes `disabled` for an item a panel is offering but
   cannot currently be dragged — it clears `draggable` and refuses `dragStart`, which is what stops a panel's
   locked row reaching the form by the one route a disabled checkbox does not cover. `FDropzone` takes the page's
@@ -736,7 +747,7 @@ if the type's default should read as empty.
 **Add a controller**: in `src/controllers/`, an interface extending `IController`, its token beside it
 (`export const IFooController = createController<IFooController>("foo")`), a state interface, and a class extending
 `Controller<IFooControllerState>` decorated `@RegisterController(IFooController)` (add `{ eager: true }` if it observes
-the others, and `dependencies` naming the controllers any answer it gives is worked out from). Give it an `initialState`, read its state through `this.current`, and change it only with `setState`. Do
+the others, and `dependencies` naming the controllers any answer it gives is worked out from). Give it an `initialState`, read its state through `this.current`, and change it only with `setState`. Implement `reset()`, clearing what it holds of the report, or empty with a line saying why it holds nothing. Do
 no work in the constructor; read other controllers through `this.manager.getController<IBarController>(IBarController)` in
 `start()`. Export the token as a value from `index.ts` and add a side-effect import for its module to
 `controller-manager.ts`; callers use `controllers.getController<IFooController>(IFooController)`, with no accessor added to the

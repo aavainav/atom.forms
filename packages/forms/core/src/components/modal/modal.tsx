@@ -4,6 +4,9 @@ import { buildClasses } from "../../utils/class-names";
 
 export type FModalSize = "sm" | "lg" | "xl";
 
+/** Shows the user why a modal's action failed. */
+export type ShowModalError = (message: string) => void;
+
 /** Defines public functions for the modal component. */
 export interface IFModal {
     /** The hide function for the modal. */
@@ -14,8 +17,12 @@ export interface IFModal {
 
 /** Defines an action that will be appended to the modal footer. */
 export interface IModalAction {
-    readonly title: string;
+    /** True to emphasise it as the main choice. */
     readonly primary?: boolean;
+    /** The button's text. */
+    readonly title: string;
+
+    /** Runs the action; the modal closes when it succeeds. */
     readonly invoke: () => Promise<IModalResult>;
 }
 
@@ -32,49 +39,63 @@ export interface IModalResult {
 
 /** Options for opening a modal; kept here so a package can type a handed-in showModal without the service. */
 export interface IModalOptions {
-    /** An optional title for the modal. */
-    readonly title?: string;
-    /** A React component type or a string message. */
-    readonly content: React.ComponentType<any> | string;
-    /** The options to pass to the content component as props if the content is a React component. */
-    readonly contentProps?: Record<string, unknown>;
     /** A set of actions for the modal that will get rendered as buttons in the footer. */
     readonly actions?: IModalAction[];
     /** An optional close action that will enable a close button in the title bar if defined. */
     readonly close?: IModalCloseAction;
+    /** A React component type or a string message. */
+    readonly content: React.ComponentType<any> | string;
+    /** The options to pass to the content component as props if the content is a React component. */
+    readonly contentProps?: Record<string, unknown>;
     /** True if the modal should be shown full screen. */
     readonly fullscreen?: boolean;
-    /** An optional custom size for the modal when not full screen. */
-    readonly size?: FModalSize;
     /** True if the modal should remain open if clicking outside of the box; otherwise false to indicate the modal should close automatically. */
     readonly persistent?: boolean;
+    /** An optional custom size for the modal when not full screen. */
+    readonly size?: FModalSize;
+    /** An optional title for the modal. */
+    readonly title?: string;
 }
 
 interface IFModalProps {
-    readonly title?: string;
-    readonly size?: FModalSize;
-    readonly fullscreen?: boolean;
-    readonly show?: boolean;
-    readonly backdrop?: boolean;
-    readonly persistent?: boolean;
-    readonly modalIndex?: number;
-    readonly close?: IModalCloseAction;
+    /** The buttons in the footer. */
     readonly actions?: IModalAction[];
+    /** True to draw a backdrop behind the modal; defaults to true. */
+    readonly backdrop?: boolean;
+    /** Adds a close button to the title bar; the backdrop runs it too. */
+    readonly close?: IModalCloseAction;
+    /** True to fill the screen; defaults to false. */
+    readonly fullscreen?: boolean;
+    /** Its place among open modals, 0 for the first, so each sits over the one beneath. */
+    readonly modalIndex?: number;
+    /** True to stay open when the backdrop is clicked; defaults to false. */
+    readonly persistent?: boolean;
+    /** True to show the modal; defaults to true. */
+    readonly show?: boolean;
+    /** Its size when not full screen; defaults to bootstrap's. */
+    readonly size?: FModalSize;
+    /** The title in the header. */
+    readonly title?: string;
+
+    /** Called when the modal should close: an action succeeded, or the backdrop was clicked. */
     onClose?: () => void;
+    /** Told why an action failed; the modal stays open, its buttons usable again. */
+    onError?: ShowModalError;
 }
 
 const FModal = forwardRef<IFModal, React.PropsWithChildren<IFModalProps>>(function FModal({
-    title,
-    size,
-    fullscreen = false,
-    show = true,
-    backdrop = true,
-    persistent = false,
-    modalIndex = 0,
-    close,
     actions,
+    backdrop = true,
+    close,
+    fullscreen = false,
+    modalIndex = 0,
+    persistent = false,
+    show = true,
+    size,
+    title,
     children,
-    onClose
+    onClose,
+    onError
 }, ref) {
     const rootRef = useRef<HTMLDivElement>(null);
     const backdropElementRef = useRef<HTMLElement | undefined>(undefined);
@@ -86,16 +107,24 @@ const FModal = forwardRef<IFModal, React.PropsWithChildren<IFModalProps>>(functi
         setCurrentAction(action);
         setPendingAction(true);
 
-        // TODO: handle error when invoking action
-        const result = await action.invoke();
-
-        if (result.result) {
-            onClose?.();
+        try {
+            if ((await action.invoke()).result) {
+                onClose?.();
+            }
         }
-
-        setCurrentAction(undefined);
-        setPendingAction(false);
-    }, [onClose]);
+        catch (error) {
+            // a failed action leaves the modal open, so the user can try again or choose another
+            onError?.(error instanceof Error && error.message
+                ? error.message
+                : "title" in action
+                    ? `${action.title} didn't work. Try again, or choose another option.`
+                    : "That didn't work. Try again.");
+        }
+        finally {
+            setCurrentAction(undefined);
+            setPendingAction(false);
+        }
+    }, [onClose, onError]);
 
     const dismiss = useCallback((): void => {
         if (close) {

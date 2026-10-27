@@ -553,6 +553,10 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
         super.dispose();
     }
 
+    /** Holds only the form, which the next report replaces, and the host's functions. */
+    public reset(): void {
+    }
+
     /** Appends one page to its set, raising page-added for it. */
     private appendPage(pageDefinition: PageDefinition, page: PageModel): void {
         const pageOrdinal = this.form.get<PageCollection>(pageDefinition).pages.length;

@@ -477,6 +477,8 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
     }
 
     openForm(controllers: IControllerManager, initialForm: IInitialForm): void {
+        // what each controller held of the last report goes with it
+        controllers.reset();
         // said before the form goes in, which is when the audit records how it arrived
         controllers.setArrival(this.getArrival(initialForm));
         controllers.getFormController().setForm(initialForm.form);

@@ -72,6 +72,10 @@ export class ExternalEditorController extends Controller<IExternalEditorControll
         return open && this.canEdit(request.kind, request.current?.vendor) ? open(request) : undefined;
     }
 
+    /** Holds only the host's editors. */
+    reset(): void {
+    }
+
     // set after the form first renders, so the fields learn they can open now
     setOpener(open: OpenExternalEditor | undefined, editors: ReadonlyArray<IExternalEditorInfo> = noEditors): void {
         this.setState({ open, editors: open ? editors : noEditors });

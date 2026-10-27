@@ -50,4 +50,8 @@ export class PrintController extends Controller<IPrintControllerState> implement
     public end(): void {
         this.setState({ state: undefined });
     }
+
+    /** Nothing of the report: a print is never under way when another report comes in. */
+    public reset(): void {
+    }
 }

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
-import { withChanges, IActor, IFormController, IFormMapper, INavigationController, IReportData, IRuleIssue, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, RuleIssueSeverity, Schema } from "@forms/core";
+import { withChanges, IActor, IFormController, IFormMapper, ILayoutController, INavigationController, IReportData, IRuleIssue, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, RuleIssueSeverity, Schema } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
@@ -463,6 +463,20 @@ describe("ReportViewerService", () => {
                 service.openForm(controllers, loaded);
 
                 expect(controllers.getFormController().form).toBe(loaded.form);
+            });
+
+            /** A new report starts with nothing the last one left: no issues found, and the wizard at its start. */
+            it("clears what the controllers held of the last report", async () => {
+                const { controllers, loaded, service } = await open();
+                const layout = controllers.getController<ILayoutController>(ILayoutController);
+                controllers.getRulesController().validate();
+                layout.editInstance("a-page");
+                layout.goToRow(2);
+
+                service.openForm(controllers, loaded);
+
+                expect(controllers.getRulesController().checkedAt).toBeUndefined();
+                expect([layout.instance, layout.rowIndex]).toEqual([undefined, 0]);
             });
 
             it("says how it arrived first, so the audit records the old form closing and then the new one starting", async () => {
