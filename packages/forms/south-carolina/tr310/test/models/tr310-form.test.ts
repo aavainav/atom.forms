@@ -88,7 +88,7 @@ describe("TR310FormModel", () => {
         /** Populates a new report with the data, laid over what the report itself holds, as a saved record or a preset would be. */
         async function populate(data: ITR310Data): Promise<TR310FormModel> {
             const form = await createForm();
-            return await form.populate({ data: { ...form.extractData(), ...data } }) as TR310FormModel;
+            return await form.populate({ data: { ...form.extractData(), ...data } });
         }
 
         /** Loads a new report into controllers, as the viewer does, so every change is numbered. */

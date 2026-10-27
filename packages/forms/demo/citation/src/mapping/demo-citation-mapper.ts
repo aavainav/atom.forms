@@ -42,33 +42,26 @@ export class DemoCitationMapper extends FormMapper<DemoCitationFormModel, IDemoC
         return updated.set(updated.noticePage, collection.replace(0, notice.set(notice.courtSection, this.populateCourt(notice.getCourtSection(), data, readOnlyFields))));
     }
 
-    /** Applies the citation pages' data, adding a page per further charge and writing the shared sections onto each; a page beyond the data is left alone. */
+    /** Applies the citation pages' data, adding a page per further charge; the shared sections go onto the first page and are spread from it, and a page beyond the data keeps its charge. */
     private async populateCitationPages(form: DemoCitationFormModel, data: IDemoCitationData, readOnlyFields?: ReadOnlyFields<IDemoCitationData>): Promise<DemoCitationFormModel> {
         const additional = data.additionalCharges ?? [];
-        let result = form;
+        const paged = await form.ensurePageCount(form.citationPage, additional.length + 1);
 
-        // a mapper creates its pages itself, so it writes the shared sections onto every one rather than relying on the controller to copy them
-        while (result.getCitationPageCollection().pages.length < additional.length + 1) {
-            result = result.addPage(await result.citationPage.createPage().initialize(), result.citationPage);
-        }
+        return paged
+            .mapPages(paged.citationPage, (page: CitationPageModel, index) => {
+                const shared = index === 0
+                    ? page
+                        .set(page.violatorSection, this.populateViolator(page.getViolatorSection(), data, readOnlyFields))
+                        .set(page.vehicleSection, this.populateVehicle(page.getVehicleSection(), data, readOnlyFields))
+                        .set(page.officerSection, this.populateOfficer(page.getOfficerSection(), data, readOnlyFields))
+                    : page;
 
-        let collection = result.getCitationPageCollection();
+                // the first charge is flat, the rest come from the array
+                const charge = index === 0 ? data : additional[index - 1];
 
-        collection.getPages<CitationPageModel>().forEach((page, index) => {
-            let updated = page.set(page.violatorSection, this.populateViolator(page.getViolatorSection(), data, readOnlyFields));
-            updated = updated.set(updated.vehicleSection, this.populateVehicle(updated.getVehicleSection(), data, readOnlyFields));
-            updated = updated.set(updated.officerSection, this.populateOfficer(updated.getOfficerSection(), data, readOnlyFields));
-
-            // the first charge is flat, the rest come from the array
-            const charge = index === 0 ? data : additional[index - 1];
-            if (charge) {
-                updated = updated.set(updated.chargeSection, this.populateCharge(updated.getChargeSection(), charge));
-            }
-
-            collection = collection.replace(index, updated);
-        });
-
-        return result.set(result.citationPage, collection);
+                return charge ? shared.set(shared.chargeSection, this.populateCharge(shared.getChargeSection(), charge)) : shared;
+            })
+            .spreadSharedSections(paged.citationPage);
     }
 
     private extractCharge(section: ChargeSectionModel, data: FormValues<IDemoCitationChargeData>): void {

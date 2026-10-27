@@ -186,23 +186,6 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
         return this.replacePages(this.personPage, persons).replacePages(this.unitPage, numberedUnits);
     }
 
-    /** Returns a form carrying at least `count` pages of the definition, creating and initializing any that are missing. */
-    public async ensurePageCount(pageDefinition: PageDefinition, count: number): Promise<this> {
-        let form = this;
-
-        // initialize must be awaited, since it is what creates the page's sections and stamps a unit's id
-        while (form.get<PageCollection>(pageDefinition).pages.length < count) {
-            form = form.addPage(await pageDefinition.createPage().initialize(), pageDefinition);
-        }
-
-        return form;
-    }
-
-    /** Returns a form with each page of the definition replaced by what `map` makes of it, only where one changed. */
-    public mapPages<TPage extends PageModel>(pageDefinition: PageDefinition, map: (page: TPage, index: number) => TPage): this {
-        return this.replacePages(pageDefinition, this.get<PageCollection>(pageDefinition).getPages<TPage>().map(map));
-    }
-
     /** The report number in the collision page's header, once the state has assigned it. */
     public getReportNumber(): string | undefined {
         return this.text(this.getCollisionPage().getHeaderSection().getReportNumber()) || undefined;
@@ -239,14 +222,6 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
             const numbered = row.getIsFilled() ? number(row) : row.clearAutoNumbered();
             return numbered === row ? collection : collection.replace(index, numbered);
         }, rows);
-    }
-
-    /** Puts the pages back, only where one changed, so a form already numbered stays itself. */
-    private replacePages(pageDefinition: PageDefinition, pages: ReadonlyArray<PageModel>): this {
-        const collection = this.get<PageCollection>(pageDefinition);
-        const replaced = pages.reduce((result, page, index) => page === result.pages[index] ? result : result.replace(index, page), collection);
-
-        return replaced === collection ? this : this.set(pageDefinition, replaced);
     }
 
     /** Returns a form with the given collision field set, threading the change back up through the page collection. */

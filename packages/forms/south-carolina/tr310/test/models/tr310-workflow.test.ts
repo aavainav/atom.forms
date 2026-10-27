@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { crashWorkflow, IActor, RuleIssueCollection } from "@forms/core";
 import { WorkflowService } from "@forms/workflow";
 
-import { TR310FormModel } from "../../src/models/tr310-form";
 import { createForm } from "../fixtures/form";
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };
@@ -43,7 +42,7 @@ describe("the TR-310 workflow", () => {
     it("loads a report that is in review closed, as it was submitted", async () => {
         const record = service.transition(await createForm(), "submit", officer, { issues, role: "author" }).extractData();
 
-        const populated = await (await createForm()).populate({ data: record }) as TR310FormModel;
+        const populated = await (await createForm()).populate({ data: record });
         const loaded = service.restoreWorkflow(populated, record.status, record.workflow);
 
         expect(loaded.status).toBe("inReview");

@@ -291,14 +291,6 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
         }, rows);
     }
 
-    /** Puts the pages back, only where one changed, so a form already numbered stays itself. */
-    private replacePages(pageDefinition: PageDefinition, pages: ReadonlyArray<PageModel>): this {
-        const collection = this.get<PageCollection>(pageDefinition);
-        const replaced = pages.reduce((result, page, index) => page === result.pages[index] ? result : result.replace(index, page), collection);
-
-        return replaced === collection ? this : this.set(pageDefinition, replaced);
-    }
-
     /** Returns a form with the given collision field set, threading the change back up through the page collection. */
     private setCollisionValue(definition: FieldDefinition<StringFieldModel>, value: string, isEnabled: boolean): this {
         const collection = this.getCollisionPageCollection();

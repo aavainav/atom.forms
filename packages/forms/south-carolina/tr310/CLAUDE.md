@@ -43,8 +43,8 @@ Dropzones: `PersonPagePersonDropzone` (person page); `UnitPageVehicleDropzone`, 
 
 ## Repeating pages — the part that differs from the other forms
 
-**`TR310Mapper.populate` returns a `Promise`.** `addPages(form, pageDefinition, count)` loops
-`await pageDefinition.createPage().initialize()` until the collection holds at least `count` pages —
+**`TR310Mapper.populate` returns a `Promise`.** It adds pages with core's `form.ensurePageCount(pageDefinition, count)`,
+which awaits `pageDefinition.createPage().initialize()` until the collection holds at least `count` pages --
 `initialize()` is what creates a page's sections and registers its dropzones, so it must be awaited.
 
 Pages **beyond** the end of `data.persons` / `data.units` are **left alone, not removed**, so data mentioning fewer
@@ -258,7 +258,7 @@ every box.
 
 **Add a page type**: page model + its sections → `DefinitionFactory.page` in the schema → `TR310FormModel`
 (`readonly xPage`, `getXPageCollection()`, and `getXPages()` if it repeats) → a group in `tr310-form.tsx` → for a
-repeating page, an `ITR310XData` array on the contract plus `addPages` handling in `populate`.
+repeating page, an `ITR310XData` array on the contract plus an `ensurePageCount` call in `populate`.
 
 **Add a fixed-count repeating section** (like passengers or witnesses): `DefinitionFactory.sectionCollection` in
 place of `.section` in the schema, with a `count` → the section model's own field properties drop their

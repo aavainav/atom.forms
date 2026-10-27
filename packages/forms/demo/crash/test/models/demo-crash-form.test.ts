@@ -132,7 +132,7 @@ describe("DemoCrashFormModel", () => {
                 ...blank.extractData(),
                 persons: [{ personHeaderUnitId: "unit-a", passengers: [{ lastName: "Whitfield" }] }, { personHeaderUnitId: "unit-b" }],
                 units: [{ unitHeaderUnitId: "unit-a" }, { unitHeaderUnitId: "unit-b" }]
-            } }) as DemoCrashFormModel;
+            } });
             const [row] = form.getPersonPages()[0].getPassengersSection().getSections<PassengersSectionModel>();
 
             expect([row.getPersonNumber().getValue(), row.getUnitNumber().getValue()]).toEqual(["2", "1"]);

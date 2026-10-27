@@ -122,7 +122,7 @@ describe("the S438 workflow", () => {
         it("closes the same parts again, so a saved record is no more open than the one that was issued", async () => {
             const record = service.transition(form, "issue", officer, { at: 9, issues: noIssues, role: "author" }).extractData();
 
-            const populated = await (await createForm()).populate({ data: record }) as S438FormModel;
+            const populated = await (await createForm()).populate({ data: record });
             const loaded = service.restoreWorkflow(populated, record.status, record.workflow);
 
             expect(loaded.status).toBe("issued");
@@ -136,7 +136,7 @@ describe("the S438 workflow", () => {
         it("leaves a citation that was not issued as open as it was", async () => {
             const record = form.extractData();
 
-            const populated = await (await createForm()).populate({ data: record }) as S438FormModel;
+            const populated = await (await createForm()).populate({ data: record });
             const loaded = service.restoreWorkflow(populated, record.status, record.workflow);
 
             expect(loaded.status).toBe("draft");

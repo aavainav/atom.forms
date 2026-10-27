@@ -90,78 +90,58 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
         }
     }
 
-    /** Applies the data to the front pages, adding one per further violation; extra pages are left alone. */
+    /** Applies the data to the front pages, adding one per further violation; the shared sections go onto the first page and are spread from it, and a page beyond the data keeps its charge. */
     private async populateFrontPages(form: S438FormModel, data: IS438Data, readOnlyFields?: ReadOnlyFields<IS438Data>): Promise<S438FormModel> {
         const additional = data.additionalViolations ?? [];
+        const paged = await form.ensurePageCount(form.frontPage, additional.length + 1);
 
-        let updated = form;
+        return paged
+            .mapPages(paged.frontPage, (page: FrontPageModel, index) => {
+                const shared = index === 0
+                    ? page
+                        .set(page.violatorSection, this.populateViolator(page.getViolatorSection(), data, readOnlyFields))
+                        .set(page.vehicleSection, this.populateVehicle(page.getVehicleSection(), data, readOnlyFields))
+                        .set(page.ownerSection, this.populateOwner(page.getOwnerSection(), data, readOnlyFields))
+                        .set(page.courtSection, this.populateCourt(page.getCourtSection(), data, readOnlyFields))
+                        .set(page.violationLocationSection, this.populateViolationLocation(page.getViolationLocationSection(), data, readOnlyFields))
+                        .set(page.arrestingOfficerSection, this.populateArrestingOfficer(page.getArrestingOfficerSection(), data, readOnlyFields))
+                        .set(page.footerSection, this.populateFooter(page.getFooterSection(), data, readOnlyFields))
+                    : page;
 
-        // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
-        while (updated.getFrontPageCollection().pages.length < additional.length + 1) {
-            updated = updated.addPage(await updated.frontPage.createPage().initialize(), updated.frontPage);
-        }
+                // the first violation is flat, the rest from the array
+                const violation = index === 0 ? data : additional[index - 1];
 
-        let collection = updated.getFrontPageCollection();
-
-        collection.getPages<FrontPageModel>().forEach((page, index) => {
-            // shared sections go onto every page, since a page made here skips the controller's copy
-            let result = page.set(page.violatorSection, this.populateViolator(page.getViolatorSection(), data, readOnlyFields));
-            result = result.set(result.vehicleSection, this.populateVehicle(result.getVehicleSection(), data, readOnlyFields));
-            result = result.set(result.ownerSection, this.populateOwner(result.getOwnerSection(), data, readOnlyFields));
-            result = result.set(result.courtSection, this.populateCourt(result.getCourtSection(), data, readOnlyFields));
-            result = result.set(result.violationLocationSection, this.populateViolationLocation(result.getViolationLocationSection(), data, readOnlyFields));
-            result = result.set(result.arrestingOfficerSection, this.populateArrestingOfficer(result.getArrestingOfficerSection(), data, readOnlyFields));
-            result = result.set(result.footerSection, this.populateFooter(result.getFooterSection(), data, readOnlyFields));
-
-            // the first violation is flat, the rest from the array; an unreached page keeps its own
-            const violation = index === 0 ? data : additional[index - 1];
-            if (violation) {
-                result = result.set(result.violationSection, this.populateViolation(result.getViolationSection(), violation));
-            }
-
-            collection = collection.replace(index, result);
-        });
-
-        return updated.set(updated.frontPage, collection);
+                return violation ? shared.set(shared.violationSection, this.populateViolation(shared.getViolationSection(), violation)) : shared;
+            })
+            .spreadSharedSections(paged.frontPage);
     }
 
-    /** Returns a new form with the data applied to its trial pages, creating a page per further violation, as the front pages are. */
+    /** Applies the data to the trial pages, adding one per further violation, as the front pages are. */
     private async populateTrialPages(form: S438FormModel, data: IS438Data, readOnlyFields?: ReadOnlyFields<IS438Data>): Promise<S438FormModel> {
         const additional = data.additionalTrialViolations ?? [];
+        const paged = await form.ensurePageCount(form.trialPage, additional.length + 1);
 
-        let updated = form;
+        return paged
+            .mapPages(paged.trialPage, (page: TrialPageModel, index) => {
+                if (index > 0) {
+                    // the violation differs page to page; a page beyond the array keeps its own
+                    const violation = additional[index - 1];
+                    return violation ? page.set(page.violationSection, this.populateTrialViolation(page.getViolationSection(), violation)) : page;
+                }
 
-        // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
-        while (updated.getTrialPageCollection().pages.length < additional.length + 1) {
-            updated = updated.addPage(await updated.trialPage.createPage().initialize(), updated.trialPage);
-        }
-
-        let collection = updated.getTrialPageCollection();
-
-        collection.getPages<TrialPageModel>().forEach((page, index) => {
-            // the shared sections are written onto every page, as the front pages' are
-            let result = page.set(page.headerSection, this.populateTrialHeader(page.getHeaderSection(), data, readOnlyFields));
-            result = result.set(result.violatorSection, this.populateTrialViolator(result.getViolatorSection(), data, readOnlyFields));
-            result = result.set(result.vehicleSection, this.populateTrialVehicle(result.getVehicleSection(), data, readOnlyFields));
-            result = result.set(result.ownerSection, this.populateTrialOwner(result.getOwnerSection(), data, readOnlyFields));
-            result = result.set(result.courtSection, this.populateTrialCourt(result.getCourtSection(), data, readOnlyFields));
-            result = result.set(result.violationLocationSection, this.populateTrialViolationLocation(result.getViolationLocationSection(), data, readOnlyFields));
-            result = result.set(result.arrestingOfficerSection, this.populateTrialArrestingOfficer(result.getArrestingOfficerSection(), data, readOnlyFields));
-            result = result.set(result.courtInformationSection, this.populateTrialCourtInformation(result.getCourtInformationSection(), data, readOnlyFields));
-            result = result.set(result.footerSection, this.populateTrialFooter(result.getFooterSection(), data, readOnlyFields));
-
-            // the violation differs page to page; the first comes from the flat fields and the rest from the array
-            if (index === 0) {
-                result = result.set(result.violationSection, this.populateTrialViolation(result.getViolationSection(), data, readOnlyFields));
-            }
-            else if (additional[index - 1]) {
-                result = result.set(result.violationSection, this.populateTrialViolation(result.getViolationSection(), additional[index - 1]));
-            }
-
-            collection = collection.replace(index, result);
-        });
-
-        return updated.set(updated.trialPage, collection);
+                return page
+                    .set(page.headerSection, this.populateTrialHeader(page.getHeaderSection(), data, readOnlyFields))
+                    .set(page.violatorSection, this.populateTrialViolator(page.getViolatorSection(), data, readOnlyFields))
+                    .set(page.vehicleSection, this.populateTrialVehicle(page.getVehicleSection(), data, readOnlyFields))
+                    .set(page.ownerSection, this.populateTrialOwner(page.getOwnerSection(), data, readOnlyFields))
+                    .set(page.courtSection, this.populateTrialCourt(page.getCourtSection(), data, readOnlyFields))
+                    .set(page.violationLocationSection, this.populateTrialViolationLocation(page.getViolationLocationSection(), data, readOnlyFields))
+                    .set(page.arrestingOfficerSection, this.populateTrialArrestingOfficer(page.getArrestingOfficerSection(), data, readOnlyFields))
+                    .set(page.courtInformationSection, this.populateTrialCourtInformation(page.getCourtInformationSection(), data, readOnlyFields))
+                    .set(page.footerSection, this.populateTrialFooter(page.getFooterSection(), data, readOnlyFields))
+                    .set(page.violationSection, this.populateTrialViolation(page.getViolationSection(), data, readOnlyFields));
+            })
+            .spreadSharedSections(paged.trialPage);
     }
 
     private extractViolator(section: ViolatorSectionModel, data: FormValues<IS438Data>): void {

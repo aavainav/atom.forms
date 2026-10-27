@@ -159,6 +159,10 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     clearAssignedNumbers(numbers?: ReadonlyArray<string>): this;
     /** Returns the form with each blank box the host numbers filled from the same box on the same page (by id) of the form given. */
     copyAssignedNumbers(from: FormModel<any>): this;
+    /** Returns the page given holding the first page of its set's shared sections, field by field, so it keeps its own field ids; the page as it was when it is the first or the set shares none. */
+    copySharedSections<TPage extends PageModel>(pageDefinition: PageDefinition<TPage>, page: TPage): TPage;
+    /** Returns a form carrying at least `count` pages of the definition, creating and initializing any that are missing, as a mapper adding pages from a record does. */
+    ensurePageCount(pageDefinition: PageDefinition, count: number): Promise<this>;
     /** Extracts this form's data through its own mapper, stamped with the identity it carries. A form without a mapper returns just the identity. */
     extractData(): IReportData;
     /** Gets the child entity registered for the specified page definition. */
@@ -203,18 +207,22 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     lockPageSet(pageDefinition: PageDefinition): this;
     /** Returns a form in which the section's fields are closed on every page, including a page added later, and stay closed. */
     lockSection(sectionDefinition: SectionDefinition | SectionCollectionDefinition): this;
+    /** Returns a form with each page of the definition replaced by what `map` makes of it, only where one changed. */
+    mapPages<TPage extends PageModel>(pageDefinition: PageDefinition, map: (page: TPage, index: number) => TPage): this;
     /** Brings a report saved on an earlier edition up to this one, step by step; one already on it, or naming none, comes back as it was, with no steps. Throws for an edition it has no step from. */
     migrate(data: IReportData): Promise<IMigrationResult>;
     /** Writes the numbers a form gives its pages and people, from where they sit now. Does nothing here; a form whose pages carry numbers overrides it, writing only a number that changes, so a form already numbered comes back as itself. Called after `initialize`, after `populate`, and after every form controller update. */
     numberPages(): this;
     /** Returns a new form with the given data applied through its own mapper. A form without a mapper returns itself unchanged. */
-    populate(input: IPopulateData<IReportData>): FormModel<TData> | Promise<FormModel<TData>>;
+    populate(input: IPopulateData<IReportData>): this | Promise<this>;
     /** Removes the page at the specified index from the page collection for the specified page definition. */
     removePage(index: number, pageDefinition: PageDefinition): this;
     /** Sets the mode; anything but "editable" disables every field, and "editable" re-enables nothing. */
     setMode(mode: FormMode): this;
     /** Returns a form with the given status, which determines the watermark stamped across its pages. */
     setStatus(status: FormStatus): this;
+    /** Returns a form whose every page of the definition holds the first page's shared sections, as a page the officer adds is given them; a mapper writes them onto the first page and spreads them with this. */
+    spreadSharedSections(pageDefinition: PageDefinition): this;
     /** Applies the given issue collection, marking every field on the form with the worst issue found on it -- an error outranks a warning -- or with none. */
     validate(issueCollection: RuleIssueCollection): this;
     /** Releases resources held by the form model, such as registered schemas and definitions. */
@@ -341,6 +349,40 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
             const source = from.get<PageCollection>(pageDefinition).findPageById(page.id!);
             return source ? page.copyAssignedNumbers(source) : page;
         });
+    }
+
+    public copySharedSections<TPage extends PageModel>(pageDefinition: PageDefinition<TPage>, page: TPage): TPage {
+        const shared = pageDefinition.children.filter((child): child is SectionDefinition => child instanceof SectionDefinition && child.isShared);
+        // the first page of a set has nothing to copy from, and is itself what every later page copies
+        const source = this.get<PageCollection>(pageDefinition).pages[0];
+
+        if (!shared.length || !source) {
+            return page;
+        }
+
+        return shared.reduce((result, sectionDefinition) => {
+            const from = source.get<SectionModel>(sectionDefinition);
+            const section = sectionDefinition.children
+                .filter((child): child is AnyFieldDefinition => child instanceof FieldDefinition)
+                .reduce((target, fieldDefinition) => {
+                    const field = from.get<FieldModel<TValueType>>(fieldDefinition);
+
+                    return target.set(fieldDefinition, target.get<FieldModel<TValueType>>(fieldDefinition).setValue(field.getValue()).setIsEnabled(field.getIsEnabled()));
+                }, result.get<SectionModel>(sectionDefinition));
+
+            return result.set(sectionDefinition, section);
+        }, page);
+    }
+
+    public async ensurePageCount(pageDefinition: PageDefinition, count: number): Promise<this> {
+        let form = this;
+
+        // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
+        while (form.get<PageCollection>(pageDefinition).pages.length < count) {
+            form = form.addPage(await pageDefinition.createPage().initialize(), pageDefinition);
+        }
+
+        return form;
     }
 
     public extractData(): IReportData {
@@ -568,6 +610,10 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return withChanges(closed, { lockedSections: new Set([...this.lockedSections, sectionDefinition.id]) });
     }
 
+    public mapPages<TPage extends PageModel>(pageDefinition: PageDefinition, map: (page: TPage, index: number) => TPage): this {
+        return this.replacePages(pageDefinition, this.get<PageCollection>(pageDefinition).getPages<TPage>().map(map));
+    }
+
     public async migrate(data: IReportData): Promise<IMigrationResult> {
         const steps: Array<IFormMigration> = [];
         let migrated = data;
@@ -591,19 +637,20 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return this;
     }
 
-    public populate(input: IPopulateData<IReportData>): FormModel<TData> | Promise<FormModel<TData>> {
+    public populate(input: IPopulateData<IReportData>): this | Promise<this> {
         if (!this.mapper) {
             return this;
         }
 
-        const populated = this.mapper.populate(this, <IPopulateData<TData>>input);
+        // a form's mapper rebuilds the form it is handed, so what comes back is of this form's own class
+        const populated = this.mapper.populate(this, <IPopulateData<TData>>input) as this | Promise<this>;
         // kept as the locked sections are, so that a later change can tell which fields the host closed
-        const remember = (form: FormModel<TData>): FormModel<TData> => input.readOnlyFields
+        const remember = (form: this): this => input.readOnlyFields
             ? withChanges(form, { readOnlyFields: mergeReadOnlyFields(this.readOnlyFields, <ReadOnlyFields<TData>>input.readOnlyFields) })
             : form;
 
         // numbered last, so numbers in the data never stick
-        const finish = (form: FormModel<TData>): FormModel<TData> => remember(form).numberPages().hintFields();
+        const finish = (form: this): this => remember(form).numberPages().hintFields();
 
         return populated instanceof Promise ? populated.then(finish) : finish(populated);
     }
@@ -628,6 +675,10 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
 
     public setStatus(status: FormStatus): this {
         return withChanges(this, { status });
+    }
+
+    public spreadSharedSections(pageDefinition: PageDefinition): this {
+        return this.mapPages<PageModel>(pageDefinition, (page, index) => index === 0 ? page : this.copySharedSections(pageDefinition, page));
     }
 
     public validate(issueCollection: RuleIssueCollection): this {
@@ -665,6 +716,14 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     public static getSchema<TSchema extends ISchema>(ctor: Function): TSchema {
         const definition = Entity.resolveDefinition<Definition>(ctor as EntityConstructor<Definition>);
         return Entity.resolveSchema(definition) as TSchema;
+    }
+
+    /** Puts the pages back, only where one changed, so a form whose pages are all as they were stays itself. */
+    protected replacePages(pageDefinition: PageDefinition, pages: ReadonlyArray<PageModel>): this {
+        const collection = this.get<PageCollection>(pageDefinition);
+        const replaced = pages.reduce((result, page, index) => page === result.pages[index] ? result : result.replace(index, page), collection);
+
+        return replaced === collection ? this : this.set(pageDefinition, replaced);
     }
 
     /** Returns the form with each page changed, or the same form when none changed. */

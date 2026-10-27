@@ -1,4 +1,4 @@
-import { IPopulateData, FormMapper, FormValues, PageCollection, PageDefinition, ReadOnlyFields, SectionCollection } from "@forms/core";
+import { IPopulateData, FormMapper, FormValues, ReadOnlyFields, SectionCollection } from "@forms/core";
 
 import { TR310FormModel } from "../models/tr310-form";
 import { CollisionPageModel } from "../models/collision-page/collision-page";
@@ -88,24 +88,12 @@ export class TR310Mapper extends FormMapper<TR310FormModel, ITR310Data> {
         let updated = this.populateCollisionPage(form, data, readOnlyFields);
         updated = this.populateNarrativePage(updated, data, readOnlyFields);
 
-        updated = await this.addPages(updated, updated.personPage, data.persons?.length ?? 0);
-        updated = await this.addPages(updated, updated.unitPage, data.units?.length ?? 0);
+        updated = await updated.ensurePageCount(updated.personPage, data.persons?.length ?? 0);
+        updated = await updated.ensurePageCount(updated.unitPage, data.units?.length ?? 0);
 
         updated = this.populatePersonPages(updated, data.persons ?? []);
 
         return this.populateUnitPages(updated, data.units ?? []);
-    }
-
-    /** Returns a form carrying at least `count` pages for the given definition, creating and initializing any that are missing. */
-    private async addPages(form: TR310FormModel, pageDefinition: PageDefinition, count: number): Promise<TR310FormModel> {
-        let updated = form;
-
-        // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
-        while (updated.get<PageCollection>(pageDefinition).pages.length < count) {
-            updated = updated.addPage(await pageDefinition.createPage().initialize(), pageDefinition);
-        }
-
-        return updated;
     }
 
     /** Returns the collision page's values as the flat half of the data contract. */

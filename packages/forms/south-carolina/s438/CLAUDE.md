@@ -118,9 +118,10 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
 - `IS438Data` says which copy it is on in `variant` (the default variant, a court citation, when omitted), and `populate` reshapes the form to it first; a record naming none, such as a host template,
   keeps the copy the form was started as. It keeps the first charge in its **flat** `violation*` (or
   `trialViolation*`) fields and carries the rest in `additionalViolations` (or `additionalTrialViolations`), so a
-  record written before a citation could hold more than one charge round trips unchanged. `extract` reads the shared sections from the first page only; `populate` writes them onto **every**
-  page, because a page it creates goes through `createPage` rather than the form controller and so is not seeded
-  for it. Pages beyond the end of `additionalViolations` are left alone, not removed.
+  record written before a citation could hold more than one charge round trips unchanged. `extract` reads the shared sections from the first page only; `populate` adds its pages with
+  `ensurePageCount`, writes the shared sections onto the first page and spreads them onto the rest
+  (`spreadSharedSections`), since a page it creates goes through `createPage` rather than the form controller and so is
+  not seeded for it. Pages beyond the end of `additionalViolations` are left alone, not removed.
 
 ## The violation selector
 

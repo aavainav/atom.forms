@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { citationWorkflow, IActor, RuleIssueCollection } from "@forms/core";
 import { WorkflowService } from "@forms/workflow";
 
-import { OKParkingFormModel } from "../../src/models/parking-form";
 import { createForm } from "../fixtures/form";
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };
@@ -32,7 +31,7 @@ describe("the Oklahoma parking workflow", () => {
     it("loads an issued record closed, as it was issued", async () => {
         const record = service.transition(await createForm(), "issue", officer, { issues, role: "author" }).extractData();
 
-        const populated = await (await createForm()).populate({ data: record }) as OKParkingFormModel;
+        const populated = await (await createForm()).populate({ data: record });
         const loaded = service.restoreWorkflow(populated, record.status, record.workflow);
 
         expect(loaded.status).toBe("issued");

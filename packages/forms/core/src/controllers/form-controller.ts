@@ -562,38 +562,9 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
         const pageOrdinal = this.form.get<PageCollection>(pageDefinition).pages.length;
 
         this.update({
-            update: form => form.addPage(this.copySharedSections(form, pageDefinition, page), pageDefinition),
+            update: form => form.addPage(form.copySharedSections(pageDefinition, page), pageDefinition),
             reason: { kind: "page-added", page: pageDefinition.name, pageOrdinal }
         });
-    }
-
-    /** Copies the shared sections from the first page onto a new, empty page. */
-    private copySharedSections<TPage extends PageModel>(form: FormModel<any>, pageDefinition: PageDefinition<TPage>, page: TPage): TPage {
-        const shared = pageDefinition.children.filter((child): child is SectionDefinition => child instanceof SectionDefinition && child.isShared);
-        if (!shared.length) {
-            return page;
-        }
-
-        // the first page of a collection has nothing to copy from, and is itself what every later page copies
-        const source = form.get<PageCollection>(pageDefinition).pages[0];
-        if (!source) {
-            return page;
-        }
-
-        return shared.reduce((result, sectionDefinition) => {
-            const from = source.get<SectionModel>(sectionDefinition);
-
-            const section = sectionDefinition.children.reduce((target, child) => {
-                const fieldDefinition = child as FieldDefinition<FieldModel<TValueType>>;
-                const field = from.get<FieldModel<TValueType>>(fieldDefinition);
-
-                return target.set(
-                    fieldDefinition,
-                    target.get<FieldModel<TValueType>>(fieldDefinition).setValue(field.getValue()).setIsEnabled(field.getIsEnabled()));
-            }, result.get<SectionModel>(sectionDefinition));
-
-            return result.set(sectionDefinition, section);
-        }, page);
     }
 
     /** Deals the blank boxes onto the form as it is by then, since the officer may type while the host is asked. */

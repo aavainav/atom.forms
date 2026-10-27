@@ -25,6 +25,7 @@ import {
     getFieldValue,
     setFieldValue,
     TestCitationForm,
+    TestCitationPage,
     violatorFields,
     violatorSection
 } from "../fixtures/citation-form";
@@ -84,6 +85,54 @@ describe("FormModel", () => {
 
             // hinted after, so the form numbered holds the same pages rather than being the same form
             expect(numberPages.mock.results.at(-1)!.value.getPages().map((page: PageModel) => page.id)).toEqual(created.getPages().map(page => page.id));
+        });
+    });
+
+    /** What a mapper builds pages with, since a page it creates goes through no form controller. */
+    describe("a mapper's page tools", () => {
+        /** The first citation page with its violator's first name closed, as a lock the host set leaves it. */
+        function closeFirstName(target: TestCitationForm): TestCitationForm {
+            return target.mapPages<TestCitationPage>(citationPage, (page, index) => {
+                const section = page.get<SectionModel>(violatorSection);
+                return index === 0 ? page.set(violatorSection, section.set(violatorFields.firstName, section.get<StringFieldModel>(violatorFields.firstName).setIsEnabled(false))) : page;
+            });
+        }
+
+        it("adds pages until the set holds the count, leaving a set already holding it as it is", async () => {
+            const three = await form.ensurePageCount(citationPage, 3);
+
+            expect(three.getPagesFor(citationPage)).toHaveLength(3);
+            expect(await three.ensurePageCount(citationPage, 2)).toBe(three);
+        });
+
+        it("rewrites only the pages the map changes, and is the same form when it changes none", async () => {
+            const two = await addCitationPage(form);
+
+            const mapped = two.mapPages<TestCitationPage>(citationPage, (page, index) => {
+                const section = page.get<SectionModel>(chargeSection);
+                return index === 1 ? page.set(chargeSection, section.set(chargeFields.offenseDescription, section.get<StringFieldModel>(chargeFields.offenseDescription).setValue("Speeding"))) : page;
+            });
+
+            expect(two.mapPages<TestCitationPage>(citationPage, page => page)).toBe(two);
+            expect(mapped.getPages()[0]).toBe(two.getPages()[0]);
+            expect(getFieldValue(mapped, chargeSection, chargeFields.offenseDescription, 1).getValue()).toBe("Speeding");
+        });
+
+        it("spreads the first page's shared sections onto every other page, each keeping its own field ids and its charge", async () => {
+            const two = setFieldValue(setFieldValue(await addCitationPage(form), violatorSection, violatorFields.firstName, "Dana"), chargeSection, chargeFields.offenseDescription, "Speeding", 1);
+
+            const spread = two.spreadSharedSections(citationPage);
+
+            expect(getFieldValue(spread, violatorSection, violatorFields.firstName, 1).getValue()).toBe("Dana");
+            expect(getFieldValue(spread, violatorSection, violatorFields.firstName, 1).id).toBe(getFieldValue(two, violatorSection, violatorFields.firstName, 1).id);
+            expect(getFieldValue(spread, chargeSection, chargeFields.offenseDescription, 1).getValue()).toBe("Speeding");
+            expect(spread.getPages()[0]).toBe(two.getPages()[0]);
+        });
+
+        it("carries a closed shared box across closed", async () => {
+            const spread = closeFirstName(await addCitationPage(form)).spreadSharedSections(citationPage);
+
+            expect(getFieldValue(spread, violatorSection, violatorFields.firstName, 1).getIsEnabled()).toBe(false);
         });
     });
 
