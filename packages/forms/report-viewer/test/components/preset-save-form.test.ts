@@ -2,7 +2,7 @@ import { act, createElement, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 
-import { IReportData } from "@forms/core";
+import { IReportData, ReadOnlyFields } from "@forms/core";
 
 import { emptySaveRequest, getSaveBlocker, PresetSaveForm } from "../../src/components/panel/preset-save-form";
 import { ISaveRequest, PresetService } from "../../src/services/preset";
@@ -23,16 +23,16 @@ const answers = {
 interface IMountOptions {
     readonly current?: IReportData;
     readonly initial?: ISaveRequest;
-    readonly locked?: object;
+    readonly locked?: ReadOnlyFields<IReportData>;
     readonly onChange?: (value: ISaveRequest) => void;
 }
 
 const service = new PresetService();
 
 /** Holds what the user has chosen, as the panel does, and hands the form what the service works out of the report, so that the form shows what it is told. */
-function Harness({ current, initial, locked, onChange }: Required<Omit<IMountOptions, "locked">> & { readonly locked?: object }): React.JSX.Element {
+function Harness({ current, initial, locked, onChange }: Required<Omit<IMountOptions, "locked">> & { readonly locked?: ReadOnlyFields<IReportData> }): React.JSX.Element {
     const [value, setValue] = useState(initial);
-    const groups = service.getSavableGroups(current, locked as never);
+    const groups = service.getSavableGroups(current, locked);
     const lists = service.getPageLists(current);
 
     return createElement(PresetSaveForm, { groups, lists, value, onChange: next => { setValue(next); onChange(next); } });
@@ -81,6 +81,7 @@ describe("PresetSaveForm", () => {
         });
 
         it("offers what the service offers it and nothing else, so a field the host locked, or the report's own identity, is not there", () => {
+            // @ts-expect-error marks by position, which ReadOnlyFields cannot say; a host that builds them still has them honored
             const container = mount({ locked: { agencyName: true, persons: [{ first: true }, {}] } });
 
             expect(row(container, "preset-field-agencyName")).toBeNull();

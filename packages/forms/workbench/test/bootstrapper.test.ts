@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { IModule } from "@shrub/core";
 
 const load = vi.fn(() => Promise.resolve());
 const useSettings = vi.fn((_settings: unknown) => ({ load }));
@@ -25,8 +26,8 @@ describe("WorkbenchBootstrapper.start", () => {
     });
 
     it("loads the module each bootstrapper answers with, after the workbench module", async () => {
-        const first = () => () => Promise.resolve({} as never);
-        const second = () => () => Promise.resolve({} as never);
+        const first = () => () => Promise.resolve<IModule>({ name: "first" });
+        const second = () => () => Promise.resolve<IModule>({ name: "second" });
 
         await WorkbenchBootstrapper.start({ bootstrappers: [first, second], settings: {} });
 
@@ -36,7 +37,7 @@ describe("WorkbenchBootstrapper.start", () => {
 
     /** A bootstrapper answers with nothing when its form is not part of this host. */
     it("skips a bootstrapper that answers with nothing", async () => {
-        const present = () => () => Promise.resolve({} as never);
+        const present = () => () => Promise.resolve<IModule>({ name: "present" });
         const absent = () => undefined;
 
         await WorkbenchBootstrapper.start({ bootstrappers: [absent, present, absent], settings: {} });

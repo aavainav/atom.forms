@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { settle } from "@common/testing";
+import { fake, settle } from "@common/testing";
 import { IExternalContent, IModalOptions } from "@forms/core";
 
 import { ExternalEditorService, IExternalEditor, IExternalEditorSession } from "../../src/services/external-editor";
+import { ModalService } from "../../src/services/modal";
+import { NotificationService } from "../../src/services/notification";
 
 const drawing: IExternalContent = { image: "data:image/svg+xml,<svg/>", source: "<esd/>", vendor: "easy-street-draw" };
 
@@ -15,9 +17,9 @@ function editorOf(vendor: string, title: string, save: () => Promise<IExternalCo
 /** The service over fake modals, keeping each modal's options to act on as the officer would. */
 function create() {
     const shown: Array<IModalOptions> = [];
-    const modalService = { showModal: (options: IModalOptions) => { shown.push(options); return { close: () => {} }; } } as never;
+    const modalService = fake<ModalService>(ModalService, { showModal: (options: IModalOptions) => { shown.push(options); return { close: () => {} }; } });
     const showNotification = vi.fn();
-    const service = new ExternalEditorService(modalService, { showNotification } as never);
+    const service = new ExternalEditorService(modalService, fake<NotificationService>(NotificationService, { showNotification }));
 
     /** Invokes a modal action by its title, answering whether the modal closes. */
     const act = async (index: number, title: string): Promise<boolean> => (await shown[index].actions!.find(action => action.title === title)!.invoke()).result;

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { IAuditController } from "@forms/audit";
-import { ControllerManager, FormModel, IReportData } from "@forms/core";
+import { IReportData, ControllerManager, FormModel, ReadOnlyFields } from "@forms/core";
 
 import { IReportPreset, IReportViewerDataManager } from "../../src/services/report-viewer";
 import { ISaveRequest, PresetService } from "../../src/services/preset";
@@ -13,8 +13,8 @@ function report(answers: Record<string, unknown> = {}): IReportData {
 }
 
 /** A preset that sets what it is given, and locks what it says to. */
-function preset(data: Record<string, unknown>, readOnlyFields?: object): IReportPreset {
-    return { data, id: "preset-1", readOnlyFields: readOnlyFields as never, title: "Preset" };
+function preset(data: Record<string, unknown>, readOnlyFields?: ReadOnlyFields<IReportData>): IReportPreset {
+    return { data, id: "preset-1", readOnlyFields, title: "Preset" };
 }
 
 const pair = (value: string, description: string) => ({ description, value });
@@ -154,7 +154,7 @@ describe("PresetService", () => {
         });
 
         describe("a field the host locked", () => {
-            const locked = { agencyName: true } as never;
+            const locked: ReadOnlyFields<IReportData> = { agencyName: true };
 
             it("is never written, though the report has not answered it, and is said to be locked", () => {
                 const plan = service.plan(preset({ agencyName: "Columbia PD" }), report(), locked, false);
@@ -203,7 +203,7 @@ describe("PresetService", () => {
             });
 
             it("is left alone when it is locked as a whole", () => {
-                const plan = service.plan(preset({ vehicleMake: pair("TOYT", "TOYOTA") }), report(), { vehicleMake: true } as never, false);
+                const plan = service.plan(preset({ vehicleMake: pair("TOYT", "TOYOTA") }), report(), { vehicleMake: true }, false);
 
                 expect(plan.skipped).toEqual([{ field: "vehicleMake", reason: "locked" }]);
             });
@@ -266,14 +266,15 @@ describe("PresetService", () => {
             });
 
             it("leaves a page's field alone when the host locked it, by the page's position", () => {
-                const plan = service.plan(preset({ persons: [{ first: "B" }, { first: "D" }] }), report(), { persons: [{ first: true }, {}] } as never, false);
+                // @ts-expect-error marks by position, which ReadOnlyFields cannot say; a host that builds them still has them honored
+                const plan = service.plan(preset({ persons: [{ first: "B" }, { first: "D" }] }), report(), { persons: [{ first: true }, {}] }, false);
 
                 expect(plan.skipped).toEqual([{ field: "persons[0].first", reason: "locked" }]);
                 expect(plan.fields).toEqual(["persons[1].first"]);
             });
 
             it("leaves every field on every page alone when the host locked the whole list", () => {
-                const plan = service.plan(preset({ persons: [{ first: "B" }, { first: "D" }] }), report(), { persons: true } as never, false);
+                const plan = service.plan(preset({ persons: [{ first: "B" }, { first: "D" }] }), report(), { persons: true }, false);
 
                 expect(plan.skipped).toEqual([{ field: "persons[0].first", reason: "locked" }, { field: "persons[1].first", reason: "locked" }]);
                 expect(plan.fields).toEqual([]);
@@ -298,6 +299,7 @@ describe("PresetService", () => {
             });
 
             it("are kept by page, for the pages that are written", () => {
+                // @ts-expect-error marks by position, which ReadOnlyFields cannot say; a host that builds them still has them honored
                 const plan = service.plan(preset({ persons: [{ first: "B" }, { first: "D" }] }, { persons: [{}, { first: true }] }), report({ persons: [{ first: "A" }] }), undefined, false);
 
                 expect(plan.readOnlyFields).toEqual({ persons: [undefined, { first: true }] });
@@ -383,7 +385,7 @@ describe("PresetService", () => {
         });
 
         it("leaves out what the host locked", () => {
-            const groups = service.getSavableGroups(report({ agencyCity: "Columbia", agencyName: "Columbia PD" }), { agencyName: true } as never);
+            const groups = service.getSavableGroups(report({ agencyCity: "Columbia", agencyName: "Columbia PD" }), { agencyName: true });
 
             expect(groups[0].fields.map(field => field.key)).toEqual(["agencyCity"]);
         });
@@ -410,7 +412,8 @@ describe("PresetService", () => {
         });
 
         it("leaves out what the host locked on a page, by the page's position", () => {
-            const groups = service.getSavableGroups(report({ persons: [{ first: "Dana", last: "Okafor" }, { first: "Riley" }] }), { persons: [{ first: true }, {}] } as never);
+            // @ts-expect-error marks by position, which ReadOnlyFields cannot say; a host that builds them still has them honored
+            const groups = service.getSavableGroups(report({ persons: [{ first: "Dana", last: "Okafor" }, { first: "Riley" }] }), { persons: [{ first: true }, {}] });
 
             expect(groups).toEqual([
                 { fields: [{ key: "last", label: "Last", path: "persons[0].last", value: "Okafor" }], index: 0, list: "persons", title: "Persons, page 1" },
@@ -419,8 +422,9 @@ describe("PresetService", () => {
         });
 
         it("leaves out every page of a list the host locked as a whole, and a page it locked as a whole", () => {
-            expect(service.getSavableGroups(report({ persons: [{ first: "Dana" }] }), { persons: true } as never)).toEqual([]);
-            expect(service.getSavableGroups(report({ persons: [{ first: "Dana" }, { first: "Riley" }] }), { persons: [true, {}] } as never).map(group => group.index)).toEqual([1]);
+            expect(service.getSavableGroups(report({ persons: [{ first: "Dana" }] }), { persons: true })).toEqual([]);
+            // @ts-expect-error marks by position, which ReadOnlyFields cannot say; a host that builds them still has them honored
+            expect(service.getSavableGroups(report({ persons: [{ first: "Dana" }, { first: "Riley" }] }), { persons: [true, {}] }).map(group => group.index)).toEqual([1]);
         });
 
         it("offers no group for a report with nothing to save", () => {

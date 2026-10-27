@@ -210,8 +210,10 @@ describe("WorkflowService", () => {
         });
 
         it("refuses a status no form can have, including a name an object has of its own", () => {
-            expect(() => service.restoreWorkflow(form, "bogus" as never)).toThrowError('"bogus" is not a status a form can have.');
-            expect(() => service.restoreWorkflow(form, "toString" as never)).toThrowError('"toString" is not a status a form can have.');
+            // @ts-expect-error a status no form can have, as a record stored by hand might hold
+            expect(() => service.restoreWorkflow(form, "bogus")).toThrowError('"bogus" is not a status a form can have.');
+            // @ts-expect-error a name every object has, which a status lookup must not take for a status
+            expect(() => service.restoreWorkflow(form, "toString")).toThrowError('"toString" is not a status a form can have.');
         });
 
         it("accepts every status a form can have", () => {

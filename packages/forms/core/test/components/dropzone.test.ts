@@ -20,7 +20,7 @@ import { SectionDefinition } from "../../src/models/section-definition";
 import { withChanges } from "../../src/utils/clone";
 
 const person: IDraggableItem = { id: "person-1", type: "person", data: { firstName: "Dana", lastName: "Reyes" } };
-const vehicle: IDraggableItem = { id: "vehicle-1", type: "vehicle", data: { make: "Ford" } as never };
+const vehicle: IDraggableItem = { id: "vehicle-1", type: "vehicle", data: { make: "Ford", model: "F-150", year: 2020 } };
 
 interface IZoneOptions {
     /** Whom the zone already holds, if anyone. */

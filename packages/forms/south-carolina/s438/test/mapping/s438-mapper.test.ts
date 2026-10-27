@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { IS438Data, IS438TrialViolationData, IS438ViolationData, S438CitationType } from "../../src/mapping/s438-data";
 import { S438Mapper } from "../../src/mapping/s438-mapper";
+import { FrontPageModel } from "../../src/models/front-page/front-page";
 import { S438FormModel } from "../../src/models/s438-form";
 import { createForm, createTrialForm } from "../fixtures/form";
 
@@ -329,9 +330,8 @@ describe("S438Mapper", () => {
 
             const names = populated
                 .getFrontPageCollection()
-                .getPages()
-                .map(page => (page as never as { getViolatorSection(): { getFirstName(): { getValue(): string } } })
-                    .getViolatorSection().getFirstName().getValue());
+                .getPages<FrontPageModel>()
+                .map(page => page.getViolatorSection().getFirstName().getValue());
 
             expect(names).toEqual(["Dana", "Dana"]);
         });

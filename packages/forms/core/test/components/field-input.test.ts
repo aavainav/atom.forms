@@ -5,7 +5,8 @@ import { mount as mountElement, settle } from "@common/testing";
 
 import FFieldInput from "../../src/components/field-input/field-input";
 import { dictationEvent, IDictationEventDetail } from "../../src/controllers/dictation-controller";
-import { IFieldInputComponent } from "../../src/components/field-input/field-input";
+import { IFieldInputComponent, IFieldInputFilterTarget } from "../../src/components/field-input/field-input";
+import { IFilterable, IFilterRef } from "../../src/utils/filterable";
 import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 
 type Props = Parameters<typeof FFieldInput>[0];
@@ -427,12 +428,14 @@ describe("FFieldInput", () => {
         beforeEach(() => { vi.useFakeTimers(); });
         afterEach(() => { vi.useRealTimers(); });
 
+        /** Rows of text to filter, watched: the filter, what it is applied to, and the handle it answers with. */
         function filterTarget() {
-            const handle = { remove: vi.fn(), replace: vi.fn() };
-            const target = { applyFilter: vi.fn(() => handle) };
-            const filter = vi.fn(() => true);
+            const handle: IFilterRef<string> = { remove: vi.fn<IFilterRef<string>["remove"]>(), replace: vi.fn<IFilterRef<string>["replace"]>() };
+            const target = { applyFilter: vi.fn<IFilterable<string>["applyFilter"]>(() => handle), removeFilters: vi.fn<IFilterable<string>["removeFilters"]>() };
+            const filter = vi.fn<IFieldInputFilterTarget<string>["filter"]>(() => true);
+            const filterFor: IFieldInputFilterTarget<string> = { filter, minChars: 2, target };
 
-            return { filterFor: { filter, minChars: 2, target } as never, filter, handle, target };
+            return { filterFor, filter, handle, target };
         }
 
         it("filters it once what is typed is long enough, by what was typed", () => {
@@ -444,7 +447,7 @@ describe("FFieldInput", () => {
 
             expect(target.applyFilter).toHaveBeenCalledTimes(1);
 
-            const predicate = (target.applyFilter.mock.calls[0] as Array<(row: string) => boolean>)[0];
+            const predicate = target.applyFilter.mock.calls[0][0];
             predicate("row");
 
             expect(filter).toHaveBeenCalledWith("ab", "ab", "row");
@@ -462,11 +465,11 @@ describe("FFieldInput", () => {
 
         it("filters it by what was typed after it has been prepared", () => {
             const { filter, filterFor, target } = filterTarget();
-            const { input } = mount({ filterFor: { ...(filterFor as object), prepare: (value: string) => value.toUpperCase() } as never });
+            const { input } = mount({ filterFor: { ...filterFor, prepare: (value: string) => value.toUpperCase() } });
 
             type(input(), "ab");
             act(() => { vi.advanceTimersByTime(0); });
-            (target.applyFilter.mock.calls[0] as Array<(row: string) => boolean>)[0]("row");
+            target.applyFilter.mock.calls[0][0]("row");
 
             expect(filter).toHaveBeenCalledWith("AB", "ab", "row");
         });

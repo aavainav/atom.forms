@@ -1,10 +1,10 @@
 import { act, createElement, createRef, StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fakeConfigurator, fakeServices, mount as mountElement, settle, unmountAll } from "@common/testing";
+import { fake, fakeConfigurator, fakeServices, mount as mountElement, settle, unmountAll } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { IAuditController, IAuditDescriptionService, IAuditService, AuditDescriptionService, AuditRecord, AuditService } from "@forms/audit";
 import { FormCatalogService } from "@forms/catalog";
-import { IActor, IDictationController, IDragAndDropController, IExternalEditorController, ILayoutController, IMigrationResult, ISpeechRecognizer, IUserPreferences, ControllerManager, FormLayout, FormController, FormMode, FormModel, FormStatus, ReportRole } from "@forms/core";
+import { IActor, IDictationController, IDragAndDropController, IExternalEditorController, ILayoutController, IMigrationResult, ISpeechRecognizer, IUserPreferences, ControllerManager, FormLayout, FormController, FormMode, FormModel, FormStatus, PageDefinition, PageModel, ReportRole } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { IViolationSelectorService, ViolationSelectorService } from "@forms/violations";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
@@ -201,7 +201,7 @@ describe("ReportViewerForm", () => {
             const { controllers } = mount({ hasBuiltInOptions: true, violationListId: "sc-s438:violation" });
             const addEntry = controllers.getController<ILayoutController>(ILayoutController).addEntry!;
 
-            act(() => addEntry.add({ instances: [], kind: "list", pageDefinition: {} as never, title: "Violation" }));
+            act(() => addEntry.add({ instances: [], kind: "list", pageDefinition: fake<PageDefinition>(PageDefinition), title: "Violation" }));
 
             expect(controllers.getController<IPanelController>(IPanelController).open).toBe("violations");
             // closed again before its contents arrive, since they need a violation binding this fake form has not got
@@ -211,7 +211,7 @@ describe("ReportViewerForm", () => {
         });
 
         it("closes that Add once the citation is no longer a draft, as the panel only opens on one", () => {
-            const step = { instances: [], kind: "list" as const, pageDefinition: {} as never, title: "Violation" };
+            const step = { instances: [], kind: "list" as const, pageDefinition: fake<PageDefinition>(PageDefinition), title: "Violation" };
 
             expect(mount({ violationListId: "sc-s438:violation" }).controllers.getController<ILayoutController>(ILayoutController).addEntry!.getDisabledReason(step)).toBeUndefined();
             expect(mount({ status: "issued", violationListId: "sc-s438:violation" }).controllers.getController<ILayoutController>(ILayoutController).addEntry!.getDisabledReason(step)).toBe("Violations can only be added while the citation is a draft");
@@ -687,7 +687,7 @@ describe("ReportViewerForm", () => {
 
     describe("deleting a page", () => {
         /** Stands in for a page: the confirmation reads only its definition's title. */
-        const pageTitled = (title: string) => ({ getDefinition: () => ({ title }) }) as never;
+        const pageTitled = (title: string): PageModel => fake<PageModel>(PageModel, { definition: fake<PageDefinition>(PageDefinition, { title }) });
 
         /** Mounts the viewer, answering with the confirmation it installs on the form controller. */
         function confirmation() {

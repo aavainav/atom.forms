@@ -55,7 +55,7 @@ new FormDefinition("second-edition-form", SecondEditionForm, {});
 
 /** A catalog item for one edition, which loads the given form class. */
 function editionItem(version: string, ctor: typeof FirstEditionForm | typeof SecondEditionForm): IFormCatalogItem {
-    return { name: "Edition", description: "", type: "none", version, load: async () => ({ ctor, schema: class { }, component: (() => null) as never }) };
+    return { name: "Edition", description: "", type: "none", version, load: async () => ({ ctor, schema: class { }, component: () => null }) };
 }
 
 const editions = [editionItem("2024-07", FirstEditionForm), editionItem("2026-10", SecondEditionForm)];

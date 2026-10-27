@@ -238,7 +238,8 @@ describe("ReportViewerService", () => {
             fakeMapper();
             const service = createService(catalogItem);
 
-            await expect(service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake"), status: "bogus" as never }) }))
+            // @ts-expect-error a status no form can have, as a record stored by hand might hold
+            await expect(service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake"), status: "bogus" }) }))
                 .rejects.toThrowError('"bogus" is not a status a form can have.');
         });
 

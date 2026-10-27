@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { IActor } from "../../src/models/actor";
 import { IFormMapper } from "../../src/mapping/form-mapper";
+import { IReportData } from "../../src/mapping/data/report-data";
 import { IWorkflowEntry } from "../../src/models/workflow";
 import { FormModel } from "../../src/models/form";
 import { withChanges } from "../../src/utils/clone";
@@ -18,6 +19,9 @@ import {
 } from "../fixtures/workflow-form";
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };
+
+/** A record answering nothing: populating hands it to the mapper and reads nothing of it itself. */
+const record: IReportData = { name: "Workflow Form", status: "draft", type: "citation", version: "1.0" };
 
 /** `FormModel`'s share of workflow: the lock primitives and stamping the workflow onto extracted data. */
 describe("FormModel workflow", () => {
@@ -103,12 +107,12 @@ describe("FormModel workflow", () => {
 
     describe("populate", () => {
         it("returns the form unchanged when it has no mapper", () => {
-            expect(form.populate({ data: {} as never })).toBe(form);
+            expect(form.populate({ data: record })).toBe(form);
         });
 
         it("no longer restores status or workflow history on its own -- that is @forms/workflow's restoreWorkflow now", () => {
             const populated = form.populate({
-                data: {} as never,
+                data: record,
                 status: "issued",
                 workflow: { history: [{ at: 1, by: officer, from: "draft", role: "author", to: "issued", transition: "issue" }], id: "test-workflow", version: "2" }
             }) as WorkflowForm;
@@ -121,14 +125,14 @@ describe("FormModel workflow", () => {
             const mapper: IFormMapper<FormModel<any>, any> = { extract: () => ({}), populate: async populated => populated };
             const mapped = withChanges(form, { mapper });
 
-            await expect(mapped.populate({ data: {} as never })).resolves.toBe(mapped);
+            await expect(mapped.populate({ data: record })).resolves.toBe(mapped);
         });
 
         it("answers directly when the mapper has nothing to await", () => {
             const mapper: IFormMapper<FormModel<any>, any> = { extract: () => ({}), populate: populated => populated };
             const mapped = withChanges(form, { mapper });
 
-            expect(mapped.populate({ data: {} as never })).not.toBeInstanceOf(Promise);
+            expect(mapped.populate({ data: record })).not.toBeInstanceOf(Promise);
         });
 
         describe("the fields the host locked", () => {
@@ -136,32 +140,32 @@ describe("FormModel workflow", () => {
             const asyncMapper: IFormMapper<FormModel<any>, any> = { extract: () => ({}), populate: async populated => populated };
 
             it("are remembered by the form, so a later change can leave them alone", () => {
-                const populated = withChanges(form, { mapper: syncMapper }).populate({ data: {} as never, readOnlyFields: { agencyName: true } as never }) as WorkflowForm;
+                const populated = withChanges(form, { mapper: syncMapper }).populate({ data: record, readOnlyFields: { agencyName: true } }) as WorkflowForm;
 
                 expect(populated.readOnlyFields).toEqual({ agencyName: true });
             });
 
             it("are remembered by a form whose mapper has something to await", async () => {
-                const populated = await withChanges(form, { mapper: asyncMapper }).populate({ data: {} as never, readOnlyFields: { agencyName: true } as never });
+                const populated = await withChanges(form, { mapper: asyncMapper }).populate({ data: record, readOnlyFields: { agencyName: true } });
 
                 expect(populated.readOnlyFields).toEqual({ agencyName: true });
             });
 
             it("stay remembered when a later populate locks others, which are remembered beside them", () => {
-                const first = withChanges(form, { mapper: syncMapper }).populate({ data: {} as never, readOnlyFields: { agencyName: true } as never }) as WorkflowForm;
-                const second = first.populate({ data: {} as never, readOnlyFields: { courtName: true } as never }) as WorkflowForm;
+                const first = withChanges(form, { mapper: syncMapper }).populate({ data: record, readOnlyFields: { agencyName: true } }) as WorkflowForm;
+                const second = first.populate({ data: record, readOnlyFields: { courtName: true } }) as WorkflowForm;
 
                 expect(second.readOnlyFields).toEqual({ agencyName: true, courtName: true });
             });
 
             it("stay remembered when a later populate locks nothing", () => {
-                const first = withChanges(form, { mapper: syncMapper }).populate({ data: {} as never, readOnlyFields: { agencyName: true } as never }) as WorkflowForm;
+                const first = withChanges(form, { mapper: syncMapper }).populate({ data: record, readOnlyFields: { agencyName: true } }) as WorkflowForm;
 
-                expect((first.populate({ data: {} as never }) as WorkflowForm).readOnlyFields).toEqual({ agencyName: true });
+                expect((first.populate({ data: record }) as WorkflowForm).readOnlyFields).toEqual({ agencyName: true });
             });
 
             it("are not made up when the data locks none", () => {
-                const populated = withChanges(form, { mapper: syncMapper }).populate({ data: {} as never }) as WorkflowForm;
+                const populated = withChanges(form, { mapper: syncMapper }).populate({ data: record }) as WorkflowForm;
 
                 expect(populated.readOnlyFields).toBeUndefined();
             });
@@ -169,7 +173,7 @@ describe("FormModel workflow", () => {
             it("are remembered by the form that was populated and not the one it was called on", () => {
                 const mapped = withChanges(form, { mapper: syncMapper });
 
-                mapped.populate({ data: {} as never, readOnlyFields: { agencyName: true } as never });
+                mapped.populate({ data: record, readOnlyFields: { agencyName: true } });
 
                 expect(mapped.readOnlyFields).toBeUndefined();
             });
