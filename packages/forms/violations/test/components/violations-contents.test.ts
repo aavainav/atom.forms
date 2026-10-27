@@ -8,6 +8,7 @@ import { ControllerManager, ControllerManagerContext, FormModel } from "@forms/c
 import { ViolationsContents } from "../../src/components/violations-contents";
 import { IViolation } from "../../src/models/violation";
 import { IViolationService } from "../../src/services";
+import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { createBinding, createFakeForm } from "../fixtures/fake-form";
 
 const violations: ReadonlyArray<IViolation> = [
@@ -32,7 +33,7 @@ function mountLoading(form: FormModel<any>, controllers: ControllerManager = new
     const services = fakeServices([
         [IViolationService, { getBinding: () => hasBinding ? createBinding(apply) : undefined, getViolations }]
     ]);
-    const { container } = mount(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ViolationsContents, { catalogItem: {} as never, onClose, onError }))));
+    const { container } = mount(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ViolationsContents, { catalogItem: fakeCatalogItem(), onClose, onError }))));
 
     const settle = async (answer: () => void): Promise<void> => { await act(async () => { answer(); await Promise.resolve(); await Promise.resolve(); }); };
 

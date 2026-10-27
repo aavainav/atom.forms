@@ -1,19 +1,27 @@
 import { act, createElement } from "react";
 import { Root } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
-import { fake } from "@common/testing";
-import { IModuleConfigurator, IModuleInitializer, ServiceMap } from "@shrub/core";
+import { fake, fakeConfigurator } from "@common/testing";
+import { IModuleInitializer, ServiceMap } from "@shrub/core";
 
 import { IReactConfiguration, IReactConfiguration as ReactConfiguration, IReactRootService, IReactRootService as ReactRootService, ReactModule } from "../src/index";
 
-/** Initializes the module against a config that keeps the factory it registers, and gives back the configuration it makes. */
+/** Initializes the module, watching what it asks the initializer for, and gives back the configuration it registers. */
 function initialize(module: ReactModule) {
-    let factory: (() => ReactConfiguration) | undefined;
-    const config = vi.fn((_token: unknown) => ({ register: (make: () => ReactConfiguration) => { factory = make; } }));
+    let configuration: unknown;
+    const config = vi.fn((_type: unknown) => undefined);
+    const initializer: IModuleInitializer = {
+        config: type => {
+            config(type);
+            return { register: make => { configuration = make(fakeConfigurator()); } };
+        },
+        settings: { bindToOptions: () => undefined }
+    };
 
-    module.initialize({ config } as unknown as IModuleInitializer);
+    module.initialize(initializer);
 
-    return { config, configuration: factory!() };
+    // the initializer is one for every configuration, so what it was handed comes back untyped
+    return { config, configuration: configuration as ReactConfiguration };
 }
 
 /** Registers the module's services against a registration that keeps the root service it is given. */
@@ -35,7 +43,7 @@ function addRootElement(): HTMLElement {
 
 /** Runs the module's configure step, with what its dependencies configure done through `next`. */
 async function configure(module: ReactModule, next: () => Promise<void> = async () => undefined): Promise<void> {
-    await act(async () => { await module.configure({ next } as IModuleConfigurator); });
+    await act(async () => { await module.configure(fakeConfigurator({ next })); });
 }
 
 describe("ReactModule", () => {
@@ -78,7 +86,7 @@ describe("ReactModule", () => {
 
     describe("configuring", () => {
         it("refuses when the page has nowhere to render the app", async () => {
-            await expect(new ReactModule().configure({ next: async () => undefined } as IModuleConfigurator))
+            await expect(new ReactModule().configure(fakeConfigurator()))
                 .rejects.toThrow("An element with the id of 'root' must be defined in order for the react app to render.");
         });
 

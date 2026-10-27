@@ -5,6 +5,7 @@ import { ServicesContext } from "@common/react";
 
 import { DayNightModeOption } from "../../src/components/options/day-night-mode-option";
 import { IThemeService, Theme, ThemeService } from "../../src/services/theme";
+import { fakeCatalogItem } from "../fixtures/catalog-item";
 
 /** Mounts the option over a real theme service, starting in the theme given. */
 function mount(theme: Theme = "light") {
@@ -13,7 +14,7 @@ function mount(theme: Theme = "light") {
 
     const services = fakeServices([[IThemeService, themeService]]);
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services },
-        createElement(DayNightModeOption, { tooltipPlacement: "bottom", catalogItem: {} as never, onError: () => undefined, showModal: () => undefined, title: "Day/night mode" })));
+        createElement(DayNightModeOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: () => undefined, showModal: () => undefined, title: "Day/night mode" })));
 
     return {
         button: () => container.querySelector<HTMLElement>("#day-night-mode-button")!,

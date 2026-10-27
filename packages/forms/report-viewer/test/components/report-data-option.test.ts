@@ -3,13 +3,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { IAuditController } from "@forms/audit";
-import { IModalOptions, ControllerManager, ControllerManagerContext, FormModel } from "@forms/core";
+import { IModalOptions, ControllerManager, ControllerManagerContext } from "@forms/core";
 
 import { ReportDataOption } from "../../src/components/options/report-data-option";
 import { IReportDataTab } from "../../src/components/options/report-data-dialog";
 import { IModalService } from "../../src/services/modal";
 import { INotificationService } from "../../src/services/notification";
 import { IReportBundle, IReportViewerService } from "../../src/services/report-viewer";
+import { fakeCatalogItem } from "../fixtures/catalog-item";
+import { fakeForm } from "../fixtures/fake-form";
 
 const bundle: IReportBundle = {
     audit: [{ at: 1, form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, id: "a-1", isDiagnostic: false, kind: "saved", role: "author" }],
@@ -21,7 +23,7 @@ const bundle: IReportBundle = {
 
 function mount(held: IReportBundle = bundle) {
     const controllers = new ControllerManager();
-    const form = { id: "form-1" } as FormModel<any>;
+    const form = fakeForm();
     controllers.loadForm(form);
 
     const getBundle = vi.fn(() => held);
@@ -32,7 +34,7 @@ function mount(held: IReportBundle = bundle) {
         [INotificationService, { showNotification }],
         [IReportViewerService, { getBundle }]
     ]);
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReportDataOption, { tooltipPlacement: "bottom", catalogItem: {} as never, onError: vi.fn(), showModal: vi.fn(), title: "View report data" }))));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReportDataOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "View report data" }))));
 
     act(() => container.querySelector<HTMLElement>("#report-data-button")!.click());
 

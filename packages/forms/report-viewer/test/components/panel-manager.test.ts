@@ -1,8 +1,9 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fake, fakeServices, mount as mountElement, settle, waitFor } from "@common/testing";
+import { fake, fakeConfigurator, fakeServices, mount as mountElement, settle, waitFor } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { AuditDescriptionService, IAuditDescriptionService } from "@forms/audit";
+import { FormCatalogService } from "@forms/catalog";
 import { ControllerManager, ControllerManagerContext, FormMode, FormModel, FormType, PageModel, ReportRole } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { IViolationSelectorService, IViolationService, ViolationSelectorService } from "@forms/violations";
@@ -17,6 +18,7 @@ import { IPresetSelectorService, PresetSelectorService } from "../../src/service
 import { IReportViewerDataManager, IReportViewerOptionRegistrationService, IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
 import { IReviewService, ReviewService } from "../../src/services/review";
 import { IValidationService, ValidationService } from "../../src/services/validation";
+import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { issue, IFakePage } from "../fixtures/validation-issues";
 import { fakeForm } from "../fixtures/fake-form";
 
@@ -65,7 +67,7 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
     const validationService = new ValidationService();
     const violationSelector = new ViolationSelectorService();
     const readPresets = vi.fn(async () => []);
-    const reportViewerService = new ReportViewerService({} as never, new WorkflowService());
+    const reportViewerService = new ReportViewerService(new FormCatalogService(), new WorkflowService());
     const services = fakeServices([
         [IAuditDescriptionService, new AuditDescriptionService()],
         [IModalService, { showConfirmModal: vi.fn(), showModal: vi.fn() }],
@@ -79,10 +81,10 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
         [IViolationService, { getBinding: () => undefined, getViolations: async () => [] }]
     ]);
     // the options register before configure awaits the host, so they are in place without waiting on it
-    void new ReportViewerModule().configure({ next: async () => { }, services } as never);
+    void new ReportViewerModule().configure(fakeConfigurator({ services }));
     const manager = dataManager && { ...dataManager, readPresets: dataManager.readPresets && readPresets } as IReportViewerDataManager<any>;
 
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PanelManager, { catalogItem: {} as never, dataManager: manager, onError: vi.fn() }))));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PanelManager, { catalogItem: fakeCatalogItem(), dataManager: manager, onError: vi.fn() }))));
 
     const panels = (): NodeListOf<HTMLElement> => container.querySelectorAll<HTMLElement>(".offcanvas");
     const panel = (): HTMLElement => panels()[0];

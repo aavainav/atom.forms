@@ -10,6 +10,7 @@ import { NewFormOption } from "../../src/components/options/new-form-option";
 import { IModalService } from "../../src/services/modal";
 import { INotificationService } from "../../src/services/notification";
 import { IReportTemplate, IReportViewerDataManager, IReportViewerService } from "../../src/services/report-viewer";
+import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
 
 /** A form with the given id, dirtiness, revision and variants, whose next revision is the same form one on. */
@@ -57,7 +58,7 @@ function mount(options: IMountOptions = {}) {
         [IReportViewerService, { canSaveForm: () => canSave, loadForm, openForm, save }]
     ]);
     const dataManager: IReportViewerDataManager<any> = { read: async () => undefined, ...(readTemplates ? { readTemplates } : {}) };
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(NewFormOption, { tooltipPlacement: "bottom", catalogItem: { name: "Fake Form", version: "1.0" } as never, dataManager, onError: vi.fn(), showModal: vi.fn(), title: "Start a new form" }))));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(NewFormOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), dataManager, onError: vi.fn(), showModal: vi.fn(), title: "Start a new form" }))));
 
     const click = async (): Promise<void> => { await act(async () => { container.querySelector<HTMLElement>("#new-form-button")!.click(); }); };
 

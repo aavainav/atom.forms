@@ -5,13 +5,14 @@ import { ControllerManager, ControllerManagerContext } from "@forms/core";
 
 import { AuditOption } from "../../src/components/options/audit-option";
 import { IPanelController } from "../../src/controllers/panel-controller";
+import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
 
 describe("AuditOption", () => {
     it("opens the history panel, and closes it again", () => {
         const controllers = new ControllerManager();
         controllers.loadForm(fakeForm());
-        const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(AuditOption, { tooltipPlacement: "bottom", catalogItem: {} as never, onError: vi.fn(), showModal: vi.fn(), title: "History" })));
+        const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(AuditOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "History" })));
         const button = () => container.querySelector<HTMLButtonElement>("#audit-button")!;
 
         act(() => button().click());

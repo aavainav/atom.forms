@@ -8,6 +8,7 @@ import { ControllerManager, ControllerManagerContext, FormModel } from "@forms/c
 import { ViolationsOption } from "../../src/components/violations-option";
 import { IViolationBinding } from "../../src/models/violation-binding";
 import { IViolationSelectorService, IViolationService } from "../../src/services";
+import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { createBinding, createFakeForm } from "../fixtures/fake-form";
 
 function mount(form: FormModel<any>, binding: IViolationBinding | null = createBinding()) {
@@ -20,7 +21,7 @@ function mount(form: FormModel<any>, binding: IViolationBinding | null = createB
         [IViolationService, { getBinding: () => binding ?? undefined }]
     ]);
     let renders = 0;
-    const option = createElement(ViolationsOption, { tooltipPlacement: "bottom", catalogItem: {} as never, title: "Violations" });
+    const option = createElement(ViolationsOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), title: "Violations" });
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(Profiler, { id: "option", onRender: () => { renders += 1; } }, option))));
 
     const button = () => container.querySelector<HTMLButtonElement>("#violations-button")!;

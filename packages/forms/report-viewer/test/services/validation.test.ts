@@ -1,19 +1,22 @@
 import { describe, expect, it, vi } from "vitest";
-import { IControllerManager, IRuleIssue, FormLayout, RuleIssueCollection } from "@forms/core";
+import { ILayoutController, IRuleIssue, ControllerManager, FormLayout, RuleIssueCollection } from "@forms/core";
 
 import { ValidationService } from "../../src/services/validation";
+import { fakeForm } from "../fixtures/fake-form";
 
 const issue = { field: { name: "firstName" }, message: "Required.", section: {}, severity: 0 } as IRuleIssue;
 
-/** Controllers that answer only what validating asks of them, with the rules finding the given issues, laid out as given. */
+/** Real controllers over a fake form, laid out as given, whose rules find the given issues and whose form updates are watched rather than made. */
 function fakeControllers(issues: RuleIssueCollection, layout: FormLayout = "paper") {
-    const validate = vi.fn();
-    const update = vi.fn();
-    const controllers = {
-        getFormController: () => ({ update }),
-        getController: () => ({ layout }),
-        getRulesController: () => ({ getIssueCollection: () => issues, validate })
-    } as unknown as IControllerManager;
+    const controllers = new ControllerManager();
+    controllers.loadForm(fakeForm());
+    // only read, since a real switch to the wizard builds its steps from pages a fake form has not got
+    vi.spyOn(controllers.getController<ILayoutController>(ILayoutController), "layout", "get").mockReturnValue(layout);
+
+    const rules = controllers.getRulesController();
+    const validate = vi.spyOn(rules, "validate").mockImplementation(() => undefined);
+    vi.spyOn(rules, "getIssueCollection").mockReturnValue(issues);
+    const update = vi.spyOn(controllers.getFormController(), "update").mockImplementation(() => undefined);
 
     return { controllers, update, validate };
 }
@@ -82,8 +85,9 @@ describe("ValidationService", () => {
 
             new ValidationService().validate(controllers);
 
-            const form = { validate: vi.fn(() => "validated") };
-            expect(update.mock.calls[0][0].update(form)).toBe("validated");
+            const validated = fakeForm();
+            const form = fakeForm({ validate: vi.fn(() => validated) });
+            expect(update.mock.calls[0][0].update(form)).toBe(validated);
             expect(form.validate).toHaveBeenCalledWith(issues);
         });
     });

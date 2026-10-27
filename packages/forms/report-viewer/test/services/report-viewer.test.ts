@@ -7,6 +7,7 @@ import { IReviewComment, IReviewController } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
 import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ISessionSnapshot, ISessionSnapshotStore, IWriteResult, ReportNotKeptError, ReportViewerService, WriteError } from "../../src/services/report-viewer";
+import { fakeForm } from "../fixtures/fake-form";
 import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
 // plain JSON in place of the cipher, which @common/crypto tests on its own and jsdom can't run
@@ -48,7 +49,7 @@ function fakeCatalogItem(): IFormCatalogItem {
         description: "",
         type: "none",
         version: "1.0",
-        load: async () => ({ ctor: FakeFormModel, schema: FakeSchema, component: (() => null) as never })
+        load: async () => ({ ctor: FakeFormModel, schema: FakeSchema, component: () => null })
     };
 }
 
@@ -62,7 +63,7 @@ function fakeMapper(): ReturnType<typeof vi.fn> {
 /** A controller manager over a fake form, which is all the audit and review controllers the bundle is gathered from need. */
 function fakeControllers(): ControllerManager {
     const controllers = new ControllerManager();
-    controllers.loadForm({ id: "form-1", mode: "editable", name: "Fake", status: "draft", version: "1.0" } as FormModel<any>);
+    controllers.loadForm(fakeForm({ name: "Fake" }));
 
     return controllers;
 }

@@ -7,6 +7,7 @@ import { ILayoutController, ControllerManager, ControllerManagerContext, FormLay
 import { ValidateOption } from "../../src/components/options/validate-option";
 import { INotificationService } from "../../src/services/notification";
 import { IValidationService } from "../../src/services/validation";
+import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
 
 const issue = { field: { name: "firstName" }, message: "Required.", section: {}, severity: 0 } as IRuleIssue;
@@ -23,7 +24,7 @@ function mount(issues: RuleIssueCollection, layout: FormLayout = "paper") {
         [INotificationService, { showNotification }],
         [IValidationService, { validate }]
     ]);
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ValidateOption, { tooltipPlacement: "bottom", catalogItem: {} as never, onError: vi.fn(), showModal: vi.fn(), title: "Validate" }))));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ValidateOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "Validate" }))));
 
     act(() => container.querySelector<HTMLElement>("#validate-button")!.click());
 

@@ -1,11 +1,8 @@
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { mount as mountElement } from "@common/testing";
-import { EventEmitter } from "@common/event-emitter";
-import { IControllerManager, IPageBinding, ControllerManagerContext } from "@forms/core";
 
 import CollisionPage from "../../../src/components/collision-page/collision-page";
-import { CollisionPageModel } from "../../../src/models/collision-page/collision-page";
+import { collisionPage, mountPage } from "../../fixtures/section";
 
 // sections are replaced with named markers to check the composition
 function marker(name: string) {
@@ -27,43 +24,9 @@ vi.mock("../../../src/components/collision-page/work-zone-section", () => ({ Wor
 vi.mock("../../../src/components/collision-page/witness-section", () => ({ WitnessSection: marker("witness") }));
 vi.mock("../../../src/components/collision-page/collision-officer-section", () => ({ CollisionOfficerSection: marker("collision-officer") }));
 
-/** A page binding whose section definitions are just their own names -- enough for the page to ask for a binding per section, since every section itself is mocked away and never looks at what it is handed. */
-function fakeBinding(): IPageBinding<CollisionPageModel> {
-    const page = {
-        headerSection: "headerSection",
-        collisionSection: "collisionSection",
-        routeSection: "routeSection",
-        baseIntersectionSection: "baseIntersectionSection",
-        secondIntersectionSection: "secondIntersectionSection",
-        coordinatesSection: "coordinatesSection",
-        trafficwaySection: "trafficwaySection",
-        barrierSection: "barrierSection",
-        conditionsSection: "conditionsSection",
-        harmfulEventSection: "harmfulEventSection",
-        junctionSection: "junctionSection",
-        workZoneSection: "workZoneSection",
-        witnessSection: "witnessSection",
-        collisionOfficerSection: "collisionOfficerSection"
-    } as unknown as CollisionPageModel;
-
-    return {
-        mode: "editable",
-        onChanged: new EventEmitter<void>("fake-binding:changed").event,
-        pageDefinition: {} as IPageBinding<CollisionPageModel>["pageDefinition"],
-        pageId: "page-1",
-        find: () => page,
-        get: () => page,
-        getSection: (definition: unknown) => ({ sectionDefinition: definition }) as any,
-        getSectionCollection: (definition: unknown) => ({ sectionDefinition: definition }) as any,
-        isSectionLocked: () => false,
-        update: () => undefined
-    };
-}
-
-function mount(): HTMLElement {
-    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: {} as IControllerManager }, createElement(CollisionPage, { binding: fakeBinding() })));
-
-    return container;
+/** Draws the page over a real form; every section is mocked away, so only the page's own layout is drawn. */
+async function mount(): Promise<HTMLElement> {
+    return (await mountPage(collisionPage, CollisionPage)).container;
 }
 
 function findMarker(container: HTMLElement, name: string): HTMLElement {
@@ -71,15 +34,15 @@ function findMarker(container: HTMLElement, name: string): HTMLElement {
 }
 
 describe("CollisionPage", () => {
-    it("renders every section", () => {
-        const container = mount();
+    it("renders every section", async () => {
+        const container = await mount();
 
         ["header", "collision", "route", "base-intersection", "second-intersection", "coordinates", "trafficway", "barrier", "conditions", "harmful-event", "junction", "work-zone", "witness", "collision-officer"]
             .forEach(name => expect(findMarker(container, name)).not.toBeNull());
     });
 
-    it("groups the route, both intersections, and the GPS coordinates into one row, side by side", () => {
-        const container = mount();
+    it("groups the route, both intersections, and the GPS coordinates into one row, side by side", async () => {
+        const container = await mount();
         const row = findMarker(container, "route").closest(".f-form-stackpanel.flex-row");
 
         expect(row).not.toBeNull();
@@ -88,8 +51,8 @@ describe("CollisionPage", () => {
         expect(row!.contains(findMarker(container, "coordinates"))).toBe(true);
     });
 
-    it("keeps the collision section out of that row, too wide to fit beside the route and coordinates without narrowing its fields", () => {
-        const container = mount();
+    it("keeps the collision section out of that row, too wide to fit beside the route and coordinates without narrowing its fields", async () => {
+        const container = await mount();
         const row = findMarker(container, "route").closest(".f-form-stackpanel.flex-row")!;
 
         expect(row.contains(findMarker(container, "collision"))).toBe(false);

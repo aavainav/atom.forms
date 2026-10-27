@@ -2,16 +2,22 @@
 import { act, createElement, Profiler } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { EventEmitter } from "@common/event-emitter";
-import { mount as mountElement } from "@common/testing";
+import { fake, mount as mountElement } from "@common/testing";
 
 import FDropzone from "../../src/components/dropzone/dropzone";
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { IDragAndDropController } from "../../src/controllers/drag-and-drop-controller";
 import { IPageBinding } from "../../src/controllers/form-controller";
+import { FieldModel, TValueType } from "../../src/models/field";
 import { FormMode } from "../../src/models/form";
+import { PageModel } from "../../src/models/page";
 import { PageDefinition } from "../../src/models/page-definition";
 import { IDraggableItem } from "../../src/models/import/draggable-item";
 import { Dropzone } from "../../src/models/import/dropzone";
+import { IImportablePerson } from "../../src/models/import/importable-person";
+import { SectionModel } from "../../src/models/section";
+import { SectionDefinition } from "../../src/models/section-definition";
+import { withChanges } from "../../src/utils/clone";
 
 const person: IDraggableItem = { id: "person-1", type: "person", data: { firstName: "Dana", lastName: "Reyes" } };
 const vehicle: IDraggableItem = { id: "vehicle-1", type: "vehicle", data: { make: "Ford" } as never };
@@ -23,20 +29,36 @@ interface IZoneOptions {
     readonly mode?: FormMode;
 }
 
-/** The section the fake zone sits on, titled as a section is when its schema names no title. */
-const violatorSection = { title: "Violator Section" };
+/** The section the zone sits on, titled as a section is when its schema names no title. */
+const violatorSection = fake<SectionModel>(SectionModel, { definition: fake<SectionDefinition>(SectionDefinition, { title: "Violator Section" }) });
 
-/** A dropzone for people, which answers a drop with what it was dropped so a test can see it, and holds whom it is told. */
-function personDropzone(current?: string): Dropzone {
-    return {
-        type: "person",
-        describe: (fields: { name?: string }) => fields.name,
-        getCurrentFields: () => ({ name: current }),
-        getFields: () => ({}),
-        getIsOccupied: () => current !== undefined,
-        getSection: () => ({ getDefinition: () => violatorSection }),
-        onDrop: (data: { firstName?: string; lastName?: string }) => ({ dropped: data, describe: () => `${data.firstName} ${data.lastName}`, getFields: () => ({}) })
-    } as unknown as Dropzone;
+/** A dropzone for people on the real class, which holds whom it is told and answers a drop with one holding what was dropped, so a test can see it. */
+class PersonTestDropzone extends Dropzone<IImportablePerson> {
+    public readonly dropped?: IImportablePerson;
+    public readonly type = "person";
+    private readonly current?: string;
+
+    constructor(current?: string) {
+        super(fake<PageModel>(PageModel), violatorSection, {});
+        this.current = current;
+    }
+
+    public describe(): string | undefined {
+        return this.dropped ? `${this.dropped.firstName} ${this.dropped.lastName}` : this.current;
+    }
+
+    // the zone holds no fields of its own; whom it holds is what it was told
+    public getCurrentFields(): Record<string, FieldModel<TValueType> | undefined> {
+        return {};
+    }
+
+    public getIsOccupied(): boolean {
+        return this.current !== undefined;
+    }
+
+    public onDrop(data: IImportablePerson): this {
+        return withChanges(this, { dropped: data });
+    }
 }
 
 /** The form under the zone, as a test changes it: its mode, and whether the zone's section is locked. */
@@ -52,7 +74,7 @@ function pageBinding(state: IPageState, changed: EventEmitter<void>): IPageBindi
             return state.mode;
         },
         onChanged: changed.event,
-        pageDefinition: {} as PageDefinition,
+        pageDefinition: fake<PageDefinition>(PageDefinition),
         pageId: "page-1",
         find: vi.fn(),
         get: vi.fn(),
@@ -68,7 +90,7 @@ function mount(onDrop?: (dropzone: Dropzone) => void | Promise<void>, options: I
     const state: IPageState = { isLocked: options.isLocked ?? false, mode: options.mode ?? "editable" };
     const changed = new EventEmitter<void>("fake-page:changed");
     let renders = 0;
-    const zone = createElement(FDropzone, { binding: pageBinding(state, changed), controller, dropzone: personDropzone(options.current), title, onDrop }, createElement("span", undefined, "Violator"));
+    const zone = createElement(FDropzone, { binding: pageBinding(state, changed), controller, dropzone: new PersonTestDropzone(options.current), title, onDrop }, createElement("span", undefined, "Violator"));
     const { container, unmount } = mountElement(createElement(Profiler, { id: "zone", onRender: () => { renders += 1; } }, zone));
 
     /** Changes the form under the zone, as a mode change or a workflow lock does, without its page redrawing it. */

@@ -1,6 +1,16 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { FormModel, Schema } from "@forms/core";
 
-import { IFormCatalogItem, FormCatalogService } from "../../src/services/form-catalog";
+import { IFormCatalogItem, ILoadedFormCatalogItem, FormCatalogService } from "../../src/services/form-catalog";
+
+/** A form class of its own, since a form class backs exactly one definition. */
+class CatalogTestForm extends FormModel<any> { }
+
+/** A schema that builds nothing; the catalog never constructs one. */
+class CatalogTestSchema extends Schema { }
+
+/** What loading a catalog item resolves to; the catalog only hands it on. */
+const loaded: ILoadedFormCatalogItem = { component: () => null, ctor: CatalogTestForm, schema: CatalogTestSchema };
 
 /** A catalog item is only ever stored and handed back before `get` resolves it, so a fake `load` that's never meant to run is enough. */
 function item(name: string, version: string, description: string = name): IFormCatalogItem {
@@ -9,7 +19,7 @@ function item(name: string, version: string, description: string = name): IFormC
         description,
         type: "none",
         version,
-        load: () => Promise.resolve({ ctor: class { } as never, schema: class { } as never, component: null as never })
+        load: () => Promise.resolve(loaded)
     };
 }
 
@@ -104,7 +114,7 @@ describe("FormCatalogService", () => {
                 version: "1.0.0",
                 load: () => {
                     loadCount++;
-                    return Promise.resolve({ ctor: class { } as never, schema: class { } as never, component: null as never });
+                    return Promise.resolve(loaded);
                 }
             });
 

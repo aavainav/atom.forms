@@ -2,23 +2,25 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager, ControllerManagerContext, FormModel } from "@forms/core";
+import { ControllerManager, ControllerManagerContext } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 
 import { ReviewOption } from "../../src/components/options/review-option";
 import { IReviewService, ReviewService } from "../../src/services/review";
+import { fakeCatalogItem } from "../fixtures/catalog-item";
+import { fakeForm } from "../fixtures/fake-form";
 
 const held: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "held-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
 
 function mount() {
     const controllers = new ControllerManager();
-    controllers.loadForm({ id: "form-1", mode: "reviewable" } as FormModel<any>);
+    controllers.loadForm(fakeForm({ mode: "reviewable" }));
 
     const reviewService = new ReviewService();
     const services = fakeServices([[IReviewService, reviewService]]);
     const { container } = mountElement(createElement(ServicesContext.Provider, {
         value: services
-    }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReviewOption, { tooltipPlacement: "bottom", catalogItem: {} as never, onError: vi.fn(), showModal: vi.fn(), title: "Review comments" }))));
+    }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReviewOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "Review comments" }))));
 
     return { container, review: controllers.getController<IReviewController>(IReviewController), reviewService };
 }

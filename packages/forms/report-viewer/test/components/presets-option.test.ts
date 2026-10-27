@@ -5,11 +5,12 @@ import { ServicesContext } from "@common/react";
 
 import { PresetsOption } from "../../src/components/options/presets-option";
 import { IPresetSelectorService } from "../../src/services/preset-selector";
+import { fakeCatalogItem } from "../fixtures/catalog-item";
 
 function mount() {
     const openSelector = vi.fn();
     const services = fakeServices([[IPresetSelectorService, { openSelector }]]);
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(PresetsOption, { tooltipPlacement: "bottom", catalogItem: {} as never, onError: vi.fn(), showModal: vi.fn(), title: "Apply a preset" })));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(PresetsOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "Apply a preset" })));
 
     return { button: container.querySelector<HTMLElement>("#presets-button")!, openSelector };
 }

@@ -1,13 +1,23 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fake } from "@common/testing";
 
 import { IResolvedFormCatalogItem } from "@forms/catalog";
-import { IControllerManager, FormMode, FormModel } from "@forms/core";
+import { IControllerManager, IPrintController, ControllerManager, DefinitionFactory, FormMode, FormModel, PageModel, Schema } from "@forms/core";
 import { IPrintProfile } from "../../src/models/print-profile";
 import { allPagesProfileId, PrintService } from "../../src/services/print";
 
-/** The service reads only `getChildDefinitions()` and the name off a catalog item, so a fake with those will do. */
+class PrintTestPage extends PageModel { }
+
+/** A schema that builds nothing; the service never constructs one. */
+class PrintTestSchema extends Schema { }
+
+/** A resolved catalog item whose form carries a page of each name given; the service reads only the name and the form's page definitions. */
 function catalogItem(name: string, ...pageNames: Array<string>): IResolvedFormCatalogItem {
-    const pageDefinitions = pageNames.map(pageName => ({ name: pageName } as never));
+    // a form class for each item, since a form class backs exactly one definition
+    class PrintTestForm extends FormModel<any> { }
+
+    const form = DefinitionFactory.form(name, PrintTestForm, new PrintTestSchema());
+    pageNames.forEach(pageName => DefinitionFactory.page(pageName, form, PrintTestPage));
 
     return {
         name,
@@ -15,9 +25,9 @@ function catalogItem(name: string, ...pageNames: Array<string>): IResolvedFormCa
         type: "none",
         version: "1.0.0",
         load: () => Promise.reject(new Error("not expected to be called on an already-resolved item")),
-        ctor: class { getChildDefinitions() { return pageDefinitions; } } as never,
-        schema: class { } as never,
-        component: null as never
+        ctor: PrintTestForm,
+        schema: PrintTestSchema,
+        component: () => null
     };
 }
 
@@ -25,26 +35,29 @@ function profile(id: string, pages: Array<string>, overrides: Partial<IPrintProf
     return { id, name: id, pages, ...overrides };
 }
 
-/** Stands in for a form: only `mode`/`setMode` matter here, since the service reads and switches nothing else. */
+/** Stands in for a form: the service reads and switches only `mode`, and the controllers know a form by its `id`. */
 function fakeForm(mode: FormMode): FormModel<any> {
-    return { mode, setMode: (next: FormMode) => fakeForm(next) } as FormModel<any>;
+    return fake<FormModel<any>>(FormModel, {
+        id: "form-1",
+        mode,
+        setMode: (next: FormMode) => fakeForm(next),
+        // a fake holds no hints, so hinting leaves it as it is
+        hintFields(this: FormModel<any>) {
+            return this;
+        }
+    });
 }
 
-/** A controllers manager whose form and print controllers are plain, inspectable fakes. */
+/** Real controllers over a fake form, with the print controller's `begin` and `end` watched. */
 function controllersFake(mode: FormMode) {
-    const formController = {
-        form: fakeForm(mode),
-        setForm(this: { form: FormModel<any> }, form: FormModel<any>) { this.form = form; }
-    };
+    const controllers = new ControllerManager();
+    controllers.loadForm(fakeForm(mode));
 
-    const printController = { begin: vi.fn(), end: vi.fn() };
+    const printController = controllers.getController<IPrintController>(IPrintController);
+    vi.spyOn(printController, "begin");
+    vi.spyOn(printController, "end");
 
-    const controllers = {
-        getFormController: () => formController,
-        getController: () => printController
-    } as unknown as IControllerManager;
-
-    return { controllers, formController, printController };
+    return { controllers, formController: controllers.getFormController(), printController: vi.mocked(printController) };
 }
 
 describe("PrintService", () => {

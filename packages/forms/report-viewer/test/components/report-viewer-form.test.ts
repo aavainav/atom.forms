@@ -1,8 +1,9 @@
 import { act, createElement, createRef, StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement, settle, unmountAll } from "@common/testing";
+import { fakeConfigurator, fakeServices, mount as mountElement, settle, unmountAll } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { IAuditController, IAuditDescriptionService, IAuditService, AuditDescriptionService, AuditRecord, AuditService } from "@forms/audit";
+import { FormCatalogService } from "@forms/catalog";
 import { IActor, IDictationController, IDragAndDropController, IExternalEditorController, ILayoutController, IMigrationResult, ISpeechRecognizer, IUserPreferences, ControllerManager, FormLayout, FormController, FormMode, FormModel, FormStatus, ReportRole } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { IViolationSelectorService, ViolationSelectorService } from "@forms/violations";
@@ -19,6 +20,7 @@ import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportVie
 import { IReviewService, ReviewService } from "../../src/services/review";
 import { DictationService, IDictationService } from "../../src/services/dictation";
 import { IValidationService, ValidationService } from "../../src/services/validation";
+import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { PlateNumberMigration } from "../fixtures/edition-forms";
 import { fakeForm } from "../fixtures/fake-form";
 import { fakeRecognizer } from "../fixtures/fake-recognizer";
@@ -78,7 +80,7 @@ interface IMountOptions {
 function mount(options: IMountOptions = {}) {
     const { mode = "editable" } = options;
     const controllers = new ControllerManager();
-    const reportViewerService = new ReportViewerService({} as never, new WorkflowService());
+    const reportViewerService = new ReportViewerService(new FormCatalogService(), new WorkflowService());
 
     if (options.option) {
         reportViewerService.registerOption(options.option);
@@ -113,14 +115,14 @@ function mount(options: IMountOptions = {}) {
 
     if (options.hasBuiltInOptions) {
         // the options register before configure awaits the host, so they are in place without waiting on it
-        void new ReportViewerModule().configure({ next: async () => { }, services } as never);
+        void new ReportViewerModule().configure(fakeConfigurator({ services }));
     }
 
     const ref = createRef<IReportViewerComponent>();
 
     const initialForm = (audit = options.audit, comments = options.comments): IInitialForm => ({
         audit,
-        catalogItem: { name: "Fake Form", version: "1.0" } as never,
+        catalogItem: fakeCatalogItem(),
         comments,
         form: viewerForm("editable", options.status, options.violationListId, options.isSaved ? 1 : undefined),
         migration: options.migration,

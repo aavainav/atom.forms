@@ -4,6 +4,7 @@ import { mount as mountElement } from "@common/testing";
 import { IDictationController, ControllerManager, ControllerManagerContext } from "@forms/core";
 
 import { DictationOption } from "../../src/components/options/dictation-option";
+import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
 import { fakeRecognizer } from "../fixtures/fake-recognizer";
 
@@ -14,7 +15,7 @@ function mount() {
     const fake = fakeRecognizer();
     controllers.getController<IDictationController>(IDictationController).setRecognizer(fake.recognizer);
 
-    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(DictationOption, { tooltipPlacement: "bottom", catalogItem: {} as never, onError: vi.fn(), showModal: vi.fn(), title: "Dictate" })));
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(DictationOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "Dictate" })));
     const button = () => container.querySelector<HTMLButtonElement>("#dictation-button")!;
 
     return { button, controllers, fake };
