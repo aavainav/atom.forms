@@ -49,10 +49,11 @@ function mount(options: IMountOptions = {}) {
     const showConfirmModal = vi.fn();
     const showModal = vi.fn();
     const showSaveChangesModal = vi.fn();
+    const clearNotifications = vi.fn();
     const showNotification = vi.fn();
     const services = fakeServices([
         [IModalService, { showConfirmModal, showModal, showSaveChangesModal }],
-        [INotificationService, { showNotification }],
+        [INotificationService, { clearNotifications, showNotification }],
         [IReportViewerService, { canSaveForm: () => canSave, loadForm, openForm, save }]
     ]);
     const dataManager: IReportViewerDataManager<any> = { read: async () => undefined, ...(readTemplates ? { readTemplates } : {}) };
@@ -68,7 +69,7 @@ function mount(options: IMountOptions = {}) {
         return { cancel: () => press("Cancel"), choose: (template?: string, variant?: string) => options.contentProps.onChange({ template, variant }), close: () => act(async () => { await options.close.invoke(); }), contentProps: options.contentProps, start: () => press("Start"), title: options.title };
     };
 
-    return { click, controllers, dataManager, loaded, loadForm, picker, openForm, save, showConfirmModal, showModal, showNotification, showSaveChangesModal };
+    return { clearNotifications, click, controllers, dataManager, loaded, loadForm, picker, openForm, save, showConfirmModal, showModal, showNotification, showSaveChangesModal };
 }
 
 describe("NewFormOption", () => {
@@ -101,14 +102,25 @@ describe("NewFormOption", () => {
             expect(openForm).toHaveBeenCalledWith(controllers, loaded);
         });
 
+        /** "3 validation issue(s) found." was of the last report, not the blank one started in its place. */
+        it("takes down the notifications once the new form is in place", async () => {
+            const { clearNotifications, click, openForm } = mount();
+
+            await click();
+
+            expect(clearNotifications).toHaveBeenCalledTimes(1);
+            expect(openForm.mock.invocationCallOrder[0]).toBeLessThan(clearNotifications.mock.invocationCallOrder[0]);
+        });
+
         it("says why, and puts nothing in place, when the new form could not be started", async () => {
-            const { click, loadForm, openForm, showNotification } = mount();
+            const { clearNotifications, click, loadForm, openForm, showNotification } = mount();
             loadForm.mockRejectedValue(new Error("No such form."));
 
             await click();
 
             expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "No such form." });
             expect(openForm).not.toHaveBeenCalled();
+            expect(clearNotifications).not.toHaveBeenCalled();
         });
 
         it("says why when the new form could not be put in place", async () => {

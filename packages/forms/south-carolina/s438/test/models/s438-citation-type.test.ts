@@ -1,16 +1,20 @@
-import { describe, expect, it } from "vitest";
-import { formatUsDate } from "@forms/core";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FrontPageModel } from "../../src/models/front-page/front-page";
 import { TrialPageModel } from "../../src/models/trial-page/trial-page";
 import { createForm, createTrialForm } from "../fixtures/form";
 
-/** Today, as the citation's date boxes carry it. */
-function today(): string {
-    return formatUsDate(new Date());
-}
-
 describe("the S438 citation type", () => {
+    // the clock is pinned, so a run crossing midnight compares against the day the form was stamped
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date(2026, 5, 15, 9, 30));
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     it("offers Court and Trial as its blank forms, with Court the default", async () => {
         const form = await createForm();
 
@@ -47,9 +51,9 @@ describe("the S438 citation type", () => {
         expect(form.getCitationType()).toBe("trial");
         expect(form.getFrontPageCollection().pages).toHaveLength(0);
         expect(form.getTrialPageCollection().pages).toHaveLength(1);
-        expect(violation.getDateOfViolation().getValue()).toBe(today());
+        expect(violation.getDateOfViolation().getValue()).toBe("06/15/2026");
         expect(violation.getDateOfViolation().getIsEnabled()).toBe(false);
-        expect(violation.getTimeOfViolation().getValue()).not.toBe("");
+        expect(violation.getTimeOfViolation().getValue()).toBe("0930");
     });
 
     it("drops every front page, however many it had, and can go back to court", async () => {
@@ -60,7 +64,7 @@ describe("the S438 citation type", () => {
 
         expect(court.getFrontPageCollection().pages).toHaveLength(1);
         expect(court.getTrialPageCollection().pages).toHaveLength(0);
-        expect(court.getFrontPageCollection().getFirstPage<FrontPageModel>().getViolationSection().getDateOfViolation().getValue()).toBe(today());
+        expect(court.getFrontPageCollection().getFirstPage<FrontPageModel>().getViolationSection().getDateOfViolation().getValue()).toBe("06/15/2026");
     });
 
     it("keeps the pages it has when set to the copy it is already on", async () => {

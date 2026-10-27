@@ -71,8 +71,12 @@ export function defineFormsConfig(options: IFormsTestOptions = {}) {
             // environment is built once per worker rather than once per file -- which was over half of the time these
             // suites took, jsdom being far dearer to build than any test is to run
             pool: "vmThreads",
+            // a spy one test puts in place is taken out before the next
+            restoreMocks: true,
             // tells React it is under test, and takes down whatever a test mounted once it ends
-            setupFiles: [fileURLToPath(new URL("../common/testing/src/setup.ts", formsRoot))]
+            setupFiles: [fileURLToPath(new URL("../common/testing/src/setup.ts", formsRoot))],
+            // as is a global one test stubs
+            unstubGlobals: true
         }
     });
 }

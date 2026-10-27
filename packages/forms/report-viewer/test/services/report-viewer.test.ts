@@ -87,10 +87,6 @@ describe("ReportViewerService", () => {
 
     describe("loadForm", () => {
         describe("the numbers the host gives", () => {
-            afterEach(() => {
-                vi.restoreAllMocks();
-            });
-
             /** The fake form has no pages, so the form's own `assignNumbers` stands in for one with a box the host numbers. */
             function numbering(assignNumber: IReportViewerDataManager<any>["assignNumber"]) {
                 const spy = vi.spyOn(FormModel.prototype, "assignNumbers").mockImplementation(async function (this: FormModel<any>, assign) {
@@ -324,32 +320,22 @@ describe("ReportViewerService", () => {
             const applyVariant = vi.spyOn(FakeFormModel.prototype, "applyVariant").mockImplementation(async function (this: FakeFormModel) { order.push("variant"); return this; });
             const service = createService(catalogItem);
 
-            try {
-                const initialForm = await service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake") }) }, "new", "speeding", "trial");
+            const initialForm = await service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake") }) }, "new", "speeding", "trial");
 
-                expect(applyVariant).toHaveBeenCalledWith("trial");
-                expect(populate).toHaveBeenCalled();
-                expect(order).toEqual(["variant", "populate"]);
-                expect(initialForm.variant).toBe("trial");
-            }
-            finally {
-                applyVariant.mockRestore();
-            }
+            expect(applyVariant).toHaveBeenCalledWith("trial");
+            expect(populate).toHaveBeenCalled();
+            expect(order).toEqual(["variant", "populate"]);
+            expect(initialForm.variant).toBe("trial");
         });
 
         it("leaves the form as it was built when no variant was asked for", async () => {
             const applyVariant = vi.spyOn(FakeFormModel.prototype, "applyVariant");
             const service = createService(catalogItem);
 
-            try {
-                const initialForm = await service.loadForm({ name: "Fake" }, { read: async () => undefined }, "new");
+            const initialForm = await service.loadForm({ name: "Fake" }, { read: async () => undefined }, "new");
 
-                expect(applyVariant).not.toHaveBeenCalled();
-                expect(initialForm.variant).toBeUndefined();
-            }
-            finally {
-                applyVariant.mockRestore();
-            }
+            expect(applyVariant).not.toHaveBeenCalled();
+            expect(initialForm.variant).toBeUndefined();
         });
     });
 
@@ -577,7 +563,6 @@ describe("ReportViewerService", () => {
 
         afterEach(() => {
             WorkflowFakeForm.mapper = undefined;
-            vi.restoreAllMocks();
         });
 
         /** A report held by real controllers, with the real audit and review watching it, clean as it opens. */

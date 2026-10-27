@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IResolvedFormCatalogItem } from "@forms/catalog";
 import { IControllerManager, FormMode, FormModel } from "@forms/core";
@@ -155,11 +155,6 @@ describe("PrintService", () => {
             beforeEach(() => {
                 vi.spyOn(window, "print").mockImplementation(() => {});
                 vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { callback(0); return 0; });
-            });
-
-            afterEach(() => {
-                vi.restoreAllMocks();
-                vi.unstubAllGlobals();
             });
 
             it.each(["editable", "reviewable"] as const)("is viewable for the duration of the print, when it started out %s", async (mode) => {

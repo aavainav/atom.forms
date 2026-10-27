@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IFormMapper } from "../../src/mapping/form-mapper";
 import { FieldModel, TValueType } from "../../src/models/field";
@@ -72,10 +72,6 @@ describe("FormModel", () => {
     });
 
     describe("numberPages", () => {
-        afterEach(() => {
-            vi.restoreAllMocks();
-        });
-
         /** A form whose pages carry no numbers has nothing to write. */
         it("hands back the same form, numbering nothing", () => {
             expect(form.numberPages()).toBe(form);

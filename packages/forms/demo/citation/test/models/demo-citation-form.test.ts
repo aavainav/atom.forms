@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { citationWorkflow, formatIsoDate, ILayoutController, INavigationController, ControllerManager, FormModel, IActor, IWizardListStep, RuleIssueCollection } from "@forms/core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { citationWorkflow, ILayoutController, INavigationController, ControllerManager, FormModel, IActor, IWizardListStep, RuleIssueCollection } from "@forms/core";
 import { WorkflowService } from "@forms/workflow";
 
 import { DemoCitationFormModel } from "../../src/models/demo-citation-form";
@@ -9,6 +9,10 @@ import { createForm } from "../fixtures/form";
 const officer: IActor = { id: "officer-1", name: "Officer One" };
 
 describe("DemoCitationFormModel", () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     it("starts with one citation page and the notice page", async () => {
         const form = await createForm();
 
@@ -16,12 +20,15 @@ describe("DemoCitationFormModel", () => {
         expect(form.getNoticePage()).toBeDefined();
     });
 
+    /** The clock is pinned, so a run crossing midnight compares against the day the form was stamped. */
     it("stamps today's date on the violation and closes it, and the time, which stays open", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date(2026, 5, 15, 9, 30));
         const charge = (await createForm()).getCitationPages()[0].getChargeSection();
 
-        expect(charge.getViolationDate().getValue()).toBe(formatIsoDate(new Date()));
+        expect(charge.getViolationDate().getValue()).toBe("2026-06-15");
         expect(charge.getViolationDate().getIsEnabled()).toBe(false);
-        expect(charge.getViolationTime().getValue()).toMatch(/^\d{4}$/);
+        expect(charge.getViolationTime().getValue()).toBe("0930");
         expect(charge.getViolationTime().getIsEnabled()).toBe(true);
     });
 

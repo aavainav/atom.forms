@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement, settle } from "@common/testing";
 
 import FWizard from "../../src/components/wizard/wizard";
@@ -50,10 +50,6 @@ async function mount(form?: FormModel<any>) {
         }
     };
 }
-
-afterEach(() => {
-    vi.restoreAllMocks();
-});
 
 describe("FWizard", () => {
     /** jsdom lays nothing out, so where the wizard sits is given: at 70 with the page at its top, then wherever the page has scrolled it. */

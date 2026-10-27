@@ -262,7 +262,6 @@ describe("FPageCollection", () => {
             act(() => controllers.getController(INavigationController).goTo({ pageId: pageIds()[1] }));
 
             expect(strip.scrollLeft).toBe(100);
-            vi.restoreAllMocks();
         });
 
         /** Its widths are given, since jsdom lays nothing out. */

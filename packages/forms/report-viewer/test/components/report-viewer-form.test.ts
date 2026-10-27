@@ -195,7 +195,7 @@ describe("ReportViewerForm", () => {
         });
 
         /** A violation is added by picking it, which the form's own service lays onto its charge pages. */
-        it("opens the violations panel for a wizard list's Add, on a form with a violation list", () => {
+        it("opens the violations panel for a wizard list's Add, on a form with a violation list", async () => {
             const { controllers } = mount({ hasBuiltInOptions: true, violationListId: "sc-s438:violation" });
             const addEntry = controllers.getController(ILayoutController).addEntry!;
 
@@ -204,6 +204,8 @@ describe("ReportViewerForm", () => {
             expect(controllers.getController(IPanelController).open).toBe("violations");
             // closed again before its contents arrive, since they need a violation binding this fake form has not got
             act(() => controllers.getController(IPanelController).close());
+            // they load lazily, and that finishes here, inside act, though the panel has closed
+            await act(async () => { await import("@forms/violations"); });
         });
 
         it("closes that Add once the citation is no longer a draft, as the panel only opens on one", () => {
@@ -223,13 +225,9 @@ describe("ReportViewerForm", () => {
         function mountWatched(migration?: IMigrationResult, isStrict = false) {
             const showNotification = vi.spyOn(NotificationService.prototype, "showNotification");
 
-            try {
-                mount({ isSaved: true, isStrict, migration });
-                return showNotification.mock.calls.map(([notification]) => notification);
-            }
-            finally {
-                showNotification.mockRestore();
-            }
+            mount({ isSaved: true, isStrict, migration });
+
+            return showNotification.mock.calls.map(([notification]) => notification);
         }
 
         it("tells the officer it was moved, and what changed", () => {
@@ -284,14 +282,9 @@ describe("ReportViewerForm", () => {
             const { initialForm, render } = mount({ audit: [loadedRecord], comments: [heldComment] });
             const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-            try {
-                render(initialForm([], []));
+            render(initialForm([], []));
 
-                expect(error.mock.calls.map(([message]) => String(message))).not.toContainEqual(expect.stringContaining("Cannot update a component"));
-            }
-            finally {
-                error.mockRestore();
-            }
+            expect(error.mock.calls.map(([message]) => String(message))).not.toContainEqual(expect.stringContaining("Cannot update a component"));
         });
 
         it("does not write back the comments or the history it loaded", async () => {
@@ -590,7 +583,6 @@ describe("ReportViewerForm", () => {
             await act(async () => { await ref.current!.save(); });
 
             expect(save).toHaveBeenCalledWith(controllers, dataManager);
-            save.mockRestore();
         });
 
         it("rejects, as the service does, when the report cannot be saved", async () => {
@@ -628,15 +620,10 @@ describe("ReportViewerForm", () => {
         act(() => controllers.reportError("These pages are locked"));
 
         expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "These pages are locked" });
-        showNotification.mockRestore();
     });
 
     describe("the numbers the host gives", () => {
         const page = { page: "charge", pageOrdinal: 1 };
-
-        afterEach(() => {
-            vi.restoreAllMocks();
-        });
 
         /** Mounts the viewer over the host's numbering, answering with what it installs on the form controller. */
         function policies(dataManager: Partial<IReportViewerDataManager<any>>) {
@@ -704,10 +691,7 @@ describe("ReportViewerForm", () => {
         function confirmation() {
             const setConfirmDeletePage = vi.spyOn(FormController.prototype, "setConfirmDeletePage");
             mount();
-            const confirm = setConfirmDeletePage.mock.calls.find(call => call[0])![0]!;
-            setConfirmDeletePage.mockRestore();
-
-            return confirm;
+            return setConfirmDeletePage.mock.calls.find(call => call[0])![0]!;
         }
 
         it("asks about the page alone when nothing goes with it", async () => {
@@ -720,7 +704,6 @@ describe("ReportViewerForm", () => {
 
             expect(options.message).toBe("Are you sure you want to delete this page?");
             await expect(answer).resolves.toBe(true);
-            showConfirmModal.mockRestore();
         });
 
         it("names the page linked to it, which goes too", async () => {
@@ -733,7 +716,6 @@ describe("ReportViewerForm", () => {
 
             expect(options).toMatchObject({ message: "This Unit Page and its Person Page will both be deleted.", title: "Delete 2 pages?" });
             await expect(answer).resolves.toBe(false);
-            showConfirmModal.mockRestore();
         });
     });
 
@@ -774,7 +756,6 @@ describe("ReportViewerForm", () => {
 
             expect(options).toMatchObject({ message: "Replace James Whitfield with Dana Price?", title: "Replace the person?" });
             await expect(answer).resolves.toBe(true);
-            showConfirmModal.mockRestore();
         });
 
         it("asks about the record already there when it cannot name both", async () => {
@@ -787,7 +768,6 @@ describe("ReportViewerForm", () => {
 
             expect(options.message).toBe("Replace the vehicle already here?");
             await expect(answer).resolves.toBe(false);
-            showConfirmModal.mockRestore();
         });
 
         it("stops asking once it is gone", async () => {
@@ -798,7 +778,6 @@ describe("ReportViewerForm", () => {
 
             await expect(controllers.getController(IDragAndDropController).confirmReplace({ type: "person" })).resolves.toBe(true);
             expect(showConfirmModal).not.toHaveBeenCalled();
-            showConfirmModal.mockRestore();
         });
     });
 

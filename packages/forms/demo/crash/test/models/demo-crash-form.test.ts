@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { crashWorkflow, formatIsoDate, ControllerManager, FormModel, IActor, RuleIssueCollection } from "@forms/core";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { crashWorkflow, ControllerManager, FormModel, IActor, RuleIssueCollection } from "@forms/core";
 import { WorkflowService } from "@forms/workflow";
 
 import { DemoCrashMapper } from "../../src/mapping/demo-crash-mapper";
@@ -17,6 +17,10 @@ const persons = (form: DemoCrashFormModel) => form.getPersonPages().map(page => 
 const units = (form: DemoCrashFormModel) => form.getUnitPages().map(page => page.getUnitHeaderSection().getUnitNumber().getValue());
 
 describe("DemoCrashFormModel", () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     it("opens a new report with one person linked to one unit, numbered Person 1 in Unit 1", async () => {
         const form = await createForm();
 
@@ -33,11 +37,15 @@ describe("DemoCrashFormModel", () => {
         expect(sections.map(section => section.title)).toEqual(["Report", "Collision", "Conditions", "Officer", "Person Number", "Person", "Passengers", "Unit Number", "Vehicle", "Narrative", "Diagram"]);
     });
 
+    /** The clock is pinned, so a run crossing midnight compares against the day the form was stamped. */
     it("stamps today's date on the collision and closes it, and the time, which stays open", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date(2026, 5, 15, 9, 30));
         const collision = (await createForm()).getCollisionPage().getCollisionSection();
 
-        expect(collision.getDate().getValue()).toBe(formatIsoDate(new Date()));
+        expect(collision.getDate().getValue()).toBe("2026-06-15");
         expect(collision.getDate().getIsEnabled()).toBe(false);
+        expect(collision.getTime().getValue()).toBe("0930");
         expect(collision.getTime().getIsEnabled()).toBe(true);
     });
 

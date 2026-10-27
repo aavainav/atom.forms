@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi, MockInstance } from "vitest";
+import { beforeEach, describe, expect, it, vi, MockInstance } from "vitest";
 import { mount as mountElement, settle, waitFor } from "@common/testing";
 
 import FFieldSelect from "../../src/components/field-select/field-select";
@@ -122,13 +122,9 @@ describe("FFieldSelect", () => {
         });
 
         it("refuses a list of values when it takes only one", () => {
-            const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+            vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-            try {
-                expect(() => mountElement(createElement(FFieldSelect, { options, value: [alpha] }))).toThrow("multiple must be true if value is an array.");
-            } finally {
-                error.mockRestore();
-            }
+            expect(() => mountElement(createElement(FFieldSelect, { options, value: [alpha] }))).toThrow("multiple must be true if value is an array.");
         });
     });
 
@@ -238,10 +234,6 @@ describe("FFieldSelect", () => {
 
         beforeEach(() => {
             consoleError = vi.spyOn(console, "error").mockImplementation(() => undefined);
-        });
-
-        afterEach(() => {
-            consoleError.mockRestore();
         });
 
         it("says it couldn't load, rather than loading for good, and logs why", async () => {

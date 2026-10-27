@@ -568,7 +568,6 @@ describe("FormController", () => {
             expect([persons().length, units().length]).toEqual([2, 2]);
             expect(release).not.toHaveBeenCalled();
             expect(errors).toEqual(["A number could not be assigned to the new page."]);
-            vi.restoreAllMocks();
         });
 
         it("adds the person with a unit, the same way", async () => {
@@ -662,10 +661,9 @@ describe("FormController", () => {
         /** An answer can move the numbers after it, so every change is numbered before it is published. */
         it("numbers the form each update produces, and publishes what that answers", () => {
             const numbered = controller.form.setStatus("issued");
-            const numberPages = vi.spyOn(TestCitationForm.prototype, "numberPages").mockReturnValue(numbered);
+            vi.spyOn(TestCitationForm.prototype, "numberPages").mockReturnValue(numbered);
 
             setFirstName("Dana");
-            numberPages.mockRestore();
 
             expect(controller.form).toBe(numbered);
         });

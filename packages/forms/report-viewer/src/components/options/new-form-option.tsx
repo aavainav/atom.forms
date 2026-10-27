@@ -71,6 +71,8 @@ export const NewFormOption = ({ catalogItem, dataManager, title, tooltipPlacemen
             const loaded = await reportViewerService.loadForm({ name: catalogItem.name, version: catalogItem.version }, dataManager, "new", template, variant);
 
             reportViewerService.openForm(controllers, loaded);
+            // what was said was of the last report
+            notificationService.clearNotifications();
         }
         catch (error) {
             notificationService.showNotification({ type: "danger", message: error instanceof Error ? error.message : "The new form could not be started." });

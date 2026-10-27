@@ -189,6 +189,11 @@ in every file exactly as it did before. **Do not switch it to `isolate: false`**
 module graph and the document between files, which the registries (see [core/](core/)'s Tests section) and any test
 that leaves the DOM dirty would not survive. The five `@common/*` packages carry the same setting in their own configs.
 
+**A spy or a stubbed global is put back before every test** (`restoreMocks` and `unstubGlobals`, in the base config and
+every `@common/*` one), so a test never restores its own `vi.spyOn` or `vi.stubGlobal`. Fake timers are not covered:
+a file that calls `vi.useFakeTimers` switches back in an `afterEach`. A test reading today's date pins the clock
+(`vi.setSystemTime`) rather than comparing against `new Date()`, which a run crossing midnight would fail.
+
 Its default environment is `jsdom`, because importing the `@forms/core` barrel loads `@popperjs/core`, which reads
 `document` as it is imported — and a form package reaches core through the barrel in every file. [core/](core/),
 [value-lists/](value-lists/) and [violations/](violations/) override it to `node`: they import deep source paths and

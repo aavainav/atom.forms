@@ -41,13 +41,9 @@ describe("useServices", () => {
     });
 
     it("throws when it is rendered outside of a provider", () => {
-        const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-        try {
-            expect(() => renderHookIn(() => useServices())).toThrow("useServices must be used within a ServicesProvider");
-        } finally {
-            error.mockRestore();
-        }
+        expect(() => renderHookIn(() => useServices())).toThrow("useServices must be used within a ServicesProvider");
     });
 });
 
@@ -84,12 +80,8 @@ describe("useService", () => {
     });
 
     it("throws when it is rendered outside of a provider", () => {
-        const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+        vi.spyOn(console, "error").mockImplementation(() => undefined);
 
-        try {
-            expect(() => renderHookIn(() => useService<IGreeter>(IGreeter))).toThrow("useService must be used within a ServicesProvider");
-        } finally {
-            error.mockRestore();
-        }
+        expect(() => renderHookIn(() => useService<IGreeter>(IGreeter))).toThrow("useService must be used within a ServicesProvider");
     });
 });

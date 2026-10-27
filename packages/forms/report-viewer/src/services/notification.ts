@@ -5,8 +5,12 @@ export const INotificationService = createService<INotificationService>("report-
 
 /** Defines a service for showing notifications to the user for the application. */
 export interface INotificationService {
+    /** An event that is raised when the notifications showing are cleared. */
+    readonly onClearNotifications: IEvent<void>;
     /** An event that is raised when a notification is shown. */
     readonly onShowNotification: IEvent<IReportViewerNotification>;
+    /** Takes down every notification showing, as when a different report comes in. */
+    clearNotifications(): void;
     /** Shows the specified notification. */
     showNotification(notification: IReportViewerNotification): void;
 }
@@ -25,10 +29,19 @@ export interface IReportViewerNotification {
 
 @Singleton
 export class NotificationService implements INotificationService {
+    private readonly _clearNotifications = new EventEmitter("clear-notifications");
     private readonly _showNotification = new EventEmitter<IReportViewerNotification>("show-notification");
+
+    get onClearNotifications(): IEvent<void> {
+        return this._clearNotifications.event;
+    }
 
     get onShowNotification(): IEvent<IReportViewerNotification> {
         return this._showNotification.event;
+    }
+
+    clearNotifications(): void {
+        this._clearNotifications.emit();
     }
 
     showNotification(notification: IReportViewerNotification): void {
