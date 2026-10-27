@@ -73,7 +73,7 @@ describe("TrialPage", () => {
         it("fills an empty violator without asking", async () => {
             const { controller, controllers, page } = await mountPage();
             const confirm = vi.fn(async () => true);
-            controllers.getController(IDragAndDropController).setConfirmReplace(confirm);
+            controllers.getController<IDragAndDropController>(IDragAndDropController).setConfirmReplace(confirm);
 
             await dropPerson(getInput(page.getViolatorSection().getFirstName().id), "Dana", "Price");
 
@@ -85,7 +85,7 @@ describe("TrialPage", () => {
         it("asks before replacing the violator already there, naming both, and keeps them when told not to", async () => {
             const { controller, controllers, page } = await mountPage();
             const confirm = vi.fn(async () => false);
-            controllers.getController(IDragAndDropController).setConfirmReplace(confirm);
+            controllers.getController<IDragAndDropController>(IDragAndDropController).setConfirmReplace(confirm);
             const input = getInput(page.getViolatorSection().getFirstName().id);
 
             type(input, "Casey");
@@ -97,7 +97,7 @@ describe("TrialPage", () => {
 
         it("replaces the violator once told to", async () => {
             const { controller, controllers, page } = await mountPage();
-            controllers.getController(IDragAndDropController).setConfirmReplace(async () => true);
+            controllers.getController<IDragAndDropController>(IDragAndDropController).setConfirmReplace(async () => true);
             const input = getInput(page.getViolatorSection().getFirstName().id);
 
             type(input, "Casey");

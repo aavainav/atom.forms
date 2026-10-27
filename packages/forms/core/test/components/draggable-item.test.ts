@@ -11,7 +11,7 @@ import { IDraggableItem } from "../../src/models/import/draggable-item";
 const item: IDraggableItem = { id: "person-1", type: "person", data: { firstName: "Dana", lastName: "Reyes" } };
 
 function mount(disabled?: boolean) {
-    const controller = new ControllerManager().getController(IDragAndDropController);
+    const controller = new ControllerManager().getController<IDragAndDropController>(IDragAndDropController);
     const started: Array<IDraggableItem> = [];
     let ended = 0;
     controller.onDragStart(dragged => started.push(dragged));

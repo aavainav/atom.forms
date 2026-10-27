@@ -91,7 +91,7 @@ describe("OKParkingService", () => {
     describe("resolveVehicleDropzone", () => {
         /** The dropzone stores the name as an option value; reading a plain string once blanked every dropped make. */
         it("resolves the dropped make to its stored code", async () => {
-            const valueListService = fake(ValueListService, {
+            const valueListService = fake<ValueListService>(ValueListService, {
                 findByDescription: vi.fn(async (_listId: string, description: string) =>
                     description === "TOYOTA" ? { value: "TOYT", description: "TOYOTA" } : undefined)
             });
@@ -105,7 +105,7 @@ describe("OKParkingService", () => {
         });
 
         it("clears make when the dropped name isn't found in the list", async () => {
-            const valueListService = fake(ValueListService, { findByDescription: vi.fn(async () => undefined) });
+            const valueListService = fake<ValueListService>(ValueListService, { findByDescription: vi.fn(async () => undefined) });
 
             const dropzone = getCitationPage().getDropzone(CitationPageVehicleDropzone)
                 .onDrop({ make: "NOT A REAL MAKE", model: "CAMRY", year: 2021 });

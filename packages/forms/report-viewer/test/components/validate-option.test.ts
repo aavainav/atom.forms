@@ -15,7 +15,7 @@ const issue = { field: { name: "firstName" }, message: "Required.", section: {},
 function mount(issues: RuleIssueCollection, layout: FormLayout = "paper") {
     const controllers = new ControllerManager();
     controllers.loadForm(fakeForm({ getPages: () => [], getPagesFor: () => [] }));
-    controllers.getController(ILayoutController).setLayout(layout);
+    controllers.getController<ILayoutController>(ILayoutController).setLayout(layout);
 
     const validate = vi.fn(() => issues);
     const showNotification = vi.fn();
@@ -55,6 +55,6 @@ describe("ValidateOption", () => {
 
         expect(validate).toHaveBeenCalledWith(controllers);
         expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "1 validation issue(s) found." });
-        expect(controllers.getController(ILayoutController).stepIndex).toBe(0);
+        expect(controllers.getController<ILayoutController>(ILayoutController).stepIndex).toBe(0);
     });
 });

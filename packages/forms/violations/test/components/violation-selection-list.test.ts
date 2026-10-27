@@ -26,7 +26,7 @@ function mount(options: IListOptions = {}) {
     const onToggleFavorite = vi.fn();
     const { container } = mountElement(createElement(ViolationSelectionList, {
         applied: new Set(options.applied),
-        controller: new ControllerManager().getController(IDragAndDropController),
+        controller: new ControllerManager().getController<IDragAndDropController>(IDragAndDropController),
         favorites: new Set(options.favorites),
         maxSelected: options.maxSelected ?? 10,
         selected: new Set(options.selected),

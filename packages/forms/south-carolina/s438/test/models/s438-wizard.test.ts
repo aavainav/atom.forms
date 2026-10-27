@@ -8,9 +8,9 @@ import { createForm, createTrialForm } from "../fixtures/form";
 function steps(form: S438FormModel) {
     const controllers = new ControllerManager();
     controllers.loadForm(form);
-    controllers.getController(INavigationController).setPageIds(form.getPages().map(page => page.id!));
+    controllers.getController<INavigationController>(INavigationController).setPageIds(form.getPages().map(page => page.id!));
 
-    return controllers.getController(ILayoutController).getSteps();
+    return controllers.getController<ILayoutController>(ILayoutController).getSteps();
 }
 
 describe("the S438 in the wizard layout", () => {

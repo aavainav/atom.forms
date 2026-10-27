@@ -231,14 +231,14 @@ describe("RegisterController", () => {
         manager.loadForm(await createTestForm());
 
         for (const token of ownedTokens) {
-            expect(manager.getController(token).key).toBe(token.key);
+            expect(manager.getController<IController>(token).key).toBe(token.key);
         }
     });
 
     it("throws when a different controller already holds the key", () => {
         class Impostor extends Controller { protected readonly initialState = {}; reset(): void { } }
 
-        expect(() => RegisterController(createController("test-echo"))(Impostor)).toThrowError(/already registered under the key 'test-echo'/);
+        expect(() => RegisterController(createController<IController>("test-echo"))(Impostor)).toThrowError(/already registered under the key 'test-echo'/);
     });
 
     it("accepts the class that already holds a key registering again", () => {
@@ -250,7 +250,7 @@ describe("RegisterController", () => {
         const first = reloadable();
         const second = reloadable();
 
-        const token = createController("test-reloadable");
+        const token = createController<IController>("test-reloadable");
 
         RegisterController(token)(first);
         RegisterController(token)(second);
@@ -262,14 +262,14 @@ describe("RegisterController", () => {
 describe("Controller", () => {
     it("carries its key and is created with the manager that owns it", () => {
         const manager = new ControllerManager();
-        const controller = manager.getController(IEchoController);
+        const controller = manager.getController<EchoController>(IEchoController);
 
         expect(controller.key).toBe("test-echo");
         expect(controller.getManager()).toBe(manager);
     });
 
     it("raises onChanged when it says it changed", () => {
-        const controller = new ControllerManager().getController(IEchoController);
+        const controller = new ControllerManager().getController<EchoController>(IEchoController);
         let raised = 0;
         controller.onChanged(() => { raised += 1; });
 
@@ -279,7 +279,7 @@ describe("Controller", () => {
     });
 
     it("raises onActivity when it reports something", () => {
-        const controller = new ControllerManager().getController(IEchoController);
+        const controller = new ControllerManager().getController<EchoController>(IEchoController);
         const reported: Array<ControllerActivity> = [];
         controller.onActivity(activity => reported.push(activity));
 
@@ -302,19 +302,19 @@ describe("Controller", () => {
     });
 
     it("is found by its token", () => {
-        expect(new ControllerManager().getController(ICounterController)).toBeInstanceOf(CounterController);
+        expect(new ControllerManager().getController<ICounterController>(ICounterController)).toBeInstanceOf(CounterController);
     });
 
     describe("setState", () => {
         it("starts from its initial state, frozen", () => {
-            const controller = new ControllerManager().getController(ICounterController);
+            const controller = new ControllerManager().getController<ICounterController>(ICounterController);
 
             expect(controller.state).toEqual({ count: 0 });
             expect(Object.isFrozen(controller.state)).toBe(true);
         });
 
         it("lays the changes over the state and raises onChanged once", () => {
-            const controller = new ControllerManager().getController(ICounterController);
+            const controller = new ControllerManager().getController<ICounterController>(ICounterController);
             let raised = 0;
             controller.onChanged(() => { raised += 1; });
 
@@ -326,7 +326,7 @@ describe("Controller", () => {
         });
 
         it("keeps the same state and raises nothing when no change differs", () => {
-            const controller = new ControllerManager().getController(ICounterController);
+            const controller = new ControllerManager().getController<ICounterController>(ICounterController);
             controller.change({ count: 1 });
             const before = controller.state;
             let raised = 0;
@@ -340,7 +340,7 @@ describe("Controller", () => {
         });
 
         it("goes back to its initial state when disposed", () => {
-            const controller = new ControllerManager().getController(ICounterController);
+            const controller = new ControllerManager().getController<ICounterController>(ICounterController);
             controller.change({ count: 3 });
 
             controller.dispose();
@@ -355,11 +355,11 @@ describe("ControllerManager", () => {
         it("creates a controller the first time its token is asked for and hands back the same one after", () => {
             const manager = new ControllerManager();
 
-            expect(manager.getController(IEchoController)).toBe(manager.getController(IEchoController));
+            expect(manager.getController<EchoController>(IEchoController)).toBe(manager.getController<EchoController>(IEchoController));
         });
 
         it("keeps a controller to the manager that made it", () => {
-            expect(new ControllerManager().getController(IEchoController)).not.toBe(new ControllerManager().getController(IEchoController));
+            expect(new ControllerManager().getController<EchoController>(IEchoController)).not.toBe(new ControllerManager().getController<EchoController>(IEchoController));
         });
 
         it("does not create a controller nobody has asked for", () => {
@@ -367,21 +367,21 @@ describe("ControllerManager", () => {
 
             expect(log).not.toContain("create lazy");
 
-            expect(manager.getController(ILazyController)).toBeInstanceOf(LazyController);
+            expect(manager.getController<LazyController>(ILazyController)).toBeInstanceOf(LazyController);
             expect(log).toContain("create lazy");
         });
 
         it("starts a controller once, when it is created", () => {
             const manager = new ControllerManager();
 
-            manager.getController(IEchoController);
-            manager.getController(IEchoController);
+            manager.getController<EchoController>(IEchoController);
+            manager.getController<EchoController>(IEchoController);
 
             expect(log.filter(entry => entry === "start echo")).toHaveLength(1);
         });
 
         it("throws for a token nothing is registered under", () => {
-            expect(() => new ControllerManager().getController(createController("test-nothing"))).toThrowError(/No controller is registered under the key 'test-nothing'/);
+            expect(() => new ControllerManager().getController<IController>(createController<IController>("test-nothing"))).toThrowError(/No controller is registered under the key 'test-nothing'/);
         });
     });
 
@@ -391,14 +391,14 @@ describe("ControllerManager", () => {
             const relayed: Array<ActivityEventArgs> = [];
             manager.onActivity(args => relayed.push(args));
 
-            manager.getController(IEchoController).report("hello");
+            manager.getController<EchoController>(IEchoController).report("hello");
 
             expect(relayed).toEqual([{ activity: { kind: "test-reported", note: "hello" } }]);
         });
 
         it("stops relaying a controller once it is disposed", () => {
             const manager = new ControllerManager();
-            const controller = manager.getController(IEchoController);
+            const controller = manager.getController<EchoController>(IEchoController);
             const relayed: Array<ActivityEventArgs> = [];
             manager.onActivity(args => relayed.push(args));
 
@@ -432,7 +432,7 @@ describe("ControllerManager", () => {
             manager.loadForm(form);
 
             // it read the form controller in start, which throws if the form controller had not been created yet
-            expect(manager.getController(IEagerController).startedWith).toBe(form.id);
+            expect(manager.getController<EagerController>(IEagerController).startedWith).toBe(form.id);
         });
 
         it("starts an eager controller once however many times the same form is loaded", async () => {
@@ -442,7 +442,7 @@ describe("ControllerManager", () => {
             manager.loadForm(form);
             manager.loadForm(form);
 
-            expect(manager.getController(IEagerController).starts).toBe(1);
+            expect(manager.getController<EagerController>(IEagerController).starts).toBe(1);
         });
 
         it("hands back the same form controller for the same form", async () => {
@@ -457,13 +457,13 @@ describe("ControllerManager", () => {
             const manager = new ControllerManager();
             const first = manager.loadForm(await createTestForm());
             const rules = manager.getRulesController();
-            const eager = manager.getController(IEagerController);
+            const eager = manager.getController<EagerController>(IEagerController);
 
             const second = manager.loadForm(await createTestForm());
 
             expect(second).not.toBe(first);
             expect(manager.getRulesController()).not.toBe(rules);
-            expect(manager.getController(IEagerController)).toBe(eager);
+            expect(manager.getController<EagerController>(IEagerController)).toBe(eager);
         });
     });
 
@@ -489,7 +489,7 @@ describe("ControllerManager", () => {
         it("still throws when the form controller was created through its token before a form was loaded", () => {
             const manager = new ControllerManager();
 
-            expect(() => manager.getController(IFormController).form).toThrowError(/A form must be loaded/);
+            expect(() => manager.getController<IFormController>(IFormController).form).toThrowError(/A form must be loaded/);
             expect(() => manager.getFormController()).toThrowError(/A form must be loaded/);
         });
     });
@@ -500,9 +500,9 @@ describe("ControllerManager", () => {
             const events: Array<IControllerChangedEventArgs> = [];
             manager.onControllerChanged(event => events.push(event));
 
-            const echo = manager.getController(IEchoController);
+            const echo = manager.getController<EchoController>(IEchoController);
             echo.notify();
-            manager.getController(IPrintController).begin({ layout: "top-down" });
+            manager.getController<IPrintController>(IPrintController).begin({ layout: "top-down" });
 
             expect(events.map(event => event.key)).toEqual(["test-echo", "print"]);
             expect(events[0].controller).toBe(echo);
@@ -590,7 +590,7 @@ describe("ControllerManager", () => {
             const manager = new ControllerManager();
             const events: Array<IControllerChangedEventArgs> = [];
             manager.onControllerChanged(event => events.push(event));
-            const echo = manager.getController(IEchoController);
+            const echo = manager.getController<EchoController>(IEchoController);
 
             manager.disposeController(IEchoController);
             echo.notify();
@@ -603,8 +603,8 @@ describe("ControllerManager", () => {
         /** A controller that observes another is released before what it observes. */
         it("disposes the controllers last created first", () => {
             const manager = new ControllerManager();
-            manager.getController(IEchoController);
-            manager.getController(ILazyController);
+            manager.getController<EchoController>(IEchoController);
+            manager.getController<LazyController>(ILazyController);
             log.length = 0;
 
             manager.dispose();
@@ -617,13 +617,13 @@ describe("ControllerManager", () => {
         /** A different report in the same manager: each controller clears what it held of the last, and stays the same object. */
         it("resets every controller created so far, and creates none", () => {
             const manager = new ControllerManager();
-            const echo = manager.getController(IEchoController);
+            const echo = manager.getController<EchoController>(IEchoController);
             log.length = 0;
 
             manager.reset();
 
             expect(log).toEqual(["reset echo"]);
-            expect(manager.getController(IEchoController)).toBe(echo);
+            expect(manager.getController<EchoController>(IEchoController)).toBe(echo);
         });
     });
 

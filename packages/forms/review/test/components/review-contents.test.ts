@@ -62,7 +62,7 @@ describe("ReviewContents", () => {
 
         click(findButton(container, "Person > Person details > First name"));
 
-        expect(controllers.getController(INavigationController).target).toEqual({ fieldId: "field-1", pageId: "page-1" });
+        expect(controllers.getController<INavigationController>(INavigationController).target).toEqual({ fieldId: "field-1", pageId: "page-1" });
         expect(onClose).toHaveBeenCalledTimes(1);
     });
 

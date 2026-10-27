@@ -36,9 +36,9 @@ function shown({ comments = [], mode = "editable", optionRules, recognizer, role
 
     const controllers = new ControllerManager();
     controllers.setRole(role);
-    controllers.loadForm(fakeForm({ mapper: fake(FormMapper<FormModel<any>, object>, { extract: () => ({}) }), mode, name: "Fake", status, type, violationListId: "list" }));
-    controllers.getController(IReviewController).load(comments);
-    controllers.getController(IDictationController).setRecognizer(recognizer);
+    controllers.loadForm(fakeForm({ mapper: fake<FormMapper<FormModel<any>, object>>(FormMapper, { extract: () => ({}) }), mode, name: "Fake", status, type, violationListId: "list" }));
+    controllers.getController<IReviewController>(IReviewController).load(comments);
+    controllers.getController<IDictationController>(IDictationController).setRecognizer(recognizer);
 
     return service.getOptions(service.getOptionContext(controllers, host), optionRules).map(option => option.id);
 }

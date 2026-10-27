@@ -56,7 +56,7 @@ describe("DetailsContents", () => {
         it("says when it was created and last saved, and by whom, from the audit", () => {
             const { controllers, row } = mount();
 
-            act(() => controllers.getController(IAuditController).recordSaved());
+            act(() => controllers.getController<IAuditController>(IAuditController).recordSaved());
 
             expect(row("Created")).toMatch(/· Philip J\. Fry$/);
             expect(row("Last saved")).toMatch(/· Philip J\. Fry$/);
@@ -97,7 +97,7 @@ describe("DetailsContents", () => {
         it("says which edition a migrated report came from, and what changed", () => {
             const { controllers, text } = mount();
 
-            act(() => controllers.getController(IMigrationController).load({ data: { name: "Fake Form", status: "draft", type: "crash", version: "2026-10" }, from: "2024-07", steps: [new PlateNumberMigration()] }));
+            act(() => controllers.getController<IMigrationController>(IMigrationController).load({ data: { name: "Fake Form", status: "draft", type: "crash", version: "2026-10" }, from: "2024-07", steps: [new PlateNumberMigration()] }));
 
             expect(text()).toContain("Brought forward from Rev. 2024-07");
             expect(text()).toContain("Plate was renamed Plate Number.");
@@ -123,7 +123,7 @@ describe("DetailsContents", () => {
 
             expect(row("Comments")).toBeUndefined();
 
-            act(() => controllers.getController(IReviewController).load([comment]));
+            act(() => controllers.getController<IReviewController>(IReviewController).load([comment]));
 
             expect(row("Comments")).toBe("1 open of 1");
         });

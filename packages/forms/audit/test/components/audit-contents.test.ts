@@ -20,7 +20,7 @@ const base = (at: number, id: string): IAuditRecordBase => ({ at, by: { id: "fry
 function mount(history: ReadonlyArray<AuditRecord> = []) {
     const controllers = new ControllerManager();
     controllers.loadForm(fakeForm());
-    controllers.getController(IAuditController).load(history);
+    controllers.getController<IAuditController>(IAuditController).load(history);
 
     const onClose = vi.fn();
     const services = fakeServices([[IAuditDescriptionService, new AuditDescriptionService()]]);
@@ -141,7 +141,7 @@ describe("AuditContents", () => {
     it("shows a record made while it is open, without being mounted again", () => {
         const { controllers, titles } = mount();
 
-        act(() => controllers.getController(IAuditController).recordSaved());
+        act(() => controllers.getController<IAuditController>(IAuditController).recordSaved());
 
         expect(titles()).toEqual(["Saved"]);
     });

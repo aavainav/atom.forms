@@ -5,7 +5,7 @@ import { IPanelController } from "../../src/controllers/panel-controller";
 
 /** A panel controller from a fresh manager, counting the changes it raises. */
 function panel() {
-    const controller = new ControllerManager().getController(IPanelController);
+    const controller = new ControllerManager().getController<IPanelController>(IPanelController);
     let changes = 0;
     controller.onChanged(() => { changes += 1; });
 

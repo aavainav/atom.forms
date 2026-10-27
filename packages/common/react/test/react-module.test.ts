@@ -20,7 +20,7 @@ function initialize(module: ReactModule) {
 function registerServices(module: ReactModule) {
     const registerInstance = vi.fn();
 
-    module.configureServices(fake(ServiceMap, { registerInstance }));
+    module.configureServices(fake<ServiceMap>(ServiceMap, { registerInstance }));
 
     return { registerInstance, rootService: registerInstance.mock.calls[0][1] as ReactRootService };
 }

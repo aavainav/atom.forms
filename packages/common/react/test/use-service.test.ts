@@ -25,7 +25,7 @@ function collection(...entries: Array<[unknown, unknown]>) {
     const get = vi.fn((serviceOrKey: unknown) => registry.get(serviceOrKey));
 
     // the spy loses get's generic signature, so the fake calls it rather than being it
-    return { get, services: fake(ServiceMap, { get: <T>(serviceOrKey: IService<T> | string) => get(serviceOrKey) as T }) };
+    return { get, services: fake<ServiceMap>(ServiceMap, { get: <T>(serviceOrKey: IService<T> | string) => get(serviceOrKey) as T }) };
 }
 
 /** Calls the hook from inside a component, within a services provider unless told otherwise. */

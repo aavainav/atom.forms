@@ -29,7 +29,7 @@ async function mount({ content, hasEditor = true }: IMountOptions = {}) {
     const setValue = vi.fn();
     const binding: ISectionBinding<DiagramSectionModel> = { onChanged: new EventEmitter<void>("fake-binding:changed").event, sectionDefinition: page.diagramSection, find: () => section, get: () => section, setValue, update: () => {} };
 
-    const controller = new ControllerManager().getController(IExternalEditorController);
+    const controller = new ControllerManager().getController<IExternalEditorController>(IExternalEditorController);
     const open = vi.fn(async () => drawing);
     if (hasEditor) {
         controller.setOpener(open, [{ kind: "diagram", title: "Easy Street Draw", vendor: "easy-street-draw" }]);

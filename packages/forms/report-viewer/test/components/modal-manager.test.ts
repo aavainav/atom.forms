@@ -19,7 +19,7 @@ function mount(): IMounted {
     const showNotification = vi.fn<INotificationService["showNotification"]>();
     const services = fakeServices([
         [IModalService, service],
-        [INotificationService, fake(NotificationService, { showNotification })]
+        [INotificationService, fake<NotificationService>(NotificationService, { showNotification })]
     ]);
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ModalManager)));
 

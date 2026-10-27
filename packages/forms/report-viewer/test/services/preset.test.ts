@@ -585,8 +585,8 @@ describe("PresetService", () => {
             return {
                 controllers,
                 form$: (): FormModel<any> => controllers.getFormController().form,
-                kinds: (): Array<string> => controllers.getController(IAuditController).session.map(record => record.kind),
-                records: () => controllers.getController(IAuditController).session
+                kinds: (): Array<string> => controllers.getController<IAuditController>(IAuditController).session.map(record => record.kind),
+                records: () => controllers.getController<IAuditController>(IAuditController).session
             };
         }
 

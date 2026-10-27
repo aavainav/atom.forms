@@ -12,7 +12,7 @@ function mount() {
     const controllers = new ControllerManager();
     controllers.loadForm(fakeForm());
     const fake = fakeRecognizer();
-    controllers.getController(IDictationController).setRecognizer(fake.recognizer);
+    controllers.getController<IDictationController>(IDictationController).setRecognizer(fake.recognizer);
 
     const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(DictationOption, { tooltipPlacement: "bottom", catalogItem: {} as never, onError: vi.fn(), showModal: vi.fn(), title: "Dictate" })));
     const button = () => container.querySelector<HTMLButtonElement>("#dictation-button")!;
@@ -25,11 +25,11 @@ describe("DictationOption", () => {
         const { button, controllers, fake } = mount();
 
         act(() => button().click());
-        expect(controllers.getController(IDictationController).isListening).toBe(true);
+        expect(controllers.getController<IDictationController>(IDictationController).isListening).toBe(true);
         expect(fake.recognizer.start).toHaveBeenCalledOnce();
 
         act(() => button().click());
-        expect(controllers.getController(IDictationController).isListening).toBe(false);
+        expect(controllers.getController<IDictationController>(IDictationController).isListening).toBe(false);
     });
 
     it("turns red, and offers to stop, while it listens", () => {

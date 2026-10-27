@@ -19,7 +19,7 @@ describe("MigrationController", () => {
         const manager = new ControllerManager();
         manager.loadForm(new TestEditionForm());
 
-        controller = manager.getController(IMigrationController);
+        controller = manager.getController<IMigrationController>(IMigrationController);
         activity = [];
         // the manager relays what each controller reports, which is what the audit listens to
         manager.onActivity(args => activity.push(args.activity));

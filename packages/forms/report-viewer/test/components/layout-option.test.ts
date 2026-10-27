@@ -34,12 +34,12 @@ describe("LayoutOption", () => {
 
         act(() => button().click());
 
-        expect(controllers.getController(ILayoutController).layout).toBe("wizard");
+        expect(controllers.getController<ILayoutController>(ILayoutController).layout).toBe("wizard");
         expect(icon().contains("bi-file-earmark-text")).toBe(true);
         expect(tooltip()).toBe("Switch to paper");
 
         act(() => button().click());
 
-        expect(controllers.getController(ILayoutController).layout).toBe("paper");
+        expect(controllers.getController<ILayoutController>(ILayoutController).layout).toBe("paper");
     });
 });

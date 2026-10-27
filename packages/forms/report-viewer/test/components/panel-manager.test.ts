@@ -38,7 +38,7 @@ function panelForm({ mode = "editable", type = "crash", violationListId }: IFake
         violationListId,
         extractData: () => ({ name: "Fake Form", status: "draft", type, version: "1.0" }),
         getPageIdForIssue: () => "record-1",
-        getPagesFor: () => [fake(PageModel, { id: "record-1" })]
+        getPagesFor: () => [fake<PageModel>(PageModel, { id: "record-1" })]
     });
 }
 
@@ -58,7 +58,7 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
     const controllers = new ControllerManager();
     controllers.setRole(role);
     controllers.loadForm(panelForm(form));
-    controllers.getController(IReviewController).load(comments);
+    controllers.getController<IReviewController>(IReviewController).load(comments);
 
     const presetSelector = new PresetSelectorService();
     const reviewService = new ReviewService();
@@ -91,7 +91,7 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
     /** Waits for the panel with this heading to show, its contents being loaded lazily. */
     const opened = (heading: string): Promise<void> => waitFor(() => showing() === heading, `The ${heading} panel never showed.`, 3000);
     /** The panel the controller holds open, whether or not its contents have arrived. */
-    const open = () => controllers.getController(IPanelController).open;
+    const open = () => controllers.getController<IPanelController>(IPanelController).open;
 
     return { container, controllers, open, opened, panel, panels, presetSelector, readPresets, reviewService, showing, validationService, violationSelector };
 }
@@ -108,7 +108,7 @@ describe("PanelManager", () => {
     it("shows the report's details when their panel is opened", async () => {
         const { controllers, opened, showing } = mount();
 
-        act(() => controllers.getController(IPanelController).show("details"));
+        act(() => controllers.getController<IPanelController>(IPanelController).show("details"));
         await opened("Report details");
 
         expect(showing()).toBe("Report details");
@@ -117,7 +117,7 @@ describe("PanelManager", () => {
     it("shows dictation's help when its panel is opened", async () => {
         const { controllers, opened, showing } = mount();
 
-        act(() => controllers.getController(IPanelController).show("dictation"));
+        act(() => controllers.getController<IPanelController>(IPanelController).show("dictation"));
         await opened("Dictation");
 
         expect(showing()).toBe("Dictation");
@@ -126,7 +126,7 @@ describe("PanelManager", () => {
     it("shows the report's history when its panel is opened", async () => {
         const { controllers, opened, showing } = mount();
 
-        act(() => controllers.getController(IPanelController).show("audit"));
+        act(() => controllers.getController<IPanelController>(IPanelController).show("audit"));
         await opened("History");
 
         expect(showing()).toBe("History");
@@ -135,7 +135,7 @@ describe("PanelManager", () => {
     it("goes from the details to the full history", async () => {
         const { container, controllers, opened, showing } = mount();
 
-        act(() => controllers.getController(IPanelController).show("details"));
+        act(() => controllers.getController<IPanelController>(IPanelController).show("details"));
         await opened("Report details");
         act(() => container.querySelector<HTMLButtonElement>("#details-full-history")!.click());
         await opened("History");

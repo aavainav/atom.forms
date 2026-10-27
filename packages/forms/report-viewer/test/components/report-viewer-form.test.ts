@@ -150,7 +150,7 @@ function mount(options: IMountOptions = {}) {
     const { container } = mounted;
     const render = (form: IInitialForm): void => mounted.render(viewer(form));
 
-    return { audit: controllers.getController(IAuditController), container, controllers, notificationService, ref, render, review: controllers.getController(IReviewController), reviewService, initialForm };
+    return { audit: controllers.getController<IAuditController>(IAuditController), container, controllers, notificationService, ref, render, review: controllers.getController<IReviewController>(IReviewController), reviewService, initialForm };
 }
 
 afterEach(() => {
@@ -186,24 +186,24 @@ describe("ReportViewerForm", () => {
 
     describe("the layout", () => {
         it("lays the report out as the host asked, on paper when it did not say", () => {
-            expect(mount({ layout: "wizard" }).controllers.getController(ILayoutController).layout).toBe("wizard");
-            expect(mount().controllers.getController(ILayoutController).layout).toBe("paper");
+            expect(mount({ layout: "wizard" }).controllers.getController<ILayoutController>(ILayoutController).layout).toBe("wizard");
+            expect(mount().controllers.getController<ILayoutController>(ILayoutController).layout).toBe("paper");
         });
 
         it("keeps a report under review on paper", () => {
-            expect(mount({ layout: "wizard", mode: "reviewable", status: "inReview" }).controllers.getController(ILayoutController).layout).toBe("paper");
+            expect(mount({ layout: "wizard", mode: "reviewable", status: "inReview" }).controllers.getController<ILayoutController>(ILayoutController).layout).toBe("paper");
         });
 
         /** A violation is added by picking it, which the form's own service lays onto its charge pages. */
         it("opens the violations panel for a wizard list's Add, on a form with a violation list", async () => {
             const { controllers } = mount({ hasBuiltInOptions: true, violationListId: "sc-s438:violation" });
-            const addEntry = controllers.getController(ILayoutController).addEntry!;
+            const addEntry = controllers.getController<ILayoutController>(ILayoutController).addEntry!;
 
             act(() => addEntry.add({ instances: [], kind: "list", pageDefinition: {} as never, title: "Violation" }));
 
-            expect(controllers.getController(IPanelController).open).toBe("violations");
+            expect(controllers.getController<IPanelController>(IPanelController).open).toBe("violations");
             // closed again before its contents arrive, since they need a violation binding this fake form has not got
-            act(() => controllers.getController(IPanelController).close());
+            act(() => controllers.getController<IPanelController>(IPanelController).close());
             // they load lazily, and that finishes here, inside act, though the panel has closed
             await act(async () => { await import("@forms/violations"); });
         });
@@ -211,12 +211,12 @@ describe("ReportViewerForm", () => {
         it("closes that Add once the citation is no longer a draft, as the panel only opens on one", () => {
             const step = { instances: [], kind: "list" as const, pageDefinition: {} as never, title: "Violation" };
 
-            expect(mount({ violationListId: "sc-s438:violation" }).controllers.getController(ILayoutController).addEntry!.getDisabledReason(step)).toBeUndefined();
-            expect(mount({ status: "issued", violationListId: "sc-s438:violation" }).controllers.getController(ILayoutController).addEntry!.getDisabledReason(step)).toBe("Violations can only be added while the citation is a draft");
+            expect(mount({ violationListId: "sc-s438:violation" }).controllers.getController<ILayoutController>(ILayoutController).addEntry!.getDisabledReason(step)).toBeUndefined();
+            expect(mount({ status: "issued", violationListId: "sc-s438:violation" }).controllers.getController<ILayoutController>(ILayoutController).addEntry!.getDisabledReason(step)).toBe("Violations can only be added while the citation is a draft");
         });
 
         it("leaves Add to the wizard on a form with no violation list", () => {
-            expect(mount().controllers.getController(ILayoutController).addEntry).toBeUndefined();
+            expect(mount().controllers.getController<ILayoutController>(ILayoutController).addEntry).toBeUndefined();
         });
     });
 
@@ -361,11 +361,11 @@ describe("ReportViewerForm", () => {
         it("hands the host's recognizer to the report, and takes it back when the viewer goes", () => {
             const { controllers } = mount({ recognizer: fakeRecognizer().recognizer });
 
-            expect(controllers.getController(IDictationController).canDictate).toBe(true);
+            expect(controllers.getController<IDictationController>(IDictationController).canDictate).toBe(true);
 
             unmountAll();
 
-            expect(controllers.getController(IDictationController).canDictate).toBe(false);
+            expect(controllers.getController<IDictationController>(IDictationController).canDictate).toBe(false);
         });
 
         it("offers dictation's help where dictation is offered, once the recognizer is handed over", () => {
@@ -375,14 +375,14 @@ describe("ReportViewerForm", () => {
             expect(help).not.toBeNull();
 
             act(() => help!.click());
-            expect(controllers.getController(IPanelController).open).toBe("dictation");
+            expect(controllers.getController<IPanelController>(IPanelController).open).toBe("dictation");
 
-            act(() => controllers.getController(IPanelController).close());
+            act(() => controllers.getController<IPanelController>(IPanelController).close());
             expect(mount({ hasBuiltInOptions: true }).container.querySelector("#status-bar-dictation-help")).toBeNull();
         });
 
         it("has nothing to dictate with when the host registered no recognizer", () => {
-            expect(mount().controllers.getController(IDictationController).canDictate).toBe(false);
+            expect(mount().controllers.getController<IDictationController>(IDictationController).canDictate).toBe(false);
         });
     });
 
@@ -724,7 +724,7 @@ describe("ReportViewerForm", () => {
 
         it("lets the form's external fields open the editors the host registered", () => {
             const { controllers } = mount({ editors: [easyStreetDraw] });
-            const externalEditor = controllers.getController(IExternalEditorController);
+            const externalEditor = controllers.getController<IExternalEditorController>(IExternalEditorController);
 
             expect(externalEditor.canEdit("diagram")).toBe(true);
             expect(externalEditor.editors).toEqual([easyStreetDraw]);
@@ -733,7 +733,7 @@ describe("ReportViewerForm", () => {
         it("leaves external fields showing their picture only when the host registered none", () => {
             const { controllers } = mount();
 
-            expect(controllers.getController(IExternalEditorController).canEdit("diagram")).toBe(false);
+            expect(controllers.getController<IExternalEditorController>(IExternalEditorController).canEdit("diagram")).toBe(false);
         });
 
         it("stops opening them once it is gone", () => {
@@ -741,7 +741,7 @@ describe("ReportViewerForm", () => {
 
             unmountAll();
 
-            expect(controllers.getController(IExternalEditorController).canEdit("diagram")).toBe(false);
+            expect(controllers.getController<IExternalEditorController>(IExternalEditorController).canEdit("diagram")).toBe(false);
         });
     });
 
@@ -750,7 +750,7 @@ describe("ReportViewerForm", () => {
             const showConfirmModal = vi.spyOn(ModalService.prototype, "showConfirmModal");
             const { controllers } = mount();
 
-            const answer = ask(() => controllers.getController(IDragAndDropController).confirmReplace({ current: "James Whitfield", next: "Dana Price", type: "person" }));
+            const answer = ask(() => controllers.getController<IDragAndDropController>(IDragAndDropController).confirmReplace({ current: "James Whitfield", next: "Dana Price", type: "person" }));
             const options = showConfirmModal.mock.lastCall![0];
             await act(async () => { await options.onConfirm(); });
 
@@ -762,7 +762,7 @@ describe("ReportViewerForm", () => {
             const showConfirmModal = vi.spyOn(ModalService.prototype, "showConfirmModal");
             const { controllers } = mount();
 
-            const answer = ask(() => controllers.getController(IDragAndDropController).confirmReplace({ next: "2021 Toyota Camry", type: "vehicle" }));
+            const answer = ask(() => controllers.getController<IDragAndDropController>(IDragAndDropController).confirmReplace({ next: "2021 Toyota Camry", type: "vehicle" }));
             const options = showConfirmModal.mock.lastCall![0];
             await act(async () => { await options.onCancel(); });
 
@@ -776,7 +776,7 @@ describe("ReportViewerForm", () => {
 
             unmountAll();
 
-            await expect(controllers.getController(IDragAndDropController).confirmReplace({ type: "person" })).resolves.toBe(true);
+            await expect(controllers.getController<IDragAndDropController>(IDragAndDropController).confirmReplace({ type: "person" })).resolves.toBe(true);
             expect(showConfirmModal).not.toHaveBeenCalled();
         });
     });

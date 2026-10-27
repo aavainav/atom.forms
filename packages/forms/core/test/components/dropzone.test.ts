@@ -64,7 +64,7 @@ function pageBinding(state: IPageState, changed: EventEmitter<void>): IPageBindi
 }
 
 function mount(onDrop?: (dropzone: Dropzone) => void | Promise<void>, options: IZoneOptions = {}, title?: string) {
-    const controller = new ControllerManager().getController(IDragAndDropController);
+    const controller = new ControllerManager().getController<IDragAndDropController>(IDragAndDropController);
     const state: IPageState = { isLocked: options.isLocked ?? false, mode: options.mode ?? "editable" };
     const changed = new EventEmitter<void>("fake-page:changed");
     let renders = 0;

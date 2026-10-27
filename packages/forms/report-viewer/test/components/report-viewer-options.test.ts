@@ -18,7 +18,7 @@ function formIn(mode: FormMode = "editable"): FormModel<any> {
 /** An option whose component renders nothing but its own id, so a mount can be checked for which options showed up, and in what order. */
 /** A service that offers the given options whatever the context. */
 function fakeService(options: ReadonlyArray<IReportViewerOption>): IReportViewerService {
-    return fake(ReportViewerService, { getOptionDependencies: () => [IFormController], getOptions: () => [...options] });
+    return fake<ReportViewerService>(ReportViewerService, { getOptionDependencies: () => [IFormController], getOptions: () => [...options] });
 }
 
 function fakeOption(id: string, group: ReportViewerOptionGroup = "report"): IReportViewerOption {
@@ -35,7 +35,7 @@ function mount(options: ReadonlyArray<IReportViewerOption>, reportViewerService:
     const controllers = new ControllerManager();
     controllers.loadForm(formIn());
 
-    const modalService = fake(ModalService, { showModal: vi.fn() });
+    const modalService = fake<ModalService>(ModalService, { showModal: vi.fn() });
     const services = fakeServices([[IReportViewerService, reportViewerService], [IModalService, modalService]]);
 
     const { container } = mountElement(createElement(
@@ -97,12 +97,12 @@ describe("ReportViewerOptions", () => {
     it("draws itself again when a controller an option depends on changes, so an option waiting on one shows once it has", () => {
         const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
         const service = new ReportViewerService({} as never, new WorkflowService());
-        service.registerOption({ ...fakeOption("review"), dependencies: [IReviewController], canShow: ({ controllers }) => controllers.getController(IReviewController).comments.length > 0 });
+        service.registerOption({ ...fakeOption("review"), dependencies: [IReviewController], canShow: ({ controllers }) => controllers.getController<IReviewController>(IReviewController).comments.length > 0 });
         const { container, controllers } = mount([], service);
 
         expect(container.querySelector("[data-testid='review']")).toBeNull();
 
-        act(() => controllers.getController(IReviewController).load([comment]));
+        act(() => controllers.getController<IReviewController>(IReviewController).load([comment]));
 
         expect(container.querySelector("[data-testid='review']")).not.toBeNull();
     });
@@ -114,7 +114,7 @@ describe("ReportViewerOptions", () => {
         const { controllers } = mount([], service);
         const rendersBefore = renders;
 
-        act(() => controllers.getController(IPrintController).begin({ layout: "top-down", pageNames: [] }));
+        act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down", pageNames: [] }));
 
         expect(renders).toBe(rendersBefore);
     });

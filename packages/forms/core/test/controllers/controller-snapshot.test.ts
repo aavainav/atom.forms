@@ -43,18 +43,18 @@ describe("session snapshots", () => {
     it("tells a controller that keeps part of a snapshot from one that does not", () => {
         const manager = new ControllerManager();
 
-        expect(isSnapshotController(manager.getController(IKeptController))).toBe(true);
-        expect(isSnapshotController(manager.getController(IUnkeptController))).toBe(false);
+        expect(isSnapshotController(manager.getController<KeptController>(IKeptController))).toBe(true);
+        expect(isSnapshotController(manager.getController<UnkeptController>(IUnkeptController))).toBe(false);
     });
 
     it("gathers what each controller keeps, by key, leaving out one with nothing to keep", () => {
         const manager = new ControllerManager();
-        manager.getController(IKeptController).count = 3;
-        manager.getController(IUnkeptController);
+        manager.getController<KeptController>(IKeptController).count = 3;
+        manager.getController<UnkeptController>(IUnkeptController);
 
         expect(manager.takeSnapshot()).toEqual({ "test-kept": 3 });
 
-        manager.getController(IKeptController).count = undefined;
+        manager.getController<KeptController>(IKeptController).count = undefined;
 
         expect(manager.takeSnapshot()).toEqual({});
     });
@@ -64,6 +64,6 @@ describe("session snapshots", () => {
 
         manager.restoreSnapshot({ "test-kept": 7 });
 
-        expect(manager.getController(IKeptController).count).toBe(7);
+        expect(manager.getController<KeptController>(IKeptController).count).toBe(7);
     });
 });

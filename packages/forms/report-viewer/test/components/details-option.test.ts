@@ -15,10 +15,10 @@ describe("DetailsOption", () => {
         const button = () => container.querySelector<HTMLButtonElement>("#details-button")!;
 
         act(() => button().click());
-        expect(controllers.getController(IPanelController).open).toBe("details");
+        expect(controllers.getController<IPanelController>(IPanelController).open).toBe("details");
 
         act(() => button().click());
-        expect(controllers.getController(IPanelController).open).toBeUndefined();
+        expect(controllers.getController<IPanelController>(IPanelController).open).toBeUndefined();
     });
 
     it("opens its tooltip where it is told", () => {

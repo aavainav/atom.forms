@@ -92,7 +92,7 @@ async function setup(form?: FormModel<any>) {
     const manager = new ControllerManager();
     manager.loadForm(form ?? await createTestForm());
 
-    const dictation = manager.getController(IDictationController);
+    const dictation = manager.getController<IDictationController>(IDictationController);
     const fake = fakeRecognizer();
     dictation.setRecognizer(fake.recognizer);
 
@@ -112,7 +112,7 @@ afterEach(() => {
 
 describe("DictationController", () => {
     it("has nothing to dictate with until the host gives a recognizer, and says so when it does", () => {
-        const dictation = new ControllerManager().getController(IDictationController);
+        const dictation = new ControllerManager().getController<IDictationController>(IDictationController);
         const changed = vi.fn();
         dictation.onChanged(changed);
 
@@ -281,7 +281,7 @@ describe("DictationController", () => {
 
     it("leaves a phrase to the report that is listening, when two share a recognizer", async () => {
         const { dictation, fake, fieldIds } = await setup();
-        const other = new ControllerManager().getController(IDictationController);
+        const other = new ControllerManager().getController<IDictationController>(IDictationController);
         other.setRecognizer(fake.recognizer);
         const answer = vi.fn(() => true);
         addBox(fieldIds[0], answer).focus();
@@ -331,7 +331,7 @@ describe("DictationController", () => {
     it("does not start listening when its manager starts it", () => {
         const manager = new ControllerManager();
         const fake = fakeRecognizer();
-        const dictation = manager.getController(IDictationController);
+        const dictation = manager.getController<IDictationController>(IDictationController);
 
         dictation.setRecognizer(fake.recognizer);
 
@@ -353,7 +353,7 @@ describe("DictationController", () => {
                 });
             }
 
-            report.manager.getController(INavigationController).setActivePage(report.manager.getFormController().form.getPages()[0].id);
+            report.manager.getController<INavigationController>(INavigationController).setActivePage(report.manager.getFormController().form.getPages()[0].id);
             report.dictation.listen();
 
             return { ...report, refuse, said };
@@ -408,7 +408,7 @@ describe("DictationController", () => {
 
         it("fills the box on the page showing, not the same box on another page", async () => {
             const { fake, manager, said } = await labelled(await addCitationPage(await createTestForm()));
-            manager.getController(INavigationController).setActivePage(manager.getFormController().form.getPages()[1].id);
+            manager.getController<INavigationController>(INavigationController).setActivePage(manager.getFormController().form.getPages()[1].id);
 
             await fake.hear("first name Dana");
 
@@ -432,7 +432,7 @@ describe("DictationController", () => {
         /** A report of two pages, both reported as tabs, the first showing, with every field mounted as a box. */
         async function paged() {
             const report = await setup(await addCitationPage(await createTestForm()));
-            const navigation = report.manager.getController(INavigationController);
+            const navigation = report.manager.getController<INavigationController>(INavigationController);
             const pageIds = report.manager.getFormController().form.getPages().map(page => page.id!);
 
             report.fieldIds.forEach(fieldId => addBox(fieldId));
@@ -503,7 +503,7 @@ describe("DictationController", () => {
                 said.set(fieldId, text);
                 return text !== "";
             }));
-            report.manager.getController(INavigationController).setActivePage(report.manager.getFormController().form.getPages()[0].id);
+            report.manager.getController<INavigationController>(INavigationController).setActivePage(report.manager.getFormController().form.getPages()[0].id);
             report.dictation.listen();
 
             return { ...report, said };
@@ -543,7 +543,7 @@ describe("DictationController", () => {
 
     describe("help", () => {
         it("lists every command, each with what it does", () => {
-            const { commands } = new ControllerManager().getController(IDictationController);
+            const { commands } = new ControllerManager().getController<IDictationController>(IDictationController);
 
             expect(commands.map(command => command.phrase)).toEqual(["next field", "previous field", "erase field", "next page", "previous page", "dictation help", "stop listening"]);
             expect(commands.every(command => command.description.length > 0)).toBe(true);
@@ -567,7 +567,7 @@ describe("DictationController", () => {
 
             expect(dictation.getDictationNames()).toEqual([]);
 
-            manager.getController(INavigationController).setActivePage(manager.getFormController().form.getPages()[0].id);
+            manager.getController<INavigationController>(INavigationController).setActivePage(manager.getFormController().form.getPages()[0].id);
 
             expect(dictation.getDictationNames().map(box => box.label)).toEqual(["Title", "Name", "Number", "Seat", "Belted", "Position", "Label"]);
             expect(dictation.getDictationNames().every(box => box.names.length === 0)).toBe(true);
@@ -586,7 +586,7 @@ describe("names for dictation", () => {
             said.set(fieldId, text);
             return true;
         }));
-        report.manager.getController(INavigationController).setActivePage(report.manager.getFormController().form.getPages()[0].id);
+        report.manager.getController<INavigationController>(INavigationController).setActivePage(report.manager.getFormController().form.getPages()[0].id);
         report.dictation.listen();
 
         return { ...report, driverSex: sexes[0], ownerSex: sexes[1], said };

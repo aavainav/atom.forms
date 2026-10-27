@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager, ControllerManagerContext, PageCollection, SectionDefinition, SectionModel } from "@forms/core";
+import { ControllerManager, ControllerManagerContext, PageCollection, PageModel, SectionDefinition, SectionModel } from "@forms/core";
 
 import S438Form from "../../src/components/s438-citation-form";
 import { FrontPageModel } from "../../src/models/front-page/front-page";
@@ -43,7 +43,7 @@ function mount(form: S438FormModel) {
 
 /** Whether the first page of the collection is the one drawn, told by its own field boxes being in the document; only the active tab's page is drawn. */
 function isDrawn(pages: PageCollection): boolean {
-    const page = pages.getFirstPage();
+    const page = pages.getFirstPage<PageModel>();
 
     return page.definition.children
         .filter(child => child instanceof SectionDefinition)
@@ -88,11 +88,11 @@ describe("S438Form", () => {
         "marks each section of a %s citation's page for the wizard layout", async (_, create, pages) => {
             const form = await create();
             const { container } = mount(form);
-            const sections = pages(form).getFirstPage().definition.children.filter(child => child instanceof SectionDefinition);
+            const sections = pages(form).getFirstPage<PageModel>().definition.children.filter(child => child instanceof SectionDefinition);
             const marked = Array.from(container.querySelectorAll(".f-section"), section => section.getAttribute("data-section-id"));
 
             // the page draws them in its own order, which the wizard's steps don't follow
-            expect(marked.filter(id => id !== null).sort()).toEqual(sections.filter(section => getFieldIds(pages(form).getFirstPage().get<SectionModel>(section), section).length).map(section => section.id).sort());
+            expect(marked.filter(id => id !== null).sort()).toEqual(sections.filter(section => getFieldIds(pages(form).getFirstPage<PageModel>().get<SectionModel>(section), section).length).map(section => section.id).sort());
         });
 
     /** It sits between sections, so in the wizard it would show on every step. */

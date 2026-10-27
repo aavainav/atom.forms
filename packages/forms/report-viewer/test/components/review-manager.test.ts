@@ -30,7 +30,7 @@ function mount(options: IMountOptions = {}) {
 
     // the report viewer form holds the user and the comments on the controller before this mounts
     controllers.setUser(rivera);
-    const review = controllers.getController(IReviewController);
+    const review = controllers.getController<IReviewController>(IReviewController);
     review.load(options.comments ?? []);
 
     const reviewService = new ReviewService();

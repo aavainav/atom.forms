@@ -19,9 +19,9 @@ function Harness({ controllers, dataManager, onError }: { readonly controllers: 
 /** Mounts the hook over a form the audit controller records, with the data manager given. */
 function mount(dataManager?: Partial<IReportViewerDataManager<any>>) {
     const controllers = new ControllerManager();
-    controllers.loadForm(fakeForm({ getRuleCollection: () => new RuleCollection([]), getPagesFor: () => [fake(PageModel)] }));
+    controllers.loadForm(fakeForm({ getRuleCollection: () => new RuleCollection([]), getPagesFor: () => [fake<PageModel>(PageModel)] }));
 
-    const audit = controllers.getController(IAuditController);
+    const audit = controllers.getController<IAuditController>(IAuditController);
     const onError = vi.fn();
     const harness = (next = dataManager, handler: (message: string) => void = onError) => createElement(Harness, { controllers, dataManager: next, onError: handler });
     const mounted = mountElement(harness());

@@ -26,7 +26,7 @@ interface IMountOptions {
 /** Mounts the box over a diagram field, with the host's editors set as the options say. */
 function mount(options: IMountOptions = {}) {
     const { editors = [easyStreetDraw], hints = [], isEnabled = true, open = async () => undefined } = options;
-    const controller = new ControllerManager().getController(IExternalEditorController);
+    const controller = new ControllerManager().getController<IExternalEditorController>(IExternalEditorController);
     let field = new ExternalFieldModel({ label: "Diagram", name: "diagram", value: null }).setIsEnabled(isEnabled).setHints(hints).setIssue(options.issueSeverity === undefined ? undefined : { message: "Draw the collision", severity: options.issueSeverity });
 
     if (options.content) {

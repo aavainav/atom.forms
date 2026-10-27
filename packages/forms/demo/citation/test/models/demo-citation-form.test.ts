@@ -59,9 +59,9 @@ describe("DemoCitationFormModel", () => {
         const controllers = new ControllerManager();
         const form = await createForm();
         controllers.loadForm(form);
-        controllers.getController(INavigationController).setPageIds(form.getPages().map(page => page.id!));
+        controllers.getController<INavigationController>(INavigationController).setPageIds(form.getPages().map(page => page.id!));
 
-        const steps = controllers.getController(ILayoutController).getSteps();
+        const steps = controllers.getController<ILayoutController>(ILayoutController).getSteps();
 
         expect(steps.map(step => [step.kind, step.title])).toEqual([["section", "Violator"], ["section", "Vehicle"], ["list", "Violation"], ["section", "Officer"], ["section", "Court"], ["review", "Review"]]);
         expect((steps[2] as IWizardListStep).instances.map(instance => instance.title)).toEqual(["Violation 1"]);

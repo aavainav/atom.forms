@@ -95,7 +95,7 @@ describe("ReportDataOption", () => {
         it("is recorded when the dialog opens, on the tab it opens on", () => {
             const { controllers } = mount();
 
-            expect(controllers.getController(IAuditController).session.at(-1)).toMatchObject({ kind: "report-data-viewed", tab: "data" });
+            expect(controllers.getController<IAuditController>(IAuditController).session.at(-1)).toMatchObject({ kind: "report-data-viewed", tab: "data" });
         });
 
         it("is recorded for each tab the dialog is moved to", () => {
@@ -103,7 +103,7 @@ describe("ReportDataOption", () => {
 
             (options.contentProps!.onChange as (tab: IReportDataTab) => void)(tabs[2]);
 
-            expect(controllers.getController(IAuditController).session.at(-1)).toMatchObject({ kind: "report-data-viewed", tab: "comments" });
+            expect(controllers.getController<IAuditController>(IAuditController).session.at(-1)).toMatchObject({ kind: "report-data-viewed", tab: "comments" });
         });
     });
 
@@ -153,7 +153,7 @@ describe("ReportDataOption", () => {
 
             await copyAction(options).invoke();
 
-            expect(controllers.getController(IAuditController).session.at(-1)).toMatchObject({ kind: "report-data-copied", tab: "data" });
+            expect(controllers.getController<IAuditController>(IAuditController).session.at(-1)).toMatchObject({ kind: "report-data-copied", tab: "data" });
         });
 
         it("records no copy when the browser refuses it", async () => {
@@ -162,7 +162,7 @@ describe("ReportDataOption", () => {
 
             await copyAction(options).invoke();
 
-            expect(controllers.getController(IAuditController).session.map(record => record.kind)).not.toContain("report-data-copied");
+            expect(controllers.getController<IAuditController>(IAuditController).session.map(record => record.kind)).not.toContain("report-data-copied");
         });
 
         it("says so when the browser refuses the copy", async () => {

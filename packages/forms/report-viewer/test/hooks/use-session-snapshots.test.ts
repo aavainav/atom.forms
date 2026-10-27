@@ -91,7 +91,7 @@ function mount(snapshots?: ISessionSnapshotStore, { isStrict = false, match = "s
 
     /** Moves about the report without editing it, as tabbing through boxes or turning a page does, and lets the quiet period pass. */
     const browse = async (): Promise<void> => {
-        act(() => controllers.getController(INavigationController).goTo({ pageId: `page-${Math.random()}` }));
+        act(() => controllers.getController<INavigationController>(INavigationController).goTo({ pageId: `page-${Math.random()}` }));
         await act(async () => { vi.advanceTimersByTime(snapshotQuietPeriod); });
     };
 
@@ -312,7 +312,7 @@ describe("useSessionSnapshots", () => {
             await answer("Discard");
 
             expect(snapshots.clear).toHaveBeenCalledTimes(1);
-            expect(controllers.getController(IAuditController).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "declined", takenAt: 5 }));
+            expect(controllers.getController<IAuditController>(IAuditController).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "declined", takenAt: 5 }));
         });
 
         /** A new report held its numbers while the officer was asked. */
@@ -335,7 +335,7 @@ describe("useSessionSnapshots", () => {
             expect(modals).toEqual([]);
             expect(snapshots.clear).toHaveBeenCalledTimes(1);
             expect(notificationService.showNotification).toHaveBeenCalledWith(expect.objectContaining({ message: "Unsaved changes from an earlier session were out of date, and were discarded.", type: "warning" }));
-            expect(controllers.getController(IAuditController).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "stale" }));
+            expect(controllers.getController<IAuditController>(IAuditController).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "stale" }));
         });
 
         it("discards an expired snapshot without asking, says so, and tells the audit it expired", async () => {
@@ -347,7 +347,7 @@ describe("useSessionSnapshots", () => {
             expect(modals).toEqual([]);
             expect(snapshots.clear).toHaveBeenCalledTimes(1);
             expect(notificationService.showNotification).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining("had expired"), type: "warning" }));
-            expect(controllers.getController(IAuditController).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "expired", takenAt: 1_000 }));
+            expect(controllers.getController<IAuditController>(IAuditController).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "expired", takenAt: 1_000 }));
         });
 
         it("discards another report's snapshot without asking, says so, and records nothing of it", async () => {
@@ -359,7 +359,7 @@ describe("useSessionSnapshots", () => {
             expect(modals).toEqual([]);
             expect(snapshots.clear).toHaveBeenCalledTimes(1);
             expect(notificationService.showNotification).toHaveBeenCalledWith(expect.objectContaining({ message: "Unsaved changes to another report were discarded.", type: "warning" }));
-            expect(controllers.getController(IAuditController).session.some(record => record.kind === "session-discarded")).toBe(false);
+            expect(controllers.getController<IAuditController>(IAuditController).session.some(record => record.kind === "session-discarded")).toBe(false);
         });
 
         it("keeps the report once another report's snapshot is cleared", async () => {

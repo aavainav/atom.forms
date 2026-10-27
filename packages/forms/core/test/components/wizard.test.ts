@@ -24,7 +24,7 @@ async function mount(form?: FormModel<any>) {
     controllers.loadForm(form ?? await createRowsForm());
 
     // the page collection reports the tabs; there is none here, so the order is reported as the pages change
-    const reportTabs = () => controllers.getController(INavigationController).setPageIds(controllers.getFormController().form.getPages().map(page => page.id!));
+    const reportTabs = () => controllers.getController<INavigationController>(INavigationController).setPageIds(controllers.getFormController().form.getPages().map(page => page.id!));
     reportTabs();
     controllers.getFormController().onChanged(reportTabs);
 
@@ -45,7 +45,7 @@ async function mount(form?: FormModel<any>) {
         reason: (target: HTMLElement) => target.closest("[data-bs-toggle='tooltip']")?.getAttribute("data-bs-original-title"),
         /** The entries the list draws, by the titles their pages are known by, since a heading says only what an entry holds. */
         rows: () => {
-            const instances = controllers.getController(ILayoutController).getSteps().flatMap(step => step.kind === "list" ? step.instances : []);
+            const instances = controllers.getController<ILayoutController>(ILayoutController).getSteps().flatMap(step => step.kind === "list" ? step.instances : []);
             return Array.from(container.querySelectorAll(".f-wizard-list .f-accordion__toggle"), toggle => instances.find(instance => `wizard-entry-${instance.pageId}` === toggle.id)?.title);
         }
     };
@@ -111,7 +111,7 @@ describe("FWizard", () => {
 
         it("draws the step's page, and shows only the step's section on it", async () => {
             const { container, controllers } = await mount();
-            const [step] = controllers.getController(ILayoutController).getSteps();
+            const [step] = controllers.getController<ILayoutController>(ILayoutController).getSteps();
 
             expect(step.kind).toBe("section");
             expect(container.querySelector(".page-body")!.getAttribute("data-page")).toBe(step.kind === "section" && step.pageId);
@@ -122,7 +122,7 @@ describe("FWizard", () => {
     describe("the review", () => {
         it("comes last, with a card a step and no page drawn", async () => {
             const { container, controllers, heading, progress } = await mount();
-            act(() => controllers.getController(ILayoutController).goToStep(3));
+            act(() => controllers.getController<ILayoutController>(ILayoutController).goToStep(3));
 
             expect([heading(), progress()]).toEqual(["Review", "Step 4 of 4 · Review"]);
             expect(Array.from(container.querySelectorAll(".f-accordion__heading"), title => title.textContent)).toEqual(["Title", "Rows", "Seats"]);
@@ -131,7 +131,7 @@ describe("FWizard", () => {
 
         it("opens a step to change it, which offers the way back in place of Next", async () => {
             const { button, container, controllers, heading, next } = await mount();
-            act(() => controllers.getController(ILayoutController).goToStep(3));
+            act(() => controllers.getController<ILayoutController>(ILayoutController).goToStep(3));
 
             act(() => container.querySelectorAll<HTMLButtonElement>(".f-accordion__actions button")[1].click());
             expect(heading()).toBe("Rows");
@@ -144,7 +144,7 @@ describe("FWizard", () => {
         it("keeps the cards as the officer left them, after going to change one and coming back", async () => {
             const { button, container, controllers } = await mount();
             const toggles = () => Array.from(container.querySelectorAll<HTMLButtonElement>(".f-accordion__toggle"));
-            act(() => controllers.getController(ILayoutController).goToStep(3));
+            act(() => controllers.getController<ILayoutController>(ILayoutController).goToStep(3));
 
             act(() => toggles()[1].click());
             act(() => container.querySelectorAll<HTMLButtonElement>(".f-accordion__actions button")[0].click());
@@ -155,7 +155,7 @@ describe("FWizard", () => {
 
         it("opens an entry from its card, offering the way back once the entry is walked", async () => {
             const { button, container, controllers, heading, next } = await mount(await createLinkedForm([{ id: "u1", type: "Car" }], [{ name: "Ann", unitId: "u1" }]));
-            act(() => controllers.getController(ILayoutController).goToStep(1));
+            act(() => controllers.getController<ILayoutController>(ILayoutController).goToStep(1));
 
             act(() => container.querySelector<HTMLButtonElement>(".f-accordion__actions button")!.click());
             expect(heading()).toBe("Person Header");
@@ -182,7 +182,7 @@ describe("FWizard", () => {
             const { container, controllers } = await mount(await createTestForm());
             controllers.getRulesController().addRuleCollection(new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]));
 
-            act(() => controllers.getController(ILayoutController).goToStep(2));
+            act(() => controllers.getController<ILayoutController>(ILayoutController).goToStep(2));
 
             const firstName = controllers.getFormController().form.getPages()[0].get<SectionModel>(violatorSection).get<FieldModel<TValueType>>(violatorFields.firstName);
             expect(firstName.getIssueSeverity()).toBe(RuleIssueSeverity.error);
@@ -193,7 +193,7 @@ describe("FWizard", () => {
             const { controllers } = await mount((await createTestForm()).setMode("viewable"));
             controllers.getRulesController().addRuleCollection(new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]));
 
-            act(() => controllers.getController(ILayoutController).goToStep(2));
+            act(() => controllers.getController<ILayoutController>(ILayoutController).goToStep(2));
 
             expect(controllers.getRulesController().checkedAt).toBeUndefined();
         });
@@ -201,7 +201,7 @@ describe("FWizard", () => {
         it("fixes an issue by opening its step, offering the way back, and putting the officer in the box", async () => {
             const { button, container, controllers, heading } = await mount(await createTestForm());
             controllers.getRulesController().addRuleCollection(new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]));
-            act(() => controllers.getController(ILayoutController).goToStep(2));
+            act(() => controllers.getController<ILayoutController>(ILayoutController).goToStep(2));
             const box = boxFor(controllers.getRulesController().getIssueCollection().getIssues()[0].field.id!);
 
             act(() => container.querySelector<HTMLButtonElement>(".f-wizard-review__issue button")!.click());
@@ -214,11 +214,11 @@ describe("FWizard", () => {
         it("fixes a row's issue on its row", async () => {
             const { container, controllers } = await mount();
             controllers.getRulesController().addRuleCollection(new RuleCollection([new RequiredFieldRule(rowFields.name)]));
-            act(() => controllers.getController(ILayoutController).goToStep(3));
+            act(() => controllers.getController<ILayoutController>(ILayoutController).goToStep(3));
 
             act(() => container.querySelectorAll<HTMLButtonElement>(".f-wizard-review__issue button")[1].click());
 
-            expect(controllers.getController(ILayoutController).rowIndex).toBe(1);
+            expect(controllers.getController<ILayoutController>(ILayoutController).rowIndex).toBe(1);
         });
     });
 
@@ -243,7 +243,7 @@ describe("FWizard", () => {
             expect(switcher(container).map(button => button.classList.contains("btn-primary"))).toEqual([false, true, false]);
 
             act(() => next()!.click());
-            expect(controllers.getController(ILayoutController).rowIndex).toBe(0);
+            expect(controllers.getController<ILayoutController>(ILayoutController).rowIndex).toBe(0);
             expect(switcher(container).map(button => button.textContent?.trim())).toEqual(["Seats 1", "Seats 2"]);
         });
 
@@ -259,7 +259,7 @@ describe("FWizard", () => {
         /** The fixture's violator is shared, so it is a step of its own; the charge, which differs by page, is the list. */
         async function citation(form: FormModel<any>) {
             const mounted = await mount(form);
-            act(() => mounted.controllers.getController(ILayoutController).goToStep(1));
+            act(() => mounted.controllers.getController<ILayoutController>(ILayoutController).goToStep(1));
 
             return mounted;
         }
@@ -305,7 +305,7 @@ describe("FWizard", () => {
             act(() => container.querySelector<HTMLButtonElement>(".f-wizard-list .f-accordion__actions button")!.click());
             act(() => back().click());
 
-            expect(controllers.getController(ILayoutController).instance).toBeUndefined();
+            expect(controllers.getController<ILayoutController>(ILayoutController).instance).toBeUndefined();
             expect(rows()).toEqual(["Charge 1"]);
         });
 
@@ -395,25 +395,25 @@ describe("FWizard", () => {
         it("hands Add to the host when it takes it over, adding no page itself", async () => {
             const { button, controllers } = await citation(await createTestForm());
             const add = vi.fn();
-            act(() => controllers.getController(ILayoutController).setAddEntry({ add, getDisabledReason: () => undefined }));
+            act(() => controllers.getController<ILayoutController>(ILayoutController).setAddEntry({ add, getDisabledReason: () => undefined }));
 
             await act(async () => button("Add Charge")!.click());
             await settle();
 
-            expect(add).toHaveBeenCalledWith(controllers.getController(ILayoutController).getSteps()[1]);
+            expect(add).toHaveBeenCalledWith(controllers.getController<ILayoutController>(ILayoutController).getSteps()[1]);
             expect(controllers.getFormController().form.getPagesFor(citationPage)).toHaveLength(1);
         });
 
         it("closes Add for the host's reason, the form's own coming first", async () => {
             const { button, controllers, reason } = await citation(await createTestForm());
             const addEntry = { add: () => undefined, getDisabledReason: () => "Violations can only be added while the citation is a draft" };
-            act(() => controllers.getController(ILayoutController).setAddEntry(addEntry));
+            act(() => controllers.getController<ILayoutController>(ILayoutController).setAddEntry(addEntry));
 
             expect(button("Add Charge")!.disabled).toBe(true);
             expect(reason(button("Add Charge")!)).toBe("Violations can only be added while the citation is a draft");
 
             const locked = await citation((await createTestForm()).lockPageSet(citationPage));
-            act(() => locked.controllers.getController(ILayoutController).setAddEntry(addEntry));
+            act(() => locked.controllers.getController<ILayoutController>(ILayoutController).setAddEntry(addEntry));
 
             expect(locked.reason(locked.button("Add Charge")!)).toBe("These pages are locked");
         });

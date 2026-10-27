@@ -45,7 +45,7 @@ describe("PageCollection", () => {
     });
 
     it("throws when asked for the first page of an empty collection", () => {
-        expect(() => new PageCollection().getFirstPage())
+        expect(() => new PageCollection().getFirstPage<PageModel>())
             .toThrowError("A page must exist in the collection to retrieve the first page.");
     });
 

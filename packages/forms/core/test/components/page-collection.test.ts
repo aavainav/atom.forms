@@ -234,7 +234,7 @@ describe("FPageCollection", () => {
             field.focus = vi.fn();
             document.body.append(field);
 
-            act(() => controllers.getController(INavigationController).goTo({ fieldId: "field-to-find", pageId: pageIds()[1] }));
+            act(() => controllers.getController<INavigationController>(INavigationController).goTo({ fieldId: "field-to-find", pageId: pageIds()[1] }));
 
             expect(showing()).toBe(pageIds()[1]);
             expect(field.focus).toHaveBeenCalledTimes(1);
@@ -244,9 +244,9 @@ describe("FPageCollection", () => {
         it("keeps that page showing, and clears the navigation, once it has been acted on", async () => {
             const { controllers, pageIds, showing } = await mount({ form: await addCitationPage(await createTestForm()) });
 
-            act(() => controllers.getController(INavigationController).goTo({ fieldId: "missing", pageId: pageIds()[1] }));
+            act(() => controllers.getController<INavigationController>(INavigationController).goTo({ fieldId: "missing", pageId: pageIds()[1] }));
 
-            expect(controllers.getController(INavigationController).target).toBeUndefined();
+            expect(controllers.getController<INavigationController>(INavigationController).target).toBeUndefined();
             expect(showing()).toBe(pageIds()[1]);
         });
 
@@ -259,7 +259,7 @@ describe("FPageCollection", () => {
                 return (this === strip ? { left: 0, right: 100 } : { left: 150, right: 200 }) as DOMRect;
             });
 
-            act(() => controllers.getController(INavigationController).goTo({ pageId: pageIds()[1] }));
+            act(() => controllers.getController<INavigationController>(INavigationController).goTo({ pageId: pageIds()[1] }));
 
             expect(strip.scrollLeft).toBe(100);
         });
@@ -302,7 +302,7 @@ describe("FPageCollection", () => {
             const { controllers, pageIds, showing } = await mount({ form: await addCitationPage(await createTestForm()) });
             const scrolled = vi.mocked(Element.prototype.scrollIntoView).mock.calls.length;
 
-            act(() => controllers.getController(INavigationController).goTo({ pageId: pageIds()[1] }));
+            act(() => controllers.getController<INavigationController>(INavigationController).goTo({ pageId: pageIds()[1] }));
 
             expect(showing()).toBe(pageIds()[1]);
             expect(vi.mocked(Element.prototype.scrollIntoView).mock.calls.length).toBe(scrolled);
@@ -312,7 +312,7 @@ describe("FPageCollection", () => {
     describe("reporting the page showing", () => {
         it("says which page is showing, as it starts out and as another is selected", async () => {
             const { controllers, pageIds, tab } = await mount({ form: await addCitationPage(await createTestForm()) });
-            const navigation = controllers.getController(INavigationController);
+            const navigation = controllers.getController<INavigationController>(INavigationController);
 
             expect(navigation.activePageId).toBe(pageIds()[0]);
 
@@ -324,12 +324,12 @@ describe("FPageCollection", () => {
         it("reports the order its tabs show in, and again once a page is added", async () => {
             const { container, controllers, pageIds } = await mount();
 
-            expect(controllers.getController(INavigationController).pageIds).toEqual(pageIds());
+            expect(controllers.getController<INavigationController>(INavigationController).pageIds).toEqual(pageIds());
 
             act(() => Array.from(container.querySelectorAll<HTMLElement>(".btn-light")).find(candidate => candidate.textContent?.includes("Add Page"))!.click());
             await settle();
 
-            expect(controllers.getController(INavigationController).pageIds).toEqual(pageIds());
+            expect(controllers.getController<INavigationController>(INavigationController).pageIds).toEqual(pageIds());
             expect(pageIds()).toHaveLength(2);
         });
 
@@ -363,8 +363,8 @@ describe("FPageCollection", () => {
             const reported: Array<ActivityEventArgs> = [];
             controllers.onActivity(args => reported.push(args));
 
-            act(() => controllers.getController(IPrintController).begin({ layout: "top-down" }));
-            act(() => controllers.getController(IPrintController).end());
+            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" }));
+            act(() => controllers.getController<IPrintController>(IPrintController).end());
 
             expect(reported).toEqual([]);
         });
@@ -372,9 +372,9 @@ describe("FPageCollection", () => {
         it("says no page is showing while the form is printing", async () => {
             const { controllers } = await mount();
 
-            act(() => controllers.getController(IPrintController).begin({ layout: "top-down" }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" }));
 
-            expect(controllers.getController(INavigationController).activePageId).toBeUndefined();
+            expect(controllers.getController<INavigationController>(INavigationController).activePageId).toBeUndefined();
         });
     });
 
@@ -382,7 +382,7 @@ describe("FPageCollection", () => {
         it("draws the report a section at a time in place of the tabs", async () => {
             const { container, controllers } = await mount();
 
-            act(() => controllers.getController(ILayoutController).setLayout("wizard"));
+            act(() => controllers.getController<ILayoutController>(ILayoutController).setLayout("wizard"));
 
             expect(container.querySelector(".f-wizard")).not.toBeNull();
             expect(container.querySelector(".nav-tabs")).toBeNull();
@@ -391,19 +391,19 @@ describe("FPageCollection", () => {
         /** The validation panel, and putting the officer back where they were, both go to a box by its page and id. */
         it("takes the officer to a box on its own step, and puts them in it", async () => {
             const { controllers, pageIds } = await mount({ form: await addCitationPage(await createTestForm()) });
-            act(() => controllers.getController(ILayoutController).setLayout("wizard"));
+            act(() => controllers.getController<ILayoutController>(ILayoutController).setLayout("wizard"));
             const second = pageIds()[1];
             const fieldId = controllers.getFormController().form.getPages()[1].get<SectionModel>(chargeSection).get<FieldModel<TValueType>>(chargeFields.offenseDescription).id!;
             const box = document.createElement("input");
             box.id = fieldId;
             document.body.append(box);
 
-            act(() => controllers.getController(INavigationController).goTo({ fieldId, pageId: second }));
+            act(() => controllers.getController<INavigationController>(INavigationController).goTo({ fieldId, pageId: second }));
 
-            const layout = controllers.getController(ILayoutController);
+            const layout = controllers.getController<ILayoutController>(ILayoutController);
             expect([layout.stepIndex, layout.instance]).toEqual([1, { pageId: second, stepIndex: 0 }]);
             expect(document.activeElement).toBe(box);
-            expect(controllers.getController(INavigationController).target).toBeUndefined();
+            expect(controllers.getController<INavigationController>(INavigationController).target).toBeUndefined();
             box.remove();
         });
 
@@ -411,8 +411,8 @@ describe("FPageCollection", () => {
             const { container, controllers } = await mount();
 
             act(() => {
-                controllers.getController(ILayoutController).setLayout("wizard");
-                controllers.getController(IPrintController).begin({ layout: "top-down" });
+                controllers.getController<ILayoutController>(ILayoutController).setLayout("wizard");
+                controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" });
             });
 
             expect(container.querySelector(".f-print")).not.toBeNull();
@@ -424,7 +424,7 @@ describe("FPageCollection", () => {
         it("lays every page out flat, without tabs or the buttons that add and delete pages", async () => {
             const { container, controllers } = await mount({ form: await addCitationPage(await createTestForm()) });
 
-            act(() => controllers.getController(IPrintController).begin({ layout: "top-down" }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" }));
 
             expect(container.querySelector(".f-print.f-print--top-down")).not.toBeNull();
             expect(container.querySelectorAll(".page-body")).toHaveLength(2);
@@ -437,7 +437,7 @@ describe("FPageCollection", () => {
         it("pins the print layout to the light colour mode", async () => {
             const { container, controllers } = await mount();
 
-            act(() => controllers.getController(IPrintController).begin({ layout: "top-down" }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" }));
 
             expect(container.querySelector(".f-print")!.getAttribute("data-bs-theme")).toBe("light");
         });
@@ -445,7 +445,7 @@ describe("FPageCollection", () => {
         it("lays the pages out the way the print asks", async () => {
             const { container, controllers } = await mount();
 
-            act(() => controllers.getController(IPrintController).begin({ layout: "side-by-side" }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "side-by-side" }));
 
             expect(container.querySelector(".f-print--side-by-side")).not.toBeNull();
         });
@@ -453,17 +453,17 @@ describe("FPageCollection", () => {
         it("prints only the pages the print names, by the name of their definition", async () => {
             const { container, controllers } = await mount({ form: await addCitationPage(await createTestForm()) });
 
-            act(() => controllers.getController(IPrintController).begin({ layout: "top-down", pageNames: ["citation"] }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down", pageNames: ["citation"] }));
             expect(container.querySelectorAll(".page-body")).toHaveLength(2);
 
-            act(() => controllers.getController(IPrintController).begin({ layout: "top-down", pageNames: ["no-such-page"] }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down", pageNames: ["no-such-page"] }));
             expect(container.querySelectorAll(".page-body")).toHaveLength(0);
         });
 
         it("shrinks the pages by the scale the print measured, through a custom property", async () => {
             const { container, controllers } = await mount();
 
-            act(() => controllers.getController(IPrintController).begin({ layout: "top-down", scale: 0.5 }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down", scale: 0.5 }));
 
             expect(container.querySelector<HTMLElement>(".f-print")!.style.getPropertyValue("--f-print-scale")).toBe("0.5");
         });
@@ -471,7 +471,7 @@ describe("FPageCollection", () => {
         it("leaves the pages at their natural size when no scale was measured", async () => {
             const { container, controllers } = await mount();
 
-            act(() => controllers.getController(IPrintController).begin({ layout: "top-down" }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" }));
 
             expect(container.querySelector<HTMLElement>(".f-print")!.style.getPropertyValue("--f-print-scale")).toBe("");
         });
@@ -479,8 +479,8 @@ describe("FPageCollection", () => {
         it("goes back to the tabs when the print ends", async () => {
             const { container, controllers } = await mount();
 
-            act(() => controllers.getController(IPrintController).begin({ layout: "top-down" }));
-            act(() => controllers.getController(IPrintController).end());
+            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" }));
+            act(() => controllers.getController<IPrintController>(IPrintController).end());
 
             expect(container.querySelector(".f-print")).toBeNull();
             expect(container.querySelector(".nav-tabs")).not.toBeNull();
@@ -554,7 +554,7 @@ describe("FPageCollection", () => {
         it("prints the pairs woven the same way", async () => {
             const { container, controllers } = mountGroups(await crash(), [personPage, unitPage]);
 
-            act(() => controllers.getController(IPrintController).begin({ layout: "top-down" }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" }));
 
             expect(Array.from(container.querySelectorAll(".page-body")).map(page => page.textContent)).toEqual(["Dana", "motorcycle", "Alex", "car", "Sam"]);
         });

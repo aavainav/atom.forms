@@ -33,7 +33,7 @@ function layer(options: IReviewOptions = {}, comments: ReadonlyArray<IReviewComm
     const reviewed = review(options);
     const showModal = vi.fn();
     reviewed.controller.load(comments);
-    reviewed.controllers.getController(INavigationController).setActivePage("page-1");
+    reviewed.controllers.getController<INavigationController>(INavigationController).setActivePage("page-1");
 
     mount(createElement(ControllerManagerContext.Provider, { value: reviewed.controllers }, createElement(ReviewLayer, { showModal })));
 
@@ -75,7 +75,7 @@ describe("ReviewLayer", () => {
 
         const { controllers } = layer({ placements: new Map([["field-1", placement("first-name")], ["field-2", placement("first-name", { pageId: "page-2", pageOrdinal: 1 })]]) });
 
-        act(() => controllers.getController(INavigationController).setActivePage("page-2"));
+        act(() => controllers.getController<INavigationController>(INavigationController).setActivePage("page-2"));
 
         expect(markers()).toHaveLength(1);
         expect(control("field-2").querySelector(".f-comment-marker")).not.toBeNull();
@@ -165,11 +165,11 @@ describe("ReviewLayer", () => {
 
         const { controllers } = layer();
 
-        act(() => controllers.getController(IPrintController).begin({ layout: "top-down" }));
+        act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" }));
 
         expect(markers()).toHaveLength(0);
 
-        act(() => controllers.getController(IPrintController).end());
+        act(() => controllers.getController<IPrintController>(IPrintController).end());
 
         expect(markers()).toHaveLength(1);
     });

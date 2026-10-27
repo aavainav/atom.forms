@@ -10,7 +10,7 @@ const record: IFakePage = { ids: ["record-1"], title: "Record Page" };
 const firstName = issue({ field: { id: "f1", label: "First Name", name: "first-name" }, message: "Person First Name is required", page: record, pageId: "record-1", section: "Person Section" });
 
 function mount(raised: IRuleIssue, controllers: ControllerManager = controllersFor([record])) {
-    const goTo = vi.spyOn(controllers.getController(INavigationController), "goTo");
+    const goTo = vi.spyOn(controllers.getController<INavigationController>(INavigationController), "goTo");
     const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ValidationErrorEntry, { issue: raised })));
 
     return { goTo, row: container.querySelector<HTMLElement>(".list-group-item")! };

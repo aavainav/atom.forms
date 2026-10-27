@@ -15,12 +15,12 @@ async function mountDiagram(edited: IExternalContent | null = drawing) {
     controllers.loadForm(await createForm());
 
     const open = vi.fn(async () => edited ?? undefined);
-    controllers.getController(IExternalEditorController).setOpener(open, [{ kind: "diagram", title: "Sketch pad", vendor: "sketch-pad" }]);
+    controllers.getController<IExternalEditorController>(IExternalEditorController).setOpener(open, [{ kind: "diagram", title: "Sketch pad", vendor: "sketch-pad" }]);
 
     const controller = controllers.getFormController<DemoCrashFormModel>();
     const page = controller.form.getNarrativePage();
     const binding = controller.getPageBinding(controller.form.narrativePage, page.id!).getSection(page.diagramSection);
-    const { container } = mount(createElement(DiagramSection, { binding, controller: controllers.getController(IExternalEditorController) }));
+    const { container } = mount(createElement(DiagramSection, { binding, controller: controllers.getController<IExternalEditorController>(IExternalEditorController) }));
 
     return { container, controller, open };
 }

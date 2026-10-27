@@ -9,20 +9,20 @@ import { useActivePageId } from "../../src/hooks/use-active-page-id";
 
 describe("useActivePageId", () => {
     it("answers nothing while no page is showing", () => {
-        const controller = new ControllerManager().getController(INavigationController);
+        const controller = new ControllerManager().getController<INavigationController>(INavigationController);
 
         expect(renderHook(() => useActivePageId(controller)).result.current).toBeUndefined();
     });
 
     it("answers the page the controller says is showing", () => {
-        const controller = new ControllerManager().getController(INavigationController);
+        const controller = new ControllerManager().getController<INavigationController>(INavigationController);
         controller.setActivePage("page-1");
 
         expect(renderHook(() => useActivePageId(controller)).result.current).toBe("page-1");
     });
 
     it("follows the page as it changes, and answers nothing again when none is showing", () => {
-        const controller = new ControllerManager().getController(INavigationController);
+        const controller = new ControllerManager().getController<INavigationController>(INavigationController);
         const hook = renderHook(() => useActivePageId(controller));
 
         act(() => controller.setActivePage("page-1"));
@@ -36,7 +36,7 @@ describe("useActivePageId", () => {
     });
 
     it("does not render again for the page it already has", () => {
-        const controller = new ControllerManager().getController(INavigationController);
+        const controller = new ControllerManager().getController<INavigationController>(INavigationController);
         const hook = renderHook(() => useActivePageId(controller));
 
         act(() => controller.setActivePage("page-1"));
@@ -48,7 +48,7 @@ describe("useActivePageId", () => {
     });
 
     it("does not render again for a navigation, which is not a change of page showing", () => {
-        const controller = new ControllerManager().getController(INavigationController);
+        const controller = new ControllerManager().getController<INavigationController>(INavigationController);
         const hook = renderHook(() => useActivePageId(controller));
         const rendersBefore = hook.renders();
 
@@ -58,7 +58,7 @@ describe("useActivePageId", () => {
     });
 
     it("stops listening to the controller when it is unmounted", () => {
-        const controller = new ControllerManager().getController(INavigationController);
+        const controller = new ControllerManager().getController<INavigationController>(INavigationController);
         const hook = renderHook(() => useActivePageId(controller));
         hook.unmount();
         const rendersBefore = hook.renders();
@@ -69,8 +69,8 @@ describe("useActivePageId", () => {
     });
 
     it("listens to the controller it is handed now, and not the one it was handed before", () => {
-        const first = new ControllerManager().getController(INavigationController);
-        const second = new ControllerManager().getController(INavigationController);
+        const first = new ControllerManager().getController<INavigationController>(INavigationController);
+        const second = new ControllerManager().getController<INavigationController>(INavigationController);
         let controller = first;
         const hook = renderHook(() => useActivePageId(controller));
 

@@ -9,7 +9,7 @@ import { addCitationPage, citationPage, createTestForm } from "../fixtures/citat
 /** Manages its own controllers, and asks for a navigation controller that no form has to be loaded for. */
 function navigation() {
     const manager = new ControllerManager();
-    const controller = manager.getController(INavigationController);
+    const controller = manager.getController<INavigationController>(INavigationController);
 
     let changes = 0;
     controller.onChanged(() => { changes += 1; });
@@ -211,18 +211,18 @@ describe("NavigationController", () => {
             manager.loadForm(form);
             const pageId = form.get<PageCollection>(citationPage).findPageByIndex(1).id;
 
-            manager.getController(INavigationController).restore(second);
+            manager.getController<INavigationController>(INavigationController).restore(second);
 
-            expect(manager.getController(INavigationController).target).toEqual({ pageId });
+            expect(manager.getController<INavigationController>(INavigationController).target).toEqual({ pageId });
         });
 
         it("goes nowhere for a page the form no longer has", async () => {
             const manager = new ControllerManager();
             manager.loadForm(await createTestForm());
 
-            manager.getController(INavigationController).restore(second);
+            manager.getController<INavigationController>(INavigationController).restore(second);
 
-            expect(manager.getController(INavigationController).target).toBeUndefined();
+            expect(manager.getController<INavigationController>(INavigationController).target).toBeUndefined();
         });
     });
 

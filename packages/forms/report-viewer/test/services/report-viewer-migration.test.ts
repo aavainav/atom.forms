@@ -29,7 +29,7 @@ function open(initialForm: IInitialForm) {
     controllers.onActivity(args => activity.push(args.activity));
     service.restoreHistory(controllers, initialForm);
 
-    return { activity, comments: controllers.getController(IReviewController).comments, migration: controllers.getController(IMigrationController) };
+    return { activity, comments: controllers.getController<IReviewController>(IReviewController).comments, migration: controllers.getController<IMigrationController>(IMigrationController) };
 }
 
 describe("ReportViewerService, opening a report saved on an earlier edition", () => {

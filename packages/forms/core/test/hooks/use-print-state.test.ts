@@ -11,13 +11,13 @@ const state: IPrintState = { layout: "top-down", pageNames: ["citation"] };
 
 describe("usePrintState", () => {
     it("answers nothing while the form is not printing", () => {
-        const controller = new ControllerManager().getController(IPrintController);
+        const controller = new ControllerManager().getController<IPrintController>(IPrintController);
 
         expect(renderHook(() => usePrintState(controller)).result.current).toBeUndefined();
     });
 
     it("answers the state of a print in progress, as the very object the controller holds", () => {
-        const controller = new ControllerManager().getController(IPrintController);
+        const controller = new ControllerManager().getController<IPrintController>(IPrintController);
         const hook = renderHook(() => usePrintState(controller));
 
         act(() => controller.begin(state));
@@ -27,7 +27,7 @@ describe("usePrintState", () => {
     });
 
     it("answers the new state when the print begins again with a measured scale", () => {
-        const controller = new ControllerManager().getController(IPrintController);
+        const controller = new ControllerManager().getController<IPrintController>(IPrintController);
         const hook = renderHook(() => usePrintState(controller));
         const scaled = { ...state, scale: 0.5 };
 
@@ -38,7 +38,7 @@ describe("usePrintState", () => {
     });
 
     it("answers nothing again once the print has ended", () => {
-        const controller = new ControllerManager().getController(IPrintController);
+        const controller = new ControllerManager().getController<IPrintController>(IPrintController);
         const hook = renderHook(() => usePrintState(controller));
 
         act(() => controller.begin(state));
@@ -48,7 +48,7 @@ describe("usePrintState", () => {
     });
 
     it("does not render again for the end of a print that was not begun", () => {
-        const controller = new ControllerManager().getController(IPrintController);
+        const controller = new ControllerManager().getController<IPrintController>(IPrintController);
         const hook = renderHook(() => usePrintState(controller));
         const rendersBefore = hook.renders();
 
@@ -58,7 +58,7 @@ describe("usePrintState", () => {
     });
 
     it("answers the same state when it is rendered again while nothing has changed", () => {
-        const controller = new ControllerManager().getController(IPrintController);
+        const controller = new ControllerManager().getController<IPrintController>(IPrintController);
         controller.begin(state);
         const hook = renderHook(() => usePrintState(controller));
 
@@ -68,7 +68,7 @@ describe("usePrintState", () => {
     });
 
     it("stops listening to the controller when it is unmounted", () => {
-        const controller = new ControllerManager().getController(IPrintController);
+        const controller = new ControllerManager().getController<IPrintController>(IPrintController);
         const hook = renderHook(() => usePrintState(controller));
         hook.unmount();
         const rendersBefore = hook.renders();
@@ -79,8 +79,8 @@ describe("usePrintState", () => {
     });
 
     it("listens to the controller it is handed now, and not the one it was handed before", () => {
-        const first = new ControllerManager().getController(IPrintController);
-        const second = new ControllerManager().getController(IPrintController);
+        const first = new ControllerManager().getController<IPrintController>(IPrintController);
+        const second = new ControllerManager().getController<IPrintController>(IPrintController);
         let controller = first;
         const hook = renderHook(() => usePrintState(controller));
 

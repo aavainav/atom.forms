@@ -62,7 +62,7 @@ describe("StatusBar", () => {
         function listening() {
             const mounted = mount();
             const fake = fakeRecognizer();
-            const dictation = mounted.controllers.getController(IDictationController);
+            const dictation = mounted.controllers.getController<IDictationController>(IDictationController);
 
             act(() => {
                 dictation.setRecognizer(fake.recognizer);
@@ -115,7 +115,7 @@ describe("StatusBar", () => {
         it("goes once listening stops", () => {
             const { container, controllers } = listening();
 
-            act(() => controllers.getController(IDictationController).stopListening());
+            act(() => controllers.getController<IDictationController>(IDictationController).stopListening());
 
             expect(container.querySelector("#status-bar-dictation")).toBeNull();
         });
@@ -148,7 +148,7 @@ describe("StatusBar", () => {
         it("says when it was last saved, from the audit", () => {
             const { controllers, text } = mount();
 
-            act(() => controllers.getController(IAuditController).recordSaved());
+            act(() => controllers.getController<IAuditController>(IAuditController).recordSaved());
 
             expect(text()).toMatch(/Saved \d/);
         });
@@ -166,7 +166,7 @@ describe("StatusBar", () => {
             expect(saved().getAttribute("title")).toBe("Not saved yet");
 
             const { container, controllers } = mount();
-            act(() => controllers.getController(IAuditController).recordSaved());
+            act(() => controllers.getController<IAuditController>(IAuditController).recordSaved());
             expect(icon(container.querySelector(".f-status-bar__saved")!)).toContain("bi-check2-circle");
         });
     });
@@ -201,7 +201,7 @@ describe("StatusBar", () => {
             expect(mount().container.querySelector("#status-bar-review")).toBeNull();
 
             const { controllers, text } = mount({ hasReview: true });
-            act(() => controllers.getController(IReviewController).load([comment]));
+            act(() => controllers.getController<IReviewController>(IReviewController).load([comment]));
 
             expect(text()).toContain("1 open");
         });

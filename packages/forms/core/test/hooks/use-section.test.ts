@@ -6,8 +6,8 @@ import { renderHook } from "@common/testing";
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { useSection, useSectionCollection } from "../../src/hooks/use-section";
 import { StringFieldModel } from "../../src/models/string-field";
-import { chargeFields, chargeSection, citationPage, createTestForm, violatorFields, violatorSection } from "../fixtures/citation-form";
-import { createRowsForm, rowFields, rowsDefinition, rowsPage, titleFields, titleSection } from "../fixtures/rows-form";
+import { chargeFields, chargeSection, citationPage, createTestForm, violatorFields, violatorSection, TestChargeSection, TestViolatorSection } from "../fixtures/citation-form";
+import { createRowsForm, rowFields, rowsDefinition, rowsPage, titleFields, titleSection, TestRowSection } from "../fixtures/rows-form";
 
 /** A citation's form controller, and the binding of a section on its first page. */
 async function citation() {
@@ -21,14 +21,14 @@ describe("useSection", () => {
     it("answers the section as it stands", async () => {
         const { page } = await citation();
 
-        const hook = renderHook(() => useSection(page.getSection(chargeSection)));
+        const hook = renderHook(() => useSection<TestChargeSection>(page.getSection(chargeSection)));
 
         expect(hook.result.current).toBe(page.getSection(chargeSection).get());
     });
 
     it("renders again for an edit to its own section, and not for an edit to another", async () => {
         const { page } = await citation();
-        const hook = renderHook(() => useSection(page.getSection(chargeSection)));
+        const hook = renderHook(() => useSection<TestChargeSection>(page.getSection(chargeSection)));
         const before = hook.renders();
 
         act(() => page.getSection(violatorSection).setValue(violatorFields.firstName, "Dana"));
@@ -43,7 +43,7 @@ describe("useSection", () => {
         const { controller, page } = await citation();
         await act(() => controller.addPage(citationPage));
         const other = controller.getPageBinding(citationPage, controller.form.getPages()[1].id!);
-        const hook = renderHook(() => useSection(page.getSection(violatorSection)));
+        const hook = renderHook(() => useSection<TestViolatorSection>(page.getSection(violatorSection)));
 
         act(() => other.getSection(violatorSection).setValue(violatorFields.firstName, "Riley"));
 
@@ -52,7 +52,7 @@ describe("useSection", () => {
 
     it("stops listening once unmounted", async () => {
         const { page } = await citation();
-        const hook = renderHook(() => useSection(page.getSection(chargeSection)));
+        const hook = renderHook(() => useSection<TestChargeSection>(page.getSection(chargeSection)));
         hook.unmount();
         const before = hook.renders();
 
@@ -66,7 +66,7 @@ describe("useSection", () => {
         const { controller } = await citation();
         await act(() => controller.addPage(citationPage));
         const removed = controller.getPageBinding(citationPage, controller.form.getPages()[1].id!);
-        const hook = renderHook(() => useSection(removed.getSection(chargeSection)));
+        const hook = renderHook(() => useSection<TestChargeSection>(removed.getSection(chargeSection)));
         const shown = hook.result.current;
 
         await act(() => controller.removePage(citationPage, removed.pageId));
@@ -79,7 +79,7 @@ describe("useSectionCollection", () => {
     it("renders again for an edit to one of its rows, and not for an edit elsewhere on the page", async () => {
         const controller = new ControllerManager().loadForm(await createRowsForm());
         const page = controller.getPageBinding(rowsPage, controller.form.getPages()[0].id!);
-        const hook = renderHook(() => useSectionCollection(page.getSectionCollection(rowsDefinition)));
+        const hook = renderHook(() => useSectionCollection<TestRowSection>(page.getSectionCollection(rowsDefinition)));
         const before = hook.renders();
 
         act(() => page.getSection(titleSection).setValue(titleFields.title, "Passengers"));

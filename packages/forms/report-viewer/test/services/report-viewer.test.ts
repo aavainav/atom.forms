@@ -440,7 +440,7 @@ describe("ReportViewerService", () => {
             return { controllers, loaded: { ...started, audit: [held], comments: [comment] }, service };
         }
 
-        const ids = (controllers: ControllerManager): Array<string> => controllers.getController(IAuditController).history.map(record => record.id);
+        const ids = (controllers: ControllerManager): Array<string> => controllers.getController<IAuditController>(IAuditController).history.map(record => record.id);
 
         describe("openForm", () => {
             it("puts the form in place of the one the controllers hold", async () => {
@@ -470,7 +470,7 @@ describe("ReportViewerService", () => {
 
                 service.openForm(controllers, loaded);
 
-                const { session } = controllers.getController(IAuditController);
+                const { session } = controllers.getController<IAuditController>(IAuditController);
                 expect(session.map(record => record.kind)).toEqual(["form-opened", "form-closed", "form-started"]);
                 expect(session.at(-1)).toMatchObject({ kind: "form-started", reason: "new" });
             });
@@ -480,17 +480,17 @@ describe("ReportViewerService", () => {
 
                 service.openForm(controllers, loaded);
 
-                expect(controllers.getController(IAuditController).session.at(-1)).toMatchObject({ kind: "form-started", template: "speeding" });
+                expect(controllers.getController<IAuditController>(IAuditController).session.at(-1)).toMatchObject({ kind: "form-started", template: "speeding" });
             });
 
             it("brings the history the host held for the report with it, in place of the last report's", async () => {
                 const { controllers, loaded, service } = await open();
-                controllers.getController(IAuditController).load([{ ...held, id: "last-report" }]);
-                controllers.getController(IReviewController).load([{ ...comment, id: "last-report" }]);
+                controllers.getController<IAuditController>(IAuditController).load([{ ...held, id: "last-report" }]);
+                controllers.getController<IReviewController>(IReviewController).load([{ ...comment, id: "last-report" }]);
 
                 service.openForm(controllers, loaded);
 
-                expect(controllers.getController(IReviewController).comments).toEqual([comment]);
+                expect(controllers.getController<IReviewController>(IReviewController).comments).toEqual([comment]);
                 expect(ids(controllers)).toContain("old-1");
                 expect(ids(controllers)).not.toContain("last-report");
             });
@@ -503,30 +503,30 @@ describe("ReportViewerService", () => {
                 service.restoreHistory(controllers, loaded);
 
                 expect(ids(controllers)).toContain("old-1");
-                expect(controllers.getController(IReviewController).comments).toEqual([comment]);
+                expect(controllers.getController<IReviewController>(IReviewController).comments).toEqual([comment]);
             });
 
             it("replaces what was held for the last report", async () => {
                 const { controllers, loaded, service } = await open();
-                controllers.getController(IAuditController).load([{ ...held, id: "last-report" }]);
-                controllers.getController(IReviewController).load([{ ...comment, id: "last-report" }]);
+                controllers.getController<IAuditController>(IAuditController).load([{ ...held, id: "last-report" }]);
+                controllers.getController<IReviewController>(IReviewController).load([{ ...comment, id: "last-report" }]);
 
                 service.restoreHistory(controllers, loaded);
 
                 expect(ids(controllers)).not.toContain("last-report");
-                expect(controllers.getController(IReviewController).comments).toEqual([comment]);
+                expect(controllers.getController<IReviewController>(IReviewController).comments).toEqual([comment]);
             });
 
             it("leaves the report with no history and no comments when the host held none", async () => {
                 const { controllers, loaded, service } = await open();
-                controllers.getController(IAuditController).load([held]);
-                controllers.getController(IReviewController).load([comment]);
+                controllers.getController<IAuditController>(IAuditController).load([held]);
+                controllers.getController<IReviewController>(IReviewController).load([comment]);
                 expect(ids(controllers)).toContain("old-1");
 
                 service.restoreHistory(controllers, { ...loaded, audit: undefined, comments: undefined });
 
                 expect(ids(controllers)).not.toContain("old-1");
-                expect(controllers.getController(IReviewController).comments).toEqual([]);
+                expect(controllers.getController<IReviewController>(IReviewController).comments).toEqual([]);
             });
 
             it("does not touch the form the controllers hold, or say anything of how it arrived", async () => {
@@ -536,7 +536,7 @@ describe("ReportViewerService", () => {
                 service.restoreHistory(controllers, loaded);
 
                 expect(controllers.getFormController().form).toBe(before);
-                expect(controllers.getController(IAuditController).session.map(record => record.kind)).toEqual(["form-opened"]);
+                expect(controllers.getController<IAuditController>(IAuditController).session.map(record => record.kind)).toEqual(["form-opened"]);
             });
         });
     });
@@ -574,8 +574,8 @@ describe("ReportViewerService", () => {
             return {
                 controllers,
                 form: (): FormModel<any> => controllers.getFormController().form,
-                kinds: (): Array<string> => controllers.getController(IAuditController).session.map(entry => entry.kind),
-                records: () => controllers.getController(IAuditController).session
+                kinds: (): Array<string> => controllers.getController<IAuditController>(IAuditController).session.map(entry => entry.kind),
+                records: () => controllers.getController<IAuditController>(IAuditController).session
             };
         }
 
@@ -717,8 +717,8 @@ describe("ReportViewerService", () => {
 
             it("gives a host that takes the whole bundle the history with the data, and only the bundle", async () => {
                 const { controllers } = await open();
-                controllers.getController(IAuditController).load([held]);
-                controllers.getController(IReviewController).load([comment]);
+                controllers.getController<IAuditController>(IAuditController).load([held]);
+                controllers.getController<IReviewController>(IReviewController).load([comment]);
                 const write = vi.fn(async () => undefined);
                 const writeBundle = vi.fn(async () => undefined);
 
@@ -885,7 +885,7 @@ describe("ReportViewerService", () => {
 
             it("counts the comments the review holds, for a transition that needs one open", async () => {
                 const { controllers, form } = await open(inReview);
-                controllers.getController(IReviewController).load([comment]);
+                controllers.getController<IReviewController>(IReviewController).load([comment]);
 
                 await createService(catalogItem).transition(controllers, "reject", officer, noIssues, host().manager);
 
@@ -907,13 +907,13 @@ describe("ReportViewerService", () => {
                 const { controllers, form } = await open(rejected);
                 const { manager, write } = host();
                 const service = createService(catalogItem);
-                controllers.getController(IReviewController).load([comment]);
+                controllers.getController<IReviewController>(IReviewController).load([comment]);
 
                 await expect(service.transition(controllers, "submit", officer, noIssues, manager)).rejects.toThrow('"submit" cannot be made while a comment is open.');
                 expect(write).not.toHaveBeenCalled();
                 expect(form().status).toBe("rejected");
 
-                controllers.getController(IReviewController).load([{ ...comment, isResolved: true }]);
+                controllers.getController<IReviewController>(IReviewController).load([{ ...comment, isResolved: true }]);
                 await service.transition(controllers, "submit", officer, noIssues, manager);
 
                 expect(form().status).toBe("inReview");
@@ -1019,7 +1019,7 @@ describe("ReportViewerService", () => {
             const service = createService(catalogItem);
             const controllers = fakeControllers();
             const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
-            controllers.getController(IReviewController).load([comment]);
+            controllers.getController<IReviewController>(IReviewController).load([comment]);
 
             const bundle = service.getBundle(new FakeFormModel(), controllers);
 
@@ -1270,8 +1270,8 @@ describe("session snapshots", () => {
         it("takes the data, the variant and what the controllers keep, by name rather than id", async () => {
             const { controllers, service } = await open();
             const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
-            controllers.getController(IReviewController).load([comment]);
-            controllers.getController(INavigationController).setActivePage("page-id", { page: "citation", pageOrdinal: 1 });
+            controllers.getController<IReviewController>(IReviewController).load([comment]);
+            controllers.getController<INavigationController>(INavigationController).setActivePage("page-id", { page: "citation", pageOrdinal: 1 });
 
             const snapshot = service.takeSnapshot(controllers, "not-a-field");
 
@@ -1298,7 +1298,7 @@ describe("session snapshots", () => {
 
             await service.resumeSnapshot(controllers, { controllers: {}, data: { ...record("Fake"), notes: "Typed." }, takenAt: 5, version: 1 });
 
-            expect(controllers.getController(IAuditController).session.at(-1)).toEqual(expect.objectContaining({ fields: ["notes"], kind: "session-restored", takenAt: 5 }));
+            expect(controllers.getController<IAuditController>(IAuditController).session.at(-1)).toEqual(expect.objectContaining({ fields: ["notes"], kind: "session-restored", takenAt: 5 }));
         });
 
         it("hands the controllers back what they kept", async () => {
@@ -1307,7 +1307,7 @@ describe("session snapshots", () => {
 
             await service.resumeSnapshot(controllers, { controllers: { review: [comment] }, data: record("Fake"), takenAt: 5, version: 1 });
 
-            expect(controllers.getController(IReviewController).comments).toEqual([comment]);
+            expect(controllers.getController<IReviewController>(IReviewController).comments).toEqual([comment]);
         });
     });
 });

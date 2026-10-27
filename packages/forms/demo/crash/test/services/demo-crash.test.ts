@@ -31,7 +31,7 @@ describe("DemoCrashService", () => {
     it("turns a dropped vehicle's make and model names into codes, clearing a name it doesn't know", async () => {
         const findByDescription = vi.fn(async (listId: string, description: string): Promise<IOptionValue | undefined> =>
             description === "Ford" ? { value: "FORD", description: "Ford" } : undefined);
-        const lists = new DemoCrashService(fake(ValueListService, { findByDescription }));
+        const lists = new DemoCrashService(fake<ValueListService>(ValueListService, { findByDescription }));
 
         const page = (await createForm()).getUnitPages()[0];
         const resolved = await lists.resolveVehicleDropzone(page.getDropzone(UnitPageVehicleDropzone).onDrop({ make: "Ford", model: "Unknown", year: 2019 }));

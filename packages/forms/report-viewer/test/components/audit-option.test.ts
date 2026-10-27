@@ -15,9 +15,9 @@ describe("AuditOption", () => {
         const button = () => container.querySelector<HTMLButtonElement>("#audit-button")!;
 
         act(() => button().click());
-        expect(controllers.getController(IPanelController).open).toBe("audit");
+        expect(controllers.getController<IPanelController>(IPanelController).open).toBe("audit");
 
         act(() => button().click());
-        expect(controllers.getController(IPanelController).open).toBeUndefined();
+        expect(controllers.getController<IPanelController>(IPanelController).open).toBeUndefined();
     });
 });

@@ -11,13 +11,13 @@ const target = { fieldId: "field-1", pageId: "page-1" };
 
 describe("useNavigationTarget", () => {
     it("answers nothing while there is nowhere to go", () => {
-        const controller = new ControllerManager().getController(INavigationController);
+        const controller = new ControllerManager().getController<INavigationController>(INavigationController);
 
         expect(renderHook(() => useNavigationTarget(controller)).result.current).toBeUndefined();
     });
 
     it("answers where the controller has been asked to go", () => {
-        const controller = new ControllerManager().getController(INavigationController);
+        const controller = new ControllerManager().getController<INavigationController>(INavigationController);
         const hook = renderHook(() => useNavigationTarget(controller));
 
         act(() => controller.goTo(target));
@@ -26,7 +26,7 @@ describe("useNavigationTarget", () => {
     });
 
     it("answers nothing again once the navigation has been cleared", () => {
-        const controller = new ControllerManager().getController(INavigationController);
+        const controller = new ControllerManager().getController<INavigationController>(INavigationController);
         const hook = renderHook(() => useNavigationTarget(controller));
 
         act(() => controller.goTo(target));
@@ -36,7 +36,7 @@ describe("useNavigationTarget", () => {
     });
 
     it("renders again for each navigation, and not for the tracking of the page showing", () => {
-        const controller = new ControllerManager().getController(INavigationController);
+        const controller = new ControllerManager().getController<INavigationController>(INavigationController);
         const hook = renderHook(() => useNavigationTarget(controller));
         const rendersBefore = hook.renders();
 
@@ -48,7 +48,7 @@ describe("useNavigationTarget", () => {
     });
 
     it("answers the same target when it is rendered again while nothing has changed", () => {
-        const controller = new ControllerManager().getController(INavigationController);
+        const controller = new ControllerManager().getController<INavigationController>(INavigationController);
         controller.goTo(target);
         const hook = renderHook(() => useNavigationTarget(controller));
 
@@ -58,7 +58,7 @@ describe("useNavigationTarget", () => {
     });
 
     it("stops listening to the controller when it is unmounted", () => {
-        const controller = new ControllerManager().getController(INavigationController);
+        const controller = new ControllerManager().getController<INavigationController>(INavigationController);
         const hook = renderHook(() => useNavigationTarget(controller));
         hook.unmount();
         const rendersBefore = hook.renders();
@@ -69,8 +69,8 @@ describe("useNavigationTarget", () => {
     });
 
     it("listens to the controller it is handed now, and not the one it was handed before", () => {
-        const first = new ControllerManager().getController(INavigationController);
-        const second = new ControllerManager().getController(INavigationController);
+        const first = new ControllerManager().getController<INavigationController>(INavigationController);
+        const second = new ControllerManager().getController<INavigationController>(INavigationController);
         let controller = first;
         const hook = renderHook(() => useNavigationTarget(controller));
 

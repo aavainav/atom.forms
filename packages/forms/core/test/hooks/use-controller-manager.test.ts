@@ -28,8 +28,8 @@ describe("useController", () => {
     it("hands back the controller the token names, from the manager provided", () => {
         const controllers = new ControllerManager();
 
-        const hook = renderHook(() => useController(IPrintController), within(controllers));
+        const hook = renderHook(() => useController<IPrintController>(IPrintController), within(controllers));
 
-        expect(hook.result.current).toBe(controllers.getController(IPrintController));
+        expect(hook.result.current).toBe(controllers.getController<IPrintController>(IPrintController));
     });
 });

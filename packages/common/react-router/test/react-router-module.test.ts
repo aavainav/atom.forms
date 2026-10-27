@@ -9,7 +9,7 @@ import { IReactRouterService, IReactRouterService as ReactRouterService, ReactRo
 function configure(): ReactRouterService {
     const registerInstance = vi.fn();
 
-    new ReactRouterModule().configureServices(fake(ServiceMap, { registerInstance }));
+    new ReactRouterModule().configureServices(fake<ServiceMap>(ServiceMap, { registerInstance }));
 
     return registerInstance.mock.calls[0][1] as ReactRouterService;
 }
@@ -29,7 +29,7 @@ describe("ReactRouterModule", () => {
     it("registers the service it provides, under its own token", () => {
         const registerInstance = vi.fn();
 
-        new ReactRouterModule().configureServices(fake(ServiceMap, { registerInstance }));
+        new ReactRouterModule().configureServices(fake<ServiceMap>(ServiceMap, { registerInstance }));
 
         expect(registerInstance).toHaveBeenCalledTimes(1);
         expect(registerInstance.mock.calls[0][0]).toBe(IReactRouterService);

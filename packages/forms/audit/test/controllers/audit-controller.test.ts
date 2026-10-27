@@ -20,7 +20,7 @@ function watch(data: object = { name: "Dana" }, options?: IFakeFormOptions, arri
     manager.setArrival(arrival);
     manager.loadForm(fakeForm(data, options));
 
-    const audit = manager.getController(IAuditController);
+    const audit = manager.getController<IAuditController>(IAuditController);
     const records: Array<AuditRecord> = [];
     audit.onRecord(record => records.push(record));
 
@@ -67,7 +67,7 @@ class ReporterController extends Controller {
 }
 
 function reporter(manager: ControllerManager): ReporterController {
-    return manager.getController(IReporterController);
+    return manager.getController<ReporterController>(IReporterController);
 }
 
 /** Lets the quiet period pass. */
@@ -94,7 +94,7 @@ describe("AuditController", () => {
 
         it("registers under the audit key", () => {
             expect(AuditController.key).toBe("audit");
-            expect(watch().manager.getController(IAuditController).key).toBe("audit");
+            expect(watch().manager.getController<IAuditController>(IAuditController).key).toBe("audit");
         });
     });
 
@@ -110,7 +110,7 @@ describe("AuditController", () => {
             manager.setRole("reviewer");
             manager.loadForm(fakeForm({ name: "Dana" }));
             const records: Array<AuditRecord> = [];
-            manager.getController(IAuditController).onRecord(record => records.push(record));
+            manager.getController<IAuditController>(IAuditController).onRecord(record => records.push(record));
 
             edit(manager, { name: "Dale" });
             vi.advanceTimersByTime(editQuietPeriod);
@@ -128,7 +128,7 @@ describe("AuditController", () => {
         it("holds what was raised before anything listened for the first listener, in order", () => {
             const manager = new ControllerManager();
             manager.loadForm(fakeForm());
-            const audit = manager.getController(IAuditController);
+            const audit = manager.getController<IAuditController>(IAuditController);
             audit.recordSaved();
 
             const first: Array<AuditRecord> = [];
@@ -140,7 +140,7 @@ describe("AuditController", () => {
         it("does not replay held records to a second listener", () => {
             const manager = new ControllerManager();
             manager.loadForm(fakeForm());
-            const audit = manager.getController(IAuditController);
+            const audit = manager.getController<IAuditController>(IAuditController);
             audit.onRecord(() => { });
 
             const second: Array<AuditRecord> = [];
@@ -153,7 +153,7 @@ describe("AuditController", () => {
         it("holds what was raised while nothing was listening for the next listener, as when a recorder is remounted", () => {
             const manager = new ControllerManager();
             manager.loadForm(fakeForm());
-            const audit = manager.getController(IAuditController);
+            const audit = manager.getController<IAuditController>(IAuditController);
             audit.onRecord(() => { }).remove();
 
             manager.loadForm(fakeForm({ name: "Riley" }, { id: "form-2" }));
@@ -167,7 +167,7 @@ describe("AuditController", () => {
         it("holds no more than the latest few while nothing is listening", () => {
             const manager = new ControllerManager();
             manager.loadForm(fakeForm());
-            const audit = manager.getController(IAuditController);
+            const audit = manager.getController<IAuditController>(IAuditController);
 
             for (let count = 0; count < maxPendingRecords + 50; count++) {
                 audit.recordSaved();
@@ -660,7 +660,7 @@ describe("AuditController", () => {
         /** Where the officer was is kept for troubleshooting, not as the report's history. */
         it("marks a page coming into view diagnostic, and what a package reports not", () => {
             const { manager, records } = watch();
-            const navigation = manager.getController(INavigationController);
+            const navigation = manager.getController<INavigationController>(INavigationController);
 
             navigation.setActivePage("page-1", { formId: "form-1", page: "citation", pageOrdinal: 0 });
             navigation.setActivePage("page-2", { formId: "form-1", page: "citation", pageOrdinal: 1 });
@@ -718,7 +718,7 @@ describe("AuditController", () => {
     describe("printing", () => {
         it("records a print starting and ending once each, though it begins twice", () => {
             const { manager, records } = watch();
-            const print = manager.getController(IPrintController);
+            const print = manager.getController<IPrintController>(IPrintController);
 
             print.begin({ layout: "top-down", pageNames: ["citation"] });
             print.begin({ layout: "top-down", pageNames: ["citation"], scale: 0.9 });
@@ -730,7 +730,7 @@ describe("AuditController", () => {
         /** The print is the report's history; leaving it is only where the officer went next. */
         it("marks leaving the print diagnostic, and the print itself not", () => {
             const { manager, records } = watch();
-            const print = manager.getController(IPrintController);
+            const print = manager.getController<IPrintController>(IPrintController);
 
             print.begin({ layout: "top-down", pageNames: ["citation"] });
             print.end();
@@ -741,7 +741,7 @@ describe("AuditController", () => {
         it("leaves the page names out when every page prints", () => {
             const { manager, records } = watch();
 
-            manager.getController(IPrintController).begin({ layout: "side-by-side" });
+            manager.getController<IPrintController>(IPrintController).begin({ layout: "side-by-side" });
 
             expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, isDiagnostic: false, kind: "print-started", layout: "side-by-side", role: "viewer" });
         });
@@ -749,7 +749,7 @@ describe("AuditController", () => {
         it("records nothing for ending a print that never began", () => {
             const { manager, records } = watch();
 
-            manager.getController(IPrintController).end();
+            manager.getController<IPrintController>(IPrintController).end();
 
             expect(kinds(records)).toEqual(["form-opened"]);
         });
@@ -758,7 +758,7 @@ describe("AuditController", () => {
             const { manager, records } = watch({ name: "Dana" });
             edit(manager, { name: "Riley" });
 
-            manager.getController(IPrintController).begin({ layout: "top-down" });
+            manager.getController<IPrintController>(IPrintController).begin({ layout: "top-down" });
 
             expect(kinds(records)).toEqual(["form-opened", "fields-edited", "print-started"]);
         });
@@ -885,7 +885,7 @@ describe("AuditController", () => {
 
             manager.disposeController(IAuditController);
             edit(manager, { name: "Riley" });
-            manager.getController(IPrintController).begin({ layout: "top-down" });
+            manager.getController<IPrintController>(IPrintController).begin({ layout: "top-down" });
             settle();
 
             expect(kinds(records)).toEqual(["form-opened"]);
@@ -931,7 +931,7 @@ describe("AuditController", () => {
             manager.setUser(rivera);
             manager.loadForm(fakeForm());
             const records: Array<AuditRecord> = [];
-            manager.getController(IAuditController).onRecord(record => records.push(record));
+            manager.getController<IAuditController>(IAuditController).onRecord(record => records.push(record));
 
             expect(records[0]).toMatchObject({ kind: "form-opened", by: rivera });
         });

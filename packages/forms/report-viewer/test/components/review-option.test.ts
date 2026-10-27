@@ -20,7 +20,7 @@ function mount() {
         value: services
     }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReviewOption, { tooltipPlacement: "bottom", catalogItem: {} as never, onError: vi.fn(), showModal: vi.fn(), title: "Review comments" }))));
 
-    return { container, review: controllers.getController(IReviewController), reviewService };
+    return { container, review: controllers.getController<IReviewController>(IReviewController), reviewService };
 }
 
 /** What the tooltip will say: bootstrap moves a title into this attribute when it builds the tooltip. */

@@ -89,7 +89,7 @@ describe("DemoCitationService", () => {
         it("turns a dropped vehicle's make and model names into codes, clearing a name it doesn't know", async () => {
             const findByDescription = vi.fn(async (listId: string, description: string): Promise<IOptionValue | undefined> =>
                 description === "Ford" ? { value: "FORD", description: "Ford" } : undefined);
-            const lists = new DemoCitationService(fake(ValueListService, { findByDescription }));
+            const lists = new DemoCitationService(fake<ValueListService>(ValueListService, { findByDescription }));
 
             const dropped = page().getDropzone(CitationVehicleDropzone).onDrop({ make: "Ford", model: "Unknown", year: 2019 });
             const resolved = await lists.resolveVehicleDropzone(dropped);

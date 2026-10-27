@@ -15,7 +15,7 @@ async function mount() {
     controllers.setUser(reviewer);
     controllers.loadForm((await new CommentFakeForm().initialize()).setStatus("inReview").setMode("reviewable"));
 
-    return { audit: controllers.getController(IAuditController), review: controllers.getController(IReviewController) };
+    return { audit: controllers.getController<IAuditController>(IAuditController), review: controllers.getController<IReviewController>(IReviewController) };
 }
 
 describe("comments in the audit", () => {

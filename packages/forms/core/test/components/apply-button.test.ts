@@ -20,8 +20,8 @@ function target(id: string, title: string, overrides: Partial<IDropTarget> = {})
 /** Mounts the button for the item over a form showing page-1, with the given dropzones registered. */
 function mount(targets: ReadonlyArray<IDropTarget>, disabled = false) {
     const controllers = new ControllerManager();
-    controllers.getController(INavigationController).setActivePage("page-1");
-    targets.forEach(entry => controllers.getController(IDragAndDropController).registerTarget(entry));
+    controllers.getController<INavigationController>(INavigationController).setActivePage("page-1");
+    targets.forEach(entry => controllers.getController<IDragAndDropController>(IDragAndDropController).registerTarget(entry));
 
     const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(FApplyButton, { disabled, item: person })));
 

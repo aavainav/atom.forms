@@ -62,7 +62,7 @@ function mount({ answers, dataManager, form = presetForm(answers), presets = [co
     const choose = (id: string): void => { act(() => byId(`preset-${id}`)!.click()); };
     const apply = async (): Promise<void> => { await act(async () => { $("#presets-apply-button")!.click(); }); await settle(); };
     const form$ = (): FormModel<any> => controllers.getFormController().form;
-    const kinds = (): Array<string> => controllers.getController(IAuditController).session.map(record => record.kind);
+    const kinds = (): Array<string> => controllers.getController<IAuditController>(IAuditController).session.map(record => record.kind);
 
     return { $, apply, byId, choose, controllers, form$, kinds, manager, onError, open, readPresets, selector, settle, showConfirmModal };
 }
@@ -401,7 +401,7 @@ describe("PresetsContents", () => {
 
             expect(onError).toHaveBeenCalledWith("Presets may not hold a person's name.");
             expect($("#preset-title")).not.toBeNull();
-            expect(controllers.getController(IAuditController).session.map(record => record.kind)).not.toContain("preset-saved");
+            expect(controllers.getController<IAuditController>(IAuditController).session.map(record => record.kind)).not.toContain("preset-saved");
         });
     });
 

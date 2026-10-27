@@ -40,9 +40,9 @@ async function setup(form?: FormModel<any>, order?: (pageIds: Array<string>) => 
     manager.loadForm(form ?? await new LinkOnlyTestForm().initialize());
 
     const pageIds = manager.getFormController().form.getPages().map(page => page.id!);
-    manager.getController(INavigationController).setPageIds(order ? order(pageIds) : pageIds);
+    manager.getController<INavigationController>(INavigationController).setPageIds(order ? order(pageIds) : pageIds);
 
-    return { layout: manager.getController(ILayoutController), manager };
+    return { layout: manager.getController<ILayoutController>(ILayoutController), manager };
 }
 
 /** The steps, as the list step the form's only repeating page makes, then the review. */

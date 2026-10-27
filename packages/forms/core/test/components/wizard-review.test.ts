@@ -23,11 +23,11 @@ import { IRuleIssue, RuleIssueSeverity } from "../../src/validation/rule-issue";
 function review(form: FormModel<any>, isEditable = true, issues: ReadonlyArray<IRuleIssue> = []) {
     const controllers = new ControllerManager();
     controllers.loadForm(form);
-    controllers.getController(INavigationController).setPageIds(form.getPages().map(page => page.id!));
+    controllers.getController<INavigationController>(INavigationController).setPageIds(form.getPages().map(page => page.id!));
 
     const onEdit = vi.fn();
     const onFix = vi.fn();
-    const layout = controllers.getController(ILayoutController);
+    const layout = controllers.getController<ILayoutController>(ILayoutController);
     const locateIssue = (issue: IRuleIssue) => layout.locate({ fieldId: issue.field.id, pageId: form.getPageIdForIssue(issue) ?? "" });
 
     // as the wizard draws it: the cards open or closed as the layout controller holds them

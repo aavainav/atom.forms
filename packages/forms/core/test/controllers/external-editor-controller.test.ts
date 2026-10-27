@@ -10,14 +10,14 @@ const drawing = { image: "data:image/svg+xml,<svg/>", vendor: "easy-street-draw"
 describe("ExternalEditorController", () => {
     describe("canEdit", () => {
         it("opens nothing until the host sets an opener", () => {
-            const controller = new ControllerManager().getController(IExternalEditorController);
+            const controller = new ControllerManager().getController<IExternalEditorController>(IExternalEditorController);
 
             expect(controller.canEdit("diagram")).toBe(false);
             expect(controller.editors).toEqual([]);
         });
 
         it("opens a kind the host has an editor for, and no other", () => {
-            const controller = new ControllerManager().getController(IExternalEditorController);
+            const controller = new ControllerManager().getController<IExternalEditorController>(IExternalEditorController);
             controller.setOpener(async () => undefined, [easyStreetDraw]);
 
             expect(controller.canEdit("diagram")).toBe(true);
@@ -26,7 +26,7 @@ describe("ExternalEditorController", () => {
 
         /** A vendor's own document reopens only in that vendor. */
         it("opens existing content only in the vendor that made it", () => {
-            const controller = new ControllerManager().getController(IExternalEditorController);
+            const controller = new ControllerManager().getController<IExternalEditorController>(IExternalEditorController);
             controller.setOpener(async () => undefined, [crashDesigner]);
 
             expect(controller.canEdit("diagram", "easy-street-draw")).toBe(false);
@@ -36,7 +36,7 @@ describe("ExternalEditorController", () => {
 
     describe("edit", () => {
         it("asks the host's opener, and answers with what it made", async () => {
-            const controller = new ControllerManager().getController(IExternalEditorController);
+            const controller = new ControllerManager().getController<IExternalEditorController>(IExternalEditorController);
             const open = vi.fn(async (_: IExternalEditRequest) => drawing);
             controller.setOpener(open, [easyStreetDraw]);
             const request = { kind: "diagram", title: "Diagram" };
@@ -46,7 +46,7 @@ describe("ExternalEditorController", () => {
         });
 
         it("answers nothing, asking no one, when no editor can open it", async () => {
-            const controller = new ControllerManager().getController(IExternalEditorController);
+            const controller = new ControllerManager().getController<IExternalEditorController>(IExternalEditorController);
             const open = vi.fn(async () => drawing);
             controller.setOpener(open, [crashDesigner]);
 
@@ -57,7 +57,7 @@ describe("ExternalEditorController", () => {
 
     describe("setOpener", () => {
         it("tells the fields, which render before the host sets it", () => {
-            const controller = new ControllerManager().getController(IExternalEditorController);
+            const controller = new ControllerManager().getController<IExternalEditorController>(IExternalEditorController);
             const changed = vi.fn();
             controller.onChanged(changed);
 
@@ -67,7 +67,7 @@ describe("ExternalEditorController", () => {
         });
 
         it("says nothing when the same opener and editors are set again, or none is cleared twice", () => {
-            const controller = new ControllerManager().getController(IExternalEditorController);
+            const controller = new ControllerManager().getController<IExternalEditorController>(IExternalEditorController);
             const open = async () => undefined;
             const editors = [easyStreetDraw];
             const changed = vi.fn();
@@ -82,7 +82,7 @@ describe("ExternalEditorController", () => {
         });
 
         it("forgets the editors with the opener, once it is cleared or the controller is disposed", () => {
-            const controller = new ControllerManager().getController(IExternalEditorController);
+            const controller = new ControllerManager().getController<IExternalEditorController>(IExternalEditorController);
 
             controller.setOpener(async () => undefined, [easyStreetDraw]);
             controller.setOpener(undefined, [easyStreetDraw]);
