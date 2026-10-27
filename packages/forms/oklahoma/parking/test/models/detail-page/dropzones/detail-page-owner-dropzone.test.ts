@@ -12,7 +12,7 @@ const schema = FormModel.getSchema<OKParkingFormSchema>(OKParkingFormModel);
 describe("DetailPageOwnerDropzone", () => {
     it("maps every field but state onto the registered owner section", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.detailPage).pages[0] as DetailPageModel;
+        const page = form.get<PageCollection>(schema.detailPage).getFirstPage<DetailPageModel>();
 
         const data: IImportablePerson = {
             firstName: "James",
@@ -36,7 +36,7 @@ describe("DetailPageOwnerDropzone", () => {
 
     it("ignores state, since the section holds it as a value-list code a dropped name can't supply", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.detailPage).pages[0] as DetailPageModel;
+        const page = form.get<PageCollection>(schema.detailPage).getFirstPage<DetailPageModel>();
 
         const data: IImportablePerson = { firstName: "James", lastName: "Whitfield", state: "OK" };
 

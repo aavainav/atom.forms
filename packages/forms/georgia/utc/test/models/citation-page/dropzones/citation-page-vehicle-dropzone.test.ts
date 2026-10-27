@@ -12,7 +12,7 @@ const schema = FormModel.getSchema<GAUTCFormSchema>(GAUTCFormModel);
 describe("CitationPageVehicleDropzone", () => {
     it("holds the dropped make and model as option values, with no code, ready for the service to resolve", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.citationPage).pages[0] as CitationPageModel;
+        const page = form.get<PageCollection>(schema.citationPage).getFirstPage<CitationPageModel>();
 
         const data: IImportableVehicle = { make: "TOYOTA", model: "CAMRY", year: 2021 };
 

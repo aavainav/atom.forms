@@ -12,7 +12,7 @@ const schema = FormModel.getSchema<OKTrafficFormSchema>(OKTrafficFormModel);
 describe("ComplaintPageVehicleDropzone", () => {
     it("holds the dropped make and model as option values, with no code, ready for the service to resolve", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.complaintPage).pages[0] as ComplaintPageModel;
+        const page = form.get<PageCollection>(schema.complaintPage).getFirstPage<ComplaintPageModel>();
 
         const data: IImportableVehicle = { make: "TOYOTA", model: "CAMRY", year: 2021 };
 

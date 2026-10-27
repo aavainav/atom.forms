@@ -12,7 +12,7 @@ const schema = FormModel.getSchema<OKTrafficFormSchema>(OKTrafficFormModel);
 describe("ComplaintPageViolationDropzone", () => {
     it("maps code onto the municipal code box and statute onto the offense code box", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.complaintPage).pages[0] as ComplaintPageModel;
+        const page = form.get<PageCollection>(schema.complaintPage).getFirstPage<ComplaintPageModel>();
 
         const data: IImportableViolation = { code: "11-11-101", description: "Speeding", statute: "11-11-101" };
 
@@ -24,7 +24,7 @@ describe("ComplaintPageViolationDropzone", () => {
 
     it("ignores description, since the complaint identifies the charge by codes alone", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.complaintPage).pages[0] as ComplaintPageModel;
+        const page = form.get<PageCollection>(schema.complaintPage).getFirstPage<ComplaintPageModel>();
 
         const data: IImportableViolation = { code: "11-11-101", description: "Speeding", statute: "11-11-101" };
 

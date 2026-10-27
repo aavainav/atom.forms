@@ -12,7 +12,7 @@ const schema = FormModel.getSchema<OKParkingFormSchema>(OKParkingFormModel);
 describe("CitationPageVehicleDropzone", () => {
     it("holds the dropped make as an option value, with no code, ready for the service to resolve", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.citationPage).pages[0] as CitationPageModel;
+        const page = form.get<PageCollection>(schema.citationPage).getFirstPage<CitationPageModel>();
 
         const data: IImportableVehicle = { make: "TOYOTA", model: "CAMRY", year: 2021 };
 
@@ -23,7 +23,7 @@ describe("CitationPageVehicleDropzone", () => {
 
     it("ignores model and year, since only make lives on the citation page", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.citationPage).pages[0] as CitationPageModel;
+        const page = form.get<PageCollection>(schema.citationPage).getFirstPage<CitationPageModel>();
 
         const data: IImportableVehicle = { make: "TOYOTA", model: "CAMRY", year: 2021 };
 

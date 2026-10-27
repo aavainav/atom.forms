@@ -12,7 +12,7 @@ const schema = FormModel.getSchema<GAUTCFormSchema>(GAUTCFormModel);
 describe("CitationPageViolatorDropzone", () => {
     it("maps every field but state onto the violator section", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.citationPage).pages[0] as CitationPageModel;
+        const page = form.get<PageCollection>(schema.citationPage).getFirstPage<CitationPageModel>();
 
         const data: IImportablePerson = {
             firstName: "James",
@@ -36,7 +36,7 @@ describe("CitationPageViolatorDropzone", () => {
 
     it("ignores state, since the section holds it as a value-list code a dropped name can't supply", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.citationPage).pages[0] as CitationPageModel;
+        const page = form.get<PageCollection>(schema.citationPage).getFirstPage<CitationPageModel>();
 
         const data: IImportablePerson = { firstName: "James", lastName: "Whitfield", state: "GA" };
 

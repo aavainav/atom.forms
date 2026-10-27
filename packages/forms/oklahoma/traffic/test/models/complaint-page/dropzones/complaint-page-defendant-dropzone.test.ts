@@ -12,7 +12,7 @@ const schema = FormModel.getSchema<OKTrafficFormSchema>(OKTrafficFormModel);
 describe("ComplaintPageDefendantDropzone", () => {
     it("maps every field but state onto the defendant section", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.complaintPage).pages[0] as ComplaintPageModel;
+        const page = form.get<PageCollection>(schema.complaintPage).getFirstPage<ComplaintPageModel>();
 
         const data: IImportablePerson = {
             firstName: "James",
@@ -36,7 +36,7 @@ describe("ComplaintPageDefendantDropzone", () => {
 
     it("ignores state, since the section holds it as a value-list code a dropped name can't supply", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.complaintPage).pages[0] as ComplaintPageModel;
+        const page = form.get<PageCollection>(schema.complaintPage).getFirstPage<ComplaintPageModel>();
 
         const data: IImportablePerson = { firstName: "James", lastName: "Whitfield", state: "OK" };
 

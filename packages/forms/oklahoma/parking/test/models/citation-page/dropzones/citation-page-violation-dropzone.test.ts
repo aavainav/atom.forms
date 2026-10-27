@@ -12,7 +12,7 @@ const schema = FormModel.getSchema<OKParkingFormSchema>(OKParkingFormModel);
 describe("CitationPageViolationDropzone", () => {
     it("maps code and description onto the violation section's boxes", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.citationPage).pages[0] as CitationPageModel;
+        const page = form.get<PageCollection>(schema.citationPage).getFirstPage<CitationPageModel>();
 
         const data: IImportableViolation = { code: "18-100", description: "No parking zone", statute: "18-100" };
 
@@ -24,7 +24,7 @@ describe("CitationPageViolationDropzone", () => {
 
     it("ignores statute, since the citation prints its own municipal code instead", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.citationPage).pages[0] as CitationPageModel;
+        const page = form.get<PageCollection>(schema.citationPage).getFirstPage<CitationPageModel>();
 
         const data: IImportableViolation = { code: "18-100", description: "No parking zone", statute: "18-100" };
 

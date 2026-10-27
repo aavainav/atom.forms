@@ -113,7 +113,7 @@ export class OKTrafficService implements IOKTrafficService {
         }
 
         // the date, time, county and location are copied from the first page, one stop giving one of each
-        const first = controller.form.get<PageCollection>(formSchema.complaintPage).pages[0] as ComplaintPageModel;
+        const first = controller.form.get<PageCollection>(formSchema.complaintPage).getFirstPage<ComplaintPageModel>();
         const source = first.getViolationSection();
         const date = source.getDate().getValue();
         const time = source.getTime().getValue();

@@ -106,7 +106,7 @@ export class OKParkingService implements IOKParkingService {
         }
 
         // the date, time and location are copied from the first page, one run giving one of each
-        const first = controller.form.get<PageCollection>(formSchema.citationPage).pages[0] as CitationPageModel;
+        const first = controller.form.get<PageCollection>(formSchema.citationPage).getFirstPage<CitationPageModel>();
         const date = first.getViolationSection().getDate().getValue();
         const time = first.getViolationSection().getTime().getValue();
         const location = first.getViolationSection().getLocation().getValue();

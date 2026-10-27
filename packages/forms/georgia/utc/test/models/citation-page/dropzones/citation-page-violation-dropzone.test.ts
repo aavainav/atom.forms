@@ -12,7 +12,7 @@ const schema = FormModel.getSchema<GAUTCFormSchema>(GAUTCFormModel);
 describe("CitationPageViolationDropzone", () => {
     it("maps description and statute onto the offense section's boxes", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.citationPage).pages[0] as CitationPageModel;
+        const page = form.get<PageCollection>(schema.citationPage).getFirstPage<CitationPageModel>();
 
         const data: IImportableViolation = { code: "40-6-181", description: "Speeding", statute: "40-6-181", fine: 200, points: 4 };
 
@@ -24,7 +24,7 @@ describe("CitationPageViolationDropzone", () => {
 
     it("ignores code, fine and points, since the citation page prints none of them from a drop", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.citationPage).pages[0] as CitationPageModel;
+        const page = form.get<PageCollection>(schema.citationPage).getFirstPage<CitationPageModel>();
 
         const data: IImportableViolation = { code: "40-6-181", description: "Speeding", statute: "40-6-181", fine: 200, points: 4 };
 

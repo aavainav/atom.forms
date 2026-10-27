@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fake } from "@common/testing";
 import { ControllerManager, FormModel, PageCollection } from "@forms/core";
-import { IValueListService, ValueListService } from "@forms/value-lists";
+import { ValueListService } from "@forms/value-lists";
 import { IViolation } from "@forms/violations";
 
 import { ComplaintPageModel } from "../../src/models/complaint-page/complaint-page";
@@ -15,7 +15,7 @@ const schema = FormModel.getSchema<OKTrafficFormSchema>(OKTrafficFormModel);
 
 describe("OKTrafficService", () => {
     // neither method touches the value list service, so an empty fake will do
-    const service = new OKTrafficService({} as IValueListService);
+    const service = new OKTrafficService(fake<ValueListService>(ValueListService));
     let controllers: ControllerManager;
 
     beforeEach(async () => {
@@ -24,7 +24,7 @@ describe("OKTrafficService", () => {
     });
 
     function getComplaintPage(): ComplaintPageModel {
-        return controllers.getFormController().form.get<PageCollection>(schema.complaintPage).pages[0] as ComplaintPageModel;
+        return controllers.getFormController().form.get<PageCollection>(schema.complaintPage).getFirstPage<ComplaintPageModel>();
     }
 
     describe("applyViolations", () => {
