@@ -12,7 +12,7 @@ const schema = FormModel.getSchema<S438FormSchema>(S438FormModel);
 describe("FrontPageViolatorDropzone", () => {
     it("maps every dropped field onto its own violator section field", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.frontPage).pages[0] as FrontPageModel;
+        const page = form.get<PageCollection>(schema.frontPage).getFirstPage<FrontPageModel>();
 
         const data: IImportablePerson = {
             firstName: "James",

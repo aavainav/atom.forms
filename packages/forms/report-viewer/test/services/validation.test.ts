@@ -3,8 +3,9 @@ import { ILayoutController, IRuleIssue, ControllerManager, FormLayout, RuleIssue
 
 import { ValidationService } from "../../src/services/validation";
 import { fakeForm } from "../fixtures/fake-form";
+import { issueSaying } from "../fixtures/validation-issues";
 
-const issue = { field: { name: "firstName" }, message: "Required.", section: {}, severity: 0 } as IRuleIssue;
+const issue = issueSaying("Required.");
 
 /** Real controllers over a fake form, laid out as given, whose rules find the given issues and whose form updates are watched rather than made. */
 function fakeControllers(issues: RuleIssueCollection, layout: FormLayout = "paper") {

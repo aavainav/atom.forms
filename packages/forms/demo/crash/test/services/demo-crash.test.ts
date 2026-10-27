@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { fake } from "@common/testing";
 import { IOptionValue, VehicleDropzoneFields } from "@forms/core";
-import { IValueListService, ValueListService } from "@forms/value-lists";
+import { ValueListService } from "@forms/value-lists";
 
 import { PersonPagePersonDropzone } from "../../src/models/person-page/dropzones/person-page-person-dropzone";
 import { UnitPageVehicleDropzone } from "../../src/models/unit-page/dropzones/unit-page-vehicle-dropzone";
@@ -10,7 +10,7 @@ import { createForm } from "../fixtures/form";
 
 describe("DemoCrashService", () => {
     // the drops never touch the value list service
-    const service = new DemoCrashService({} as IValueListService);
+    const service = new DemoCrashService(fake<ValueListService>(ValueListService));
 
     it("fills the person section with a dropped person", async () => {
         const page = (await createForm()).getPersonPages()[0];

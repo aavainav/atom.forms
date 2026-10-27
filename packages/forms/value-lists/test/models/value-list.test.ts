@@ -90,10 +90,11 @@ describe("ValueList", () => {
         });
 
         it("finds the same description under two different parents", () => {
-            const shared = new ValueList(definition("models", "makes"), [
+            const accords: ReadonlyArray<IChildValueListOption> = [
                 { value: "ACC", description: "Accord", parentValue: "HOND" },
                 { value: "ACD", description: "Accord", parentValue: "ACUR" }
-            ] as ReadonlyArray<IChildValueListOption>);
+            ];
+            const shared = new ValueList(definition("models", "makes"), accords);
 
             expect(shared.findByDescription("Accord", "HOND")?.value).toBe("ACC");
             expect(shared.findByDescription("Accord", "ACUR")?.value).toBe("ACD");

@@ -12,7 +12,7 @@ const schema = FormModel.getSchema<TR310FormSchema>(TR310FormModel);
 describe("UnitPageVehicleDropzone", () => {
     it("holds the dropped make and model as option values, with no code, ready for the service to resolve", async () => {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.unitPage).pages[0] as UnitPageModel;
+        const page = form.get<PageCollection>(schema.unitPage).getFirstPage<UnitPageModel>();
 
         const data: IImportableVehicle = { make: "TOYOTA", model: "CAMRY", year: 2021 };
 

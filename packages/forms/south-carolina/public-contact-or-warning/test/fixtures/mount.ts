@@ -53,8 +53,8 @@ export async function mountRecordSection<TSection extends SectionModel>(
 /** The ids of every field the section definition declares, as the section instance carries them. */
 export function getFieldIds(section: SectionModel, definition: SectionDefinition<SectionModel>): Array<string> {
     return definition.children
-        .filter(child => child instanceof FieldDefinition)
-        .map(child => section.get<FieldModel<TValueType>>(child as FieldDefinition<FieldModel<TValueType>>).id!);
+        .filter((child): child is FieldDefinition<FieldModel<TValueType>> => child instanceof FieldDefinition)
+        .map(child => section.get<FieldModel<TValueType>>(child).id!);
 }
 
 /** Finds a field's box by the field's id -- an input, or a select's toggle button -- failing if the component drew none. */

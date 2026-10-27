@@ -1,35 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fake } from "@common/testing";
+import { IPrintController, ControllerManager, FormMode, FormModel } from "@forms/core";
 
-import { IResolvedFormCatalogItem } from "@forms/catalog";
-import { IControllerManager, IPrintController, ControllerManager, DefinitionFactory, FormMode, FormModel, PageModel, Schema } from "@forms/core";
 import { IPrintProfile } from "../../src/models/print-profile";
 import { allPagesProfileId, PrintService } from "../../src/services/print";
-
-class PrintTestPage extends PageModel { }
-
-/** A schema that builds nothing; the service never constructs one. */
-class PrintTestSchema extends Schema { }
-
-/** A resolved catalog item whose form carries a page of each name given; the service reads only the name and the form's page definitions. */
-function catalogItem(name: string, ...pageNames: Array<string>): IResolvedFormCatalogItem {
-    // a form class for each item, since a form class backs exactly one definition
-    class PrintTestForm extends FormModel<any> { }
-
-    const form = DefinitionFactory.form(name, PrintTestForm, new PrintTestSchema());
-    pageNames.forEach(pageName => DefinitionFactory.page(pageName, form, PrintTestPage));
-
-    return {
-        name,
-        description: name,
-        type: "none",
-        version: "1.0.0",
-        load: () => Promise.reject(new Error("not expected to be called on an already-resolved item")),
-        ctor: PrintTestForm,
-        schema: PrintTestSchema,
-        component: () => null
-    };
-}
+import { catalogItem } from "../fixtures/catalog-item";
 
 function profile(id: string, pages: Array<string>, overrides: Partial<IPrintProfile> = {}): IPrintProfile {
     return { id, name: id, pages, ...overrides };
@@ -144,8 +119,8 @@ describe("PrintService", () => {
     });
 
     describe("print", () => {
-        /** The controllers are only reached after the copy has been resolved and checked, so a fake suffices. */
-        const controllers = {} as IControllerManager;
+        /** The controllers are only reached after the copy has been resolved and checked, so empty ones will do. */
+        const controllers = new ControllerManager();
 
         it("refuses a copy id the form does not publish", async () => {
             const item = catalogItem("s438", "front-page");

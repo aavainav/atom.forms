@@ -5,13 +5,13 @@ import { RouteObject } from "react-router";
 
 import { IReactRouterService, IReactRouterService as ReactRouterService, ReactRouterModule } from "../src/index";
 
-/** Configures the module against a registration that keeps the service it is given, and hands that service back. */
+/** Configures the module with a real service map, and hands back the service it registered. */
 function configure(): ReactRouterService {
-    const registerInstance = vi.fn();
+    const services = new ServiceMap();
 
-    new ReactRouterModule().configureServices(fake<ServiceMap>(ServiceMap, { registerInstance }));
+    new ReactRouterModule().configureServices(services);
 
-    return registerInstance.mock.calls[0][1] as ReactRouterService;
+    return services.get<ReactRouterService>(IReactRouterService);
 }
 
 const home: RouteObject = { id: "home", path: "/" };

@@ -1,6 +1,6 @@
 import { act, createElement, ComponentType, ReactElement } from "react";
 import { expect, vi } from "vitest";
-import { fakeServices, mount, settle } from "@common/testing";
+import { fake, fakeServices, mount, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import {
     useForm,
@@ -25,7 +25,7 @@ import {
 } from "@forms/core";
 
 import { TR310FormModel } from "../../src/models/tr310-form";
-import { ITR310Service } from "../../src/services";
+import { ITR310Service, TR310Service } from "../../src/services";
 import { createForm } from "./form";
 
 type AnyField = FieldDefinition<FieldModel<TValueType>>;
@@ -127,7 +127,7 @@ export function getPageFieldIds(page: PageModel): Array<string> {
 
 /** A form service answering every list it is asked for with the options named for it, or the default option. */
 export function createService(lists: ServiceLists = {}): ITR310Service {
-    return new Proxy({} as ITR310Service, { get: (_, name) => async () => [...(lists[String(name)] ?? [defaultOption])] });
+    return new Proxy(fake<TR310Service>(TR310Service), { get: (_, name) => async () => [...(lists[String(name)] ?? [defaultOption])] });
 }
 
 /** Draws the element with the form's service answering every list, rendering it again on every update as the page holding it does. */

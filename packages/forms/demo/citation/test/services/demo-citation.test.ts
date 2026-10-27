@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fake } from "@common/testing";
 import { ControllerManager, IOptionValue, PersonDropzoneFields, VehicleDropzoneFields, ViolationDropzoneFields } from "@forms/core";
-import { IValueListService, ValueListService } from "@forms/value-lists";
+import { ValueListService } from "@forms/value-lists";
 import { IViolation } from "@forms/violations";
 
 import { CitationChargeDropzone } from "../../src/models/citation-page/dropzones/citation-charge-dropzone";
@@ -16,7 +16,7 @@ const redLight: IViolation = { id: "red-light", code: "DC-121", description: "Ru
 
 describe("DemoCitationService", () => {
     // applying violations and drops never touches the value list service
-    const service = new DemoCitationService({} as IValueListService);
+    const service = new DemoCitationService(fake<ValueListService>(ValueListService));
     let controllers: ControllerManager;
 
     const form = () => controllers.getFormController<DemoCitationFormModel>().form;

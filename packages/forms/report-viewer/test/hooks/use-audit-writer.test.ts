@@ -1,18 +1,22 @@
 import { act, createElement } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi, Mock } from "vitest";
 import { fake, mount as mountElement, unmountAll } from "@common/testing";
 import { IAuditController, AuditRecord } from "@forms/audit";
 import { ControllerManager, PageModel, RuleCollection } from "@forms/core";
 
 import { useAuditWriter } from "../../src/hooks/use-audit-writer";
 import { IReportViewerDataManager } from "../../src/services/report-viewer";
+import { dataManagerWith } from "../fixtures/data-manager";
 import { fakeForm } from "../fixtures/fake-form";
+
+/** How the host is handed the audit records. */
+type WriteAudit = NonNullable<IReportViewerDataManager["writeAudit"]>;
 
 const loaded: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", isDiagnostic: false, kind: "saved", role: "author" };
 
 /** A component whose only job is to call the hook, since no testing library is installed to render a bare hook. */
 function Harness({ controllers, dataManager, onError }: { readonly controllers: ControllerManager; readonly dataManager?: Partial<IReportViewerDataManager<any>>; readonly onError: (message: string) => void }): null {
-    useAuditWriter(controllers, dataManager as IReportViewerDataManager<any>, onError);
+    useAuditWriter(controllers, dataManager && dataManagerWith(dataManager), onError);
     return null;
 }
 
@@ -31,8 +35,8 @@ function mount(dataManager?: Partial<IReportViewerDataManager<any>>) {
 }
 
 /** Every record the data manager has been handed, in order. */
-function written(writeAudit: ReturnType<typeof vi.fn>): Array<string> {
-    return writeAudit.mock.calls.flatMap(call => (call[0] as ReadonlyArray<AuditRecord>).map(record => record.kind));
+function written(writeAudit: Mock<WriteAudit>): Array<string> {
+    return writeAudit.mock.calls.flatMap(call => call[0].map(record => record.kind));
 }
 
 describe("useAuditWriter", () => {
@@ -62,7 +66,7 @@ describe("useAuditWriter", () => {
         await act(async () => { audit.load([loaded]); });
         await act(async () => { audit.recordSaved(); });
 
-        const ids = writeAudit.mock.calls.flatMap(call => (call[0] as ReadonlyArray<AuditRecord>).map(record => record.id));
+        const ids = writeAudit.mock.calls.flatMap(call => call[0].map(record => record.id));
 
         expect(ids).not.toContain("loaded-1");
         expect(ids).toHaveLength(2);
@@ -89,7 +93,7 @@ describe("useAuditWriter", () => {
     });
 
     it("reports records that cannot be written, and hands them over again with the next", async () => {
-        const writeAudit = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(undefined);
+        const writeAudit = vi.fn<WriteAudit>().mockRejectedValueOnce(new Error("offline")).mockResolvedValue(undefined);
         const { audit, onError } = mount({ writeAudit });
 
         await act(async () => { await Promise.resolve(); });

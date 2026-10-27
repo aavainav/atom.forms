@@ -19,6 +19,7 @@ import { IReportViewerDataManager, IReportViewerOptionRegistrationService, IRepo
 import { IReviewService, ReviewService } from "../../src/services/review";
 import { IValidationService, ValidationService } from "../../src/services/validation";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
+import { dataManagerWith } from "../fixtures/data-manager";
 import { issue, IFakePage } from "../fixtures/validation-issues";
 import { fakeForm } from "../fixtures/fake-form";
 
@@ -82,7 +83,7 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
     ]);
     // the options register before configure awaits the host, so they are in place without waiting on it
     void new ReportViewerModule().configure(fakeConfigurator({ services }));
-    const manager = dataManager && { ...dataManager, readPresets: dataManager.readPresets && readPresets } as IReportViewerDataManager<any>;
+    const manager = dataManager && dataManagerWith({ ...dataManager, readPresets: dataManager.readPresets && readPresets });
 
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PanelManager, { catalogItem: fakeCatalogItem(), dataManager: manager, onError: vi.fn() }))));
 

@@ -15,7 +15,8 @@ export class PresetCitationForm extends CitationForm<any> {
 export class PresetCrashForm extends CrashForm<any> {
     public readonly workflow: IWorkflow = crashWorkflow;
 
-    public getCrashData(): ICrash { return {} as ICrash; }
+    // no workflow reads the crash summary, so a test asking for it fails
+    public getCrashData(): ICrash { throw new Error("A workflow test asked for the crash summary."); }
     public setCrashNumber(): this { return this; }
     public setDateOfCrash(): this { return this; }
     public setTimeOfCrash(): this { return this; }

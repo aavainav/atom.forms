@@ -1,16 +1,16 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { IActor, IRuleIssue, IWorkflowStamp, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
+import { IActor, IWorkflowStamp, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 
 import { WorkflowService } from "../../src/services/workflow";
+import { issuesOf } from "../fixtures/issues";
 import { createForm, WorkflowFakeForm } from "../fixtures/workflow-form";
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };
 const reviewer: IActor = { id: "reviewer-1", name: "Reviewer One" };
 
-const field = { name: "title", label: "Title", value: "" } as IRuleIssue["field"];
 const noIssues = new RuleIssueCollection();
-const withError = new RuleIssueCollection([{ field, message: "Required.", section: {}, severity: RuleIssueSeverity.error } as IRuleIssue]);
-const withWarning = new RuleIssueCollection([{ field, message: "Short.", section: {}, severity: RuleIssueSeverity.warning } as IRuleIssue]);
+const withError = issuesOf(RuleIssueSeverity.error);
+const withWarning = issuesOf(RuleIssueSeverity.warning);
 
 /** A form as a reviewer finds it: submitted, and open to review rather than to editing. */
 function inReview(form: WorkflowFakeForm): WorkflowFakeForm {

@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { Root } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
-import { fake, fakeConfigurator } from "@common/testing";
+import { fakeConfigurator } from "@common/testing";
 import { IModuleInitializer, ServiceMap } from "@shrub/core";
 
 import { IReactConfiguration, IReactConfiguration as ReactConfiguration, IReactRootService, IReactRootService as ReactRootService, ReactModule } from "../src/index";
@@ -24,13 +24,14 @@ function initialize(module: ReactModule) {
     return { config, configuration: configuration as ReactConfiguration };
 }
 
-/** Registers the module's services against a registration that keeps the root service it is given. */
+/** Registers the module's services with a real service map, watching what it registers, and gives back the root service. */
 function registerServices(module: ReactModule) {
-    const registerInstance = vi.fn();
+    const services = new ServiceMap();
+    const registerInstance = vi.spyOn(services, "registerInstance");
 
-    module.configureServices(fake<ServiceMap>(ServiceMap, { registerInstance }));
+    module.configureServices(services);
 
-    return { registerInstance, rootService: registerInstance.mock.calls[0][1] as ReactRootService };
+    return { registerInstance, rootService: services.get<ReactRootService>(IReactRootService) };
 }
 
 function addRootElement(): HTMLElement {

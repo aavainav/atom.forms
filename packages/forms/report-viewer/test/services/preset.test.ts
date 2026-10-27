@@ -594,14 +594,14 @@ describe("PresetService", () => {
             };
         }
 
-        const columbia = { data: { agencyCity: "Columbia", agencyName: "Columbia PD" }, id: "columbia-pd", readOnlyFields: { agencyName: true }, title: "Columbia PD" } as IReportPreset;
+        const columbia: IReportPreset = { data: { agencyCity: "Columbia", agencyName: "Columbia PD" }, id: "columbia-pd", readOnlyFields: { agencyName: true }, title: "Columbia PD" };
 
         afterEach(() => populated.mockClear());
 
         describe("apply", () => {
             it("changes and records nothing when every field the preset sets is one the form does not have", async () => {
                 const { controllers, kinds } = open();
-                const other = { data: { trialCourtName: "Columbia Municipal Court" }, id: "other-copy", title: "Other copy" } as IReportPreset;
+                const other: IReportPreset = { data: { trialCourtName: "Columbia Municipal Court" }, id: "other-copy", title: "Other copy" };
 
                 const plan = await service.apply(controllers, other, false);
 
@@ -675,7 +675,7 @@ describe("PresetService", () => {
             it("asks for the pages a preset adds, by giving the whole list", async () => {
                 const { controllers } = open({ units: [{}] });
 
-                await service.apply(controllers, { data: { units: [{}, {}] }, id: "two-units", title: "Two units" } as IReportPreset, false);
+                await service.apply(controllers, { data: { units: [{}, {}] }, id: "two-units", title: "Two units" }, false);
 
                 expect(populated).toHaveBeenCalledWith(expect.objectContaining({ data: { units: [{}, {}], ...identity } }));
             });
@@ -760,7 +760,7 @@ describe("PresetService", () => {
                 });
 
                 it("records each field left alone as a record of its own, with why", async () => {
-                    const wide = { data: { agencyCity: "Columbia", agencyName: "Columbia PD", agencyPhone: "803-555-0100" }, id: "wide", title: "Wide" } as IReportPreset;
+                    const wide: IReportPreset = { data: { agencyCity: "Columbia", agencyName: "Columbia PD", agencyPhone: "803-555-0100" }, id: "wide", title: "Wide" };
                     const { controllers, records } = open({ agencyCity: "Charleston", agencyName: "Charleston PD" });
 
                     await service.apply(controllers, wide, false);

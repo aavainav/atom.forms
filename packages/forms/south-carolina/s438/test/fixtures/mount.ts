@@ -50,8 +50,8 @@ function mountSection<TSection extends SectionModel>(page: PageModel, definition
 /** The ids of every field the section definition declares, as the section instance carries them. */
 export function getFieldIds(section: SectionModel, definition: SectionDefinition<SectionModel>): Array<string> {
     return definition.children
-        .filter(child => child instanceof FieldDefinition)
-        .map(child => section.get<FieldModel<TValueType>>(child as FieldDefinition<FieldModel<TValueType>>).id!);
+        .filter((child): child is FieldDefinition<FieldModel<TValueType>> => child instanceof FieldDefinition)
+        .map(child => section.get<FieldModel<TValueType>>(child).id!);
 }
 
 /** Finds a field's input by the field's id, failing if the component drew no box for it. */

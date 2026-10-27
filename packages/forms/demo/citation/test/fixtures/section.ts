@@ -1,7 +1,7 @@
 import { act, createElement, ComponentType, ReactElement } from "react";
 import { expect, vi } from "vitest";
 import { ServicesContext } from "@common/react";
-import { fakeServices, mount, settle } from "@common/testing";
+import { fake, fakeServices, mount, settle } from "@common/testing";
 import {
     useForm,
     ControllerManager,
@@ -22,7 +22,7 @@ import {
 } from "@forms/core";
 
 import { DemoCitationFormModel } from "../../src/models/demo-citation-form";
-import { IDemoCitationService } from "../../src/services";
+import { IDemoCitationService, DemoCitationService } from "../../src/services";
 import { createForm } from "./form";
 
 type AnyField = FieldDefinition<FieldModel<TValueType>>;
@@ -103,7 +103,7 @@ export function getPageFieldIds(page: PageModel): Array<string> {
 
 /** A form service answering every list it is asked for with the options named for it, or the default option. */
 export function createService(lists: ServiceLists = {}): IDemoCitationService {
-    return new Proxy({} as IDemoCitationService, { get: (_, name) => async () => [...(lists[String(name)] ?? [defaultOption])] });
+    return new Proxy(fake<DemoCitationService>(DemoCitationService), { get: (_, name) => async () => [...(lists[String(name)] ?? [defaultOption])] });
 }
 
 /** Draws the element with the form's service answering every list, rendering it again on every update as the page holding it does. */

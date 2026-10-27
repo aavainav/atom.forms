@@ -9,6 +9,7 @@ import ReviewManager from "../../src/components/review/manager";
 import { IReportViewerDataManager } from "../../src/services/report-viewer";
 import { IModalService } from "../../src/services/modal";
 import { IReviewService, ReviewService } from "../../src/services/review";
+import { dataManagerWith } from "../fixtures/data-manager";
 import { fakeForm } from "../fixtures/fake-form";
 
 const rivera = { id: "4471", name: "Sgt. Rivera" };
@@ -37,7 +38,7 @@ function mount(options: IMountOptions = {}) {
     const showModal = vi.fn();
     const onError = vi.fn();
     const services = fakeServices([[IModalService, { showModal }], [IReviewService, reviewService]]);
-    const manager = (dataManager = options.dataManager) => createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReviewManager, { dataManager: dataManager as IReportViewerDataManager<any>, onError })));
+    const manager = (dataManager = options.dataManager) => createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReviewManager, { dataManager: dataManager && dataManagerWith(dataManager), onError })));
     const mounted = mountElement(manager());
     const { container } = mounted;
     const render = (dataManager = options.dataManager): void => mounted.render(manager(dataManager));

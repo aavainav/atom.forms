@@ -10,6 +10,9 @@ import { snapshotQuietPeriod, snapshotSealDelay, useSessionSnapshots } from "../
 import { IModalService } from "../../src/services/modal";
 import { INotificationService } from "../../src/services/notification";
 import { IInitialForm, IReportViewerDataManager, IReportViewerService, ISessionSnapshot, ISessionSnapshotStore, SnapshotMatch } from "../../src/services/report-viewer";
+import { fakeCatalogItem } from "../fixtures/catalog-item";
+import { cryptoKey } from "../fixtures/crypto-key";
+import { dataManagerWith } from "../fixtures/data-manager";
 import { fakeForm } from "../fixtures/fake-form";
 
 // plain JSON in place of the cipher, which @common/crypto tests on its own, so these stay about when and what is kept
@@ -35,12 +38,12 @@ interface IHarnessProps {
 
 /** A component whose only job is to call the hook, since no testing library is installed to render a bare hook. */
 function Harness({ controllers, dataManager, held, initialForm, onError }: IHarnessProps): null {
-    held.discard = useSessionSnapshots(controllers, initialForm, dataManager as IReportViewerDataManager<any>, onError);
+    held.discard = useSessionSnapshots(controllers, initialForm, dataManager && dataManagerWith(dataManager), onError);
     return null;
 }
 
 /** The key a host hands over, which the stand-in cipher never looks inside. */
-const key = {} as CryptoKey;
+const key = cryptoKey;
 
 /** A host's store; it keeps a snapshot for ever unless told otherwise. What it held as the form loaded comes in on the initial form. */
 function store(maxAge = Infinity) {
@@ -68,7 +71,7 @@ function mount(snapshots?: ISessionSnapshotStore, { isStrict = false, match = "s
     const form = fakeForm({ getIsDirty: () => isDirty });
     const controllers = new ControllerManager();
     controllers.loadForm(form);
-    const initialForm = { form, snapshot } as IInitialForm;
+    const initialForm: IInitialForm = { catalogItem: fakeCatalogItem(), form, reason: "open", snapshot, Component: () => null };
 
     const modals: Array<IModalOptions> = [];
     const modalService = { showModal: vi.fn((options: IModalOptions) => { modals.push(options); }) };

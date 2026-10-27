@@ -1,5 +1,5 @@
 import { fake } from "@common/testing";
-import { IActor, IFieldPlacement, ControllerManager, FormMode, FormModel, FormStatus, PageModel } from "@forms/core";
+import { IActor, IFieldPlacement, ControllerManager, FieldDefinition, FieldModel, FormMode, FormModel, FormStatus, PageDefinition, PageModel, SectionCollectionDefinition, SectionDefinition, TValueType } from "@forms/core";
 
 import { IReviewController } from "../../src/controllers/review-controller";
 import { ReviewTarget } from "../../src/models/review-comment";
@@ -20,10 +20,12 @@ export interface IPlacementOptions {
 /** Stands in for a placement: the controller reads only names, titles, whether the section is shared, and the page. */
 export function placement(fieldName: string, options: IPlacementOptions = {}): IFieldPlacement {
     const { isCollection = false, isShared = false, pageId = "page-1", pageOrdinal = 0, sectionName = "person", sectionOrdinal = 0 } = options;
-    const page = { name: "person-page", title: "Person" };
-    const section = { getPageDefinition: () => page, isShared, name: sectionName, title: sectionTitles[sectionName], ...(isCollection ? { count: 1 } : {}) };
+    const page = fake<PageDefinition>(PageDefinition, { name: "person-page", title: "Person" });
+    const sectionMembers = { isShared, name: sectionName, title: sectionTitles[sectionName], getPageDefinition: () => page };
+    const section = isCollection ? fake<SectionCollectionDefinition>(SectionCollectionDefinition, { ...sectionMembers, count: 1 }) : fake<SectionDefinition>(SectionDefinition, sectionMembers);
+    const definition = fake<FieldDefinition<FieldModel<TValueType>>>(FieldDefinition, { label: fieldLabels[fieldName], name: fieldName, getSectionDefinition: () => section });
 
-    return { definition: { getSectionDefinition: () => section, label: fieldLabels[fieldName], name: fieldName }, pageId, pageOrdinal, sectionOrdinal } as IFieldPlacement;
+    return { definition, pageId, pageOrdinal, sectionOrdinal };
 }
 
 /** Three fields on one page: two in the person section and one in the vehicle section. */

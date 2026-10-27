@@ -2,15 +2,15 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { IResolvedFormCatalogItem } from "@forms/catalog";
 import { ControllerManager, IModalOptions, ControllerManagerContext } from "@forms/core";
 
 import { PrintDialog } from "../../src/components/print-dialog";
 import { PrintOption } from "../../src/components/print-option";
 import { IPrintProfile } from "../../src/models/print-profile";
 import { IPrintRequest, IPrintService } from "../../src/services";
+import { catalogItem } from "../fixtures/catalog-item";
 
-const catalogItem = {} as IResolvedFormCatalogItem;
+const item = catalogItem("Fake Citation", "citation-page");
 const courtCopy: IPrintProfile = { id: "court", name: "Court copy", layout: "side-by-side", pages: ["citation-page"] };
 const violatorCopy: IPrintProfile = { id: "violator", name: "Violator copy", pages: ["citation-page"] };
 
@@ -21,7 +21,7 @@ function open(profiles: ReadonlyArray<IPrintProfile> = [courtCopy, violatorCopy]
     const showModal = vi.fn<(options: IModalOptions) => void>();
     const services = fakeServices([[IPrintService, { getProfiles: () => [...profiles], print }]]);
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services },
-        createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PrintOption, { tooltipPlacement: "bottom", catalogItem, title: "Print", showModal, onError }))));
+        createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PrintOption, { tooltipPlacement: "bottom", catalogItem: item, title: "Print", showModal, onError }))));
 
     act(() => container.querySelector<HTMLElement>("#print-button")!.click());
 
@@ -47,7 +47,7 @@ describe("PrintOption", () => {
 
         await action("Print").invoke();
 
-        expect(print).toHaveBeenCalledWith(controllers, catalogItem, { profileId: "court", layout: "side-by-side" });
+        expect(print).toHaveBeenCalledWith(controllers, item, { profileId: "court", layout: "side-by-side" });
     });
 
     it("prints what was picked in the dialog", async () => {
@@ -56,7 +56,7 @@ describe("PrintOption", () => {
         contentProps.onChange({ profileId: "violator", layout: "top-down" });
         await action("Print").invoke();
 
-        expect(print).toHaveBeenCalledWith(expect.anything(), catalogItem, { profileId: "violator", layout: "top-down" });
+        expect(print).toHaveBeenCalledWith(expect.anything(), item, { profileId: "violator", layout: "top-down" });
     });
 
     it("prints nothing when the dialog is cancelled", async () => {

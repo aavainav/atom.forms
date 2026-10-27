@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { IRuleIssue } from "@forms/core";
 import { IReportViewerNotification, NotificationService } from "../../src/services/notification";
 import { ValidationService } from "../../src/services/validation";
+import { issueSaying } from "../fixtures/validation-issues";
 
 describe("NotificationService", () => {
     let service: NotificationService;
@@ -66,7 +67,7 @@ describe("ValidationService", () => {
     });
 
     it("raises the issues it was given", () => {
-        const issues = [{ field: { name: "first-name" }, section: { name: "violator-section" }, message: "This field is required.", severity: 0 }] as Array<IRuleIssue>;
+        const issues = [issueSaying("This field is required.")];
 
         service.showIssues(issues);
 

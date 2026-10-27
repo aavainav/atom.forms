@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { fake } from "@common/testing";
 
 import { IRuleIssue, RuleIssueSeverity } from "../../src/validation/rule-issue";
 import { RuleIssueCollection } from "../../src/validation/rule-issue-collection";
-import { ISectionDefinition } from "../../src/models/section-definition";
+import { SectionDefinition } from "../../src/models/section-definition";
 import { StringFieldModel } from "../../src/models/string-field";
 
 // this suite only exercises collection ordering/copy semantics, so the section is never inspected
-const section = {} as ISectionDefinition;
+const section = fake<SectionDefinition>(SectionDefinition);
 
 function issue(message: string, severity: RuleIssueSeverity = RuleIssueSeverity.error): IRuleIssue {
     return { field: new StringFieldModel({ label: "First name", name: "first-name", value: "" }), section, message, severity };

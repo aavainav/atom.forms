@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { citationWorkflow, crashWorkflow, IActor, IRuleIssue, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
+import { citationWorkflow, crashWorkflow, IActor, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 
 import { WorkflowService } from "../../src/services/workflow";
+import { issuesOf } from "../fixtures/issues";
 import { PresetCitationForm, PresetCrashForm } from "../fixtures/preset-forms";
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };
 const reviewer: IActor = { id: "reviewer-1", name: "Reviewer One" };
 
-const field = { name: "title", label: "Title", value: "" } as IRuleIssue["field"];
 const noIssues = new RuleIssueCollection();
-const withError = new RuleIssueCollection([{ field, message: "Required.", section: {}, severity: RuleIssueSeverity.error } as IRuleIssue]);
+const withError = issuesOf(RuleIssueSeverity.error);
 
 describe("the citation workflow", () => {
     const service = new WorkflowService();

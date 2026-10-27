@@ -2,15 +2,16 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ILayoutController, ControllerManager, ControllerManagerContext, FormLayout, IRuleIssue, RuleIssueCollection } from "@forms/core";
+import { ILayoutController, ControllerManager, ControllerManagerContext, FormLayout, RuleIssueCollection } from "@forms/core";
 
 import { ValidateOption } from "../../src/components/options/validate-option";
 import { INotificationService } from "../../src/services/notification";
 import { IValidationService } from "../../src/services/validation";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
+import { issueSaying } from "../fixtures/validation-issues";
 
-const issue = { field: { name: "firstName" }, message: "Required.", section: {}, severity: 0 } as IRuleIssue;
+const issue = issueSaying("Required.");
 
 /** The option over a report laid out as given, its validation and notifications spied on, clicked once. */
 function mount(issues: RuleIssueCollection, layout: FormLayout = "paper") {

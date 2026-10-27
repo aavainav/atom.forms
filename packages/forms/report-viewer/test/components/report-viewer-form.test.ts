@@ -21,6 +21,8 @@ import { IReviewService, ReviewService } from "../../src/services/review";
 import { DictationService, IDictationService } from "../../src/services/dictation";
 import { IValidationService, ValidationService } from "../../src/services/validation";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
+import { cryptoKey } from "../fixtures/crypto-key";
+import { dataManagerWith } from "../fixtures/data-manager";
 import { PlateNumberMigration } from "../fixtures/edition-forms";
 import { fakeForm } from "../fixtures/fake-form";
 import { fakeRecognizer } from "../fixtures/fake-recognizer";
@@ -134,7 +136,7 @@ function mount(options: IMountOptions = {}) {
         const tree = createElement(ServicesContext.Provider, { value: services }, createElement(ReportViewerForm, {
             ref,
             controllers,
-            dataManager: options.dataManager as IReportViewerDataManager<any>,
+            dataManager: options.dataManager && dataManagerWith(options.dataManager),
             initialForm: form,
             layout: options.layout,
             mode,
@@ -297,7 +299,7 @@ describe("ReportViewerForm", () => {
             await settle();
 
             expect(writeComments).not.toHaveBeenCalled();
-            expect(writeAudit.mock.calls.flatMap(call => (call[0] as ReadonlyArray<AuditRecord>).map(record => record.id))).not.toContain("loaded-1");
+            expect(writeAudit.mock.calls.flatMap(call => call[0].map(record => record.id))).not.toContain("loaded-1");
         });
 
         it("hands the host the close when the viewer goes, which is raised as it goes", async () => {
@@ -308,7 +310,7 @@ describe("ReportViewerForm", () => {
             unmountAll();
             await Promise.resolve();
 
-            expect(writeAudit.mock.calls.flatMap(call => (call[0] as ReadonlyArray<AuditRecord>).map(record => record.kind))).toEqual(["form-started", "form-closed"]);
+            expect(writeAudit.mock.calls.flatMap(call => call[0].map(record => record.kind))).toEqual(["form-started", "form-closed"]);
         });
 
         it("hands the host the close when the page is put away", async () => {
@@ -319,7 +321,7 @@ describe("ReportViewerForm", () => {
             window.dispatchEvent(new Event("pagehide"));
             await settle();
 
-            expect(writeAudit.mock.calls.flatMap(call => (call[0] as ReadonlyArray<AuditRecord>).map(record => record.kind))).toEqual(["form-started", "form-closed"]);
+            expect(writeAudit.mock.calls.flatMap(call => call[0].map(record => record.kind))).toEqual(["form-started", "form-closed"]);
         });
 
         it("hands the host the opening again when the browser restores the page from its cache, and what happens after", async () => {
@@ -333,7 +335,7 @@ describe("ReportViewerForm", () => {
             await settle();
             await act(async () => { audit.recordSaved(); });
 
-            expect(writeAudit.mock.calls.flatMap(call => (call[0] as ReadonlyArray<AuditRecord>).map(record => record.kind))).toEqual(["form-started", "form-closed", "form-restored", "saved"]);
+            expect(writeAudit.mock.calls.flatMap(call => call[0].map(record => record.kind))).toEqual(["form-started", "form-closed", "form-restored", "saved"]);
         });
 
         /** The workbench renders under StrictMode, where the viewer is set up, cleaned up and set up again at once. */
@@ -344,7 +346,7 @@ describe("ReportViewerForm", () => {
 
             await act(async () => { audit.recordSaved(); });
 
-            expect(writeAudit.mock.calls.flatMap(call => (call[0] as ReadonlyArray<AuditRecord>).map(record => record.kind))).toEqual(["form-started", "saved"]);
+            expect(writeAudit.mock.calls.flatMap(call => call[0].map(record => record.kind))).toEqual(["form-started", "saved"]);
         });
 
         it("hands the host the close under StrictMode when the viewer really goes", async () => {
@@ -355,7 +357,7 @@ describe("ReportViewerForm", () => {
             unmountAll();
             await Promise.resolve();
 
-            expect(writeAudit.mock.calls.flatMap(call => (call[0] as ReadonlyArray<AuditRecord>).map(record => record.kind))).toEqual(["form-started", "form-closed"]);
+            expect(writeAudit.mock.calls.flatMap(call => call[0].map(record => record.kind))).toEqual(["form-started", "form-closed"]);
         });
     });
 
@@ -566,7 +568,7 @@ describe("ReportViewerForm", () => {
 
     describe("discarding changes", () => {
         it("has the host forget the report as it was left, through the handle", async () => {
-            const snapshots = { maxAge: Infinity, clear: vi.fn(async () => undefined), getKey: vi.fn(async () => ({}) as CryptoKey), read: vi.fn(async () => undefined), write: vi.fn(async (_text: string) => undefined) };
+            const snapshots = { maxAge: Infinity, clear: vi.fn(async () => undefined), getKey: vi.fn(async () => cryptoKey), read: vi.fn(async () => undefined), write: vi.fn(async (_text: string) => undefined) };
             const { ref } = mount({ dataManager: { snapshots } });
             await settle();
 
@@ -579,7 +581,7 @@ describe("ReportViewerForm", () => {
     describe("saving through the handle", () => {
         it("saves as the Save button does, through the service, with the form's controllers and data manager", async () => {
             const save = vi.spyOn(ReportViewerService.prototype, "save").mockResolvedValue(undefined);
-            const dataManager = { write: vi.fn(async () => undefined) };
+            const dataManager = dataManagerWith({ write: vi.fn(async () => undefined) });
             const { controllers, ref } = mount({ dataManager });
 
             await act(async () => { await ref.current!.save(); });
@@ -601,7 +603,7 @@ describe("ReportViewerForm", () => {
 
             await act(async () => { audit.recordSaved(); });
 
-            expect(writeAudit.mock.calls.flatMap(call => (call[0] as ReadonlyArray<AuditRecord>).map(record => record.kind))).toEqual(["form-started", "saved"]);
+            expect(writeAudit.mock.calls.flatMap(call => call[0].map(record => record.kind))).toEqual(["form-started", "saved"]);
         });
 
         it("hands the comments to the data manager as they change", async () => {

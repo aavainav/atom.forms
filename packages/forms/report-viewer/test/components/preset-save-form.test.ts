@@ -195,19 +195,19 @@ describe("PresetSaveForm", () => {
 
     describe("what it says was chosen", () => {
         it("says the name, as it is typed, keeping what was ticked", () => {
-            const onChange = vi.fn();
+            const onChange = vi.fn<(value: ISaveRequest) => void>();
             const container = mount({ onChange });
 
             tick(container, "preset-field-agencyCity");
             name(container, "My stop");
 
-            const last = onChange.mock.calls.at(-1)![0] as ISaveRequest;
+            const last = onChange.mock.calls.at(-1)![0];
             expect(last.title).toBe("My stop");
             expect([...last.selected]).toEqual(["agencyCity"]);
         });
 
         it("says what was ticked, by path, keeping the name and the pages kept", () => {
-            const onChange = vi.fn();
+            const onChange = vi.fn<(value: ISaveRequest) => void>();
             const container = mount({ onChange });
 
             name(container, "My stop");
@@ -215,19 +215,19 @@ describe("PresetSaveForm", () => {
             tick(container, "preset-field-persons[1].type");
             tick(container, "preset-pages-units");
 
-            const last = onChange.mock.calls.at(-1)![0] as ISaveRequest;
+            const last = onChange.mock.calls.at(-1)![0];
             expect(last.title).toBe("My stop");
             expect([...last.selected]).toEqual(["agencyCity", "persons[1].type"]);
             expect([...last.pageCounts]).toEqual(["units"]);
         });
 
         it("says every field on a page when everything there is ticked", () => {
-            const onChange = vi.fn();
+            const onChange = vi.fn<(value: ISaveRequest) => void>();
             const container = mount({ onChange });
 
             tick(container, "preset-all-Persons, page 1");
 
-            expect([...(onChange.mock.calls.at(-1)![0] as ISaveRequest).selected]).toEqual(["persons[0].first", "persons[0].last"]);
+            expect([...onChange.mock.calls.at(-1)![0].selected]).toEqual(["persons[0].first", "persons[0].last"]);
         });
 
         it("does not change what it was given, which is the caller's to hold", () => {

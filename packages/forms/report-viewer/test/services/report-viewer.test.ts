@@ -2,12 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
-import { withChanges, IActor, IFormController, IFormMapper, ILayoutController, INavigationController, IReportData, IRuleIssue, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, RuleIssueSeverity, Schema } from "@forms/core";
+import { withChanges, IActor, IFormController, IFormMapper, ILayoutController, INavigationController, IReportData, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
 import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ISessionSnapshot, ISessionSnapshotStore, IWriteResult, ReportNotKeptError, ReportViewerService, WriteError } from "../../src/services/report-viewer";
+import { cryptoKey } from "../fixtures/crypto-key";
 import { fakeForm } from "../fixtures/fake-form";
+import { issueSaying } from "../fixtures/validation-issues";
 import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
 // plain JSON in place of the cipher, which @common/crypto tests on its own and jsdom can't run
@@ -56,7 +58,7 @@ function fakeCatalogItem(): IFormCatalogItem {
 /** Wires a spy mapper onto FakeFormModel for the life of one test and returns its `populate` spy. */
 function fakeMapper(): ReturnType<typeof vi.fn> {
     const populate = vi.fn(async (form: FakeFormModel) => form);
-    FakeFormModel.mapper = { extract: () => ({} as IReportData), populate };
+    FakeFormModel.mapper = { extract: () => record("Fake"), populate };
     return populate;
 }
 
@@ -145,7 +147,7 @@ describe("ReportViewerService", () => {
                         ? "not a sealed snapshot"
                         : JSON.stringify({ controllers: {}, data: { ...record("Fake"), revision: 0 }, takenAt: Date.now(), version: 1, ...snapshot });
 
-                    return { maxAge, clear: async () => undefined, getKey: async () => ({}) as CryptoKey, read: async () => text, write: async () => undefined };
+                    return { maxAge, clear: async () => undefined, getKey: async () => cryptoKey, read: async () => text, write: async () => undefined };
                 }
 
                 /** The user is asked first, and Discard asks for the numbers held back. */
@@ -596,7 +598,7 @@ describe("ReportViewerService", () => {
         function keeping(write?: (data: IReportData) => Promise<IWriteResult | void>, clear: () => Promise<void> = async () => undefined) {
             const { manager, write: written } = host(write);
             const spy = vi.fn(clear);
-            const snapshots: ISessionSnapshotStore = { maxAge: Infinity, clear: spy, getKey: async () => ({}) as CryptoKey, read: async () => undefined, write: async () => undefined };
+            const snapshots: ISessionSnapshotStore = { maxAge: Infinity, clear: spy, getKey: async () => cryptoKey, read: async () => undefined, write: async () => undefined };
 
             return { clear: spy, manager: { ...manager, snapshots }, write: written };
         }
@@ -924,7 +926,7 @@ describe("ReportViewerService", () => {
             it("rejects, and saves nothing, while what validation found holds an error", async () => {
                 const { controllers, form } = await open();
                 const { manager, write } = host();
-                const issues = new RuleIssueCollection([{ field: { name: "firstName" }, message: "Bad.", section: {}, severity: RuleIssueSeverity.error } as IRuleIssue]);
+                const issues = new RuleIssueCollection([issueSaying("Bad.")]);
 
                 await expect(createService(catalogItem).transition(controllers, "submit", officer, issues, manager)).rejects.toThrow('"submit" cannot be made while the form has validation errors.');
 

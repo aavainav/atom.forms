@@ -12,7 +12,7 @@ const schema = FormModel.getSchema<S438FormSchema>(S438FormModel);
 describe("FrontPageViolationDropzone", () => {
     async function getDropzone(): Promise<FrontPageViolationDropzone> {
         const form = await createForm();
-        const page = form.get<PageCollection>(schema.frontPage).pages[0] as FrontPageModel;
+        const page = form.get<PageCollection>(schema.frontPage).getFirstPage<FrontPageModel>();
         return page.getDropzone(FrontPageViolationDropzone);
     }
 

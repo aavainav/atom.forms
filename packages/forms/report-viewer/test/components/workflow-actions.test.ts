@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { withChanges, IActor, ILayoutController, IRuleIssue, ControllerManager, ControllerManagerContext, FormModel, ReportRole, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
+import { withChanges, IActor, ILayoutController, ControllerManager, ControllerManagerContext, FormModel, ReportRole, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
@@ -12,6 +12,7 @@ import { IConfirmOptions, IModalService } from "../../src/services/modal";
 import { INotificationService } from "../../src/services/notification";
 import { IReportViewerDataManager, IReportViewerService, ReportNotKeptError } from "../../src/services/report-viewer";
 import { IValidationService } from "../../src/services/validation";
+import { issueSaying } from "../fixtures/validation-issues";
 import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };
@@ -19,7 +20,7 @@ const officer: IActor = { id: "officer-1", name: "Officer One" };
 const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
 
 function issueOf(severity: RuleIssueSeverity): RuleIssueCollection {
-    return new RuleIssueCollection([{ field: { name: "firstName" }, message: "Bad.", section: {}, severity } as IRuleIssue]);
+    return new RuleIssueCollection([issueSaying("Bad.", severity)]);
 }
 
 interface IMountOptions {

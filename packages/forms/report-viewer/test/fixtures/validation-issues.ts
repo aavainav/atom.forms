@@ -1,3 +1,4 @@
+import { fake } from "@common/testing";
 import { ControllerManager, FormModel, IRuleIssue, RuleIssueSeverity, SectionDefinition } from "@forms/core";
 
 /** A page of the fake form: its definition's title, and the ids of its instances in order. */
@@ -33,6 +34,11 @@ export function issue({ field, message, page, pageId, section, severity = RuleIs
     issuePages.set(built, pageId);
 
     return built;
+}
+
+/** An issue saying only what is wrong and how badly, for a test that never places it. */
+export function issueSaying(message: string, severity: RuleIssueSeverity = RuleIssueSeverity.error): IRuleIssue {
+    return { field: { label: "First Name", name: "firstName", value: "" }, message, section: fake<SectionDefinition>(SectionDefinition), severity };
 }
 
 /** A controller manager over a fake form, made on the real form's prototype, that knows only the pages given and which page each issue was raised on. */

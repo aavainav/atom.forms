@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { IAuditController } from "@forms/audit";
-import { IModalOptions, ControllerManager, ControllerManagerContext } from "@forms/core";
+import { IModalOptions, IWorkflowStamp, ControllerManager, ControllerManagerContext } from "@forms/core";
 
 import { ReportDataOption } from "../../src/components/options/report-data-option";
 import { IReportDataTab } from "../../src/components/options/report-data-dialog";
@@ -27,7 +27,7 @@ function mount(held: IReportBundle = bundle) {
     controllers.loadForm(form);
 
     const getBundle = vi.fn(() => held);
-    const showModal = vi.fn();
+    const showModal = vi.fn<IModalService["showModal"]>();
     const showNotification = vi.fn();
     const services = fakeServices([
         [IModalService, { showModal }],
@@ -38,7 +38,7 @@ function mount(held: IReportBundle = bundle) {
 
     act(() => container.querySelector<HTMLElement>("#report-data-button")!.click());
 
-    const options = showModal.mock.calls[0][0] as IModalOptions;
+    const options = showModal.mock.calls[0][0];
 
     return { form, getBundle, options, showNotification, tabs: options.contentProps!.tabs as ReadonlyArray<IReportDataTab>, controllers };
 }
@@ -66,12 +66,12 @@ describe("ReportDataOption", () => {
     });
 
     describe("the workflow tab", () => {
-        const workflow = {
+        const workflow: IWorkflowStamp = {
             history: [{ at: 5, by: { id: "9", name: "Lt. Osei" }, from: "draft", role: "reviewer", to: "issued", transition: "issue" }],
             id: "citation",
             version: "1"
         };
-        const withWorkflow: IReportBundle = { ...bundle, data: { ...bundle.data, workflow } as IReportBundle["data"] };
+        const withWorkflow: IReportBundle = { ...bundle, data: { ...bundle.data, workflow } };
 
         it("is offered after the comments when the report has a workflow, with its id, version and history", () => {
             const { tabs } = mount(withWorkflow);

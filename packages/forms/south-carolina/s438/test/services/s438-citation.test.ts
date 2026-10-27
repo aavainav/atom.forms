@@ -27,7 +27,7 @@ describe("S438CitationService", () => {
     });
 
     function getFrontPage(): FrontPageModel {
-        return controllers.getFormController().form.get<PageCollection>(schema.frontPage).pages[0] as FrontPageModel;
+        return controllers.getFormController().form.get<PageCollection>(schema.frontPage).getFirstPage<FrontPageModel>();
     }
 
     describe("applyViolations", () => {

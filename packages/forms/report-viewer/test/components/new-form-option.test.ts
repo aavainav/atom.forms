@@ -11,6 +11,7 @@ import { IModalService } from "../../src/services/modal";
 import { INotificationService } from "../../src/services/notification";
 import { IReportTemplate, IReportViewerDataManager, IReportViewerService } from "../../src/services/report-viewer";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
+import { cryptoKey } from "../fixtures/crypto-key";
 import { fakeForm } from "../fixtures/fake-form";
 
 /** A form with the given id, dirtiness, revision and variants, whose next revision is the same form one on. */
@@ -87,7 +88,7 @@ describe("NewFormOption", () => {
         it("forgets what was kept of the report on screen before the new one loads", async () => {
             const { click, dataManager, loadForm } = mount();
             const clear = vi.fn(async () => undefined);
-            Object.assign(dataManager, { snapshots: { maxAge: Infinity, clear, getKey: async () => ({}) as CryptoKey, read: async () => undefined, write: async () => undefined } });
+            Object.assign(dataManager, { snapshots: { maxAge: Infinity, clear, getKey: async () => cryptoKey, read: async () => undefined, write: async () => undefined } });
 
             await click();
 

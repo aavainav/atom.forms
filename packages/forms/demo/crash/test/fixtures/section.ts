@@ -1,6 +1,6 @@
 import { act, createElement, ComponentType, ReactElement } from "react";
 import { expect, vi } from "vitest";
-import { fakeServices, mount, settle } from "@common/testing";
+import { fake, fakeServices, mount, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import {
     useForm,
@@ -24,10 +24,10 @@ import {
     TValueType
 } from "@forms/core";
 
-import { IValueListService } from "@forms/value-lists";
+import { IValueListService, ValueListService } from "@forms/value-lists";
 
 import { DemoCrashFormBase } from "../../src/models/demo-crash-form-base";
-import { IDemoCrashService } from "../../src/services";
+import { IDemoCrashService, DemoCrashService } from "../../src/services";
 import { createForm } from "./form";
 
 type AnyField = FieldDefinition<FieldModel<TValueType>>;
@@ -146,12 +146,12 @@ export function getPageFieldIds(page: PageModel): Array<string> {
 
 /** A form service answering every list it is asked for with the options named for it, or the default option. */
 export function createService(lists: ServiceLists = {}): IDemoCrashService {
-    return new Proxy({} as IDemoCrashService, { get: (_, name) => async () => [...(lists[String(name)] ?? [defaultOption])] });
+    return new Proxy(fake<DemoCrashService>(DemoCrashService), { get: (_, name) => async () => [...(lists[String(name)] ?? [defaultOption])] });
 }
 
 /** The value lists, answering every list with the options named for its id, or the default option; an edition reads its own lists straight from them. */
 export function createValueLists(lists: ServiceLists = {}): IValueListService {
-    return new Proxy({} as IValueListService, { get: (_, name) => name === "getOptions" ? async (listId: string) => [...(lists[listId] ?? [defaultOption])] : undefined });
+    return new Proxy(fake<ValueListService>(ValueListService), { get: (_, name) => name === "getOptions" ? async (listId: string) => [...(lists[listId] ?? [defaultOption])] : undefined });
 }
 
 /** Draws the element with the form's service and the value lists answering every list, rendering it again on every update as the page holding it does. */
