@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
 
 import { HeaderSectionModel } from "../../models/citation-page/header-section";
 import { OptionBox, TextBox, twoDigitBoxWidth } from "../fields";
@@ -10,8 +10,8 @@ interface IHeaderSectionProps {
 }
 
 /** Defines the header of the Georgia uniform traffic citation, above Section I. */
-export const HeaderSection = ({ binding }: IHeaderSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const HeaderSection = memo(function HeaderSection({ binding }: IHeaderSectionProps): React.JSX.Element {
+    const section = useSection<HeaderSectionModel>(binding);
     const cicaNumber = section.getCicaNumber();
     const ncicNumber = section.getNcicNumber();
     const citationNumber = section.getCitationNumber();
@@ -24,7 +24,7 @@ export const HeaderSection = ({ binding }: IHeaderSectionProps): React.JSX.Eleme
     const pm = section.getPm();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="text-center fw-bold mt-3">
                 <div>GEORGIA</div>
                 <div>UNIFORM TRAFFIC CITATION, SUMMONS, AND ACCUSATION</div>
@@ -48,4 +48,4 @@ export const HeaderSection = ({ binding }: IHeaderSectionProps): React.JSX.Eleme
             </FFormStackPanel>
         </FSection>
     );
-};
+});

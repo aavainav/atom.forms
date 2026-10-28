@@ -68,35 +68,30 @@ export class OKParkingMapper extends FormMapper<OKParkingFormModel, IOKParkingDa
         return this.populateDetailPage(updated, data, readOnlyFields);
     }
 
-    /** Applies the citation page's data, adding one per further violation and writing shared sections onto each; extra pages are left alone. */
+    /** Applies the citation pages' data, adding one per further violation; the shared sections go onto the first page and are spread from it, and a page beyond the data keeps its charge. */
     private async populateCitationPage(form: OKParkingFormModel, data: IOKParkingData, readOnlyFields?: ReadOnlyFields<IOKParkingData>): Promise<OKParkingFormModel> {
         const additional = data.additionalViolations ?? [];
+        const paged = await form.ensurePageCount(form.citationPage, additional.length + 1);
 
-        let result = form;
+        return paged
+            .mapPages(paged.citationPage, (page: CitationPageModel, index) => {
+                const shared = index === 0
+                    ? page
+                        .set(page.courtSection, this.populateCourt(page.getCourtSection(), data, readOnlyFields))
+                        .set(page.vehicleSection, this.populateVehicle(page.getVehicleSection(), data, readOnlyFields))
+                        .set(page.officerSection, this.populateOfficer(page.getOfficerSection(), data, readOnlyFields))
+                    : page;
 
-        // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
-        while (result.getCitationPageCollection().pages.length < additional.length + 1) {
-            result = result.addPage(await result.citationPage.createPage().initialize(), result.citationPage);
-        }
+                // the violation and payment blocks differ per page: the first is flat, the rest from the array
+                const violation = index === 0 ? data : additional[index - 1];
 
-        let collection = result.getCitationPageCollection();
-
-        collection.getPages<CitationPageModel>().forEach((page, index) => {
-            let updated = page.set(page.courtSection, this.populateCourt(page.getCourtSection(), data, readOnlyFields));
-            updated = updated.set(updated.vehicleSection, this.populateVehicle(updated.getVehicleSection(), data, readOnlyFields));
-            updated = updated.set(updated.officerSection, this.populateOfficer(updated.getOfficerSection(), data, readOnlyFields));
-
-            // the violation and payment blocks differ per page: the first is flat, the rest from the array
-            const violation = index === 0 ? data : additional[index - 1];
-            if (violation) {
-                updated = updated.set(updated.violationSection, this.populateViolation(updated.getViolationSection(), violation));
-                updated = updated.set(updated.paymentSection, this.populatePayment(updated.getPaymentSection(), violation));
-            }
-
-            collection = collection.replace(index, updated);
-        });
-
-        return result.set(result.citationPage, collection);
+                return violation
+                    ? shared
+                        .set(shared.violationSection, this.populateViolation(shared.getViolationSection(), violation))
+                        .set(shared.paymentSection, this.populatePayment(shared.getPaymentSection(), violation))
+                    : shared;
+            })
+            .spreadSharedSections(paged.citationPage);
     }
 
     /** Returns a form with the complaint page's half of the data contract applied. */

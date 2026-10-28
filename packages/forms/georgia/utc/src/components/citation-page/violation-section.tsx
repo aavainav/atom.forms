@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
 
 import { ViolationSectionModel } from "../../models/citation-page/violation-section";
 import { CheckBox, NumberBox, OptionBox, TextBox } from "../fields";
@@ -10,8 +10,8 @@ interface IViolationSectionProps {
 }
 
 /** Defines the speeding boxes of Section II of the Georgia uniform traffic citation. */
-export const ViolationSection = ({ binding }: IViolationSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const ViolationSection = memo(function ViolationSection({ binding }: IViolationSectionProps): React.JSX.Element {
+    const section = useSection<ViolationSectionModel>(binding);
     const twoLaneRoad = section.getTwoLaneRoad();
     const driverRequestedAccuracyCheck = section.getDriverRequestedAccuracyCheck();
     const vascar = section.getVascar();
@@ -25,7 +25,7 @@ export const ViolationSection = ({ binding }: IViolationSectionProps): React.JSX
     const speedZone = section.getSpeedZone();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="text-center fw-bold mt-3">SECTION II - VIOLATION</div>
             <FBorder border="visible">
                 <div className="p-2">
@@ -51,4 +51,4 @@ export const ViolationSection = ({ binding }: IViolationSectionProps): React.JSX
             </FFormStackPanel>
         </FSection>
     );
-};
+});

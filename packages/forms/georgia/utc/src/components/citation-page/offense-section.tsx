@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
 
 import { OffenseSectionModel } from "../../models/citation-page/offense-section";
 import { OptionBox, TextBox } from "../fields";
@@ -10,8 +10,8 @@ interface IOffenseSectionProps {
 }
 
 /** Defines the offense, companion case and remarks boxes of Section II. */
-export const OffenseSection = ({ binding }: IOffenseSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const OffenseSection = memo(function OffenseSection({ binding }: IOffenseSectionProps): React.JSX.Element {
+    const section = useSection<OffenseSectionModel>(binding);
     const description = section.getDescription();
     const codeSection = section.getCodeSection();
     const stateLaw = section.getStateLaw();
@@ -22,7 +22,7 @@ export const OffenseSection = ({ binding }: IOffenseSectionProps): React.JSX.Ele
     const remarks = section.getRemarks();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100"><TextBox field={description} height={80} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.description, value)} /></div>
                 <div className="w-100"><TextBox field={codeSection} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.codeSection, value)} /></div>
@@ -48,4 +48,4 @@ export const OffenseSection = ({ binding }: IOffenseSectionProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-};
+});

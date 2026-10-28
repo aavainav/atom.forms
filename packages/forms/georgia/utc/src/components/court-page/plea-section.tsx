@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
 
 import { PleaSectionModel } from "../../models/court-page/plea-section";
 import { TextBox, twoDigitBoxWidth } from "../fields";
@@ -10,8 +10,8 @@ interface IPleaSectionProps {
 }
 
 /** Defines the "Appearance, Plea of Guilty and Waiver" block of the court's copy. */
-export const PleaSection = ({ binding }: IPleaSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const PleaSection = memo(function PleaSection({ binding }: IPleaSectionProps): React.JSX.Element {
+    const section = useSection<PleaSectionModel>(binding);
     const accusedName = section.getAccusedName();
     const chargedWith = section.getChargedWith();
     const minimumMonths = section.getMinimumMonths();
@@ -26,7 +26,7 @@ export const PleaSection = ({ binding }: IPleaSectionProps): React.JSX.Element =
     const judgeSignature = section.getJudgeSignature();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="text-center fw-bold mt-3">APPEARANCE, PLEA OF GUILTY AND WAIVER</div>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100"><TextBox field={accusedName} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.accusedName, value)} /></div>
@@ -69,4 +69,4 @@ export const PleaSection = ({ binding }: IPleaSectionProps): React.JSX.Element =
             </FFormStackPanel>
         </FSection>
     );
-};
+});

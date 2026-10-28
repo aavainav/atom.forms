@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
 
 import { NotesSectionModel } from "../../models/supplement-page/notes-section";
 import { TextBox } from "../fields";
@@ -10,12 +10,12 @@ interface INotesSectionProps {
 }
 
 /** Defines the officer notes of the Oklahoma City traffic citation form's supplement page. */
-export const NotesSection = ({ binding }: INotesSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const NotesSection = memo(function NotesSection({ binding }: INotesSectionProps): React.JSX.Element {
+    const section = useSection<NotesSectionModel>(binding);
     const officerNotes = section.getOfficerNotes();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100">
                     <TextBox
@@ -28,4 +28,4 @@ export const NotesSection = ({ binding }: INotesSectionProps): React.JSX.Element
             </FFormStackPanel>
         </FSection>
     );
-}
+});

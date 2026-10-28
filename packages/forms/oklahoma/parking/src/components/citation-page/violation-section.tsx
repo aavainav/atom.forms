@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
 
 import { ViolationSectionModel } from "../../models/citation-page/violation-section";
 
@@ -9,8 +9,8 @@ interface IViolationSectionProps {
 }
 
 /** Defines the violation section of the Oklahoma City parking violation form's citation page. */
-export const ViolationSection = ({ binding }: IViolationSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const ViolationSection = memo(function ViolationSection({ binding }: IViolationSectionProps): React.JSX.Element {
+    const section = useSection<ViolationSectionModel>(binding);
     const date = section.getDate();
     const time = section.getTime();
     const location = section.getLocation();
@@ -18,7 +18,7 @@ export const ViolationSection = ({ binding }: IViolationSectionProps): React.JSX
     const description = section.getDescription();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <FFieldControl width={160} label={date.label} labelFor={date.id} borderEdges={["left", "top"]}>
                     <FFieldInput
@@ -76,4 +76,4 @@ export const ViolationSection = ({ binding }: IViolationSectionProps): React.JSX
             </FFormStackPanel>
         </FSection>
     );
-}
+});

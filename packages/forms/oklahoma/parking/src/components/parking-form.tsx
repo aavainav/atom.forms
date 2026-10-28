@@ -1,5 +1,5 @@
 import React from "react";
-import { useControllerManager, useForm, FForm, FPageCollection } from "@forms/core";
+import { useControllerManager, useControllerState, IFormController, FForm, FPageCollection } from "@forms/core";
 
 import { OKParkingFormModel } from "../models/parking-form";
 import CitationPage from "./citation-page/citation-page";
@@ -10,11 +10,13 @@ import DetailPage from "./detail-page/detail-page";
 export default function OKParkingForm(): React.JSX.Element {
     const controllers = useControllerManager();
 
-    const controller = controllers.getFormController<OKParkingFormModel>();
-    const form = useForm<OKParkingFormModel>(controller);
+    // only the id: the pages and sections follow their own changes, so the root redraws only for a different form
+    const formId = useControllerState<IFormController, string | undefined>(IFormController, formController => formController.form.id);
+    // read for its page definitions, which never change for the life of a form
+    const form = controllers.getFormController<OKParkingFormModel>().form;
 
     return (
-        <FForm id={form.id}>
+        <FForm id={formId}>
             <FPageCollection
                 groups={[
                     {

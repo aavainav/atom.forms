@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { IOptionValue, ISectionBinding, FFieldControl, FFieldInput, FFieldSelect, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, IOptionValue, ISectionBinding, FFieldControl, FFieldInput, FFieldSelect, FFormStackPanel, FSection } from "@forms/core";
 
 import { RecordSectionModel } from "../../models/detail-page/record-section";
 import { IOKParkingService } from "../../services";
@@ -11,8 +11,8 @@ interface IRecordSectionProps {
 }
 
 /** Defines the record section of the Oklahoma City parking violation form's detail page. */
-export const RecordSection = ({ binding }: IRecordSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const RecordSection = memo(function RecordSection({ binding }: IRecordSectionProps): React.JSX.Element {
+    const section = useSection<RecordSectionModel>(binding);
     const okParkingService = useService<IOKParkingService>(IOKParkingService);
 
     const citationNumber = section.getCitationNumber();
@@ -24,7 +24,7 @@ export const RecordSection = ({ binding }: IRecordSectionProps): React.JSX.Eleme
     const loadCountyOptions = useCallback(() => okParkingService.getCountyOptions(), [okParkingService]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <FFieldControl width={260} label={citationNumber.label} labelFor={citationNumber.id} borderEdges={["left", "top"]}>
                     <FFieldInput
@@ -83,4 +83,4 @@ export const RecordSection = ({ binding }: IRecordSectionProps): React.JSX.Eleme
             </FFormStackPanel>
         </FSection>
     );
-}
+});

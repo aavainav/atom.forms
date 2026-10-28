@@ -81,41 +81,36 @@ export class OKTrafficMapper extends FormMapper<OKTrafficFormModel, IOKTrafficDa
         return this.populateSupplementPage(updated, data, readOnlyFields);
     }
 
-    /** Applies the complaint page's data, adding one per further violation and writing shared sections onto each; extra pages are left alone. */
+    /** Applies the complaint pages' data, adding one per further violation; the shared sections go onto the first page and are spread from it, and a page beyond the data keeps its charge. */
     private async populateComplaintPage(form: OKTrafficFormModel, data: IOKTrafficData, readOnlyFields?: ReadOnlyFields<IOKTrafficData>): Promise<OKTrafficFormModel> {
         const additional = data.additionalViolations ?? [];
+        const paged = await form.ensurePageCount(form.complaintPage, additional.length + 1);
 
-        let result = form;
+        return paged
+            .mapPages(paged.complaintPage, (page: ComplaintPageModel, index) => {
+                const shared = index === 0
+                    ? page
+                        .set(page.headerSection, this.populateHeader(page.getHeaderSection(), data, readOnlyFields))
+                        .set(page.defendantSection, this.populateDefendant(page.getDefendantSection(), data, readOnlyFields))
+                        .set(page.licenseSection, this.populateLicense(page.getLicenseSection(), data, readOnlyFields))
+                        .set(page.descriptionSection, this.populateDescription(page.getDescriptionSection(), data, readOnlyFields))
+                        .set(page.vehicleSection, this.populateVehicle(page.getVehicleSection(), data, readOnlyFields))
+                        .set(page.officerSection, this.populateOfficer(page.getOfficerSection(), data, readOnlyFields))
+                        .set(page.swornSection, this.populateSworn(page.getSwornSection(), data, readOnlyFields))
+                        .set(page.arraignmentSection, this.populateArraignment(page.getArraignmentSection(), data, readOnlyFields))
+                    : page;
 
-        // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
-        while (result.getComplaintPageCollection().pages.length < additional.length + 1) {
-            result = result.addPage(await result.complaintPage.createPage().initialize(), result.complaintPage);
-        }
+                // the violation blocks differ per page: the first charge is flat, the rest from the array
+                const violation = index === 0 ? data : additional[index - 1];
 
-        let collection = result.getComplaintPageCollection();
-
-        collection.getPages<ComplaintPageModel>().forEach((page, index) => {
-            let updated = page.set(page.headerSection, this.populateHeader(page.getHeaderSection(), data, readOnlyFields));
-            updated = updated.set(updated.defendantSection, this.populateDefendant(updated.getDefendantSection(), data, readOnlyFields));
-            updated = updated.set(updated.licenseSection, this.populateLicense(updated.getLicenseSection(), data, readOnlyFields));
-            updated = updated.set(updated.descriptionSection, this.populateDescription(updated.getDescriptionSection(), data, readOnlyFields));
-            updated = updated.set(updated.vehicleSection, this.populateVehicle(updated.getVehicleSection(), data, readOnlyFields));
-            updated = updated.set(updated.officerSection, this.populateOfficer(updated.getOfficerSection(), data, readOnlyFields));
-            updated = updated.set(updated.swornSection, this.populateSworn(updated.getSwornSection(), data, readOnlyFields));
-            updated = updated.set(updated.arraignmentSection, this.populateArraignment(updated.getArraignmentSection(), data, readOnlyFields));
-
-            // the violation blocks differ per page: the first charge is flat, the rest from the array
-            const violation = index === 0 ? data : additional[index - 1];
-            if (violation) {
-                updated = updated.set(updated.violationSection, this.populateViolation(updated.getViolationSection(), violation));
-                updated = updated.set(updated.offenseSection, this.populateOffense(updated.getOffenseSection(), violation));
-                updated = updated.set(updated.violationInformationSection, this.populateViolationInformation(updated.getViolationInformationSection(), violation));
-            }
-
-            collection = collection.replace(index, updated);
-        });
-
-        return result.set(result.complaintPage, collection);
+                return violation
+                    ? shared
+                        .set(shared.violationSection, this.populateViolation(shared.getViolationSection(), violation))
+                        .set(shared.offenseSection, this.populateOffense(shared.getOffenseSection(), violation))
+                        .set(shared.violationInformationSection, this.populateViolationInformation(shared.getViolationInformationSection(), violation))
+                    : shared;
+            })
+            .spreadSharedSections(paged.complaintPage);
     }
 
     /** Returns a form with the warrant page's half of the data contract applied. */

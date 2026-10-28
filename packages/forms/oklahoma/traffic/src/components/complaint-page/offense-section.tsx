@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
 
 import { OffenseSectionModel } from "../../models/complaint-page/offense-section";
 import { NumberBox, TextBox } from "../fields";
@@ -10,14 +10,14 @@ interface IOffenseSectionProps {
 }
 
 /** Defines the offense notes and amount due of the Oklahoma City traffic citation form's complaint page. */
-export const OffenseSection = ({ binding }: IOffenseSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const OffenseSection = memo(function OffenseSection({ binding }: IOffenseSectionProps): React.JSX.Element {
+    const section = useSection<OffenseSectionModel>(binding);
     const notes = section.getNotes();
     const dueDate = section.getDueDate();
     const amountDue = section.getAmountDue();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100"><TextBox field={notes} height={70} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.notes, value)} /></div>
             </FFormStackPanel>
@@ -27,4 +27,4 @@ export const OffenseSection = ({ binding }: IOffenseSectionProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-}
+});

@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection, setOptionWithDependents } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, setOptionWithDependents } from "@forms/core";
 
 import { VehicleSectionModel } from "../../models/complaint-page/vehicle-section";
 import { IOKTrafficService } from "../../services";
@@ -12,8 +12,8 @@ interface IVehicleSectionProps {
 }
 
 /** Defines the vehicle section of the Oklahoma City traffic citation form's complaint page. */
-export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const VehicleSection = memo(function VehicleSection({ binding }: IVehicleSectionProps): React.JSX.Element {
+    const section = useSection<VehicleSectionModel>(binding);
     const okTrafficService = useService<IOKTrafficService>(IOKTrafficService);
 
     const year = section.getYear();
@@ -42,7 +42,7 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
     const setMake = setOptionWithDependents(binding, section.make, [section.model]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="text-center fw-bold mt-3">VEHICLE INFORMATION</div>
             <FFormStackPanel direction="horizontal">
                 <NumberBox field={year} width={110} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.year, value)} />
@@ -85,4 +85,4 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-}
+});

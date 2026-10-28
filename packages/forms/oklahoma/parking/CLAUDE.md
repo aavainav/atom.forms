@@ -3,7 +3,7 @@
 Catalog identity: **name `"OKC Parking Violation"`, version `"1.0"`**. Sandbox route `ok/parking`, which the host owns. Module name
 `ok-parking-form`. Form type `"citation"` (extends `CitationForm`). Form factory version string `"v2026"`.
 
-Oklahoma City Municipal Court parking violation. Three pages, all fixed, a synchronous mapper, one owned value
+Oklahoma City Municipal Court parking violation. Three pages, the citation page repeating per violation, an asynchronous mapper, one owned value
 list. Sits between [s438](../../south-carolina/s438/) and
 [public-contact-or-warning](../../south-carolina/public-contact-or-warning/) in complexity.
 
@@ -43,7 +43,7 @@ and one ticket run produces one of each.
 | [src/models/<page>/](src/models/) | Page model + one file per section + `dropzones/`. |
 | [src/components/](src/components/) | Root form, route loader, and one `.tsx` per section mirroring the models tree. |
 | [src/mapping/parking-data.ts](src/mapping/parking-data.ts) | `IOKParkingData` — **flat**, 44 optional fields, alphabetical. Option fields typed `IOptionValue`. |
-| [src/mapping/parking-mapper.ts](src/mapping/parking-mapper.ts) | `populate` is **synchronous**; one `extract`/`populate` pair per section, adjacent. |
+| [src/mapping/parking-mapper.ts](src/mapping/parking-mapper.ts) | `populate` is **asynchronous**, since a further violation adds a page: it adds them with `ensurePageCount`, writes the shared sections onto the first page and spreads them onto the rest (`spreadSharedSections`). One `extract`/`populate` pair per section, adjacent. |
 | [src/services/parking.ts](src/services/parking.ts) | `IOKParkingService` — 2 `apply*Dropzone`, 3 `get*Options`, `resolveVehicleDropzone`. |
 | [src/value-lists.ts](src/value-lists.ts) · [data/](data/) · [src/generated/](src/generated/) | `ok-parking:county` and its source data. |
 
@@ -82,6 +82,15 @@ Also drawn from `@forms/value-lists`: `ValueListId.state` (owner), `ValueListId.
   becomes an option field the day the list arrives: an entry in `value-lists.ts`, a `get*Options` on the service,
   and a change of constructor in the schema.
 - **The "Pictures" area on page 3 is not modeled.** It holds attachments, not values.
+
+## Tests
+
+`yarn test`, `yarn test-types`. Every component has a test file. Sections use
+[test/fixtures/section.ts](test/fixtures/section.ts): `mountSection` draws one over a real form through a real form
+controller, and `expectEveryBoxWritesItsField` fills in each box and checks it changed its own field and no other. A
+closed box (the date of violation the form stamps) must be listed in `closed`. A page's test checks it draws every
+section's boxes, marks each section for the wizard layout, and holds each dropzone's section; the form's root test checks
+an edit redraws only the section it is in.
 
 ## Recipes
 

@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
 
 import { CourtActionSectionModel } from "../../models/court-page/court-action-section";
 import { TextBox } from "../fields";
@@ -10,8 +10,8 @@ interface ICourtActionSectionProps {
 }
 
 /** Defines the "Court Action and Other Orders" block at the head of the court's copy. */
-export const CourtActionSection = ({ binding }: ICourtActionSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const CourtActionSection = memo(function CourtActionSection({ binding }: ICourtActionSectionProps): React.JSX.Element {
+    const section = useSection<CourtActionSectionModel>(binding);
     const date = section.getDate();
     const complaintFiled = section.getComplaintFiled();
     const bailFixed = section.getBailFixed();
@@ -30,7 +30,7 @@ export const CourtActionSection = ({ binding }: ICourtActionSectionProps): React
     const arraignmentPlea = section.getArraignmentPlea();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="text-center fw-bold mt-3">COURT ACTION AND OTHER ORDERS</div>
             <FBorder border="visible">
                 <p className="small m-3">
@@ -74,4 +74,4 @@ export const CourtActionSection = ({ binding }: ICourtActionSectionProps): React
             </FFormStackPanel>
         </FSection>
     );
-};
+});

@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
 
 import { OfficerSectionModel } from "../../models/complaint-page/officer-section";
 import { IOKTrafficService } from "../../services";
@@ -12,8 +12,8 @@ interface IOfficerSectionProps {
 }
 
 /** Defines the officer section of the Oklahoma City traffic citation form's complaint page. */
-export const OfficerSection = ({ binding }: IOfficerSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const OfficerSection = memo(function OfficerSection({ binding }: IOfficerSectionProps): React.JSX.Element {
+    const section = useSection<OfficerSectionModel>(binding);
     const okTrafficService = useService<IOKTrafficService>(IOKTrafficService);
 
     const complainantSignature = section.getComplainantSignature();
@@ -27,7 +27,7 @@ export const OfficerSection = ({ binding }: IOfficerSectionProps): React.JSX.Ele
     const loadYesNoOptions = useCallback(() => okTrafficService.getYesNoOptions(), [okTrafficService]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FBorder border="visible">
                 <p className="small m-3">
                     I, the undersigned issuing officer, hereby certify and swear that I have read the foregoing
@@ -54,4 +54,4 @@ export const OfficerSection = ({ binding }: IOfficerSectionProps): React.JSX.Ele
             </div>
         </FSection>
     );
-}
+});

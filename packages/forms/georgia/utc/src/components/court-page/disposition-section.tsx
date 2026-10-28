@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
 
 import { DispositionSectionModel } from "../../models/court-page/disposition-section";
 import { CheckBox, OptionBox, TextBox } from "../fields";
@@ -10,13 +10,13 @@ interface IDispositionSectionProps {
 }
 
 /** Defines the "Disposition and Sentence" block of the court's copy. */
-export const DispositionSection = ({ binding }: IDispositionSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const DispositionSection = memo(function DispositionSection({ binding }: IDispositionSectionProps): React.JSX.Element {
+    const section = useSection<DispositionSectionModel>(binding);
     const fineAmount = section.getFineAmount();
     const daysInJail = section.getDaysInJail();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="text-center fw-bold mt-3">DISPOSITION AND SENTENCE</div>
             <div className="text-center small">MUNICIPAL COURT OF ATLANTA</div>
             <FBorder border="visible">
@@ -55,4 +55,4 @@ export const DispositionSection = ({ binding }: IDispositionSectionProps): React
             </FBorder>
         </FSection>
     );
-};
+});

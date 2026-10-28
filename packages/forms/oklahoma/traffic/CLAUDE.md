@@ -3,7 +3,7 @@
 Catalog identity: **name `"OKC Traffic Citation"`, version `"1.0"`**. Sandbox route `ok/traffic`, which the host owns. Module name
 `ok-traffic-form`. Form type `"citation"` (extends `CitationForm`). Form factory version string `"v2026"`.
 
-Oklahoma City Municipal Court traffic citation and complaint. Three pages, all fixed, a synchronous mapper, ~101
+Oklahoma City Municipal Court traffic citation and complaint. Three pages, the complaint page repeating per violation, an asynchronous mapper, ~101
 fields. The largest of the Oklahoma forms.
 
 ## Structure
@@ -33,7 +33,7 @@ supplement-page   4 sections: witness, registered-owner, status, notes
 | [src/components/fields.tsx](src/components/fields.tsx) | **Shared building blocks — use these, don't hand-roll.** `TextBox`, `NumberBox`, `SelectBox`, `YesNoBox`. |
 | [src/components/<page>/](src/components/) | One `.tsx` per section, mirroring the models tree. |
 | [src/mapping/traffic-data.ts](src/mapping/traffic-data.ts) | `IOKTrafficData` — **flat**, ~101 optional fields, alphabetical. Every doc comment names the printed box label and its section. |
-| [src/mapping/traffic-mapper.ts](src/mapping/traffic-mapper.ts) | `populate` is **synchronous**; one `extract`/`populate` pair per section, adjacent. |
+| [src/mapping/traffic-mapper.ts](src/mapping/traffic-mapper.ts) | `populate` is **asynchronous**, since a further violation adds a page: it adds them with `ensurePageCount`, writes the shared sections onto the first page and spreads them onto the rest (`spreadSharedSections`). One `extract`/`populate` pair per section, adjacent. |
 | [src/services/traffic.ts](src/services/traffic.ts) | `IOKTrafficService` — 2 `apply*Dropzone`, 6 `get*Options`, `resolveVehicleDropzone`. |
 | [src/value-lists.ts](src/value-lists.ts) · [data/](data/) · [src/generated/](src/generated/) | The three owned lists and the county source data. |
 
@@ -117,6 +117,15 @@ one of each.
 - **Name collisions with the framework.** `SectionModel` already declares `name`, and `Entity` declares `id`, so a
   field definition cannot be called either. Hence `officerName`, `swornName`, `witnessName`, `ownerName` and the
   license section's `identifier`.
+
+## Tests
+
+`yarn test`, `yarn test-types`. Every component has a test file. Sections use
+[test/fixtures/section.ts](test/fixtures/section.ts): `mountSection` draws one over a real form through a real form
+controller, and `expectEveryBoxWritesItsField` fills in each box and checks it changed its own field and no other. A
+closed box (the date of violation the form stamps) must be listed in `closed`. A page's test checks it draws every
+section's boxes, marks each section for the wizard layout, and holds each dropzone's section; the form's root test checks
+an edit redraws only the section it is in.
 
 ## Recipes
 

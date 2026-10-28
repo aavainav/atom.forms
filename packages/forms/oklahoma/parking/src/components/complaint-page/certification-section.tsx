@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
 
 import { CertificationSectionModel } from "../../models/complaint-page/certification-section";
 
@@ -9,13 +9,13 @@ interface ICertificationSectionProps {
 }
 
 /** Defines the clerk's certification section of the Oklahoma City parking violation form's complaint page. */
-export const CertificationSection = ({ binding }: ICertificationSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const CertificationSection = memo(function CertificationSection({ binding }: ICertificationSectionProps): React.JSX.Element {
+    const section = useSection<CertificationSectionModel>(binding);
     const clerkSignature = section.getClerkSignature();
     const date = section.getDate();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <p className="small mt-4 mb-3">I CERTIFY THAT THIS IS A TRUE AND CORRECT COPY OF THE UPDATED RECORD.</p>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100">
@@ -42,4 +42,4 @@ export const CertificationSection = ({ binding }: ICertificationSectionProps): R
             </FFormStackPanel>
         </FSection>
     );
-}
+});

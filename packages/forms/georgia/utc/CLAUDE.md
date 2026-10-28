@@ -4,7 +4,7 @@ Catalog identity: **name `"GA Uniform Traffic Citation"`, version `"1.0"`**. San
 `ga-utc-form`. Form type `"citation"` (extends `CitationForm`). Form factory version string `"v2026"`.
 
 City of Atlanta Department of Police. Form APD 008E Rev 4/10 = DPS-32C (1/02), authorized under GA Code 40-13-1 and
-D.P.S. Reg. 375-3-4-.01. Two pages, both fixed, a synchronous mapper, ~167 fields.
+D.P.S. Reg. 375-3-4-.01. Two pages, the citation page repeating per violation, an asynchronous mapper, ~167 fields.
 
 **The checkbox-heavy form.** Where the other citations take codes in boxes, this one prints rows of tick boxes, so
 reach for this package as the template for a form whose answers are checkboxes rather than coded fields.
@@ -43,7 +43,7 @@ one block of boxes: Section I becomes violator + vehicle + status, and Section I
 | [src/components/fields.tsx](src/components/fields.tsx) | **Shared building blocks — use these, don't hand-roll.** `TextBox`, `NumberBox`, `SelectBox`, `CheckBox`, `OptionBox`. The violator's height is the exception: it is core's `FTextField` with `heightMask` (`5'9"` or `5'09"`), since `TextBox` takes no mask. |
 | [src/components/<page>/](src/components/) | One `.tsx` per section, mirroring the models tree. |
 | [src/mapping/utc-data.ts](src/mapping/utc-data.ts) | `IGAUTCData` — **flat**, ~167 optional fields, alphabetical. Every doc comment names the printed box and its section. |
-| [src/mapping/utc-mapper.ts](src/mapping/utc-mapper.ts) | `populate` is **synchronous**; one `extract`/`populate` pair per section, adjacent. |
+| [src/mapping/utc-mapper.ts](src/mapping/utc-mapper.ts) | `populate` is **asynchronous**, since a further violation adds a page: it adds them with `ensurePageCount`, writes the shared sections onto the first page and spreads them onto the rest (`spreadSharedSections`). One `extract`/`populate` pair per section, adjacent. |
 | [src/services/utc.ts](src/services/utc.ts) | `IGAUTCService` — 2 `apply*Dropzone`, 5 `get*Options`, `resolveVehicleDropzone`. |
 | [src/value-lists.ts](src/value-lists.ts) | `GAUTCValueListId` + `gaUtcValueLists`. Both lists are inline; there is no `data/` and no `yarn generate`. |
 | [src/module.ts](src/module.ts) · [bootstrapper.ts](src/bootstrapper.ts) · [options.ts](src/options.ts) | Wiring: `module.ts` registers the catalog item, its `load` building the schema. `options.ts` is currently empty. |
@@ -134,6 +134,15 @@ clear, which is how the citation records an unanswered question.
 - **Name collisions with the framework.** `SectionModel` already declares `name` and `Entity` declares `id`, so a
   field definition cannot be called either. Hence `officerName`, `secondOfficerName`, `courtName`, `accusedName`,
   `judgeName`, and the vehicle's `registrationNumber`.
+
+## Tests
+
+`yarn test`, `yarn test-types`. Every component has a test file. Sections use
+[test/fixtures/section.ts](test/fixtures/section.ts): `mountSection` draws one over a real form through a real form
+controller, and `expectEveryBoxWritesItsField` fills in each box and checks it changed its own field and no other. A
+closed box (the header's month, day and year, which the form stamps) must be listed in `closed`. A set of tick boxes answering one question is listed in `oneOf`, since ticking one clears the rest; each such section also checks its sets keep one box ticked. A page's test checks it draws every
+section's boxes, marks each section for the wizard layout, and holds each dropzone's section; the form's root test checks
+an edit redraws only the section it is in.
 
 ## Recipes
 

@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
 
 import { NotesSectionModel } from "../../models/detail-page/notes-section";
 
@@ -9,13 +9,13 @@ interface INotesSectionProps {
 }
 
 /** Defines the notes section of the Oklahoma City parking violation form's detail page. */
-export const NotesSection = ({ binding }: INotesSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const NotesSection = memo(function NotesSection({ binding }: INotesSectionProps): React.JSX.Element {
+    const section = useSection<NotesSectionModel>(binding);
     const officerNotes = section.getOfficerNotes();
     const offenseNotes = section.getOffenseNotes();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100">
                     <FFieldControl height={80} label={officerNotes.label} labelFor={officerNotes.id} borderEdges={["left", "top", "right"]}>
@@ -44,4 +44,4 @@ export const NotesSection = ({ binding }: INotesSectionProps): React.JSX.Element
             </FFormStackPanel>
         </FSection>
     );
-}
+});

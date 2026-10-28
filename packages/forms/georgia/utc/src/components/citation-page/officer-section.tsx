@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
 
 import { OfficerSectionModel } from "../../models/citation-page/officer-section";
 import { TextBox } from "../fields";
@@ -10,8 +10,8 @@ interface IOfficerSectionProps {
 }
 
 /** Defines the officer boxes printed at the foot of Section III. */
-export const OfficerSection = ({ binding }: IOfficerSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const OfficerSection = memo(function OfficerSection({ binding }: IOfficerSectionProps): React.JSX.Element {
+    const section = useSection<OfficerSectionModel>(binding);
     const officerName = section.getOfficerName();
     const apdIdNumber = section.getApdIdNumber();
     const assignment = section.getAssignment();
@@ -26,7 +26,7 @@ export const OfficerSection = ({ binding }: IOfficerSectionProps): React.JSX.Ele
     const secondTime = section.getSecondTime();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100"><TextBox field={officerName} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.officerName, value)} /></div>
             </FFormStackPanel>
@@ -49,4 +49,4 @@ export const OfficerSection = ({ binding }: IOfficerSectionProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-};
+});

@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { heightMask, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import { useSection, heightMask, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { ViolatorSectionModel } from "../../models/citation-page/violator-section";
 import { IGAUTCService } from "../../services";
@@ -12,8 +12,8 @@ interface IViolatorSectionProps {
 }
 
 /** Defines Section I (Violator) of the Georgia uniform traffic citation. */
-export const ViolatorSection = ({ binding }: IViolatorSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const ViolatorSection = memo(function ViolatorSection({ binding }: IViolatorSectionProps): React.JSX.Element {
+    const section = useSection<ViolatorSectionModel>(binding);
     const gaUtcService = useService<IGAUTCService>(IGAUTCService);
 
     const licenseClass = section.getLicenseClass();
@@ -43,7 +43,7 @@ export const ViolatorSection = ({ binding }: IViolatorSectionProps): React.JSX.E
     const loadStateOptions = useCallback(() => gaUtcService.getStateOptions(), [gaUtcService]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="text-center fw-bold mt-3">SECTION I - VIOLATOR</div>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100"><TextBox field={licenseClass} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.licenseClass, value)} /></div>
@@ -102,4 +102,4 @@ export const ViolatorSection = ({ binding }: IViolatorSectionProps): React.JSX.E
             </FFormStackPanel>
         </FSection>
     );
-};
+});

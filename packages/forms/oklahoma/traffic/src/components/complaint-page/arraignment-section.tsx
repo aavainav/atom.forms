@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
 
 import { ArraignmentSectionModel } from "../../models/complaint-page/arraignment-section";
 import { TextBox } from "../fields";
@@ -10,14 +10,14 @@ interface IArraignmentSectionProps {
 }
 
 /** Defines the defendant's promise to appear on the Oklahoma City traffic citation form's complaint page. */
-export const ArraignmentSection = ({ binding }: IArraignmentSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const ArraignmentSection = memo(function ArraignmentSection({ binding }: IArraignmentSectionProps): React.JSX.Element {
+    const section = useSection<ArraignmentSectionModel>(binding);
     const courtDate = section.getCourtDate();
     const courtTime = section.getCourtTime();
     const defendantSignature = section.getDefendantSignature();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FBorder border="visible">
                 <p className="small m-3">
                     Without admitting guilt, I promise to appear in Oklahoma City Municipal Court at the date and
@@ -33,4 +33,4 @@ export const ArraignmentSection = ({ binding }: IArraignmentSectionProps): React
             </FBorder>
         </FSection>
     );
-}
+});

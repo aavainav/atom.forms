@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
 
 import { ViolationSectionModel } from "../../models/complaint-page/violation-section";
 import { IOKTrafficService } from "../../services";
@@ -12,8 +12,8 @@ interface IViolationSectionProps {
 }
 
 /** Defines the violation section of the Oklahoma City traffic citation form's complaint page. */
-export const ViolationSection = ({ binding }: IViolationSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const ViolationSection = memo(function ViolationSection({ binding }: IViolationSectionProps): React.JSX.Element {
+    const section = useSection<ViolationSectionModel>(binding);
     const okTrafficService = useService<IOKTrafficService>(IOKTrafficService);
 
     const date = section.getDate();
@@ -29,7 +29,7 @@ export const ViolationSection = ({ binding }: IViolationSectionProps): React.JSX
     const loadYesNoOptions = useCallback(() => okTrafficService.getYesNoOptions(), [okTrafficService]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="text-center fw-bold mt-3">
                 <div>VIOLATION</div>
                 <div>WITHIN THE CORPORATE LIMITS OF THE CITY OF OKLAHOMA CITY DID COMMIT THE FOLLOWING OFFENSE</div>
@@ -56,4 +56,4 @@ export const ViolationSection = ({ binding }: IViolationSectionProps): React.JSX
             </FFormStackPanel>
         </FSection>
     );
-}
+});

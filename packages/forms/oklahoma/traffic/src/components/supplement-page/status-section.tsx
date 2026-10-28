@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
 
 import { StatusSectionModel } from "../../models/supplement-page/status-section";
 import { IOKTrafficService } from "../../services";
@@ -12,8 +12,8 @@ interface IStatusSectionProps {
 }
 
 /** The status flags of the supplement page. Every Y/N box here draws on the one registered yes-no list, so the whole section costs a single load however many are rendered. */
-export const StatusSection = ({ binding }: IStatusSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const StatusSection = memo(function StatusSection({ binding }: IStatusSectionProps): React.JSX.Element {
+    const section = useSection<StatusSectionModel>(binding);
     const okTrafficService = useService<IOKTrafficService>(IOKTrafficService);
 
     const signed = section.getSigned();
@@ -38,7 +38,7 @@ export const StatusSection = ({ binding }: IStatusSectionProps): React.JSX.Eleme
     const loadYesNoOptions = useCallback(() => okTrafficService.getYesNoOptions(), [okTrafficService]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <YesNoBox field={signed} load={loadYesNoOptions} width={160} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.signed, value)} />
                 <YesNoBox field={requestWarrant} load={loadYesNoOptions} width={180} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.requestWarrant, value)} />
@@ -73,4 +73,4 @@ export const StatusSection = ({ binding }: IStatusSectionProps): React.JSX.Eleme
             </FFormStackPanel>
         </FSection>
     );
-}
+});

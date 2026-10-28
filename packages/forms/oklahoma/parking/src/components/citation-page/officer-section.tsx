@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
 
 import { OfficerSectionModel } from "../../models/citation-page/officer-section";
 
@@ -9,13 +9,13 @@ interface IOfficerSectionProps {
 }
 
 /** Defines the officer section of the Oklahoma City parking violation form's citation page. */
-export const OfficerSection = ({ binding }: IOfficerSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const OfficerSection = memo(function OfficerSection({ binding }: IOfficerSectionProps): React.JSX.Element {
+    const section = useSection<OfficerSectionModel>(binding);
     const officerName = section.getOfficerName();
     const commissionNumber = section.getCommissionNumber();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="small mt-3">The above information is true and correct:</div>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100">
@@ -42,4 +42,4 @@ export const OfficerSection = ({ binding }: IOfficerSectionProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-}
+});

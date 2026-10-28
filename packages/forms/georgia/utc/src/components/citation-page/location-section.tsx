@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
 
 import { LocationSectionModel } from "../../models/citation-page/location-section";
 import { IGAUTCService } from "../../services";
@@ -12,8 +12,8 @@ interface ILocationSectionProps {
 }
 
 /** Defines Section III (Location) of the Georgia uniform traffic citation. */
-export const LocationSection = ({ binding }: ILocationSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const LocationSection = memo(function LocationSection({ binding }: ILocationSectionProps): React.JSX.Element {
+    const section = useSection<LocationSectionModel>(binding);
     const gaUtcService = useService<IGAUTCService>(IGAUTCService);
 
     const city = section.getCity();
@@ -23,7 +23,7 @@ export const LocationSection = ({ binding }: ILocationSectionProps): React.JSX.E
     const loadCountyOptions = useCallback(() => gaUtcService.getCountyOptions(), [gaUtcService]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="text-center fw-bold mt-3">SECTION III - LOCATION</div>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100"><TextBox field={city} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.city, value)} /></div>
@@ -40,4 +40,4 @@ export const LocationSection = ({ binding }: ILocationSectionProps): React.JSX.E
             </FFormStackPanel>
         </FSection>
     );
-};
+});

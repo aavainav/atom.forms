@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
 
 import { StatusSectionModel } from "../../models/citation-page/status-section";
 import { OptionBox } from "../fields";
@@ -10,8 +10,8 @@ interface IStatusSectionProps {
 }
 
 /** Defines the CDL, accident, injuries and fatalities row at the foot of Section I. */
-export const StatusSection = ({ binding }: IStatusSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const StatusSection = memo(function StatusSection({ binding }: IStatusSectionProps): React.JSX.Element {
+    const section = useSection<StatusSectionModel>(binding);
     const cdlYes = section.getCdlYes();
     const cdlNo = section.getCdlNo();
     const accidentYes = section.getAccidentYes();
@@ -22,7 +22,7 @@ export const StatusSection = ({ binding }: IStatusSectionProps): React.JSX.Eleme
     const fatalitiesNo = section.getFatalitiesNo();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FBorder border="visible">
                 <FFormStackPanel direction="horizontal">
                     <div className="p-2">
@@ -49,4 +49,4 @@ export const StatusSection = ({ binding }: IStatusSectionProps): React.JSX.Eleme
             </FBorder>
         </FSection>
     );
-};
+});

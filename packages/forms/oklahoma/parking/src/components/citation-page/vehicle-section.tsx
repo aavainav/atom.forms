@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { IOptionValue, ISectionBinding, FFieldControl, FFieldInput, FFieldSelect, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, IOptionValue, ISectionBinding, FFieldControl, FFieldInput, FFieldSelect, FFormStackPanel, FSection } from "@forms/core";
 
 import { VehicleSectionModel } from "../../models/citation-page/vehicle-section";
 import { IOKParkingService } from "../../services";
@@ -11,8 +11,8 @@ interface IVehicleSectionProps {
 }
 
 /** Defines the vehicle section of the Oklahoma City parking violation form's citation page. */
-export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const VehicleSection = memo(function VehicleSection({ binding }: IVehicleSectionProps): React.JSX.Element {
+    const section = useSection<VehicleSectionModel>(binding);
     const okParkingService = useService<IOKParkingService>(IOKParkingService);
 
     const licenseNumber = section.getLicenseNumber();
@@ -22,7 +22,7 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
     const loadMakeOptions = useCallback(() => okParkingService.getVehicleMakeOptions(), [okParkingService]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="text-center fw-bold mt-3">Vehicle License Number</div>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100">
@@ -62,4 +62,4 @@ export const VehicleSection = ({ binding }: IVehicleSectionProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-}
+});

@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
 
 import { DuiSectionModel } from "../../models/citation-page/dui-section";
 import { CheckBox, OptionBox, TextBox } from "../fields";
@@ -10,8 +10,8 @@ interface IDuiSectionProps {
 }
 
 /** Defines the DUI boxes of Section II of the Georgia uniform traffic citation. */
-export const DuiSection = ({ binding }: IDuiSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const DuiSection = memo(function DuiSection({ binding }: IDuiSectionProps): React.JSX.Element {
+    const section = useSection<DuiSectionModel>(binding);
     const charged = section.getCharged();
     const testBlood = section.getTestBlood();
     const testBreath = section.getTestBreath();
@@ -21,7 +21,7 @@ export const DuiSection = ({ binding }: IDuiSectionProps): React.JSX.Element => 
     const testAdministeredBy = section.getTestAdministeredBy();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FBorder border="visible">
                 <div className="p-2">
                     <CheckBox field={charged} onChange={(checked) => binding.setValue(section.charged, checked)} />
@@ -38,4 +38,4 @@ export const DuiSection = ({ binding }: IDuiSectionProps): React.JSX.Element => 
             </FFormStackPanel>
         </FSection>
     );
-};
+});

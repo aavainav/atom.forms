@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFieldCheckbox, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFieldCheckbox, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
 
 import { VehicleDetailSectionModel } from "../../models/detail-page/vehicle-detail-section";
 
@@ -9,8 +9,8 @@ interface IVehicleDetailSectionProps {
 }
 
 /** Defines the vehicle detail section of the Oklahoma City parking violation form's detail page. */
-export const VehicleDetailSection = ({ binding }: IVehicleDetailSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const VehicleDetailSection = memo(function VehicleDetailSection({ binding }: IVehicleDetailSectionProps): React.JSX.Element {
+    const section = useSection<VehicleDetailSectionModel>(binding);
     const vin = section.getVin();
     const registrationExpires = section.getRegistrationExpires();
     const year = section.getYear();
@@ -20,7 +20,7 @@ export const VehicleDetailSection = ({ binding }: IVehicleDetailSectionProps): R
     const noLicensePlate = section.getNoLicensePlate();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="fw-bold mt-3">VEHICLE</div>
             <FFormStackPanel direction="horizontal">
                 <FFieldControl width={260} label={vin.label} labelFor={vin.id} borderEdges={["left", "top"]}>
@@ -97,4 +97,4 @@ export const VehicleDetailSection = ({ binding }: IVehicleDetailSectionProps): R
             </div>
         </FSection>
     );
-}
+});

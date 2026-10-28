@@ -75,8 +75,8 @@ in one is a change in all three in the same places.
    file. A section is `memo(function Name(...))` and reads with `useSection<XSectionModel>(binding)` (`useSectionCollection<…>` for a
    collection), so an edit redraws only the section it is in; it writes via `binding.setValue()`. A page reads only
    definitions and dropzones (`binding.get()`), and the form root follows only the form's id
-   (`useControllerState<IFormController, string | undefined>(IFormController, formController => formController.form.id)`). The demos and every South Carolina form are
-   converted; OK and GA (on hold) still redraw the whole page.
+   (`useControllerState<IFormController, string | undefined>(IFormController, formController => formController.form.id)`). Every form
+   package is converted.
 4. **Mapping** (`src/mapping/`) — the form's own data contract (`I<Form>Data`) and its hand-written `FormMapper`.
 5. **Wiring** (`src/module.ts`, `src/services/`, `src/value-lists.ts`, `src/bootstrapper.ts`).
 

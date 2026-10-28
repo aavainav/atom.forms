@@ -537,43 +537,37 @@ export class GAUTCMapper extends FormMapper<GAUTCFormModel, IGAUTCData> {
         return this.write(updated, section.zipCode, data, "violatorZipCode", readOnlyFields);
     }
 
-    /** Returns a new form with the data applied to its twelve citation page sections. */
-    /** Applies the data to the citation pages, adding one per further violation and writing shared sections onto each; extra pages are left alone. */
+    /** Applies the data to the citation pages, adding one per further violation; the shared sections go onto the first page and are spread from it, and a page beyond the data keeps its charge. */
     private async populateCitationPage(form: GAUTCFormModel, data: IGAUTCData, readOnlyFields?: ReadOnlyFields<IGAUTCData>): Promise<GAUTCFormModel> {
         const additional = data.additionalViolations ?? [];
+        const paged = await form.ensurePageCount(form.citationPage, additional.length + 1);
 
-        let form2 = form;
+        return paged
+            .mapPages(paged.citationPage, (page: CitationPageModel, index) => {
+                const shared = index === 0
+                    ? page
+                        .set(page.headerSection, this.populateHeader(page.getHeaderSection(), data, readOnlyFields))
+                        .set(page.violatorSection, this.populateViolator(page.getViolatorSection(), data, readOnlyFields))
+                        .set(page.vehicleSection, this.populateVehicle(page.getVehicleSection(), data, readOnlyFields))
+                        .set(page.statusSection, this.populateStatus(page.getStatusSection(), data, readOnlyFields))
+                        .set(page.conditionsSection, this.populateConditions(page.getConditionsSection(), data, readOnlyFields))
+                        .set(page.locationSection, this.populateLocation(page.getLocationSection(), data, readOnlyFields))
+                        .set(page.officerSection, this.populateOfficer(page.getOfficerSection(), data, readOnlyFields))
+                        .set(page.summonsSection, this.populateSummons(page.getSummonsSection(), data, readOnlyFields))
+                        .set(page.certificationSection, this.populateCertification(page.getCertificationSection(), data, readOnlyFields))
+                    : page;
 
-        // initialize must be awaited, since it is what creates the page's sections and registers its dropzones
-        while (form2.getCitationPageCollection().pages.length < additional.length + 1) {
-            form2 = form2.addPage(await form2.citationPage.createPage().initialize(), form2.citationPage);
-        }
+                // Section II differs per page: the first charge is flat, the rest from the array
+                const violation = index === 0 ? data : additional[index - 1];
 
-        let collection = form2.getCitationPageCollection();
-
-        collection.getPages<CitationPageModel>().forEach((page, index) => {
-            let updated = page.set(page.headerSection, this.populateHeader(page.getHeaderSection(), data, readOnlyFields));
-            updated = updated.set(updated.violatorSection, this.populateViolator(updated.getViolatorSection(), data, readOnlyFields));
-            updated = updated.set(updated.vehicleSection, this.populateVehicle(updated.getVehicleSection(), data, readOnlyFields));
-            updated = updated.set(updated.statusSection, this.populateStatus(updated.getStatusSection(), data, readOnlyFields));
-            updated = updated.set(updated.conditionsSection, this.populateConditions(updated.getConditionsSection(), data, readOnlyFields));
-            updated = updated.set(updated.locationSection, this.populateLocation(updated.getLocationSection(), data, readOnlyFields));
-            updated = updated.set(updated.officerSection, this.populateOfficer(updated.getOfficerSection(), data, readOnlyFields));
-            updated = updated.set(updated.summonsSection, this.populateSummons(updated.getSummonsSection(), data, readOnlyFields));
-            updated = updated.set(updated.certificationSection, this.populateCertification(updated.getCertificationSection(), data, readOnlyFields));
-
-            // Section II differs per page: the first charge is flat, the rest from the array
-            const violation = index === 0 ? data : additional[index - 1];
-            if (violation) {
-                updated = updated.set(updated.violationSection, this.populateViolation(updated.getViolationSection(), violation));
-                updated = updated.set(updated.duiSection, this.populateDui(updated.getDuiSection(), violation));
-                updated = updated.set(updated.offenseSection, this.populateOffense(updated.getOffenseSection(), violation));
-            }
-
-            collection = collection.replace(index, updated);
-        });
-
-        return form2.set(form2.citationPage, collection);
+                return violation
+                    ? shared
+                        .set(shared.violationSection, this.populateViolation(shared.getViolationSection(), violation))
+                        .set(shared.duiSection, this.populateDui(shared.getDuiSection(), violation))
+                        .set(shared.offenseSection, this.populateOffense(shared.getOffenseSection(), violation))
+                    : shared;
+            })
+            .spreadSharedSections(paged.citationPage);
     }
 
     /** Returns a new form with the data applied to its four court page sections. */

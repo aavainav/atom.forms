@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
 
 import { JudgmentSectionModel } from "../../models/court-page/judgment-section";
 import { TextBox } from "../fields";
@@ -10,8 +10,8 @@ interface IJudgmentSectionProps {
 }
 
 /** Defines the "Upon Trial, the Defendant is Adjudged" block at the foot of the court's copy. */
-export const JudgmentSection = ({ binding }: IJudgmentSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const JudgmentSection = memo(function JudgmentSection({ binding }: IJudgmentSectionProps): React.JSX.Element {
+    const section = useSection<JudgmentSectionModel>(binding);
     const fineAmount = section.getFineAmount();
     const confinementTerm = section.getConfinementTerm();
     const date = section.getDate();
@@ -19,7 +19,7 @@ export const JudgmentSection = ({ binding }: IJudgmentSectionProps): React.JSX.E
     const appealBond = section.getAppealBond();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="text-center fw-bold mt-3">UPON TRIAL, THE DEFENDANT IS ADJUDGED</div>
             <FBorder border="visible">
                 <p className="small m-3">
@@ -48,4 +48,4 @@ export const JudgmentSection = ({ binding }: IJudgmentSectionProps): React.JSX.E
             </FFormStackPanel>
         </FSection>
     );
-};
+});

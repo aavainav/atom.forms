@@ -1,5 +1,5 @@
 import React from "react";
-import { useControllerManager, useForm, FForm, FPageCollection } from "@forms/core";
+import { useControllerManager, useControllerState, IFormController, FForm, FPageCollection } from "@forms/core";
 
 import { OKTrafficFormModel } from "../models/traffic-form";
 import ComplaintPage from "./complaint-page/complaint-page";
@@ -10,11 +10,13 @@ import WarrantPage from "./warrant-page/warrant-page";
 export default function OKTrafficForm(): React.JSX.Element {
     const controllers = useControllerManager();
 
-    const controller = controllers.getFormController<OKTrafficFormModel>();
-    const form = useForm<OKTrafficFormModel>(controller);
+    // only the id: the pages and sections follow their own changes, so the root redraws only for a different form
+    const formId = useControllerState<IFormController, string | undefined>(IFormController, formController => formController.form.id);
+    // read for its page definitions, which never change for the life of a form
+    const form = controllers.getFormController<OKTrafficFormModel>().form;
 
     return (
-        <FForm id={form.id}>
+        <FForm id={formId}>
             <FPageCollection
                 groups={[
                     {

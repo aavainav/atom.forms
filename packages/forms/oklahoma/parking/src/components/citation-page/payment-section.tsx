@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
 
 import { PaymentSectionModel } from "../../models/citation-page/payment-section";
 
@@ -9,15 +9,15 @@ interface IPaymentSectionProps {
 }
 
 /** The payment section of the citation page. The two amounts are number fields; the converter below puts them on the page as the currency the form prints while the model keeps holding a number. */
-export const PaymentSection = ({ binding }: IPaymentSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const PaymentSection = memo(function PaymentSection({ binding }: IPaymentSectionProps): React.JSX.Element {
+    const section = useSection<PaymentSectionModel>(binding);
     const dueDate = section.getDueDate();
     const amountDue = section.getAmountDue();
     const increasedDueDate = section.getIncreasedDueDate();
     const increasedAmountDue = section.getIncreasedAmountDue();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="small mt-2">If paid on or before the court date, no appearance is required:</div>
             <FFormStackPanel direction="horizontal">
                 <FFieldControl width={160} label={dueDate.label} labelFor={dueDate.id} borderEdges={["left", "top"]}>
@@ -66,4 +66,4 @@ export const PaymentSection = ({ binding }: IPaymentSectionProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-}
+});

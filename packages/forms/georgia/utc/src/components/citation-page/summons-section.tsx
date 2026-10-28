@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
 
 import { SummonsSectionModel } from "../../models/citation-page/summons-section";
 import { OptionBox, TextBox, twoDigitBoxWidth } from "../fields";
@@ -10,8 +10,8 @@ interface ISummonsSectionProps {
 }
 
 /** Defines Section IV (Summons) of the Georgia uniform traffic citation. */
-export const SummonsSection = ({ binding }: ISummonsSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const SummonsSection = memo(function SummonsSection({ binding }: ISummonsSectionProps): React.JSX.Element {
+    const section = useSection<SummonsSectionModel>(binding);
     const appearanceDay = section.getAppearanceDay();
     const appearanceMonth = section.getAppearanceMonth();
     const appearanceYear = section.getAppearanceYear();
@@ -29,7 +29,7 @@ export const SummonsSection = ({ binding }: ISummonsSectionProps): React.JSX.Ele
     const signature = section.getSignature();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="text-center fw-bold mt-3">SECTION IV - SUMMONS</div>
             <p className="small m-3 mb-1">You are hereby ordered to appear in court to answer this charge on the</p>
             <FFormStackPanel direction="horizontal">
@@ -78,4 +78,4 @@ export const SummonsSection = ({ binding }: ISummonsSectionProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-};
+});

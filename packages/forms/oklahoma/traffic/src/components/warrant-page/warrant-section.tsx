@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFieldCheckbox, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFieldCheckbox, FFormStackPanel, FSection } from "@forms/core";
 
 import { WarrantSectionModel } from "../../models/warrant-page/warrant-section";
 import { TextBox } from "../fields";
@@ -10,13 +10,13 @@ interface IWarrantSectionProps {
 }
 
 /** Defines the warrant recommendation section of the Oklahoma City traffic citation form's warrant page. */
-export const WarrantSection = ({ binding }: IWarrantSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const WarrantSection = memo(function WarrantSection({ binding }: IWarrantSectionProps): React.JSX.Element {
+    const section = useSection<WarrantSectionModel>(binding);
     const approved = section.getApproved();
     const counselor = section.getCounselor();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FBorder border="visible">
                 <p className="small m-3">I have examined the facts in this case and recommend that a warrant be issued.</p>
                 <div className="p-2">
@@ -35,4 +35,4 @@ export const WarrantSection = ({ binding }: IWarrantSectionProps): React.JSX.Ele
             </FBorder>
         </FSection>
     );
-}
+});

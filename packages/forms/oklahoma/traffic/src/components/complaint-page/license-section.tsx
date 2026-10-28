@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
 
 import { LicenseSectionModel } from "../../models/complaint-page/license-section";
 import { IOKTrafficService } from "../../services";
@@ -12,8 +12,8 @@ interface ILicenseSectionProps {
 }
 
 /** Defines the driver license section of the Oklahoma City traffic citation form's complaint page. */
-export const LicenseSection = ({ binding }: ILicenseSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const LicenseSection = memo(function LicenseSection({ binding }: ILicenseSectionProps): React.JSX.Element {
+    const section = useSection<LicenseSectionModel>(binding);
     const okTrafficService = useService<IOKTrafficService>(IOKTrafficService);
 
     const identifier = section.getIdentifier();
@@ -25,7 +25,7 @@ export const LicenseSection = ({ binding }: ILicenseSectionProps): React.JSX.Ele
     const loadStateOptions = useCallback(() => okTrafficService.getStateOptions(), [okTrafficService]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100"><TextBox field={identifier} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.identifier, value)} /></div>
                 <TextBox field={licenseClass} width={110} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.licenseClass, value)} />
@@ -44,4 +44,4 @@ export const LicenseSection = ({ binding }: ILicenseSectionProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-}
+});

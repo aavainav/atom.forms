@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
 
 import { RegisteredOwnerSectionModel } from "../../models/supplement-page/registered-owner-section";
 import { IOKTrafficService } from "../../services";
@@ -12,8 +12,8 @@ interface IRegisteredOwnerSectionProps {
 }
 
 /** Defines the registered owner section of the Oklahoma City traffic citation form's supplement page. */
-export const RegisteredOwnerSection = ({ binding }: IRegisteredOwnerSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const RegisteredOwnerSection = memo(function RegisteredOwnerSection({ binding }: IRegisteredOwnerSectionProps): React.JSX.Element {
+    const section = useSection<RegisteredOwnerSectionModel>(binding);
     const okTrafficService = useService<IOKTrafficService>(IOKTrafficService);
 
     const sameAsSuspect = section.getSameAsSuspect();
@@ -27,7 +27,7 @@ export const RegisteredOwnerSection = ({ binding }: IRegisteredOwnerSectionProps
     const loadYesNoOptions = useCallback(() => okTrafficService.getYesNoOptions(), [okTrafficService]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="fw-bold mt-3">Registered Owner</div>
             <FFormStackPanel direction="horizontal">
                 <YesNoBox field={sameAsSuspect} load={loadYesNoOptions} width={190} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.sameAsSuspect, value)} />
@@ -50,4 +50,4 @@ export const RegisteredOwnerSection = ({ binding }: IRegisteredOwnerSectionProps
             </FFormStackPanel>
         </FSection>
     );
-}
+});

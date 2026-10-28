@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
 
 import { DescriptionSectionModel } from "../../models/complaint-page/description-section";
 import { IOKTrafficService } from "../../services";
@@ -12,8 +12,8 @@ interface IDescriptionSectionProps {
 }
 
 /** Defines the defendant's physical description on the Oklahoma City traffic citation form's complaint page. */
-export const DescriptionSection = ({ binding }: IDescriptionSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const DescriptionSection = memo(function DescriptionSection({ binding }: IDescriptionSectionProps): React.JSX.Element {
+    const section = useSection<DescriptionSectionModel>(binding);
     const okTrafficService = useService<IOKTrafficService>(IOKTrafficService);
 
     const dateOfBirth = section.getDateOfBirth();
@@ -26,7 +26,7 @@ export const DescriptionSection = ({ binding }: IDescriptionSectionProps): React
     const loadSexOptions = useCallback(() => okTrafficService.getSexOptions(), [okTrafficService]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <TextBox field={dateOfBirth} type="date" width={170} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dateOfBirth, value)} />
                 <TextBox field={race} width={130} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.race, value)} />
@@ -44,4 +44,4 @@ export const DescriptionSection = ({ binding }: IDescriptionSectionProps): React
             </FFormStackPanel>
         </FSection>
     );
-}
+});

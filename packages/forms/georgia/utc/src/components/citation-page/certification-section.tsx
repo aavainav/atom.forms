@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
 
 import { CertificationSectionModel } from "../../models/citation-page/certification-section";
 import { TextBox, twoDigitBoxWidth } from "../fields";
@@ -10,8 +10,8 @@ interface ICertificationSectionProps {
 }
 
 /** Defines Section V (Arresting Officer's Certification) of the Georgia uniform traffic citation. */
-export const CertificationSection = ({ binding }: ICertificationSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const CertificationSection = memo(function CertificationSection({ binding }: ICertificationSectionProps): React.JSX.Element {
+    const section = useSection<CertificationSectionModel>(binding);
     const officerSignature = section.getOfficerSignature();
     const swornDay = section.getSwornDay();
     const swornMonth = section.getSwornMonth();
@@ -19,7 +19,7 @@ export const CertificationSection = ({ binding }: ICertificationSectionProps): R
     const signatureAndTitle = section.getSignatureAndTitle();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="text-center fw-bold mt-3">ARRESTING OFFICER'S CERTIFICATION</div>
             <FBorder border="visible">
                 <p className="small m-3">
@@ -45,4 +45,4 @@ export const CertificationSection = ({ binding }: ICertificationSectionProps): R
             </div>
         </FSection>
     );
-};
+});

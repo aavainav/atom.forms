@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
 
 import { ComplaintSectionModel } from "../../models/warrant-page/complaint-section";
 import { TextBox } from "../fields";
@@ -10,14 +10,14 @@ interface IComplaintSectionProps {
 }
 
 /** Defines the complaint section of the Oklahoma City traffic citation form's warrant page. */
-export const ComplaintSection = ({ binding }: IComplaintSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const ComplaintSection = memo(function ComplaintSection({ binding }: IComplaintSectionProps): React.JSX.Element {
+    const section = useSection<ComplaintSectionModel>(binding);
     const citationNumber = section.getCitationNumber();
     const counselor = section.getCounselor();
     const date = section.getDate();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <TextBox field={citationNumber} width={280} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.citationNumber, value)} />
             </FFormStackPanel>
@@ -32,4 +32,4 @@ export const ComplaintSection = ({ binding }: IComplaintSectionProps): React.JSX
             </FFormStackPanel>
         </FSection>
     );
-}
+});

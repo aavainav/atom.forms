@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { IOptionValue, ISectionBinding, FFieldControl, FFieldInput, FFieldSelect, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, IOptionValue, ISectionBinding, FFieldControl, FFieldInput, FFieldSelect, FFormStackPanel, FSection } from "@forms/core";
 
 import { RegisteredOwnerSectionModel } from "../../models/detail-page/registered-owner-section";
 import { IOKParkingService } from "../../services";
@@ -11,8 +11,8 @@ interface IRegisteredOwnerSectionProps {
 }
 
 /** Defines the registered owner section of the Oklahoma City parking violation form's detail page. */
-export const RegisteredOwnerSection = ({ binding }: IRegisteredOwnerSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const RegisteredOwnerSection = memo(function RegisteredOwnerSection({ binding }: IRegisteredOwnerSectionProps): React.JSX.Element {
+    const section = useSection<RegisteredOwnerSectionModel>(binding);
     const okParkingService = useService<IOKParkingService>(IOKParkingService);
 
     const firstName = section.getFirstName();
@@ -27,7 +27,7 @@ export const RegisteredOwnerSection = ({ binding }: IRegisteredOwnerSectionProps
     const loadStateOptions = useCallback(() => okParkingService.getStateOptions(), [okParkingService]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="fw-bold mt-3">REGISTERED OWNER</div>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100">
@@ -124,4 +124,4 @@ export const RegisteredOwnerSection = ({ binding }: IRegisteredOwnerSectionProps
             </FFormStackPanel>
         </FSection>
     );
-}
+});

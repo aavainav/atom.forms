@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
 
 import { HeaderSectionModel } from "../../models/complaint-page/header-section";
 import { TextBox } from "../fields";
@@ -10,12 +10,12 @@ interface IHeaderSectionProps {
 }
 
 /** Defines the header section of the Oklahoma City traffic citation form's complaint page. */
-export const HeaderSection = ({ binding }: IHeaderSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const HeaderSection = memo(function HeaderSection({ binding }: IHeaderSectionProps): React.JSX.Element {
+    const section = useSection<HeaderSectionModel>(binding);
     const citationNumber = section.getCitationNumber();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <TextBox field={citationNumber} width={280} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.citationNumber, value)} />
             </FFormStackPanel>
@@ -27,4 +27,4 @@ export const HeaderSection = ({ binding }: IHeaderSectionProps): React.JSX.Eleme
             </div>
         </FSection>
     );
-}
+});

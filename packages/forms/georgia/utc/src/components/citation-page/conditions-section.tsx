@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
 
 import { ConditionsSectionModel } from "../../models/citation-page/conditions-section";
 import { CheckBox, OptionBox } from "../fields";
@@ -10,11 +10,11 @@ interface IConditionsSectionProps {
 }
 
 /** The conditions bar at the foot of Section II, laid out as the paper lays it out -- five columns, each heading its own boxes, plus a commercial violation column of three independent flags. */
-export const ConditionsSection = ({ binding }: IConditionsSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const ConditionsSection = memo(function ConditionsSection({ binding }: IConditionsSectionProps): React.JSX.Element {
+    const section = useSection<ConditionsSectionModel>(binding);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FBorder border="visible">
                 <FFormStackPanel direction="horizontal">
                     <div className="w-100 p-2">
@@ -60,4 +60,4 @@ export const ConditionsSection = ({ binding }: IConditionsSectionProps): React.J
             </FBorder>
         </FSection>
     );
-};
+});

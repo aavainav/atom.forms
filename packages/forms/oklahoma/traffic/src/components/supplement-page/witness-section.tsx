@@ -1,6 +1,6 @@
-import React, { useCallback } from "react";
+import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
 
 import { WitnessSectionModel } from "../../models/supplement-page/witness-section";
 import { IOKTrafficService } from "../../services";
@@ -12,8 +12,8 @@ interface IWitnessSectionProps {
 }
 
 /** Defines the witness/complainant section of the Oklahoma City traffic citation form's supplement page. */
-export const WitnessSection = ({ binding }: IWitnessSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const WitnessSection = memo(function WitnessSection({ binding }: IWitnessSectionProps): React.JSX.Element {
+    const section = useSection<WitnessSectionModel>(binding);
     const okTrafficService = useService<IOKTrafficService>(IOKTrafficService);
 
     const type = section.getType();
@@ -29,7 +29,7 @@ export const WitnessSection = ({ binding }: IWitnessSectionProps): React.JSX.Ele
     const loadStateOptions = useCallback(() => okTrafficService.getStateOptions(), [okTrafficService]);
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="fw-bold mt-3">Witness/Complainant Info</div>
             <FFormStackPanel direction="horizontal">
                 <TextBox field={type} width={170} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.type, value)} />
@@ -57,4 +57,4 @@ export const WitnessSection = ({ binding }: IWitnessSectionProps): React.JSX.Ele
             </FFormStackPanel>
         </FSection>
     );
-}
+});

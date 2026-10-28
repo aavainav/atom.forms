@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
 
 import { SwornSectionModel } from "../../models/complaint-page/sworn-section";
 import { TextBox } from "../fields";
@@ -10,14 +10,14 @@ interface ISwornSectionProps {
 }
 
 /** Defines the jurat of the Oklahoma City traffic citation form's complaint page. */
-export const SwornSection = ({ binding }: ISwornSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const SwornSection = memo(function SwornSection({ binding }: ISwornSectionProps): React.JSX.Element {
+    const section = useSection<SwornSectionModel>(binding);
     const swornName = section.getSwornName();
     const date = section.getDate();
     const title = section.getTitle();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <div className="small mt-3">SUBSCRIBED AND SWORN BEFORE ME:</div>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100"><TextBox field={swornName} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.swornName, value)} /></div>
@@ -28,4 +28,4 @@ export const SwornSection = ({ binding }: ISwornSectionProps): React.JSX.Element
             </FFormStackPanel>
         </FSection>
     );
-}
+});

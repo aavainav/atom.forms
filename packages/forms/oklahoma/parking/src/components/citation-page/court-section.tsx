@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
 
 import { CourtSectionModel } from "../../models/citation-page/court-section";
 
@@ -9,13 +9,13 @@ interface ICourtSectionProps {
 }
 
 /** The court section of the citation page. Court name and address are preprinted, not filled in, so they're rendered as text here and the section carries no field for them. */
-export const CourtSection = ({ binding }: ICourtSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const CourtSection = memo(function CourtSection({ binding }: ICourtSectionProps): React.JSX.Element {
+    const section = useSection<CourtSectionModel>(binding);
     const date = section.getDate();
     const time = section.getTime();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <FFieldControl width={160} label={date.label} labelFor={date.id} borderEdges={["left", "top"]}>
                     <FFieldInput
@@ -43,4 +43,4 @@ export const CourtSection = ({ binding }: ICourtSectionProps): React.JSX.Element
             </div>
         </FSection>
     );
-}
+});

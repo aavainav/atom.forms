@@ -1,5 +1,5 @@
-import React from "react";
-import { ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
+import React, { memo } from "react";
+import { useSection, ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
 
 import { ComplaintSectionModel } from "../../models/complaint-page/complaint-section";
 
@@ -9,14 +9,14 @@ interface IComplaintSectionProps {
 }
 
 /** Defines the complaint section of the Oklahoma City parking violation form's complaint page. */
-export const ComplaintSection = ({ binding }: IComplaintSectionProps): React.JSX.Element => {
-    const section = binding.get();
+export const ComplaintSection = memo(function ComplaintSection({ binding }: IComplaintSectionProps): React.JSX.Element {
+    const section = useSection<ComplaintSectionModel>(binding);
     const citationNumber = section.getCitationNumber();
     const counselor = section.getCounselor();
     const date = section.getDate();
 
     return (
-        <FSection>
+        <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <FFieldControl width={260} label={citationNumber.label} labelFor={citationNumber.id} borderEdges={["left", "top", "right"]}>
                     <FFieldInput
@@ -59,4 +59,4 @@ export const ComplaintSection = ({ binding }: IComplaintSectionProps): React.JSX
             </FFormStackPanel>
         </FSection>
     );
-}
+});
