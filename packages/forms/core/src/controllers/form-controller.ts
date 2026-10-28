@@ -129,8 +129,8 @@ export interface IFormController<TForm extends FormModel<any> = FormModel<any>> 
     /** Finds the fields on the form this controller holds, by id or by where they sit. */
     readonly locator: IFieldLocator;
 
-    /** Creates, initializes and appends a page for the given definition, asking the host for the numbers it takes; rejects, adding nothing, for a page that doesn't repeat or one the form blocks adding. A number the host can't give leaves its box blank, and says so. */
-    addPage(pageDefinition: PageDefinition): Promise<void>;
+    /** Creates, initializes and appends a page for the given definition, and its partner when a paired link joins it to another, asking the host for the numbers they take; answers the ids of the pages added, the link's first page first. Rejects, adding nothing, for a page that doesn't repeat or one the form blocks adding. A number the host can't give leaves its box blank, and says so. */
+    addPage(pageDefinition: PageDefinition): Promise<ReadonlyArray<string>>;
     /** Asks the host for every blank box it numbers, and answers whether the form now holds them all; a box it can't fill stays blank. */
     fillNumbers(): Promise<boolean>;
     /** Gets the binding for a single page instance. */
@@ -400,7 +400,7 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
         return !!this.current.form;
     }
 
-    public async addPage(pageDefinition: PageDefinition): Promise<void> {
+    public async addPage(pageDefinition: PageDefinition): Promise<ReadonlyArray<string>> {
         if (!pageDefinition.isRepeating) {
             throw new Error(`A page of ${pageDefinition.name} cannot be added, since it doesn't repeat.`);
         }
@@ -417,7 +417,7 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
             this.throwIfAddBlockedReleasing(pageDefinition, [[page, pageDefinition]]);
             this.appendPage(pageDefinition, page);
             this.reportUnassignedNumbers([page]);
-            return;
+            return [page.id!];
         }
 
         // the partner is created as well, and the pointing page given the id of the one it points at
@@ -434,6 +434,8 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
         this.appendPage(link.from.getPageDefinition(), this.setHidden(from, link.from, id));
         this.appendPage(link.to.getPageDefinition(), to);
         this.reportUnassignedNumbers([page, partner]);
+
+        return [from.id!, to.id!];
     }
 
     public fillNumbers(): Promise<boolean> {

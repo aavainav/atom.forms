@@ -352,6 +352,15 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
         );
     }
 
+    /** Adds a page and takes the user to it, or to the first page of a linked pair, with the tab strip and the top of the page in view. */
+    const addPage = (pageDefinition: PageDefinition): Promise<void> => controller.addPage(pageDefinition).then(
+        ([added]) => {
+            navigationController.goTo({ pageId: added });
+            // the button sits at the foot of the page, so the new page's top is brought into view, its tab with it
+            tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        },
+        error => controllers.reportError(describePageChangeFailure(error, "added")));
+
     // the resolved tab falls back to the first when the active page was deleted
     const resolvedActiveTab = activeEntry?.view.pageId ?? "";
 
@@ -378,7 +387,7 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
                             deletePageDisabledReason={reason(entry.view.removeBlocker)}
                             // a page that couldn't be added or removed says why, to whoever shows the user
                             onAddPage={isEditable && entry.group.pageDefinition.isRepeating && !followers.has(entry.group.pageDefinition)
-                                ? () => controller.addPage(entry.group.pageDefinition).catch(error => controllers.reportError(describePageChangeFailure(error, "added")))
+                                ? () => addPage(entry.group.pageDefinition)
                                 : undefined}
                             // the controller asks its confirm-delete policy, so the confirmation cannot be skipped by a host that forgets to supply one
                             onDeletePage={isEditable && entry.group.pageDefinition.isRepeating

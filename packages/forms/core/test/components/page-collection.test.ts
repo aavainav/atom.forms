@@ -135,6 +135,18 @@ describe("FPageCollection", () => {
             expect(tabs()).toEqual(["Page 1", "Page 2"]);
         });
 
+        /** The button sits at the foot of the page, so without this the officer is left where they were and the page seems never to have come. */
+        it("shows the page added, gliding the tab strip into view", async () => {
+            const { container, pageIds, showing } = await mount();
+
+            act(() => Array.from(container.querySelectorAll<HTMLElement>(".btn-light")).find(candidate => candidate.textContent?.includes("Add Page"))!.click());
+            await settle();
+
+            expect(showing()).toBe(pageIds()[1]);
+            expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts.at(-1)).toBe(container.querySelector(".nav-tabs"));
+            expect(Element.prototype.scrollIntoView).toHaveBeenLastCalledWith({ behavior: "smooth", block: "start" });
+        });
+
         /** Whatever shows the user is told, through the manager, rather than the failure vanishing. */
         it("says why a page couldn't be added or removed", async () => {
             const { container, controllers } = await mount({ form: await addCitationPage(await createTestForm()) });
@@ -549,6 +561,16 @@ describe("FPageCollection", () => {
             const { container } = mountGroups(await crash(), [personPage, unitPage]);
 
             expect(strip(container).at(-1)).toBe("Sam");
+        });
+
+        it("shows the person added, the first page of the link, rather than their unit", async () => {
+            const { container, controllers } = mountGroups(await crash(), [personPage, unitPage]);
+
+            act(() => Array.from(container.querySelectorAll<HTMLElement>(".btn-light")).find(candidate => candidate.textContent?.includes("Add Page"))!.click());
+            await settle();
+
+            const added = controllers.getFormController().form.getPagesFor(personPage).at(-1)!;
+            expect(controllers.getController<INavigationController>(INavigationController).activePageId).toBe(added.id);
         });
 
         it("prints the pairs woven the same way", async () => {

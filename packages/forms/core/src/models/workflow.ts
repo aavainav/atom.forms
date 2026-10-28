@@ -29,7 +29,9 @@ export interface IWorkflowTransition {
 
 /** A transition a form can make now, with the id it is made by. */
 export interface IAvailableTransition {
+    /** The id of the available transition. */
     readonly id: string;
+    /** The available transition. */
     readonly transition: IWorkflowTransition;
 }
 

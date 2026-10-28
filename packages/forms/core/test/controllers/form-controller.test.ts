@@ -246,6 +246,12 @@ describe("FormController", () => {
     });
 
     describe("addPage", () => {
+        it("answers the id of the page it added", async () => {
+            const added = await controller.addPage(citationPage);
+
+            expect(added).toEqual([controller.form.getPagesFor(citationPage)[1].id]);
+        });
+
         /** A page arrives from `createPage` empty, so without seeding it would show blank shared sections. */
         it("seeds a new page's shared sections from the first page, field by field", async () => {
             setFirstName("Dana");
@@ -552,6 +558,17 @@ describe("FormController", () => {
             expect(units()).toHaveLength(2);
             expect(readId(units()[1], unitFields.unitId)).not.toBe("");
             expect(readId(persons()[1], personFields.unitId)).toBe(readId(units()[1], unitFields.unitId));
+        });
+
+        /** The page collection shows the first of them, so the officer lands on the person. */
+        it("answers the ids of the pair, the link's first page first, whichever of them was added", async () => {
+            const { formController, persons, units } = await paired();
+
+            const fromPerson = await formController.addPage(personPage);
+            const fromUnit = await formController.addPage(unitPage);
+
+            expect(fromPerson).toEqual([persons()[1].id, units()[1].id]);
+            expect(fromUnit).toEqual([persons()[2].id, units()[2].id]);
         });
 
         /** A pair is still added together, the page the host couldn't number left blank. */

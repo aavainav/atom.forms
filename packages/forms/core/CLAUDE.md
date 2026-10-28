@@ -708,7 +708,10 @@ rather than position, with any page left unlinked after the pairs -- in the tab 
 shown without its partner lays out on its own. It derives the watermark from `form.status`, stamping it only while
 `form.mode === "viewable"`, and wires the page add/delete buttons to the form controller, both only on a page whose
 definition `isRepeating` and only while `form.mode === "editable"` -- hidden when viewable or reviewable. Of a pair, only the
-leading group's pages offer add, while both offer delete. A button the form blocks is drawn **closed with its reason**
+leading group's pages offer add, while both offer delete. **Add takes the user to the page added** -- the first page of
+a pair, which `FormController.addPage` answers first among the ids it returns -- and glides the tab strip into view
+(`scrollIntoView`, smooth), since the button sits at the foot of the page. A page added any other way (a violations
+service, a preset, the wizard's list) moves nothing. A button the form blocks is drawn **closed with its reason**
 in a tooltip, never hidden: `getAddPageBlocker` / `getRemovePageBlocker` answer a `PageChangeBlocker` -- `"locked"` (its
 set or a paired partner's), `"atLimit"` (`maxPages`) or `"firstPage"` (the first page of a set, or a pair holding one, is
 never removed) -- which `FPage` shows through `addPageDisabledReason` / `deletePageDisabledReason`. `FormMode` has three values: `"editable"`, `"viewable"` (a locked snapshot, styled like a
