@@ -1,22 +1,19 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fake } from "@common/testing";
-import { ControllerManager, IOptionValue, PersonDropzoneFields, VehicleDropzoneFields, ViolationDropzoneFields } from "@forms/core";
-import { ValueListService } from "@forms/value-lists";
+import { beforeEach, describe, expect, it } from "vitest";
+import { ControllerManager, PersonDropzoneFields, VehicleDropzoneFields, ViolationDropzoneFields } from "@forms/core";
 import { IViolation } from "@forms/violations";
 
 import { CitationChargeDropzone } from "../../src/models/citation-page/dropzones/citation-charge-dropzone";
 import { CitationVehicleDropzone } from "../../src/models/citation-page/dropzones/citation-vehicle-dropzone";
 import { CitationViolatorDropzone } from "../../src/models/citation-page/dropzones/citation-violator-dropzone";
 import { DemoCitationFormModel } from "../../src/models/demo-citation-form";
-import { DemoCitationService } from "../../src/services/demo-citation";
 import { createForm } from "../fixtures/form";
+import { createDemoCitationService } from "../fixtures/service";
 
 const speeding: IViolation = { id: "speeding", code: "DC-101", description: "Speeding", statute: "DC 1-101", fine: 150 };
 const redLight: IViolation = { id: "red-light", code: "DC-121", description: "Running a red light", statute: "DC 1-121", fine: 125 };
 
 describe("DemoCitationService", () => {
-    // applying violations and drops never touches the value list service
-    const service = new DemoCitationService(fake<ValueListService>(ValueListService));
+    const service = createDemoCitationService();
     let controllers: ControllerManager;
 
     const form = () => controllers.getFormController<DemoCitationFormModel>().form;
@@ -87,14 +84,10 @@ describe("DemoCitationService", () => {
         });
 
         it("turns a dropped vehicle's make and model names into codes, clearing a name it doesn't know", async () => {
-            const findByDescription = vi.fn(async (listId: string, description: string): Promise<IOptionValue | undefined> =>
-                description === "Ford" ? { value: "FORD", description: "Ford" } : undefined);
-            const lists = new DemoCitationService(fake<ValueListService>(ValueListService, { findByDescription }));
-
             const dropped = page().getDropzone(CitationVehicleDropzone).onDrop({ make: "Ford", model: "Unknown", year: 2019 });
-            const resolved = await lists.resolveVehicleDropzone(dropped);
+            const resolved = await service.resolveVehicleDropzone(dropped);
 
-            expect(resolved.getFields()[VehicleDropzoneFields.make]?.getValue()).toEqual({ value: "FORD", description: "Ford" });
+            expect(resolved.getFields()[VehicleDropzoneFields.make]?.getValue()).toEqual({ value: "FORD", description: "FORD" });
             expect(resolved.getFields()[VehicleDropzoneFields.model]?.getValue()).toEqual({ value: "", description: "" });
         });
     });

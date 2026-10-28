@@ -1,21 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fake } from "@common/testing";
+import { beforeEach, describe, expect, it } from "vitest";
 import { ControllerManager, FormModel, PageCollection } from "@forms/core";
-import { ValueListService } from "@forms/value-lists";
 import { IViolation } from "@forms/violations";
 
 import { CitationPageModel } from "../../src/models/citation-page/citation-page";
 import { CitationPageVehicleDropzone } from "../../src/models/citation-page/dropzones/citation-page-vehicle-dropzone";
 import { GAUTCFormModel } from "../../src/models/utc-form";
 import { GAUTCFormSchema } from "../../src/models/utc-form-schema";
-import { GAUTCService } from "../../src/services/utc";
 import { createForm } from "../fixtures/form";
+import { createGAUTCService } from "../fixtures/service";
 
 const schema = FormModel.getSchema<GAUTCFormSchema>(GAUTCFormModel);
 
 describe("GAUTCService", () => {
-    // neither method touches the value list service, so an empty fake will do
-    const service = new GAUTCService(fake<ValueListService>(ValueListService));
+    const service = createGAUTCService();
     let controllers: ControllerManager;
 
     beforeEach(async () => {
@@ -91,28 +88,20 @@ describe("GAUTCService", () => {
     describe("resolveVehicleDropzone", () => {
         /** The dropzone stores the name as an option value; reading a plain string once blanked every dropped make and model. */
         it("resolves the dropped make and model to their stored codes", async () => {
-            const valueListService = fake<ValueListService>(ValueListService, {
-                findByDescription: vi.fn(async (_listId: string, description: string) =>
-                    description === "TOYOTA" ? { value: "TOYT", description: "TOYOTA" } :
-                    description === "CAMRY" ? { value: "CAM", description: "CAMRY" } : undefined)
-            });
-
             const dropzone = getCitationPage().getDropzone(CitationPageVehicleDropzone)
                 .onDrop({ make: "TOYOTA", model: "CAMRY", year: 2021 });
 
-            const resolved = await new GAUTCService(valueListService).resolveVehicleDropzone(dropzone);
+            const resolved = await service.resolveVehicleDropzone(dropzone);
 
             expect(resolved.getFields().make?.getValue()).toEqual({ value: "TOYT", description: "TOYOTA" });
-            expect(resolved.getFields().model?.getValue()).toEqual({ value: "CAM", description: "CAMRY" });
+            expect(resolved.getFields().model?.getValue()).toEqual({ value: "CAM", description: "CAMRY", parentValue: "TOYT" });
         });
 
         it("clears make and model when the dropped name isn't found in either list", async () => {
-            const valueListService = fake<ValueListService>(ValueListService, { findByDescription: vi.fn(async () => undefined) });
-
             const dropzone = getCitationPage().getDropzone(CitationPageVehicleDropzone)
                 .onDrop({ make: "NOT A REAL MAKE", model: "NOT A REAL MODEL", year: 2021 });
 
-            const resolved = await new GAUTCService(valueListService).resolveVehicleDropzone(dropzone);
+            const resolved = await service.resolveVehicleDropzone(dropzone);
 
             expect(resolved.getFields().make?.getValue()).toEqual({ value: "", description: "" });
             expect(resolved.getFields().model?.getValue()).toEqual({ value: "", description: "" });

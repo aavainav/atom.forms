@@ -1,16 +1,13 @@
-import { describe, expect, it, vi } from "vitest";
-import { fake } from "@common/testing";
-import { IOptionValue, VehicleDropzoneFields } from "@forms/core";
-import { ValueListService } from "@forms/value-lists";
+import { describe, expect, it } from "vitest";
+import { VehicleDropzoneFields } from "@forms/core";
 
 import { PersonPagePersonDropzone } from "../../src/models/person-page/dropzones/person-page-person-dropzone";
 import { UnitPageVehicleDropzone } from "../../src/models/unit-page/dropzones/unit-page-vehicle-dropzone";
-import { DemoCrashService } from "../../src/services/demo-crash";
 import { createForm } from "../fixtures/form";
+import { createDemoCrashService } from "../fixtures/service";
 
 describe("DemoCrashService", () => {
-    // the drops never touch the value list service
-    const service = new DemoCrashService(fake<ValueListService>(ValueListService));
+    const service = createDemoCrashService();
 
     it("fills the person section with a dropped person", async () => {
         const page = (await createForm()).getPersonPages()[0];
@@ -29,14 +26,10 @@ describe("DemoCrashService", () => {
     });
 
     it("turns a dropped vehicle's make and model names into codes, clearing a name it doesn't know", async () => {
-        const findByDescription = vi.fn(async (listId: string, description: string): Promise<IOptionValue | undefined> =>
-            description === "Ford" ? { value: "FORD", description: "Ford" } : undefined);
-        const lists = new DemoCrashService(fake<ValueListService>(ValueListService, { findByDescription }));
-
         const page = (await createForm()).getUnitPages()[0];
-        const resolved = await lists.resolveVehicleDropzone(page.getDropzone(UnitPageVehicleDropzone).onDrop({ make: "Ford", model: "Unknown", year: 2019 }));
+        const resolved = await service.resolveVehicleDropzone(page.getDropzone(UnitPageVehicleDropzone).onDrop({ make: "Ford", model: "Unknown", year: 2019 }));
 
-        expect(resolved.getFields()[VehicleDropzoneFields.make]?.getValue()).toEqual({ value: "FORD", description: "Ford" });
+        expect(resolved.getFields()[VehicleDropzoneFields.make]?.getValue()).toEqual({ value: "FORD", description: "FORD" });
         expect(resolved.getFields()[VehicleDropzoneFields.model]?.getValue()).toEqual({ value: "", description: "" });
     });
 });

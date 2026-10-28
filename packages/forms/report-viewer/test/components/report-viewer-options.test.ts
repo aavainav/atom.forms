@@ -1,9 +1,9 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { createServices, fake, mount as mountElement } from "@common/testing";
+import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
-import { IFormController, IPrintController, ControllerManager, ControllerManagerContext, FormMode, FormModel } from "@forms/core";
+import { IPrintController, ControllerManager, ControllerManagerContext, FormMode, FormModel } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
@@ -17,12 +17,15 @@ function formIn(mode: FormMode = "editable"): FormModel<any> {
     return fakeForm({ mode, type: "none", extractData: () => ({ name: "Fake Form", status: "draft", type: "none", version: "1.0" }) });
 }
 
-/** An option whose component renders nothing but its own id, so a mount can be checked for which options showed up, and in what order. */
-/** A service that offers the given options whatever the context. */
-function fakeService(options: ReadonlyArray<IReportViewerOption>): IReportViewerService {
-    return fake<ReportViewerService>(ReportViewerService, { getOptionDependencies: () => [IFormController], getOptions: () => [...options] });
+/** The real service, holding the given options as the module registers them; with no rules or canShow, each is offered. */
+function serviceOffering(options: ReadonlyArray<IReportViewerOption>): ReportViewerService {
+    const service = new ReportViewerService(new FormCatalogService(), new WorkflowService());
+    options.forEach(option => service.registerOption(option));
+
+    return service;
 }
 
+/** An option whose component renders nothing but its own id, so a mount can be checked for which options showed up, and in what order. */
 function fakeOption(id: string, group: ReportViewerOptionGroup = "report"): IReportViewerOption {
     return {
         id,
@@ -32,15 +35,14 @@ function fakeOption(id: string, group: ReportViewerOptionGroup = "report"): IRep
     };
 }
 
-/** Mounts the bar over a fake form, against a service offering the given options -- or against the service given. */
-function mount(options: ReadonlyArray<IReportViewerOption>, reportViewerService: IReportViewerService = fakeService(options)) {
+/** Mounts the bar over a fake form, against the real service holding the given options. */
+function mount(options: ReadonlyArray<IReportViewerOption>) {
     const controllers = new ControllerManager();
     controllers.loadForm(formIn());
 
-    const modalService = fake<ModalService>(ModalService, { showModal: vi.fn() });
     const services = createServices(registration => {
-        registration.registerInstance(IReportViewerService, reportViewerService);
-        registration.registerInstance(IModalService, modalService);
+        registration.registerInstance(IReportViewerService, serviceOffering(options));
+        registration.registerInstance(IModalService, new ModalService());
     });
 
     const { container } = mountElement(createElement(
@@ -101,9 +103,7 @@ describe("ReportViewerOptions", () => {
 
     it("draws itself again when a controller an option depends on changes, so an option waiting on one shows once it has", () => {
         const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
-        const service = new ReportViewerService(new FormCatalogService(), new WorkflowService());
-        service.registerOption({ ...fakeOption("review"), dependencies: [IReviewController], canShow: ({ controllers }) => controllers.getController<IReviewController>(IReviewController).comments.length > 0 });
-        const { container, controllers } = mount([], service);
+        const { container, controllers } = mount([{ ...fakeOption("review"), dependencies: [IReviewController], canShow: ({ controllers }) => controllers.getController<IReviewController>(IReviewController).comments.length > 0 }]);
 
         expect(container.querySelector("[data-testid='review']")).toBeNull();
 
@@ -114,9 +114,7 @@ describe("ReportViewerOptions", () => {
 
     it("does not draw itself again when a controller changes without changing the options showing", () => {
         let renders = 0;
-        const service = new ReportViewerService(new FormCatalogService(), new WorkflowService());
-        service.registerOption({ id: "counted", title: "counted", group: "report", Component: () => { renders += 1; return null; } });
-        const { controllers } = mount([], service);
+        const { controllers } = mount([{ id: "counted", title: "counted", group: "report", Component: () => { renders += 1; return null; } }]);
         const rendersBefore = renders;
 
         act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down", pageNames: [] }));

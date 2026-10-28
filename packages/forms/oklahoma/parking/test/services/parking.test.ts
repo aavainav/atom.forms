@@ -1,21 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fake } from "@common/testing";
+import { beforeEach, describe, expect, it } from "vitest";
 import { ControllerManager, FormModel, PageCollection } from "@forms/core";
-import { ValueListService } from "@forms/value-lists";
 import { IViolation } from "@forms/violations";
 
 import { CitationPageModel } from "../../src/models/citation-page/citation-page";
 import { CitationPageVehicleDropzone } from "../../src/models/citation-page/dropzones/citation-page-vehicle-dropzone";
 import { OKParkingFormModel } from "../../src/models/parking-form";
 import { OKParkingFormSchema } from "../../src/models/parking-form-schema";
-import { OKParkingService } from "../../src/services/parking";
 import { createForm } from "../fixtures/form";
+import { createOKParkingService } from "../fixtures/service";
 
 const schema = FormModel.getSchema<OKParkingFormSchema>(OKParkingFormModel);
 
 describe("OKParkingService", () => {
-    // neither method touches the value list service, so an empty fake will do
-    const service = new OKParkingService(fake<ValueListService>(ValueListService));
+    const service = createOKParkingService();
     let controllers: ControllerManager;
 
     beforeEach(async () => {
@@ -91,26 +88,19 @@ describe("OKParkingService", () => {
     describe("resolveVehicleDropzone", () => {
         /** The dropzone stores the name as an option value; reading a plain string once blanked every dropped make. */
         it("resolves the dropped make to its stored code", async () => {
-            const valueListService = fake<ValueListService>(ValueListService, {
-                findByDescription: vi.fn(async (_listId: string, description: string) =>
-                    description === "TOYOTA" ? { value: "TOYT", description: "TOYOTA" } : undefined)
-            });
-
             const dropzone = getCitationPage().getDropzone(CitationPageVehicleDropzone)
                 .onDrop({ make: "TOYOTA", model: "CAMRY", year: 2021 });
 
-            const resolved = await new OKParkingService(valueListService).resolveVehicleDropzone(dropzone);
+            const resolved = await service.resolveVehicleDropzone(dropzone);
 
             expect(resolved.getFields().make?.getValue()).toEqual({ value: "TOYT", description: "TOYOTA" });
         });
 
         it("clears make when the dropped name isn't found in the list", async () => {
-            const valueListService = fake<ValueListService>(ValueListService, { findByDescription: vi.fn(async () => undefined) });
-
             const dropzone = getCitationPage().getDropzone(CitationPageVehicleDropzone)
                 .onDrop({ make: "NOT A REAL MAKE", model: "CAMRY", year: 2021 });
 
-            const resolved = await new OKParkingService(valueListService).resolveVehicleDropzone(dropzone);
+            const resolved = await service.resolveVehicleDropzone(dropzone);
 
             expect(resolved.getFields().make?.getValue()).toEqual({ value: "", description: "" });
         });

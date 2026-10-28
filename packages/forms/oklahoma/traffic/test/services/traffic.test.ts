@@ -1,21 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fake } from "@common/testing";
+import { beforeEach, describe, expect, it } from "vitest";
 import { ControllerManager, FormModel, PageCollection } from "@forms/core";
-import { ValueListService } from "@forms/value-lists";
 import { IViolation } from "@forms/violations";
 
 import { ComplaintPageModel } from "../../src/models/complaint-page/complaint-page";
 import { ComplaintPageVehicleDropzone } from "../../src/models/complaint-page/dropzones/complaint-page-vehicle-dropzone";
 import { OKTrafficFormModel } from "../../src/models/traffic-form";
 import { OKTrafficFormSchema } from "../../src/models/traffic-form-schema";
-import { OKTrafficService } from "../../src/services/traffic";
 import { createForm } from "../fixtures/form";
+import { createOKTrafficService } from "../fixtures/service";
 
 const schema = FormModel.getSchema<OKTrafficFormSchema>(OKTrafficFormModel);
 
 describe("OKTrafficService", () => {
-    // neither method touches the value list service, so an empty fake will do
-    const service = new OKTrafficService(fake<ValueListService>(ValueListService));
+    const service = createOKTrafficService();
     let controllers: ControllerManager;
 
     beforeEach(async () => {
@@ -91,28 +88,20 @@ describe("OKTrafficService", () => {
     describe("resolveVehicleDropzone", () => {
         /** The dropzone stores the name as an option value; reading a plain string once blanked every dropped make and model. */
         it("resolves the dropped make and model to their stored codes", async () => {
-            const valueListService = fake<ValueListService>(ValueListService, {
-                findByDescription: vi.fn(async (_listId: string, description: string) =>
-                    description === "TOYOTA" ? { value: "TOYT", description: "TOYOTA" } :
-                    description === "CAMRY" ? { value: "CAM", description: "CAMRY" } : undefined)
-            });
-
             const dropzone = getComplaintPage().getDropzone(ComplaintPageVehicleDropzone)
                 .onDrop({ make: "TOYOTA", model: "CAMRY", year: 2021 });
 
-            const resolved = await new OKTrafficService(valueListService).resolveVehicleDropzone(dropzone);
+            const resolved = await service.resolveVehicleDropzone(dropzone);
 
             expect(resolved.getFields().make?.getValue()).toEqual({ value: "TOYT", description: "TOYOTA" });
-            expect(resolved.getFields().model?.getValue()).toEqual({ value: "CAM", description: "CAMRY" });
+            expect(resolved.getFields().model?.getValue()).toEqual({ value: "CAM", description: "CAMRY", parentValue: "TOYT" });
         });
 
         it("clears make and model when the dropped name isn't found in either list", async () => {
-            const valueListService = fake<ValueListService>(ValueListService, { findByDescription: vi.fn(async () => undefined) });
-
             const dropzone = getComplaintPage().getDropzone(ComplaintPageVehicleDropzone)
                 .onDrop({ make: "NOT A REAL MAKE", model: "NOT A REAL MODEL", year: 2021 });
 
-            const resolved = await new OKTrafficService(valueListService).resolveVehicleDropzone(dropzone);
+            const resolved = await service.resolveVehicleDropzone(dropzone);
 
             expect(resolved.getFields().make?.getValue()).toEqual({ value: "", description: "" });
             expect(resolved.getFields().model?.getValue()).toEqual({ value: "", description: "" });
