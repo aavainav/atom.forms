@@ -1,15 +1,17 @@
 import { act, createElement, StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement, settle, unmountAll } from "@common/testing";
+import { createServices, mount as mountElement, settle, unmountAll } from "@common/testing";
 import { sealJson } from "@common/crypto";
 import { ServicesContext } from "@common/react";
 import { IAuditController } from "@forms/audit";
+import { FormCatalogService } from "@forms/catalog";
 import { IModalOptions, INavigationController, ControllerManager } from "@forms/core";
+import { WorkflowService } from "@forms/workflow";
 
 import { snapshotQuietPeriod, snapshotSealDelay, useSessionSnapshots } from "../../src/hooks/use-session-snapshots";
-import { IModalService } from "../../src/services/modal";
-import { INotificationService } from "../../src/services/notification";
-import { IInitialForm, IReportViewerDataManager, IReportViewerService, ISessionSnapshot, ISessionSnapshotStore, SnapshotMatch } from "../../src/services/report-viewer";
+import { IModalService, ModalService } from "../../src/services/modal";
+import { INotificationService, NotificationService } from "../../src/services/notification";
+import { IInitialForm, IReportViewerDataManager, IReportViewerService, ISessionSnapshot, ISessionSnapshotStore, ReportViewerService, SnapshotMatch } from "../../src/services/report-viewer";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { cryptoKey } from "../fixtures/crypto-key";
 import { dataManagerWith } from "../fixtures/data-manager";
@@ -65,7 +67,7 @@ interface IMountOptions {
     readonly snapshot?: ISessionSnapshot | "unreadable";
 }
 
-/** Mounts the hook over a fake form whose dirtiness the test sets, against fake services it can watch. */
+/** Mounts the hook over a fake form whose dirtiness the test sets, against real services it can watch. */
 function mount(snapshots?: ISessionSnapshotStore, { isStrict = false, match = "same", snapshot }: IMountOptions = {}) {
     let isDirty = false;
     const form = fakeForm({ getIsDirty: () => isDirty });
@@ -74,10 +76,21 @@ function mount(snapshots?: ISessionSnapshotStore, { isStrict = false, match = "s
     const initialForm: IInitialForm = { catalogItem: fakeCatalogItem(), form, reason: "open", snapshot, Component: () => null };
 
     const modals: Array<IModalOptions> = [];
-    const modalService = { showModal: vi.fn((options: IModalOptions) => { modals.push(options); }) };
-    const notificationService = { showNotification: vi.fn() };
-    const reportViewerService = { getSnapshotMatch: vi.fn(() => match), resumeSnapshot: vi.fn(async () => undefined), takeSnapshot: vi.fn(() => taken) };
-    const services = fakeServices([[IModalService, modalService], [INotificationService, notificationService], [IReportViewerService, reportViewerService]]);
+    const modalService = new ModalService();
+    // the prompts it opens, as the modal manager hears them
+    modalService.onShowModal(modal => { modals.push(modal.options); });
+    const notificationService = new NotificationService();
+    vi.spyOn(notificationService, "showNotification");
+    // matching, resuming and taking a snapshot are the service's, tested there; this is about when the hook asks
+    const reportViewerService = new ReportViewerService(new FormCatalogService(), new WorkflowService());
+    vi.spyOn(reportViewerService, "getSnapshotMatch").mockReturnValue(match);
+    vi.spyOn(reportViewerService, "resumeSnapshot").mockResolvedValue(undefined);
+    vi.spyOn(reportViewerService, "takeSnapshot").mockReturnValue(taken);
+    const services = createServices(registration => {
+        registration.registerInstance(IModalService, modalService);
+        registration.registerInstance(INotificationService, notificationService);
+        registration.registerInstance(IReportViewerService, reportViewerService);
+    });
     const onError = vi.fn();
     const held: IHeld = {};
 

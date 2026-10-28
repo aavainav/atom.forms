@@ -1,29 +1,39 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement } from "@common/testing";
+import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { AuditRecord } from "@forms/audit";
-import { IFormVariant, ControllerManager, ControllerManagerContext, FormModel } from "@forms/core";
+import { FormCatalogService } from "@forms/catalog";
+import { IFormMapper, IFormVariant, ControllerManager, ControllerManagerContext, FormModel } from "@forms/core";
 import { IReviewComment } from "@forms/review";
+import { WorkflowService } from "@forms/workflow";
 
 import { NewFormOption } from "../../src/components/options/new-form-option";
-import { IModalService } from "../../src/services/modal";
-import { INotificationService } from "../../src/services/notification";
-import { IReportTemplate, IReportViewerDataManager, IReportViewerService } from "../../src/services/report-viewer";
+import { IModalService, ModalService } from "../../src/services/modal";
+import { INotificationService, NotificationService } from "../../src/services/notification";
+import { IInitialForm, IReportTemplate, IReportViewerDataManager, IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { cryptoKey } from "../fixtures/crypto-key";
 import { fakeForm } from "../fixtures/fake-form";
 
+/** What lets a report be saved at all, with somewhere to write it; the service's own save is not run here. */
+const mapper: IFormMapper<FormModel<any>, object> = { extract: () => ({}), populate: form => form };
+
 /** A form with the given id, dirtiness, revision and variants, whose next revision is the same form one on. */
 function formAt(id: string, isDirty: boolean, revision = 0, variants: ReadonlyArray<IFormVariant> = []): FormModel<any> {
     return fakeForm({
-        id, revision, variants,
+        id, mapper, revision, variants,
         clean(this: FormModel<any>) { return this; }, getDefaultVariant: () => variants.find(variant => variant.isDefault), getIsDirty: () => isDirty, incrementRevision: () => formAt(id, isDirty, revision + 1, variants)
     });
 }
 
 const previousAudit: AuditRecord = { at: 1, form: { id: "form-2", name: "Fake Form", revision: 0, version: "1.0" }, id: "old-1", isDiagnostic: false, kind: "saved", role: "author" };
 const previousComment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "old-c", isResolved: false, target: { level: "form" }, text: "Left over." };
+
+/** What the service answers once it has loaded the given form. */
+function initialForm(form: FormModel<any>, audit: ReadonlyArray<AuditRecord> = [], comments: ReadonlyArray<IReviewComment> = []): IInitialForm {
+    return { audit, catalogItem: fakeCatalogItem(), comments, form, reason: "new", Component: () => null };
+}
 
 const speeding: IReportTemplate = { id: "speeding", title: "Speeding, 15 over" };
 const standard: IReportTemplate = { id: "standard", isDefault: true, title: "Standard" };
@@ -42,23 +52,25 @@ function mount(options: IMountOptions = {}) {
     const controllers = new ControllerManager();
     controllers.loadForm(formAt("form-1", isDirty, 0, variants));
 
-    const newForm = formAt("form-2", false);
-    const loaded = { audit: [previousAudit], comments: [previousComment], form: newForm };
-    const loadForm = vi.fn(async () => loaded);
-    // the service seats the form and tells the audit; what it is asked, and what it answers, is all the option sees
-    const openForm = vi.fn();
-    const save = vi.fn(async () => undefined);
-    const showConfirmModal = vi.fn();
-    const showModal = vi.fn();
-    const showSaveChangesModal = vi.fn();
-    const clearNotifications = vi.fn();
-    const showNotification = vi.fn();
-    const services = fakeServices([
-        [IModalService, { showConfirmModal, showModal, showSaveChangesModal }],
-        [INotificationService, { clearNotifications, showNotification }],
-        [IReportViewerService, { canSaveForm: () => canSave, loadForm, openForm, save }]
-    ]);
-    const dataManager: IReportViewerDataManager<any> = { read: async () => undefined, ...(readTemplates ? { readTemplates } : {}) };
+    const loaded = initialForm(formAt("form-2", false), [previousAudit], [previousComment]);
+    const reportViewerService = new ReportViewerService(new FormCatalogService(), new WorkflowService());
+    // loading resolves a form the catalog holds and saving writes through the host, both tested with the service
+    const loadForm = vi.spyOn(reportViewerService, "loadForm").mockResolvedValue(loaded);
+    const save = vi.spyOn(reportViewerService, "save").mockResolvedValue(undefined);
+    const openForm = vi.spyOn(reportViewerService, "openForm");
+    const modalService = new ModalService();
+    const showConfirmModal = vi.spyOn(modalService, "showConfirmModal");
+    const showModal = vi.spyOn(modalService, "showModal");
+    const showSaveChangesModal = vi.spyOn(modalService, "showSaveChangesModal");
+    const notificationService = new NotificationService();
+    const clearNotifications = vi.spyOn(notificationService, "clearNotifications");
+    const showNotification = vi.spyOn(notificationService, "showNotification");
+    const services = createServices(registration => {
+        registration.registerInstance(IModalService, modalService);
+        registration.registerInstance(INotificationService, notificationService);
+        registration.registerInstance(IReportViewerService, reportViewerService);
+    });
+    const dataManager: IReportViewerDataManager<any> = { read: async () => undefined, ...(canSave ? { write: async () => undefined } : {}), ...(readTemplates ? { readTemplates } : {}) };
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(NewFormOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), dataManager, onError: vi.fn(), showModal: vi.fn(), title: "Start a new form" }))));
 
     const click = async (): Promise<void> => { await act(async () => { container.querySelector<HTMLElement>("#new-form-button")!.click(); }); };
@@ -66,9 +78,17 @@ function mount(options: IMountOptions = {}) {
     /** The dialog the picker opened, and what it was given: the template it would be left on, and the actions under it. */
     const picker = () => {
         const options = showModal.mock.calls.at(-1)![0];
-        const press = async (title: string): Promise<void> => { await act(async () => { await options.actions.find((action: { title: string }) => action.title === title).invoke(); }); };
+        const press = async (title: string): Promise<void> => { await act(async () => { await options.actions!.find(action => action.title === title)!.invoke(); }); };
+        const choose = (template?: string, variant?: string): void => {
+            const onChange = options.contentProps!.onChange;
+            if (typeof onChange !== "function") {
+                throw new Error("The picker was opened without an onChange.");
+            }
 
-        return { cancel: () => press("Cancel"), choose: (template?: string, variant?: string) => options.contentProps.onChange({ template, variant }), close: () => act(async () => { await options.close.invoke(); }), contentProps: options.contentProps, start: () => press("Start"), title: options.title };
+            onChange({ template, variant });
+        };
+
+        return { cancel: () => press("Cancel"), choose, close: () => act(async () => { await options.close!.invoke(); }), contentProps: options.contentProps, start: () => press("Start"), title: options.title };
     };
 
     return { clearNotifications, click, controllers, dataManager, loaded, loadForm, picker, openForm, save, showConfirmModal, showModal, showNotification, showSaveChangesModal };
@@ -174,7 +194,7 @@ describe("NewFormOption", () => {
             const { click, loadForm, save, showSaveChangesModal } = mount({ canSave: true, isDirty: true });
             const order: Array<string> = [];
             save.mockImplementationOnce(async () => { order.push("save"); });
-            loadForm.mockImplementationOnce(async () => { order.push("load"); return { audit: [], comments: [], form: formAt("form-2", false) }; });
+            loadForm.mockImplementationOnce(async () => { order.push("load"); return initialForm(formAt("form-2", false)); });
 
             await click();
             await act(async () => { await showSaveChangesModal.mock.calls[0][0].onSave(); });
@@ -365,7 +385,7 @@ describe("NewFormOption", () => {
 
             await click();
 
-            expect(picker().contentProps.selected).toEqual({ template: undefined, variant: "trial" });
+            expect(picker().contentProps?.selected).toEqual({ template: undefined, variant: "trial" });
         });
 
         it("lays the host's default under the blank form picked, and leaves the default out of the list", async () => {

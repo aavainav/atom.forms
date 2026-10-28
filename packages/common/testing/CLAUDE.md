@@ -7,7 +7,7 @@ Shared support for the packages' tests. Dev-only: a package lists it under `devD
 | --- | --- |
 | `fake(Type, members?)` | A fake built on `Type`'s own prototype, with only `members` set: it has every real method, so a class gaining members never breaks it, and needs no cast. `Partial<Type>` checks each member. Build fake forms, rules and rule contexts with it. |
 | `fakeConfigurator({ next?, services? })` | A shrub module configurator for a module's `configure` step, typed in full with no cast: it hands the module the services given (an empty collection otherwise) and `next` (a no-op otherwise), and throws if the module reads its `config` or `options`. |
-| `fakeServices([[key, service], ...])` | A service collection answering only the services given, by key. The one place the cast to `IServiceCollection` lives. |
+| `createServices(registration => ...)` | A real shrub `ServiceMap` holding what the test registers, as a module's `configureServices` would: `registration.registerInstance(IFooService, new FooService())`. `registerInstance` checks the instance against the key's interface, so register the real service and `vi.spyOn` the calls a test watches or can't run, never a plain object. Asking for a service not registered throws. |
 | `mount(element)` | Draws a React element into a container attached to the document and answers `{ container, render, unmount }`. Taken down after the test. |
 | `renderHook(hook, wrap?)` | Calls a hook inside a component, answering `{ result, renders, rerender, unmount }`; `wrap` puts the component inside what the hook needs, such as a provider. Taken down after the test. |
 | `settle()` | Lets pending work finish inside `act`: three rounds of promises, which covers effects and option loads. |

@@ -1,6 +1,6 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement } from "@common/testing";
+import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext, PageCollection, PageModel, SectionDefinition, SectionModel } from "@forms/core";
 
@@ -30,7 +30,7 @@ function mount(form: S438FormModel) {
     const controllers = new ControllerManager();
     controllers.loadForm(form);
 
-    const services = fakeServices([[IS438CitationService, new S438CitationService()]]);
+    const services = createServices(registration => registration.registerInstance(IS438CitationService, new S438CitationService()));
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(S438Form, {}))));
 
     return {

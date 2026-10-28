@@ -1,18 +1,18 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fake, fakeConfigurator, fakeServices, mount as mountElement, settle, waitFor } from "@common/testing";
+import { createServices, fake, fakeConfigurator, mount as mountElement, settle, waitFor } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { AuditDescriptionService, IAuditDescriptionService } from "@forms/audit";
 import { FormCatalogService } from "@forms/catalog";
 import { ControllerManager, ControllerManagerContext, FormMode, FormModel, FormType, PageModel, ReportRole } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
-import { IViolationSelectorService, IViolationService, ViolationSelectorService } from "@forms/violations";
+import { IViolationSelectorService, IViolationService, ViolationSelectorService, ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
 import PanelManager from "../../src/components/panel/manager";
 import { IPanelController } from "../../src/controllers/panel-controller";
 import { ReportViewerModule } from "../../src/module";
-import { IModalService } from "../../src/services/modal";
+import { IModalService, ModalService } from "../../src/services/modal";
 import { IPresetService, PresetService } from "../../src/services/preset";
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
 import { IReportViewerDataManager, IReportViewerOptionRegistrationService, IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
@@ -69,18 +69,18 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
     const violationSelector = new ViolationSelectorService();
     const readPresets = vi.fn(async () => []);
     const reportViewerService = new ReportViewerService(new FormCatalogService(), new WorkflowService());
-    const services = fakeServices([
-        [IAuditDescriptionService, new AuditDescriptionService()],
-        [IModalService, { showConfirmModal: vi.fn(), showModal: vi.fn() }],
-        [IPresetSelectorService, presetSelector],
-        [IPresetService, new PresetService()],
-        [IReportViewerOptionRegistrationService, reportViewerService],
-        [IReportViewerService, reportViewerService],
-        [IReviewService, reviewService],
-        [IValidationService, validationService],
-        [IViolationSelectorService, violationSelector],
-        [IViolationService, { getBinding: () => undefined, getViolations: async () => [] }]
-    ]);
+    const services = createServices(registration => {
+        registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
+        registration.registerInstance(IModalService, new ModalService());
+        registration.registerInstance(IPresetSelectorService, presetSelector);
+        registration.registerInstance(IPresetService, new PresetService());
+        registration.registerInstance(IReportViewerOptionRegistrationService, reportViewerService);
+        registration.registerInstance(IReportViewerService, reportViewerService);
+        registration.registerInstance(IReviewService, reviewService);
+        registration.registerInstance(IValidationService, validationService);
+        registration.registerInstance(IViolationSelectorService, violationSelector);
+        registration.registerInstance(IViolationService, new ViolationService());
+    });
     // the options register before configure awaits the host, so they are in place without waiting on it
     void new ReportViewerModule().configure(fakeConfigurator({ services }));
     const manager = dataManager && dataManagerWith({ ...dataManager, readPresets: dataManager.readPresets && readPresets });

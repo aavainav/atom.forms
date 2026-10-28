@@ -1,13 +1,13 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement } from "@common/testing";
+import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, IModalOptions, ControllerManagerContext } from "@forms/core";
 
 import { PrintDialog } from "../../src/components/print-dialog";
 import { PrintOption } from "../../src/components/print-option";
 import { IPrintProfile } from "../../src/models/print-profile";
-import { IPrintRequest, IPrintService } from "../../src/services";
+import { IPrintRequest, IPrintService, PrintService } from "../../src/services";
 import { catalogItem } from "../fixtures/catalog-item";
 
 const item = catalogItem("Fake Citation", "citation-page");
@@ -19,7 +19,11 @@ function open(profiles: ReadonlyArray<IPrintProfile> = [courtCopy, violatorCopy]
     const controllers = new ControllerManager();
     const onError = vi.fn();
     const showModal = vi.fn<(options: IModalOptions) => void>();
-    const services = fakeServices([[IPrintService, { getProfiles: () => [...profiles], print }]]);
+    const printService = new PrintService({});
+    printService.registerProfiles(item, profiles);
+    // printing drives the browser's own print dialog, which a test has not got
+    vi.spyOn(printService, "print").mockImplementation(print);
+    const services = createServices(registration => registration.registerInstance(IPrintService, printService));
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services },
         createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PrintOption, { tooltipPlacement: "bottom", catalogItem: item, title: "Print", showModal, onError }))));
 

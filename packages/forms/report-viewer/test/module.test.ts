@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { fake, fakeConfigurator, fakeServices } from "@common/testing";
+import { describe, expect, it, vi } from "vitest";
+import { createServices, fake, fakeConfigurator } from "@common/testing";
 import { FormCatalogService } from "@forms/catalog";
 import { IDictationController, ISpeechRecognizer, ControllerManager, FormMapper, FormMode, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
 import { AuditDescriptionService, IAuditDescriptionService, IAuditRecordBase } from "@forms/audit";
@@ -7,7 +7,7 @@ import { IReviewComment, IReviewController } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportViewerModule } from "../src/module";
-import { IReportViewerDataManager, IReportViewerOption, IReportViewerOptionRegistrationService, IReportViewerService, ReportViewerOptionRuleOverrides, ReportViewerService } from "../src/services/report-viewer";
+import { IReportViewerDataManager, IReportViewerOptionRegistrationService, IReportViewerService, ReportViewerOptionRuleOverrides, ReportViewerService } from "../src/services/report-viewer";
 import { fakeForm } from "./fixtures/fake-form";
 import { fakeRecognizer } from "./fixtures/fake-recognizer";
 
@@ -31,7 +31,11 @@ interface IShownOptions {
 /** The ids of the report viewer's own options shown to the given role, over an editable form with a violation list and a mapper. */
 function shown({ comments = [], mode = "editable", optionRules, recognizer, role = "author", status = "draft", type = "crash" }: IShownOptions = {}): Array<string> {
     const service = new ReportViewerService(new FormCatalogService(), new WorkflowService());
-    const services = fakeServices([[IAuditDescriptionService, new AuditDescriptionService()], [IReportViewerOptionRegistrationService, service], [IReportViewerService, service]]);
+    const services = createServices(registration => {
+        registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
+        registration.registerInstance(IReportViewerOptionRegistrationService, service);
+        registration.registerInstance(IReportViewerService, service);
+    });
     // the options register before configure awaits the host, so they are in place without waiting on it
     void new ReportViewerModule().configure(fakeConfigurator({ services }));
 
@@ -46,10 +50,15 @@ function shown({ comments = [], mode = "editable", optionRules, recognizer, role
 
 describe("the report viewer's own options", () => {
     it("files each option under its toolbar group", () => {
-        const registered: Array<IReportViewerOption> = [];
         const service = new ReportViewerService(new FormCatalogService(), new WorkflowService());
-        const services = fakeServices([[IAuditDescriptionService, new AuditDescriptionService()], [IReportViewerOptionRegistrationService, { registerOption: (option: IReportViewerOption) => registered.push(option) }], [IReportViewerService, service]]);
+        const registerOption = vi.spyOn(service, "registerOption");
+        const services = createServices(registration => {
+            registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
+            registration.registerInstance(IReportViewerOptionRegistrationService, service);
+            registration.registerInstance(IReportViewerService, service);
+        });
         void new ReportViewerModule().configure(fakeConfigurator({ services }));
+        const registered = registerOption.mock.calls.map(([option]) => option);
 
         expect(Object.fromEntries(registered.map(option => [option.id, option.group]))).toEqual({
             audit: "report",
@@ -111,7 +120,11 @@ describe("the descriptions the viewer adds", () => {
     it("describes the kinds the packages beneath it add, which the audit cannot see", () => {
         const descriptions = new AuditDescriptionService();
         const service = new ReportViewerService(new FormCatalogService(), new WorkflowService());
-        const services = fakeServices([[IAuditDescriptionService, descriptions], [IReportViewerOptionRegistrationService, service], [IReportViewerService, service]]);
+        const services = createServices(registration => {
+            registration.registerInstance(IAuditDescriptionService, descriptions);
+            registration.registerInstance(IReportViewerOptionRegistrationService, service);
+            registration.registerInstance(IReportViewerService, service);
+        });
         void new ReportViewerModule().configure(fakeConfigurator({ services }));
         const base: IAuditRecordBase = { at: 1, form: { id: "form-1", name: "Fake", revision: 0, version: "1.0" }, id: "record-1", isDiagnostic: false, role: "author" };
 

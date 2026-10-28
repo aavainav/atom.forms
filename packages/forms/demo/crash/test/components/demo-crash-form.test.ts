@@ -1,6 +1,6 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement, settle } from "@common/testing";
+import { createServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext, PageModel } from "@forms/core";
 
@@ -29,7 +29,7 @@ async function mount() {
     const controllers = new ControllerManager();
     controllers.loadForm(await createForm());
 
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: fakeServices([[IDemoCrashService, createService()]]) }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(DemoCrashForm, {}))));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: createServices(registration => registration.registerInstance(IDemoCrashService, createService())) }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(DemoCrashForm, {}))));
     await settle();
 
     return {

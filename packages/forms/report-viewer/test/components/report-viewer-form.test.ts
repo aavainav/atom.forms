@@ -1,6 +1,6 @@
 import { act, createElement, createRef, StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fake, fakeConfigurator, fakeServices, mount as mountElement, settle, unmountAll } from "@common/testing";
+import { createServices, fake, fakeConfigurator, mount as mountElement, settle, unmountAll } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { IAuditController, IAuditDescriptionService, IAuditService, AuditDescriptionService, AuditRecord, AuditService } from "@forms/audit";
 import { FormCatalogService } from "@forms/catalog";
@@ -99,21 +99,21 @@ function mount(options: IMountOptions = {}) {
         dictationService.registerRecognizer(options.recognizer);
     }
 
-    const services = fakeServices([
-        [IAuditDescriptionService, new AuditDescriptionService()],
-        [IAuditService, new AuditService()],
-        [IDictationService, dictationService],
-        [IExternalEditorService, externalEditorService],
-        [IModalService, modalService],
-        [INotificationService, notificationService],
-        [IPresetSelectorService, new PresetSelectorService()],
-        [IReportViewerOptionRegistrationService, reportViewerService],
-        [IReportViewerService, reportViewerService],
-        [IReviewService, reviewService],
-        [IValidationService, new ValidationService()],
-        [IViolationSelectorService, new ViolationSelectorService()],
-        [IWorkflowService, new WorkflowService()]
-    ]);
+    const services = createServices(registration => {
+        registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
+        registration.registerInstance(IAuditService, new AuditService());
+        registration.registerInstance(IDictationService, dictationService);
+        registration.registerInstance(IExternalEditorService, externalEditorService);
+        registration.registerInstance(IModalService, modalService);
+        registration.registerInstance(INotificationService, notificationService);
+        registration.registerInstance(IPresetSelectorService, new PresetSelectorService());
+        registration.registerInstance(IReportViewerOptionRegistrationService, reportViewerService);
+        registration.registerInstance(IReportViewerService, reportViewerService);
+        registration.registerInstance(IReviewService, reviewService);
+        registration.registerInstance(IValidationService, new ValidationService());
+        registration.registerInstance(IViolationSelectorService, new ViolationSelectorService());
+        registration.registerInstance(IWorkflowService, new WorkflowService());
+    });
 
     if (options.hasBuiltInOptions) {
         // the options register before configure awaits the host, so they are in place without waiting on it

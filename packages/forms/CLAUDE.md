@@ -202,8 +202,9 @@ is roughly five times quicker without a DOM.
 
 A new package adopts tests by copying a one-line `vitest.config.ts`, a `test/tsconfig.json`, and the three scripts.
 
-**Shared test support is [`@common/testing`](../common/testing/CLAUDE.md)**: `fake`, `fakeServices`, `mount`, `renderHook`,
-`settle` and `waitFor`. **A fake form is built with `fake(FormModel, {...})`**, on the real prototype, never as a plain
+**Shared test support is [`@common/testing`](../common/testing/CLAUDE.md)**: `createServices`, `fake`, `mount`, `renderHook`,
+`settle` and `waitFor`. **A test registers the real service** with `createServices`, spying (`vi.spyOn`) on the calls it
+watches or that can't run in a test, such as the browser's print dialog. **A fake form is built with `fake(FormModel, {...})`**, on the real prototype, never as a plain
 object cast to one: a plain object lacks every member it was not given, so each new `FormModel` member the controllers
 call breaks it. Each package keeps one fake-form fixture. The base config runs its setup file, which tells React it is under test and takes down whatever a test
 mounted, so a test file never does either itself. List it in a package's `devDependencies` once its tests import it.

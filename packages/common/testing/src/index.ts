@@ -3,7 +3,7 @@ export { fake } from "./fake";
 export { mount } from "./mount";
 export { unmountAll } from "./mounted";
 export { renderHook } from "./render-hook";
-export { fakeServices } from "./services";
+export { createServices } from "./services";
 export { settle, waitFor } from "./settle";
 
 export type { IFakeConfiguratorOptions } from "./configurator";

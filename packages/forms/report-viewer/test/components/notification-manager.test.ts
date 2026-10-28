@@ -1,6 +1,6 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement } from "@common/testing";
+import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 
 import NotificationManager from "../../src/components/notification/manager";
@@ -19,7 +19,7 @@ interface IMounted {
 /** Mounts the real manager, and the real notification it renders, against a real service. */
 function mount(): IMounted {
     const service = new NotificationService();
-    const services = fakeServices([[INotificationService, service]]);
+    const services = createServices(registration => registration.registerInstance(INotificationService, service));
 
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(NotificationManager)));
 

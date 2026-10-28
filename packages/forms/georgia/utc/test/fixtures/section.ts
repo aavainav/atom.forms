@@ -1,7 +1,7 @@
 import { act, createElement, ComponentType, ReactElement } from "react";
 import { expect, vi } from "vitest";
 import { ServicesContext } from "@common/react";
-import { fake, fakeServices, mount, settle } from "@common/testing";
+import { createServices, fake, mount, settle } from "@common/testing";
 import {
     useForm,
     ControllerManager,
@@ -114,7 +114,7 @@ async function draw(controller: IFormController<GAUTCFormModel>, render: () => R
         return render();
     };
 
-    const { container } = mount(createElement(ServicesContext.Provider, { value: fakeServices([[IGAUTCService, service]]) }, createElement(Host)));
+    const { container } = mount(createElement(ServicesContext.Provider, { value: createServices(registration => registration.registerInstance(IGAUTCService, service)) }, createElement(Host)));
 
     // a coded box loads its options after the first render
     await settle();

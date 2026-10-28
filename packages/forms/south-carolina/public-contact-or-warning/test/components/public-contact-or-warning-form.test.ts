@@ -1,6 +1,6 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement, settle } from "@common/testing";
+import { createServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext } from "@forms/core";
 
@@ -9,6 +9,7 @@ import { PublicContactOrWarningFormModel } from "../../src/models/public-contact
 import { RecordPageModel } from "../../src/models/record-page/record-page";
 import { IPublicContactOrWarningService } from "../../src/services";
 import { createForm } from "../fixtures/form";
+import { createPublicContactOrWarningService } from "../fixtures/mount";
 
 /** How many times each text box has been drawn, by its field's name. */
 const boxRenders = vi.hoisted(() => new Map<string, number>());
@@ -24,22 +25,12 @@ vi.mock("@forms/core", async importOriginal => {
     return { ...core, FTextField };
 });
 
-/** Every value list loader answers with no options; the tests here are about what is drawn, not the lists. */
-const service = {
-    getCountyOptions: async () => [],
-    getGenderOptions: async () => [],
-    getRaceOptions: async () => [],
-    getStateOptions: async () => [],
-    getVehicleMakeOptions: async () => [],
-    getVehicleModelOptions: async () => []
-};
-
 /** Mounts the whole report over a real form controller. */
 async function mount() {
     const controllers = new ControllerManager();
     controllers.loadForm(await createForm());
 
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: fakeServices([[IPublicContactOrWarningService, service]]) }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PublicContactOrWarningForm, {}))));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: createServices(registration => registration.registerInstance(IPublicContactOrWarningService, createPublicContactOrWarningService())) }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PublicContactOrWarningForm, {}))));
     await settle();
 
     const controller = controllers.getFormController<PublicContactOrWarningFormModel>();

@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount } from "@common/testing";
+import { createServices, mount } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext, FormModel } from "@forms/core";
 
 import { ViolationsContents } from "../../src/components/violations-contents";
 import { IViolation } from "../../src/models/violation";
-import { IViolationService } from "../../src/services";
+import { IViolationService, ViolationService } from "../../src/services";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { createBinding, createFakeForm } from "../fixtures/fake-form";
 
@@ -26,14 +26,17 @@ function mountLoading(form: FormModel<any>, controllers: ControllerManager = new
     const apply = vi.fn((..._: Array<unknown>) => Promise.resolve());
     const onClose = vi.fn();
     const onError = vi.fn();
-    const getViolations = vi.fn(() => new Promise<ReadonlyArray<IViolation>>((resolve, reject) => {
+    const catalogItem = fakeCatalogItem();
+    const violationService = new ViolationService();
+    if (hasBinding) {
+        violationService.registerViolations(catalogItem, createBinding(apply));
+    }
+    const getViolations = vi.spyOn(violationService, "getViolations").mockImplementation(() => new Promise<ReadonlyArray<IViolation>>((resolve, reject) => {
         release = () => resolve(violations);
         fail = () => reject(new Error("offline"));
     }));
-    const services = fakeServices([
-        [IViolationService, { getBinding: () => hasBinding ? createBinding(apply) : undefined, getViolations }]
-    ]);
-    const { container } = mount(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ViolationsContents, { catalogItem: fakeCatalogItem(), onClose, onError }))));
+    const services = createServices(registration => registration.registerInstance(IViolationService, violationService));
+    const { container } = mount(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ViolationsContents, { catalogItem, onClose, onError }))));
 
     const settle = async (answer: () => void): Promise<void> => { await act(async () => { answer(); await Promise.resolve(); await Promise.resolve(); }); };
 

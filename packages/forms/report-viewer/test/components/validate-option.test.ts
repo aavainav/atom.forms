@@ -1,12 +1,12 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement } from "@common/testing";
+import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ILayoutController, ControllerManager, ControllerManagerContext, FormLayout, RuleIssueCollection } from "@forms/core";
 
 import { ValidateOption } from "../../src/components/options/validate-option";
-import { INotificationService } from "../../src/services/notification";
-import { IValidationService } from "../../src/services/validation";
+import { INotificationService, NotificationService } from "../../src/services/notification";
+import { IValidationService, ValidationService } from "../../src/services/validation";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
 import { issueSaying } from "../fixtures/validation-issues";
@@ -19,12 +19,15 @@ function mount(issues: RuleIssueCollection, layout: FormLayout = "paper") {
     controllers.loadForm(fakeForm({ getPages: () => [], getPagesFor: () => [] }));
     controllers.getController<ILayoutController>(ILayoutController).setLayout(layout);
 
-    const validate = vi.fn(() => issues);
-    const showNotification = vi.fn();
-    const services = fakeServices([
-        [INotificationService, { showNotification }],
-        [IValidationService, { validate }]
-    ]);
+    const validationService = new ValidationService();
+    // what the rules find is the service's own business, tested there; the option says what it was told
+    const validate = vi.spyOn(validationService, "validate").mockReturnValue(issues);
+    const notificationService = new NotificationService();
+    const showNotification = vi.spyOn(notificationService, "showNotification");
+    const services = createServices(registration => {
+        registration.registerInstance(INotificationService, notificationService);
+        registration.registerInstance(IValidationService, validationService);
+    });
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ValidateOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "Validate" }))));
 
     act(() => container.querySelector<HTMLElement>("#validate-button")!.click());

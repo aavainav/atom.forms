@@ -1,10 +1,14 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement, settle } from "@common/testing";
+import { createServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
+import { FormCatalogService } from "@forms/catalog";
+import { WorkflowService } from "@forms/workflow";
 
 import { ReportViewer } from "../../src/components/report-viewer";
-import { IReportViewerDataManager, IReportViewerService } from "../../src/services/report-viewer";
+import { IInitialForm, IReportViewerDataManager, IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
+import { fakeCatalogItem } from "../fixtures/catalog-item";
+import { fakeForm } from "../fixtures/fake-form";
 
 // the form it renders once loaded is the report viewer form's own business, and is tested there
 vi.mock("../../src/components/report-viewer-form", () => ({ ReportViewerForm: () => null }));
@@ -12,10 +16,11 @@ vi.mock("../../src/components/report-viewer-form", () => ({ ReportViewerForm: ()
 const identity = { name: "Fake Form", version: "1.0" };
 const dataManager: IReportViewerDataManager = { read: async () => undefined };
 
-/** Mounts the report viewer over a service that loads nothing in particular, or loads as it is told, and gives back what it was asked to load. */
-async function mount(template?: string, load: () => Promise<object> = async () => ({})) {
-    const loadForm = vi.fn(load);
-    const services = fakeServices([[IReportViewerService, { loadForm }]]);
+/** Mounts the report viewer over the real service, its load answering a fake form or as it is told, and gives back what it was asked to load. */
+async function mount(template?: string, load: () => Promise<IInitialForm> = async () => ({ catalogItem: fakeCatalogItem(), form: fakeForm(), reason: "open", Component: () => null })) {
+    const reportViewerService = new ReportViewerService(new FormCatalogService(), new WorkflowService());
+    const loadForm = vi.spyOn(reportViewerService, "loadForm").mockImplementation(load);
+    const services = createServices(registration => registration.registerInstance(IReportViewerService, reportViewerService));
 
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ReportViewer, { dataManager, identity, role: "author", template })));
     await settle();

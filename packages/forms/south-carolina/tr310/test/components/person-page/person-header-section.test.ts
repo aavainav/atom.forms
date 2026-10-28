@@ -22,7 +22,7 @@ async function mount() {
         update: () => {}
     };
 
-    const { container } = await mountWithService(createElement(PersonHeaderSection, { binding }), { getPersonTypeOptions: async () => [] });
+    const { container } = await mountWithService(createElement(PersonHeaderSection, { binding }));
 
     return { container, section };
 }

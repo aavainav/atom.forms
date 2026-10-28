@@ -29,7 +29,7 @@ async function mount() {
         update: () => {}
     };
 
-    const { container } = await mountWithService(createElement(WitnessSection, { binding }), { getStateOptions: async () => [] });
+    const { container } = await mountWithService(createElement(WitnessSection, { binding }));
 
     return { container, headerSection: collection.getSections<WitnessSectionModel>()[0] };
 }

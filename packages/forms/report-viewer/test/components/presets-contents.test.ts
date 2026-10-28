@@ -1,12 +1,12 @@
 import { act, createElement, useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement, settle } from "@common/testing";
+import { createServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { IAuditController } from "@forms/audit";
 import { ControllerManager, ControllerManagerContext, FOffCanvas, FormModel } from "@forms/core";
 
 import { PresetsContents } from "../../src/components/panel/presets-contents";
-import { IModalService } from "../../src/services/modal";
+import { IModalService, ModalService } from "../../src/services/modal";
 import { IPresetService, PresetService } from "../../src/services/preset";
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
 import { IReportPreset, IReportViewerDataManager } from "../../src/services/report-viewer";
@@ -49,11 +49,16 @@ function mount({ answers, dataManager, form = presetForm(answers), presets = [co
     controllers.loadForm(form);
 
     const selector = new PresetSelectorService();
-    const showConfirmModal = vi.fn();
+    const modalService = new ModalService();
+    const showConfirmModal = vi.spyOn(modalService, "showConfirmModal");
     const onError = vi.fn();
     const readPresets = vi.fn(async () => presets);
     const manager: IReportViewerDataManager<any> = { deletePreset: vi.fn(async () => undefined), read: async () => undefined, readPresets, writePreset: vi.fn(async () => undefined), ...dataManager };
-    const services = fakeServices([[IModalService, { showConfirmModal }], [IPresetSelectorService, selector], [IPresetService, new PresetService()]]);
+    const services = createServices(registration => {
+        registration.registerInstance(IModalService, modalService);
+        registration.registerInstance(IPresetSelectorService, selector);
+        registration.registerInstance(IPresetService, new PresetService());
+    });
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(Shell, { dataManager: manager, selector, onError }))));
 
     const $ = <T extends HTMLElement>(selectors: string): T | null => container.querySelector<T>(selectors);

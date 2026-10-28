@@ -1,6 +1,6 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement } from "@common/testing";
+import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
@@ -17,7 +17,7 @@ function mount() {
     controllers.loadForm(fakeForm({ mode: "reviewable" }));
 
     const reviewService = new ReviewService();
-    const services = fakeServices([[IReviewService, reviewService]]);
+    const services = createServices(registration => registration.registerInstance(IReviewService, reviewService));
     const { container } = mountElement(createElement(ServicesContext.Provider, {
         value: services
     }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReviewOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "Review comments" }))));

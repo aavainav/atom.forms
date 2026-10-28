@@ -22,18 +22,7 @@ async function mount(canTypeUnitNumber?: boolean) {
         update: () => {}
     }));
 
-    const noOptions = async () => [];
-    const { container } = await mountWithService(createElement(PassengerRows, { canTypeUnitNumber, rows }), {
-        getAirBagDeploymentOptions: noOptions,
-        getEjectionOptions: noOptions,
-        getGenderOptions: noOptions,
-        getHeadInjuryOptions: noOptions,
-        getInjuryStatusOptions: noOptions,
-        getMedicalFacilityTransportOptions: noOptions,
-        getRestraintDeviceOptions: noOptions,
-        getSafetyEquipmentUseOptions: noOptions,
-        getStateOptions: noOptions
-    });
+    const { container } = await mountWithService(createElement(PassengerRows, { canTypeUnitNumber, rows }));
 
     return { container, headerSection: sections[0], sections };
 }

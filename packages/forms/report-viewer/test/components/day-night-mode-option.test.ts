@@ -1,6 +1,6 @@
 import { act, createElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { fakeServices, mount as mountElement } from "@common/testing";
+import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 
 import { DayNightModeOption } from "../../src/components/options/day-night-mode-option";
@@ -12,7 +12,7 @@ function mount(theme: Theme = "light") {
     const themeService = new ThemeService();
     themeService.setTheme(theme);
 
-    const services = fakeServices([[IThemeService, themeService]]);
+    const services = createServices(registration => registration.registerInstance(IThemeService, themeService));
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services },
         createElement(DayNightModeOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: () => undefined, showModal: () => undefined, title: "Day/night mode" })));
 

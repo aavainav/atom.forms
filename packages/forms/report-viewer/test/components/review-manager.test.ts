@@ -1,13 +1,13 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement, unmountAll } from "@common/testing";
+import { createServices, mount as mountElement, unmountAll } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext, FormMode } from "@forms/core";
 import { IReviewComment, IReviewController, ReviewTarget } from "@forms/review";
 
 import ReviewManager from "../../src/components/review/manager";
 import { IReportViewerDataManager } from "../../src/services/report-viewer";
-import { IModalService } from "../../src/services/modal";
+import { IModalService, ModalService } from "../../src/services/modal";
 import { IReviewService, ReviewService } from "../../src/services/review";
 import { dataManagerWith } from "../fixtures/data-manager";
 import { fakeForm } from "../fixtures/fake-form";
@@ -35,15 +35,17 @@ function mount(options: IMountOptions = {}) {
     review.load(options.comments ?? []);
 
     const reviewService = new ReviewService();
-    const showModal = vi.fn();
     const onError = vi.fn();
-    const services = fakeServices([[IModalService, { showModal }], [IReviewService, reviewService]]);
+    const services = createServices(registration => {
+        registration.registerInstance(IModalService, new ModalService());
+        registration.registerInstance(IReviewService, reviewService);
+    });
     const manager = (dataManager = options.dataManager) => createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReviewManager, { dataManager: dataManager && dataManagerWith(dataManager), onError })));
     const mounted = mountElement(manager());
     const { container } = mounted;
     const render = (dataManager = options.dataManager): void => mounted.render(manager(dataManager));
 
-    return { container, controllers, onError, render, review, reviewService, showModal };
+    return { container, controllers, onError, render, review, reviewService };
 }
 
 describe("ReviewManager", () => {

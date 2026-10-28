@@ -1,6 +1,6 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement } from "@common/testing";
+import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext } from "@forms/core";
 
@@ -23,7 +23,7 @@ function mount(history: ReadonlyArray<AuditRecord> = []) {
     controllers.getController<IAuditController>(IAuditController).load(history);
 
     const onClose = vi.fn();
-    const services = fakeServices([[IAuditDescriptionService, new AuditDescriptionService()]]);
+    const services = createServices(registration => registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService()));
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(AuditContents, { onClose }))));
 
     return {

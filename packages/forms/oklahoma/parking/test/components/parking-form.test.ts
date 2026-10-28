@@ -1,6 +1,6 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement } from "@common/testing";
+import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext } from "@forms/core";
 
@@ -29,7 +29,7 @@ function mount(form: OKParkingFormModel) {
     const controllers = new ControllerManager();
     controllers.loadForm(form);
 
-    const services = fakeServices([[IOKParkingService, createService()]]);
+    const services = createServices(registration => registration.registerInstance(IOKParkingService, createService()));
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(OKParkingForm))));
 
     return {

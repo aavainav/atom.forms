@@ -1,6 +1,6 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fake, fakeServices, mount as mountElement } from "@common/testing";
+import { createServices, fake, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
 import { IFormController, IPrintController, ControllerManager, ControllerManagerContext, FormMode, FormModel } from "@forms/core";
@@ -38,7 +38,10 @@ function mount(options: ReadonlyArray<IReportViewerOption>, reportViewerService:
     controllers.loadForm(formIn());
 
     const modalService = fake<ModalService>(ModalService, { showModal: vi.fn() });
-    const services = fakeServices([[IReportViewerService, reportViewerService], [IModalService, modalService]]);
+    const services = createServices(registration => {
+        registration.registerInstance(IReportViewerService, reportViewerService);
+        registration.registerInstance(IModalService, modalService);
+    });
 
     const { container } = mountElement(createElement(
         ServicesContext.Provider,

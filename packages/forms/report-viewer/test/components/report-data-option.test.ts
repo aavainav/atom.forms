@@ -1,15 +1,17 @@
 import { act, createElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement } from "@common/testing";
+import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { IAuditController } from "@forms/audit";
+import { FormCatalogService } from "@forms/catalog";
 import { IModalOptions, IWorkflowStamp, ControllerManager, ControllerManagerContext } from "@forms/core";
+import { WorkflowService } from "@forms/workflow";
 
 import { ReportDataOption } from "../../src/components/options/report-data-option";
 import { IReportDataTab } from "../../src/components/options/report-data-dialog";
-import { IModalService } from "../../src/services/modal";
-import { INotificationService } from "../../src/services/notification";
-import { IReportBundle, IReportViewerService } from "../../src/services/report-viewer";
+import { IModalService, ModalService } from "../../src/services/modal";
+import { INotificationService, NotificationService } from "../../src/services/notification";
+import { IReportBundle, IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
 
@@ -26,14 +28,18 @@ function mount(held: IReportBundle = bundle) {
     const form = fakeForm();
     controllers.loadForm(form);
 
-    const getBundle = vi.fn(() => held);
-    const showModal = vi.fn<IModalService["showModal"]>();
-    const showNotification = vi.fn();
-    const services = fakeServices([
-        [IModalService, { showModal }],
-        [INotificationService, { showNotification }],
-        [IReportViewerService, { getBundle }]
-    ]);
+    const reportViewerService = new ReportViewerService(new FormCatalogService(), new WorkflowService());
+    // the bundle is gathered by the service, and tested there; the dialog shows whatever it gathers
+    const getBundle = vi.spyOn(reportViewerService, "getBundle").mockReturnValue(held);
+    const modalService = new ModalService();
+    const showModal = vi.spyOn(modalService, "showModal");
+    const notificationService = new NotificationService();
+    const showNotification = vi.spyOn(notificationService, "showNotification");
+    const services = createServices(registration => {
+        registration.registerInstance(IModalService, modalService);
+        registration.registerInstance(INotificationService, notificationService);
+        registration.registerInstance(IReportViewerService, reportViewerService);
+    });
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReportDataOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "View report data" }))));
 
     act(() => container.querySelector<HTMLElement>("#report-data-button")!.click());

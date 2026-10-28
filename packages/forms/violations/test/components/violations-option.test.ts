@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { act, createElement, Profiler } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement } from "@common/testing";
+import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext, FormModel } from "@forms/core";
 
 import { ViolationsOption } from "../../src/components/violations-option";
 import { IViolationBinding } from "../../src/models/violation-binding";
-import { IViolationSelectorService, IViolationService } from "../../src/services";
+import { IViolationSelectorService, IViolationService, ViolationSelectorService, ViolationService } from "../../src/services";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { createBinding, createFakeForm } from "../fixtures/fake-form";
 
@@ -15,13 +15,19 @@ function mount(form: FormModel<any>, binding: IViolationBinding | null = createB
     const controllers = new ControllerManager();
     controllers.loadForm(form);
 
-    const openSelector = vi.fn();
-    const services = fakeServices([
-        [IViolationSelectorService, { openSelector }],
-        [IViolationService, { getBinding: () => binding ?? undefined }]
-    ]);
+    const catalogItem = fakeCatalogItem();
+    const selector = new ViolationSelectorService();
+    const openSelector = vi.spyOn(selector, "openSelector");
+    const violationService = new ViolationService();
+    if (binding) {
+        violationService.registerViolations(catalogItem, binding);
+    }
+    const services = createServices(registration => {
+        registration.registerInstance(IViolationSelectorService, selector);
+        registration.registerInstance(IViolationService, violationService);
+    });
     let renders = 0;
-    const option = createElement(ViolationsOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), title: "Violations" });
+    const option = createElement(ViolationsOption, { tooltipPlacement: "bottom", catalogItem, title: "Violations" });
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(Profiler, { id: "option", onRender: () => { renders += 1; } }, option))));
 
     const button = () => container.querySelector<HTMLButtonElement>("#violations-button")!;

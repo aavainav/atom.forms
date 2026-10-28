@@ -1,17 +1,18 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement } from "@common/testing";
+import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
+import { FormCatalogService } from "@forms/catalog";
 import { withChanges, IActor, ILayoutController, ControllerManager, ControllerManagerContext, FormModel, ReportRole, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
 import { WorkflowActions } from "../../src/components/workflow/workflow-actions";
 import { ISaveController } from "../../src/controllers/save-controller";
-import { IConfirmOptions, IModalService } from "../../src/services/modal";
-import { INotificationService } from "../../src/services/notification";
-import { IReportViewerDataManager, IReportViewerService, ReportNotKeptError } from "../../src/services/report-viewer";
-import { IValidationService } from "../../src/services/validation";
+import { IModalService, ModalService } from "../../src/services/modal";
+import { INotificationService, NotificationService } from "../../src/services/notification";
+import { IReportViewerDataManager, IReportViewerService, ReportNotKeptError, ReportViewerService } from "../../src/services/report-viewer";
+import { IValidationService, ValidationService } from "../../src/services/validation";
 import { issueSaying } from "../fixtures/validation-issues";
 import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
@@ -47,19 +48,25 @@ async function mount(options: IMountOptions = {}) {
     controllers.loadForm(form);
 
     const dataManager: IReportViewerDataManager<any> = { assignNumber, read: async () => undefined };
-    const showConfirmModal = vi.fn((_: IConfirmOptions) => undefined);
-    const showNotification = vi.fn();
-    // the service keeps and moves the report; what is asked of it, and what it answers, is all the component sees
-    const save = vi.fn(async (..._: Array<unknown>) => undefined);
-    const transition = vi.fn(async (..._: Array<unknown>) => undefined);
-    const validate = vi.fn((_: unknown) => issues);
-    const services = fakeServices([
-        [IModalService, { showConfirmModal }],
-        [INotificationService, { showNotification }],
-        [IReportViewerService, { canSaveForm: () => canSave, save, transition }],
-        [IValidationService, { validate }],
-        [IWorkflowService, new WorkflowService()]
-    ]);
+    const modalService = new ModalService();
+    const showConfirmModal = vi.spyOn(modalService, "showConfirmModal");
+    const notificationService = new NotificationService();
+    const showNotification = vi.spyOn(notificationService, "showNotification");
+    // the service keeps and moves the report, and is tested on its own; what is asked of it, and what it answers, is all the component sees
+    const reportViewerService = new ReportViewerService(new FormCatalogService(), new WorkflowService());
+    vi.spyOn(reportViewerService, "canSaveForm").mockReturnValue(canSave);
+    const save = vi.spyOn(reportViewerService, "save").mockResolvedValue(undefined);
+    const transition = vi.spyOn(reportViewerService, "transition").mockResolvedValue(undefined);
+    // likewise what the rules find
+    const validationService = new ValidationService();
+    const validate = vi.spyOn(validationService, "validate").mockReturnValue(issues);
+    const services = createServices(registration => {
+        registration.registerInstance(IModalService, modalService);
+        registration.registerInstance(INotificationService, notificationService);
+        registration.registerInstance(IReportViewerService, reportViewerService);
+        registration.registerInstance(IValidationService, validationService);
+        registration.registerInstance(IWorkflowService, new WorkflowService());
+    });
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(WorkflowActions, { dataManager, user: user ?? undefined }))));
 
     return {

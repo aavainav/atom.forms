@@ -1,6 +1,6 @@
 import { createElement, StrictMode } from "react";
 import { describe, expect, it } from "vitest";
-import { fakeServices, mount as mountElement } from "@common/testing";
+import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager } from "@forms/core";
 
@@ -37,7 +37,7 @@ function mount(options?: IFakeFormOptions, isStrict = false): IMount {
     const records: Array<AuditRecord> = [];
     service.onRecord(record => records.push(record));
 
-    const services = fakeServices([[IAuditService, service]]);
+    const services = createServices(registration => registration.registerInstance(IAuditService, service));
     const recorder = (controllers: ControllerManager) => {
         const tree = createElement(ServicesContext.Provider, { value: services }, createElement(Harness, { controllers }));
 

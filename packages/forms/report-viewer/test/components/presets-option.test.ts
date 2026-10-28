@@ -1,15 +1,16 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { fakeServices, mount as mountElement } from "@common/testing";
+import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 
 import { PresetsOption } from "../../src/components/options/presets-option";
-import { IPresetSelectorService } from "../../src/services/preset-selector";
+import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 
 function mount() {
-    const openSelector = vi.fn();
-    const services = fakeServices([[IPresetSelectorService, { openSelector }]]);
+    const presetSelectorService = new PresetSelectorService();
+    const openSelector = vi.spyOn(presetSelectorService, "openSelector");
+    const services = createServices(registration => registration.registerInstance(IPresetSelectorService, presetSelectorService));
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(PresetsOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "Apply a preset" })));
 
     return { button: container.querySelector<HTMLElement>("#presets-button")!, openSelector };

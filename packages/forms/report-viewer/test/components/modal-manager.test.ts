@@ -1,6 +1,6 @@
 import { act, createElement } from "react";
 import { Mock, afterEach, describe, expect, it, vi } from "vitest";
-import { fake, fakeServices, mount as mountElement, settle } from "@common/testing";
+import { createServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
 
 import ModalManager from "../../src/components/modal/manager";
@@ -13,14 +13,15 @@ interface IMounted {
     readonly showNotification: Mock<INotificationService["showNotification"]>;
 }
 
-/** Mounts the real manager against a real modal service, with the notifications it shows caught. */
+/** Mounts the real manager against a real modal service, and a real notification service whose notifications are watched. */
 function mount(): IMounted {
     const service = new ModalService();
-    const showNotification = vi.fn<INotificationService["showNotification"]>();
-    const services = fakeServices([
-        [IModalService, service],
-        [INotificationService, fake<NotificationService>(NotificationService, { showNotification })]
-    ]);
+    const notificationService = new NotificationService();
+    const showNotification = vi.spyOn(notificationService, "showNotification");
+    const services = createServices(registration => {
+        registration.registerInstance(IModalService, service);
+        registration.registerInstance(INotificationService, notificationService);
+    });
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ModalManager)));
 
     return { container, service, showNotification };
