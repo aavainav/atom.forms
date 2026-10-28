@@ -122,7 +122,12 @@ one of each.
 
 `yarn test`, `yarn test-types`. Every component has a test file. Sections use
 [test/fixtures/section.ts](test/fixtures/section.ts): `mountSection` draws one over a real form through a real form
-controller, and `expectEveryBoxWritesItsField` fills in each box and checks it changed its own field and no other. A
+controller, and `expectEveryBoxWritesItsField` fills in each box and checks it changed its own field and no other.
+Sections are drawn over the real service with stand-in lists (`createStandInLists` in
+[test/fixtures/service.ts](test/fixtures/service.ts)): each list answers the codes 1 and 2, described by its own id, and
+`expectEveryBoxWritesItsField` takes `lists` and checks each coded box draws from the list named; every coded box must
+be named. [test/value-lists.test.ts](test/value-lists.test.ts) checks the lists themselves and which list each
+`get…Options` answers. A
 closed box (the date of violation the form stamps) must be listed in `closed`. A page's test checks it draws every
 section's boxes, marks each section for the wizard layout, and holds each dropzone's section; the form's root test checks
 an edit redraws only the section it is in.

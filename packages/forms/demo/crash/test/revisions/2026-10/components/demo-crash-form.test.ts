@@ -8,7 +8,8 @@ import { IValueListService } from "@forms/value-lists";
 import DemoCrashForm from "../../../../src/revisions/2026-10/components/demo-crash-form";
 import { DemoCrashFormModel } from "../../../../src/revisions/2026-10/models/demo-crash-form";
 import { IDemoCrashService } from "../../../../src/services";
-import { createService, createValueLists, getPageFieldIds } from "../../../fixtures/section";
+import { getPageFieldIds } from "../../../fixtures/section";
+import { createDemoCrashService, createValueLists } from "../../../fixtures/service";
 import { createForm } from "../fixtures/form";
 
 /** Mounts the whole Rev. 10/2026 report over a real form controller. */
@@ -16,9 +17,10 @@ async function mount() {
     const controllers = new ControllerManager();
     controllers.loadForm(await createForm());
 
+    const valueLists = createValueLists();
     const services = createServices(registration => {
-        registration.registerInstance(IDemoCrashService, createService());
-        registration.registerInstance(IValueListService, createValueLists());
+        registration.registerInstance(IDemoCrashService, createDemoCrashService(valueLists));
+        registration.registerInstance(IValueListService, valueLists);
     });
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(DemoCrashForm, {}))));
     await settle();

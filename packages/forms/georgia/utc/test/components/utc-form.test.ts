@@ -3,12 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext } from "@forms/core";
+import { IValueListService } from "@forms/value-lists";
 
 import GAUTCForm from "../../src/components/utc-form";
 import { GAUTCFormModel } from "../../src/models/utc-form";
 import { IGAUTCService } from "../../src/services";
 import { createForm } from "../fixtures/form";
-import { createService } from "../fixtures/section";
+import { createGAUTCService, createValueLists } from "../fixtures/service";
 
 /** How many times each text box has been drawn, by its field's id. */
 const boxRenders = vi.hoisted(() => new Map<string, number>());
@@ -29,7 +30,11 @@ function mount(form: GAUTCFormModel) {
     const controllers = new ControllerManager();
     controllers.loadForm(form);
 
-    const services = createServices(registration => registration.registerInstance(IGAUTCService, createService()));
+    const valueLists = createValueLists();
+    const services = createServices(registration => {
+        registration.registerInstance(IGAUTCService, createGAUTCService(valueLists));
+        registration.registerInstance(IValueListService, valueLists);
+    });
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(GAUTCForm))));
 
     return {

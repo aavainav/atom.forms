@@ -22,7 +22,9 @@ record-page  9 sections: agency, person, route, stop, vehicle, officer,
 11 section components for 9 sections — `person-race-section.tsx` and `latitude-longitude-section.tsx` both bind to
 the **person** section, splitting it visually to match the printed form. Every box is drawn with the core field
 wrappers (`FTextField`, `FNumberField`, `FSelectField`, `FCheckboxField`) at pixel widths. Component tests live in
-`test/components/record-page/`, one per section, mounted with `test/fixtures/mount.ts`, which fakes the service.
+`test/components/record-page/`, one per section, mounted with `test/fixtures/mount.ts` over the form's real service and lists.
+[test/value-lists.test.ts](test/value-lists.test.ts) checks each list has codes, each once, the two generated ones against
+their `data/` files, and which list each `get…Options` answers.
 
 2 dropzones: `RecordPagePersonDropzone`, `RecordPageVehicleDropzone`.
 

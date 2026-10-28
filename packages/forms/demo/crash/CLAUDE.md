@@ -44,6 +44,10 @@ from `dist/`, so rebuild (`yarn build`) to see a change there.
 `yarn test`, `yarn test-types`. Every component has a test file. Sections use
 [test/fixtures/section.ts](test/fixtures/section.ts) (`mountSection`, `mountRows` for the passenger rows, `mountPage`),
 with `expectEveryBoxWritesItsField` checking each box writes its own field and no other; a closed box goes in
-`closed`. Numbering is checked through `FormModel.populate` or the form controller, since the mapper's own `populate`
+`closed`. Sections are drawn over the real service with stand-in lists (`createStandInLists` in
+[test/fixtures/service.ts](test/fixtures/service.ts)), each list answering the codes 1 and 2 described by its id, and
+`expectEveryBoxWritesItsField` takes `lists` and checks each coded box draws from the list named. A test needing the
+real data passes `createValueLists()`. [test/value-lists.test.ts](test/value-lists.test.ts) checks the lists themselves
+and which list each `get…Options` answers. Numbering is checked through `FormModel.populate` or the form controller, since the mapper's own `populate`
 does not number. The full-value records live in [test/fixtures/data.ts](test/fixtures/data.ts), carrying the numbers
 the form would give; the mapper round trip uses the whole report, and each page mapper's test its own slice.

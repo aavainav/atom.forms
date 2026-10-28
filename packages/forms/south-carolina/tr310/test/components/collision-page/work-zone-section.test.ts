@@ -1,16 +1,25 @@
 import { describe, expect, it } from "vitest";
 
 import { WorkZoneSection } from "../../../src/components/collision-page/work-zone-section";
+import { TR310ValueListId } from "../../../src/value-lists";
 import { collisionPage, expectEveryBoxWritesItsField, mountSection } from "../../fixtures/section";
 
-/** The yes/no/unknown list the Work Zone Related box draws from. */
-const lists = { getYesNoUnknownOptions: [{ value: "1", description: "Yes" }, { value: "2", description: "No" }] };
-
-const mount = () => mountSection(collisionPage, page => page.workZoneSection, WorkZoneSection, lists);
+const mount = () => mountSection(collisionPage, page => page.workZoneSection, WorkZoneSection);
 
 describe("WorkZoneSection", () => {
     it("draws a box for each of its fields, each writing to its own field", async () => {
-        await expectEveryBoxWritesItsField(await mount());
+        const mounted = await mount();
+        const section = mounted.section();
+
+        await expectEveryBoxWritesItsField(mounted, {
+            lists: [
+                [section.related, TR310ValueListId.yesNoUnknown],
+                [section.crashLocation, TR310ValueListId.workZoneCrashLocation],
+                [section.type, TR310ValueListId.workZoneType],
+                [section.workerPresent, TR310ValueListId.workZonePresence],
+                [section.lawEnforcement, TR310ValueListId.workZonePresence]
+            ]
+        });
     });
 
     it("keeps the detail boxes shut until the collision is work-zone related", async () => {

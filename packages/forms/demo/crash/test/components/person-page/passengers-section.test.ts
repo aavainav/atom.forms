@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { PassengersSection } from "../../../src/components/person-page/passengers-section";
+import { DemoCrashValueListId } from "../../../src/value-lists";
 import { expectEveryBoxWritesItsField, mountRows, personPage } from "../../fixtures/section";
 
 const mount = () => mountRows(personPage, page => page.passengersSection, PassengersSection);
@@ -27,9 +28,9 @@ describe("PassengersSection", () => {
     /** The form numbers a filled row, in the person page's unit. */
     it("draws every box in a row, each writing to its own field, the numbers closed", async () => {
         const [row] = (await mount()).rows;
-        const { personNumber, unitNumber } = row.section();
+        const { injuryStatus, personNumber, unitNumber } = row.section();
 
-        await expectEveryBoxWritesItsField(row, { closed: [personNumber, unitNumber] });
+        await expectEveryBoxWritesItsField(row, { closed: [personNumber, unitNumber], lists: [[injuryStatus, DemoCrashValueListId.injuryStatus]] });
     });
 
     it("writes each row's boxes to that row and no other", async () => {

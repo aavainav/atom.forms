@@ -3,12 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext, PageModel } from "@forms/core";
+import { IValueListService } from "@forms/value-lists";
 
 import TR310Form from "../../src/components/tr310-form";
 import { TR310FormModel } from "../../src/models/tr310-form";
 import { ITR310Service } from "../../src/services";
 import { createForm } from "../fixtures/form";
-import { createService, getPageFieldIds } from "../fixtures/section";
+import { createTR310Service, createValueLists } from "../fixtures/mount";
+import { getPageFieldIds } from "../fixtures/section";
 
 /** How many times each text box has been drawn, by its field's name. */
 const boxRenders = vi.hoisted(() => new Map<string, number>());
@@ -24,12 +26,17 @@ vi.mock("@forms/core", async importOriginal => {
     return { ...core, FTextField };
 });
 
-/** Mounts the whole report over a real form controller, its coded boxes all offered the default option. */
+/** Mounts the whole report over a real form controller, its coded boxes drawing on the real lists. */
 async function mount() {
     const controllers = new ControllerManager();
     controllers.loadForm(await createForm());
 
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: createServices(registration => registration.registerInstance(ITR310Service, createService())) }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(TR310Form, {}))));
+    const valueLists = createValueLists();
+    const services = createServices(registration => {
+        registration.registerInstance(ITR310Service, createTR310Service(valueLists));
+        registration.registerInstance(IValueListService, valueLists);
+    });
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(TR310Form, {}))));
     await settle();
 
     const controller = controllers.getFormController<TR310FormModel>();

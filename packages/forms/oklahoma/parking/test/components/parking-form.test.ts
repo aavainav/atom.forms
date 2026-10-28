@@ -3,12 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext } from "@forms/core";
+import { IValueListService } from "@forms/value-lists";
 
 import OKParkingForm from "../../src/components/parking-form";
 import { OKParkingFormModel } from "../../src/models/parking-form";
 import { IOKParkingService } from "../../src/services";
 import { createForm } from "../fixtures/form";
-import { createService } from "../fixtures/section";
+import { createOKParkingService, createValueLists } from "../fixtures/service";
 
 /** How many times each text box has been drawn, by its field's id. */
 const boxRenders = vi.hoisted(() => new Map<string, number>());
@@ -29,7 +30,11 @@ function mount(form: OKParkingFormModel) {
     const controllers = new ControllerManager();
     controllers.loadForm(form);
 
-    const services = createServices(registration => registration.registerInstance(IOKParkingService, createService()));
+    const valueLists = createValueLists();
+    const services = createServices(registration => {
+        registration.registerInstance(IOKParkingService, createOKParkingService(valueLists));
+        registration.registerInstance(IValueListService, valueLists);
+    });
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(OKParkingForm))));
 
     return {

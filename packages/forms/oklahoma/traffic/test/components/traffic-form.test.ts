@@ -3,12 +3,13 @@ import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext } from "@forms/core";
+import { IValueListService } from "@forms/value-lists";
 
 import OKTrafficForm from "../../src/components/traffic-form";
 import { OKTrafficFormModel } from "../../src/models/traffic-form";
 import { IOKTrafficService } from "../../src/services";
 import { createForm } from "../fixtures/form";
-import { createService } from "../fixtures/section";
+import { createOKTrafficService, createValueLists } from "../fixtures/service";
 
 /** How many times each text box has been drawn, by its field's id. */
 const boxRenders = vi.hoisted(() => new Map<string, number>());
@@ -29,7 +30,11 @@ function mount(form: OKTrafficFormModel) {
     const controllers = new ControllerManager();
     controllers.loadForm(form);
 
-    const services = createServices(registration => registration.registerInstance(IOKTrafficService, createService()));
+    const valueLists = createValueLists();
+    const services = createServices(registration => {
+        registration.registerInstance(IOKTrafficService, createOKTrafficService(valueLists));
+        registration.registerInstance(IValueListService, valueLists);
+    });
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(OKTrafficForm))));
 
     return {

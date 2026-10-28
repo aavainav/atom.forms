@@ -28,6 +28,11 @@ from `dist/`, so rebuild (`yarn build`) to see a change there.
 
 `yarn test`, `yarn test-types`. Every component has a test file. Sections use
 [test/fixtures/section.ts](test/fixtures/section.ts): `mountSection` draws one over a real form through a real form
-controller, and `expectEveryBoxWritesItsField` fills in each box and checks it changed its own field and no other. A
+controller, and `expectEveryBoxWritesItsField` fills in each box and checks it changed its own field and no other.
+Sections are drawn over the real service with stand-in lists (`createStandInLists` in
+[test/fixtures/service.ts](test/fixtures/service.ts)): each list answers the codes 1 and 2, described by its own id, and
+`expectEveryBoxWritesItsField` takes `lists` and checks each coded box draws from the list named; every coded box must
+be named. [test/value-lists.test.ts](test/value-lists.test.ts) checks the lists themselves and which list each
+`get…Options` answers. A
 closed box (a stamped date) must be listed in `closed`; the fixture refuses to fill a disabled box, since jsdom would
 let the events through where a browser would not. The mapper is tested by a round trip over a `Required<>` fixture.

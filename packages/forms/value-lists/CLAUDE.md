@@ -68,6 +68,11 @@ The lists to emit are declared by `<data>/lists.json`, so the script carries no 
 as flat `ValueListRow` tuples (`readonly [value, description, parentValue?]`) and expanded by `toOptions` at load
 time — an option spelled out in full costs ~49 bytes to express ~20 bytes of data.
 
+## Tests
+
+[test/value-lists.test.ts](test/value-lists.test.ts) checks each national list holds what its `data/` file says, each
+code once (a model's within its make), and every model hangs off a make in the list.
+
 ## Recipes
 
 **Add a national list here**: drop the JSON in `data/`, add its entry to `data/lists.json`, run `yarn generate`, add

@@ -1,7 +1,7 @@
 import { act, createElement, ComponentType, ReactElement } from "react";
 import { expect, vi } from "vitest";
 import { ServicesContext } from "@common/react";
-import { createServices, fake, mount, settle } from "@common/testing";
+import { createServices, mount, settle, waitFor } from "@common/testing";
 import {
     useForm,
     ControllerManager,
@@ -11,7 +11,6 @@ import {
     HiddenFieldModel,
     IDefinition,
     IFormController,
-    IOptionValue,
     IPageBinding,
     ISectionBinding,
     PageDefinition,
@@ -20,21 +19,17 @@ import {
     SectionModel,
     TValueType
 } from "@forms/core";
+import { IValueListService, ValueListService } from "@forms/value-lists";
 
 import { OKTrafficFormModel } from "../../src/models/traffic-form";
-import { IOKTrafficService, OKTrafficService } from "../../src/services";
+import { IOKTrafficService } from "../../src/services";
 import { createForm } from "./form";
+import { createStandInLists, createOKTrafficService, standInDescription } from "./service";
 
 type AnyField = FieldDefinition<FieldModel<TValueType>>;
 
 // filling in a whole section re-renders it for every box, which can outlast vitest's 5s default while every package runs at once
 vi.setConfig({ testTimeout: 20_000 });
-
-/** The options a service list answers with, by the name of the method that loads it. */
-export type ServiceLists = Readonly<Record<string, ReadonlyArray<IOptionValue>>>;
-
-/** The option every coded box is offered unless a test names its own. */
-export const defaultOption: IOptionValue = { value: "1", description: "One" };
 
 /** Which page of the form a section sits on. */
 export interface ISectionPage<TPage extends PageModel> {
@@ -66,11 +61,11 @@ export async function mountSection<TPage extends PageModel, TSection extends Sec
     page: ISectionPage<TPage>,
     select: (page: TPage) => SectionDefinition<TSection>,
     component: ComponentType<{ binding: ISectionBinding<TSection> }>,
-    lists: ServiceLists = {}): Promise<IMountedSection<TSection> & { readonly container: HTMLElement }> {
+    valueLists: ValueListService = createStandInLists()): Promise<IMountedSection<TSection> & { readonly container: HTMLElement }> {
     const { controller, pageModel, pageBinding } = await load(page);
     const definition = select(pageModel);
     const binding = pageBinding.getSection(definition);
-    const container = await draw(controller, () => createElement(component, { binding }), lists);
+    const container = await draw(controller, () => createElement(component, { binding }), valueLists);
 
     return { container, ...bind(binding, getVisibleFields(definition)) };
 }
@@ -78,9 +73,10 @@ export async function mountSection<TPage extends PageModel, TSection extends Sec
 /** Mounts a page component over the first page of its kind on a freshly built form. */
 export async function mountPage<TPage extends PageModel>(
     page: ISectionPage<TPage>,
-    component: ComponentType<{ binding: IPageBinding<TPage> }>): Promise<{ readonly container: HTMLElement; readonly page: TPage }> {
+    component: ComponentType<{ binding: IPageBinding<TPage> }>,
+    valueLists: ValueListService = createStandInLists()): Promise<{ readonly container: HTMLElement; readonly page: TPage }> {
     const { controllers, controller, pageModel, pageBinding } = await load(page);
-    const container = await draw(controller, () => createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(component, { binding: pageBinding })), {});
+    const container = await draw(controller, () => createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(component, { binding: pageBinding })), valueLists);
 
     return { container, page: pageModel };
 }
@@ -102,20 +98,18 @@ export function getPageFieldIds(page: PageModel): Array<string> {
         .flatMap(definition => getVisibleFields(definition).map(field => page.get<SectionModel>(definition).get<FieldModel<TValueType>>(field).id!));
 }
 
-/** A form service answering every list it is asked for with the options named for it, or the default option. */
-export function createService(lists: ServiceLists = {}): IOKTrafficService {
-    return new Proxy(fake<OKTrafficService>(OKTrafficService), { get: (_, name) => async () => [...(lists[String(name)] ?? [defaultOption])] });
-}
-
-/** Draws the element with the form's service answering every list, rendering it again on every update as the page holding it does. */
-async function draw(controller: IFormController<OKTrafficFormModel>, render: () => ReactElement, lists: ServiceLists): Promise<HTMLElement> {
-    const service = createService(lists);
+/** Draws the element with the form's real service over the value lists given, rendering it again on every update as the page holding it does. */
+async function draw(controller: IFormController<OKTrafficFormModel>, render: () => ReactElement, valueLists: ValueListService): Promise<HTMLElement> {
+    const services = createServices(registration => {
+        registration.registerInstance(IOKTrafficService, createOKTrafficService(valueLists));
+        registration.registerInstance(IValueListService, valueLists);
+    });
     const Host = () => {
-        useForm<OKTrafficFormModel>(controller);
+        useForm(controller);
         return render();
     };
 
-    const { container } = mount(createElement(ServicesContext.Provider, { value: createServices(registration => registration.registerInstance(IOKTrafficService, service)) }, createElement(Host)));
+    const { container } = mount(createElement(ServicesContext.Provider, { value: services }, createElement(Host)));
 
     // a coded box loads its options after the first render
     await settle();
@@ -170,13 +164,26 @@ async function enter(box: HTMLElement | null, field: AnyField, code?: string): P
     } else if (box instanceof HTMLButtonElement) {
         // a coded box: open its menu and pick the option with the code, or the first
         act(() => box.click());
-        await settle();
 
-        const items = Array.from(box.closest(".f-field-select")?.querySelectorAll<HTMLElement>(".f-field-select__dropdown-item") ?? []);
-        const item = code === undefined ? items[0] : items.find(candidate => candidate.textContent?.startsWith(`${code} - `));
+        const select = box.closest(".f-field-select");
+        const find = (): HTMLElement | undefined => {
+            const items = Array.from(select?.querySelectorAll<HTMLElement>(".f-field-select__dropdown-item") ?? []);
+            return code === undefined ? items[0] : items.find(candidate => candidate.textContent?.startsWith(`${code} - `));
+        };
 
+        // a real list loads its options in a chunk of its own, after the box opens
+        await waitFor(() => !!select?.querySelector(".f-field-select__dropdown-item"), `The coded box for ${field.name} offered nothing to pick.`);
+
+        // a long list shows only its first options, so a code further down is searched for, as an officer would
+        const search = select?.querySelector<HTMLInputElement>(".f-field-select__search input");
+        if (code !== undefined && search && !find()) {
+            type(search, code);
+            await waitFor(() => !!find(), `The coded box for ${field.name} found nothing for ${code}.`);
+        }
+
+        const item = find();
         if (!item) {
-            throw new Error(`The coded box for ${field.name} offered nothing to pick.`);
+            throw new Error(`The coded box for ${field.name} offered nothing for ${code}.`);
         }
 
         act(() => item.click());
@@ -207,6 +214,8 @@ export interface IEveryBoxOptions {
     readonly closed?: ReadonlyArray<AnyField>;
     /** Fields of the section another part of the page draws; checked not to be drawn here. */
     readonly drawnElsewhere?: ReadonlyArray<AnyField>;
+    /** The list each coded box draws from; every coded box the section draws is named here. */
+    readonly lists?: ReadonlyArray<readonly [AnyField, string]>;
 }
 
 /**
@@ -234,12 +243,28 @@ export async function expectEveryBoxWritesItsField<TSection extends SectionModel
 
         const open = fields.filter(other => !closed.has(other));
         const before = new Map(open.map(other => [other, mounted.value(other)]));
+        const list = box instanceof HTMLButtonElement && box.closest(".f-field-select") ? listOf(field, options) : undefined;
         await mounted.enter(field);
 
         expect(mounted.value(field), `${field.name} takes what is entered`).not.toEqual(before.get(field));
+
+        if (list) {
+            expect(mounted.value(field), `${field.name} draws from ${list}`).toMatchObject({ description: standInDescription(list) });
+        }
 
         for (const other of open.filter(other => other !== field)) {
             expect(mounted.value(other), `entering ${field.name} leaves ${other.name} alone`).toEqual(before.get(other));
         }
     }
+}
+
+/** The list a coded box should draw from, which a test checking every box must name. */
+function listOf(field: AnyField, options: IEveryBoxOptions): string {
+    const list = options.lists?.find(([candidate]) => candidate === field)?.[1];
+
+    if (!list) {
+        throw new Error(`${field.name} is a coded box, so the test names the list it draws from.`);
+    }
+
+    return list;
 }

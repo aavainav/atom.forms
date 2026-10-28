@@ -4,18 +4,23 @@ import { createServices, mount } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { EventEmitter } from "@common/event-emitter";
 import { ISectionBinding, FieldDefinition, FieldModel, SectionDefinition, SectionModel, TValueType } from "@forms/core";
-import { standardValueLists, ValueListService } from "@forms/value-lists";
+import { standardValueLists, IValueListService, ValueListService } from "@forms/value-lists";
 
 import { RecordPageModel } from "../../src/models/record-page/record-page";
 import { IPublicContactOrWarningService, PublicContactOrWarningService } from "../../src/services";
 import { publicContactOrWarningValueLists } from "../../src/value-lists";
 import { createForm } from "./form";
 
-/** The form's own service over the real value lists, as the app builds it. */
-export function createPublicContactOrWarningService(): PublicContactOrWarningService {
+/** The real value lists: the national ones and the form's own. */
+export function createValueLists(): ValueListService {
     const valueLists = new ValueListService();
     [...standardValueLists, ...publicContactOrWarningValueLists].forEach(definition => valueLists.registerList(definition));
 
+    return valueLists;
+}
+
+/** The form's own service over the real value lists, as the app builds it. */
+export function createPublicContactOrWarningService(valueLists: IValueListService = createValueLists()): PublicContactOrWarningService {
     return new PublicContactOrWarningService(valueLists);
 }
 

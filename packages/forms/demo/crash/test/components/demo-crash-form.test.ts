@@ -3,12 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext, PageModel } from "@forms/core";
+import { IValueListService } from "@forms/value-lists";
 
 import DemoCrashForm from "../../src/components/demo-crash-form";
 import { DemoCrashFormModel } from "../../src/models/demo-crash-form";
 import { IDemoCrashService } from "../../src/services";
 import { createForm } from "../fixtures/form";
-import { createService, getPageFieldIds } from "../fixtures/section";
+import { getPageFieldIds } from "../fixtures/section";
+import { createDemoCrashService, createValueLists } from "../fixtures/service";
 
 /** How many times each text box has been drawn, by its field's name. */
 const boxRenders = vi.hoisted(() => new Map<string, number>());
@@ -29,7 +31,12 @@ async function mount() {
     const controllers = new ControllerManager();
     controllers.loadForm(await createForm());
 
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: createServices(registration => registration.registerInstance(IDemoCrashService, createService())) }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(DemoCrashForm, {}))));
+    const valueLists = createValueLists();
+    const services = createServices(registration => {
+        registration.registerInstance(IDemoCrashService, createDemoCrashService(valueLists));
+        registration.registerInstance(IValueListService, valueLists);
+    });
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(DemoCrashForm, {}))));
     await settle();
 
     return {
