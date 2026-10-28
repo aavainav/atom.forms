@@ -34,7 +34,7 @@ export const chargeFields = defineFields(chargeSection, {
 });
 
 /** Returns the form with the title on its first page set, which is what issuing does as it is made. */
-function setTitle(form: WorkflowForm, value: string): WorkflowForm {
+function setTitle<TForm extends FormModel<any>>(form: TForm, value: string): TForm {
     const collection = form.get<PageCollection>(recordPage);
     const page = collection.getFirstPage<WorkflowPage>();
     const section = page.get<HeaderSection>(headerSection);
@@ -52,7 +52,7 @@ export const testWorkflow: IWorkflow = defineWorkflow({
     },
     transitions: {
         approve: { from: ["inReview"], guards: ["noOpenComments"], icon: "check2-circle", mode: "reviewable", title: "Approve", to: "approved" },
-        issue: { effect: form => setTitle(form as WorkflowForm, "Issued"), from: ["draft"], icon: "check2-circle", mode: "editable", title: "Issue", to: "issued" },
+        issue: { effect: form => setTitle(form, "Issued"), from: ["draft"], icon: "check2-circle", mode: "editable", title: "Issue", to: "issued" },
         reject: { from: ["inReview"], guards: ["hasOpenComments"], icon: "x-circle", mode: "reviewable", title: "Reject", to: "rejected" },
         submit: { from: ["draft", "rejected"], guards: ["noOpenComments"], icon: "send", mode: "editable", title: "Submit", to: "inReview" }
     },

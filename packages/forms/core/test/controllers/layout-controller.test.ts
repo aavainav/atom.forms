@@ -16,6 +16,7 @@ import { StringFieldModel } from "../../src/models/string-field";
 import { addCitationPage, chargeFields, chargeSection, createTestForm, setFieldValue, violatorFields, violatorSection, TestCitationPage } from "../fixtures/citation-form";
 import { createLinkedForm, personPage, unitPage } from "../fixtures/linked-form";
 import { createRowsForm, rowFields, rowsDefinition, setRowValue } from "../fixtures/rows-form";
+import { listStep, sectionStep } from "../fixtures/wizard-steps";
 
 /** A page that doesn't repeat: a section of nothing but a hidden link, then two an officer fills. */
 class LinkOnlyTestForm extends FormModel<any> { }
@@ -48,7 +49,7 @@ async function setup(form?: FormModel<any>, order?: (pageIds: Array<string>) => 
 /** The steps, as the list step the form's only repeating page makes, then the review. */
 function onlyList(steps: ReadonlyArray<WizardStep>): IWizardListStep {
     expect(steps.map(step => step.kind)).toEqual(["list", "review"]);
-    return steps[0] as IWizardListStep;
+    return listStep(steps[0]);
 }
 
 describe("LayoutController", () => {
@@ -86,16 +87,16 @@ describe("LayoutController", () => {
             const [first, second] = manager.getFormController().form.getPages();
 
             expect(steps.map(step => [step.kind, step.title])).toEqual([["section", "Violator"], ["list", "Charge"], ["review", "Review"]]);
-            expect((steps[0] as IWizardSectionStep).pageId).toBe(first.id);
+            expect(sectionStep(steps[0]).pageId).toBe(first.id);
 
-            const list = steps[1] as IWizardListStep;
+            const list = listStep(steps[1]);
             expect(list.instances.map(instance => instance.pageId)).toEqual([first.id, second.id]);
             expect(list.instances[1].steps.map(step => [step.pageId, step.title])).toEqual([[second.id, "Charge"]]);
         });
 
         it("name a list and its entries by the one section that differs, and a pair by its pages", async () => {
             const { layout } = await setup(await addCitationPage(await createTestForm()));
-            const list = layout.getSteps()[1] as IWizardListStep;
+            const list = listStep(layout.getSteps()[1]);
 
             expect(list.instances.map(instance => instance.title)).toEqual(["Charge 1", "Charge 2"]);
         });
@@ -191,7 +192,7 @@ describe("LayoutController", () => {
             const { layout } = await setup(form);
 
             // the violator is shared, so its step comes first and the list second
-            expect((layout.getSteps()[1] as IWizardListStep).instances.map(instance => [instance.pageId, instance.summary])).toEqual([[first.id, "4-5-10 - Speeding"], [second.id, undefined]]);
+            expect(listStep(layout.getSteps()[1]).instances.map(instance => [instance.pageId, instance.summary])).toEqual([[first.id, "4-5-10 - Speeding"], [second.id, undefined]]);
         });
     });
 
@@ -531,7 +532,7 @@ describe("LayoutController", () => {
             const { layout, reported } = await watched(form);
             layout.setLayout("wizard");
             const listIndex = layout.getSteps().findIndex(step => step.kind === "list");
-            const list = layout.getSteps()[listIndex] as IWizardListStep;
+            const list = listStep(layout.getSteps()[listIndex]);
             layout.goToStep(listIndex);
             reported.length = 0;
 

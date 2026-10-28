@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { citationWorkflow, ILayoutController, INavigationController, ControllerManager, FormModel, IActor, IWizardListStep, RuleIssueCollection } from "@forms/core";
+import { citationWorkflow, IActor, ILayoutController, INavigationController, IWizardListStep, ControllerManager, FormModel, RuleIssueCollection, WizardStep } from "@forms/core";
 import { WorkflowService } from "@forms/workflow";
 
 import { DemoCitationFormModel } from "../../src/models/demo-citation-form";
@@ -7,6 +7,15 @@ import { DemoCitationFormSchema } from "../../src/models/demo-citation-schema";
 import { createForm } from "../fixtures/form";
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };
+
+/** The step, as the list step the test knows it to be; fails the test when it is any other kind. */
+function listStep(step: WizardStep | undefined): IWizardListStep {
+    if (step?.kind !== "list") {
+        throw new Error(`Expected a list step, but found ${step ? `a ${step.kind} step` : "no step"}.`);
+    }
+
+    return step;
+}
 
 describe("DemoCitationFormModel", () => {
     afterEach(() => {
@@ -64,7 +73,7 @@ describe("DemoCitationFormModel", () => {
         const steps = controllers.getController<ILayoutController>(ILayoutController).getSteps();
 
         expect(steps.map(step => [step.kind, step.title])).toEqual([["section", "Violator"], ["section", "Vehicle"], ["list", "Violation"], ["section", "Officer"], ["section", "Court"], ["review", "Review"]]);
-        expect((steps[2] as IWizardListStep).instances.map(instance => instance.title)).toEqual(["Violation 1"]);
+        expect(listStep(steps[2]).instances.map(instance => instance.title)).toEqual(["Violation 1"]);
     });
 
     describe("its workflow", () => {
