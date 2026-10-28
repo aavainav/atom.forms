@@ -1,35 +1,29 @@
 import { describe, expect, it } from "vitest";
 
 import ViolationSection from "../../../src/components/front-page/violation-section";
-import { getInput, mountFrontSection, type } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, frontPage, mountSection } from "../../fixtures/section";
+
+const mount = () => mountSection(frontPage, page => page.violationSection, ViolationSection);
 
 describe("ViolationSection", () => {
-    it("draws a box for every field but the court appearance answer, which is not wired up yet", async () => {
-        const { section } = await mountFrontSection(page => page.violationSection, ViolationSection);
+    /** The form stamps the date of violation and closes its box. */
+    it("draws a box for each of its fields, each writing to its own field, but not the court appearance answer, which is not wired up yet", async () => {
+        const mounted = await mount();
+        const section = mounted.section();
 
-        [
-            section.getSectionNumber(), section.getDescription(), section.getDateOfViolation(), section.getTimeOfViolation(),
-            section.getSpeed(), section.getSpeedLimit(), section.getScPoints(), section.getBloodAlcoholLevel()
-        ].forEach(field => expect(() => getInput(field.id)).not.toThrow());
-
-        expect(document.getElementById(section.getCourtAppearanceRequiredYes().id!)).toBeNull();
-    });
-
-    it("writes what is typed back to its own field", async () => {
-        const { section, setValue } = await mountFrontSection(page => page.violationSection, ViolationSection);
-
-        type(getInput(section.getBloodAlcoholLevel().id), "0.08");
-
-        expect(setValue).toHaveBeenCalledWith(section.bloodAlcoholLevel, "0.08");
+        await expectEveryBoxWritesItsField(mounted, {
+            closed: [section.dateOfViolation],
+            notDrawn: [section.courtAppearanceRequiredYes, section.courtAppearanceRequiredNo]
+        });
     });
 
     it("writes the speeds back as numbers", async () => {
-        const { section, setValue } = await mountFrontSection(page => page.violationSection, ViolationSection);
+        const mounted = await mount();
+        const { speed, speedLimit } = mounted.section();
 
-        type(getInput(section.getSpeed().id), "70");
-        type(getInput(section.getSpeedLimit().id), "55");
+        await mounted.type(speed, "70");
+        await mounted.type(speedLimit, "55");
 
-        expect(setValue).toHaveBeenCalledWith(section.speed, 70);
-        expect(setValue).toHaveBeenCalledWith(section.speedLimit, 55);
+        expect([mounted.value(speed), mounted.value(speedLimit)]).toEqual([70, 55]);
     });
 });

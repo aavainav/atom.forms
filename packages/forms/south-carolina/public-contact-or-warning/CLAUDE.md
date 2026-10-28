@@ -22,7 +22,12 @@ record-page  9 sections: agency, person, route, stop, vehicle, officer,
 11 section components for 9 sections — `person-race-section.tsx` and `latitude-longitude-section.tsx` both bind to
 the **person** section, splitting it visually to match the printed form. Every box is drawn with the core field
 wrappers (`FTextField`, `FNumberField`, `FSelectField`, `FCheckboxField`) at pixel widths. Component tests live in
-`test/components/record-page/`, one per section, mounted with `test/fixtures/mount.ts` over the form's real service and lists.
+`test/components/record-page/`, one per section. [test/fixtures/section.ts](test/fixtures/section.ts)'s `mountSection`
+draws one over a real form through a real form controller and the real service, over stand-in lists (`createStandInLists`
+in [test/fixtures/service.ts](test/fixtures/service.ts): each list answers the codes 1 and 2, described by its own id).
+`expectEveryBoxWritesItsField` fills in each box and checks it changed its own field and no other; every coded box is
+named in `lists` with the list it draws from, the person section's other parts go in `drawnElsewhere` (it is drawn in
+three), and a set of radios answering one question in `oneOf`.
 [test/value-lists.test.ts](test/value-lists.test.ts) checks each list has codes, each once, the two generated ones against
 their `data/` files, and which list each `get…Options` answers.
 

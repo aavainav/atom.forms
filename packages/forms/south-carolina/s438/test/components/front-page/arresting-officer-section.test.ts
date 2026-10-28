@@ -1,31 +1,23 @@
 import { describe, expect, it } from "vitest";
 
 import ArrestingOfficerSection from "../../../src/components/front-page/arresting-officer-section";
-import { getFieldIds, getInput, mountFrontSection, type } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, frontPage, mountSection } from "../../fixtures/section";
+
+const mount = () => mountSection(frontPage, page => page.arrestingOfficerSection, ArrestingOfficerSection);
 
 describe("ArrestingOfficerSection", () => {
-    it("draws a box for every field in the section", async () => {
-        const { definition, section } = await mountFrontSection(page => page.arrestingOfficerSection, ArrestingOfficerSection);
-
-        getFieldIds(section, definition).forEach(id => expect(() => getInput(id)).not.toThrow());
-    });
-
-    it("writes what is typed back to its own field", async () => {
-        const { section, setValue } = await mountFrontSection(page => page.arrestingOfficerSection, ArrestingOfficerSection);
-
-        type(getInput(section.getSccjaOfficerNumber().id), "1234-5678");
-
-        expect(setValue).toHaveBeenCalledWith(section.sccjaOfficerNumber, "1234-5678");
+    it("draws a box for each of its fields, each writing to its own field", async () => {
+        await expectEveryBoxWritesItsField(await mount());
     });
 
     it("takes the SCCJA number as eight digits, writing its dash in and refusing letters", async () => {
-        const { section, setValue } = await mountFrontSection(page => page.arrestingOfficerSection, ArrestingOfficerSection);
-        const input = getInput(section.getSccjaOfficerNumber().id);
+        const mounted = await mount();
+        const { sccjaOfficerNumber } = mounted.section();
 
-        type(input, "12345678");
-        expect(setValue).toHaveBeenLastCalledWith(section.sccjaOfficerNumber, "1234-5678");
+        await mounted.type(sccjaOfficerNumber, "12345678");
+        expect(mounted.value(sccjaOfficerNumber)).toBe("1234-5678");
 
-        type(input, "1234-567A");
-        expect(input.value).toBe("1234-5678");
+        await mounted.type(sccjaOfficerNumber, "1234-567A");
+        expect(mounted.box(sccjaOfficerNumber)).toHaveProperty("value", "1234-5678");
     });
 });

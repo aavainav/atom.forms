@@ -1,20 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import FooterSection from "../../../src/components/front-page/footer-section";
-import { getInput, mountFrontSection, type } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, frontPage, mountSection } from "../../fixtures/section";
+
+const mount = () => mountSection(frontPage, page => page.footerSection, FooterSection);
 
 describe("FooterSection", () => {
     it("prints the summons notice", async () => {
-        await mountFrontSection(page => page.footerSection, FooterSection);
+        const { container } = await mount();
 
-        expect(document.body.textContent).toContain("Present this summons to the trial court shown above");
+        expect(container.textContent).toContain("Present this summons to the trial court shown above");
     });
 
-    it("writes the ticket number back to its own field", async () => {
-        const { section, setValue } = await mountFrontSection(page => page.footerSection, FooterSection);
-
-        type(getInput(section.getTicketNumber().id), "20260000012345");
-
-        expect(setValue).toHaveBeenCalledWith(section.ticketNumber, "20260000012345");
+    it("draws the ticket number, writing to its own field", async () => {
+        await expectEveryBoxWritesItsField(await mount());
     });
 });

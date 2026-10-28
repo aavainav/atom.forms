@@ -1,34 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import TrialHeaderSection from "../../../src/components/trial-page/header-section";
-import { click, getFieldIds, getInput, mountTrialSection, type } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, mountSection, trialPage } from "../../fixtures/section";
+
+const mount = () => mountSection(trialPage, page => page.headerSection, TrialHeaderSection);
 
 describe("TrialHeaderSection", () => {
-    it("draws a box for every field in the section", async () => {
-        const { definition, section } = await mountTrialSection(page => page.headerSection, TrialHeaderSection);
-
-        getFieldIds(section, definition).forEach(id => expect(() => getInput(id)).not.toThrow());
+    it("draws the void answer and the notes, each writing to its own field", async () => {
+        await expectEveryBoxWritesItsField(await mount());
     });
 
     it("prints the ticket's title", async () => {
-        await mountTrialSection(page => page.headerSection, TrialHeaderSection);
+        const { container } = await mount();
 
-        expect(document.body.textContent).toContain("UNIFORM TRAFFIC TICKET");
-    });
-
-    it("writes the void answer back to its own field", async () => {
-        const { section, setValue } = await mountTrialSection(page => page.headerSection, TrialHeaderSection);
-
-        click(getInput(section.getVoid().id));
-
-        expect(setValue).toHaveBeenCalledWith(section.void, true);
-    });
-
-    it("writes the notes back to their own field", async () => {
-        const { section, setValue } = await mountTrialSection(page => page.headerSection, TrialHeaderSection);
-
-        type(getInput(section.getNotes().id), "Continued");
-
-        expect(setValue).toHaveBeenCalledWith(section.notes, "Continued");
+        expect(container.textContent).toContain("UNIFORM TRAFFIC TICKET");
     });
 });

@@ -9,7 +9,7 @@ import { FrontPageModel } from "../../src/models/front-page/front-page";
 import { S438FormModel } from "../../src/models/s438-form";
 import { IS438CitationService, S438CitationService } from "../../src/services";
 import { createForm, createTrialForm } from "../fixtures/form";
-import { getFieldIds } from "../fixtures/mount";
+import { getFieldIds } from "../fixtures/section";
 
 /** How many times each text box has been drawn, by its field's name. */
 const boxRenders = vi.hoisted(() => new Map<string, number>());

@@ -1,21 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import TrialFooterSection from "../../../src/components/trial-page/footer-section";
-import { getInput, mountTrialSection, type } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, mountSection, trialPage } from "../../fixtures/section";
+
+const mount = () => mountSection(trialPage, page => page.footerSection, TrialFooterSection);
 
 describe("TrialFooterSection", () => {
     it("says which copy of the ticket this is", async () => {
-        await mountTrialSection(page => page.footerSection, TrialFooterSection);
+        const { container } = await mount();
 
-        expect(document.body.textContent).toContain("Electronic Copy - Trial");
-        expect(document.body.textContent).toContain("Officer / Driver's Record");
+        expect(container.textContent).toContain("Electronic Copy - Trial");
+        expect(container.textContent).toContain("Officer / Driver's Record");
     });
 
-    it("writes the ticket number back to its own field", async () => {
-        const { section, setValue } = await mountTrialSection(page => page.footerSection, TrialFooterSection);
-
-        type(getInput(section.getTicketNumber().id), "20260000005678");
-
-        expect(setValue).toHaveBeenCalledWith(section.ticketNumber, "20260000005678");
+    it("draws the ticket number, writing to its own field", async () => {
+        await expectEveryBoxWritesItsField(await mount());
     });
 });

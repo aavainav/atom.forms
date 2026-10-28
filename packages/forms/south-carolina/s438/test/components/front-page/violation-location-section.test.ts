@@ -1,20 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, it } from "vitest";
 
 import ViolationLocationSection from "../../../src/components/front-page/violation-location-section";
-import { getFieldIds, getInput, mountFrontSection, type } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, frontPage, mountSection } from "../../fixtures/section";
 
 describe("ViolationLocationSection", () => {
-    it("draws a box for every field in the section", async () => {
-        const { definition, section } = await mountFrontSection(page => page.violationLocationSection, ViolationLocationSection);
-
-        getFieldIds(section, definition).forEach(id => expect(() => getInput(id)).not.toThrow());
-    });
-
-    it("writes what is typed back to its own field", async () => {
-        const { section, setValue } = await mountFrontSection(page => page.violationLocationSection, ViolationLocationSection);
-
-        type(getInput(section.getLatitude().id), "34.00071");
-
-        expect(setValue).toHaveBeenCalledWith(section.violationLocationLatitude, "34.00071");
+    it("draws a box for each of its fields, each writing to its own field", async () => {
+        await expectEveryBoxWritesItsField(await mountSection(frontPage, page => page.violationLocationSection, ViolationLocationSection));
     });
 });

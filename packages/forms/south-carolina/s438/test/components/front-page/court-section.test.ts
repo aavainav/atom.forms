@@ -1,39 +1,32 @@
 import { describe, expect, it } from "vitest";
 
 import CourtSection from "../../../src/components/front-page/court-section";
-import { getFieldIds, getInput, mountFrontSection, type } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, frontPage, mountSection } from "../../fixtures/section";
+
+const mount = () => mountSection(frontPage, page => page.courtSection, CourtSection);
 
 describe("CourtSection", () => {
-    it("draws a box for every field in the section", async () => {
-        const { definition, section } = await mountFrontSection(page => page.courtSection, CourtSection);
-
-        getFieldIds(section, definition).forEach(id => expect(() => getInput(id)).not.toThrow());
-    });
-
-    it("writes what is typed back to its own field", async () => {
-        const { section, setValue } = await mountFrontSection(page => page.courtSection, CourtSection);
-
-        type(getInput(section.getTimeOfTrial().id), "0900");
-
-        expect(setValue).toHaveBeenCalledWith(section.timeOfTrial, "0900");
+    it("draws a box for each of its fields, each writing to its own field", async () => {
+        await expectEveryBoxWritesItsField(await mount());
     });
 
     it("fills the date of trial as mm/dd/yyyy as it is typed", async () => {
-        const { section, setValue } = await mountFrontSection(page => page.courtSection, CourtSection);
+        const mounted = await mount();
+        const { dateOfTrial } = mounted.section();
 
-        type(getInput(section.getDateOfTrial().id), "11152026");
+        await mounted.type(dateOfTrial, "11152026");
 
-        expect(setValue).toHaveBeenCalledWith(section.dateOfTrial, "11/15/2026");
+        expect(mounted.value(dateOfTrial)).toBe("11/15/2026");
     });
 
     it("takes a time of trial as four digits, refusing a fifth", async () => {
-        const { section, setValue } = await mountFrontSection(page => page.courtSection, CourtSection);
-        const input = getInput(section.getTimeOfTrial().id);
+        const mounted = await mount();
+        const { timeOfTrial } = mounted.section();
 
-        type(input, "0900");
-        type(input, "09001");
+        await mounted.type(timeOfTrial, "0900");
+        await mounted.type(timeOfTrial, "09001");
 
-        expect(input.value).toBe("0900");
-        expect(setValue).not.toHaveBeenCalledWith(section.timeOfTrial, "09001");
+        expect(mounted.box(timeOfTrial)).toHaveProperty("value", "0900");
+        expect(mounted.value(timeOfTrial)).toBe("0900");
     });
 });

@@ -14,6 +14,16 @@ function editorOf(vendor: string, title: string, save: () => Promise<IExternalCo
     return { kind: "diagram", title, vendor, session, mount: vi.fn(async () => session) };
 }
 
+/** Calls a callback the modal handed its content, as the content does, failing if the modal was opened without it. */
+function callContent(options: IModalOptions, name: string, value: IExternalEditor | IExternalEditorSession): void {
+    const callback = options.contentProps?.[name];
+    if (typeof callback !== "function") {
+        throw new Error(`The modal was opened without ${name}.`);
+    }
+
+    callback(value);
+}
+
 /** The service over the real modal and notification services, keeping each modal's options to act on as the officer would. */
 function create() {
     const shown: Array<IModalOptions> = [];
@@ -28,9 +38,9 @@ function create() {
     const act = async (index: number, title: string): Promise<boolean> => (await shown[index].actions!.find(action => action.title === title)!.invoke()).result;
 
     /** Hands the editor modal its mounted session, as the surface does once the vendor is ready. */
-    const ready = (index: number, session: IExternalEditorSession): void => (shown[index].contentProps!.onReady as (session: IExternalEditorSession) => void)(session);
+    const ready = (index: number, session: IExternalEditorSession): void => callContent(shown[index], "onReady", session);
     /** Picks an editor in the picker modal. */
-    const pick = (index: number, editor: IExternalEditor): void => (shown[index].contentProps!.onChange as (editor: IExternalEditor) => void)(editor);
+    const pick = (index: number, editor: IExternalEditor): void => callContent(shown[index], "onChange", editor);
 
     return { act, pick, ready, service, shown, showNotification };
 }

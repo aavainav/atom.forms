@@ -1,45 +1,46 @@
 import { describe, expect, it } from "vitest";
 
 import TrialViolationSection from "../../../src/components/trial-page/violation-section";
-import { click, getFieldIds, getInput, mountTrialSection, type } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, mountSection, trialPage } from "../../fixtures/section";
+
+const mount = () => mountSection(trialPage, page => page.violationSection, TrialViolationSection);
 
 describe("TrialViolationSection", () => {
-    it("draws a box for every field in the section, the court appearance answer included", async () => {
-        const { definition, section } = await mountTrialSection(page => page.violationSection, TrialViolationSection);
+    /** The form stamps the date of violation and closes its box. */
+    it("draws a box for each of its fields, the court appearance answer included, each writing to its own field", async () => {
+        const mounted = await mount();
+        const section = mounted.section();
 
-        getFieldIds(section, definition).forEach(id => expect(() => getInput(id)).not.toThrow());
-    });
-
-    it("writes what is typed back to its own field", async () => {
-        const { section, setValue } = await mountTrialSection(page => page.violationSection, TrialViolationSection);
-
-        type(getInput(section.getSectionNumber().id), "56-5-1520");
-
-        expect(setValue).toHaveBeenCalledWith(section.sectionNumber, "56-5-1520");
+        await expectEveryBoxWritesItsField(mounted, {
+            closed: [section.dateOfViolation],
+            oneOf: [[section.courtAppearanceRequiredYes, section.courtAppearanceRequiredNo]]
+        });
     });
 
     it("writes the points back as a number", async () => {
-        const { section, setValue } = await mountTrialSection(page => page.violationSection, TrialViolationSection);
+        const mounted = await mount();
+        const { scPoints } = mounted.section();
 
-        type(getInput(section.getScPoints().id), "3");
+        await mounted.type(scPoints, "3");
 
-        expect(setValue).toHaveBeenCalledWith(section.scPoints, 3);
+        expect(mounted.value(scPoints)).toBe(3);
     });
 
     it("draws the court appearance answers as radios", async () => {
-        const { section } = await mountTrialSection(page => page.violationSection, TrialViolationSection);
+        const mounted = await mount();
+        const { courtAppearanceRequiredNo, courtAppearanceRequiredYes } = mounted.section();
 
-        expect(getInput(section.getCourtAppearanceRequiredYes().id).type).toBe("radio");
-        expect(getInput(section.getCourtAppearanceRequiredNo().id).type).toBe("radio");
+        expect(mounted.box(courtAppearanceRequiredYes)).toHaveProperty("type", "radio");
+        expect(mounted.box(courtAppearanceRequiredNo)).toHaveProperty("type", "radio");
     });
 
-    it("answers the court appearance with the box picked, clearing the other in the same update", async () => {
-        const { section, update } = await mountTrialSection(page => page.violationSection, TrialViolationSection);
+    it("answers the court appearance with the box picked, clearing the other", async () => {
+        const mounted = await mount();
+        const { courtAppearanceRequiredNo, courtAppearanceRequiredYes } = mounted.section();
 
-        click(getInput(section.getCourtAppearanceRequiredNo().id));
-        const answered = update.mock.calls[0][0].update(section.selectCourtAppearanceRequired(section.courtAppearanceRequiredYes));
+        await mounted.enter(courtAppearanceRequiredYes);
+        await mounted.enter(courtAppearanceRequiredNo);
 
-        expect(answered.getCourtAppearanceRequiredNo().getValue()).toBe(true);
-        expect(answered.getCourtAppearanceRequiredYes().getValue()).toBe(false);
+        expect([mounted.value(courtAppearanceRequiredYes), mounted.value(courtAppearanceRequiredNo)]).toEqual([false, true]);
     });
 });

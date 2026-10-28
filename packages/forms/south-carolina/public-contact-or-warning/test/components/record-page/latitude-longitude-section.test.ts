@@ -1,20 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { describe, it } from "vitest";
 
 import { LatitudeLongitudeSection } from "../../../src/components/record-page/latitude-longitude-section";
-import { getInput, mountRecordSection, type } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, mountSection, recordPage } from "../../fixtures/section";
 
 describe("LatitudeLongitudeSection", () => {
-    it("draws the latitude and longitude", async () => {
-        const { section } = await mountRecordSection(page => page.personSection, LatitudeLongitudeSection);
+    it("draws the latitude and longitude, each writing to its own field, and leaves the rest of the person to its own sections", async () => {
+        const mounted = await mountSection(recordPage, page => page.personSection, LatitudeLongitudeSection);
+        const section = mounted.section();
 
-        [section.getLatitude(), section.getLongitude()].forEach(field => expect(() => getInput(field.id)).not.toThrow());
-    });
-
-    it("writes what is typed back to its own field", async () => {
-        const { section, setValue } = await mountRecordSection(page => page.personSection, LatitudeLongitudeSection);
-
-        type(getInput(section.getLongitude().id), "-80.9");
-
-        expect(setValue).toHaveBeenCalledWith(section.longitude, "-80.9");
+        await expectEveryBoxWritesItsField(mounted, {
+            drawnElsewhere: [section.firstName, section.middleInitial, section.lastName, section.licensedState, section.driverLicenseNumber, section.race, section.gender, section.dateOfBirth]
+        });
     });
 });

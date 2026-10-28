@@ -149,6 +149,16 @@ the selector. It matches on the **violation section number**, which is where thi
 violation carrying no statute of its own was written under its code. `applyViolationDropzone` and `applyTrialViolationDropzone` lock the same boxes,
 so a dragged violation is on the citation exactly as a chosen one is.
 
+## Tests
+
+`yarn test`, `yarn test-types`. Every component has a test file. Sections use
+[test/fixtures/section.ts](test/fixtures/section.ts): `mountSection(frontPage | trialPage, ...)` draws one over a real
+form through a real form controller (the trial page on a trial citation, since a court citation has none), and
+`expectEveryBoxWritesItsField` fills in each box and checks it changed its own field and no other. The stamped date of
+violation goes in `closed`, a Yes/No radio pair in `oneOf`, and a field the section declares but does not draw yet (the
+front page's race, sex, vehicle types and court appearance) in `notDrawn`. `mounted.type(field, text)` types exactly
+what it is given, for the masks.
+
 ## Recipes
 
 **Add a field**: `defineFields` block in the schema → `IS438FormSchema` interface → the section model

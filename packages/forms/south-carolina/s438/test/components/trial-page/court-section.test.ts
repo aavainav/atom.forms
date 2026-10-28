@@ -1,20 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, it } from "vitest";
 
 import TrialCourtSection from "../../../src/components/trial-page/court-section";
-import { getFieldIds, getInput, mountTrialSection, type } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, mountSection, trialPage } from "../../fixtures/section";
 
 describe("TrialCourtSection", () => {
-    it("draws a box for every field in the section", async () => {
-        const { definition, section } = await mountTrialSection(page => page.courtSection, TrialCourtSection);
-
-        getFieldIds(section, definition).forEach(id => expect(() => getInput(id)).not.toThrow());
-    });
-
-    it("writes what is typed back to its own field", async () => {
-        const { section, setValue } = await mountTrialSection(page => page.courtSection, TrialCourtSection);
-
-        type(getInput(section.getDateOfTrial().id), "03/09/2026");
-
-        expect(setValue).toHaveBeenCalledWith(section.dateOfTrial, "03/09/2026");
+    it("draws a box for each of its fields, each writing to its own field", async () => {
+        await expectEveryBoxWritesItsField(await mountSection(trialPage, page => page.courtSection, TrialCourtSection));
     });
 });

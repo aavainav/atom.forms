@@ -1,69 +1,63 @@
 import { describe, expect, it } from "vitest";
 
 import ViolatorSection from "../../../src/components/front-page/violator-section";
-import { click, getInput, mountFrontSection, type } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, frontPage, mountSection } from "../../fixtures/section";
+
+const mount = () => mountSection(frontPage, page => page.violatorSection, ViolatorSection);
 
 describe("ViolatorSection", () => {
-    it("draws a box for every field but race and sex, which are not wired up yet", async () => {
-        const { section } = await mountFrontSection(page => page.violatorSection, ViolatorSection);
+    it("draws a box for each of its fields, each writing to its own field, but not race and sex, which are not wired up yet", async () => {
+        const mounted = await mount();
+        const section = mounted.section();
 
-        [
-            section.getFirstName(), section.getMiddleName(), section.getLastName(), section.getStreetAddress(), section.getCity(),
-            section.getState(), section.getZipCode(), section.getDriverLicenseState(), section.getDriverLicenseNumber(),
-            section.getDriverLicenseClass(), section.getCommercialDriverLicenseYes(), section.getCommercialDriverLicenseNo(),
-            section.getDateOfBirth(), section.getHeight(), section.getWeight(), section.getHairColor(), section.getEyeColor()
-        ].forEach(field => expect(() => getInput(field.id)).not.toThrow());
-
-        expect(document.getElementById(section.getRace().id!)).toBeNull();
-        expect(document.getElementById(section.getSex().id!)).toBeNull();
-    });
-
-    it("writes what is typed back to its own field", async () => {
-        const { section, setValue } = await mountFrontSection(page => page.violatorSection, ViolatorSection);
-
-        type(getInput(section.getLastName().id), "Whitfield");
-
-        expect(setValue).toHaveBeenCalledWith(section.lastName, "Whitfield");
+        await expectEveryBoxWritesItsField(mounted, {
+            notDrawn: [section.race, section.sex],
+            oneOf: [[section.commercialDriverLicenseYes, section.commercialDriverLicenseNo]]
+        });
     });
 
     it("fills the date of birth as mm/dd/yyyy as it is typed", async () => {
-        const { section, setValue } = await mountFrontSection(page => page.violatorSection, ViolatorSection);
+        const mounted = await mount();
+        const { dateOfBirth } = mounted.section();
 
-        type(getInput(section.getDateOfBirth().id), "04121988");
+        await mounted.type(dateOfBirth, "04121988");
 
-        expect(setValue).toHaveBeenCalledWith(section.dateOfBirth, "04/12/1988");
+        expect(mounted.value(dateOfBirth)).toBe("04/12/1988");
     });
 
     it("takes a ZIP+4 with its dash written in", async () => {
-        const { section, setValue } = await mountFrontSection(page => page.violatorSection, ViolatorSection);
+        const mounted = await mount();
+        const { zipCode } = mounted.section();
 
-        type(getInput(section.getZipCode().id), "292011234");
+        await mounted.type(zipCode, "292011234");
 
-        expect(setValue).toHaveBeenCalledWith(section.zipCode, "29201-1234");
+        expect(mounted.value(zipCode)).toBe("29201-1234");
     });
 
     it("writes the weight back as a number", async () => {
-        const { section, setValue } = await mountFrontSection(page => page.violatorSection, ViolatorSection);
+        const mounted = await mount();
+        const { weight } = mounted.section();
 
-        type(getInput(section.getWeight().id), "185");
+        await mounted.type(weight, "185");
 
-        expect(setValue).toHaveBeenCalledWith(section.weight, 185);
+        expect(mounted.value(weight)).toBe(185);
     });
 
     it("draws the CDL answers as radios", async () => {
-        const { section } = await mountFrontSection(page => page.violatorSection, ViolatorSection);
+        const mounted = await mount();
+        const { commercialDriverLicenseNo, commercialDriverLicenseYes } = mounted.section();
 
-        expect(getInput(section.getCommercialDriverLicenseYes().id).type).toBe("radio");
-        expect(getInput(section.getCommercialDriverLicenseNo().id).type).toBe("radio");
+        expect(mounted.box(commercialDriverLicenseYes)).toHaveProperty("type", "radio");
+        expect(mounted.box(commercialDriverLicenseNo)).toHaveProperty("type", "radio");
     });
 
-    it("answers CDL with the box picked, clearing the other in the same update", async () => {
-        const { section, update } = await mountFrontSection(page => page.violatorSection, ViolatorSection);
+    it("answers CDL with the box picked, clearing the other", async () => {
+        const mounted = await mount();
+        const { commercialDriverLicenseNo, commercialDriverLicenseYes } = mounted.section();
 
-        click(getInput(section.getCommercialDriverLicenseNo().id));
-        const answered = update.mock.calls[0][0].update(section.selectCommercialDriverLicense(section.commercialDriverLicenseYes));
+        await mounted.enter(commercialDriverLicenseYes);
+        await mounted.enter(commercialDriverLicenseNo);
 
-        expect(answered.getCommercialDriverLicenseNo().getValue()).toBe(true);
-        expect(answered.getCommercialDriverLicenseYes().getValue()).toBe(false);
+        expect([mounted.value(commercialDriverLicenseYes), mounted.value(commercialDriverLicenseNo)]).toEqual([false, true]);
     });
 });

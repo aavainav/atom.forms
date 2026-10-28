@@ -1,39 +1,37 @@
 import { describe, expect, it } from "vitest";
 
 import { PrimaryReasonSection } from "../../../src/components/record-page/primary-reason-section";
-import { PrimaryReasonSectionModel } from "../../../src/models/record-page/primary-reason-section";
-import { click, getFieldIds, getInput, mountRecordSection, type } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, mountSection, recordPage } from "../../fixtures/section";
 
-const withOther = (section: PrimaryReasonSectionModel): PrimaryReasonSectionModel => section.selectReason(section.other);
+const mount = () => mountSection(recordPage, page => page.primaryReasonSection, PrimaryReasonSection);
 
 describe("PrimaryReasonSection", () => {
-    it("draws a box for every field the section declares", async () => {
-        const { definition, section } = await mountRecordSection(page => page.primaryReasonSection, PrimaryReasonSection);
+    it("draws a box for each of its fields, each writing to its own field, the reasons answering one question", async () => {
+        const mounted = await mount();
+        const { otherSpecify } = mounted.section();
 
-        getFieldIds(section, definition).forEach(id => expect(() => getInput(id)).not.toThrow());
+        await expectEveryBoxWritesItsField(mounted, { oneOf: [mounted.fields.filter(field => field !== otherSpecify)] });
     });
 
     it("selects only the reason that is clicked", async () => {
-        const { section, applyLastUpdate } = await mountRecordSection(page => page.primaryReasonSection, PrimaryReasonSection, withOther);
+        const mounted = await mount();
+        const { bolo, other } = mounted.section();
 
-        click(getInput(section.getBolo().id));
-        const updated = applyLastUpdate();
+        await mounted.enter(other);
+        await mounted.enter(bolo);
 
-        expect(updated.getBolo().getValue()).toBe(true);
-        expect(updated.getOther().getValue()).toBe(false);
+        expect([mounted.value(bolo), mounted.value(other)]).toEqual([true, false]);
     });
 
-    it("keeps the other box shut until other is chosen", async () => {
-        const { section } = await mountRecordSection(page => page.primaryReasonSection, PrimaryReasonSection);
+    it("keeps the other box shut until other is chosen, then writes it back", async () => {
+        const mounted = await mount();
+        const { other, otherSpecify } = mounted.section();
 
-        expect(getInput(section.getOtherSpecify().id).disabled).toBe(true);
-    });
+        expect(mounted.box(otherSpecify)).toHaveProperty("disabled", true);
 
-    it("writes the other box back once other is chosen", async () => {
-        const { section, setValue } = await mountRecordSection(page => page.primaryReasonSection, PrimaryReasonSection, withOther);
+        await mounted.enter(other);
+        await mounted.type(otherSpecify, "Welfare check");
 
-        type(getInput(section.getOtherSpecify().id), "Welfare check");
-
-        expect(setValue).toHaveBeenCalledWith(section.otherSpecify, "Welfare check");
+        expect(mounted.value(otherSpecify)).toBe("Welfare check");
     });
 });

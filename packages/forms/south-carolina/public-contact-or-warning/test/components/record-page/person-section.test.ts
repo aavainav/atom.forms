@@ -1,28 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { describe, it } from "vitest";
+import { ValueListId } from "@forms/value-lists";
 
 import { PersonSection } from "../../../src/components/record-page/person-section";
-import { getControl, getInput, mountRecordSection, type } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, mountSection, recordPage } from "../../fixtures/section";
 
 describe("PersonSection", () => {
-    it("draws the name, licensed state and license number", async () => {
-        const { section } = await mountRecordSection(page => page.personSection, PersonSection);
+    it("draws the name, licensed state and license number, each writing to its own field, and leaves race, gender, birth date and position to their own sections", async () => {
+        const mounted = await mountSection(recordPage, page => page.personSection, PersonSection);
+        const section = mounted.section();
 
-        [section.getFirstName(), section.getMiddleInitial(), section.getLastName(), section.getLicensedState(), section.getDriverLicenseNumber()]
-            .forEach(field => expect(() => getControl(field.id)).not.toThrow());
-    });
-
-    it("leaves race, gender, birth date and position to their own sections", async () => {
-        const { section } = await mountRecordSection(page => page.personSection, PersonSection);
-
-        [section.getRace(), section.getGender(), section.getDateOfBirth(), section.getLatitude(), section.getLongitude()]
-            .forEach(field => expect(document.getElementById(field.id!)).toBeNull());
-    });
-
-    it("writes what is typed back to its own field", async () => {
-        const { section, setValue } = await mountRecordSection(page => page.personSection, PersonSection);
-
-        type(getInput(section.getLastName().id), "Whitfield");
-
-        expect(setValue).toHaveBeenCalledWith(section.lastName, "Whitfield");
+        await expectEveryBoxWritesItsField(mounted, {
+            drawnElsewhere: [section.race, section.gender, section.dateOfBirth, section.latitude, section.longitude],
+            lists: [[section.licensedState, ValueListId.state]]
+        });
     });
 });

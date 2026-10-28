@@ -5,7 +5,7 @@ import { IValueListDefinition, ValueListId } from "@forms/value-lists";
 import { IPublicContactOrWarningService } from "../src/services";
 import { PublicContactOrWarningValueListId, publicContactOrWarningValueLists } from "../src/value-lists";
 import manifest from "../data/lists.json";
-import { createPublicContactOrWarningService, createValueLists } from "./fixtures/mount";
+import { createPublicContactOrWarningService, createValueLists } from "./fixtures/service";
 
 /** How one of the service's option methods is called, and the list it should answer. */
 interface IListAnswer {

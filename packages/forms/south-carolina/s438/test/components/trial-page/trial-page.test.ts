@@ -9,7 +9,7 @@ import { S438FormModel } from "../../../src/models/s438-form";
 import { TrialPageModel } from "../../../src/models/trial-page/trial-page";
 import { IS438CitationService, S438CitationService } from "../../../src/services";
 import { createTrialForm } from "../../fixtures/form";
-import { getFieldIds, getInput, type } from "../../fixtures/mount";
+import { getFieldIds, getInput, type } from "../../fixtures/section";
 
 /** Renders the trial page of a real form, bound through a real form controller. */
 async function mountPage() {

@@ -1,28 +1,22 @@
 import { describe, expect, it } from "vitest";
 
 import { AgencySection } from "../../../src/components/record-page/agency-section";
-import { getControl, getInput, mountRecordSection, type } from "../../fixtures/mount";
+import { PublicContactOrWarningValueListId } from "../../../src/value-lists";
+import { expectEveryBoxWritesItsField, mountSection, recordPage } from "../../fixtures/section";
+
+const mount = () => mountSection(recordPage, page => page.agencySection, AgencySection);
 
 describe("AgencySection", () => {
-    it("draws the agency name, city and county", async () => {
-        const { section } = await mountRecordSection(page => page.agencySection, AgencySection);
+    it("draws a box for each of its fields, each writing to its own field", async () => {
+        const mounted = await mount();
+        const section = mounted.section();
 
-        [section.getAgencyName(), section.getCity(), section.getCounty()]
-            .forEach(field => expect(() => getControl(field.id)).not.toThrow());
-    });
-
-    it("writes what is typed back to its own field", async () => {
-        const { section, setValue } = await mountRecordSection(page => page.agencySection, AgencySection);
-
-        type(getInput(section.getCity().id), "Columbia");
-
-        expect(setValue).toHaveBeenCalledWith(section.city, "Columbia");
+        await expectEveryBoxWritesItsField(mounted, { lists: [[section.county, PublicContactOrWarningValueListId.county]] });
     });
 
     it("draws its boxes without borders", async () => {
-        const { section } = await mountRecordSection(page => page.agencySection, AgencySection);
+        const mounted = await mount();
 
-        [section.getAgencyName(), section.getCity(), section.getCounty()]
-            .forEach(field => expect(getControl(field.id).closest(".f-field-control")!.classList).toContain("border-0"));
+        mounted.fields.forEach(field => expect(mounted.box(field)!.closest(".f-field-control")!.classList).toContain("border-0"));
     });
 });

@@ -1,53 +1,47 @@
 import { describe, expect, it } from "vitest";
 
 import { SearchesSection } from "../../../src/components/record-page/searches-section";
-import { SearchesSectionModel } from "../../../src/models/record-page/searches-section";
-import { click, getFieldIds, getInput, mountRecordSection } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, mountSection, recordPage } from "../../fixtures/section";
 
-const withConsentRequested = (section: SearchesSectionModel): SearchesSectionModel => section.setConsentSearchRequested(true);
-const withBasisOther = (section: SearchesSectionModel): SearchesSectionModel => section.set(section.basisOther, section.getBasisOther().setValue(true));
+const mount = () => mountSection(recordPage, page => page.searchesSection, SearchesSection);
 
 describe("SearchesSection", () => {
-    it("draws a box for every field the section declares", async () => {
-        const { definition, section } = await mountRecordSection(page => page.searchesSection, SearchesSection);
+    it("draws a box for each of its fields, each writing to its own field, each yes/no pair answering one question", async () => {
+        const mounted = await mount();
+        const section = mounted.section();
 
-        getFieldIds(section, definition).forEach(id => expect(() => getInput(id)).not.toThrow());
+        await expectEveryBoxWritesItsField(mounted, {
+            oneOf: [[section.consentSearchRequestedYes, section.consentSearchRequestedNo], [section.consentGivenYes, section.consentGivenNo]]
+        });
     });
 
     it("draws the yes/no answers as radios and the rest as checkboxes", async () => {
-        const { section } = await mountRecordSection(page => page.searchesSection, SearchesSection);
+        const mounted = await mount();
+        const { consentSearchRequestedYes, ofDriver } = mounted.section();
 
-        expect(getInput(section.getConsentSearchRequestedYes().id).type).toBe("radio");
-        expect(getInput(section.getOfDriver().id).type).toBe("checkbox");
-    });
-
-    it("writes a plain checkbox back when it is ticked", async () => {
-        const { section, setValue } = await mountRecordSection(page => page.searchesSection, SearchesSection);
-
-        click(getInput(section.getProbableCause().id));
-
-        expect(setValue).toHaveBeenCalledWith(section.probableCause, true);
+        expect(mounted.box(consentSearchRequestedYes)).toHaveProperty("type", "radio");
+        expect(mounted.box(ofDriver)).toHaveProperty("type", "checkbox");
     });
 
     it("picks one answer once consent has been requested", async () => {
-        const { section, applyLastUpdate } = await mountRecordSection(page => page.searchesSection, SearchesSection, withConsentRequested);
+        const mounted = await mount();
+        const { consentSearchRequested, consentSearchRequestedNo, consentSearchRequestedYes } = mounted.section();
 
-        click(getInput(section.getConsentSearchRequestedYes().id));
-        const updated = applyLastUpdate();
+        await mounted.enter(consentSearchRequested);
+        await mounted.enter(consentSearchRequestedNo);
+        await mounted.enter(consentSearchRequestedYes);
 
-        expect(updated.getConsentSearchRequestedYes().getValue()).toBe(true);
-        expect(updated.getConsentSearchRequestedNo().getValue()).toBe(false);
+        expect([mounted.value(consentSearchRequestedYes), mounted.value(consentSearchRequestedNo)]).toEqual([true, false]);
     });
 
-    it("keeps the other basis box shut until other is ticked", async () => {
-        const { section } = await mountRecordSection(page => page.searchesSection, SearchesSection);
+    it("keeps the other basis box shut until other is ticked, and opens it once it is", async () => {
+        const mounted = await mount();
+        const { basisOther, basisOtherSpecify } = mounted.section();
 
-        expect(getInput(section.getBasisOtherSpecify().id).disabled).toBe(true);
-    });
+        expect(mounted.box(basisOtherSpecify)).toHaveProperty("disabled", true);
 
-    it("opens the other basis box once other is ticked", async () => {
-        const { section } = await mountRecordSection(page => page.searchesSection, SearchesSection, withBasisOther);
+        await mounted.enter(basisOther);
 
-        expect(getInput(section.getBasisOtherSpecify().id).disabled).toBe(false);
+        expect(mounted.box(basisOtherSpecify)).toHaveProperty("disabled", false);
     });
 });

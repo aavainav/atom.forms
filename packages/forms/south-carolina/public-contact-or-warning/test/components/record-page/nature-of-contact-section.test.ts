@@ -1,44 +1,44 @@
 import { describe, expect, it } from "vitest";
 
 import { NatureOfContactSection } from "../../../src/components/record-page/nature-of-contact-section";
-import { NatureOfContactSectionModel } from "../../../src/models/record-page/nature-of-contact-section";
-import { click, getFieldIds, getInput, mountRecordSection } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, mountSection, recordPage } from "../../fixtures/section";
 
-const withOther = (section: NatureOfContactSectionModel): NatureOfContactSectionModel => section.selectNature(section.other);
+const mount = () => mountSection(recordPage, page => page.natureOfContactSection, NatureOfContactSection);
 
 describe("NatureOfContactSection", () => {
-    it("draws a box for every field the section declares", async () => {
-        const { definition, section } = await mountRecordSection(page => page.natureOfContactSection, NatureOfContactSection);
+    it("draws a box for each of its fields, each writing to its own field, the natures answering one question", async () => {
+        const mounted = await mount();
+        const { otherSpecify } = mounted.section();
 
-        getFieldIds(section, definition).forEach(id => expect(() => getInput(id)).not.toThrow());
+        await expectEveryBoxWritesItsField(mounted, { oneOf: [mounted.fields.filter(field => field !== otherSpecify)] });
     });
 
     it("draws the natures as radios", async () => {
-        const { section } = await mountRecordSection(page => page.natureOfContactSection, NatureOfContactSection);
+        const mounted = await mount();
+        const { other, speeding } = mounted.section();
 
-        expect(getInput(section.getSpeeding().id).type).toBe("radio");
-        expect(getInput(section.getOther().id).type).toBe("radio");
+        expect(mounted.box(speeding)).toHaveProperty("type", "radio");
+        expect(mounted.box(other)).toHaveProperty("type", "radio");
     });
 
     it("selects only the nature that is clicked", async () => {
-        const { section, applyLastUpdate } = await mountRecordSection(page => page.natureOfContactSection, NatureOfContactSection, withOther);
+        const mounted = await mount();
+        const { other, speeding } = mounted.section();
 
-        click(getInput(section.getSpeeding().id));
-        const updated = applyLastUpdate();
+        await mounted.enter(other);
+        await mounted.enter(speeding);
 
-        expect(updated.getSpeeding().getValue()).toBe(true);
-        expect(updated.getOther().getValue()).toBe(false);
+        expect([mounted.value(speeding), mounted.value(other)]).toEqual([true, false]);
     });
 
-    it("keeps the other box shut until other is chosen", async () => {
-        const { section } = await mountRecordSection(page => page.natureOfContactSection, NatureOfContactSection);
+    it("keeps the other box shut until other is chosen, and opens it once it is", async () => {
+        const mounted = await mount();
+        const { other, otherSpecify } = mounted.section();
 
-        expect(getInput(section.getOtherSpecify().id).disabled).toBe(true);
-    });
+        expect(mounted.box(otherSpecify)).toHaveProperty("disabled", true);
 
-    it("opens the other box once other is chosen", async () => {
-        const { section } = await mountRecordSection(page => page.natureOfContactSection, NatureOfContactSection, withOther);
+        await mounted.enter(other);
 
-        expect(getInput(section.getOtherSpecify().id).disabled).toBe(false);
+        expect(mounted.box(otherSpecify)).toHaveProperty("disabled", false);
     });
 });

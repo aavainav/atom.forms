@@ -1,45 +1,42 @@
 import { describe, expect, it } from "vitest";
 
 import TrialViolatorSection from "../../../src/components/trial-page/violator-section";
-import { click, getFieldIds, getInput, mountTrialSection, type } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, mountSection, trialPage } from "../../fixtures/section";
+
+const mount = () => mountSection(trialPage, page => page.violatorSection, TrialViolatorSection);
 
 describe("TrialViolatorSection", () => {
-    it("draws a box for every field in the section", async () => {
-        const { definition, section } = await mountTrialSection(page => page.violatorSection, TrialViolatorSection);
+    it("draws a box for each of its fields, each writing to its own field", async () => {
+        const mounted = await mount();
+        const section = mounted.section();
 
-        getFieldIds(section, definition).forEach(id => expect(() => getInput(id)).not.toThrow());
-    });
-
-    it("writes what is typed back to its own field", async () => {
-        const { section, setValue } = await mountTrialSection(page => page.violatorSection, TrialViolatorSection);
-
-        type(getInput(section.getFirstName().id), "Casey");
-
-        expect(setValue).toHaveBeenCalledWith(section.firstName, "Casey");
+        await expectEveryBoxWritesItsField(mounted, { oneOf: [[section.commercialDriverLicenseYes, section.commercialDriverLicenseNo]] });
     });
 
     it("writes the weight back as a number", async () => {
-        const { section, setValue } = await mountTrialSection(page => page.violatorSection, TrialViolatorSection);
+        const mounted = await mount();
+        const { weight } = mounted.section();
 
-        type(getInput(section.getWeight().id), "180");
+        await mounted.type(weight, "180");
 
-        expect(setValue).toHaveBeenCalledWith(section.weight, 180);
+        expect(mounted.value(weight)).toBe(180);
     });
 
     it("draws the CDL answers as radios", async () => {
-        const { section } = await mountTrialSection(page => page.violatorSection, TrialViolatorSection);
+        const mounted = await mount();
+        const { commercialDriverLicenseNo, commercialDriverLicenseYes } = mounted.section();
 
-        expect(getInput(section.getCommercialDriverLicenseYes().id).type).toBe("radio");
-        expect(getInput(section.getCommercialDriverLicenseNo().id).type).toBe("radio");
+        expect(mounted.box(commercialDriverLicenseYes)).toHaveProperty("type", "radio");
+        expect(mounted.box(commercialDriverLicenseNo)).toHaveProperty("type", "radio");
     });
 
-    it("answers CDL with the box picked, clearing the other in the same update", async () => {
-        const { section, update } = await mountTrialSection(page => page.violatorSection, TrialViolatorSection);
+    it("answers CDL with the box picked, clearing the other", async () => {
+        const mounted = await mount();
+        const { commercialDriverLicenseNo, commercialDriverLicenseYes } = mounted.section();
 
-        click(getInput(section.getCommercialDriverLicenseNo().id));
-        const answered = update.mock.calls[0][0].update(section.selectCommercialDriverLicense(section.commercialDriverLicenseYes));
+        await mounted.enter(commercialDriverLicenseYes);
+        await mounted.enter(commercialDriverLicenseNo);
 
-        expect(answered.getCommercialDriverLicenseNo().getValue()).toBe(true);
-        expect(answered.getCommercialDriverLicenseYes().getValue()).toBe(false);
+        expect([mounted.value(commercialDriverLicenseYes), mounted.value(commercialDriverLicenseNo)]).toEqual([false, true]);
     });
 });

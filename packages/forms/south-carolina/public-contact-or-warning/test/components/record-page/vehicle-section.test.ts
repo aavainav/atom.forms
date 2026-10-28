@@ -1,45 +1,37 @@
 import { describe, expect, it } from "vitest";
+import { ValueListId } from "@forms/value-lists";
 
 import { VehicleSection } from "../../../src/components/record-page/vehicle-section";
-import { VehicleSectionModel } from "../../../src/models/record-page/vehicle-section";
-import { click, getControl, getFieldIds, getInput, mountRecordSection, type } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, mountSection, recordPage } from "../../fixtures/section";
 
-const withMake = (section: VehicleSectionModel): VehicleSectionModel => section.set(section.make, section.getMake().setValue({ value: "TOYT", description: "Toyota" }));
+const mount = () => mountSection(recordPage, page => page.vehicleSection, VehicleSection);
 
 describe("VehicleSection", () => {
-    it("draws a box for every field the section declares", async () => {
-        const { definition, section } = await mountRecordSection(page => page.vehicleSection, VehicleSection);
+    it("draws a box for each of its fields, each writing to its own field", async () => {
+        const mounted = await mount();
+        const section = mounted.section();
 
-        getFieldIds(section, definition).forEach(id => expect(() => getControl(id)).not.toThrow());
+        await expectEveryBoxWritesItsField(mounted, { lists: [[section.state, ValueListId.state], [section.make, ValueListId.vehicleMake], [section.model, ValueListId.vehicleModel]] });
     });
 
     it("writes the year back as a number", async () => {
-        const { section, setValue } = await mountRecordSection(page => page.vehicleSection, VehicleSection);
+        const mounted = await mount();
+        const { year } = mounted.section();
 
-        type(getInput(section.getYear().id), "2021");
+        await mounted.type(year, "2021");
 
-        expect(setValue).toHaveBeenCalledWith(section.year, 2021);
+        expect(mounted.value(year)).toBe(2021);
     });
 
-    it("writes the commercial vehicle box back when it is ticked", async () => {
-        const { section, setValue } = await mountRecordSection(page => page.vehicleSection, VehicleSection);
+    it("keeps the model shut, and says why, until a make is chosen, and opens it once one is", async () => {
+        const mounted = await mount();
+        const { make, model } = mounted.section();
 
-        click(getInput(section.getCmv().id));
+        expect(mounted.box(model)).toHaveProperty("disabled", true);
+        expect(mounted.box(model)!.textContent).toContain("Select a make first");
 
-        expect(setValue).toHaveBeenCalledWith(section.cmv, true);
-    });
+        await mounted.enter(make);
 
-    it("keeps the model shut, and says why, until a make is chosen", async () => {
-        const { section } = await mountRecordSection(page => page.vehicleSection, VehicleSection);
-        const model = getControl(section.getModel().id);
-
-        expect(model.disabled).toBe(true);
-        expect(model.textContent).toContain("Select a make first");
-    });
-
-    it("opens the model once a make is chosen", async () => {
-        const { section } = await mountRecordSection(page => page.vehicleSection, VehicleSection, withMake);
-
-        expect(getControl(section.getModel().id).disabled).toBe(false);
+        expect(mounted.box(model)).toHaveProperty("disabled", false);
     });
 });

@@ -1,31 +1,26 @@
 import { describe, expect, it } from "vitest";
 
 import VehicleSection from "../../../src/components/front-page/vehicle-section";
-import { getInput, mountFrontSection, type } from "../../fixtures/mount";
+import { expectEveryBoxWritesItsField, frontPage, mountSection } from "../../fixtures/section";
+
+const mount = () => mountSection(frontPage, page => page.vehicleSection, VehicleSection);
 
 describe("VehicleSection", () => {
-    it("draws the plate, state, make and year, but not the vehicle types", async () => {
-        const { section } = await mountFrontSection(page => page.vehicleSection, VehicleSection);
+    it("draws the plate, state, make and year, each writing to its own field, but not the vehicle types", async () => {
+        const mounted = await mount();
+        const section = mounted.section();
 
-        [section.getLicenseNumber(), section.getLicenseState(), section.getMake(), section.getYear()]
-            .forEach(field => expect(() => getInput(field.id)).not.toThrow());
-
-        expect(document.getElementById(section.getAuto().id!)).toBeNull();
-    });
-
-    it("writes what is typed back to its own field", async () => {
-        const { section, setValue } = await mountFrontSection(page => page.vehicleSection, VehicleSection);
-
-        type(getInput(section.getMake().id), "TOYT");
-
-        expect(setValue).toHaveBeenCalledWith(section.make, "TOYT");
+        await expectEveryBoxWritesItsField(mounted, {
+            notDrawn: [section.auto, section.bicycle, section.combination, section.commercial, section.hazardousMaterials, section.moped, section.motorcycle, section.pedestrian, section.other]
+        });
     });
 
     it("writes the year back as a number", async () => {
-        const { section, setValue } = await mountFrontSection(page => page.vehicleSection, VehicleSection);
+        const mounted = await mount();
+        const { year } = mounted.section();
 
-        type(getInput(section.getYear().id), "2021");
+        await mounted.type(year, "2021");
 
-        expect(setValue).toHaveBeenCalledWith(section.year, 2021);
+        expect(mounted.value(year)).toBe(2021);
     });
 });
