@@ -1,8 +1,7 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FBorder, FFieldCheckbox, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFieldCheckbox, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { WarrantSectionModel } from "../../models/warrant-page/warrant-section";
-import { TextBox } from "../fields";
 
 interface IWarrantSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -30,7 +29,7 @@ export const WarrantSection = memo(function WarrantSection({ binding }: IWarrant
                     />
                 </div>
                 <FFormStackPanel direction="horizontal">
-                    <div className="w-100"><TextBox field={counselor} borderEdges={["top"]} onChange={(value) => binding.setValue(section.counselor, value)} /></div>
+                    <div className="w-100"><FTextField field={counselor} borderEdges={["top"]} onChange={(value) => binding.setValue(section.counselor, value)} /></div>
                 </FFormStackPanel>
             </FBorder>
         </FSection>

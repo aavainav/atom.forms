@@ -1,8 +1,7 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { NotesSectionModel } from "../../models/supplement-page/notes-section";
-import { TextBox } from "../fields";
 
 interface INotesSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -18,7 +17,7 @@ export const NotesSection = memo(function NotesSection({ binding }: INotesSectio
         <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100">
-                    <TextBox
+                    <FTextField
                         field={officerNotes}
                         height={100}
                         borderEdges={["left", "top", "right", "bottom"]}

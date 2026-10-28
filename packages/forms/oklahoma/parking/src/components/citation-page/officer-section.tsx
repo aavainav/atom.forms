@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { OfficerSectionModel } from "../../models/citation-page/officer-section";
 
@@ -19,26 +19,9 @@ export const OfficerSection = memo(function OfficerSection({ binding }: IOfficer
             <div className="small mt-3">The above information is true and correct:</div>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100">
-                    <FFieldControl label={officerName.label} labelFor={officerName.id} borderEdges={["left", "top"]}>
-                        <FFieldInput
-                            id={officerName.id}
-                            disabled={!officerName.getIsEnabled()}
-                            issueSeverity={officerName.getIssueSeverity()}
-                            value={officerName.getValue()}
-                            onChange={(value) => binding.setValue(section.officerName, value)}
-                        />
-                    </FFieldControl>
+                    <FTextField field={officerName} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.officerName, value)} />
                 </div>
-                <FFieldControl width={160} label={commissionNumber.label} labelFor={commissionNumber.id} borderEdges={["left", "top", "right"]}>
-                    <FFieldInput
-                        id={commissionNumber.id}
-                        alphanumeric
-                        disabled={!commissionNumber.getIsEnabled()}
-                        issueSeverity={commissionNumber.getIssueSeverity()}
-                        value={commissionNumber.getValue()}
-                        onChange={(value) => binding.setValue(section.commissionNumber, value)}
-                    />
-                </FFieldControl>
+                <FTextField field={commissionNumber} width={160} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.commissionNumber, value)} />
             </FFormStackPanel>
         </FSection>
     );

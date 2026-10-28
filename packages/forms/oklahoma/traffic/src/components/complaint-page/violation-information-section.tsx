@@ -1,10 +1,10 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FNumberField, FSection, FTextField } from "@forms/core";
 
 import { ViolationInformationSectionModel } from "../../models/complaint-page/violation-information-section";
 import { IOKTrafficService } from "../../services";
-import { NumberBox, TextBox, YesNoBox } from "../fields";
+import { YesNoBox } from "../fields";
 
 interface IViolationInformationSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -30,15 +30,15 @@ export const ViolationInformationSection = memo(function ViolationInformationSec
         <FSection binding={binding}>
             <div className="text-center fw-bold mt-3">VIOLATION INFORMATION</div>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={incidentNumber} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.incidentNumber, value)} /></div>
-                <TextBox field={offenseLevel} width={170} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.offenseLevel, value)} />
+                <div className="w-100"><FTextField field={incidentNumber} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.incidentNumber, value)} /></div>
+                <FTextField field={offenseLevel} width={170} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.offenseLevel, value)} />
                 <YesNoBox field={highFatalitySpeed} load={loadYesNoOptions} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.highFatalitySpeed, value)} />
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <NumberBox field={actualSpeed} width={140} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.actualSpeed, value)} />
-                <NumberBox field={speedLimit} width={110} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.speedLimit, value)} />
-                <TextBox field={speedDetection} width={140} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.speedDetection, value)} />
-                <TextBox field={lidarDistance} width={140} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.lidarDistance, value)} />
+                <FNumberField field={actualSpeed} width={140} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.actualSpeed, value)} />
+                <FNumberField field={speedLimit} width={110} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.speedLimit, value)} />
+                <FTextField field={speedDetection} width={140} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.speedDetection, value)} />
+                <FTextField field={lidarDistance} width={140} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.lidarDistance, value)} />
             </FFormStackPanel>
         </FSection>
     );

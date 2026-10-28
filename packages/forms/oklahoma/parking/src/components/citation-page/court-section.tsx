@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { CourtSectionModel } from "../../models/citation-page/court-section";
 
@@ -17,25 +17,8 @@ export const CourtSection = memo(function CourtSection({ binding }: ICourtSectio
     return (
         <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
-                <FFieldControl width={160} label={date.label} labelFor={date.id} borderEdges={["left", "top"]}>
-                    <FFieldInput
-                        id={date.id}
-                        type="date"
-                        disabled={!date.getIsEnabled()}
-                        issueSeverity={date.getIssueSeverity()}
-                        value={date.getValue()}
-                        onChange={(value) => binding.setValue(section.date, value)}
-                    />
-                </FFieldControl>
-                <FFieldControl width={160} label={time.label} labelFor={time.id} borderEdges={["left", "top", "right"]}>
-                    <FFieldInput
-                        id={time.id}
-                        disabled={!time.getIsEnabled()}
-                        issueSeverity={time.getIssueSeverity()}
-                        value={time.getValue()}
-                        onChange={(value) => binding.setValue(section.time, value)}
-                    />
-                </FFieldControl>
+                <FTextField field={date} type="date" width={160} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.date, value)} />
+                <FTextField field={time} width={160} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.time, value)} />
             </FFormStackPanel>
             <div className="text-center fw-bold mt-3">
                 <div>OKLAHOMA CITY MUNICIPAL COURT</div>

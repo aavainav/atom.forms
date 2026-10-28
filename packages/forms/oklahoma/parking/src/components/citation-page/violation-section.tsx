@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { ViolationSectionModel } from "../../models/citation-page/violation-section";
 
@@ -20,58 +20,16 @@ export const ViolationSection = memo(function ViolationSection({ binding }: IVio
     return (
         <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
-                <FFieldControl width={160} label={date.label} labelFor={date.id} borderEdges={["left", "top"]}>
-                    <FFieldInput
-                        id={date.id}
-                        type="date"
-                        disabled={!date.getIsEnabled()}
-                        issueSeverity={date.getIssueSeverity()}
-                        value={date.getValue()}
-                        onChange={(value) => binding.setValue(section.date, value)}
-                    />
-                </FFieldControl>
-                <FFieldControl width={130} label={time.label} labelFor={time.id} borderEdges={["left", "top"]}>
-                    <FFieldInput
-                        id={time.id}
-                        disabled={!time.getIsEnabled()}
-                        issueSeverity={time.getIssueSeverity()}
-                        value={time.getValue()}
-                        onChange={(value) => binding.setValue(section.time, value)}
-                    />
-                </FFieldControl>
+                <FTextField field={date} type="date" width={160} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.date, value)} />
+                <FTextField field={time} width={130} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.time, value)} />
                 <div className="w-100">
-                    <FFieldControl label={location.label} labelFor={location.id} borderEdges={["left", "top", "right"]}>
-                        <FFieldInput
-                            id={location.id}
-                            disabled={!location.getIsEnabled()}
-                            issueSeverity={location.getIssueSeverity()}
-                            value={location.getValue()}
-                            onChange={(value) => binding.setValue(section.location, value)}
-                        />
-                    </FFieldControl>
+                    <FTextField field={location} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.location, value)} />
                 </div>
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <FFieldControl width={130} label={code.label} labelFor={code.id} borderEdges={["left", "top"]}>
-                    <FFieldInput
-                        id={code.id}
-                        alphanumeric
-                        disabled={!code.getIsEnabled()}
-                        issueSeverity={code.getIssueSeverity()}
-                        value={code.getValue()}
-                        onChange={(value) => binding.setValue(section.code, value)}
-                    />
-                </FFieldControl>
+                <FTextField field={code} width={130} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.code, value)} />
                 <div className="w-100">
-                    <FFieldControl label={description.label} labelFor={description.id} borderEdges={["left", "top", "right"]}>
-                        <FFieldInput
-                            id={description.id}
-                            disabled={!description.getIsEnabled()}
-                            issueSeverity={description.getIssueSeverity()}
-                            value={description.getValue()}
-                            onChange={(value) => binding.setValue(section.description, value)}
-                        />
-                    </FFieldControl>
+                    <FTextField field={description} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.description, value)} />
                 </div>
             </FFormStackPanel>
         </FSection>

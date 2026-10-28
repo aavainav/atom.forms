@@ -40,8 +40,7 @@ one block of boxes: Section I becomes violator + vehicle + status, and Section I
 | [src/models/utc-form.ts](src/models/utc-form.ts) | `GAUTCFormModel extends CitationForm`. |
 | [src/models/exclusive-group.ts](src/models/exclusive-group.ts) | `selectExclusive` — **the pattern that makes this form work.** See below. |
 | [src/models/<page>/](src/models/) | Page model + one file per section + `dropzones/`. |
-| [src/components/fields.tsx](src/components/fields.tsx) | **Shared building blocks — use these, don't hand-roll.** `TextBox`, `NumberBox`, `SelectBox`, `CheckBox`, `OptionBox`. The violator's height is the exception: it is core's `FTextField` with `heightMask` (`5'9"` or `5'09"`), since `TextBox` takes no mask. |
-| [src/components/<page>/](src/components/) | One `.tsx` per section, mirroring the models tree. |
+| [src/components/<page>/](src/components/) | One `.tsx` per section, mirroring the models tree. Every box is one of core's field components (`FTextField`, `FNumberField`, `FSelectField`, `FCheckboxField`), each sized with its own pixel `width`; the violator's height takes core's `heightMask` (`5'9"` or `5'09"`). |
 | [src/mapping/utc-data.ts](src/mapping/utc-data.ts) | `IGAUTCData` — **flat**, ~167 optional fields, alphabetical. Every doc comment names the printed box and its section. |
 | [src/mapping/utc-mapper.ts](src/mapping/utc-mapper.ts) | `populate` is **asynchronous**, since a further violation adds a page: it adds them with `ensurePageCount`, writes the shared sections onto the first page and spreads them onto the rest (`spreadSharedSections`). One `extract`/`populate` pair per section, adjacent. |
 | [src/services/utc.ts](src/services/utc.ts) | `IGAUTCService` — 2 `apply*Dropzone`, 5 `get*Options`, `resolveVehicleDropzone`. |
@@ -60,22 +59,22 @@ so the group holds exactly one box, or none.
 public readonly cdl: ReadonlyArray<FieldDefinition<BooleanFieldModel>> = [this.cdlYes, this.cdlNo];
 public selectCdl(selected: FieldDefinition<BooleanFieldModel>): this { return selectExclusive(this, this.cdl, selected); }
 
-// the component renders each member as an OptionBox and selects through that method
-<OptionBox field={cdlYes} onSelect={() => binding.update((current) => current.selectCdl(current.cdlYes))} />
+// the component renders each member as a radio FCheckboxField and selects through that method
+<FCheckboxField field={cdlYes} type="radio" onChange={() => binding.update({ update: (current) => current.selectCdl(current.cdlYes) })} />
 ```
 
 **Which boxes are a group and which are independent** is a judgement about the paper, and it is the one thing to
 get right when adding a box:
 
-- **Grouped** (`OptionBox` + a `select*` method) — the options answer a single question and cannot both be true:
+- **Grouped** (`FCheckboxField type="radio"` + a `select*` method) — the options answer a single question and cannot both be true:
   every YES/NO pair (CDL, accident, injuries, fatalities, companion case, licence displayed), both AM/PM pairs,
   state law / local ordinance, copy / jail, VASCAR / laser / radar, patrol vehicle / other, the DUI test
   administered, all five conditions columns, and the three disposition groups.
-- **Independent** (`CheckBox`, toggled with `binding.setValue`) — the box is its own flag: 2-lane road, driver
+- **Independent** (`FCheckboxField`, toggled with `binding.setValue`) — the box is its own flag: 2-lane road, driver
   requested accuracy check, the DUI box itself, the three commercial violation boxes, and the two schools and the
   assessment in the disposition block.
 
-An `OptionBox` renders as a radio and so **cannot be unticked by clicking it again**; a group is left unanswered by
+A radio box **cannot be unticked by clicking it again**; a group is left unanswered by
 never ticking it. That is deliberate — leaving both halves of a YES/NO pair clear is how the citation records a
 question the officer did not answer, which is not the same as a no.
 
@@ -92,7 +91,7 @@ has a published code set to generate from:
 Also drawn from `@forms/value-lists`: `ValueListId.state` (violator, licence and registration boxes), `vehicleMake`,
 `vehicleModel`.
 
-The vehicle make/model dependency is the usual one: `parentValue={make.getValue().value}` on the model `SelectBox`,
+The vehicle make/model dependency is the usual one: `parentValue={make.getValue().value}` on the model `FSelectField`,
 `setOptionWithDependents(binding, section.make, [section.model])` for clearing, and
 `service.resolveVehicleDropzone(dropzone)` awaited in `citation-page.tsx` before the drop is applied, because a drop
 carries make and model as *names* with no codes.
@@ -146,12 +145,12 @@ an edit redraws only the section it is in.
 
 ## Recipes
 
-**Add a field**: schema `defineFields` → `IGAUTCFormSchema` interface → section model → section component (use
-`TextBox`/`NumberBox`/`SelectBox`/`CheckBox`/`OptionBox`) → `IGAUTCData` → the mapper's `extract`/`populate` pair →
+**Add a field**: schema `defineFields` → `IGAUTCFormSchema` interface → section model → section component (core's
+`FTextField`/`FNumberField`/`FSelectField`/`FCheckboxField`) → `IGAUTCData` → the mapper's `extract`/`populate` pair →
 a rule in `createRuleCollection` if needed.
 
 **Add a checkbox to an exclusive group**: add it to `defineFields`, the section model's field list **and its group
-array**, the component (as an `OptionBox` calling the group's `select*`), the data contract, and the mapper. Missing
+array**, the component (as a radio `FCheckboxField` calling the group's `select*`), the data contract, and the mapper. Missing
 the group array is the failure that looks like a working box which never clears its neighbours.
 
 **Add a section**: schema section + fields → `src/models/<page>/<name>-section.ts` → the page model

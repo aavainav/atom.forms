@@ -30,7 +30,7 @@ supplement-page   4 sections: witness, registered-owner, status, notes
 | [src/models/traffic-rules.ts](src/models/traffic-rules.ts) | `createRuleCollection(schema)`, with the patterns and codes it compares against declared at the top. |
 | [src/models/traffic-form.ts](src/models/traffic-form.ts) | `OKTrafficFormModel extends CitationForm`. |
 | [src/models/<page>/](src/models/) | Page model + one file per section + `dropzones/`. |
-| [src/components/fields.tsx](src/components/fields.tsx) | **Shared building blocks — use these, don't hand-roll.** `TextBox`, `NumberBox`, `SelectBox`, `YesNoBox`. |
+| [src/components/fields.tsx](src/components/fields.tsx) | `YesNoBox`, the form's one box of its own (see below). Every other box is one of core's field components: `FTextField`, `FNumberField`, `FSelectField`. |
 | [src/components/<page>/](src/components/) | One `.tsx` per section, mirroring the models tree. |
 | [src/mapping/traffic-data.ts](src/mapping/traffic-data.ts) | `IOKTrafficData` — **flat**, ~101 optional fields, alphabetical. Every doc comment names the printed box label and its section. |
 | [src/mapping/traffic-mapper.ts](src/mapping/traffic-mapper.ts) | `populate` is **asynchronous**, since a further violation adds a page: it adds them with `ensurePageCount`, writes the shared sections onto the first page and spreads them onto the rest (`spreadSharedSections`). One `extract`/`populate` pair per section, adjacent. |
@@ -66,7 +66,7 @@ Also drawn from `@forms/value-lists`: `ValueListId.state` (defendant, license, t
 ## The `YesNoBox` pattern
 
 The form carries a dozen Y/N boxes across three sections. All of them go through `YesNoBox`, which is a
-`SelectBox` pinned to `OKTrafficValueListId.yesNo` with `format="valueOnly"` — so they share one cache key and
+thin wrapper over core's `FSelectField`, pinned to `OKTrafficValueListId.yesNo` with `format="valueOnly"` — so they share one cache key and
 cost **one load between them** however many are rendered. The box shows the letter the form prints; the menu it
 opens spells out YES and NO.
 
@@ -75,7 +75,7 @@ opens spells out YES and NO.
 The one dependent pair on the form, and both fields sit on the **same** section, so the full pattern applies:
 
 - **UI** ([components/complaint-page/vehicle-section.tsx](src/components/complaint-page/vehicle-section.tsx)): the
-  model `SelectBox` gets `parentValue={make.getValue().value}`, which reaches the loader as its argument and joins
+  model `FSelectField` gets `parentValue={make.getValue().value}`, which reaches the loader as its argument and joins
   the cache key. No field carries any notion of another field.
 - **Clearing**: `setOptionWithDependents(binding, section.make, [section.model])` moves both in one update.
 - **Dropped vehicles need resolving first**: a drop carries make/model as *names* with no codes, so
@@ -130,7 +130,7 @@ an edit redraws only the section it is in.
 ## Recipes
 
 **Add a field**: schema `defineFields` → `IOKTrafficFormSchema` interface → section model → section component
-(use `TextBox`/`NumberBox`/`SelectBox`/`YesNoBox`) → `IOKTrafficData` → the mapper's `extract`/`populate` pair →
+(core's `FTextField`/`FNumberField`/`FSelectField`, or `YesNoBox`) → `IOKTrafficData` → the mapper's `extract`/`populate` pair →
 a rule in `createRuleCollection` if needed.
 
 **Add a section**: schema section + fields → `src/models/<page>/<name>-section.ts` → the page model

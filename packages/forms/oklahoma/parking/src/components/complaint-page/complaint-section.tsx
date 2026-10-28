@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { ComplaintSectionModel } from "../../models/complaint-page/complaint-section";
 
@@ -18,16 +18,7 @@ export const ComplaintSection = memo(function ComplaintSection({ binding }: ICom
     return (
         <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
-                <FFieldControl width={260} label={citationNumber.label} labelFor={citationNumber.id} borderEdges={["left", "top", "right"]}>
-                    <FFieldInput
-                        id={citationNumber.id}
-                        alphanumeric
-                        disabled={!citationNumber.getIsEnabled()}
-                        issueSeverity={citationNumber.getIssueSeverity()}
-                        value={citationNumber.getValue()}
-                        onChange={(value) => binding.setValue(section.citationNumber, value)}
-                    />
-                </FFieldControl>
+                <FTextField field={citationNumber} width={260} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.citationNumber, value)} />
             </FFormStackPanel>
             <p className="small mt-3 mb-0">
                 The within and foregoing Complaint on page one hereof which is herein included by reference, has been
@@ -36,26 +27,9 @@ export const ComplaintSection = memo(function ComplaintSection({ binding }: ICom
             <p className="small mb-3">Municipal Counselor, Oklahoma City, Oklahoma</p>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100">
-                    <FFieldControl label={counselor.label} labelFor={counselor.id} borderEdges={["left", "top"]}>
-                        <FFieldInput
-                            id={counselor.id}
-                            disabled={!counselor.getIsEnabled()}
-                            issueSeverity={counselor.getIssueSeverity()}
-                            value={counselor.getValue()}
-                            onChange={(value) => binding.setValue(section.counselor, value)}
-                        />
-                    </FFieldControl>
+                    <FTextField field={counselor} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.counselor, value)} />
                 </div>
-                <FFieldControl width={160} label={date.label} labelFor={date.id} borderEdges={["left", "top", "right"]}>
-                    <FFieldInput
-                        id={date.id}
-                        type="date"
-                        disabled={!date.getIsEnabled()}
-                        issueSeverity={date.getIssueSeverity()}
-                        value={date.getValue()}
-                        onChange={(value) => binding.setValue(section.date, value)}
-                    />
-                </FFieldControl>
+                <FTextField field={date} type="date" width={160} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.date, value)} />
             </FFormStackPanel>
         </FSection>
     );

@@ -1,10 +1,9 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { LocationSectionModel } from "../../models/citation-page/location-section";
 import { IGAUTCService } from "../../services";
-import { SelectBox, TextBox } from "../fields";
 
 interface ILocationSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -26,8 +25,8 @@ export const LocationSection = memo(function LocationSection({ binding }: ILocat
         <FSection binding={binding}>
             <div className="text-center fw-bold mt-3">SECTION III - LOCATION</div>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={city} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.city, value)} /></div>
-                <SelectBox
+                <div className="w-100"><FTextField field={city} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.city, value)} /></div>
+                <FSelectField
                     field={county}
                     load={loadCountyOptions}
                     width={200}
@@ -36,7 +35,7 @@ export const LocationSection = memo(function LocationSection({ binding }: ILocat
                 />
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={street} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.street, value)} /></div>
+                <div className="w-100"><FTextField field={street} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.street, value)} /></div>
             </FFormStackPanel>
         </FSection>
     );

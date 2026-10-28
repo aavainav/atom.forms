@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { NotesSectionModel } from "../../models/detail-page/notes-section";
 
@@ -18,28 +18,12 @@ export const NotesSection = memo(function NotesSection({ binding }: INotesSectio
         <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100">
-                    <FFieldControl height={80} label={officerNotes.label} labelFor={officerNotes.id} borderEdges={["left", "top", "right"]}>
-                        <FFieldInput
-                            id={officerNotes.id}
-                            disabled={!officerNotes.getIsEnabled()}
-                            issueSeverity={officerNotes.getIssueSeverity()}
-                            value={officerNotes.getValue()}
-                            onChange={(value) => binding.setValue(section.officerNotes, value)}
-                        />
-                    </FFieldControl>
+                    <FTextField field={officerNotes} height={80} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.officerNotes, value)} />
                 </div>
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100">
-                    <FFieldControl height={80} label={offenseNotes.label} labelFor={offenseNotes.id} borderEdges={["left", "top", "right", "bottom"]}>
-                        <FFieldInput
-                            id={offenseNotes.id}
-                            disabled={!offenseNotes.getIsEnabled()}
-                            issueSeverity={offenseNotes.getIssueSeverity()}
-                            value={offenseNotes.getValue()}
-                            onChange={(value) => binding.setValue(section.offenseNotes, value)}
-                        />
-                    </FFieldControl>
+                    <FTextField field={offenseNotes} height={80} borderEdges={["left", "top", "right", "bottom"]} onChange={(value) => binding.setValue(section.offenseNotes, value)} />
                 </div>
             </FFormStackPanel>
         </FSection>

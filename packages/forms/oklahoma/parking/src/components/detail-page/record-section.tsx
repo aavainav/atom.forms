@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, IOptionValue, ISectionBinding, FFieldControl, FFieldInput, FFieldSelect, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { RecordSectionModel } from "../../models/detail-page/record-section";
 import { IOKParkingService } from "../../services";
@@ -26,59 +26,14 @@ export const RecordSection = memo(function RecordSection({ binding }: IRecordSec
     return (
         <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
-                <FFieldControl width={260} label={citationNumber.label} labelFor={citationNumber.id} borderEdges={["left", "top"]}>
-                    <FFieldInput
-                        id={citationNumber.id}
-                        alphanumeric
-                        disabled={!citationNumber.getIsEnabled()}
-                        issueSeverity={citationNumber.getIssueSeverity()}
-                        value={citationNumber.getValue()}
-                        onChange={(value) => binding.setValue(section.citationNumber, value)}
-                    />
-                </FFieldControl>
-                <FFieldControl width={220} label={county.label} labelFor={county.id} borderEdges={["left", "top", "right"]}>
-                    <FFieldSelect
-                        id={county.id}
-                        disabled={!county.getIsEnabled()}
-                        format="descriptionOnly"
-                        issueSeverity={county.getIssueSeverity()}
-                        options={loadCountyOptions}
-                        searchable
-                        value={county.getValue()}
-                        onChange={(value) => binding.setValue(section.county, value as IOptionValue)}
-                    />
-                </FFieldControl>
+                <FTextField field={citationNumber} width={260} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.citationNumber, value)} />
+                <FSelectField field={county} load={loadCountyOptions} width={220} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.county, value)} />
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <FFieldControl width={130} label={beat.label} labelFor={beat.id} borderEdges={["left", "top"]}>
-                    <FFieldInput
-                        id={beat.id}
-                        alphanumeric
-                        disabled={!beat.getIsEnabled()}
-                        issueSeverity={beat.getIssueSeverity()}
-                        value={beat.getValue()}
-                        onChange={(value) => binding.setValue(section.beat, value)}
-                    />
-                </FFieldControl>
-                <FFieldControl width={200} label={tribe.label} labelFor={tribe.id} borderEdges={["left", "top"]}>
-                    <FFieldInput
-                        id={tribe.id}
-                        disabled={!tribe.getIsEnabled()}
-                        issueSeverity={tribe.getIssueSeverity()}
-                        value={tribe.getValue()}
-                        onChange={(value) => binding.setValue(section.tribe, value)}
-                    />
-                </FFieldControl>
+                <FTextField field={beat} width={130} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.beat, value)} />
+                <FTextField field={tribe} width={200} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.tribe, value)} />
                 <div className="w-100">
-                    <FFieldControl label={voidReason.label} labelFor={voidReason.id} borderEdges={["left", "top", "right"]}>
-                        <FFieldInput
-                            id={voidReason.id}
-                            disabled={!voidReason.getIsEnabled()}
-                            issueSeverity={voidReason.getIssueSeverity()}
-                            value={voidReason.getValue()}
-                            onChange={(value) => binding.setValue(section.voidReason, value)}
-                        />
-                    </FFieldControl>
+                    <FTextField field={voidReason} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.voidReason, value)} />
                 </div>
             </FFormStackPanel>
         </FSection>

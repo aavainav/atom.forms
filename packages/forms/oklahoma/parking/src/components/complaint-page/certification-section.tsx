@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FFieldControl, FFieldInput, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { CertificationSectionModel } from "../../models/complaint-page/certification-section";
 
@@ -19,26 +19,9 @@ export const CertificationSection = memo(function CertificationSection({ binding
             <p className="small mt-4 mb-3">I CERTIFY THAT THIS IS A TRUE AND CORRECT COPY OF THE UPDATED RECORD.</p>
             <FFormStackPanel direction="horizontal">
                 <div className="w-100">
-                    <FFieldControl label={clerkSignature.label} labelFor={clerkSignature.id} borderEdges={["left", "top"]}>
-                        <FFieldInput
-                            id={clerkSignature.id}
-                            disabled={!clerkSignature.getIsEnabled()}
-                            issueSeverity={clerkSignature.getIssueSeverity()}
-                            value={clerkSignature.getValue()}
-                            onChange={(value) => binding.setValue(section.clerkSignature, value)}
-                        />
-                    </FFieldControl>
+                    <FTextField field={clerkSignature} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.clerkSignature, value)} />
                 </div>
-                <FFieldControl width={160} label={date.label} labelFor={date.id} borderEdges={["left", "top", "right"]}>
-                    <FFieldInput
-                        id={date.id}
-                        type="date"
-                        disabled={!date.getIsEnabled()}
-                        issueSeverity={date.getIssueSeverity()}
-                        value={date.getValue()}
-                        onChange={(value) => binding.setValue(section.date, value)}
-                    />
-                </FFieldControl>
+                <FTextField field={date} type="date" width={160} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.date, value)} />
             </FFormStackPanel>
         </FSection>
     );

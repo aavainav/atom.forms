@@ -1,10 +1,9 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { LicenseSectionModel } from "../../models/complaint-page/license-section";
 import { IOKTrafficService } from "../../services";
-import { SelectBox, TextBox } from "../fields";
 
 interface ILicenseSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -27,12 +26,12 @@ export const LicenseSection = memo(function LicenseSection({ binding }: ILicense
     return (
         <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={identifier} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.identifier, value)} /></div>
-                <TextBox field={licenseClass} width={110} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.licenseClass, value)} />
-                <TextBox field={endorsements} width={140} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.endorsements, value)} />
+                <div className="w-100"><FTextField field={identifier} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.identifier, value)} /></div>
+                <FTextField field={licenseClass} width={110} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.licenseClass, value)} />
+                <FTextField field={endorsements} width={140} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.endorsements, value)} />
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <SelectBox
+                <FSelectField
                     field={state}
                     load={loadStateOptions}
                     format="valueOnly"
@@ -40,7 +39,7 @@ export const LicenseSection = memo(function LicenseSection({ binding }: ILicense
                     borderEdges={["left", "top"]}
                     onChange={(value) => binding.setValue(section.state, value)}
                 />
-                <TextBox field={expires} type="date" width={170} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.expires, value)} />
+                <FTextField field={expires} type="date" width={170} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.expires, value)} />
             </FFormStackPanel>
         </FSection>
     );

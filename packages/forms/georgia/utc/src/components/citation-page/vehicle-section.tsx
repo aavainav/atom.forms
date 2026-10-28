@@ -1,10 +1,9 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, ISectionBinding, FFormStackPanel, FSection, setOptionWithDependents } from "@forms/core";
+import { useSection, setOptionWithDependents, ISectionBinding, FFormStackPanel, FNumberField, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { VehicleSectionModel } from "../../models/citation-page/vehicle-section";
 import { IGAUTCService } from "../../services";
-import { NumberBox, SelectBox, TextBox, twoDigitBoxWidth } from "../fields";
 
 interface IVehicleSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -39,15 +38,15 @@ export const VehicleSection = memo(function VehicleSection({ binding }: IVehicle
     return (
         <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
-                <NumberBox field={year} width={110} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.year, value)} />
-                <SelectBox
+                <FNumberField field={year} width={110} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.year, value)} />
+                <FSelectField
                     field={make}
                     load={loadMakeOptions}
                     width={200}
                     borderEdges={["left", "top"]}
                     onChange={setMake}
                 />
-                <SelectBox
+                <FSelectField
                     field={model}
                     load={loadModelOptions}
                     parentValue={makeCode}
@@ -55,12 +54,12 @@ export const VehicleSection = memo(function VehicleSection({ binding }: IVehicle
                     borderEdges={["left", "top"]}
                     onChange={(value) => binding.setValue(section.model, value)}
                 />
-                <div className="w-100"><TextBox field={color} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.color, value)} /></div>
+                <div className="w-100"><FTextField field={color} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.color, value)} /></div>
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={registrationNumber} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.registrationNumber, value)} /></div>
-                <TextBox field={registrationYear} width={twoDigitBoxWidth} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.registrationYear, value)} />
-                <SelectBox
+                <div className="w-100"><FTextField field={registrationNumber} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.registrationNumber, value)} /></div>
+                <FTextField field={registrationYear} width={90} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.registrationYear, value)} />
+                <FSelectField
                     field={registrationState}
                     load={loadStateOptions}
                     format="valueOnly"

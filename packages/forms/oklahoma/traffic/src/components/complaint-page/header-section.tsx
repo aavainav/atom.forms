@@ -1,8 +1,7 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { HeaderSectionModel } from "../../models/complaint-page/header-section";
-import { TextBox } from "../fields";
 
 interface IHeaderSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -17,7 +16,7 @@ export const HeaderSection = memo(function HeaderSection({ binding }: IHeaderSec
     return (
         <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
-                <TextBox field={citationNumber} width={280} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.citationNumber, value)} />
+                <FTextField field={citationNumber} width={280} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.citationNumber, value)} />
             </FFormStackPanel>
             <div className="text-center fw-bold mt-3">
                 <div>COMPLAINT / INFORMATION</div>

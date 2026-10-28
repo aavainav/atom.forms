@@ -1,8 +1,7 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { JudgmentSectionModel } from "../../models/court-page/judgment-section";
-import { TextBox } from "../fields";
 
 interface IJudgmentSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -30,8 +29,8 @@ export const JudgmentSection = memo(function JudgmentSection({ binding }: IJudgm
                 </p>
             </FBorder>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={fineAmount} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.fineAmount, value)} /></div>
-                <div className="w-100"><TextBox field={confinementTerm} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.confinementTerm, value)} /></div>
+                <div className="w-100"><FTextField field={fineAmount} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.fineAmount, value)} /></div>
+                <div className="w-100"><FTextField field={confinementTerm} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.confinementTerm, value)} /></div>
             </FFormStackPanel>
             <FBorder border="visible">
                 <p className="small m-3">
@@ -40,11 +39,11 @@ export const JudgmentSection = memo(function JudgmentSection({ binding }: IJudgm
                 </p>
             </FBorder>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={date} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.date, value)} /></div>
-                <div className="w-100"><TextBox field={judgeSignature} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.judgeSignature, value)} /></div>
+                <div className="w-100"><FTextField field={date} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.date, value)} /></div>
+                <div className="w-100"><FTextField field={judgeSignature} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.judgeSignature, value)} /></div>
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={appealBond} label="Appeal Bond of $ (Dollars)" borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.appealBond, value)} /></div>
+                <div className="w-100"><FTextField field={appealBond} label="Appeal Bond of $ (Dollars)" borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.appealBond, value)} /></div>
             </FFormStackPanel>
         </FSection>
     );

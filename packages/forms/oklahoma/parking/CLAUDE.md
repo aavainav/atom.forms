@@ -41,7 +41,7 @@ and one ticket run produces one of each.
 | [src/models/parking-rules.ts](src/models/parking-rules.ts) | `createRuleCollection(schema)`, grouped by section. |
 | [src/models/parking-form.ts](src/models/parking-form.ts) | `OKParkingFormModel extends CitationForm`. Page accessors and the date/time stamping. |
 | [src/models/<page>/](src/models/) | Page model + one file per section + `dropzones/`. |
-| [src/components/](src/components/) | Root form, route loader, and one `.tsx` per section mirroring the models tree. |
+| [src/components/](src/components/) | Root form, route loader, and one `.tsx` per section mirroring the models tree. Every box is one of core's field components (`FTextField`, `FNumberField`, `FSelectField`, `FCheckboxField`). |
 | [src/mapping/parking-data.ts](src/mapping/parking-data.ts) | `IOKParkingData` — **flat**, 44 optional fields, alphabetical. Option fields typed `IOptionValue`. |
 | [src/mapping/parking-mapper.ts](src/mapping/parking-mapper.ts) | `populate` is **asynchronous**, since a further violation adds a page: it adds them with `ensurePageCount`, writes the shared sections onto the first page and spreads them onto the rest (`spreadSharedSections`). One `extract`/`populate` pair per section, adjacent. |
 | [src/services/parking.ts](src/services/parking.ts) | `IOKParkingService` — 2 `apply*Dropzone`, 3 `get*Options`, `resolveVehicleDropzone`. |

@@ -1,8 +1,8 @@
-import { act, ComponentPropsWithoutRef, createElement, forwardRef } from "react";
+import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fakeServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { IFieldInputComponent, ControllerManager, ControllerManagerContext } from "@forms/core";
+import { ControllerManager, ControllerManagerContext } from "@forms/core";
 
 import OKParkingForm from "../../src/components/parking-form";
 import { OKParkingFormModel } from "../../src/models/parking-form";
@@ -10,18 +10,18 @@ import { IOKParkingService } from "../../src/services";
 import { createForm } from "../fixtures/form";
 import { createService } from "../fixtures/section";
 
-/** How many times each box has been drawn, by its field's id. */
+/** How many times each text box has been drawn, by its field's id. */
 const boxRenders = vi.hoisted(() => new Map<string, number>());
 
-// each box counted as it is drawn, so a test can tell which sections an edit redrew
+// each text box counted as it is drawn, so a test can tell which sections an edit redrew
 vi.mock("@forms/core", async importOriginal => {
     const core = await importOriginal<typeof import("@forms/core")>();
-    const FFieldInput = forwardRef<IFieldInputComponent, ComponentPropsWithoutRef<typeof core.FFieldInput>>(function CountedFieldInput(props, ref) {
-        boxRenders.set(props.id ?? "", (boxRenders.get(props.id ?? "") ?? 0) + 1);
-        return createElement(core.FFieldInput, { ...props, ref });
-    });
+    const FTextField: typeof core.FTextField = props => {
+        boxRenders.set(props.field.id ?? "", (boxRenders.get(props.field.id ?? "") ?? 0) + 1);
+        return createElement(core.FTextField, props);
+    };
 
-    return { ...core, FFieldInput };
+    return { ...core, FTextField };
 });
 
 /** Mounts the whole form over a real form controller holding the form given. */

@@ -1,10 +1,9 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { DefendantSectionModel } from "../../models/complaint-page/defendant-section";
 import { IOKTrafficService } from "../../services";
-import { SelectBox, TextBox } from "../fields";
 
 interface IDefendantSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -29,16 +28,16 @@ export const DefendantSection = memo(function DefendantSection({ binding }: IDef
     return (
         <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={lastName} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.lastName, value)} /></div>
-                <div className="w-100"><TextBox field={firstName} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.firstName, value)} /></div>
-                <div className="w-100"><TextBox field={middleName} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.middleName, value)} /></div>
+                <div className="w-100"><FTextField field={lastName} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.lastName, value)} /></div>
+                <div className="w-100"><FTextField field={firstName} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.firstName, value)} /></div>
+                <div className="w-100"><FTextField field={middleName} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.middleName, value)} /></div>
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={address} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.address, value)} /></div>
+                <div className="w-100"><FTextField field={address} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.address, value)} /></div>
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={city} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.city, value)} /></div>
-                <SelectBox
+                <div className="w-100"><FTextField field={city} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.city, value)} /></div>
+                <FSelectField
                     field={state}
                     load={loadStateOptions}
                     format="valueOnly"
@@ -46,7 +45,7 @@ export const DefendantSection = memo(function DefendantSection({ binding }: IDef
                     borderEdges={["left", "top"]}
                     onChange={(value) => binding.setValue(section.state, value)}
                 />
-                <TextBox field={zipCode} width={140} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.zipCode, value)} />
+                <FTextField field={zipCode} width={140} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.zipCode, value)} />
             </FFormStackPanel>
         </FSection>
     );

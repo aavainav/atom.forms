@@ -1,8 +1,7 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { DuiSectionModel } from "../../models/citation-page/dui-section";
-import { CheckBox, OptionBox, TextBox } from "../fields";
 
 interface IDuiSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -24,17 +23,17 @@ export const DuiSection = memo(function DuiSection({ binding }: IDuiSectionProps
         <FSection binding={binding}>
             <FBorder border="visible">
                 <div className="p-2">
-                    <CheckBox field={charged} onChange={(checked) => binding.setValue(section.charged, checked)} />
+                    <FCheckboxField field={charged} onChange={(checked) => binding.setValue(section.charged, checked)} />
                     <span className="small ms-2 me-2">Test Administered:</span>
-                    <OptionBox field={testBlood} onSelect={() => binding.update({ update: (current) => current.selectTestAdministered(current.testBlood) })} />
-                    <OptionBox field={testBreath} onSelect={() => binding.update({ update: (current) => current.selectTestAdministered(current.testBreath) })} />
-                    <OptionBox field={testUrine} onSelect={() => binding.update({ update: (current) => current.selectTestAdministered(current.testUrine) })} />
-                    <OptionBox field={testOther} onSelect={() => binding.update({ update: (current) => current.selectTestAdministered(current.testOther) })} />
+                    <FCheckboxField field={testBlood} type="radio" onChange={() => binding.update({ update: (current) => current.selectTestAdministered(current.testBlood) })} />
+                    <FCheckboxField field={testBreath} type="radio" onChange={() => binding.update({ update: (current) => current.selectTestAdministered(current.testBreath) })} />
+                    <FCheckboxField field={testUrine} type="radio" onChange={() => binding.update({ update: (current) => current.selectTestAdministered(current.testUrine) })} />
+                    <FCheckboxField field={testOther} type="radio" onChange={() => binding.update({ update: (current) => current.selectTestAdministered(current.testOther) })} />
                 </div>
             </FBorder>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={testResults} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.testResults, value)} /></div>
-                <div className="w-100"><TextBox field={testAdministeredBy} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.testAdministeredBy, value)} /></div>
+                <div className="w-100"><FTextField field={testResults} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.testResults, value)} /></div>
+                <div className="w-100"><FTextField field={testAdministeredBy} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.testAdministeredBy, value)} /></div>
             </FFormStackPanel>
         </FSection>
     );

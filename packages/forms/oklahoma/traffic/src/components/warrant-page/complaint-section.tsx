@@ -1,8 +1,7 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { ComplaintSectionModel } from "../../models/warrant-page/complaint-section";
-import { TextBox } from "../fields";
 
 interface IComplaintSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -19,7 +18,7 @@ export const ComplaintSection = memo(function ComplaintSection({ binding }: ICom
     return (
         <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
-                <TextBox field={citationNumber} width={280} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.citationNumber, value)} />
+                <FTextField field={citationNumber} width={280} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.citationNumber, value)} />
             </FFormStackPanel>
             <p className="small mt-3 mb-0">
                 The within and foregoing Complaint on page one hereof which is herein included by reference, has been
@@ -27,8 +26,8 @@ export const ComplaintSection = memo(function ComplaintSection({ binding }: ICom
             </p>
             <p className="small mb-3">Municipal Counselor, Oklahoma City, Oklahoma</p>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={counselor} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.counselor, value)} /></div>
-                <TextBox field={date} type="date" width={170} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.date, value)} />
+                <div className="w-100"><FTextField field={counselor} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.counselor, value)} /></div>
+                <FTextField field={date} type="date" width={170} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.date, value)} />
             </FFormStackPanel>
         </FSection>
     );

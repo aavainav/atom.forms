@@ -1,10 +1,9 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FNumberField, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { DescriptionSectionModel } from "../../models/complaint-page/description-section";
 import { IOKTrafficService } from "../../services";
-import { NumberBox, SelectBox, TextBox } from "../fields";
 
 interface IDescriptionSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -28,10 +27,10 @@ export const DescriptionSection = memo(function DescriptionSection({ binding }: 
     return (
         <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
-                <TextBox field={dateOfBirth} type="date" width={170} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dateOfBirth, value)} />
-                <TextBox field={race} width={130} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.race, value)} />
-                <TextBox field={ethnicity} width={130} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.ethnicity, value)} />
-                <SelectBox
+                <FTextField field={dateOfBirth} type="date" width={170} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dateOfBirth, value)} />
+                <FTextField field={race} width={130} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.race, value)} />
+                <FTextField field={ethnicity} width={130} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.ethnicity, value)} />
+                <FSelectField
                     field={sex}
                     load={loadSexOptions}
                     format="valueOnly"
@@ -39,8 +38,8 @@ export const DescriptionSection = memo(function DescriptionSection({ binding }: 
                     borderEdges={["left", "top"]}
                     onChange={(value) => binding.setValue(section.sex, value)}
                 />
-                <TextBox field={height} width={100} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.height, value)} />
-                <NumberBox field={weight} width={110} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.weight, value)} />
+                <FTextField field={height} width={100} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.height, value)} />
+                <FNumberField field={weight} width={110} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.weight, value)} />
             </FFormStackPanel>
         </FSection>
     );

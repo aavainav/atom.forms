@@ -1,8 +1,7 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { CertificationSectionModel } from "../../models/citation-page/certification-section";
-import { TextBox, twoDigitBoxWidth } from "../fields";
 
 interface ICertificationSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -29,16 +28,16 @@ export const CertificationSection = memo(function CertificationSection({ binding
                 </p>
             </FBorder>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={officerSignature} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.officerSignature, value)} /></div>
+                <div className="w-100"><FTextField field={officerSignature} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.officerSignature, value)} /></div>
             </FFormStackPanel>
             <p className="small m-3 mb-1">Sworn to and subscribed before me on</p>
             <FFormStackPanel direction="horizontal">
-                <TextBox field={swornDay} width={twoDigitBoxWidth} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.swornDay, value)} />
-                <div className="w-100"><TextBox field={swornMonth} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.swornMonth, value)} /></div>
-                <TextBox field={swornYear} label="20 (Yr.)" width={twoDigitBoxWidth} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.swornYear, value)} />
+                <FTextField field={swornDay} width={90} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.swornDay, value)} />
+                <div className="w-100"><FTextField field={swornMonth} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.swornMonth, value)} /></div>
+                <FTextField field={swornYear} label="20 (Yr.)" width={90} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.swornYear, value)} />
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={signatureAndTitle} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.signatureAndTitle, value)} /></div>
+                <div className="w-100"><FTextField field={signatureAndTitle} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.signatureAndTitle, value)} /></div>
             </FFormStackPanel>
             <div className="text-muted small mt-3">
                 Authorized and approved pursuant to: CODE 40-13-1 D.P.S REG. 375-3-4-.01 Form APD 008E Rev 4/10 = DPS-32C (1/02)

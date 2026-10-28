@@ -1,10 +1,10 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, ISectionBinding, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { ViolationSectionModel } from "../../models/complaint-page/violation-section";
 import { IOKTrafficService } from "../../services";
-import { SelectBox, TextBox, YesNoBox } from "../fields";
+import { YesNoBox } from "../fields";
 
 interface IViolationSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -35,9 +35,9 @@ export const ViolationSection = memo(function ViolationSection({ binding }: IVio
                 <div>WITHIN THE CORPORATE LIMITS OF THE CITY OF OKLAHOMA CITY DID COMMIT THE FOLLOWING OFFENSE</div>
             </div>
             <FFormStackPanel direction="horizontal">
-                <TextBox field={date} type="date" width={170} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.date, value)} />
-                <TextBox field={time} width={140} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.time, value)} />
-                <SelectBox
+                <FTextField field={date} type="date" width={170} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.date, value)} />
+                <FTextField field={time} width={140} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.time, value)} />
+                <FSelectField
                     field={county}
                     load={loadCountyOptions}
                     width={200}
@@ -47,12 +47,12 @@ export const ViolationSection = memo(function ViolationSection({ binding }: IVio
                 <YesNoBox field={isBlock} load={loadYesNoOptions} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.isBlock, value)} />
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={location} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.location, value)} /></div>
+                <div className="w-100"><FTextField field={location} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.location, value)} /></div>
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <TextBox field={municipalCode} width={170} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.municipalCode, value)} />
-                <TextBox field={offenseCode} width={170} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.offenseCode, value)} />
-                <div className="w-100"><TextBox field={byActOf} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.byActOf, value)} /></div>
+                <FTextField field={municipalCode} width={170} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.municipalCode, value)} />
+                <FTextField field={offenseCode} width={170} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.offenseCode, value)} />
+                <div className="w-100"><FTextField field={byActOf} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.byActOf, value)} /></div>
             </FFormStackPanel>
         </FSection>
     );

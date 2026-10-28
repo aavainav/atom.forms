@@ -1,8 +1,7 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection, FTextField } from "@forms/core";
 
 import { PleaSectionModel } from "../../models/court-page/plea-section";
-import { TextBox, twoDigitBoxWidth } from "../fields";
 
 interface IPleaSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -29,14 +28,14 @@ export const PleaSection = memo(function PleaSection({ binding }: IPleaSectionPr
         <FSection binding={binding}>
             <div className="text-center fw-bold mt-3">APPEARANCE, PLEA OF GUILTY AND WAIVER</div>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={accusedName} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.accusedName, value)} /></div>
-                <div className="w-100"><TextBox field={chargedWith} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.chargedWith, value)} /></div>
+                <div className="w-100"><FTextField field={accusedName} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.accusedName, value)} /></div>
+                <div className="w-100"><FTextField field={chargedWith} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.chargedWith, value)} /></div>
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={minimumMonths} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.minimumMonths, value)} /></div>
-                <div className="w-100"><TextBox field={minimumFine} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.minimumFine, value)} /></div>
-                <div className="w-100"><TextBox field={maximumMonths} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.maximumMonths, value)} /></div>
-                <div className="w-100"><TextBox field={maximumFine} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.maximumFine, value)} /></div>
+                <div className="w-100"><FTextField field={minimumMonths} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.minimumMonths, value)} /></div>
+                <div className="w-100"><FTextField field={minimumFine} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.minimumFine, value)} /></div>
+                <div className="w-100"><FTextField field={maximumMonths} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.maximumMonths, value)} /></div>
+                <div className="w-100"><FTextField field={maximumFine} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.maximumFine, value)} /></div>
             </FFormStackPanel>
             <FBorder border="visible">
                 <p className="small m-3">
@@ -47,12 +46,12 @@ export const PleaSection = memo(function PleaSection({ binding }: IPleaSectionPr
                 </p>
             </FBorder>
             <FFormStackPanel direction="horizontal">
-                <TextBox field={day} label="This (Day)" width={twoDigitBoxWidth} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.day, value)} />
-                <div className="w-100"><TextBox field={month} label="Day of (Month)" borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.month, value)} /></div>
-                <TextBox field={year} width={twoDigitBoxWidth} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.year, value)} />
+                <FTextField field={day} label="This (Day)" width={90} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.day, value)} />
+                <div className="w-100"><FTextField field={month} label="Day of (Month)" borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.month, value)} /></div>
+                <FTextField field={year} width={90} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.year, value)} />
             </FFormStackPanel>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={accusedSignature} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.accusedSignature, value)} /></div>
+                <div className="w-100"><FTextField field={accusedSignature} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.accusedSignature, value)} /></div>
             </FFormStackPanel>
             <FBorder border="visible">
                 <p className="small m-3">
@@ -64,8 +63,8 @@ export const PleaSection = memo(function PleaSection({ binding }: IPleaSectionPr
                 </p>
             </FBorder>
             <FFormStackPanel direction="horizontal">
-                <div className="w-100"><TextBox field={judgeName} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.judgeName, value)} /></div>
-                <div className="w-100"><TextBox field={judgeSignature} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.judgeSignature, value)} /></div>
+                <div className="w-100"><FTextField field={judgeName} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.judgeName, value)} /></div>
+                <div className="w-100"><FTextField field={judgeSignature} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.judgeSignature, value)} /></div>
             </FFormStackPanel>
         </FSection>
     );
