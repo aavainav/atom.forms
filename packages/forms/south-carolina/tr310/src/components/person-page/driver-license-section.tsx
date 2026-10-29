@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, IOptionValue, ISectionBinding, FBorder, FFieldControl, FFieldSelect, FFormStackPanel, FGrid, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { DriverLicenseSectionModel } from "../../models/person-page/driver-license-section";
 import { ITR310Service } from "../../services";
@@ -26,18 +26,7 @@ export const DriverLicenseSection = memo(function DriverLicenseSection({ binding
             <FFormStackPanel direction="horizontal">
                 <FFormStackPanel height={44} direction="horizontal">
                     <FTextField field={section.getNumber()} width={260} maxlength={25} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.number, value)} />
-                    <FFieldControl width={80} label={state.label} labelFor={state.id} borderEdges={["top", "left"]}>
-                        <FFieldSelect
-                            id={state.id}
-                            disabled={!state.getIsEnabled()}
-                            format="valueOnly"
-                            issueSeverity={state.getIssueSeverity()}
-                            options={loadStateOptions}
-                            searchable
-                            value={state.getValue()}
-                            onChange={(value) => binding.setValue(section.state, value as IOptionValue)}
-                        />
-                    </FFieldControl>
+                    <FSelectField field={state} format="valueOnly" load={loadStateOptions} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.state, value)} />
                     <FTextField field={section.getClass()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.class, value)} />
                 </FFormStackPanel>
                 <FBorder borderEdges={["top", "left", "right"]}>

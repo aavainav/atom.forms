@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, IOptionValue, ISectionBinding, FFieldControl, FFieldSelect, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { OwnerSectionModel } from "../../models/unit-page/owner-section";
 import { ITR310Service } from "../../services";
@@ -29,18 +29,7 @@ export const OwnerSection = memo(function OwnerSection({ binding }: IOwnerSectio
                 <FTextField field={section.getCity()} width={150} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.city, value)} />
             </FFormStackPanel>
             <FFormStackPanel height={44} direction="horizontal">
-                <FFieldControl width={80} label={state.label} labelFor={state.id} borderEdges={["top", "left"]}>
-                    <FFieldSelect
-                        id={state.id}
-                        disabled={!state.getIsEnabled()}
-                        format="valueOnly"
-                        issueSeverity={state.getIssueSeverity()}
-                        options={loadStateOptions}
-                        searchable
-                        value={state.getValue()}
-                        onChange={(value) => binding.setValue(section.state, value as IOptionValue)}
-                    />
-                </FFieldControl>
+                <FSelectField field={state} format="valueOnly" load={loadStateOptions} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.state, value)} />
                 <FTextField field={section.getZipCode()} width={100} maxlength={10} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.zipCode, value)} />
                 <FTextField field={section.getDriverLicenseNumber()} width={260} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.driverLicenseNumber, value)} />
             </FFormStackPanel>

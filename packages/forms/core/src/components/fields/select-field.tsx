@@ -75,7 +75,12 @@ export default function FSelectField({
                 searchable={searchable}
                 showPlaceholderWhenDisabled={showPlaceholderWhenDisabled}
                 value={field.getValue()}
-                onChange={(value) => onChange(value as IOptionValue)}
+                // a single select, so it never hands back a list
+                onChange={(value) => {
+                    if (!Array.isArray(value)) {
+                        onChange(value);
+                    }
+                }}
             />
         </FFieldControl>
     );

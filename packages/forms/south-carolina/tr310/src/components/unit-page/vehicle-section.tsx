@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, IOptionValue, ISectionBinding, FFieldControl, FFieldSelect, FFormStackPanel, FSection, FSelectField, FTextField, setOptionWithDependents } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField, setOptionWithDependents } from "@forms/core";
 
 import { VehicleSectionModel } from "../../models/unit-page/vehicle-section";
 import { ITR310Service } from "../../services";
@@ -47,18 +47,7 @@ export const VehicleSection = memo(function VehicleSection({ binding }: IVehicle
                     onChange={(value) => binding.setValue(section.status, value)}
                 />
                 <FTextField field={section.getPlateNumber()} width={170} maxlength={8} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.plateNumber, value)} />
-                <FFieldControl width={80} label={state.label} labelFor={state.id} borderEdges={["top", "left"]}>
-                    <FFieldSelect
-                        id={state.id}
-                        disabled={!state.getIsEnabled()}
-                        format="valueOnly"
-                        issueSeverity={state.getIssueSeverity()}
-                        options={loadStateOptions}
-                        searchable
-                        value={state.getValue()}
-                        onChange={(value) => binding.setValue(section.state, value as IOptionValue)}
-                    />
-                </FFieldControl>
+                <FSelectField field={state} format="valueOnly" load={loadStateOptions} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.state, value)} />
                 <FTextField field={section.getPlateExpires()} width={100} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.plateExpires, value)} />
                 <FTextField field={section.getIdentificationNumber()} width={230} maxlength={17} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.identificationNumber, value)} />
                 <FSelectField
@@ -82,34 +71,20 @@ export const VehicleSection = memo(function VehicleSection({ binding }: IVehicle
                     onChange={(value) => binding.setValue(section.hitAndRun, value)}
                 />
                 <FTextField field={section.getYear()} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.year, value === "" ? null : Number(value))} />
-                <FFieldControl width={170} label={make.label} labelFor={make.id} borderEdges={["top", "left"]}>
-                    <FFieldSelect
-                        id={make.id}
-                        disabled={!make.getIsEnabled()}
-                        format="valueOnly"
-                        issueSeverity={make.getIssueSeverity()}
-                        options={loadMakeOptions}
-                        searchable
-                        value={make.getValue()}
-                        onChange={(value) => setMake(value as IOptionValue)}
-                    />
-                </FFieldControl>
-                <FFieldControl width={220} label={model.label} labelFor={model.id} borderEdges={["top", "left"]}>
-                    <FFieldSelect
-                        id={model.id}
-                        parentValue={makeCode}
-                        // shut until a make is chosen, which also defers the model list's load
-                        disabled={!makeCode || !model.getIsEnabled()}
-                        format="descriptionOnly"
-                        issueSeverity={model.getIssueSeverity()}
-                        options={loadModelOptions}
-                        placeholder={makeCode ? undefined : "Select a make first"}
-                        showPlaceholderWhenDisabled={model.getIsEnabled()}
-                        searchable
-                        value={model.getValue()}
-                        onChange={(value) => binding.setValue(section.model, value as IOptionValue)}
-                    />
-                </FFieldControl>
+                <FSelectField field={make} format="valueOnly" load={loadMakeOptions} width={170} borderEdges={["top", "left"]} onChange={setMake} />
+                <FSelectField
+                    field={model}
+                    parentValue={makeCode}
+                    // shut until a make is chosen, which also defers the model list's load
+                    disabled={!makeCode}
+                    format="descriptionOnly"
+                    load={loadModelOptions}
+                    placeholder={makeCode ? undefined : "Select a make first"}
+                    showPlaceholderWhenDisabled={model.getIsEnabled()}
+                    width={220}
+                    borderEdges={["top", "left"]}
+                    onChange={(value) => binding.setValue(section.model, value)}
+                />
                 <FTextField field={section.getBodyType()} width={120} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.bodyType, value)} />
                 <FTextField field={section.getOccupantCount()} width={110} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.occupantCount, value === "" ? null : Number(value))} />
             </FFormStackPanel>

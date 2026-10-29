@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, IOptionValue, ISectionBinding, FFieldControl, FFieldSelect, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { PersonSectionModel } from "../../models/person-page/person-section";
 import { ITR310Service } from "../../services";
@@ -42,18 +42,7 @@ export const PersonSection = memo(function PersonSection({ binding }: IPersonSec
             <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getAddress()} width={300} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.address, value)} />
                 <FTextField field={section.getCity()} width={160} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.city, value)} />
-                <FFieldControl width={80} label={state.label} labelFor={state.id} borderEdges={["top", "left"]}>
-                    <FFieldSelect
-                        id={state.id}
-                        disabled={!state.getIsEnabled()}
-                        format="valueOnly"
-                        issueSeverity={state.getIssueSeverity()}
-                        options={loadStateOptions}
-                        searchable
-                        value={state.getValue()}
-                        onChange={(value) => binding.setValue(section.state, value as IOptionValue)}
-                    />
-                </FFieldControl>
+                <FSelectField field={state} format="valueOnly" load={loadStateOptions} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.state, value)} />
                 <FTextField field={section.getZipCode()} width={100} maxlength={10} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.zipCode, value)} />
                 <FSelectField
                     format="valueOnly"

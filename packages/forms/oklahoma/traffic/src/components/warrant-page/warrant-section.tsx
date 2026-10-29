@@ -22,7 +22,7 @@ export const WarrantSection = memo(function WarrantSection({ binding }: IWarrant
                     <FFieldCheckbox
                         id={approved.id}
                         label={approved.label}
-                        checked={approved.getValue() as boolean}
+                        checked={approved.getValue() === true}
                         disabled={!approved.getIsEnabled()}
                         issueSeverity={approved.getIssueSeverity()}
                         onChange={(checked) => binding.setValue(section.approved, checked)}

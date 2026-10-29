@@ -1,4 +1,4 @@
-import { Dropzone, IOptionValue, PersonDropzoneFields, VehicleDropzoneFields } from "@forms/core";
+import { isOptionValue, Dropzone, IOptionValue, PersonDropzoneFields, VehicleDropzoneFields } from "@forms/core";
 import { IValueListService, ValueListId } from "@forms/value-lists";
 import { createService, Singleton } from "@shrub/core";
 
@@ -87,10 +87,12 @@ export class DemoCrashService implements IDemoCrashService {
         const fields = dropzone.getFields();
         const makeField = fields[VehicleDropzoneFields.make];
         const modelField = fields[VehicleDropzoneFields.model];
+        const makeValue = makeField?.getValue();
+        const modelValue = modelField?.getValue();
 
         // the make is resolved first, since a model name is unique only under a make; a name with no code is cleared
-        const make = makeField && await this.valueListService.findByDescription(ValueListId.vehicleMake, (<IOptionValue>makeField.getValue()).description);
-        const model = make && modelField && await this.valueListService.findByDescription(ValueListId.vehicleModel, (<IOptionValue>modelField.getValue()).description, make.value);
+        const make = isOptionValue(makeValue) ? await this.valueListService.findByDescription(ValueListId.vehicleMake, makeValue.description) : undefined;
+        const model = make && isOptionValue(modelValue) ? await this.valueListService.findByDescription(ValueListId.vehicleModel, modelValue.description, make.value) : undefined;
 
         return dropzone.setFields({
             ...fields,

@@ -1,4 +1,4 @@
-import { Dropzone, IOptionValue, VehicleDropzoneFields } from "@forms/core";
+import { isOptionValue, Dropzone, IOptionValue, VehicleDropzoneFields } from "@forms/core";
 import { IValueListService, ValueListId } from "@forms/value-lists";
 import { createService, Singleton } from "@shrub/core";
 
@@ -84,16 +84,18 @@ export class PublicContactOrWarningService implements IPublicContactOrWarningSer
         const fields = dropzone.getFields();
         const makeField = fields[VehicleDropzoneFields.make];
         const modelField = fields[VehicleDropzoneFields.model];
+        const makeValue = makeField?.getValue();
+        const modelValue = modelField?.getValue();
 
         // unrecognized names are cleared; the make is resolved first, since a model name is unique only under a make
-        const make = makeField && await this.valueListService.findByDescription(
+        const make = isOptionValue(makeValue) ? await this.valueListService.findByDescription(
             ValueListId.vehicleMake,
-            (<IOptionValue>makeField.getValue()).description);
+            makeValue.description) : undefined;
 
-        const model = make && modelField && await this.valueListService.findByDescription(
+        const model = make && isOptionValue(modelValue) ? await this.valueListService.findByDescription(
             ValueListId.vehicleModel,
-            (<IOptionValue>modelField.getValue()).description,
-            make.value);
+            modelValue.description,
+            make.value) : undefined;
 
         return dropzone.setFields({
             ...fields,

@@ -1,4 +1,4 @@
-import { Dropzone, FieldModel, FormModel, FormModelConstructor, IControllerManager, IOptionValue, PageCollection, PersonDropzoneFields, TValueType, VehicleDropzoneFields, ViolationDropzoneFields } from "@forms/core";
+import { isOptionValue, Dropzone, FieldModel, FormModel, FormModelConstructor, IControllerManager, IOptionValue, PageCollection, PersonDropzoneFields, TValueType, VehicleDropzoneFields, ViolationDropzoneFields } from "@forms/core";
 import { IValueListService, ValueListId } from "@forms/value-lists";
 import { IViolation } from "@forms/violations";
 import { createService, Singleton } from "@shrub/core";
@@ -156,11 +156,12 @@ export class OKParkingService implements IOKParkingService {
     async resolveVehicleDropzone(dropzone: Dropzone): Promise<Dropzone> {
         const fields = dropzone.getFields();
         const makeField = fields[VehicleDropzoneFields.make];
+        const makeValue = makeField?.getValue();
 
         // an unrecognized name is cleared rather than carried onto the form
-        const make = makeField && await this.valueListService.findByDescription(
+        const make = isOptionValue(makeValue) ? await this.valueListService.findByDescription(
             ValueListId.vehicleMake,
-            (<IOptionValue>makeField.getValue()).description);
+            makeValue.description) : undefined;
 
         return dropzone.setFields({
             ...fields,

@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSectionCollection, IOptionValue, ISectionCollectionBinding, FBorder, OptionFieldModel, StringFieldModel, FFieldControl, FFieldSelect, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import { useSectionCollection, ISectionCollectionBinding, FBorder, OptionFieldModel, StringFieldModel, FFormStackPanel, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { WitnessSectionModel } from "../../models/collision-page/witness-section";
 import { ITR310Service } from "../../services";
@@ -46,18 +46,7 @@ export const WitnessSection = memo(function WitnessSection({ binding }: IWitness
                         <FTextField field={section.get<StringFieldModel>(section.lastName)} width={100} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.lastName, value)} />
                         <FTextField field={section.get<StringFieldModel>(section.address)} width={130} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.address, value)} />
                         <FTextField field={section.get<StringFieldModel>(section.city)} width={100} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.city, value)} />
-                        <FFieldControl width={60} labelFor={state.id} borderEdges={["top", "left"]}>
-                            <FFieldSelect
-                                id={state.id}
-                                disabled={!state.getIsEnabled()}
-                                format="valueOnly"
-                                issueSeverity={state.getIssueSeverity()}
-                                options={loadStateOptions}
-                                searchable
-                                value={state.getValue()}
-                                onChange={(value) => row.setValue(section.state, value as IOptionValue)}
-                            />
-                        </FFieldControl>
+                        <FSelectField field={state} format="valueOnly" load={loadStateOptions} showLabel={false} width={60} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.state, value)} />
                         <FTextField field={section.get<StringFieldModel>(section.zipCode)} width={70} maxlength={10} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.zipCode, value)} />
                         <FTextField field={section.get<StringFieldModel>(section.telephone)} width={100} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.telephone, value)} />
                         <FTextField field={section.get<StringFieldModel>(section.propertyDamageAmount)} width={90} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.propertyDamageAmount, value)} />

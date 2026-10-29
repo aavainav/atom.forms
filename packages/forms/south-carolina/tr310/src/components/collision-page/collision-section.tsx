@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, IOptionValue, ISectionBinding, FBorder, FFieldCheckbox, FFieldControl, FFieldSelect, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFieldCheckbox, FFormStackPanel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { CollisionSectionModel } from "../../models/collision-page/collision-section";
 import { tr310TimeMask } from "../../models/tr310-formats";
@@ -27,18 +27,7 @@ export const CollisionSection = memo(function CollisionSection({ binding }: ICol
             <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getDate()} width={120} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.date, value)} />
                 <FTextField field={section.getTime()} mask={tr310TimeMask} width={100} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.time, value)} />
-                <FFieldControl width={180} label={county.label} labelFor={county.id} borderEdges={["top", "left"]}>
-                    <FFieldSelect
-                        id={county.id}
-                        disabled={!county.getIsEnabled()}
-                        format="descriptionOnly"
-                        issueSeverity={county.getIssueSeverity()}
-                        options={loadCountyOptions}
-                        searchable
-                        value={county.getValue()}
-                        onChange={(value) => binding.setValue(section.county, value as IOptionValue)}
-                    />
-                </FFieldControl>
+                <FSelectField field={county} format="descriptionOnly" load={loadCountyOptions} width={180} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.county, value)} />
                 <FTextField field={section.getCityOrTown()} width={260} maxlength={100} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.cityOrTown, value)} />
             </FFormStackPanel>
             <FFormStackPanel height={44} direction="horizontal">
@@ -73,7 +62,7 @@ export const CollisionSection = memo(function CollisionSection({ binding }: ICol
                     <FFieldCheckbox
                         id={picturesTaken.id}
                         label={picturesTaken.label}
-                        checked={picturesTaken.getValue() as boolean}
+                        checked={picturesTaken.getValue() === true}
                         disabled={!picturesTaken.getIsEnabled()}
                         issueSeverity={picturesTaken.getIssueSeverity()}
                         onChange={(checked) => binding.setValue(section.picturesTaken, checked)}

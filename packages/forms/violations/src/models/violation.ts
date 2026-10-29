@@ -37,17 +37,13 @@ export type ViolationRow = readonly [
 
 /** Expands the rows a generated violation list is emitted as into violations. */
 export function toViolations(rows: ReadonlyArray<ViolationRow>): Array<IViolation> {
-    return rows.map(([id, code, description, category, statute, fine, points, isLocalOrdinance, requiresCourtAppearance]) => {
-        const violation: Record<string, unknown> = { id, code, description };
-
-        // absent fields are left off, so generated and hand-registered rows answer alike
-        if (category !== undefined) { violation.category = category; }
-        if (statute !== undefined) { violation.statute = statute; }
-        if (fine !== undefined) { violation.fine = fine; }
-        if (points !== undefined) { violation.points = points; }
-        if (isLocalOrdinance !== undefined) { violation.isLocalOrdinance = isLocalOrdinance; }
-        if (requiresCourtAppearance !== undefined) { violation.requiresCourtAppearance = requiresCourtAppearance; }
-
-        return violation as unknown as IViolation;
-    });
+    return rows.map(([id, code, description, category, statute, fine, points, isLocalOrdinance, requiresCourtAppearance]) => ({
+        id, code, description,
+        ...(category === undefined ? {} : { category }),
+        ...(statute === undefined ? {} : { statute }),
+        ...(fine === undefined ? {} : { fine }),
+        ...(points === undefined ? {} : { points }),
+        ...(isLocalOrdinance === undefined ? {} : { isLocalOrdinance }),
+        ...(requiresCourtAppearance === undefined ? {} : { requiresCourtAppearance })
+    }));
 }
