@@ -91,7 +91,7 @@ describe("NotificationManager", () => {
             service.showNotification({ message: "Second", type: "info" });
         });
 
-        act(() => { (container.querySelector(".btn-close") as HTMLElement).click(); });
+        act(() => { container.querySelector<HTMLElement>(".btn-close")!.click(); });
 
         expect(shown(container).map(element => element.textContent)).toEqual(["Second"]);
     });

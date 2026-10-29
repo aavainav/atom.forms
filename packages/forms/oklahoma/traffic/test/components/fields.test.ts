@@ -15,7 +15,7 @@ describe("YesNoBox", () => {
         const field = new OptionFieldModel({ label: "Accident", name: "accident", value: { value: "", description: "" } }).setValue(yes);
         const onChange = vi.fn();
         mount(createElement(YesNoBox, { field, load, onChange }));
-        const box = document.getElementById(field.id!) as HTMLButtonElement;
+        const box = document.getElementById(field.id!)!;
 
         expect(box.textContent?.trim()).toBe("Y");
 

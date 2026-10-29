@@ -28,7 +28,7 @@ async function mount(canTypeUnitNumber?: boolean) {
 }
 
 /** The input rendered for a field, by its id. */
-const inputFor = (id: string | undefined) => document.getElementById(id!) as HTMLInputElement;
+const isClosed = (id: string | undefined) => document.getElementById(id!)?.matches(":disabled");
 
 describe("PassengerRows", () => {
     it("prints each column's label once, in a header row, instead of repeating it on every passenger row", async () => {
@@ -86,15 +86,15 @@ describe("PassengerRows", () => {
     it("closes each row's Person # and Unit # to typing", async () => {
         const { sections } = await mount();
 
-        expect(sections.map(row => inputFor(row.getPersonNumber().id).disabled)).toEqual([true, true, true, true]);
-        expect(sections.map(row => inputFor(row.getUnitNumber().id).disabled)).toEqual([true, true, true, true]);
+        expect(sections.map(row => isClosed(row.getPersonNumber().id))).toEqual([true, true, true, true]);
+        expect(sections.map(row => isClosed(row.getUnitNumber().id))).toEqual([true, true, true, true]);
     });
 
     /** On the narrative page a row's unit can't be told from where it sits. */
     it("leaves each row's Unit # open when the officer types it, its Person # still closed", async () => {
         const { sections } = await mount(true);
 
-        expect(sections.map(row => inputFor(row.getUnitNumber().id).disabled)).toEqual([false, false, false, false]);
-        expect(sections.map(row => inputFor(row.getPersonNumber().id).disabled)).toEqual([true, true, true, true]);
+        expect(sections.map(row => isClosed(row.getUnitNumber().id))).toEqual([false, false, false, false]);
+        expect(sections.map(row => isClosed(row.getPersonNumber().id))).toEqual([true, true, true, true]);
     });
 });

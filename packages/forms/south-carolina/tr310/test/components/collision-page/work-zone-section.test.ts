@@ -26,7 +26,7 @@ describe("WorkZoneSection", () => {
         const mounted = await mount();
         const section = mounted.section();
         const details = [section.crashLocation, section.type, section.workerPresent, section.lawEnforcement];
-        const isClosed = () => details.map(field => (mounted.box(field) as HTMLButtonElement).disabled);
+        const isClosed = () => details.map(field => mounted.box(field)?.matches(":disabled"));
 
         expect(isClosed()).toEqual([true, true, true, true]);
 

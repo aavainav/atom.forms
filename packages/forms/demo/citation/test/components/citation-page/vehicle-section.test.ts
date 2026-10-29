@@ -25,12 +25,12 @@ describe("VehicleSection", () => {
         const mounted = await mount();
         const { make, model } = mounted.section();
 
-        expect((mounted.box(model) as HTMLButtonElement).disabled).toBe(true);
+        expect(mounted.box(model)).toHaveProperty("disabled", true);
         expect(mounted.box(model)!.textContent).toBe("Select a make first");
 
         await mounted.enter(make);
 
-        expect((mounted.box(model) as HTMLButtonElement).disabled).toBe(false);
+        expect(mounted.box(model)).toHaveProperty("disabled", false);
     });
 
     it("clears the model when the make is changed", async () => {

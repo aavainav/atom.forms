@@ -99,7 +99,7 @@ function mount(onDrop?: (dropzone: Dropzone) => void | Promise<void>, options: I
         changed.emit();
     });
 
-    return { change, controller, element: container.firstElementChild as HTMLElement, getRenders: () => renders, unmount };
+    return { change, controller, element: container.querySelector<HTMLElement>(":scope > *")!, getRenders: () => renders, unmount };
 }
 
 /** Drops the item onto the element, letting the drop's awaits settle. */

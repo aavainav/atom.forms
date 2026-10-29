@@ -28,7 +28,7 @@ async function mount() {
 }
 
 /** The input rendered for a field, by its id. */
-const inputFor = (id: string | undefined) => document.getElementById(id!) as HTMLInputElement;
+const isClosed = (id: string | undefined) => document.getElementById(id!)?.matches(":disabled");
 
 describe("UnitHeaderSection", () => {
     /** Guards that the hidden `unitId` is never rendered. */
@@ -42,6 +42,6 @@ describe("UnitHeaderSection", () => {
     it("shows the Unit # closed to typing", async () => {
         const { section } = await mount();
 
-        expect(inputFor(section.getUnitNumber().id).disabled).toBe(true);
+        expect(isClosed(section.getUnitNumber().id)).toBe(true);
     });
 });

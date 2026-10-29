@@ -11,7 +11,7 @@ type Props = Parameters<typeof FTooltip>[0];
 function mount(props: Props = {}) {
     const { container, unmount } = mountElement(createElement(FTooltip, props, createElement("button", undefined, "Save")));
 
-    return { element: container.firstElementChild as HTMLElement, unmount };
+    return { element: container.querySelector<HTMLElement>(":scope > *")!, unmount };
 }
 
 describe("FTooltip", () => {

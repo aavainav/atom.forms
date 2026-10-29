@@ -244,7 +244,7 @@ export async function expectEveryBoxWritesItsField<TSection extends SectionModel
         expect(box, `a box for ${field.name}`).not.toBeNull();
 
         if (closed.has(field)) {
-            expect((box as HTMLInputElement).disabled, `${field.name} is closed`).toBe(true);
+            expect(box, `${field.name} is closed`).toHaveProperty("disabled", true);
             continue;
         }
 

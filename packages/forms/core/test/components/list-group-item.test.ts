@@ -14,7 +14,7 @@ const render = (props: Props = {}): string => renderToStaticMarkup(createElement
 function mount(props: Props): HTMLElement {
     const { container } = mountElement(createElement(FListGroupItem, props, "Item"));
 
-    return container.firstElementChild as HTMLElement;
+    return container.querySelector<HTMLElement>(":scope > *")!;
 }
 
 describe("FListGroupItem", () => {

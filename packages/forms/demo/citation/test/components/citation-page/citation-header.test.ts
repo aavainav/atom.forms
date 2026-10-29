@@ -7,10 +7,8 @@ describe("CitationHeader", () => {
     /** The host deals each charge its number, so nobody may change it. */
     it("draws the charge's citation number, closed", async () => {
         const mounted = await mountSection(citationPage, page => page.chargeSection, CitationHeader);
-        const box = mounted.box(mounted.section().citationNumber) as HTMLInputElement;
 
-        expect(box).not.toBeNull();
-        expect(box.disabled).toBe(true);
+        expect(mounted.box(mounted.section().citationNumber)).toHaveProperty("disabled", true);
     });
 
     /** Marked with the charge, so the wizard shows the number at the top of the charge's step; the title is the printed page's. */

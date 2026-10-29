@@ -19,7 +19,7 @@ function mount(disabled?: boolean) {
 
     const { container } = mountElement(createElement(FDraggableItem, { controller, disabled, itemData: item }, createElement("span", undefined, "Dana Reyes")));
 
-    return { element: container.firstElementChild as HTMLElement, getEnded: () => ended, started };
+    return { element: container.querySelector<HTMLElement>(":scope > *")!, getEnded: () => ended, started };
 }
 
 /** A drag event as a browser would raise it, carrying a data transfer since jsdom has neither. */

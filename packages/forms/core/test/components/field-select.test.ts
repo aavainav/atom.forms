@@ -97,7 +97,7 @@ describe("FFieldSelect", () => {
             const { toggle } = mount({ disabled: true, placeholder: "Choose a make" });
 
             expect(toggle().textContent).toBe("");
-            expect((toggle() as HTMLButtonElement).disabled).toBe(true);
+            expect(toggle()).toHaveProperty("disabled", true);
         });
 
         it("keeps showing the placeholder while disabled when it is disabled for want of another field, if asked to", () => {
