@@ -6,6 +6,9 @@ import { RuleContext } from "../validation/rule-context";
 import { RuleIssueCollection } from "../validation/rule-issue-collection";
 import { RuleConstructor, RuleRegistry } from "../validation/rule-registry";
 
+/** Names the rules controller. */
+export const IRulesController = createController<IRulesController>("rules");
+
 export interface IRulesController extends IController {
     /** When the rules last ran, in milliseconds since the epoch; undefined until they first do, so no issues can be told from none looked for. */
     readonly checkedAt: number | undefined;
@@ -27,9 +30,6 @@ export interface IRulesController extends IController {
     /** Validates the current form against the rule collection. */
     validate(): void;
 }
-
-/** Names the rules controller. */
-export const IRulesController = createController<IRulesController>("rules");
 
 /** What the rules controller holds. */
 interface IRulesControllerState {

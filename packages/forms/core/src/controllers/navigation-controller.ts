@@ -4,6 +4,9 @@ import { ISnapshotController } from "./controller-snapshot";
 
 import { IPagePosition } from "../models/page";
 
+/** Names the navigation controller; its key matches its snapshot's, "navigation". */
+export const INavigationController = createController<INavigationController>("navigation");
+
 /** Names the field a navigation is heading to; the page it's on is implied by the field, since a page instance -- not a field within it -- is the only thing ever ambiguous. */
 export interface INavigationTarget {
     /** The DOM id of the field to focus once its page is showing; just the page when omitted. A field's uuid is the DOM id of its input. */
@@ -36,9 +39,6 @@ export interface INavigationController extends ISnapshotController<"navigation">
     /** Records the order the page tabs show in; the page collection calls it as it renders. */
     setPageIds(pageIds: ReadonlyArray<string>): void;
 }
-
-/** Names the navigation controller; its key matches its snapshot's, "navigation". */
-export const INavigationController = createController<INavigationController>("navigation");
 
 /** What the navigation controller holds. */
 interface INavigationControllerState {

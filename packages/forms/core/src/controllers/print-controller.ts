@@ -1,6 +1,9 @@
 import { createController, IController, Controller } from "./controller";
 import { RegisterController } from "./controller-registry";
 
+/** Names the print controller. */
+export const IPrintController = createController<IPrintController>("print");
+
 /** The arrangement the pages being printed are laid out in: beside one another on a sheet, or one beneath the next. */
 export type PrintLayout = "side-by-side" | "top-down";
 
@@ -24,9 +27,6 @@ export interface IPrintController extends IController {
     /** Returns the form to its normal layout. */
     end(): void;
 }
-
-/** Names the print controller. */
-export const IPrintController = createController<IPrintController>("print");
 
 /** What the print controller holds. */
 interface IPrintControllerState {

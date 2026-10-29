@@ -19,6 +19,8 @@ import { SectionCollectionDefinition } from "../models/section-collection-defini
 import { SectionDefinition } from "../models/section-definition";
 import { SectionModel } from "../models/section";
 
+/** Names the form controller. */
+export const IFormController = createController<IFormController>("form");
 
 /** Asked before a page is removed, with the pages removed along with it -- a paired page's partner, none for a page that stands alone; resolve false to cancel the removal. */
 export type ConfirmPageDelete = (page: PageModel, linked: ReadonlyArray<PageModel>) => Promise<boolean>;
@@ -149,8 +151,17 @@ export interface IFormController<TForm extends FormModel<any> = FormModel<any>> 
     update(options: IFormUpdateOptions<TForm>): void;
 }
 
-/** Names the form controller. */
-export const IFormController = createController<IFormController>("form");
+/** What the form controller holds. */
+interface IFormControllerState<TForm extends FormModel<any>> {
+    /** The host's policy for dealing a number to a new page, or undefined to leave its boxes blank. */
+    readonly assignNumber?: AssignNumber;
+    /** The policy asked before a page is removed, or undefined to remove without asking. */
+    readonly confirmDeletePage?: ConfirmPageDelete;
+    /** The form held, or undefined until one is loaded. */
+    readonly form?: TForm;
+    /** The host's policy told each number a removed page gave back, or undefined to tell no one. */
+    readonly releaseNumber?: ReleaseNumber;
+}
 
 class SectionBinding<TSection extends SectionModel> implements ISectionBinding<TSection> {
     constructor(private readonly page: IPageBinding<PageModel>, readonly sectionDefinition: SectionDefinition<TSection>) {
@@ -360,18 +371,6 @@ class PageBinding<TPage extends PageModel> implements IPageBinding<TPage> {
             reason
         });
     }
-}
-
-/** What the form controller holds. */
-interface IFormControllerState<TForm extends FormModel<any>> {
-    /** The host's policy for dealing a number to a new page, or undefined to leave its boxes blank. */
-    readonly assignNumber?: AssignNumber;
-    /** The policy asked before a page is removed, or undefined to remove without asking. */
-    readonly confirmDeletePage?: ConfirmPageDelete;
-    /** The form held, or undefined until one is loaded. */
-    readonly form?: TForm;
-    /** The host's policy told each number a removed page gave back, or undefined to tell no one. */
-    readonly releaseNumber?: ReleaseNumber;
 }
 
 @RegisterController(IFormController)

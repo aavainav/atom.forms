@@ -15,6 +15,9 @@ import { SectionCollectionDefinition } from "../models/section-collection-defini
 import { SectionDefinition } from "../models/section-definition";
 import { isExternalContent, isOptionValue } from "../utils/field-values";
 
+/** Names the layout controller. */
+export const ILayoutController = createController<ILayoutController>("layout");
+
 /** How a report's pages are laid out: as the paper form, or a section at a time. */
 export type FormLayout = "paper" | "wizard";
 
@@ -159,9 +162,6 @@ export interface ILayoutController extends IController {
     /** Shows a page, or a box on it, on its step, and puts the officer in the box; nothing moves for one no step shows. */
     showTarget(target: INavigationTarget): void;
 }
-
-/** Names the layout controller. */
-export const ILayoutController = createController<ILayoutController>("layout");
 
 /** What the layout controller holds. */
 interface ILayoutControllerState {

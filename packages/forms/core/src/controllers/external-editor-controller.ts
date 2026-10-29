@@ -3,6 +3,9 @@ import { RegisterController } from "./controller-registry";
 
 import { IExternalContent } from "../models/field";
 
+/** Names the external editor controller. */
+export const IExternalEditorController = createController<IExternalEditorController>("external-editor");
+
 /** An editor the host has: what it makes, and the product it is. */
 export interface IExternalEditorInfo {
     /** What the editor makes, such as "diagram"; an external field asks for editors of its own kind. */
@@ -38,9 +41,6 @@ export interface IExternalEditorController extends IController {
     /** Sets the host's opener and the editors behind it; when unset, external fields show their picture only. */
     setOpener(open: OpenExternalEditor | undefined, editors?: ReadonlyArray<IExternalEditorInfo>): void;
 }
-
-/** Names the external editor controller. */
-export const IExternalEditorController = createController<IExternalEditorController>("external-editor");
 
 /** No editors: one list, so clearing the opener twice is not a change. */
 const noEditors: ReadonlyArray<IExternalEditorInfo> = [];

@@ -5,6 +5,9 @@ import { RegisterController } from "./controller-registry";
 
 import { DraggableItemType, IDraggableItem } from "../models/import/draggable-item";
 
+/** Names the drag-and-drop controller. */
+export const IDragAndDropController = createController<IDragAndDropController>("drag-and-drop");
+
 /** The record a drop would replace, and the one it brings, each named for the officer when the fields say enough. */
 export interface IReplaceRecord {
     /** The record the zone holds now, by name, or undefined when its fields don't say enough to name it. */
@@ -55,9 +58,6 @@ export interface IDragAndDropController extends IController {
     /** Sets the policy asked before a drop replaces a record; when unset, drops replace without asking. */
     setConfirmReplace(confirm: ConfirmDropReplace | undefined): void;
 }
-
-/** Names the drag-and-drop controller. */
-export const IDragAndDropController = createController<IDragAndDropController>("drag-and-drop");
 
 /** What the drag-and-drop controller holds. */
 interface IDragAndDropControllerState {

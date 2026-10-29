@@ -4,6 +4,9 @@ import { RegisterController } from "./controller-registry";
 import { IFieldLocation } from "../models/field-locator";
 import { IFormMigration, IMigrationResult } from "../models/form-migration";
 
+/** Names the migration controller. */
+export const IMigrationController = createController<IMigrationController>("migration");
+
 /** Defines the controller that holds how the open report was brought up to the form's edition, and follows its fields there. */
 export interface IMigrationController extends IController {
     /** What changed on the way, a line per change; empty when the report was already on this edition. */
@@ -18,9 +21,6 @@ export interface IMigrationController extends IController {
     /** Follows a field through the steps that ran; undefined once a step dropped it. */
     relocate(location: IFieldLocation): IFieldLocation | undefined;
 }
-
-/** Names the migration controller. */
-export const IMigrationController = createController<IMigrationController>("migration");
 
 /** What the migration controller holds. */
 interface IMigrationControllerState {

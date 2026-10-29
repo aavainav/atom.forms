@@ -7,6 +7,9 @@ import { INavigationController } from "./navigation-controller";
 
 import { IFieldPlacement } from "../models/field-locator";
 
+/** Names the dictation controller. */
+export const IDictationController = createController<IDictationController>("dictation");
+
 /** The event a box is sent with what was spoken; a box that takes dictation listens for it on its own element. */
 export const dictationEvent = "f-dictation";
 
@@ -76,9 +79,6 @@ export interface IDictationController extends IController {
     /** Starts or stops listening. */
     toggleListening(): void;
 }
-
-/** Names the dictation controller. */
-export const IDictationController = createController<IDictationController>("dictation");
 
 /** What the officer says to move about rather than to fill a box. */
 type DictationCommand = "erase" | "help" | "next" | "nextPage" | "previous" | "previousPage" | "stop";
