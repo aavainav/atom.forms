@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 
 import { ILayoutController, IWizardAddEntry, IWizardInstancePosition, WizardStep } from "../../controllers/layout-controller";
 import { IRulesController } from "../../controllers/rules-controller";
@@ -53,18 +53,18 @@ export default function FWizard({ renderPage }: IFWizardProps): React.JSX.Elemen
     const index = Math.min(stepIndex, steps.length - 1);
     const step = steps[index];
 
-    const rootRef = React.useRef<HTMLDivElement>(null);
-    const restingTop = React.useRef<number>(undefined);
+    const rootRef = useRef<HTMLDivElement>(null);
+    const restingTop = useRef<number>(undefined);
 
     // where the wizard's top sits with the page at its top, under whatever the host pins above it
-    React.useEffect(() => {
+    useEffect(() => {
         if (rootRef.current) {
             restingTop.current = rootRef.current.getBoundingClientRect().top + window.scrollY;
         }
     }, []);
 
     // a new step starts at its top: scrolled past it, the page comes back to where the wizard rests
-    React.useEffect(() => {
+    useEffect(() => {
         const top = rootRef.current?.getBoundingClientRect().top;
 
         if (top !== undefined && restingTop.current !== undefined && top < restingTop.current) {
@@ -73,7 +73,7 @@ export default function FWizard({ renderPage }: IFWizardProps): React.JSX.Elemen
     }, [index, instance?.pageId, instance?.stepIndex]);
 
     // arriving at the review checks the report, marking each box as the toolbar's Validate does; a report only read is not checked
-    React.useEffect(() => {
+    useEffect(() => {
         if (step?.kind !== "review" || form.mode !== "editable") {
             return;
         }
@@ -84,7 +84,7 @@ export default function FWizard({ renderPage }: IFWizardProps): React.JSX.Elemen
     }, [index]);
 
     // the box a move asked for, focused once its step is drawn
-    React.useEffect(() => {
+    useEffect(() => {
         if (focusFieldId) {
             document.getElementById(focusFieldId)?.focus();
             layout.clearFocus();

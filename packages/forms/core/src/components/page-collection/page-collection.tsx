@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import { IFormController, IPageBinding } from "../../controllers/form-controller";
 import { ILayoutController, FormLayout } from "../../controllers/layout-controller";
@@ -236,15 +236,19 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
 
     const reason = (blocker?: PageChangeBlocker) => blocker && pageChangeReasons[blocker];
 
-    const [activeId, setActiveId] = React.useState<string | undefined>(entries[0]?.view.pageId);
+    const [activeId, setActiveId] = useState<string | undefined>(entries[0]?.view.pageId);
+    // the page shown in place of one being deleted, held while its deletion is confirmed
+    const [replacementId, setReplacementId] = useState<string | undefined>();
 
     // a pending navigation overrides the clicked tab until consumed
     const effectiveActiveId = navigationTarget?.pageId ?? activeId;
-    const activeEntry = entries.find((entry) => entry.view.pageId === effectiveActiveId) ?? entries[0];
+    const activeEntry = entries.find((entry) => entry.view.pageId === effectiveActiveId)
+        ?? entries.find((entry) => entry.view.pageId === replacementId)
+        ?? entries[0];
     const activePageId = activeEntry?.view.pageId;
 
     // a page not showing has no controls in the document, so whoever marks controls has to know which one is
-    React.useEffect(() => {
+    useEffect(() => {
         const active = activeEntry && { formId: view.formId, page: activeEntry.group.pageDefinition.name, pageOrdinal: activeEntry.view.pageOrdinal };
 
         navigationController.setActivePage(printState ? undefined : activePageId, active);
@@ -253,11 +257,11 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
     // the tabs' order, so a page can be asked for by its number; joined, so it only reports when the order changes
     const tabOrder = entries.map(entry => entry.view.pageId).join(" ");
 
-    const tabsRef = React.useRef<HTMLUListElement>(null);
+    const tabsRef = useRef<HTMLUListElement>(null);
 
     // the strip scrolls sideways once it outgrows the page, so the tab showing is kept in it; only sideways, so a field
     // a navigation scrolled to stays where it is
-    React.useEffect(() => {
+    useEffect(() => {
         const strip = tabsRef.current;
         const tab = strip?.querySelector<HTMLElement>(".nav-link.active");
 
@@ -278,7 +282,7 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
     // with no scrollbar, the wheel scrolls the strip sideways while it overflows; a native listener, since react's is
     // passive and couldn't keep the page from scrolling too. the strip is only drawn on paper, so it is listened to again
     // when the layout or a print brings it back
-    React.useEffect(() => {
+    useEffect(() => {
         const strip = tabsRef.current;
 
         if (!strip) {
@@ -299,11 +303,11 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
         return () => strip.removeEventListener("wheel", onWheel);
     }, [layout, printState]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         navigationController.setPageIds(tabOrder.split(" "));
     }, [navigationController, tabOrder]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (!navigationTarget) {
             return;
         }
@@ -361,7 +365,46 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
         },
         error => controllers.reportError(describePageChangeFailure(error, "added")));
 
-    // the resolved tab falls back to the first when the active page was deleted
+    /** The page to show once the page given has gone: the one before it in its own collection, or, for the trailing page of a pair, the one before the page leading it. */
+    const findPageBefore = (pageDefinition: PageDefinition, pageId: string): string | undefined => {
+        const form = controller.form;
+        const going = form.get<PageCollection>(pageDefinition).findPageById(pageId);
+
+        // the pair this page trails, if it does, found by the group leading it
+        const pairing = groups.flatMap((group, index) => {
+            const found = findPairing(form, groups, index);
+            return found && groups[found.partner].pageDefinition === pageDefinition ? [{ lead: group.pageDefinition, link: found.link }] : [];
+        })[0];
+        const lead = pairing && going && form.getLinkedPages(pairing.link, going)[0];
+
+        // a unit falls back through its person, so the pair before is shown from its start; one linked to no one, through its own collection
+        const [definition, page] = pairing && lead ? [pairing.lead, lead] : [pageDefinition, going];
+        const pages = form.get<PageCollection>(definition);
+        const index = page ? pages.indexOfPage(page.id!) : -1;
+
+        return index > 0 ? pages.findPageByIndex(index - 1).id : undefined;
+    };
+
+    /** Removes a page once confirmed, and shows the page before it rather than the first. */
+    const removePage = (pageDefinition: PageDefinition, pageId: string): Promise<void> => {
+        const before = findPageBefore(pageDefinition, pageId);
+        setReplacementId(before);
+
+        return controller.removePage(pageDefinition, pageId).then(
+            removed => {
+                if (removed) {
+                    setActiveId(before);
+                }
+
+                setReplacementId(undefined);
+            },
+            error => {
+                setReplacementId(undefined);
+                controllers.reportError(describePageChangeFailure(error, "removed"));
+            });
+    };
+
+    // the resolved tab falls back to the page before one deleted, or the first
     const resolvedActiveTab = activeEntry?.view.pageId ?? "";
 
     return (
@@ -391,7 +434,7 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
                                 : undefined}
                             // the controller asks its confirm-delete policy, so the confirmation cannot be skipped by a host that forgets to supply one
                             onDeletePage={isEditable && entry.group.pageDefinition.isRepeating
-                                ? () => controller.removePage(entry.group.pageDefinition, entry.view.pageId).catch(error => controllers.reportError(describePageChangeFailure(error, "removed")))
+                                ? () => removePage(entry.group.pageDefinition, entry.view.pageId)
                                 : undefined}
                         >
                             {entry.group.children(entry.binding)}

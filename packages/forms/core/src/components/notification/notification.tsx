@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 import { buildClasses } from "../../utils/class-names";
 
@@ -20,9 +20,9 @@ interface IFNotificationProps {
 /** Defines the notification component. */
 export default function FNotification({ type, count = 1, dismissible = false, duration, children, onClose }: React.PropsWithChildren<IFNotificationProps>): React.JSX.Element {
     // the countdown is held while the tab is hidden, so a notification can't expire before anyone sees it
-    const [isTabHidden, setIsTabHidden] = React.useState(document.hidden);
+    const [isTabHidden, setIsTabHidden] = useState<boolean>(document.hidden);
 
-    React.useEffect(() => {
+    useEffect(() => {
         const onVisibilityChange = (): void => setIsTabHidden(document.hidden);
 
         document.addEventListener("visibilitychange", onVisibilityChange);

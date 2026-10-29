@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 
 import { FormStatus } from "../../models/form";
 
@@ -29,13 +29,13 @@ export function getStatusWatermark(status: FormStatus): string | undefined {
 
 /** Defines the watermark component. The watermark is stamped across its nearest positioned ancestor - the page, when rendered by `FPage` - running from top left to bottom right, and ignores pointer input so the content beneath it stays usable. */
 export default function FWatermark({ angle, fill = defaultFill, children }: React.PropsWithChildren<IFWatermarkProps>): React.JSX.Element {
-    const rootRef = React.useRef<HTMLDivElement>(null);
-    const contentRef = React.useRef<HTMLSpanElement>(null);
+    const rootRef = useRef<HTMLDivElement>(null);
+    const contentRef = useRef<HTMLSpanElement>(null);
     
-    const [rotation, setRotation] = React.useState(angle ?? 0);
-    const [scale, setScale] = React.useState(0);
+    const [rotation, setRotation] = useState<number>(angle ?? 0);
+    const [scale, setScale] = useState<number>(0);
 
-    React.useLayoutEffect(() => {
+    useLayoutEffect(() => {
         const root = rootRef.current;
         const content = contentRef.current;
 

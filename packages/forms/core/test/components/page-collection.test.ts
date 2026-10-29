@@ -180,6 +180,31 @@ describe("FPageCollection", () => {
             expect(pageIds()).not.toContain(second);
         });
 
+        /** The officer stays near where they were working, rather than being sent back to the start of the form. */
+        it("shows the page before the one deleted, not the first", async () => {
+            const { container, controllers, pageIds, showing } = await mount({ form: await addCitationPage(await addCitationPage(await createTestForm())) });
+            const [, second] = pageIds();
+            controllers.getFormController().setConfirmDeletePage(async () => true);
+
+            act(() => container.querySelectorAll<HTMLElement>(".nav-link")[2].click());
+            act(() => container.querySelector<HTMLElement>(".btn-danger")!.click());
+            await settle();
+
+            expect(showing()).toBe(second);
+        });
+
+        it("leaves the page showing when the delete is cancelled", async () => {
+            const { container, controllers, pageIds, showing } = await mount({ form: await addCitationPage(await addCitationPage(await createTestForm())) });
+            const [, , third] = pageIds();
+            controllers.getFormController().setConfirmDeletePage(async () => false);
+
+            act(() => container.querySelectorAll<HTMLElement>(".nav-link")[2].click());
+            act(() => container.querySelector<HTMLElement>(".btn-danger")!.click());
+            await settle();
+
+            expect(showing()).toBe(third);
+        });
+
         it("closes the first page's delete, saying why, since a form always keeps one", async () => {
             const { container } = await mount();
             const remove = container.querySelector<HTMLButtonElement>(".btn-danger")!;
@@ -571,6 +596,31 @@ describe("FPageCollection", () => {
 
             const added = controllers.getFormController().form.getPagesFor(personPage).at(-1)!;
             expect(controllers.getController<INavigationController>(INavigationController).activePageId).toBe(added.id);
+        });
+
+        /** Deleted from the unit, the pair goes all the same, and the pair before is shown from its start; a person linked to no unit falls back through the persons. */
+        it("shows the person before a pair deleted, deleted from either page", async () => {
+            // a pair holding the first person or the first unit is never deleted, so a third pair is the one to go
+            const form = await createLinkedForm(
+                [{ id: "unit-a", type: "car" }, { id: "unit-b", type: "motorcycle" }, { id: "unit-c", type: "truck" }],
+                [{ name: "Dana", unitId: "unit-b" }, { name: "Alex", unitId: "unit-a" }, { name: "Kim", unitId: "unit-c" }, { name: "Sam", unitId: "" }]
+            );
+            const { container, controllers } = mountGroups(form, [personPage, unitPage]);
+            controllers.getFormController().setConfirmDeletePage(async () => true);
+            const showing = () => container.querySelector(".page-body")!.textContent;
+            const deleteTab = async (title: string): Promise<void> => {
+                act(() => Array.from(container.querySelectorAll<HTMLElement>(".nav-link")).find(tab => tab.textContent === title)!.click());
+                act(() => container.querySelector<HTMLElement>(".btn-danger")!.click());
+                await settle();
+            };
+
+            // the woven strip is Dana, motorcycle, Alex, car, Kim, truck, Sam; Kim's truck is page 6
+            await deleteTab("Page 6");
+            expect(showing()).toBe("Alex");
+
+            // Sam, now page 5
+            await deleteTab("Page 5");
+            expect(showing()).toBe("Alex");
         });
 
         it("prints the pairs woven the same way", async () => {

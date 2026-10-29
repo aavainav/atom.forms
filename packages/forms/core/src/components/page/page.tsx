@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 
 import { PageChangeBlockedError } from "../../controllers/form-controller";
 import { usePageScale } from "../../hooks/use-page-scale";
@@ -59,7 +59,7 @@ export function withReason(button: React.JSX.Element, reason?: string): React.JS
 
 /** Defines the page component. This component wraps the actual page of a form, allowing for functionality to modify pages. */
 export const FPage = ({ addPageDisabledReason, deletePageDisabledReason, formType, watermark, children, onAddPage, onDeletePage }: React.PropsWithChildren<IFPageProps>): React.JSX.Element => {
-    const pageRef = React.useRef<HTMLDivElement>(null);
+    const pageRef = useRef<HTMLDivElement>(null);
     const scale = usePageScale(pageRef);
 
     return (

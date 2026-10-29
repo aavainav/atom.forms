@@ -711,7 +711,10 @@ definition `isRepeating` and only while `form.mode === "editable"` -- hidden whe
 leading group's pages offer add, while both offer delete. **Add takes the user to the page added** -- the first page of
 a pair, which `FormController.addPage` answers first among the ids it returns -- and glides the tab strip into view
 (`scrollIntoView`, smooth), since the button sits at the foot of the page. A page added any other way (a violations
-service, a preset, the wizard's list) moves nothing. A button the form blocks is drawn **closed with its reason**
+service, a preset, the wizard's list) moves nothing. **Delete shows the page before the one deleted**, rather than the
+first: the page before it in its own collection, or, for the trailing page of a pair, the one before the page leading it,
+so a deleted pair gives way to the person before. It is worked out before the confirmation is asked and held meanwhile
+(`replacementId`), since the strip redraws the moment the pages go; cancelling moves nothing. A button the form blocks is drawn **closed with its reason**
 in a tooltip, never hidden: `getAddPageBlocker` / `getRemovePageBlocker` answer a `PageChangeBlocker` -- `"locked"` (its
 set or a paired partner's), `"atLimit"` (`maxPages`) or `"firstPage"` (the first page of a set, or a pair holding one, is
 never removed) -- which `FPage` shows through `addPageDisabledReason` / `deletePageDisabledReason`. `FormMode` has three values: `"editable"`, `"viewable"` (a locked snapshot, styled like a

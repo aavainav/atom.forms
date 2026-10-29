@@ -1,4 +1,4 @@
-import React, { createElement, useEffect } from "react";
+import React, { createElement, useEffect, useState } from "react";
 import { useService } from "@common/react";
 import { FModal } from "@forms/core";
 
@@ -10,7 +10,7 @@ export default function ModalManager(): React.JSX.Element | null {
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
 
-    const [modals, setModals] = React.useState<Array<IModalEvent>>([]);
+    const [modals, setModals] = useState<Array<IModalEvent>>([]);
 
     useEffect(() => {
         const showListener = modalService.onShowModal((modal) => {
