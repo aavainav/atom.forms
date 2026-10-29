@@ -33,6 +33,16 @@ describe("FListGroupCheckbox", () => {
         expect(mount({ id: "code-1" }).querySelector("a.list-group-item")!.id).toBe("code-1");
     });
 
+    /** Otherwise the label names nothing, and the browser cannot tell assistive technology what the box is. */
+    it("ties its label to its box, children and all", () => {
+        const container = mount({ children: createElement("b", undefined, "Speeding"), id: "code-1" });
+        const input = container.querySelector("input")!;
+
+        expect(input.id).not.toBe("");
+        expect(input.id).not.toBe("code-1");
+        expect(container.querySelector("label")!.htmlFor).toBe(input.id);
+    });
+
     it("shows whether it is checked", () => {
         expect(mount({ checked: true }).querySelector("input")!.checked).toBe(true);
         expect(mount({}).querySelector("input")!.checked).toBe(false);
@@ -63,14 +73,16 @@ describe("FListGroupCheckbox", () => {
             expect(onChange).toHaveBeenCalledWith(false);
         });
 
-        it("is toggled by a click on the box itself, to the same state", () => {
+        /** The row stays out of it: a second toggle would undo the first, and cancelling the click would put the tick back. */
+        it("is toggled once by a click on the box itself, the click left to tick it", () => {
             const onChange = vi.fn();
             const container = mount({ checked: false, onChange });
+            const event = new MouseEvent("click", { bubbles: true, cancelable: true });
 
-            act(() => container.querySelector("input")!.click());
+            act(() => { container.querySelector("input")!.dispatchEvent(event); });
 
-            expect(onChange).toHaveBeenCalled();
-            expect(onChange.mock.calls.every(([checked]) => checked === true)).toBe(true);
+            expect(onChange.mock.calls).toEqual([[true]]);
+            expect(event.defaultPrevented).toBe(false);
         });
     });
 

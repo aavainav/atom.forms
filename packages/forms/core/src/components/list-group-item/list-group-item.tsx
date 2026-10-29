@@ -24,6 +24,11 @@ export default function FListGroupItem({
     onClick
 }: React.PropsWithChildren<IFListGroupItemProps>): React.JSX.Element {
     const handleClick = (event: React.SyntheticEvent<HTMLElement>): void => {
+        // a control inside the row takes its own click: preventing it would put a box's tick back, and the row acting as well would undo it
+        if (event.target instanceof HTMLInputElement) {
+            return;
+        }
+
         if (preventDefault) {
             event.preventDefault();
         }
