@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, ISectionBinding, FBorder, FFormStackPanel, FGrid, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { DriverLicenseSectionModel } from "../../models/person-page/driver-license-section";
 import { ITR310Service } from "../../services";
@@ -22,15 +22,17 @@ export const DriverLicenseSection = memo(function DriverLicenseSection({ binding
 
     return (
         <FSection>
-            <FLabel fontSize="6"><span className="fw-bold">DRIVER</span></FLabel>
+            <FBorder background="black" borderEdges={["top", "left", "right"]}>
+                <FLabel fontSize="6" fontWeight="bold" textAlignment="center" textColor="white">DRIVER</FLabel>
+            </FBorder>
             <FFormStackPanel direction="horizontal">
                 <FFormStackPanel height={44} direction="horizontal">
                     <FTextField field={section.getNumber()} width={260} maxlength={25} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.number, value)} />
                     <FSelectField field={state} format="valueOnly" load={loadStateOptions} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.state, value)} />
                     <FTextField field={section.getClass()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.class, value)} />
                 </FFormStackPanel>
-                <FBorder borderEdges={["top", "left", "right"]}>
-                    <FLabel textAlignment="center"><span className="fw-bold">DL Jurisdiction</span></FLabel>
+                <FBorder borderEdges={["top", "left", "right"]} height={44} width={542}>
+                    {/* <FLabel textAlignment="center">DL Jurisdiction</FLabel> */}
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
                             field={section.getJurisdiction()}
@@ -41,23 +43,25 @@ export const DriverLicenseSection = memo(function DriverLicenseSection({ binding
                             borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.jurisdiction, value)}
                         />
-                        <FGrid type="fluid" gutters={false}>
-                            <FGrid.Row>
-                                <FGrid.Column>
-                                    <FLabel><span className="fw-bold">0</span> NOT LICENSED</FLabel>
-                                    <FLabel><span className="fw-bold">1</span> US STATE</FLabel>
-                                    <FLabel><span className="fw-bold">2</span> CANADA</FLabel>
-                                    <FLabel><span className="fw-bold">3</span> MEXICO</FLabel>
-                                    <FLabel><span className="fw-bold">4</span> OTHER INT'L LICENSE</FLabel>
-                                </FGrid.Column>
-                                <FGrid.Column>
-                                    <FLabel><span className="fw-bold">5</span> US GOVERNMENT</FLabel>
-                                    <FLabel><span className="fw-bold">6</span> INDIAN NATION</FLabel>
-                                    <FLabel><span className="fw-bold">7</span> NOT APPLICABLE</FLabel>
-                                    <FLabel><span className="fw-bold">9</span> UNKNOWN</FLabel>
-                                </FGrid.Column>
-                            </FGrid.Row>
-                        </FGrid>
+                        <FFormStackPanel direction="horizontal">
+                            <FFormStackPanel direction="vertical">
+                                <FLabel><span className="fw-bold">0</span> NOT LICENSED</FLabel>
+                            </FFormStackPanel>
+                            <FFormStackPanel direction="vertical">
+                                <FLabel><span className="fw-bold">1</span> US STATE</FLabel>
+                                <FLabel><span className="fw-bold">2</span> CANADA</FLabel>
+                                <FLabel><span className="fw-bold">3</span> MEXICO</FLabel>
+                            </FFormStackPanel>
+                            <FFormStackPanel direction="vertical">
+                                <FLabel><span className="fw-bold">4</span> OTHER INT'L LICENSE</FLabel>
+                                <FLabel><span className="fw-bold">5</span> US GOVERNMENT</FLabel>
+                                <FLabel><span className="fw-bold">6</span> INDIAN NATION</FLabel>
+                            </FFormStackPanel>
+                            <FFormStackPanel direction="vertical">
+                                <FLabel><span className="fw-bold">7</span> NOT APPLICABLE</FLabel>
+                                <FLabel><span className="fw-bold">9</span> UNKNOWN</FLabel>
+                            </FFormStackPanel>
+                        </FFormStackPanel>
                     </FFormStackPanel>
                 </FBorder>
             </FFormStackPanel>

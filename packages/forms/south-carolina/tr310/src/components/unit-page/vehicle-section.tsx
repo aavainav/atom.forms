@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, ISectionBinding, FFormStackPanel, FSection, FSelectField, FTextField, setOptionWithDependents } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSelectField, FTextField, setOptionWithDependents } from "@forms/core";
 
 import { VehicleSectionModel } from "../../models/unit-page/vehicle-section";
 import { ITR310Service } from "../../services";
@@ -20,7 +20,6 @@ export const VehicleSection = memo(function VehicleSection({ binding }: IVehicle
     const model = section.getModel();
 
     const loadStatusOptions = useCallback(() => tr310Service.getUnitStatusOptions(), [tr310Service]);
-    const loadDamageExtentOptions = useCallback(() => tr310Service.getDamageExtentOptions(), [tr310Service]);
     const loadHitAndRunOptions = useCallback(() => tr310Service.getYesNoOptions(), [tr310Service]);
     const loadStateOptions = useCallback(() => tr310Service.getStateOptions(), [tr310Service]);
     const loadMakeOptions = useCallback(() => tr310Service.getVehicleMakeOptions(), [tr310Service]);
@@ -36,29 +35,29 @@ export const VehicleSection = memo(function VehicleSection({ binding }: IVehicle
 
     return (
         <FSection>
-            <FFormStackPanel height={44} direction="horizontal">
-                <FSelectField
-                    format="valueOnly"
-                    field={section.getStatus()}
-                    label={section.getStatus().label}
-                    load={loadStatusOptions}
-                    width={120}
-                    borderEdges={["top", "left"]}
-                    onChange={(value) => binding.setValue(section.status, value)}
-                />
+            <FFormStackPanel height={54} direction="horizontal">
+                <FBorder borderEdges={["top", "left"]}>
+                    <FFormStackPanel direction="vertical">
+                        <FLabel fontWeight="bold">1 In Transport</FLabel>
+                        <FLabel fontWeight="bold">2 Parked MV</FLabel>
+                        <FLabel fontWeight="bold">3 Working Vehicle/Equipment</FLabel>
+                        <FLabel fontWeight="bold">9 Unknown</FLabel>
+                    </FFormStackPanel>
+                    <FSelectField
+                        format="valueOnly"
+                        field={section.getStatus()}
+                        label={section.getStatus().label}
+                        load={loadStatusOptions}
+                        height={44}
+                        width={44}
+                        onChange={(value) => binding.setValue(section.status, value)}
+                    />
+                </FBorder>
                 <FTextField field={section.getPlateNumber()} width={170} maxlength={8} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.plateNumber, value)} />
                 <FSelectField field={state} format="valueOnly" load={loadStateOptions} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.state, value)} />
                 <FTextField field={section.getPlateExpires()} width={100} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.plateExpires, value)} />
                 <FTextField field={section.getIdentificationNumber()} width={230} maxlength={17} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.identificationNumber, value)} />
-                <FSelectField
-                    format="valueOnly"
-                    field={section.getDamageExtent()}
-                    label={section.getDamageExtent().label}
-                    load={loadDamageExtentOptions}
-                    width={150}
-                    borderEdges={["top", "left", "right"]}
-                    onChange={(value) => binding.setValue(section.damageExtent, value)}
-                />
+                
             </FFormStackPanel>
             <FFormStackPanel height={44} direction="horizontal">
                 <FSelectField

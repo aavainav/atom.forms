@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { NarrativeHeaderSectionModel } from "../../models/narrative-page/narrative-header-section";
 
@@ -15,8 +15,11 @@ export const NarrativeHeaderSection = memo(function NarrativeHeaderSection({ bin
     return (
         <FSection>
             <FFormStackPanel height={44} direction="horizontal">
-                <FTextField field={section.getInternalAgencyCode()} width={240} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.internalAgencyCode, value)} />
-                <FTextField field={section.getCrashReportNumber()} width={280} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
+                <FBorder background="black" borderEdges={["top", "left"]} width={412}>
+                    <FLabel fontSize="6" fontWeight="bold" textColor="white">NARRATIVE</FLabel>
+                </FBorder>
+                <FTextField field={section.getInternalAgencyCode()} width={260} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.internalAgencyCode, value)} />
+                <FTextField field={section.getCrashReportNumber()} width={300} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
             </FFormStackPanel>
         </FSection>
     );

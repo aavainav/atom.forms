@@ -1,6 +1,6 @@
 import React from "react";
 import { useService } from "@common/react";
-import { useControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
+import { useControllerManager, IDragAndDropController, IPageBinding, FDropzone, FFormStackPanel } from "@forms/core";
 
 import { UnitPageModel } from "../../models/unit-page/unit-page";
 import { UnitPageOwnerDropzone } from "../../models/unit-page/dropzones/unit-page-owner-dropzone";
@@ -9,6 +9,7 @@ import { ITR310Service } from "../../services";
 
 import { UnitHeaderSection } from "./unit-header-section";
 import { VehicleSection } from "./vehicle-section";
+import { ExtentOfDamageSection } from "./extent-of-damage-section";
 import { InsuranceSection } from "./insurance-section";
 import { OwnerSection } from "./owner-section";
 import { TravelSection } from "./travel-section";
@@ -46,7 +47,10 @@ export default function UnitPage({ binding }: IUnitPageProps): React.JSX.Element
                         .then((resolved) => binding.update({ update: (current) => tr310Service.applyVehicleDropzone(current, resolved), reason: { kind: "dropped", type: dropzone.type } }));
                 }}
             >
-                <VehicleSection binding={binding.getSection(page.vehicleSection)} />
+                <FFormStackPanel direction="horizontal">
+                    <VehicleSection binding={binding.getSection(page.vehicleSection)} />
+                    <ExtentOfDamageSection binding={binding.getSection(page.vehicleSection)} />
+                </FFormStackPanel>
             </FDropzone>
             <InsuranceSection binding={binding.getSection(page.insuranceSection)} />
             <FDropzone

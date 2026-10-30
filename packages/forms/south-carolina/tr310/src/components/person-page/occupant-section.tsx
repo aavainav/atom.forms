@@ -23,7 +23,9 @@ export const OccupantSection = memo(function OccupantSection({ binding }: IOccup
 
     return (
         <FSection>
-            <FLabel fontSize="6"><span className="fw-bold">DRIVER / NON-MOTORIST</span></FLabel>
+            <FBorder background="black" borderEdges={["top", "left", "right"]}>
+                <FLabel fontSize="6" fontWeight="bold" textAlignment="center" textColor="white">DRIVER / NON-MOTORIST</FLabel>
+            </FBorder>
             <FFormStackPanel direction="horizontal">
                 <FTextField field={section.getSeatingLocation()} width={330} height={44} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.seatingLocation, value)} />
                 <FBorder borderEdges={["top", "left"]}>

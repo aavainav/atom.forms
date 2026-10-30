@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { useSection, IExternalEditorController, ISectionBinding, FExternalField, FFormStackPanel, FLabel, FSection } from "@forms/core";
+import { useSection, IExternalEditorController, ISectionBinding, FBorder, FExternalField, FFormStackPanel, FLabel, FSection } from "@forms/core";
 
 import { DiagramSectionModel } from "../../models/narrative-page/diagram-section";
 
@@ -16,24 +16,28 @@ export const DiagramSection = memo(function DiagramSection({ binding, controller
 
     return (
         <FSection>
-            <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">DIAGRAM</span></FLabel>
-            <FFormStackPanel direction="vertical">
-                <FExternalField
-                    borderEdges={["top", "left", "right", "bottom"]}
-                    controller={controller}
-                    emptyText="No diagram. Click to draw."
-                    field={section.getContent()}
-                    height={320}
-                    kind="diagram"
-                    showLabel={false}
-                    onChange={content => binding.setValue(section.content, content, { kind: "external-edited", vendor: content.vendor })} />
-            </FFormStackPanel>
-            <div className="px-2 py-1">
-                <small className="fw-bold">
-                    NOTICE &ndash; THE TR-310 IS FOR STATISTICAL REPORTING PURPOSES ONLY AND IS A REFLECTION OF THE OFFICER'S BEST KNOWLEDGE,
-                    OPINION, AND BELIEF COVERING THE COLLISION BUT NO WARRANT IS MADE AS TO THE FACTUAL ACCURACY THEREOF.
-                </small>
-            </div>
+            <FBorder background="black" borderEdges={["top", "left", "right"]}>
+                <FLabel fontSize="6" fontWeight="bold" textAlignment="center" textColor="white">DIAGRAM</FLabel>
+            </FBorder>
+            <FBorder borderEdges={["top", "left", "right"]}>
+                <FFormStackPanel direction="vertical">
+                    <FExternalField
+                        border="hidden"
+                        controller={controller}
+                        emptyText="No diagram. Click to draw."
+                        field={section.getContent()}
+                        height={320}
+                        kind="diagram"
+                        showLabel={false}
+                        onChange={content => binding.setValue(section.content, content, { kind: "external-edited", vendor: content.vendor })} />
+                        <div className="px-2 py-1">
+                            <small className="fw-bold">
+                                NOTICE &ndash; THE TR-310 IS FOR STATISTICAL REPORTING PURPOSES ONLY AND IS A REFLECTION OF THE OFFICER'S BEST KNOWLEDGE,
+                                OPINION, AND BELIEF COVERING THE COLLISION BUT NO WARRANT IS MADE AS TO THE FACTUAL ACCURACY THEREOF.
+                            </small>
+                        </div>
+                </FFormStackPanel>
+            </FBorder>
         </FSection>
     );
 });

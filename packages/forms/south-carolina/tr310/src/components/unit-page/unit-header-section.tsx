@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { UnitHeaderSectionModel } from "../../models/unit-page/unit-header-section";
 
@@ -15,9 +15,17 @@ export const UnitHeaderSection = memo(function UnitHeaderSection({ binding }: IU
     return (
         <FSection>
             <FFormStackPanel height={44} direction="horizontal">
-                <FTextField field={section.getUnitNumber()} width={90} borderEdges={["top", "left"]} disabled onChange={(value) => binding.setValue(section.unitNumber, value)} />
+                <FBorder background="black" borderEdges={["top", "left"]} width={512}>
+                    <FFormStackPanel direction="horizontal">
+                        <FLabel fontSize="6" fontWeight="bold" textColor="white">UNIT #</FLabel>
+                        <div className="ps-4">
+                            <FTextField field={section.getUnitNumber()} width={90} border="hidden" disabled onChange={(value) => binding.setValue(section.unitNumber, value)} />
+                        </div>
+                    </FFormStackPanel>
+                </FBorder>
+                
                 <FTextField field={section.getFr10Number()} width={160} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.fr10Number, value)} />
-                <FTextField field={section.getCrashReportNumber()} width={240} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
+                <FTextField field={section.getCrashReportNumber()} width={290} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
             </FFormStackPanel>
         </FSection>
     );

@@ -21,16 +21,16 @@ export const DriverActionsSection = memo(function DriverActionsSection({ binding
     return (
         <FSection>
             <FFormStackPanel direction="horizontal">
-                <FBorder borderEdges={["top", "left"]}>
-                    <FLabel textAlignment="center"><span className="fw-bold">Driver Distraction</span></FLabel>
+                <FBorder borderEdges={["top", "left"]} width={350}>
+                    <FLabel fontWeight="bold" textAlignment="center">Driver Distraction</FLabel>
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
                             field={section.getDistraction()}
                             format="valueOnly"
                             load={loadDistractionOptions}
                             showLabel={false}
+                            height={44}
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.distraction, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -54,44 +54,43 @@ export const DriverActionsSection = memo(function DriverActionsSection({ binding
                     </FFormStackPanel>
                 </FBorder>
                 <FBorder borderEdges={["top", "left", "right"]}>
-                    <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">Driver Actions at Time of Crash</span></FLabel>
-                    <FFormStackPanel direction="horizontal">
-                        <FSelectField
-                            format="valueOnly"
-                            width={44}
-                            field={section.getFirst()}
-                            label="1st"
-                            load={loadActionOptions}
-                            borderEdges={["top", "right"]}
-                            onChange={(value) => binding.setValue(section.first, value)}
-                        />
-                        <FSelectField
-                            format="valueOnly"
-                            width={44}
-                            field={section.getSecond()}
-                            label="2nd"
-                            load={loadActionOptions}
-                            borderEdges={["top", "right"]}
-                            onChange={(value) => binding.setValue(section.second, value)}
-                        />
-                        <FSelectField
-                            format="valueOnly"
-                            width={44}
-                            field={section.getThird()}
-                            label="3rd"
-                            load={loadActionOptions}
-                            borderEdges={["top", "right"]}
-                            onChange={(value) => binding.setValue(section.third, value)}
-                        />
-                        <FSelectField
-                            format="valueOnly"
-                            width={44}
-                            field={section.getFourth()}
-                            label="4th"
-                            load={loadActionOptions}
-                            borderEdges={["top", "right"]}
-                            onChange={(value) => binding.setValue(section.fourth, value)}
-                        />
+                    <FFormStackPanel direction="vertical">
+                        <FLabel fontWeight="bold" textAlignment="center">Driver Actions at Time of Crash</FLabel>
+                        <FFormStackPanel direction="horizontal">
+                            <FSelectField
+                                format="valueOnly"
+                                height={44}
+                                width={44}
+                                field={section.getFirst()}
+                                load={loadActionOptions}
+                                onChange={(value) => binding.setValue(section.first, value)}
+                            />
+                            <FSelectField
+                                format="valueOnly"
+                                height={44}
+                                width={44}
+                                field={section.getSecond()}
+                                load={loadActionOptions}
+                                onChange={(value) => binding.setValue(section.second, value)}
+                            />
+                            <FSelectField
+                                format="valueOnly"
+                                height={44}
+                                width={44}
+                                field={section.getThird()}
+                                load={loadActionOptions}
+                                onChange={(value) => binding.setValue(section.third, value)}
+                            />
+                            <FSelectField
+                                format="valueOnly"
+                                height={44}
+                                width={44}
+                                field={section.getFourth()}
+                                load={loadActionOptions}
+                                onChange={(value) => binding.setValue(section.fourth, value)}
+                            />
+                        </FFormStackPanel>
+
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>

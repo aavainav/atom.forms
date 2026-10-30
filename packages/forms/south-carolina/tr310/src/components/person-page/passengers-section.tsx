@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { useSectionCollection, ISectionCollectionBinding, FLabel, FSection } from "@forms/core";
+import { useSectionCollection, ISectionCollectionBinding, FBorder, FLabel, FSection } from "@forms/core";
 
 import { PassengersSectionModel } from "../../models/person-page/passengers-section";
 import { PassengerRows } from "../passenger-rows";
@@ -15,7 +15,9 @@ export const PassengersSection = memo(function PassengersSection({ binding }: IP
 
     return (
         <FSection>
-            <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">PASSENGERS</span></FLabel>
+            <FBorder background="black" borderEdges={["top", "left", "right"]}>
+                <FLabel fontSize="6" fontWeight="bold" textAlignment="center" textColor="white">PASSENGERS</FLabel>
+            </FBorder>
             <PassengerRows rows={rows} />
         </FSection>
     );

@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField, FLabel, FBorder } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection, FTextField, FLabel } from "@forms/core";
 
 import { HeaderSectionModel } from "../../models/collision-page/header-section";
 
@@ -14,6 +14,7 @@ export const HeaderSection = memo(function HeaderSection({ binding }: IHeaderSec
 
     return (
         <FSection>
+            {/* TODO: Add alignments and justify content to FFormStackpanels */}
             <div className="d-flex justify-content-between">
                 <FLabel fontSize="3" fontWeight="bold" textColor="danger">ORIGINAL</FLabel>
                 <FLabel fontWeight="bold">South Carolina Police Department</FLabel>
@@ -37,7 +38,7 @@ export const HeaderSection = memo(function HeaderSection({ binding }: IHeaderSec
                     <FTextField field={section.getUnitCount()} height={44} width={120} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.unitCount, value === "" ? null : Number(value))} />
                 </FFormStackPanel>
 
-                <FBorder background="gray" borderEdges={["top", "left"]} width={200}>
+                <FBorder background="gray" borderEdges={["top", "left"]} width={175}>
                     <FLabel fontWeight="bold" textAlignment="center">TR-310</FLabel>
                     <FLabel fontWeight="bold" textAlignment="center">SOUTH CAROLINA</FLabel>
                     <FLabel fontWeight="bold" textAlignment="center">TRAFFIC COLLISION</FLabel>
@@ -50,9 +51,9 @@ export const HeaderSection = memo(function HeaderSection({ binding }: IHeaderSec
                     <FTextField field={section.getCorrected()} height={44} width={96} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.corrected, value)} />
                 </FFormStackPanel>
 
-                <FTextField field={section.getOfficerNotified()} width={96} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.officerNotified, value)} />
+                <FTextField field={section.getOfficerNotified()} width={104} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.officerNotified, value)} />
                 <FTextField field={section.getOfficerArrived()} width={96} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.officerArrived, value)} />
-                <FTextField field={section.getRoadwayCleared()} width={96} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.roadwayCleared, value)} />        
+                <FTextField field={section.getRoadwayCleared()} width={104} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.roadwayCleared, value)} />        
             </FFormStackPanel>
         </FSection>
     );

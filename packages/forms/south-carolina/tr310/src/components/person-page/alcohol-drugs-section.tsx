@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, ISectionBinding, FFormStackPanel, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { AlcoholDrugsSectionModel } from "../../models/person-page/alcohol-drugs-section";
 import { ITR310Service } from "../../services";
@@ -23,7 +23,9 @@ export const AlcoholDrugsSection = memo(function AlcoholDrugsSection({ binding }
 
     return (
         <FSection>
-            <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">ALCOHOL / DRUGS</span></FLabel>
+            <FBorder background="black" borderEdges={["top", "left", "right"]}>
+                <FLabel fontSize="6" fontWeight="bold" textAlignment="center" textColor="white">ALCOHOL / DRUGS</FLabel>
+            </FBorder>
             <FFormStackPanel height={44} direction="horizontal">
                 <FSelectField
                     format="valueOnly"
