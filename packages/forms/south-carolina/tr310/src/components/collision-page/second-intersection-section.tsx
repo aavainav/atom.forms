@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { SecondIntersectionSectionModel } from "../../models/collision-page/second-intersection-section";
 
@@ -14,7 +14,9 @@ export const SecondIntersectionSection = memo(function SecondIntersectionSection
 
     return (
         <FSection>
-            <FLabel fontSize="6"><span className="fw-bold">SECOND ROUTE CATEGORY / SECOND INTERSECTION</span></FLabel>
+            <FBorder borderEdges={["top", "left"]}>
+                <FLabel fontSize="6" fontWeight="bold">SECOND ROUTE CATEGORY / SECOND INTERSECTION</FLabel>
+            </FBorder>
             <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getCategory()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.category, value)} />
                 <FTextField field={section.getAuxiliary()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.auxiliary, value)} />

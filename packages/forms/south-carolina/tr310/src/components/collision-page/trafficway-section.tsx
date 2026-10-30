@@ -29,8 +29,8 @@ export const TrafficwaySection = memo(function TrafficwaySection({ binding }: IT
                             format="valueOnly"
                             load={loadDirectionOptions}
                             showLabel={false}
+                            height={44}
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.direction, value)}
                         />
                         <FGrid type="fluid" gutters={false}>

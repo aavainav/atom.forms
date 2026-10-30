@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FSection, FTextField, FLabel, FBorder } from "@forms/core";
 
 import { HeaderSectionModel } from "../../models/collision-page/header-section";
 
@@ -14,23 +14,45 @@ export const HeaderSection = memo(function HeaderSection({ binding }: IHeaderSec
 
     return (
         <FSection>
-            <div className="text-center">
-                <h5 className="fw-bold mb-0">SOUTH CAROLINA TRAFFIC COLLISION REPORT FORM</h5>
-                <h6 className="fw-bold mb-0">TR-310 (Rev. 7/2024)</h6>
+            <div className="d-flex justify-content-between">
+                <FLabel fontSize="3" fontWeight="bold" textColor="danger">ORIGINAL</FLabel>
+                <FLabel fontWeight="bold">South Carolina Police Department</FLabel>
             </div>
-            <FFormStackPanel height={44} direction="horizontal">
-                <FTextField field={section.getPageNumber()} width={60} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.pageNumber, value)} />
-                <FTextField field={section.getPageCount()} width={60} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.pageCount, value)} />
-                <FTextField field={section.getVersion()} width={60} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.version, value)} />
-                <FTextField field={section.getUnitCount()} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.unitCount, value === "" ? null : Number(value))} />
-                <FTextField field={section.getCrashReportNumber()} width={220} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
-            </FFormStackPanel>
-            <FFormStackPanel height={44} direction="horizontal">
-                <FTextField field={section.getAmended()} width={96} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.amended, value)} />
-                <FTextField field={section.getCorrected()} width={96} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.corrected, value)} />
+            <FFormStackPanel height={88} direction="horizontal">
+                <FFormStackPanel direction="vertical">
+                    <FBorder background="gray" borderEdges={["top", "left"]} height={20}>
+                        <FLabel fontWeight="bold" textAlignment="center">SCDPS/OHS & SCDMV USE</FLabel>
+                    </FBorder>
+                    <FFormStackPanel direction="horizontal">
+                        <FTextField field={section.getCrashReportNumber()} width={220} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
+                        <FTextField field={section.getVersion()} width={60} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.version, value)} />
+                    </FFormStackPanel>
+                </FFormStackPanel>
+
+                <FFormStackPanel direction="vertical">
+                    <FFormStackPanel direction="horizontal">
+                        <FTextField field={section.getPageNumber()} width={60} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.pageNumber, value)} />
+                        <FTextField field={section.getPageCount()} width={60} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.pageCount, value)} />
+                    </FFormStackPanel>
+                    <FTextField field={section.getUnitCount()} height={44} width={120} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.unitCount, value === "" ? null : Number(value))} />
+                </FFormStackPanel>
+
+                <FBorder background="gray" borderEdges={["top", "left"]} width={200}>
+                    <FLabel fontWeight="bold" textAlignment="center">TR-310</FLabel>
+                    <FLabel fontWeight="bold" textAlignment="center">SOUTH CAROLINA</FLabel>
+                    <FLabel fontWeight="bold" textAlignment="center">TRAFFIC COLLISION</FLabel>
+                    <FLabel fontWeight="bold" textAlignment="center">REPORT FORM</FLabel>
+                    <FLabel textAlignment="center">Rev. 7/2024</FLabel>
+                </FBorder>
+
+                <FFormStackPanel direction="vertical">
+                    <FTextField field={section.getAmended()} height={44} width={96} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.amended, value)} />
+                    <FTextField field={section.getCorrected()} height={44} width={96} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.corrected, value)} />
+                </FFormStackPanel>
+
                 <FTextField field={section.getOfficerNotified()} width={96} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.officerNotified, value)} />
                 <FTextField field={section.getOfficerArrived()} width={96} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.officerArrived, value)} />
-                <FTextField field={section.getRoadwayCleared()} width={96} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.roadwayCleared, value)} />
+                <FTextField field={section.getRoadwayCleared()} width={96} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.roadwayCleared, value)} />        
             </FFormStackPanel>
         </FSection>
     );

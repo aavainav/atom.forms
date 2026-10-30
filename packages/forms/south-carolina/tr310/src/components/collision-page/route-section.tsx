@@ -1,5 +1,5 @@
 import React, { memo } from "react";
-import { useSection, ISectionBinding, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FTextField } from "@forms/core";
 
 import { RouteSectionModel } from "../../models/collision-page/route-section";
 
@@ -14,13 +14,27 @@ export const RouteSection = memo(function RouteSection({ binding }: IRouteSectio
 
     return (
         <FSection>
-            <FLabel fontSize="6"><span className="fw-bold">ON ROUTE CATEGORY / COLLISION LOCATION</span></FLabel>
-            <FFormStackPanel height={44} direction="horizontal">
-                <FTextField field={section.getCategory()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.category, value)} />
-                <FTextField field={section.getAuxiliary()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.auxiliary, value)} />
-                <FTextField field={section.getNumber()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.number, value)} />
-                <FTextField field={section.getRouteName()} width={320} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.routeName, value)} />
+            <FFormStackPanel direction="horizontal">
+                <FFormStackPanel direction="vertical">
+                    <FBorder borderEdges={["top", "left"]} width={200}>
+                        <FLabel fontSize="6" fontWeight="bold" textAlignment="center">ON ROUTE CATEGORY</FLabel>
+                    </FBorder>
+                    <FFormStackPanel height={44} direction="horizontal">
+                        <FTextField field={section.getCategory()} width={100} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.category, value)} />
+                        <FTextField field={section.getAuxiliary()} width={100} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.auxiliary, value)} />
+                    </FFormStackPanel>
+                </FFormStackPanel>
+                <FFormStackPanel direction="vertical">
+                    <FBorder borderEdges={["top", "left"]} width={400}>
+                        <FLabel fontSize="6" fontWeight="bold" textAlignment="center">COLLISION LOCATION</FLabel>
+                    </FBorder>
+                    <FFormStackPanel height={44} direction="horizontal">
+                        <FTextField field={section.getNumber()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.number, value)} />
+                        <FTextField field={section.getRouteName()} width={310} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.routeName, value)} />
+                    </FFormStackPanel>
+                </FFormStackPanel>
             </FFormStackPanel>
+
             <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getRailroadId()} width={100} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.railroadId, value)} />
                 <FTextField field={section.getLaneNumber()} width={70} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.laneNumber, value)} />

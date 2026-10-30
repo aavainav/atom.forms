@@ -5,6 +5,7 @@ import { CollisionPageModel } from "../../models/collision-page/collision-page";
 
 import { HeaderSection } from "./header-section";
 import { CollisionSection } from "./collision-section";
+import { CollisionLocationSection } from "./collision-location-section";
 import { RouteSection } from "./route-section";
 import { BaseIntersectionSection } from "./base-intersection-section";
 import { SecondIntersectionSection } from "./second-intersection-section";
@@ -30,15 +31,17 @@ export default function CollisionPage({ binding }: ICollisionPageProps): React.J
     return (
         <>
             <HeaderSection binding={binding.getSection(page.headerSection)} />
-            <CollisionSection binding={binding.getSection(page.collisionSection)} />
-            {/* the route and GPS boxes share a row, as on the paper; the collision section keeps its own */}
             <FFormStackPanel direction="horizontal">
+                <CollisionSection binding={binding.getSection(page.collisionSection)} />
                 <FFormStackPanel direction="vertical">
                     <RouteSection binding={binding.getSection(page.routeSection)} />
                     <BaseIntersectionSection binding={binding.getSection(page.baseIntersectionSection)} />
                     <SecondIntersectionSection binding={binding.getSection(page.secondIntersectionSection)} />
                 </FFormStackPanel>
-                <CoordinatesSection binding={binding.getSection(page.coordinatesSection)} />
+                <FFormStackPanel direction="vertical">
+                    <CollisionLocationSection binding={binding.getSection(page.collisionSection)} />
+                    <CoordinatesSection binding={binding.getSection(page.coordinatesSection)} />
+                </FFormStackPanel>
             </FFormStackPanel>
             <TrafficwaySection binding={binding.getSection(page.trafficwaySection)} />
             <BarrierSection binding={binding.getSection(page.barrierSection)} />
