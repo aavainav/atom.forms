@@ -15,21 +15,24 @@ export const CoordinatesSection = memo(function CoordinatesSection({ binding }: 
 
     return (
         <FSection>
-            <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">GPS COORDINATES DECIMAL FORMAT</span></FLabel>
-            <FFormStackPanel direction="vertical">
-                <FFormStackPanel height={22} direction="horizontal">
-                    <FBorder width={220} height={22} borderEdges={["left", "top"]}>
-                        <FLabel fontSize="6" textAlignment="center">LATITUDE (Between 32.01 &amp; 35.22)</FLabel>
-                    </FBorder>
-                    <FTextField field={section.getLatitude()} mask={tr310LatitudeMask} width={140} height={22} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.latitude, value)} />
+            <FBorder height={124} width={175} borderEdges={["top", "left", "right"]}>
+                <FLabel fontWeight="bold" textAlignment="center">GPS COORDINATES DECIMAL FORMAT</FLabel>
+                <FLabel fontWeight="bold" textAlignment="center">DECIMAL FORMAT</FLabel>
+                <FFormStackPanel direction="vertical">
+                    <FFormStackPanel height={22} direction="horizontal">
+                        <FBorder width={220} height={22} borderEdges={["left", "top"]}>
+                            <FLabel fontSize="6" textAlignment="center">LATITUDE (Between 32.01 &amp; 35.22)</FLabel>
+                        </FBorder>
+                        <FTextField field={section.getLatitude()} mask={tr310LatitudeMask} width={140} height={22} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.latitude, value)} />
+                    </FFormStackPanel>
+                    <FFormStackPanel height={22} direction="horizontal">
+                        <FBorder width={220} height={22} borderEdges={["left", "top"]}>
+                            <FLabel fontSize="6" textAlignment="center">LONGITUDE (Between -83.38 &amp; -78.5)</FLabel>
+                        </FBorder>
+                        <FTextField field={section.getLongitude()} mask={tr310LongitudeMask} width={140} height={22} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.longitude, value)} />
+                    </FFormStackPanel>
                 </FFormStackPanel>
-                <FFormStackPanel height={22} direction="horizontal">
-                    <FBorder width={220} height={22} borderEdges={["left", "top"]}>
-                        <FLabel fontSize="6" textAlignment="center">LONGITUDE (Between -83.38 &amp; -78.5)</FLabel>
-                    </FBorder>
-                    <FTextField field={section.getLongitude()} mask={tr310LongitudeMask} width={140} height={22} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.longitude, value)} />
-                </FFormStackPanel>
-            </FFormStackPanel>
+            </FBorder>
         </FSection>
     );
 });

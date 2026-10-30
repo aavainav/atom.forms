@@ -13,8 +13,8 @@ export const CollisionLocationSection = memo(function CollisionLocationSection({
     const section = useSection<CollisionSectionModel>(binding);
 
     return (
-        <FSection>
-            <FTextField field={section.getCityOrTown()} width={260} maxlength={100} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.cityOrTown, value)} />
+        <FSection binding={binding}>
+            <FTextField field={section.getCityOrTown()} height={62} width={175} maxlength={100} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.cityOrTown, value)} />
         </FSection>
     );
 });
