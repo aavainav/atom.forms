@@ -14,11 +14,10 @@ export const HeaderSection = memo(function HeaderSection({ binding }: IHeaderSec
 
     return (
         <FSection>
-            {/* TODO: Add alignments and justify content to FFormStackpanels */}
-            <div className="d-flex justify-content-between">
+            <FFormStackPanel direction="horizontal" contentJustify="between">
                 <FLabel fontSize="3" fontWeight="bold" textColor="danger">ORIGINAL</FLabel>
                 <FLabel fontWeight="bold">South Carolina Police Department</FLabel>
-            </div>
+            </FFormStackPanel>
             <FFormStackPanel height={88} direction="horizontal">
                 <FFormStackPanel direction="vertical">
                     <FBorder background="gray" borderEdges={["top", "left"]} height={20}>
@@ -39,11 +38,13 @@ export const HeaderSection = memo(function HeaderSection({ binding }: IHeaderSec
                 </FFormStackPanel>
 
                 <FBorder background="gray" borderEdges={["top", "left"]} width={175}>
-                    <FLabel fontWeight="bold" textAlignment="center">TR-310</FLabel>
-                    <FLabel fontWeight="bold" textAlignment="center">SOUTH CAROLINA</FLabel>
-                    <FLabel fontWeight="bold" textAlignment="center">TRAFFIC COLLISION</FLabel>
-                    <FLabel fontWeight="bold" textAlignment="center">REPORT FORM</FLabel>
-                    <FLabel textAlignment="center">Rev. 7/2024</FLabel>
+                    <FFormStackPanel direction="vertical">
+                        <FLabel fontWeight="bold" textAlignment="center">TR-310</FLabel>
+                        <FLabel fontWeight="bold" textAlignment="center">SOUTH CAROLINA</FLabel>
+                        <FLabel fontWeight="bold" textAlignment="center">TRAFFIC COLLISION</FLabel>
+                        <FLabel fontWeight="bold" textAlignment="center">REPORT FORM</FLabel>
+                        <FLabel textAlignment="center">Rev. 7/2024</FLabel>
+                    </FFormStackPanel>
                 </FBorder>
 
                 <FFormStackPanel direction="vertical">

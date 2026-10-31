@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import { useService } from "@common/react";
-import { FBorder, FieldDefinition, ISectionBinding, IOptionValue, OptionFieldModel, SectionModel, StringFieldModel, FFormStackPanel, FLabel, FSelectField, FTextField } from "@forms/core";
+import { FBorder, FieldDefinition, ISectionBinding, IOptionValue, OptionFieldModel, SectionModel, StringFieldModel, FFormStackPanel, FSelectField, FTextField } from "@forms/core";
 
 import { ITR310Service } from "../services";
 
@@ -49,41 +49,8 @@ export function PassengerRows<TSection extends SectionModel & IPassengerRowField
     const loadStateOptions = useCallback(() => tr310Service.getStateOptions(), [tr310Service]);
     const loadTransportOptions = useCallback(() => tr310Service.getMedicalFacilityTransportOptions(), [tr310Service]);
 
-    const headerSection = rows[0].get();
-
     return (
         <>
-            <FFormStackPanel direction="horizontal">
-                <FBorder border="hidden" width={70}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.personNumber).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={60}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.unitNumber).label}</FLabel></FBorder>
-                {/* the name and address column, in two lines of labels over the boxes they name */}
-                <FBorder border="hidden" width={260}>
-                    <FFormStackPanel direction="vertical">
-                        <FFormStackPanel direction="horizontal">
-                            <FBorder border="hidden" width={105}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.firstName).label}</FLabel></FBorder>
-                            <FBorder border="hidden" width={40}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.middleInitial).label}</FLabel></FBorder>
-                            <FBorder border="hidden" width={115}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.lastName).label}</FLabel></FBorder>
-                        </FFormStackPanel>
-                        <FFormStackPanel direction="horizontal">
-                            <FBorder border="hidden" width={100}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.address).label}</FLabel></FBorder>
-                            <FBorder border="hidden" width={70}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.city).label}</FLabel></FBorder>
-                            <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.state).label}</FLabel></FBorder>
-                            <FBorder border="hidden" width={46}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.zipCode).label}</FLabel></FBorder>
-                        </FFormStackPanel>
-                    </FFormStackPanel>
-                </FBorder>
-                <FBorder border="hidden" width={90}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.dateOfBirth).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.injuryStatus).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.sex).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={54}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.race).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={54}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.seatingLocation).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.ejection).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.medicalFacilityTransport).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.airBagDeployment).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.safetyEquipment).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.restraintDevice).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={44}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.headInjury).label}</FLabel></FBorder>
-            </FFormStackPanel>
             {rows.map((row, index) => {
                 const section = row.get();
 

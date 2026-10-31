@@ -29,7 +29,7 @@ export class FormsModule implements IModule {
             id: "load-test-data",
             title: "Load test data",
             group: "entry",
-            Component: lazy(() => import("./load-test-data-option").then(m => ({ default: m.LoadTestDataOption }))),
+            Component: lazy(() => import("./load-test-data-option").then(module => ({ default: module.LoadTestDataOption }))),
             canShow: ({ form }) => hasExampleHeldReport({ name: form.name, version: form.version })
         });
 

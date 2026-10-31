@@ -33,8 +33,8 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                             format="valueOnly"
                             load={loadLightOptions}
                             showLabel={false}
+                            height={44}
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.light, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -61,19 +61,19 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                         <FSelectField
                             format="valueOnly"
                             showLabel={false}
+                            height={44}
                             width={44}
                             field={section.getWeatherFirst()}
                             load={loadWeatherOptions}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.weatherFirst, value)}
                         />
                         <FSelectField
                             format="valueOnly"
                             showLabel={false}
+                            height={44}
                             width={44}
                             field={section.getWeatherSecond()}
                             load={loadWeatherOptions}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.weatherSecond, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -99,8 +99,6 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                         </FGrid>
                     </FFormStackPanel>
                 </FBorder>
-            </FFormStackPanel>
-            <FFormStackPanel direction="horizontal">
                 <FBorder borderEdges={["top", "left"]}>
                     <FLabel textAlignment="center"><span className="fw-bold">Road Surface Condition</span></FLabel>
                     <FFormStackPanel direction="horizontal">
@@ -109,8 +107,8 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                             format="valueOnly"
                             load={loadRoadSurfaceOptions}
                             showLabel={false}
+                            height={44}
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.roadSurface, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -142,8 +140,8 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                             format="valueOnly"
                             load={loadMannerOptions}
                             showLabel={false}
+                            height={44}
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.mannerOfCollision, value)}
                         />
                         <FGrid type="fluid" gutters={false}>

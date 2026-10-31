@@ -16,24 +16,12 @@ export const WitnessSection = memo(function WitnessSection({ binding }: IWitness
     const loadStateOptions = useCallback(() => tr310Service.getStateOptions(), [tr310Service]);
 
     const rows = useSectionCollection<WitnessSectionModel>(binding).getSections<WitnessSectionModel>().map((_, index) => binding.getSection(index));
-    const headerSection = rows[0].get();
 
     return (
         <FSection>
-            <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">WITNESS (W) or PROPERTY OWNER (P)</span></FLabel>
-            <FFormStackPanel direction="horizontal">
-                <FBorder border="hidden" width={40}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.type).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={100}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.firstName).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={36}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.middleInitial).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={100}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.lastName).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={130}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.address).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={100}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.city).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={60}><FLabel textAlignment="center">{headerSection.get<OptionFieldModel>(headerSection.state).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={70}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.zipCode).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={100}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.telephone).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={90}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.propertyDamageAmount).label}</FLabel></FBorder>
-                <FBorder border="hidden" width={130}><FLabel textAlignment="center">{headerSection.get<StringFieldModel>(headerSection.propertyDamageDescription).label}</FLabel></FBorder>
-            </FFormStackPanel>
+            <FBorder background="black" borderEdges={["top", "left", "right"]}>
+                <FLabel fontSize="6" fontWeight="bold" textAlignment="center" textColor="white">WITNESS (W) or PROPERTY OWNER (P)</FLabel>
+            </FBorder>
             {rows.map((row, index) => {
                 const section = row.get();
                 const state = section.get<OptionFieldModel>(section.state);

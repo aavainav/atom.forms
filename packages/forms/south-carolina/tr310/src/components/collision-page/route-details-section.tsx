@@ -9,7 +9,7 @@ interface IRouteDetailsSectionProps {
 }
 
 /** Defines the on-route details section of the TR-310 - the route the collision occurred on, the lane, and the offset from the base intersection. */
-export const RouteDetailsSection = memo(function RouteSection({ binding }: IRouteDetailsSectionProps): React.JSX.Element {
+export const RouteDetailsSection = memo(function RouteDetailsSection({ binding }: IRouteDetailsSectionProps): React.JSX.Element {
     const section = useSection<RouteSectionModel>(binding);
 
     return (

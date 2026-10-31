@@ -33,4 +33,19 @@ describe("FFormStackPanel", () => {
     it("sets no height when it is given none", () => {
         expect(render()).not.toContain("style=");
     });
+
+    it("lines its children up across its direction", () => {
+        expect(render({ contentAlignment: "center" })).toContain("align-items-center");
+    });
+
+    it("spreads its children along its direction", () => {
+        expect(render({ direction: "horizontal", contentJustify: "between" })).toContain("justify-content-between");
+    });
+
+    it("leaves alignment to the browser when given none", () => {
+        const markup = render();
+
+        expect(markup).not.toContain("align-items-");
+        expect(markup).not.toContain("justify-content-");
+    });
 });

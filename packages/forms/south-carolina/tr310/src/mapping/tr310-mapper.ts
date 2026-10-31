@@ -294,7 +294,7 @@ export class TR310Mapper extends FormMapper<TR310FormModel, ITR310Data> {
         this.read(data, "routeLaneCount", section.getLaneCount());
         this.read(data, "routeLaneNumber", section.getLaneNumber());
         this.read(data, "routeName", section.getRouteName());
-        this.read(data, "routeNumber", section.getNumber());
+        this.read(data, "routeNumber", section.getRouteNumber());
         this.read(data, "routeRailroadId", section.getRailroadId());
     }
 
@@ -307,7 +307,7 @@ export class TR310Mapper extends FormMapper<TR310FormModel, ITR310Data> {
         updated = this.write(updated, section.laneCount, data, "routeLaneCount", readOnlyFields);
         updated = this.write(updated, section.laneNumber, data, "routeLaneNumber", readOnlyFields);
         updated = this.write(updated, section.routeName, data, "routeName", readOnlyFields);
-        updated = this.write(updated, section.number, data, "routeNumber", readOnlyFields);
+        updated = this.write(updated, section.routeNumber, data, "routeNumber", readOnlyFields);
 
         return this.write(updated, section.railroadId, data, "routeRailroadId", readOnlyFields);
     }

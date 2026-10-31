@@ -561,8 +561,8 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
 
     readonly coordinatesSection: SectionDefinition<CoordinatesSectionModel> = DefinitionFactory.section<CoordinatesSectionModel>("coordinates-section", this.collisionPage, CoordinatesSectionModel);
     readonly coordinatesFields = defineFields(this.coordinatesSection, {
-        coordinatesLatitude: { label: "", ctor: StringFieldModel },
-        coordinatesLongitude: { label: "", ctor: StringFieldModel }
+        coordinatesLatitude: { label: "LATITUDE (Between 32.01 &amp; 35.22)", ctor: StringFieldModel },
+        coordinatesLongitude: { label: "LONGITUDE (Between -83.38 &amp; -78.5)", ctor: StringFieldModel }
     });
 
     readonly trafficwaySection: SectionDefinition<TrafficwaySectionModel> = DefinitionFactory.section<TrafficwaySectionModel>("trafficway-section", this.collisionPage, TrafficwaySectionModel);

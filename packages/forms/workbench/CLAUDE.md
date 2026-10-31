@@ -38,7 +38,7 @@ in any case: `@forms/report-viewer` is a component a route renders and says noth
 ```ts
 config.get<IWorkbenchConfiguration>(IWorkbenchConfiguration).registerRoute({
     path: "sc/tr310",
-    lazy: () => import("./my-page").then(m => ({ Component: m.default }))
+    lazy: () => import("./my-page").then(module => ({ Component: module.default }))
 });
 ```
 
@@ -63,7 +63,7 @@ in its own chunk:
 
 ```ts
 export const bootstrapper: IModuleBootstrapper = () => () =>
-    import(/* webpackChunkName: "my-form" */ "./module").then(m => m.MyFormModule);
+    import(/* webpackChunkName: "my-form" */ "./module").then(module => module.MyFormModule);
 ```
 
 `settings` keys are module names (`"tr310-crash-form"`, …) and their values bind to that module's options via

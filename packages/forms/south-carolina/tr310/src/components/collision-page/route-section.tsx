@@ -25,12 +25,11 @@ export const RouteSection = memo(function RouteSection({ binding }: IRouteSectio
                     </FFormStackPanel>
                 </FFormStackPanel>
                 <FFormStackPanel direction="vertical">
-                    <FBorder borderEdges={["top", "left"]} height={18} width={250}>
+                    <FBorder borderEdges={["top", "left"]} height={18} width={255}>
                         <FLabel fontSize="6" fontWeight="bold" textAlignment="center">COLLISION LOCATION</FLabel>
                     </FBorder>
                     <FFormStackPanel height={44} direction="horizontal">
-                        {/* TODO: Make the route number field names consistent with base/second intersection routeNumber */}
-                        <FTextField field={section.getNumber()} width={55} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.number, value)} />
+                        <FTextField field={section.getRouteNumber()} width={55} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.routeNumber, value)} />
                         <FTextField field={section.getRouteName()} width={200} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.routeName, value)} />
                     </FFormStackPanel>
                 </FFormStackPanel>

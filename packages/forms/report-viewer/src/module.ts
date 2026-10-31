@@ -21,6 +21,7 @@ import {
     IReviewService,
     IThemeService,
     IValidationService,
+    DictationService,
     ExternalEditorService,
     ModalService,
     NotificationService,
@@ -29,8 +30,7 @@ import {
     ReportViewerService,
     ReviewService,
     ThemeService,
-    ValidationService,
-    DictationService,
+    ValidationService
 } from "./services";
 
 /** The report viewer module: the top of the stack, depending on every package whose capability it offers. */
@@ -65,7 +65,7 @@ export class ReportViewerModule implements IModule {
             id: "validate",
             title: "Validate",
             group: "checks",
-            Component: lazy(() => import("./components/options").then(m => ({ default: m.ValidateOption }))),
+            Component: lazy(() => import("./components/options").then(module => ({ default: module.ValidateOption }))),
             rules: { statuses: ["draft"] }
         });
 
@@ -128,18 +128,20 @@ export class ReportViewerModule implements IModule {
             canShow: ({ form }) => reportViewerService.canExtractData(form)
         });
 
-        options.registerOption({ id: "details", title: "Report details", group: "report", Component: lazy(() => import("./components/options").then(m => ({ default: m.DetailsOption }))) });
-        options.registerOption({ id: "audit", title: "History", group: "report", Component: lazy(() => import("./components/options").then(m => ({ default: m.AuditOption }))) });
-        options.registerOption({ id: "print", title: "Print", group: "report", Component: lazy(() => import("@forms/printing").then(m => ({ default: m.PrintOption }))) });
+        options.registerOption({ id: "details", title: "Report details", group: "report", Component: lazy(() => import("./components/options").then(module => ({ default: module.DetailsOption }))) });
+        options.registerOption({ id: "audit", title: "History", group: "report", Component: lazy(() => import("./components/options").then(module => ({ default: module.AuditOption }))) });
+        options.registerOption({ id: "print", title: "Print", group: "report", Component: lazy(() => import("@forms/printing").then(module => ({ default: module.PrintOption }))) });
         options.registerOption({
             id: "layout",
             title: "Switch between paper and the wizard",
             group: "display",
-            Component: lazy(() => import("./components/options").then(m => ({ default: m.LayoutOption }))),
+            Component: lazy(() => import("./components/options").then(module => ({ default: module.LayoutOption }))),
+            // crash reports have no wizard yet
+            rules: { formTypes: ["citation", "warning"] },
             // a reviewer reads the whole report, so review is always on paper
             canShow: ({ form }) => form.mode !== "reviewable"
         });
-        options.registerOption({ id: "day-night-mode", title: "Toggle day/night mode", group: "display", Component: lazy(() => import("./components/options").then(m => ({ default: m.DayNightModeOption }))) });
+        options.registerOption({ id: "day-night-mode", title: "Toggle day/night mode", group: "display", Component: lazy(() => import("./components/options").then(module => ({ default: module.DayNightModeOption }))) });
 
         // the kinds the packages beneath the viewer add, which the audit cannot see
         const descriptions = services.get<IAuditDescriptionService>(IAuditDescriptionService);

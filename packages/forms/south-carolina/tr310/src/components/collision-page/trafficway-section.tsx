@@ -21,7 +21,7 @@ export const TrafficwaySection = memo(function TrafficwaySection({ binding }: IT
     return (
         <FSection>
             <FFormStackPanel direction="horizontal">
-                <FBorder borderEdges={["top", "left"]}>
+                <FBorder borderEdges={["top", "left"]} width={300}>
                     <FLabel textAlignment="center"><span className="fw-bold">Trafficway Direction</span></FLabel>
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
@@ -43,7 +43,7 @@ export const TrafficwaySection = memo(function TrafficwaySection({ binding }: IT
                         </FGrid>
                     </FFormStackPanel>
                 </FBorder>
-                <FBorder borderEdges={["top", "left", "right"]}>
+                <FBorder borderEdges={["top", "left", "right"]} width={672}>
                     <FLabel textAlignment="center"><span className="fw-bold">Trafficway Divided</span></FLabel>
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
@@ -51,8 +51,8 @@ export const TrafficwaySection = memo(function TrafficwaySection({ binding }: IT
                             format="valueOnly"
                             load={loadDivisionOptions}
                             showLabel={false}
+                            height={44}
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.divided, value)}
                         />
                         <FGrid type="fluid" gutters={false}>

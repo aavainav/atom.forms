@@ -37,8 +37,8 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                             format="valueOnly"
                             load={loadYesNoUnknownOptions}
                             showLabel={false}
+                            height={44}
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.related, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -61,8 +61,8 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                             format="valueOnly"
                             load={loadCrashLocationOptions}
                             showLabel={false}
+                            height={44}
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.crashLocation, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -89,8 +89,8 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                             format="valueOnly"
                             load={loadTypeOptions}
                             showLabel={false}
+                            height={44}
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.type, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -118,8 +118,8 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                             format="valueOnly"
                             load={loadPresenceOptions}
                             showLabel={false}
+                            height={44}
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.workerPresent, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -143,8 +143,8 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                             format="valueOnly"
                             load={loadPresenceOptions}
                             showLabel={false}
+                            height={44}
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.lawEnforcement, value)}
                         />
                         <FGrid type="fluid" gutters={false}>

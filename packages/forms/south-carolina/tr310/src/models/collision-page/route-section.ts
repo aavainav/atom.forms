@@ -13,7 +13,7 @@ export class RouteSectionModel extends SectionModel implements IRouteSectionMode
 
     public readonly category: FieldDefinition<StringFieldModel> = this.schema.routeFields.routeCategory;
     public readonly auxiliary: FieldDefinition<StringFieldModel> = this.schema.routeFields.routeAuxiliary;
-    public readonly number: FieldDefinition<StringFieldModel> = this.schema.routeFields.routeNumber;
+    public readonly routeNumber: FieldDefinition<StringFieldModel> = this.schema.routeFields.routeNumber;
     public readonly routeName: FieldDefinition<StringFieldModel> = this.schema.routeFields.routeName;
     public readonly railroadId: FieldDefinition<StringFieldModel> = this.schema.routeFields.routeRailroadId;
     public readonly laneNumber: FieldDefinition<StringFieldModel> = this.schema.routeFields.routeLaneNumber;
@@ -24,7 +24,7 @@ export class RouteSectionModel extends SectionModel implements IRouteSectionMode
 
     public getCategory(): StringFieldModel { return this.get<StringFieldModel>(this.category); }
     public getAuxiliary(): StringFieldModel { return this.get<StringFieldModel>(this.auxiliary); }
-    public getNumber(): StringFieldModel { return this.get<StringFieldModel>(this.number); }
+    public getRouteNumber(): StringFieldModel { return this.get<StringFieldModel>(this.routeNumber); }
     public getRouteName(): StringFieldModel { return this.get<StringFieldModel>(this.routeName); }
     public getRailroadId(): StringFieldModel { return this.get<StringFieldModel>(this.railroadId); }
     public getLaneNumber(): StringFieldModel { return this.get<StringFieldModel>(this.laneNumber); }

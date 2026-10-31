@@ -32,8 +32,8 @@ export const JunctionSection = memo(function JunctionSection({ binding }: IJunct
                             format="valueOnly"
                             load={loadRelationOptions}
                             showLabel={false}
+                            height={44}
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.relation, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -58,6 +58,64 @@ export const JunctionSection = memo(function JunctionSection({ binding }: IJunct
                     </FFormStackPanel>
                 </FBorder>
                 <FBorder borderEdges={["top", "left", "right"]}>
+                    <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">Contributing Factor - Roadway/Environment 1 &amp; 2 (up to 2)</span></FLabel>
+                    <FFormStackPanel direction="horizontal">
+                        <FSelectField
+                            format="valueOnly"
+                            showLabel={false}
+                            height={44}
+                            width={44}
+                            field={section.getContributingFactorFirst()}
+                            load={loadFactorOptions}
+                            onChange={(value) => binding.setValue(section.contributingFactorFirst, value)}
+                        />
+                        <FSelectField
+                            format="valueOnly"
+                            showLabel={false}
+                            height={44}
+                            width={44}
+                            field={section.getContributingFactorSecond()}
+                            load={loadFactorOptions}
+                            onChange={(value) => binding.setValue(section.contributingFactorSecond, value)}
+                        />
+                        <FGrid type="fluid" gutters={false}>
+                            <FGrid.Row>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">00</span> NONE</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> ANIMAL ON ROAD</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> GLARE</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> VISUAL OBSTRUCTION</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> WEATHER CONDITION</FLabel>
+                                    <FLabel><span className="fw-bold">10</span> DEBRIS</FLabel>
+                                    <FLabel><span className="fw-bold">11</span> OBSTRUCTION IN ROADWAY</FLabel>
+                                    <FLabel><span className="fw-bold">12</span> OBSTRUCTED CROSSWALKS</FLabel>
+                                    <FLabel><span className="fw-bold">13</span> ROAD SURFACE CONDITION (I.E. WET)</FLabel>
+                                </FGrid.Column>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">14</span> WORN, TRAVEL-POLISHED SURFACE</FLabel>
+                                    <FLabel><span className="fw-bold">15</span> RUTS, HOLES, BUMPS</FLabel>
+                                    <FLabel><span className="fw-bold">16</span> SHOULDER (NONE, LOW, SOFT, HIGH)</FLabel>
+                                    <FLabel><span className="fw-bold">17</span> TRAFFIC CONTROL DEVICE (I.E. MISSING)</FLabel>
+                                    <FLabel><span className="fw-bold">18</span> WORK ZONE (CONST/MAINT/UTILITY)</FLabel>
+                                    <FLabel><span className="fw-bold">20</span> TRAFFIC INCIDENT</FLabel>
+                                    <FLabel><span className="fw-bold">21</span> BACK DUE TO PRIOR CRASH</FLabel>
+                                    <FLabel><span className="fw-bold">22</span> BACKUP DUE TO NON-RECURRING INCIDENT</FLabel>
+                                    <FLabel><span className="fw-bold">23</span> BACKUP DUE TO REGULAR CONGESTION</FLabel>
+                                </FGrid.Column>
+                                <FGrid.Column>
+                                    <FLabel><span className="fw-bold">24</span> TOLL BOOTH/PLAZA RELATED</FLabel>
+                                    <FLabel><span className="fw-bold">25</span> RELATED TO BUS STOP</FLabel>
+                                    <FLabel><span className="fw-bold">26</span> POLICE PURSUIT INVOLVED</FLabel>
+                                    <FLabel><span className="fw-bold">27</span> NON-CONTACT VEHICLE</FLabel>
+                                    <FLabel><span className="fw-bold">28</span> EMERGENCY VEHICLE RELATED</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                </FGrid.Column>
+                            </FGrid.Row>
+                        </FGrid>
+                    </FFormStackPanel>
+                </FBorder>
+                <FBorder borderEdges={["top", "left", "right"]}>
                     <FLabel textAlignment="center"><span className="fw-bold">School Bus Related</span></FLabel>
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
@@ -65,8 +123,8 @@ export const JunctionSection = memo(function JunctionSection({ binding }: IJunct
                             format="valueOnly"
                             load={loadSchoolBusOptions}
                             showLabel={false}
+                            height={44}
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.schoolBusRelated, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -81,65 +139,6 @@ export const JunctionSection = memo(function JunctionSection({ binding }: IJunct
                     </FFormStackPanel>
                 </FBorder>
             </FFormStackPanel>
-            {/* twenty-five codes across three columns need the full width, so this sits on a row of its own */}
-            <FBorder borderEdges={["top", "left", "right"]}>
-                <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">Contributing Factor - Roadway/Environment 1 &amp; 2 (up to 2)</span></FLabel>
-                <FFormStackPanel direction="horizontal">
-                    <FSelectField
-                        format="valueOnly"
-                        showLabel={false}
-                        width={44}
-                        field={section.getContributingFactorFirst()}
-                        load={loadFactorOptions}
-                        borderEdges={["top", "right"]}
-                        onChange={(value) => binding.setValue(section.contributingFactorFirst, value)}
-                    />
-                    <FSelectField
-                        format="valueOnly"
-                        showLabel={false}
-                        width={44}
-                        field={section.getContributingFactorSecond()}
-                        load={loadFactorOptions}
-                        borderEdges={["top", "right"]}
-                        onChange={(value) => binding.setValue(section.contributingFactorSecond, value)}
-                    />
-                    <FGrid type="fluid" gutters={false}>
-                        <FGrid.Row>
-                            <FGrid.Column>
-                                <FLabel><span className="fw-bold">00</span> NONE</FLabel>
-                                <FLabel><span className="fw-bold">01</span> ANIMAL ON ROAD</FLabel>
-                                <FLabel><span className="fw-bold">02</span> GLARE</FLabel>
-                                <FLabel><span className="fw-bold">03</span> VISUAL OBSTRUCTION</FLabel>
-                                <FLabel><span className="fw-bold">04</span> WEATHER CONDITION</FLabel>
-                                <FLabel><span className="fw-bold">10</span> DEBRIS</FLabel>
-                                <FLabel><span className="fw-bold">11</span> OBSTRUCTION IN ROADWAY</FLabel>
-                                <FLabel><span className="fw-bold">12</span> OBSTRUCTED CROSSWALKS</FLabel>
-                                <FLabel><span className="fw-bold">13</span> ROAD SURFACE CONDITION (I.E. WET)</FLabel>
-                            </FGrid.Column>
-                            <FGrid.Column>
-                                <FLabel><span className="fw-bold">14</span> WORN, TRAVEL-POLISHED SURFACE</FLabel>
-                                <FLabel><span className="fw-bold">15</span> RUTS, HOLES, BUMPS</FLabel>
-                                <FLabel><span className="fw-bold">16</span> SHOULDER (NONE, LOW, SOFT, HIGH)</FLabel>
-                                <FLabel><span className="fw-bold">17</span> TRAFFIC CONTROL DEVICE (I.E. MISSING)</FLabel>
-                                <FLabel><span className="fw-bold">18</span> WORK ZONE (CONST/MAINT/UTILITY)</FLabel>
-                                <FLabel><span className="fw-bold">20</span> TRAFFIC INCIDENT</FLabel>
-                                <FLabel><span className="fw-bold">21</span> BACK DUE TO PRIOR CRASH</FLabel>
-                                <FLabel><span className="fw-bold">22</span> BACKUP DUE TO NON-RECURRING INCIDENT</FLabel>
-                                <FLabel><span className="fw-bold">23</span> BACKUP DUE TO REGULAR CONGESTION</FLabel>
-                            </FGrid.Column>
-                            <FGrid.Column>
-                                <FLabel><span className="fw-bold">24</span> TOLL BOOTH/PLAZA RELATED</FLabel>
-                                <FLabel><span className="fw-bold">25</span> RELATED TO BUS STOP</FLabel>
-                                <FLabel><span className="fw-bold">26</span> POLICE PURSUIT INVOLVED</FLabel>
-                                <FLabel><span className="fw-bold">27</span> NON-CONTACT VEHICLE</FLabel>
-                                <FLabel><span className="fw-bold">28</span> EMERGENCY VEHICLE RELATED</FLabel>
-                                <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
-                                <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
-                            </FGrid.Column>
-                        </FGrid.Row>
-                    </FGrid>
-                </FFormStackPanel>
-            </FBorder>
         </FSection>
     );
 });

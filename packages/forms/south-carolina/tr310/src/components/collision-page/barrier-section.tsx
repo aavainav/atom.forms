@@ -21,7 +21,7 @@ export const BarrierSection = memo(function BarrierSection({ binding }: IBarrier
     return (
         <FSection>
             <FFormStackPanel direction="horizontal">
-                <FBorder borderEdges={["top", "left"]}>
+                <FBorder borderEdges={["top", "left"]} width={400}>
                     <FLabel textAlignment="center"><span className="fw-bold">Barrier Type</span></FLabel>
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
@@ -29,8 +29,8 @@ export const BarrierSection = memo(function BarrierSection({ binding }: IBarrier
                             format="valueOnly"
                             load={loadBarrierOptions}
                             showLabel={false}
+                            height={44}
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.type, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -49,7 +49,7 @@ export const BarrierSection = memo(function BarrierSection({ binding }: IBarrier
                         </FGrid>
                     </FFormStackPanel>
                 </FBorder>
-                <FBorder borderEdges={["top", "left", "right"]}>
+                <FBorder borderEdges={["top", "left", "right"]} width={572}>
                     <FLabel textAlignment="center"><span className="fw-bold">Type of Intersection</span></FLabel>
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
@@ -57,8 +57,8 @@ export const BarrierSection = memo(function BarrierSection({ binding }: IBarrier
                             format="valueOnly"
                             load={loadIntersectionOptions}
                             showLabel={false}
+                            height={44}
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.intersectionType, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
