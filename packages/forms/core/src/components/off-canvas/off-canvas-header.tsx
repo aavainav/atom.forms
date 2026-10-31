@@ -5,7 +5,7 @@ import { buildClasses } from "../../utils/class-names";
 type FOffCanvasHeaderBorderVisibility = "visible" | "hidden";
 
 export interface IFOffCanvasHeaderProps {
-    /** An optional type for showing or hiding a border in the off canvas header component; default to hidden. */
+    /** An optional type for showing or hiding a border in the off canvas header component; defaults to hidden. */
     readonly borderVisibility?: FOffCanvasHeaderBorderVisibility;
     /** Invoked when the close button is clicked. */
     readonly onClose: () => void;

@@ -6,7 +6,7 @@ import { buildClasses } from "../../utils/class-names";
 export type FFormHeaderBorderVisibility = "hidden" | "visible";
 
 interface IFFormHeaderProps {
-    /** Whether the border below the header is drawn. Hidden by default. */
+    /** Whether the border below the header is drawn; defaults to hidden. */
     readonly borderVisibility?: FFormHeaderBorderVisibility;
     /** Text shown in italics below the title. */
     readonly subtitle?: string;

@@ -7,9 +7,9 @@ import { FCheckboxType, FFieldCheckbox } from "../field-checkbox";
 interface IFCheckboxFieldProps {
     /** The boolean field the box holds. */
     readonly field: BooleanFieldModel;
-    /** The label printed beside the box; the field's own label by default. */
+    /** The label printed beside the box; defaults to the field's own label. */
     readonly label?: string;
-    /** Whether the box is drawn as a checkbox or a radio button; a checkbox by default. */
+    /** Whether the box is drawn as a checkbox or a radio button; defaults to a checkbox. */
     readonly type?: FCheckboxType;
 
     onChange: (checked: boolean) => void;

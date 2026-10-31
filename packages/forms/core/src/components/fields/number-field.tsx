@@ -8,11 +8,11 @@ import { FFieldInput } from "../field-input";
 interface IFNumberFieldProps {
     /** The number field the box holds; its value is written back as a number. */
     readonly field: NumberFieldModel;
-    /** Which edges of the border are drawn; the whole border by default. */
+    /** Which edges of the border are drawn; defaults to the whole border. */
     readonly borderEdges?: FControlBorderEdges;
-    /** The label printed above the box; the field's own label by default. */
+    /** The label printed above the box; defaults to the field's own label. */
     readonly label?: string;
-    /** Whether the label is shown; true by default, false for a row inside a table that prints its column labels once, in a header row above it. */
+    /** Whether the label is shown; defaults to true. False for a row inside a table that prints its column labels once, in a header row above it. */
     readonly showLabel?: boolean;
     /** Exact width in pixels. */
     readonly width?: number;

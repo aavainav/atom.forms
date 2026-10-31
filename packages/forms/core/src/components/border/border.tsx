@@ -15,9 +15,9 @@ export type FBorderVisibility = "visible" | "hidden";
 interface IFBorderProps {
     /** Fills the box, as a form's black bands are filled; the text drawn in it sets its own colour (FLabel's textColor). At night a black or white fill gives way to the page, and a colour keeps a faint tint. */
     readonly background?: FBorderBackground;
-    /** Determines whether or not to show the border; default to `visible`. */
+    /** Determines whether or not to show the border; defaults to `visible`. */
     readonly border?: FBorderVisibility;
-    /** The edges to apply the border to; pass an array (e.g. `["top", "bottom"]`) or "all". Defaults to "all". */
+    /** The edges to apply the border to; defaults to "all". Pass an array (e.g. `["top", "bottom"]`) or "all". */
     readonly borderEdges?: FBorderEdges;
     /** Vertical alignment of content using Bootstrap align-items utilities. */
     readonly contentAlignment?: FBorderContentAlignment;

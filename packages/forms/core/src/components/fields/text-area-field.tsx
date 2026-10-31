@@ -8,21 +8,21 @@ import { FFieldTextArea } from "../field-textarea";
 interface IFTextAreaFieldProps {
     /** The field the box holds. */
     readonly field: StringFieldModel;
-    /** Whether the box's border is drawn at all; visible by default. */
+    /** Whether the box's border is drawn at all; defaults to visible. */
     readonly border?: FControlBorderVisibility;
-    /** Which edges of the border are drawn; the whole border by default. */
+    /** Which edges of the border are drawn; defaults to the whole border. */
     readonly borderEdges?: FControlBorderEdges;
     /** Closes the box on top of whatever the field itself says. */
     readonly disabled?: boolean;
     /** Exact height in pixels; the text area fills it. */
     readonly height?: number;
-    /** The label printed above the box; the field's own label by default. */
+    /** The label printed above the box; defaults to the field's own label. */
     readonly label?: string;
     /** The maximum number of characters the box accepts. */
     readonly maxlength?: number;
-    /** How many lines tall the text area is where the box isn't given a height, as in the wizard. Defaults to 3. */
+    /** How many lines tall the text area is where the box isn't given a height, as in the wizard; defaults to 3. */
     readonly rows?: number;
-    /** Whether the label is shown; true by default. */
+    /** Whether the label is shown; defaults to true. */
     readonly showLabel?: boolean;
     /** Exact width in pixels. */
     readonly width?: number;

@@ -3,11 +3,11 @@ import * as React from "react";
 import { buildClasses } from "../../utils/class-names";
 
 export interface IFGridColumnProps {
-    /** An indicator on whether to auto size the column width; default to false. */
+    /** An indicator on whether to auto size the column width; defaults to false. */
     readonly auto?: boolean;
-    /** An indicator on whether the column should fill the full height of the viewport; default to false. */
+    /** An indicator on whether the column should fill the full height of the viewport; defaults to false. */
     readonly fill?: boolean;
-    /** Keeps the content on one line, cutting it off with an ellipsis when it runs past the column; default to false. */
+    /** Keeps the content on one line, cutting it off with an ellipsis when it runs past the column; defaults to false. */
     readonly truncate?: boolean;
 }
 

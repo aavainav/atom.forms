@@ -9,14 +9,14 @@ export type FGridType = "normal" | "fluid";
 export type FGridOrientation = "horizontal" | "vertical";
 
 interface IFGridProps {
-    /** An indicator on whether the container has gutters (spacing) or not; default to true. */
+    /** An indicator on whether the container has gutters (spacing) or not; defaults to true. */
     // TODO: add props for changing gutter sizes?
     readonly gutters?: boolean;
-    /** An indicator on whether the column should fill the full height of the viewport; default to false. */
+    /** An indicator on whether the column should fill the full height of the viewport; defaults to false. */
     readonly fill?: boolean;
-    /** An optional orientation for the grid. It will use the default f-container orientation if nothing is passed. */
+    /** An optional orientation for the grid; defaults to the f-container orientation. */
     readonly orientation?: FGridOrientation;
-    /** The type of grid, normal spacing, or span the entire width (fluid); default to normal. */
+    /** The type of grid, normal spacing, or span the entire width (fluid); defaults to normal. */
     readonly type?: FGridType;
 }
 

@@ -10,9 +10,9 @@ import { getIssueClass } from "../../utils/issue-class";
 import { FControlBorderEdges, FControlBorderVisibility, FFieldControl } from "../field-control";
 
 interface IFExternalFieldProps {
-    /** Whether the box's border is drawn at all; visible by default. */
+    /** Whether the box's border is drawn at all; defaults to visible. */
     readonly border?: FControlBorderVisibility;
-    /** Which edges of the border are drawn; the whole border by default. */
+    /** Which edges of the border are drawn; defaults to the whole border. */
     readonly borderEdges?: FControlBorderEdges;
     /** Asked whether an editor can open, and to open it. */
     readonly controller: IExternalEditorController;
@@ -24,9 +24,9 @@ interface IFExternalFieldProps {
     readonly height?: number;
     /** Which editor it opens, e.g. "diagram". */
     readonly kind: string;
-    /** The label printed above the box; the field's own label by default. */
+    /** The label printed above the box; defaults to the field's own label. */
     readonly label?: string;
-    /** Whether the label is shown; true by default. */
+    /** Whether the label is shown; defaults to true. */
     readonly showLabel?: boolean;
 
     onChange: (content: IExternalContent) => void;

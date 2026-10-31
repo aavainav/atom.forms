@@ -9,9 +9,9 @@ import "@forms/core/theme/_main.scss";
 
 /** Defines how a report is rendered, as opposed to which one is rendered or where its data comes from. */
 export interface IReportViewerSettings {
-    /** How the form is laid out: as the paper form, or a section at a time; paper by default, and always in review. */
+    /** How the form is laid out: as the paper form, or a section at a time; defaults to paper, and is always paper in review. */
     readonly layout?: FormLayout;
-    /** How the form's fields and editing affordances behave. Defaults to "editable". */
+    /** How the form's fields and editing affordances behave; defaults to "editable". */
     readonly mode?: FormMode;
     /** The host's overrides of the options' rules, by option id. */
     readonly optionRules?: ReportViewerOptionRuleOverrides;

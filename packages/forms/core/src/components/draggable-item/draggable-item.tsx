@@ -7,7 +7,7 @@ interface IFDraggableItemProps {
     /** The drag-and-drop controller belonging to the form this item can be dropped onto. */
     readonly controller: IDragAndDropController;
     readonly itemData: IDraggableItem;
-    /** Whether the item cannot currently be dragged; a panel offering an item the form has already taken sets this. Default false. */
+    /** Whether the item cannot currently be dragged; defaults to false. A panel offering an item the form has already taken sets this. */
     readonly disabled?: boolean;
 }
 

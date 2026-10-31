@@ -18,7 +18,7 @@ interface IFDropzoneProps {
     readonly controller: IDragAndDropController;
     /** The dropzone this drop target renders; its own type decides which dragged items it accepts. */
     readonly dropzone: Dropzone;
-    /** What the zone is called where it is offered to be filled by a button; its section's title by default. */
+    /** What the zone is called where it is offered to be filled by a button; defaults to its section's title. */
     readonly title?: string;
 
     /** Invoked with the updated dropzone once an item has been dropped and any replacement confirmed; may be async, as a drop needing a lookup is. The caller stores it back onto the owning page. */

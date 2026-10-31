@@ -10,7 +10,7 @@ interface IFCommentProps {
     readonly author: string;
     /** Whether it has been dealt with. */
     readonly isResolved?: boolean;
-    /** Sets the margin of the comment; default to 16 below, so a list of them is spaced. A bare size applies to all four sides. */
+    /** Sets the margin of the comment; defaults to 16 below, so a list of them is spaced. A bare size applies to all four sides. */
     readonly margin?: FMarginSize | IFMargin;
     /** What it says. */
     readonly text: string;

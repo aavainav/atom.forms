@@ -12,29 +12,29 @@ interface IFSelectFieldProps {
     readonly field: OptionFieldModel;
     /** Loads the list's options. */
     readonly load: (parentValue?: string) => Promise<Array<IOptionValue>>;
-    /** Whether the box's border is drawn at all; visible by default. */
+    /** Whether the box's border is drawn at all; defaults to visible. */
     readonly border?: FControlBorderVisibility;
-    /** Which edges of the border are drawn; the whole border by default. */
+    /** Which edges of the border are drawn; defaults to the whole border. */
     readonly borderEdges?: FControlBorderEdges;
     /** Closes the box on top of whatever the field itself says, for a box another answer on the form has made moot. */
     readonly disabled?: boolean;
-    /** How the chosen option is shown; its description by default. */
+    /** How the chosen option is shown; defaults to its description. */
     readonly format?: FSelectFormat;
     /** Exact height in pixels. */
     readonly height?: number;
     /** The padding inside the select. A bare size applies to all four sides. */
     readonly inputPadding?: FPaddingSize | IFPadding;
-    /** The label printed above the box; the field's own label by default. */
+    /** The label printed above the box; defaults to the field's own label. */
     readonly label?: string;
     /** The value of the option this box's list hangs off, for a list with a parent -- reaches the loader as its argument. */
     readonly parentValue?: string;
     /** Text shown while nothing is chosen. */
     readonly placeholder?: string;
-    /** Whether the list can be searched by typing; true by default. */
+    /** Whether the list can be searched by typing; defaults to true. */
     readonly searchable?: boolean;
     /** Whether the placeholder still shows while the box is disabled. */
     readonly showPlaceholderWhenDisabled?: boolean;
-    /** Whether the label is shown; true by default, false for a row inside a table that prints its column labels once, in a header row above it. */
+    /** Whether the label is shown; defaults to true. False for a row inside a table that prints its column labels once, in a header row above it. */
     readonly showLabel?: boolean;
     /** Exact width in pixels. */
     readonly width?: number;

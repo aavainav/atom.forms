@@ -5,7 +5,7 @@ import { buildClasses } from "../../utils/class-names";
 export type FBannerVariant = "danger" | "info" | "warning";
 
 interface IFBannerProps {
-    /** What can be done about it, such as a Try again button; none by default. */
+    /** What can be done about it, such as a Try again button; defaults to none. */
     readonly action?: React.ReactNode;
     /** How it is coloured, by how much it matters. */
     readonly variant: FBannerVariant;

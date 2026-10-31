@@ -5,7 +5,7 @@ export interface IFTabProps {
     readonly id: string;
     /** The title of the tab. */
     readonly title: string;
-    /** Whether the tab is disabled. Default is false. */
+    /** Whether the tab is disabled; defaults to false. */
     readonly disabled?: boolean;
     /** The name of the currently active tab. */
     readonly activeTab: string;

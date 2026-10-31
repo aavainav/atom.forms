@@ -10,9 +10,9 @@ interface IFTooltipProps {
     readonly className?: string;
     /** Content richer than a title, such as a list; read each time it opens, so it is always current. */
     readonly content?: React.ReactNode;
-    /** How long a hover or focus waits before it opens, in milliseconds; at once by default. */
+    /** How long a hover or focus waits before it opens, in milliseconds; defaults to 0, opening at once. */
     readonly delay?: number;
-    /** The placement of the tooltip in relation to its child; default to top. */
+    /** The placement of the tooltip in relation to its child; defaults to top. */
     readonly placement?: TooltipPlacement;
     /** Keeps it closed while it sits inside a match, such as the wizard, which shows the same thing in place. */
     readonly suppressWithin?: string;

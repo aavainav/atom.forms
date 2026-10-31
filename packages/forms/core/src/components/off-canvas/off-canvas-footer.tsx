@@ -19,7 +19,7 @@ export interface IFOffCanvasFooterProps {
     readonly direction?: FOffCanvasFooterDirection;
     /** An optional unique identifier for the footer. */
     readonly id?: string;
-    /** The padding, in pixels. A bare size applies to all four sides; defaults to 16 on all four. */
+    /** The padding, in pixels; defaults to 16 on all four sides. A bare size applies to all four sides. */
     readonly padding?: FPaddingSize | IFPadding;
 }
 

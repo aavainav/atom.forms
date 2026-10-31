@@ -11,9 +11,9 @@ import { createMaskFormatter, getMaskSymbols } from "../field-input/mask-formatt
 interface IFTextFieldProps {
     /** The field the box holds. */
     readonly field: FieldModel<TValueType>;
-    /** Whether the box's border is drawn at all; visible by default. */
+    /** Whether the box's border is drawn at all; defaults to visible. */
     readonly border?: FControlBorderVisibility;
-    /** Which edges of the border are drawn; the whole border by default. */
+    /** Which edges of the border are drawn; defaults to the whole border. */
     readonly borderEdges?: FControlBorderEdges;
     /** Closes the box on top of whatever the field itself says, for a box another answer on the form has made moot. */
     readonly disabled?: boolean;
@@ -23,17 +23,17 @@ interface IFTextFieldProps {
     readonly inputMargin?: FMarginSize | IFMargin;
     /** The padding inside the input. A bare size applies to all four sides. */
     readonly inputPadding?: FPaddingSize | IFPadding;
-    /** The label printed above the box; the field's own label by default. */
+    /** The label printed above the box; defaults to the field's own label. */
     readonly label?: string;
-    /** The layout its label shows in, for a box whose paper form labels it some other way, such as a cell beside it; both by default. */
+    /** The layout its label shows in, for a box whose paper form labels it some other way, such as a cell beside it; defaults to both. */
     readonly labelLayout?: FormLayout;
     /** The shape the box fills as it is typed: its punctuation written in, what does not fit refused. */
     readonly mask?: IInputMask;
     /** The maximum number of characters the box accepts; the mask's length when there is one. */
     readonly maxlength?: number;
-    /** Whether the label is shown; true by default, false for a row inside a table that prints its column labels once, in a header row above it. */
+    /** Whether the label is shown; defaults to true. False for a row inside a table that prints its column labels once, in a header row above it. */
     readonly showLabel?: boolean;
-    /** The input type; text by default. */
+    /** The input type; defaults to text. */
     readonly type?: FInputType;
     /** Exact width in pixels. */
     readonly width?: number;

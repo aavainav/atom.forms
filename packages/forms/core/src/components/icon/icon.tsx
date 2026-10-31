@@ -26,9 +26,9 @@ export type FIconVariant =
 interface IFIconProps {
     /** The icon to display. */
     readonly icon: string;
-    /** Sets an optional size for the icon; default to 'sm'. */
+    /** Sets an optional size for the icon; defaults to 'sm'. */
     readonly size?: FIconSize;
-    /** Sets an optional font variant for the icon; default to 'secondary'. */
+    /** Sets an optional font variant for the icon; defaults to 'secondary'. */
     readonly variant?: FIconVariant;
 }
 

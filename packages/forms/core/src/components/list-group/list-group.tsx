@@ -6,7 +6,7 @@ interface IFListGroupProps {
     readonly id?: string;
     readonly borderless?: boolean;
     readonly flush?: boolean;
-    /** Whether the group casts a small shadow, lifting it off what it sits on; off by default. */
+    /** Whether the group casts a small shadow, lifting it off what it sits on; defaults to off. */
     readonly shadow?: boolean;
 }
 

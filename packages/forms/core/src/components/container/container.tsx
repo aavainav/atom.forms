@@ -23,16 +23,16 @@ interface IFContainerProps {
     readonly backgroundColor?: FContainerBackgroundColor;
     // An optional indicator to make the background rounded; default to true.
     readonly backgroundRounded?: boolean;
-    /** An indicator on whether the container should fill the full height of the viewport; default to false. */
+    /** An indicator on whether the container should fill the full height of the viewport; defaults to false. */
     readonly fill?: boolean;
-    /** An indicator on whether the container has gutters (spacing) or not; default to true. */
+    /** An indicator on whether the container has gutters (spacing) or not; defaults to true. */
     // TODO: add props for changing gutter sizes?
     readonly gutters?: boolean;
     /** The direction in which the child elements are displayed. */
     readonly orientation?: FOrientation;
     /** Padding applied to the container. A bare size applies to all four sides. */
     readonly padding?: FPaddingSize | IFPadding;
-    /** The type of container, normal spacing, or span the entire width (fluid); default to normal. */
+    /** The type of container, normal spacing, or span the entire width (fluid); defaults to normal. */
     readonly type?: FContainerType;
 }
 

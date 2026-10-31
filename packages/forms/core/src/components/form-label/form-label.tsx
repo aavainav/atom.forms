@@ -10,7 +10,7 @@ export type FLabelTextAlignment = "start" | "center" | "end";
 export type FLabelTextColor = "black" | "white" | "gray" | "primary" | "secondary" | "success" | "info" | "warning" | "danger";
 
 interface IFLabelProps {
-    /** Sets the size of the label font; default to `6`. Label sizes go in asc order from largest `(1)` to smallest `(6)`. */
+    /** Sets the size of the label font; defaults to `6`. Label sizes go in asc order from largest `(1)` to smallest `(6)`. */
     readonly fontSize?: FLabelSize;
     /** Sets the weight of the label font; defaul to normal. */
     readonly fontWeight?: FLabelFontWeight;
@@ -18,7 +18,7 @@ interface IFLabelProps {
     readonly margin?: FMarginSize | IFMargin;
     /** Sets the padding of the label. A bare size applies to all four sides. */
     readonly padding?: FPaddingSize | IFPadding;
-    /** Sets the alignment of the text; default to start. */
+    /** Sets the alignment of the text; defaults to start. */
     readonly textAlignment?: FLabelTextAlignment;
     /** Sets the colour of the text; defaults to secondary. A title on a black band takes white. */
     readonly textColor?: FLabelTextColor;

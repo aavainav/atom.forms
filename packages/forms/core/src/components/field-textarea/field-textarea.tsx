@@ -12,7 +12,7 @@ export type FTextAreaFontWeight = "normal" | "bold";
 interface IFFieldTextAreaProps {
     /** Whether the text area is disabled. */
     readonly disabled?: boolean;
-    /** How heavy the text is drawn; bold by default. */
+    /** How heavy the text is drawn; defaults to bold. */
     readonly fontWeight?: FTextAreaFontWeight;
     /** The id attribute applied to the text area. */
     readonly id?: string;
@@ -26,7 +26,7 @@ interface IFFieldTextAreaProps {
     readonly maxlength?: number;
     /** Placeholder text displayed when the text area is empty; hidden while it is disabled, as a locked field's is. */
     readonly placeholder?: string;
-    /** How many lines tall the text area is. Defaults to 3. */
+    /** How many lines tall the text area is; defaults to 3. */
     readonly rows?: number;
     /** The text it holds. */
     readonly value?: string;

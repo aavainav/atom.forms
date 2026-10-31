@@ -15,7 +15,7 @@ import { FListGroupItem } from "../list-group-item";
 interface IFApplyButtonProps {
     /** The item applied, as its draggable carries it. */
     readonly item: IDraggableItem;
-    /** Whether the item cannot currently be applied, as when its draggable is disabled. Default false. */
+    /** Whether the item cannot currently be applied, as when its draggable is disabled; defaults to false. */
     readonly disabled?: boolean;
 }
 

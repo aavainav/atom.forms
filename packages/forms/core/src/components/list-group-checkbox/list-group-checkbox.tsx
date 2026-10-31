@@ -6,11 +6,11 @@ import { FListGroupItem } from "../list-group-item";
 interface IFListGroupCheckboxProps {
     /** The `id` of the row; the checkbox inside it gets one of its own, which its label points at. */
     readonly id?: string;
-    /** Whether the box is ticked. Default false. */
+    /** Whether the box is ticked; defaults to false. */
     readonly checked?: boolean;
-    /** Closes the row and its box, so neither can be toggled. Default false. */
+    /** Closes the row and its box, so neither can be toggled; defaults to false. */
     readonly disabled?: boolean;
-    /** Draws the box half-ticked, independent of `checked`, for a row standing for a mixed set. Default false. */
+    /** Draws the box half-ticked, independent of `checked`, for a row standing for a mixed set; defaults to false. */
     readonly indeterminate?: boolean;
     /** Text shown beside the box; ignored when `children` is given instead. */
     readonly label?: string;

@@ -7,9 +7,9 @@ export type FNotificationType = "danger" | "info" | "success" | "warning";
 interface IFNotificationProps {
     /** The type of notification to display in the ui. */
     readonly type: FNotificationType;
-    /** How many times the notification was raised while showing; shown once above one. Changing it restarts the countdown. Defaults to 1. */
+    /** How many times the notification was raised while showing; defaults to 1. Shown once above one, and changing it restarts the countdown. */
     readonly count?: number;
-    /** An indicator whether the notification component is dismissable or not; default to false. */
+    /** An indicator whether the notification component is dismissable or not; defaults to false. */
     readonly dismissible?: boolean;
     /** How long, in milliseconds, before the notification closes itself, counted down along its bottom edge. Omit or 0 to keep it open until closed. */
     readonly duration?: number;

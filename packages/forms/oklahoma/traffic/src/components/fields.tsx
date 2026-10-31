@@ -9,11 +9,11 @@ interface IYesNoBoxProps {
     readonly field: OptionFieldModel;
     /** Loads the Y/N options; the service's `getYesNoOptions`, wrapped so the reference is stable. */
     readonly load: () => Promise<Array<IOptionValue>>;
-    /** Which edges of the border are drawn; the whole border by default. */
+    /** Which edges of the border are drawn; defaults to the whole border. */
     readonly borderEdges?: FControlBorderEdges;
-    /** The label printed above the box; the field's own label by default. */
+    /** The label printed above the box; defaults to the field's own label. */
     readonly label?: string;
-    /** Exact width in pixels; wide enough for the letter the form prints by default. */
+    /** Exact width in pixels; defaults to wide enough for the letter the form prints. */
     readonly width?: number;
 
     onChange: (value: IOptionValue) => void;

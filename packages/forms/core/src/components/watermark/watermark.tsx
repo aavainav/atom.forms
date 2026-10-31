@@ -3,9 +3,9 @@ import React, { useLayoutEffect, useRef, useState } from "react";
 import { FormStatus } from "../../models/form";
 
 interface IFWatermarkProps {
-    /** The rotation of the watermark, in degrees measured clockwise from horizontal. Defaults to the angle of its container's top left to bottom right diagonal. */
+    /** The rotation of the watermark, in degrees measured clockwise from horizontal; defaults to the angle of its container's top left to bottom right diagonal. */
     readonly angle?: number;
-    /** How much of the container's diagonal the watermark spans, from 0 to 1. Defaults to 0.9, which leaves a small margin at each corner. */
+    /** How much of the container's diagonal the watermark spans, from 0 to 1; defaults to 0.9, which leaves a small margin at each corner. */
     readonly fill?: number;
 }
 

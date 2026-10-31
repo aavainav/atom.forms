@@ -24,7 +24,7 @@ interface IFAsyncLoaderProps<TResult> {
     readonly disableCache?: boolean;
     /** What to show when the operation fails, with the controller to try again; without it a failure is left uncaught, as it was. */
     readonly error?: (error: unknown, controller: IAsyncLoaderController) => React.ReactNode;
-    /** What to show while the operation runs; a loading indicator by default. */
+    /** What to show while the operation runs; defaults to a loading indicator. */
     readonly loading?: React.ReactNode;
     /** The operation to run as it mounts, and again on each reload. */
     readonly op: IAsyncOperation<TResult>;

@@ -37,9 +37,9 @@ interface IFFieldControlProps {
     readonly labelFor?: string;
     /** Font weight of the label text. */
     readonly labelFontWeight?: FControlLabelFontWeight;
-    /** The layout its label shows in, for a box whose paper form labels it some other way, such as a cell beside it; both by default. */
+    /** The layout its label shows in, for a box whose paper form labels it some other way, such as a cell beside it; defaults to both. */
     readonly labelLayout?: FormLayout;
-    /** The margin applied to the label. A bare size applies to all four sides. Defaults to a 4px start offset and no bottom margin. The label is absolutely positioned, so its margins read as offsets from the control rather than as flow spacing. */
+    /** The margin applied to the label; defaults to a 4px start offset and no bottom margin. A bare size applies to all four sides. The label is absolutely positioned, so its margins read as offsets from the control rather than as flow spacing. */
     readonly labelMargin?: FMarginSize | IFMargin;
     /** The padding applied to the label. A bare size applies to all four sides. */
     readonly labelPadding?: FPaddingSize | IFPadding;

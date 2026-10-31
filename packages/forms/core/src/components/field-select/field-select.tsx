@@ -81,9 +81,9 @@ function matchOption(options: ReadonlyArray<IOptionValue>, spoken: string): IOpt
 }
 
 interface IFFieldSelectProps {
-    /** Disables the toggle button, preventing the menu from being opened. Default false. */
+    /** Disables the toggle button, preventing the menu from being opened; defaults to false. */
     readonly disabled?: boolean;
-    /** Controls how the selected option's text is displayed; the dropdown menu always shows the value and description. The default is `"valueAndDescription"`. */
+    /** Controls how the selected option's text is displayed; defaults to `"valueAndDescription"`. The dropdown menu always shows the value and description. */
     readonly format?: FSelectFormat;
     /** The `id` attribute applied to the toggle button. */
     readonly id?: string;
@@ -91,11 +91,11 @@ interface IFFieldSelectProps {
     readonly issueSeverity?: RuleIssueSeverity;
     /** The margin applied to the toggle button. A bare size applies to all four sides. */
     readonly margin?: FMarginSize | IFMargin;
-    /** The number of matching options shown at once, the rest being reached by searching; default 50. */
+    /** The number of matching options shown at once, the rest being reached by searching; defaults to 50. */
     readonly maxVisibleItems?: number;
-    /** Popper.js placement of the dropdown menu relative to the toggle button; default `"bottom-start"`. */
+    /** Popper.js placement of the dropdown menu relative to the toggle button; defaults to `"bottom-start"`. */
     readonly menuPlacement?: Placement;
-    /** Whether more than one option can be selected at a time; when true, `value`/`onChange` deal in arrays. Default false. */
+    /** Whether more than one option can be selected at a time; defaults to false. When true, `value`/`onChange` deal in arrays. */
     readonly multiple?: boolean;
     /** The selectable options, or a function that asynchronously loads them for `parentValue` when the menu is opened. */
     readonly options: IOptionValue[] | ((parentValue?: string) => Promise<IOptionValue[]>);
@@ -103,11 +103,11 @@ interface IFFieldSelectProps {
     readonly padding?: FPaddingSize | IFPadding;
     /** The parent option's value a dependent list hangs off; a change reloads the list. */
     readonly parentValue?: string;
-    /** A hint shown while nothing is selected, e.g. "Select a make first"; none by default. */
+    /** A hint shown while nothing is selected, e.g. "Select a make first"; defaults to none. */
     readonly placeholder?: string;
-    /** Shows a search box to filter options by value/description; recommended for long option lists. Default false. */
+    /** Shows a search box to filter options by value/description; defaults to false. Recommended for long option lists. */
     readonly searchable?: boolean;
-    /** Keeps showing the placeholder while disabled -- for a field disabled because another field's value is missing, not because the form is read-only. Default false. */
+    /** Keeps showing the placeholder while disabled -- for a field disabled because another field's value is missing, not because the form is read-only; defaults to false. */
     readonly showPlaceholderWhenDisabled?: boolean;
     /** The currently selected option, or options when `multiple` is true. */
     readonly value?: IOptionValue | IOptionValue[];

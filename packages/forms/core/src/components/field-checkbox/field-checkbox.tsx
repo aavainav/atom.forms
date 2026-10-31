@@ -17,13 +17,13 @@ const noWords = ["no", "uncheck", "unchecked", "false", "off"];
 interface IFFieldCheckboxProps {
     /** The `id` attribute applied to the input, and linked to the label via `htmlFor`. */
     readonly id?: string;
-    /** Whether the input is checked. Default false. */
+    /** Whether the input is checked; defaults to false. */
     readonly checked?: boolean;
-    /** Disables the input, preventing it from being toggled. Default false. */
+    /** Disables the input, preventing it from being toggled; defaults to false. */
     readonly disabled?: boolean;
     /** What the box asks for, said faded under it in the wizard, below any issue. */
     readonly hints?: ReadonlyArray<string>;
-    /** Renders the input in the indeterminate visual state, independent of `checked`. Default false. */
+    /** Renders the input in the indeterminate visual state, independent of `checked`; defaults to false. */
     readonly indeterminate?: boolean;
     /** What the last check found on the box, said under it; drawn only in the wizard layout, which has room for it. */
     readonly issue?: IFieldIssue;
@@ -35,15 +35,15 @@ interface IFFieldCheckboxProps {
     readonly labelMargin?: FMarginSize | IFMargin;
     /** The padding applied to the label. A bare size applies to all four sides. */
     readonly labelPadding?: FPaddingSize | IFPadding;
-    /** Text casing applied to the label. Default "uppercase". */
+    /** Text casing applied to the label; defaults to "uppercase". */
     readonly labelTextCase?: FCheckboxLabelTextCase;
     /** The margin applied to the wrapper. A bare size applies to all four sides. */
     readonly margin?: FMarginSize | IFMargin;
-    /** The padding applied to the wrapper. A bare size applies to all four sides. Defaults to 0 start padding while there is no label. */
+    /** The padding applied to the wrapper; defaults to 0 start padding while there is no label. A bare size applies to all four sides. */
     readonly padding?: FPaddingSize | IFPadding;
-    /** Renders the input as a toggle switch instead of a checkbox/radio. Default false. */
+    /** Renders the input as a toggle switch instead of a checkbox/radio; defaults to false. */
     readonly switch?: boolean;
-    /** The `type` attribute applied to the input. Default "checkbox". */
+    /** The `type` attribute applied to the input; defaults to "checkbox". */
     readonly type?: FCheckboxType;
 
     /** Called with the updated checked state whenever the user toggles the input. */

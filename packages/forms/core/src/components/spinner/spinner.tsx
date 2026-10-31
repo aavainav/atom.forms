@@ -18,7 +18,7 @@ export type FSpinnerVariant =
 
 interface IFSpinnerProps {
     readonly size?: FSpinnerSize;
-    /** The variant of the spinner; default to primary. */
+    /** The variant of the spinner; defaults to primary. */
     readonly variant?: FSpinnerVariant | string;
 }
 

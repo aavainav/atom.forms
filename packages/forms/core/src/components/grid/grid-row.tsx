@@ -3,7 +3,7 @@ import * as React from "react";
 import { buildClasses } from "../../utils/class-names";
 
 export interface IFGridRowProps {
-    /** An indicator on whether the row should fill the full height of the viewport; default to false. */
+    /** An indicator on whether the row should fill the full height of the viewport; defaults to false. */
     readonly fill?: boolean;
 }
 

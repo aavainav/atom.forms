@@ -120,11 +120,11 @@ function getInputValue(value: TValueType | undefined, converter: IValueConverter
 }
 
 interface IFFieldInputProps {
-    /** Whether alphanumeric letters are accepted as input. Defaults to true. */
+    /** Whether alphanumeric letters are accepted as input; defaults to true. */
     readonly alphanumeric?: boolean;
     /** Configuration for invoking an async callback (e.g. a lookup) once the input reaches the minimum number of characters. */
     readonly async?: IAsyncCallback;
-    /** The browser autocomplete behavior for the input. Forced to "off" while `async` is set. Defaults to "on". */
+    /** The browser autocomplete behavior for the input; defaults to "on". Forced to "off" while `async` is set. */
     readonly autocomplete?: FInputAutocomplete;
     /** Whether the input receives focus automatically when it mounts. */
     readonly autofocus?: boolean;
@@ -134,7 +134,7 @@ interface IFFieldInputProps {
     readonly clearOnBlur?: boolean;
     /** Converts between the displayed input string and the bound property value. */
     readonly converter?: IValueConverter;
-    /** Whether the input takes dictation when it holds a field; true by default, false for a box such as a select's search. */
+    /** Whether the input takes dictation when it holds a field; defaults to true. False for a box such as a select's search. */
     readonly dictation?: boolean;
     /** Whether the input is disabled. */
     readonly disabled?: boolean;
@@ -142,7 +142,7 @@ interface IFFieldInputProps {
     readonly enableClear?: boolean;
     /** A filterable target that is filtered using the current input value as the user types. */
     readonly filterFor?: IFieldInputFilterTarget<any>;
-    /** The font weight applied to the input text. Defaults to "bold". */
+    /** The font weight applied to the input text; defaults to "bold". */
     readonly fontWeight?: FInputFontWeight;
     /** Formats the input value as the user types and again, non-partially, on blur. */
     readonly formatter?: IInputFormatter;
@@ -154,7 +154,7 @@ interface IFFieldInputProps {
     readonly iconTooltip?: string;
     /** The id attribute applied to the input element. */
     readonly id?: string;
-    /** The keypad a touch screen offers the input; the browser's own choice by default. */
+    /** The keypad a touch screen offers the input; defaults to the browser's own choice. */
     readonly inputMode?: "numeric" | "text";
     /** The worst issue validation found on the field: an error draws it red, a warning amber. */
     readonly issueSeverity?: RuleIssueSeverity;
@@ -164,9 +164,9 @@ interface IFFieldInputProps {
     readonly max?: number | string;
     /** The maximum number of characters accepted by the input. */
     readonly maxlength?: number | string;
-    /** Whether numeric digits are accepted as input. Defaults to true. */
+    /** Whether numeric digits are accepted as input; defaults to true. */
     readonly number?: boolean;
-    /** The padding applied to the input. A bare size applies to all four sides. Defaults to `{ start: 8, top: 16, end: 8, bottom: 4 }`. */
+    /** The padding applied to the input; defaults to `{ start: 8, top: 16, end: 8, bottom: 4 }`. A bare size applies to all four sides. */
     readonly padding?: FPaddingSize | IFPadding;
     /** Placeholder text displayed when the input is empty. */
     readonly placeholder?: string;
@@ -174,7 +174,7 @@ interface IFFieldInputProps {
     readonly placeholderItalic?: boolean;
     /** Additional characters, beyond letters and digits, accepted as input. */
     readonly symbols?: string[];
-    /** The input type attribute. Defaults to "text". */
+    /** The input type attribute; defaults to "text". */
     readonly type?: FInputType;
     /** Whether the input is marked as valid. */
     readonly valid?: boolean;
