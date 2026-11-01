@@ -746,7 +746,12 @@ the form itself) can still gate a dropzone's `onDrop` on it without the mode bei
 
 `FFieldSelect` takes `options` as an array **or** a loader `(parentValue?) => Promise<IOptionValue[]>`, plus
 `parentValue`. A dependent select is expressed entirely by passing the parent's code as `parentValue` — no field
-carries knowledge of another field. Its placeholder (and `FFieldInput`'s), and its toggle's dropdown chevron, are
+carries knowledge of another field. Its value takes a text box's padding (`{ start: 8, top: 16, end: 8, bottom: 4 }`,
+which `padding` overrides side by side) and starts at the left, so it lines up with a text box beside it --
+`textAlignment` (`start`, `center`, `end`; on `FSelectField`, and on `FFieldInput` and `FTextField` alike) moves it
+across, and the padding up or down; its caret is
+a small icon centred along the box's bottom edge, out of the value's way however narrow the box. Its placeholder (and
+`FFieldInput`'s), and its toggle's caret, are
 hidden while `disabled`, since a locked field inviting a click or a keystroke it can't act on is confusing whether
 that lock came from the whole form being viewable or from print. `showPlaceholderWhenDisabled` opts a select back in
 for the one legitimate case where `disabled` means something else: a select disabled because another field's value

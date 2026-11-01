@@ -39,6 +39,7 @@ export const DriverLicenseSection = memo(function DriverLicenseSection({ binding
                             format="valueOnly"
                             load={loadJurisdictionOptions}
                             showLabel={false}
+                            textAlignment="center"
                             width={44}
                             borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.jurisdiction, value)}

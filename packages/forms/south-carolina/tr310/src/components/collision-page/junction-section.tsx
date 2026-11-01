@@ -33,6 +33,7 @@ export const JunctionSection = memo(function JunctionSection({ binding }: IJunct
                             load={loadRelationOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.relation, value)}
                         />
@@ -64,6 +65,7 @@ export const JunctionSection = memo(function JunctionSection({ binding }: IJunct
                             format="valueOnly"
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             field={section.getContributingFactorFirst()}
                             load={loadFactorOptions}
@@ -73,6 +75,7 @@ export const JunctionSection = memo(function JunctionSection({ binding }: IJunct
                             format="valueOnly"
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             field={section.getContributingFactorSecond()}
                             load={loadFactorOptions}
@@ -124,6 +127,7 @@ export const JunctionSection = memo(function JunctionSection({ binding }: IJunct
                             load={loadSchoolBusOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.schoolBusRelated, value)}
                         />

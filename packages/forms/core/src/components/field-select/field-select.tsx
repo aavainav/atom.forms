@@ -17,6 +17,7 @@ import { getMenuRoom } from "./menu-room";
 
 /** Specifies how a selected value/description option is displayed: just the value, the value and description concatenated, or just the description. */
 export type FSelectFormat = "valueOnly" | "valueAndDescription" | "descriptionOnly";
+export type FSelectTextAlignment = "start" | "center" | "end";
 
 const eventListenerOptions = { passive: true, capture: true };
 
@@ -131,7 +132,7 @@ interface IFFieldSelectProps {
     readonly multiple?: boolean;
     /** The selectable options, or a function that asynchronously loads them for `parentValue` when the menu is opened. */
     readonly options: IOptionValue[] | ((parentValue?: string) => Promise<IOptionValue[]>);
-    /** The padding applied to the toggle button. A bare size applies to all four sides. */
+    /** The padding inside the toggle; defaults to a text box's `{ start: 8, top: 16, end: 8, bottom: 4 }`. A bare size applies to all four sides. */
     readonly padding?: FPaddingSize | IFPadding;
     /** The parent option's value a dependent list hangs off; a change reloads the list. */
     readonly parentValue?: string;
@@ -141,6 +142,8 @@ interface IFFieldSelectProps {
     readonly searchable?: boolean;
     /** Keeps showing the placeholder while disabled -- for a field disabled because another field's value is missing, not because the form is read-only; defaults to false. */
     readonly showPlaceholderWhenDisabled?: boolean;
+    /** Where the value sits across the box; defaults to start, lined up with a text box's. */
+    readonly textAlignment?: FSelectTextAlignment;
     /** The currently selected option, or options when `multiple` is true. */
     readonly value?: IOptionValue | IOptionValue[];
 
@@ -164,6 +167,7 @@ export default function FFieldSelect({
     placeholder,
     searchable = false,
     showPlaceholderWhenDisabled = false,
+    textAlignment = "start",
     value,
     onChange
 }: IFFieldSelectProps): React.JSX.Element {
@@ -388,10 +392,9 @@ export default function FFieldSelect({
         }
     });
 
-    const toggleStyle: React.CSSProperties = {
-        ...getMarginStyle(undefined, margin),
-        ...getPaddingStyle(undefined, padding)
-    };
+    const toggleStyle = getMarginStyle(undefined, margin);
+    // a text box's padding, so the two boxes' values line up
+    const valueStyle = getPaddingStyle({ start: 8, top: 16, end: 8, bottom: 4 }, padding);
 
     const menu = (
         <div
@@ -472,7 +475,8 @@ export default function FFieldSelect({
                     variant="none"
                     onClick={toggleMenu}
                 >
-                    <span className={selectedOptions.length === 0 ? "text-muted f-field-select__placeholder" : "fw-bold"}>{title}</span>
+                    <span className={buildClasses("f-field-select__value", `text-${textAlignment}`, selectedOptions.length === 0 ? "text-muted f-field-select__placeholder" : "fw-bold")} style={valueStyle}>{title}</span>
+                    {!disabled && <i className="f-field-select__caret bi-caret-down-fill" />}
                 </FButton>
             </div>
             {/* at the end of the document, out of reach of a form that scrolls and of the page's zoom */}

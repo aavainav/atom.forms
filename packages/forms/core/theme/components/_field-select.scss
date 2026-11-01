@@ -11,9 +11,16 @@
     }
 
     .f-field-select__toggle {
+        align-items: center;
+        // the caret is its own icon, so bootstrap's chevron is dropped
+        background-image: none;
         border: 0;
-        width: 100%;
+        display: flex;
         height: 100%;
+        // the value carries a text box's padding
+        padding: 0;
+        position: relative;
+        width: 100%;
     }
 
     // the toggle takes the page's colour, where bootstrap would give it its own body colour
@@ -21,10 +28,20 @@
         background-color: transparent;
     }
 
-    // bootstrap's disabled .form-select only dims its colors, it never drops the chevron -- a disabled toggle
-    // should not invite a click it can't act on
-    .f-field-select__toggle:disabled {
-        background-image: none;
+    // the value fills the box; its text-* class says where it sits across it
+    .f-field-select__value {
+        flex: 1;
+        min-width: 0;
+    }
+
+    // centred along the bottom edge, so it never takes the value's room; left out while disabled
+    .f-field-select__caret {
+        bottom: 1px;
+        font-size: 0.5rem;
+        left: 50%;
+        line-height: 1;
+        position: absolute;
+        transform: translateX(-50%);
     }
 
     .f-field-select__toggle:is(:focus, :active) {

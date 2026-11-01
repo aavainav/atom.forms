@@ -41,6 +41,7 @@ export const RoadwaySection = memo(function RoadwaySection({ binding }: IRoadway
                             format="valueOnly"
                             load={loadGradeOptions}
                             showLabel={false}
+                            textAlignment="center"
                             width={44}
                             borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.grade, value)}
@@ -68,6 +69,7 @@ export const RoadwaySection = memo(function RoadwaySection({ binding }: IRoadway
                             format="valueOnly"
                             load={loadAlignmentOptions}
                             showLabel={false}
+                            textAlignment="center"
                             width={44}
                             borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.alignment, value)}
@@ -93,6 +95,7 @@ export const RoadwaySection = memo(function RoadwaySection({ binding }: IRoadway
                             format="valueOnly"
                             load={loadActionOptions}
                             showLabel={false}
+                            textAlignment="center"
                             width={44}
                             borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.vehicleActionPriorToImpact, value)}
@@ -129,6 +132,7 @@ export const RoadwaySection = memo(function RoadwaySection({ binding }: IRoadway
                     {devices.map(({ field, definition, label }) => (
                         <FSelectField
                             format="valueOnly"
+                            textAlignment="center"
                             width={44}
                             key={field.id}
                             field={field}
@@ -185,6 +189,7 @@ export const RoadwaySection = memo(function RoadwaySection({ binding }: IRoadway
                         format="valueOnly"
                         load={loadCircumstanceOptions}
                         showLabel={false}
+                        textAlignment="center"
                         width={44}
                         borderEdges={["top", "right"]}
                         onChange={(value) => binding.setValue(section.vehicleContributingCircumstances, value)}

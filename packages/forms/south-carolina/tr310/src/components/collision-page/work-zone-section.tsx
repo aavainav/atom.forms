@@ -38,6 +38,7 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                             load={loadYesNoUnknownOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.related, value)}
                         />
@@ -62,6 +63,7 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                             load={loadCrashLocationOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.crashLocation, value)}
                         />
@@ -90,6 +92,7 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                             load={loadTypeOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.type, value)}
                         />
@@ -119,6 +122,7 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                             load={loadPresenceOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.workerPresent, value)}
                         />
@@ -144,6 +148,7 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                             load={loadPresenceOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.lawEnforcement, value)}
                         />

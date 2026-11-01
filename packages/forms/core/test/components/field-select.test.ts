@@ -132,6 +132,36 @@ describe("FFieldSelect", () => {
             expect(mount({ multiple: true, value: [alpha, bravo] }).toggle().textContent).toBe("2 selected");
         });
 
+        /** A text box's padding, so a select's value lines up with a text box's beside it. */
+        it("pads its value as a text box does, unless given a padding, which replaces it side by side", () => {
+            const value = (select: ReturnType<typeof mount>) => select.container.querySelector<HTMLElement>(".f-field-select__value")!;
+
+            expect(value(mount()).style.paddingTop).toBe("16px");
+            expect(value(mount()).style.paddingBottom).toBe("4px");
+            expect(value(mount({ padding: { top: 0 } })).style.paddingTop).toBe("0px");
+            expect(value(mount({ padding: { top: 0 } })).style.paddingBottom).toBe("4px");
+        });
+
+        it("sits its value at the start by default, and where it is told to", () => {
+            const value = (select: ReturnType<typeof mount>) => select.container.querySelector(".f-field-select__value")!;
+
+            expect(value(mount()).classList.contains("text-start")).toBe(true);
+            expect(value(mount({ textAlignment: "center" })).classList.contains("text-center")).toBe(true);
+        });
+
+        it("marks its value as the placeholder while nothing is chosen", () => {
+            const value = (select: ReturnType<typeof mount>) => select.container.querySelector(".f-field-select__value")!;
+
+            expect(value(mount({ placeholder: "Choose a make" })).classList.contains("f-field-select__placeholder")).toBe(true);
+            expect(value(mount({ value: alpha })).classList.contains("f-field-select__placeholder")).toBe(false);
+        });
+
+        /** A locked box should not invite a click it can't act on. */
+        it("draws its caret while enabled, and none while disabled", () => {
+            expect(mount().toggle().querySelector(".f-field-select__caret")).not.toBeNull();
+            expect(mount({ disabled: true }).toggle().querySelector(".f-field-select__caret")).toBeNull();
+        });
+
         it("refuses a list of values when it takes only one", () => {
             vi.spyOn(console, "error").mockImplementation(() => undefined);
 

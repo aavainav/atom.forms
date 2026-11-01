@@ -34,6 +34,7 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                             load={loadLightOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.light, value)}
                         />
@@ -62,6 +63,7 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                             format="valueOnly"
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             field={section.getWeatherFirst()}
                             load={loadWeatherOptions}
@@ -71,6 +73,7 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                             format="valueOnly"
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             field={section.getWeatherSecond()}
                             load={loadWeatherOptions}
@@ -108,6 +111,7 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                             load={loadRoadSurfaceOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.roadSurface, value)}
                         />
@@ -141,6 +145,7 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                             load={loadMannerOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.mannerOfCollision, value)}
                         />

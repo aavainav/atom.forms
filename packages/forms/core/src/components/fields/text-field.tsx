@@ -5,7 +5,7 @@ import { FieldModel, TValueType } from "../../models/field";
 import { IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
 
 import { FControlBackground, FControlBorderEdges, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
-import { IInputMask, FFieldInput, FInputType } from "../field-input";
+import { IInputMask, FFieldInput, FInputTextAlignment, FInputType } from "../field-input";
 import { createMaskFormatter, getMaskSymbols } from "../field-input/mask-formatter";
 
 interface IFTextFieldProps {
@@ -39,6 +39,8 @@ interface IFTextFieldProps {
     readonly maxlength?: number;
     /** Whether the label is shown; defaults to true. False for a row inside a table that prints its column labels once, in a header row above it. */
     readonly showLabel?: boolean;
+    /** Where the value sits across the box; defaults to start. */
+    readonly textAlignment?: FInputTextAlignment;
     /** The input type; defaults to text. */
     readonly type?: FInputType;
     /** Exact width in pixels. */
@@ -48,7 +50,7 @@ interface IFTextFieldProps {
 }
 
 /** A write-in text box bound directly to a field model -- its label, enabled state, error state and value are all read straight off it. */
-export default function FTextField({ field, background, border, borderEdges, disabled, height, inputMargin, inputPadding, label, labelFontWeight, labelLayout, labelTextColor, mask, maxlength, showLabel = true, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
+export default function FTextField({ field, background, border, borderEdges, disabled, height, inputMargin, inputPadding, label, labelFontWeight, labelLayout, labelTextColor, mask, maxlength, showLabel = true, textAlignment, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
     const formatter = useMemo(() => mask && createMaskFormatter(mask), [mask]);
 
     return (
@@ -64,6 +66,7 @@ export default function FTextField({ field, background, border, borderEdges, dis
                 maxlength={maxlength ?? mask?.pattern.length}
                 padding={inputPadding}
                 symbols={mask && getMaskSymbols(mask)}
+                textAlignment={textAlignment}
                 value={field.getValue()}
                 onChange={onChange}
             />

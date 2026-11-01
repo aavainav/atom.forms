@@ -132,6 +132,11 @@ describe("FFieldInput", () => {
             expect(mount({ className: "extra" }).input().classList.contains("extra")).toBe(true);
         });
 
+        it("sits its value at the start by default, and where it is told to", () => {
+            expect(mount().input().classList.contains("text-start")).toBe(true);
+            expect(mount({ textAlignment: "center" }).input().classList.contains("text-center")).toBe(true);
+        });
+
         it("is padded to sit under its label by default, and takes a margin and a padding of its own", () => {
             expect(mount().input().style.paddingTop).toBe("16px");
             expect(mount({ padding: { top: 2 } }).input().style.paddingTop).toBe("2px");

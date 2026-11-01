@@ -9,6 +9,7 @@ export type {
     FIconColor,
     FInputAutocomplete,
     FInputFontWeight,
+    FInputTextAlignment,
     FInputType
 } from "./field-input";
 

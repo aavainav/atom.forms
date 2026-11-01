@@ -36,6 +36,7 @@ export const OccupantSection = memo(function OccupantSection({ binding }: IOccup
                             format="valueOnly"
                             load={loadEjectionOptions}
                             showLabel={false}
+                            textAlignment="center"
                             width={44}
                             borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.ejection, value)}
@@ -61,6 +62,7 @@ export const OccupantSection = memo(function OccupantSection({ binding }: IOccup
                             format="valueOnly"
                             load={loadTransportOptions}
                             showLabel={false}
+                            textAlignment="center"
                             width={44}
                             borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.medicalFacilityTransport, value)}
@@ -93,6 +95,7 @@ export const OccupantSection = memo(function OccupantSection({ binding }: IOccup
                             format="valueOnly"
                             load={loadHeadInjuryOptions}
                             showLabel={false}
+                            textAlignment="center"
                             width={44}
                             borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.headInjury, value)}
@@ -115,6 +118,7 @@ export const OccupantSection = memo(function OccupantSection({ binding }: IOccup
                             format="valueOnly"
                             load={loadAirBagOptions}
                             showLabel={false}
+                            textAlignment="center"
                             width={44}
                             borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.airBagDeployment, value)}
@@ -145,6 +149,7 @@ export const OccupantSection = memo(function OccupantSection({ binding }: IOccup
                             format="valueOnly"
                             load={loadRestraintOptions}
                             showLabel={false}
+                            textAlignment="center"
                             width={44}
                             borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.restraintDevice, value)}

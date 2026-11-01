@@ -5,7 +5,7 @@ import { OptionFieldModel } from "../../models/option-field";
 import { IFPadding, FPaddingSize } from "../../utils/spacing";
 
 import { FControlBorderEdges, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
-import { FFieldSelect, FSelectFormat } from "../field-select";
+import { FFieldSelect, FSelectFormat, FSelectTextAlignment } from "../field-select";
 
 interface IFSelectFieldProps {
     /** The option field the box holds. */
@@ -40,6 +40,8 @@ interface IFSelectFieldProps {
     readonly showPlaceholderWhenDisabled?: boolean;
     /** Whether the label is shown; defaults to true. False for a row inside a table that prints its column labels once, in a header row above it. */
     readonly showLabel?: boolean;
+    /** Where the value sits across the box; defaults to start. */
+    readonly textAlignment?: FSelectTextAlignment;
     /** Exact width in pixels. */
     readonly width?: number;
 
@@ -64,6 +66,7 @@ export default function FSelectField({
     searchable = true,
     showPlaceholderWhenDisabled,
     showLabel = true,
+    textAlignment,
     width,
     onChange
 }: IFSelectFieldProps): React.JSX.Element {
@@ -81,6 +84,7 @@ export default function FSelectField({
                 placeholder={placeholder}
                 searchable={searchable}
                 showPlaceholderWhenDisabled={showPlaceholderWhenDisabled}
+                textAlignment={textAlignment}
                 value={field.getValue()}
                 // a single select, so it never hands back a list
                 onChange={(value) => {

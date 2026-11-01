@@ -30,6 +30,7 @@ export const DriverActionsSection = memo(function DriverActionsSection({ binding
                             load={loadDistractionOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.distraction, value)}
                         />
@@ -60,6 +61,7 @@ export const DriverActionsSection = memo(function DriverActionsSection({ binding
                             <FSelectField
                                 format="valueOnly"
                                 height={44}
+                                textAlignment="center"
                                 width={44}
                                 field={section.getFirst()}
                                 load={loadActionOptions}
@@ -68,6 +70,7 @@ export const DriverActionsSection = memo(function DriverActionsSection({ binding
                             <FSelectField
                                 format="valueOnly"
                                 height={44}
+                                textAlignment="center"
                                 width={44}
                                 field={section.getSecond()}
                                 load={loadActionOptions}
@@ -76,6 +79,7 @@ export const DriverActionsSection = memo(function DriverActionsSection({ binding
                             <FSelectField
                                 format="valueOnly"
                                 height={44}
+                                textAlignment="center"
                                 width={44}
                                 field={section.getThird()}
                                 load={loadActionOptions}
@@ -84,6 +88,7 @@ export const DriverActionsSection = memo(function DriverActionsSection({ binding
                             <FSelectField
                                 format="valueOnly"
                                 height={44}
+                                textAlignment="center"
                                 width={44}
                                 field={section.getFourth()}
                                 load={loadActionOptions}

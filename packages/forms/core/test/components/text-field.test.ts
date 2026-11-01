@@ -68,6 +68,11 @@ describe("FTextField", () => {
         expect(markup).toContain("padding-inline-start:0");
     });
 
+    it("sits its value where it is told to", () => {
+        expect(render()).toContain("text-start");
+        expect(render({ textAlignment: "center" })).toContain("text-center");
+    });
+
     it("is identified by the field's own id", () => {
         expect(render()).toContain(`id="${field.id}"`);
         expect(render()).toContain(`for="${field.id}"`);

@@ -30,6 +30,7 @@ export const HarmfulEventSection = memo(function HarmfulEventSection({ binding }
                             load={loadEventOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.first, value)}
                         />
@@ -102,6 +103,7 @@ export const HarmfulEventSection = memo(function HarmfulEventSection({ binding }
                             load={loadLocationOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.location, value)}
                         />

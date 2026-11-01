@@ -57,6 +57,7 @@ export function PassengerRows<TSection extends SectionModel & IPassengerRowField
                 const coded = (definition: FieldDefinition<OptionFieldModel>, load: () => Promise<Array<IOptionValue>>): React.JSX.Element => (
                     <FSelectField
                         format="valueOnly"
+                        textAlignment="center"
                         width={44}
                         field={section.get<OptionFieldModel>(definition)}
                         load={load}

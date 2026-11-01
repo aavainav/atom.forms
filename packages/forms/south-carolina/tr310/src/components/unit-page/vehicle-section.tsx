@@ -49,6 +49,7 @@ export const VehicleSection = memo(function VehicleSection({ binding }: IVehicle
                         label={section.getStatus().label}
                         load={loadStatusOptions}
                         height={44}
+                        textAlignment="center"
                         width={44}
                         onChange={(value) => binding.setValue(section.status, value)}
                     />

@@ -30,6 +30,7 @@ export const BarrierSection = memo(function BarrierSection({ binding }: IBarrier
                             load={loadBarrierOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.type, value)}
                         />
@@ -58,6 +59,7 @@ export const BarrierSection = memo(function BarrierSection({ binding }: IBarrier
                             load={loadIntersectionOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.intersectionType, value)}
                         />

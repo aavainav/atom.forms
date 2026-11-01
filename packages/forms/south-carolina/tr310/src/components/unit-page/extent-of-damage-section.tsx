@@ -28,6 +28,7 @@ export const ExtentOfDamageSection = memo(function ExtentOfDamageSection({ bindi
                         label={section.getDamageExtent().label}
                         load={loadDamageExtentOptions}
                         height={44}
+                        textAlignment="center"
                         width={44}
                         borderEdges={["top", "left", "right"]}
                         onChange={(value) => binding.setValue(section.damageExtent, value)}

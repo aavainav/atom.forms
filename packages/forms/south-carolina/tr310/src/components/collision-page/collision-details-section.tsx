@@ -26,6 +26,7 @@ export const CollisionDetailsSection = memo(function CollisionDetailsSection({ b
                         field={section.getSecondaryCrash()}
                         label={section.getSecondaryCrash().label}
                         load={loadYesNoUnknownOptions}
+                        textAlignment="center"
                         width={100}
                         borderEdges={["top", "left"]}
                         onChange={(value) => binding.setValue(section.secondaryCrash, value)}
@@ -35,6 +36,7 @@ export const CollisionDetailsSection = memo(function CollisionDetailsSection({ b
                         field={section.getPrivatePropertyCollision()}
                         label={section.getPrivatePropertyCollision().label}
                         load={loadYesNoUnknownOptions}
+                        textAlignment="center"
                         width={120}
                         borderEdges={["top", "left"]}
                         onChange={(value) => binding.setValue(section.privatePropertyCollision, value)}
@@ -44,6 +46,7 @@ export const CollisionDetailsSection = memo(function CollisionDetailsSection({ b
                         field={section.getTotalDamageOverThreshold()}
                         label={section.getTotalDamageOverThreshold().label}
                         load={loadYesNoUnknownOptions}
+                        textAlignment="center"
                         width={180}
                         borderEdges={["top", "left"]}
                         onChange={(value) => binding.setValue(section.totalDamageOverThreshold, value)}

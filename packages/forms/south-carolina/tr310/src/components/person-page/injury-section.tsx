@@ -32,6 +32,7 @@ export const InjurySection = memo(function InjurySection({ binding }: IInjurySec
                             format="valueOnly"
                             load={loadInjuryOptions}
                             showLabel={false}
+                            textAlignment="center"
                             width={44}
                             borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.status, value)}
@@ -54,6 +55,7 @@ export const InjurySection = memo(function InjurySection({ binding }: IInjurySec
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
                             format="valueOnly"
+                            textAlignment="center"
                             width={44}
                             field={section.getContributingActionFirst()}
                             label="1st"
@@ -63,6 +65,7 @@ export const InjurySection = memo(function InjurySection({ binding }: IInjurySec
                         />
                         <FSelectField
                             format="valueOnly"
+                            textAlignment="center"
                             width={44}
                             field={section.getContributingActionSecond()}
                             label="2nd"
@@ -104,6 +107,7 @@ export const InjurySection = memo(function InjurySection({ binding }: IInjurySec
                             format="valueOnly"
                             load={loadActionOptions}
                             showLabel={false}
+                            textAlignment="center"
                             width={44}
                             borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.actionPriorToImpact, value)}

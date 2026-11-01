@@ -41,6 +41,7 @@ export const EventsSection = memo(function EventsSection({ binding }: IEventsSec
                     {sequence.map(({ field, definition, label }) => (
                         <FSelectField
                             format="valueOnly"
+                            textAlignment="center"
                             width={44}
                             key={field.id}
                             field={field}

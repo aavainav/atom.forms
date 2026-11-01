@@ -16,6 +16,7 @@ type CancelAsync = () => void;
 export type FIconColor = "primary" | "secondary" | "success" | "info" | "warning" | "danger" | "light" | "dark";
 export type FInputAutocomplete = "off" | "on";
 export type FInputFontWeight = "normal" | "bold";
+export type FInputTextAlignment = "start" | "center" | "end";
 export type FInputType = "text" | "number" | "email" | "date";
 
 export interface IAsyncCallback<TResult = any> {
@@ -174,6 +175,8 @@ interface IFFieldInputProps {
     readonly placeholderItalic?: boolean;
     /** Additional characters, beyond letters and digits, accepted as input. */
     readonly symbols?: string[];
+    /** Where the value sits across the input; defaults to start. */
+    readonly textAlignment?: FInputTextAlignment;
     /** The input type attribute; defaults to "text". */
     readonly type?: FInputType;
     /** Whether the input is marked as valid. */
@@ -225,6 +228,7 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
     placeholder,
     placeholderItalic = false,
     symbols = [],
+    textAlignment = "start",
     type = "text",
     valid = false,
     value,
@@ -449,7 +453,7 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
             value={displayValue}
             style={inputStyle}
             className={buildClasses(
-                "f-field-input", "form-control", "border-0", "bg-transparent", "rounded-0",
+                "f-field-input", "form-control", "border-0", "bg-transparent", "rounded-0", `text-${textAlignment}`,
                 fontWeight === "bold" ? "fw-bold" : "",
                 fontWeight === "normal" ? "fw-normal" : "",
                 getIssueClass(issueSeverity),

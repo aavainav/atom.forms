@@ -30,6 +30,7 @@ export const UnitTypeSection = memo(function UnitTypeSection({ binding }: IUnitT
                         format="valueOnly"
                         load={loadUnitTypeOptions}
                         showLabel={false}
+                        textAlignment="center"
                         width={44}
                         borderEdges={["top", "right"]}
                         onChange={(value) => binding.setValue(section.unit, value)}
@@ -86,6 +87,7 @@ export const UnitTypeSection = memo(function UnitTypeSection({ binding }: IUnitT
                         format="valueOnly"
                         load={loadEmergencyOptions}
                         showLabel={false}
+                        textAlignment="center"
                         width={44}
                         borderEdges={["top", "right"]}
                         onChange={(value) => binding.setValue(section.emergencyVehicleUse, value)}
@@ -114,6 +116,7 @@ export const UnitTypeSection = memo(function UnitTypeSection({ binding }: IUnitT
                         format="valueOnly"
                         load={loadSpecialFunctionOptions}
                         showLabel={false}
+                        textAlignment="center"
                         width={44}
                         borderEdges={["top", "right"]}
                         onChange={(value) => binding.setValue(section.specialFunction, value)}

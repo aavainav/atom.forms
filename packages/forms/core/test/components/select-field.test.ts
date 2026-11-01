@@ -96,6 +96,11 @@ describe("FSelectField", () => {
         expect(render()).not.toContain("f-field-control position-relative border-0");
     });
 
+    it("sits its value where it is told to", () => {
+        expect(render()).toContain("f-field-select__value text-start");
+        expect(render({ textAlignment: "center" })).toContain("f-field-select__value text-center");
+    });
+
     it("shows just the value when told to", () => {
         const markup = render({ field: field.setValue(alpha), format: "valueOnly" });
 

@@ -29,6 +29,7 @@ export const NonMotoristSection = memo(function NonMotoristSection({ binding }: 
                             format="valueOnly"
                             load={loadUnitTypeOptions}
                             showLabel={false}
+                            textAlignment="center"
                             width={44}
                             borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.unitType, value)}
@@ -60,6 +61,7 @@ export const NonMotoristSection = memo(function NonMotoristSection({ binding }: 
                             format="valueOnly"
                             load={loadDistractionOptions}
                             showLabel={false}
+                            textAlignment="center"
                             width={44}
                             borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.distraction, value)}

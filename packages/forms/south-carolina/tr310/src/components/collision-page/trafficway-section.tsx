@@ -30,6 +30,7 @@ export const TrafficwaySection = memo(function TrafficwaySection({ binding }: IT
                             load={loadDirectionOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.direction, value)}
                         />
@@ -52,6 +53,7 @@ export const TrafficwaySection = memo(function TrafficwaySection({ binding }: IT
                             load={loadDivisionOptions}
                             showLabel={false}
                             height={44}
+                            textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.divided, value)}
                         />

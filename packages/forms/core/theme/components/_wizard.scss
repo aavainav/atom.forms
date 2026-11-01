@@ -191,6 +191,11 @@
     padding: 0.5rem 0 !important;
 }
 
+// the wizard's line sets its own padding, as an input's does
+.f-wizard .f-field-select__value {
+    padding: 0 !important;
+}
+
 // where the officer is, and what is wrong, show on the line in place of the paper's glow
 .f-wizard .f-field-input.form-control:focus,
 .f-wizard .f-field-select__toggle:focus,
