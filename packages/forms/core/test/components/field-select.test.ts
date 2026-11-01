@@ -318,6 +318,7 @@ describe("FFieldSelect", () => {
 
             expect(select.optionLink("B - Bravo").querySelector("i.bi-check-circle-fill")).not.toBeNull();
             expect(select.optionLink("A - Alpha").querySelector("i.bi-check-circle-fill")).toBeNull();
+            expect(select.optionLink("B - Bravo").firstElementChild?.classList.contains("f-field-select__check")).toBe(true);
         });
 
         it("adds an option to those selected when it takes several, and stays open for more", async () => {

@@ -375,11 +375,11 @@ export default function FFieldSelect({
                                 // the index is in the key since a list may repeat a code; items hold no state
                                 key={`${index}-${option.value}`}
                                 href="#"
-                                className="f-field-select__dropdown-item dropdown-item d-flex align-items-center justify-content-between"
+                                className="f-field-select__dropdown-item dropdown-item d-flex align-items-center"
                                 onClick={(event) => { event.preventDefault(); handleSelect(option); }}
                             >
+                                {isSelected(option, value) && <i className="f-field-select__check bi-check-lg" />}
                                 <span>{getOptionText(option)}</span>
-                                {isSelected(option, value) && <i className="bi-check-circle-fill" />}
                             </a>
                         ))
                     ) : (

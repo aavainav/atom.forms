@@ -45,7 +45,16 @@
     .f-field-select__dropdown-item {
         font-size: variables.$font-size-5;
         font-weight: variables.$font-weight-bold;
-        padding: variables.$padding-xs variables.$padding-xl variables.$padding-xs variables.$padding-md;
+        padding: variables.$padding-xs variables.$padding-md;
+        position: relative;
+    }
+
+    // in the item's left padding, so the text keeps its place whether or not it is chosen
+    .f-field-select__check {
+        left: 0.5rem;
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
     }
 
     .f-field-select__options {
