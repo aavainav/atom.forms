@@ -145,6 +145,11 @@ immutable model.
 
 The collision header's boxes for these, and its Page #, Of and # of Units, are drawn closed.
 
+**Each unit's FR-10 # is the host's too** (`unitHeaderFr10Number`, `numberedBy: "host"`, closed): core asks for it
+whenever a unit page is created -- the first unit of a new report as it is numbered, and the unit of each pair added
+-- naming the page (`{ page: "unit-page", pageOrdinal }`), so a host tells it from the crash report number by its page.
+A removed pair hands it back through `releaseNumber`. The person page takes no number.
+
 ## `personHeaderPersonId` / `unitHeaderUnitId` — a hidden id that survives a save
 
 Every person and unit page needed an id of its own that outlives a reload, so the *same* person keeps the *same* id

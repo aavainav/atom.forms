@@ -32,7 +32,7 @@ export const UnitHeaderSection = memo(function UnitHeaderSection({ binding }: IU
                     </FFormStackPanel>
                 </FBorder>
                 
-                <FTextField field={section.getFr10Number()} width={160} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.fr10Number, value)} />
+                <FTextField field={section.getFr10Number()} width={160} borderEdges={["top", "left"]} disabled onChange={(value) => binding.setValue(section.fr10Number, value)} />
                 <FTextField field={section.getCrashReportNumber()} width={290} borderEdges={["top", "left", "right"]} disabled onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
             </FFormStackPanel>
         </FSection>

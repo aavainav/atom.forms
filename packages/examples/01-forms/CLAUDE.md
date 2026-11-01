@@ -166,9 +166,11 @@ is the host's business, so this file is the reference for how a host might, not 
   (a reset of the record does not rewind it), and locked, since an officer cannot correct a number that was issued.
   It is the pattern for any value that is the host's to give. The demo citation's ticket numbers come the newer way
   instead, through the data manager's `assignNumber` from the same sequence -- one per charge, and again for each
-  charge added -- which S438 moves to next. TR-310's crash report number comes the same way, once per report. Each
-  form's sequence is written in the form's own `formatNumber` when its entry gives one: TR-310's is the year's last two
-  digits and five more (`2600001`); the rest are the year and ten digits.
+  charge added -- which S438 moves to next. TR-310's numbers come the same way: its crash report number once per
+  report, and each unit's FR-10 # as its unit page is created. A form's entry can name a format per page
+  (`numberFormats`), and each page so named counts on its own: TR-310's collision page is the year's last two digits and
+  five more (`2600001`), its unit pages `XX-` and six digits (`XX-000001`). Any other page takes the year and ten
+  digits, from the form's one sequence.
 - **A form with no default template starts as the form makes it** -- today's date and time -- which is the
   form's own default, built in and needing nothing from a host. TR-310 and GA UTC are like that.
 - **The other templates are what the officer chooses between.** S438 has Speeding, 15 over and Failure to stop at a stop

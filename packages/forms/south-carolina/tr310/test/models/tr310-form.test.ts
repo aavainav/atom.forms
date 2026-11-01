@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ControllerManager, PageDefinition } from "@forms/core";
+import { ControllerManager, IPagePosition, PageDefinition } from "@forms/core";
 
 import { ITR310Data } from "../../src/mapping/tr310-data";
 import { TR310Mapper } from "../../src/mapping/tr310-mapper";
@@ -269,6 +269,55 @@ describe("TR310FormModel", () => {
 
             expect(form.getReportNumber()).toBeUndefined();
             expect(numbered.getReportNumber()).toBe("2026-0004-001947");
+        });
+    });
+
+    describe("FR-10 numbers", () => {
+        /** A host dealing numbers as SCDPS writes them, noting each page it was asked for and each number handed back. */
+        function host() {
+            const asked: Array<IPagePosition> = [];
+            const released: Array<[string, IPagePosition]> = [];
+
+            return {
+                asked,
+                released,
+                assign: async (page: IPagePosition): Promise<string> => {
+                    asked.push(page);
+                    return page.page === "unit-page" ? `XX-${String(asked.length).padStart(6, "0")}` : `26${String(asked.length).padStart(5, "0")}`;
+                },
+                release: async (number: string, page: IPagePosition): Promise<void> => {
+                    released.push([number, page]);
+                }
+            };
+        }
+
+        /** Each unit page's FR-10 #, in page order. */
+        const fr10s = (form: TR310FormModel) => form.getUnitPages().map(page => page.getUnitHeaderSection().getFr10Number().getValue());
+
+        it("asks the host for a new report's crash report number and its first unit's FR-10 #", async () => {
+            const { asked, assign } = host();
+            const form = await (await createForm()).assignNumbers(assign);
+
+            expect(asked).toHaveLength(2);
+            expect(asked).toEqual(expect.arrayContaining([{ page: "collision-page", pageOrdinal: 0 }, { page: "unit-page", pageOrdinal: 0 }]));
+            expect(fr10s(form)[0]).toMatch(/^XX-\d{6}$/);
+        });
+
+        /** The person page takes no number of its own. */
+        it("asks for the unit's FR-10 # as a pair is added, and hands it back when the pair is removed", async () => {
+            const { asked, assign, release, released } = host();
+            const controller = new ControllerManager().loadForm(await createForm());
+            controller.setAssignNumber(assign);
+            controller.setReleaseNumber(release);
+
+            await controller.addPage(controller.form.personPage);
+
+            expect(asked).toEqual([{ page: "unit-page", pageOrdinal: 1 }]);
+            expect(fr10s(controller.form)).toEqual(["", "XX-000001"]);
+
+            await controller.removePage(controller.form.personPage, controller.form.getPersonPages()[1].id!);
+
+            expect(released).toEqual([["XX-000001", { page: "unit-page", pageOrdinal: 1 }]]);
         });
     });
 });

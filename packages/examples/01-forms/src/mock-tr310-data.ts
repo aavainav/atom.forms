@@ -239,7 +239,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
             {
                 unitHeaderUnitNumber: "1",
                 unitHeaderUnitId: "unit-1",
-                unitHeaderFr10Number: "FR10-2026-88213",
+                unitHeaderFr10Number: "XX-088213",
                 unitHeaderCrashReportNumber: "2601947",
 
                 vehicleStatus: { value: "1", description: "IN TRANSPORT" },
@@ -298,7 +298,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
             {
                 unitHeaderUnitNumber: "2",
                 unitHeaderUnitId: "unit-2",
-                unitHeaderFr10Number: "FR10-2026-88214",
+                unitHeaderFr10Number: "XX-088214",
                 unitHeaderCrashReportNumber: "2601947",
 
                 vehicleStatus: { value: "1", description: "IN TRANSPORT" },

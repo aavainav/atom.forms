@@ -768,7 +768,8 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
     readonly unitHeaderSection: SectionDefinition<UnitHeaderSectionModel> = DefinitionFactory.section<UnitHeaderSectionModel>("unit-header-section", this.unitPage, UnitHeaderSectionModel);
     readonly unitHeaderFields = defineFields(this.unitHeaderSection, {
         unitHeaderUnitNumber: { label: "Unit #", ctor: StringFieldModel, numberedBy: "form" },
-        unitHeaderFr10Number: { label: "FR-10 #", ctor: StringFieldModel },
+        // dealt by the host for each unit, as its page is created
+        unitHeaderFr10Number: { label: "FR-10 #", ctor: StringFieldModel, numberedBy: "host" },
         // the collision header's, copied
         unitHeaderCrashReportNumber: { label: "SCDPS Crash Report Number", ctor: StringFieldModel, numberedBy: "form" },
         // stamped once in UnitPageModel.initialize() so a unit keeps the same id across every save
