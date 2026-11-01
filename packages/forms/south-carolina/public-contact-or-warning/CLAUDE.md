@@ -27,7 +27,8 @@ draws one over a real form through a real form controller and the real service, 
 in [test/fixtures/service.ts](test/fixtures/service.ts): each list answers the codes 1 and 2, described by its own id).
 `expectEveryBoxWritesItsField` fills in each box and checks it changed its own field and no other; every coded box is
 named in `lists` with the list it draws from, the person section's other parts go in `drawnElsewhere` (it is drawn in
-three), and a set of radios answering one question in `oneOf`.
+three), and a set of radios answering one question in `oneOf`. The record page's own test draws it whole (`mountPage`)
+and checks every field has a box (`getPageFieldIds`), which catches a field none of the person section's parts draws.
 [test/value-lists.test.ts](test/value-lists.test.ts) checks each list has codes, each once, the two generated ones against
 their `data/` files, and which list each `get…Options` answers.
 

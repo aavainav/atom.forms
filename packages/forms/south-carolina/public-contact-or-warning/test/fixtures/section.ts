@@ -5,11 +5,13 @@ import { createServices, mount, settle, waitFor } from "@common/testing";
 import {
     useForm,
     ControllerManager,
+    ControllerManagerContext,
     FieldDefinition,
     FieldModel,
     HiddenFieldModel,
     IDefinition,
     IFormController,
+    IPageBinding,
     ISectionBinding,
     PageDefinition,
     PageModel,
@@ -67,6 +69,24 @@ export async function mountSection<TPage extends PageModel, TSection extends Sec
     const container = await draw(controller, () => createElement(component, { binding }), valueLists);
 
     return { container, ...bind(binding, getVisibleFields(definition)) };
+}
+
+/** Mounts a page component over the first page of its kind on a freshly built form. */
+export async function mountPage<TPage extends PageModel>(
+    page: ISectionPage<TPage>,
+    component: ComponentType<{ binding: IPageBinding<TPage> }>,
+    valueLists: ValueListService = createStandInLists()): Promise<{ readonly container: HTMLElement; readonly page: TPage }> {
+    const { controllers, controller, pageModel, pageBinding } = await load(page);
+    const container = await draw(controller, () => createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(component, { binding: pageBinding })), valueLists);
+
+    return { container, page: pageModel };
+}
+
+/** The ids of the boxes every field on the page should be drawn in, section by section; hidden references are left out. */
+export function getPageFieldIds(page: PageModel): Array<string> {
+    return page.getChildDefinitions().flatMap(definition => definition instanceof SectionDefinition
+        ? getVisibleFields(definition).map(field => page.get<SectionModel>(definition).get<FieldModel<TValueType>>(field).id!)
+        : []);
 }
 
 async function load<TPage extends PageModel>(page: ISectionPage<TPage>) {

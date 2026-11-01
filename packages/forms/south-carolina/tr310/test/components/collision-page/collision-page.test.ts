@@ -1,81 +1,41 @@
-import { createElement } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { FieldModel, TValueType } from "@forms/core";
 
 import CollisionPage from "../../../src/components/collision-page/collision-page";
-import { collisionPage, mountPage } from "../../fixtures/section";
+import { collisionPage, getPageFieldIds, mountPage } from "../../fixtures/section";
 
-// sections are replaced with named markers to check the composition
-function marker(name: string) {
-    return () => createElement("div", { "data-testid": name });
-}
+/** Draws the page and its real sections over a real form. */
+const mount = () => mountPage(collisionPage, CollisionPage);
 
-vi.mock("../../../src/components/collision-page/header-section", () => ({ HeaderSection: marker("header") }));
-vi.mock("../../../src/components/collision-page/collision-section", () => ({ CollisionSection: marker("collision") }));
-vi.mock("../../../src/components/collision-page/collision-details-section", () => ({ CollisionDetailsSection: marker("collision-details") }));
-vi.mock("../../../src/components/collision-page/collision-location-section", () => ({ CollisionLocationSection: marker("collision-location") }));
-vi.mock("../../../src/components/collision-page/crash-information-section", () => ({ CrashInformationSection: marker("crash-information") }));
-vi.mock("../../../src/components/collision-page/route-section", () => ({ RouteSection: marker("route") }));
-vi.mock("../../../src/components/collision-page/route-details-section", () => ({ RouteDetailsSection: marker("route-details") }));
-vi.mock("../../../src/components/collision-page/base-intersection-section", () => ({ BaseIntersectionSection: marker("base-intersection") }));
-vi.mock("../../../src/components/collision-page/second-intersection-section", () => ({ SecondIntersectionSection: marker("second-intersection") }));
-vi.mock("../../../src/components/collision-page/coordinates-section", () => ({ CoordinatesSection: marker("coordinates") }));
-vi.mock("../../../src/components/collision-page/trafficway-section", () => ({ TrafficwaySection: marker("trafficway") }));
-vi.mock("../../../src/components/collision-page/barrier-section", () => ({ BarrierSection: marker("barrier") }));
-vi.mock("../../../src/components/collision-page/conditions-section", () => ({ ConditionsSection: marker("conditions") }));
-vi.mock("../../../src/components/collision-page/harmful-event-section", () => ({ HarmfulEventSection: marker("harmful-event") }));
-vi.mock("../../../src/components/collision-page/junction-section", () => ({ JunctionSection: marker("junction") }));
-vi.mock("../../../src/components/collision-page/work-zone-section", () => ({ WorkZoneSection: marker("work-zone") }));
-vi.mock("../../../src/components/collision-page/witness-section", () => ({ WitnessSection: marker("witness") }));
-vi.mock("../../../src/components/collision-page/collision-officer-section", () => ({ CollisionOfficerSection: marker("collision-officer") }));
+/** Which of the columns across the top of the page holds a field's box; -1 for a box outside them. */
+function columnsOf(container: HTMLElement): (field: FieldModel<TValueType>) => number {
+    const columns = Array.from(container.querySelector(":scope > .f-form-stackpanel.flex-row")!.children);
 
-/** Draws the page over a real form; every section is mocked away, so only the page's own layout is drawn. */
-async function mount(): Promise<HTMLElement> {
-    return (await mountPage(collisionPage, CollisionPage)).container;
-}
-
-function findMarker(container: HTMLElement, name: string): HTMLElement {
-    return container.querySelector(`[data-testid="${name}"]`)!;
+    return field => columns.findIndex(column => column.contains(document.getElementById(field.id!)));
 }
 
 describe("CollisionPage", () => {
-    it("renders every section", async () => {
-        const container = await mount();
+    it("draws a box for every field on the page", async () => {
+        const { page } = await mount();
 
-        [
-            "header", "collision", "route-details", "collision-details", "route", "base-intersection", "second-intersection", "collision-location", "coordinates",
-            "trafficway", "barrier", "crash-information", "conditions", "harmful-event", "junction", "work-zone", "witness", "collision-officer"
-        ]
-            .forEach(name => expect(findMarker(container, name)).not.toBeNull());
+        expect(getPageFieldIds(page).filter(id => !document.getElementById(id))).toEqual([]);
     });
 
-    it("groups the route, both intersections, and the GPS coordinates into one row, side by side", async () => {
-        const container = await mount();
-        const row = findMarker(container, "route").closest(".f-form-stackpanel.flex-row");
+    /** As the paper form lays them out. */
+    it("lays three columns across the top: the collision with its route details and questions, the route and both intersections, then the city or town over the coordinates", async () => {
+        const { container, page } = await mount();
+        const columnOf = columnsOf(container);
+        const collision = page.getCollisionSection();
+        const route = page.getRouteSection();
 
-        expect(row).not.toBeNull();
-        expect(row!.contains(findMarker(container, "base-intersection"))).toBe(true);
-        expect(row!.contains(findMarker(container, "second-intersection"))).toBe(true);
-        expect(row!.contains(findMarker(container, "coordinates"))).toBe(true);
+        expect([collision.getDate(), route.getRailroadId(), collision.getSecondaryCrash()].map(columnOf)).toEqual([0, 0, 0]);
+        expect([route.getCategory(), page.getBaseIntersectionSection().getCategory(), page.getSecondIntersectionSection().getCategory()].map(columnOf)).toEqual([1, 1, 1]);
+        expect([collision.getCityOrTown(), page.getCoordinatesSection().getLatitude()].map(columnOf)).toEqual([2, 2]);
     });
 
-    /** As the paper form lays them out: three columns across the top of the page. */
-    it("stacks the collision, the route's details and the collision's questions at the start of that row, and the city or town over the coordinates at its end", async () => {
-        const container = await mount();
-        const row = findMarker(container, "route").closest(".f-form-stackpanel.flex-row")!;
-        const column = (name: string) => findMarker(container, name).closest(".f-form-stackpanel.flex-column");
-        const columns = Array.from(row.children);
+    it("keeps the crash information band out of those columns", async () => {
+        const { container, page } = await mount();
 
-        expect(columns.indexOf(column("collision")!)).toBe(0);
-        expect(column("route-details")).toBe(column("collision"));
-        expect(column("collision-details")).toBe(column("collision"));
-        expect(columns.indexOf(column("collision-location")!)).toBe(columns.length - 1);
-        expect(column("coordinates")).toBe(column("collision-location"));
-    });
-
-    it("keeps the crash information band out of that row", async () => {
-        const container = await mount();
-        const row = findMarker(container, "route").closest(".f-form-stackpanel.flex-row")!;
-
-        expect(row.contains(findMarker(container, "crash-information"))).toBe(false);
+        expect(columnsOf(container)(page.getCollisionSection().getPicturesTaken())).toBe(-1);
     });
 });
