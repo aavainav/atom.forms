@@ -275,7 +275,9 @@ component → an `extract`/`populate` pair in the mapper's per-page block → a 
 described by its own id, so a box gated on a "1" opens as it would. `expectEveryBoxWritesItsField` then fills in each
 box in field order and checks it changed its own field and no other, so a box wired to the wrong field fails; a number
 box the form writes goes in `closed`, and every coded box is named in `lists` with the list it draws from, so a box
-wired to the wrong list fails too. Add a test of its own only for behavior beyond the boxes, such
+wired to the wrong list fails too. A section drawn in parts -- the collision section across Collision, Collision
+Details, Collision Location and Crash Information; the route across Route and Route Details; the vehicle and its Extent
+of Damage -- names each part's fields in `only`, one test per part. Add a test of its own only for behavior beyond the boxes, such
 as a box shut until another is answered. The fixture raises the test timeout, since a whole section re-renders for
 every box.
 

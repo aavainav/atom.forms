@@ -229,15 +229,18 @@ export interface IEveryBoxOptions {
     readonly closed?: ReadonlyArray<AnyField>;
     /** The list each coded box draws from; every coded box the section draws is named here. */
     readonly lists?: ReadonlyArray<readonly [AnyField, string]>;
+    /** The fields this component draws, for a section drawn in parts; defaults to every field. */
+    readonly only?: ReadonlyArray<AnyField>;
 }
 
 /**
  * Fills in every box the section draws, in the order its fields are declared, checking each writes to its own field and to no other --
- * a box wired to the wrong field fails, as a mapper writing into the neighbouring box fails its round trip.
+ * a box wired to the wrong field fails, as a mapper writing into the neighbouring box fails its round trip. A section drawn in parts
+ * names each part's fields with `only`.
  */
 export async function expectEveryBoxWritesItsField<TSection extends SectionModel>(mounted: IMountedSection<TSection>, options: IEveryBoxOptions = {}): Promise<void> {
     const closed = new Set(options.closed);
-    const { fields } = mounted;
+    const fields = options.only ?? mounted.fields;
     expect(fields.length, "the section draws some box").toBeGreaterThan(0);
 
     for (const field of fields) {

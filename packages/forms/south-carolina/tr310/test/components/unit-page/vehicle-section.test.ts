@@ -9,7 +9,8 @@ import { expectEveryBoxWritesItsField, mountSection, unitPage } from "../../fixt
 const mount = () => mountSection(unitPage, page => page.vehicleSection, VehicleSection);
 
 describe("VehicleSection", () => {
-    it("draws a box for each of its fields, each writing to its own field", async () => {
+    /** The extent of damage is drawn by its own part. */
+    it("draws a box for each of its fields but the extent of damage, each writing to its own field", async () => {
         const mounted = await mount();
         const section = mounted.section();
 
@@ -17,11 +18,11 @@ describe("VehicleSection", () => {
             lists: [
                 [section.status, TR310ValueListId.unitStatus],
                 [section.state, ValueListId.state],
-                [section.damageExtent, TR310ValueListId.damageExtent],
                 [section.hitAndRun, TR310ValueListId.yesNo],
                 [section.make, ValueListId.vehicleMake],
                 [section.model, ValueListId.vehicleModel]
-            ]
+            ],
+            only: mounted.fields.filter(field => field !== section.damageExtent)
         });
     });
 

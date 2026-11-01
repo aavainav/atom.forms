@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { EventEmitter } from "@common/event-emitter";
-import { ISectionBinding, OptionFieldModel, StringFieldModel } from "@forms/core";
+import { ISectionBinding } from "@forms/core";
 
 import { PassengerRows } from "../../src/components/passenger-rows";
 import { PassengersSectionModel } from "../../src/models/person-page/passengers-section";
@@ -24,48 +24,18 @@ async function mount(canTypeUnitNumber?: boolean) {
 
     const { container } = await mountWithService(createElement(PassengerRows, { canTypeUnitNumber, rows }));
 
-    return { container, headerSection: sections[0], sections };
+    return { container, sections };
 }
 
 /** The input rendered for a field, by its id. */
 const isClosed = (id: string | undefined) => document.getElementById(id!)?.matches(":disabled");
 
 describe("PassengerRows", () => {
-    it("prints each column's label once, in a header row, instead of repeating it on every passenger row", async () => {
-        const { container, headerSection } = await mount();
-
-        const rows = container.querySelectorAll(":scope > .f-form-stackpanel.flex-row");
-        const headerLabels = Array.from(rows[0].querySelectorAll(".f-label")).map(element => element.textContent);
-
-        expect(headerLabels).toEqual([
-            headerSection.get<StringFieldModel>(headerSection.personNumber).label,
-            headerSection.get<StringFieldModel>(headerSection.unitNumber).label,
-            headerSection.get<StringFieldModel>(headerSection.firstName).label,
-            headerSection.get<StringFieldModel>(headerSection.middleInitial).label,
-            headerSection.get<StringFieldModel>(headerSection.lastName).label,
-            headerSection.get<StringFieldModel>(headerSection.address).label,
-            headerSection.get<StringFieldModel>(headerSection.city).label,
-            headerSection.get<OptionFieldModel>(headerSection.state).label,
-            headerSection.get<StringFieldModel>(headerSection.zipCode).label,
-            headerSection.get<StringFieldModel>(headerSection.dateOfBirth).label,
-            headerSection.get<OptionFieldModel>(headerSection.injuryStatus).label,
-            headerSection.get<OptionFieldModel>(headerSection.sex).label,
-            headerSection.get<StringFieldModel>(headerSection.race).label,
-            headerSection.get<StringFieldModel>(headerSection.seatingLocation).label,
-            headerSection.get<OptionFieldModel>(headerSection.ejection).label,
-            headerSection.get<OptionFieldModel>(headerSection.medicalFacilityTransport).label,
-            headerSection.get<OptionFieldModel>(headerSection.airBagDeployment).label,
-            headerSection.get<OptionFieldModel>(headerSection.safetyEquipment).label,
-            headerSection.get<OptionFieldModel>(headerSection.restraintDevice).label,
-            headerSection.get<OptionFieldModel>(headerSection.headInjury).label
-        ]);
-    });
-
-    it("renders one header row plus one row per passenger", async () => {
+    it("renders one row per passenger", async () => {
         const { container } = await mount();
 
         // the name and address column nests two lines of its own in each, which are not rows
-        expect(container.querySelectorAll(":scope > .f-form-stackpanel.flex-row")).toHaveLength(5);
+        expect(container.querySelectorAll(":scope > .f-form-stackpanel.flex-row")).toHaveLength(4);
     });
 
     /** A passenger's name and address are kept in parts, as a person's and a witness's are. */
