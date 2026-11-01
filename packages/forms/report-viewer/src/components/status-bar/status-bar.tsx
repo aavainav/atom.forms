@@ -6,7 +6,7 @@ import { useReviewComments, IReviewController } from "@forms/review";
 import { formatWhen, statusVariants } from "./report-status";
 
 interface IStatusBarProps {
-    /** Whether the report has review, which is when its open comments are counted. */
+    /** Whether the review panel is offered, which the count of open comments opens. */
     readonly hasReview: boolean;
     /** Where its tooltips open, as the viewer lays the bar out; set once, for every button on it. */
     readonly tooltipPlacement: TooltipPlacement;

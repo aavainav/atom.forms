@@ -110,6 +110,10 @@ const ReportViewerContents = forwardRef<IReportViewerComponent, Omit<IReportView
     const isDictationOffered = useControllers<boolean>(reportViewerService.getOptionDependencies(),
         current => reportViewerService.isOptionShown("dictation", reportViewerService.getOptionContext(current, dataManager), optionRules));
 
+    // offered where the review panel is, since the count opens it: crash reports only, and to an author once there is a comment
+    const isReviewOffered = useControllers<boolean>(reportViewerService.getOptionDependencies(),
+        current => reportViewerService.isOptionShown("review", reportViewerService.getOptionContext(current, dataManager), optionRules));
+
     const preferencesChanged = useMemo(() => new EventEmitter<IUserPreferences>("report-viewer-form:preferences-changed"), []);
 
     // the host's history goes in before paint and before any writer subscribes, once per form
@@ -331,7 +335,7 @@ const ReportViewerContents = forwardRef<IReportViewerComponent, Omit<IReportView
             {showStatusBar !== false && (
                 <StatusBar
                    
-                    hasReview={reportViewerService.canReview(controller.form, dataManager)}
+                    hasReview={isReviewOffered}
                     // the bar sits at the bottom, so its tooltips open upwards
                     tooltipPlacement="top"
                     // offered where its option is, so a host that turns the details off turns this off too

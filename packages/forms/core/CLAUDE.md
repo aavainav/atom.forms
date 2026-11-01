@@ -505,7 +505,7 @@ files are `.ts`, so elements are built with `createElement`. Three things jsdom 
 events get a `dataTransfer` defined on a plain `Event`; layout (`clientWidth` and the like, for `FWatermark`) is
 defined on `HTMLElement.prototype` for the length of a test; and `AnimationEvent` is defined before react-dom loads,
 or it takes jsdom for an old browser and listens for the webkit-prefixed animation event. `FFieldSelect` mocks
-`@popperjs/core`, since popper measures layout. `FPageCollection` is driven over a real form and controllers from
+`@popperjs/core` (`createPopper` and `detectOverflow`), since popper measures layout. `FPageCollection` is driven over a real form and controllers from
 [test/fixtures/citation-form.ts](test/fixtures/citation-form.ts) rather than fakes. Workflow behaviour is driven over
 [test/fixtures/workflow-form.ts](test/fixtures/workflow-form.ts) (a header and a charge section on one repeating page, with a
 workflow that runs an effect, needs an open comment and locks the charge) and the family presets over
@@ -754,6 +754,16 @@ is missing, not because the form is read-only. A date `FFieldInput` with nothing
 rather than `type="date"` while disabled, since an empty native date input shows its own "mm/dd/yyyy" regardless of
 `placeholder` -- that hint is the browser's own control chrome, not styleable text, so it can't be hidden any other
 way; a date carrying a value keeps rendering as `type="date"` so it still shows through the browser's own display.
+
+`FFieldSelect`'s menu is drawn only while it is open, and at the end of the document (`createPortal` to `document.body`),
+since the form body scrolls (its sideways scroll makes it a scrolling box both ways) and the page is zoomed to fit;
+inside either, the menu was cut off or misplaced. The toggle names it with `aria-controls`, which is how a test finds
+it. On a desktop popper hangs it off its box: its own `flip` is off, and `fitToRoom` opens it on the side with more
+room and holds it to that room (`getMenuRoom` in `menu-room.ts`, never under 8rem), the list scrolling inside. Under
+576px (a `matchMedia` it follows as the window changes) it is a full-screen sheet instead, headed by `menuTitle` (`FSelectField` passes its label)
+and an X, with no popper and no focus in the search, which would raise the keyboard over the list. Escape and the X
+close it and hand focus back to the box; crossing the breakpoint closes it. jsdom has no `matchMedia`, so
+`@common/testing`'s setup answers every query unmatched, and a phone test stubs `fakeMediaQueryList(query, true)`.
 
 ## Recipes
 

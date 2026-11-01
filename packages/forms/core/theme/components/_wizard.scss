@@ -160,20 +160,10 @@
     width: 100% !important;
 }
 
-// a select's search box sits inside its menu, with margins the full width would push past it
-.f-wizard .f-field-select__search .f-field-control {
-    width: auto !important;
-}
-
 // the wizard fills a phone, and keeps to a comfortable width on anything wider
 .f-wizard {
     max-width: 40rem;
     width: 100%;
-}
-
-// it never scrolls sideways as a wide page does, so an open menu hangs below a short step rather than scrolling it
-.f-form__body > .f-wizard {
-    overflow: visible;
 }
 
 // a field is its label above the line its value sits on, one under another, big enough for a finger

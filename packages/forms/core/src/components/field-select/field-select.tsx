@@ -1,5 +1,6 @@
-import { createPopper, Instance, Options, Placement } from "@popperjs/core";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPopper, detectOverflow, Instance, Modifier, Placement } from "@popperjs/core";
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { useDictation } from "../../hooks/use-dictation";
 import { IOptionValue } from "../../models/field";
@@ -12,7 +13,7 @@ import { FButton } from "../button";
 import { FFieldControl } from "../field-control";
 import { IFieldInputComponent, FFieldInput } from "../field-input";
 
-export type { Placement };
+import { getMenuRoom } from "./menu-room";
 
 /** Specifies how a selected value/description option is displayed: just the value, the value and description concatenated, or just the description. */
 export type FSelectFormat = "valueOnly" | "valueAndDescription" | "descriptionOnly";
@@ -21,6 +22,34 @@ const eventListenerOptions = { passive: true, capture: true };
 
 /** The number of matching options rendered at once when a select does not ask for another; the rest are reached by searching. */
 const defaultMaxVisibleItems = 50;
+
+/** Space kept between the menu and the window's edge, in pixels. */
+const menuEdgeGap = 8;
+
+/** Bootstrap's small breakpoint; under it, a phone gets the menu as a full-screen sheet. */
+const phoneQuery = "(max-width: 575.98px)";
+
+/** Opens the menu on the side of its box with more room, and holds it to that room; its list scrolls inside. */
+const fitToRoom: Partial<Modifier<"fitToRoom", Record<string, never>>> = {
+    name: "fitToRoom",
+    enabled: true,
+    phase: "main",
+    fn: ({ state }) => {
+        // the box's distance from the window's edges, less the gap; measured against the menu's boundary, the window,
+        // rather than the box's, the form that scrolls
+        const overflow = detectOverflow(state, { altBoundary: true, elementContext: "reference", padding: menuEdgeGap });
+        const room = getMenuRoom(-overflow.top, -overflow.bottom, state.rects.popper.height);
+        const placement: Placement = `${room.side}-start`;
+
+        state.elements.popper.style.setProperty("--f-select-menu-room", `${room.height}px`);
+
+        // popper runs its steps again for the new side
+        if (state.placement !== placement) {
+            state.placement = placement;
+            state.reset = true;
+        }
+    }
+};
 
 /** Resolves the display text for the current selection according to the given format. */
 function formatSelectedText(option: IOptionValue, format: FSelectFormat): string {
@@ -93,8 +122,8 @@ interface IFFieldSelectProps {
     readonly margin?: FMarginSize | IFMargin;
     /** The number of matching options shown at once, the rest being reached by searching; defaults to 50. */
     readonly maxVisibleItems?: number;
-    /** Popper.js placement of the dropdown menu relative to the toggle button; defaults to `"bottom-start"`. */
-    readonly menuPlacement?: Placement;
+    /** The heading over the menu where it fills a phone's screen, beside its close button; defaults to none. */
+    readonly menuTitle?: string;
     /** Whether more than one option can be selected at a time; defaults to false. When true, `value`/`onChange` deal in arrays. */
     readonly multiple?: boolean;
     /** The selectable options, or a function that asynchronously loads them for `parentValue` when the menu is opened. */
@@ -124,7 +153,7 @@ export default function FFieldSelect({
     issueSeverity,
     margin,
     maxVisibleItems = defaultMaxVisibleItems,
-    menuPlacement = "bottom-start",
+    menuTitle,
     multiple = false,
     options,
     padding,
@@ -152,6 +181,9 @@ export default function FFieldSelect({
     const popperRef = useRef<Instance | undefined>(undefined);
     const searchInputRef = useRef<IFieldInputComponent>(null);
     const rootRef = useRef<HTMLDivElement>(null);
+
+    const [isPhone, setIsPhone] = useState<boolean>(() => window.matchMedia(phoneQuery).matches);
+    const menuId = useId();
 
     useEffect(() => {
         if (!hasOpened) {
@@ -212,14 +244,28 @@ export default function FFieldSelect({
         setIsOpen(current => !current);
     }, [isOpen, loadFailed]);
 
-    // create the popper instance once the menu is open and its elements exist
+    /** Closes the menu and hands focus back to its box, for Escape and the sheet's X. */
+    const dismissMenu = (): void => {
+        closeMenu();
+        toggleRef.current?.querySelector("button")?.focus();
+    };
+
+    // a desktop menu hangs off its box, placed by popper; a phone's fills the screen and needs none
     useEffect(() => {
         if (!isOpen || !toggleRef.current || !menuRef.current) {
             return;
         }
 
-        const popperOptions: Partial<Options> = { placement: menuPlacement };
-        popperRef.current = createPopper(toggleRef.current, menuRef.current, popperOptions);
+        if (isPhone) {
+            // the sheet takes focus so Escape reaches it, but not its search, which would raise the keyboard over the list
+            menuRef.current.focus();
+            return;
+        }
+
+        popperRef.current = createPopper(toggleRef.current, menuRef.current, {
+            modifiers: [{ name: "flip", enabled: false }, fitToRoom],
+            placement: "bottom-start"
+        });
         popperRef.current.update();
 
         if (searchable) {
@@ -228,6 +274,18 @@ export default function FFieldSelect({
 
         return destroyPopper;
     }, [isOpen]);
+
+    // follows the window across the phone breakpoint; a menu opened on one side is not redrawn for the other
+    useEffect(() => {
+        const media = window.matchMedia(phoneQuery);
+        const onChange = (): void => {
+            setIsPhone(media.matches);
+            closeMenu();
+        };
+
+        media.addEventListener("change", onChange);
+        return () => media.removeEventListener("change", onChange);
+    }, [closeMenu]);
 
     // close the menu on an outside click/focus
     useEffect(() => {
@@ -325,6 +383,72 @@ export default function FFieldSelect({
         ...getPaddingStyle(undefined, padding)
     };
 
+    const menu = (
+        <div
+            ref={menuRef}
+            id={menuId}
+            aria-label={isPhone ? menuTitle : undefined}
+            className={buildClasses("f-field-select__dropdown-menu dropdown-menu show p-0", isPhone ? "f-field-select__dropdown-menu--sheet" : "")}
+            role={isPhone ? "dialog" : undefined}
+            style={{ margin: 0 }}
+            tabIndex={-1}
+            onClick={(event) => event.stopPropagation()}
+            onKeyDown={(event) => { if (event.key === "Escape") { dismissMenu(); } }}
+        >
+            {isPhone && (
+                <div className="f-field-select__sheet-header">
+                    <span className="f-field-select__sheet-title">{menuTitle}</span>
+                    <button type="button" className="btn-close" aria-label="Close" onClick={dismissMenu} />
+                </div>
+            )}
+            {searchable && (
+                <div className="f-field-select__search">
+                    <FFieldControl margin={10}>
+                        <FFieldInput
+                            ref={searchInputRef}
+                            id={id ? `${id}-search` : undefined}
+                            autocomplete="off"
+                            dictation={false}
+                            placeholder="Search..."
+                            value={searchTerm}
+                            onChange={value => setSearchTerm(value as string)}
+                        />
+                    </FFieldControl>
+                </div>
+            )}
+            <div className="f-field-select__options">
+                {isLoading ? (
+                    <small className="text-muted fst-italic px-2">Loading...</small>
+                ) : loadFailed ? (
+                    <div className="f-field-select__load-failed">
+                        <small className="text-danger">Couldn't load options.</small>
+                        <FButton variant="outline-secondary" size="small" text="Try again" onClick={() => setLoadAttempt(attempt => attempt + 1)} />
+                    </div>
+                ) : visibleOptions.length > 0 ? (
+                    visibleOptions.map((option, index) => (
+                        <a
+                            // the index is in the key since a list may repeat a code; items hold no state
+                            key={`${index}-${option.value}`}
+                            href="#"
+                            className="f-field-select__dropdown-item dropdown-item d-flex align-items-center"
+                            onClick={(event) => { event.preventDefault(); handleSelect(option); }}
+                        >
+                            {isSelected(option, value) && <i className="f-field-select__check bi-check-lg" />}
+                            <span>{getOptionText(option)}</span>
+                        </a>
+                    ))
+                ) : (
+                    <small className="text-muted fst-italic px-2">No results found</small>
+                )}
+            </div>
+            {!isLoading && filteredOptions.length > visibleOptions.length && (
+                <small className="f-field-select__more d-block border-top text-muted fst-italic px-2 py-1">
+                    Showing {visibleOptions.length} of {filteredOptions.length} &mdash; refine your search to see more.
+                </small>
+            )}
+        </div>
+    );
+
     return (
         <div ref={rootRef} className="f-field-select" data-dictation-target={takesDictation ? id : undefined}>
             <div ref={toggleRef} className={isOpen ? "show" : ""} style={toggleStyle}>
@@ -332,66 +456,17 @@ export default function FFieldSelect({
                     id={id}
                     type="button"
                     className={buildClasses("f-field-select__toggle form-select", getIssueClass(issueSeverity), "rounded-0")}
+                    controls={menuId}
                     disabled={disabled}
+                    expanded={isOpen}
                     variant="none"
                     onClick={toggleMenu}
                 >
                     <span className={selectedOptions.length === 0 ? "text-muted f-field-select__placeholder" : "fw-bold"}>{title}</span>
                 </FButton>
             </div>
-            <div
-                ref={menuRef}
-                className={buildClasses("f-field-select__dropdown-menu dropdown-menu dropdown-menu-stretch p-0", isOpen ? "show" : "")}
-                style={{ margin: 0 }}
-                tabIndex={-1}
-                onClick={(event) => event.stopPropagation()}
-            >
-                {searchable && (
-                    <div className="f-field-select__search">
-                        <FFieldControl margin={10}>
-                            <FFieldInput
-                                ref={searchInputRef}
-                                id={id ? `${id}-search` : undefined}
-                                autocomplete="off"
-                                dictation={false}
-                                placeholder="Search..."
-                                value={searchTerm}
-                                onChange={value => setSearchTerm(value as string)}
-                            />
-                        </FFieldControl>
-                    </div>
-                )}
-                <div className="f-field-select__options">
-                    {isLoading ? (
-                        <small className="text-muted fst-italic px-2">Loading...</small>
-                    ) : loadFailed ? (
-                        <div className="f-field-select__load-failed">
-                            <small className="text-danger">Couldn't load options.</small>
-                            <FButton variant="outline-secondary" size="small" text="Try again" onClick={() => setLoadAttempt(attempt => attempt + 1)} />
-                        </div>
-                    ) : visibleOptions.length > 0 ? (
-                        visibleOptions.map((option, index) => (
-                            <a
-                                // the index is in the key since a list may repeat a code; items hold no state
-                                key={`${index}-${option.value}`}
-                                href="#"
-                                className="f-field-select__dropdown-item dropdown-item d-flex align-items-center"
-                                onClick={(event) => { event.preventDefault(); handleSelect(option); }}
-                            >
-                                {isSelected(option, value) && <i className="f-field-select__check bi-check-lg" />}
-                                <span>{getOptionText(option)}</span>
-                            </a>
-                        ))
-                    ) : (
-                        <small className="text-muted fst-italic px-2">No results found</small>
-                    )}
-                </div>
-                {!isLoading && filteredOptions.length > visibleOptions.length && (
-                    <small className="f-field-select__more d-block border-top text-muted fst-italic px-2 py-1">
-                        Showing {visibleOptions.length} of {filteredOptions.length} &mdash; refine your search to see more.
-                    </small>
-                )}
-            </div>
+            {/* at the end of the document, out of reach of a form that scrolls and of the page's zoom */}
+            {isOpen && createPortal(menu, document.body)}
         </div>
     );
 }

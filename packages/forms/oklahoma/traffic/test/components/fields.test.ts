@@ -21,7 +21,9 @@ describe("YesNoBox", () => {
 
         act(() => box.click());
         await settle();
-        const items = Array.from(box.closest(".f-field-select")!.querySelectorAll<HTMLElement>(".f-field-select__dropdown-item"));
+        // the menu is drawn at the end of the document, found by the id its box names
+        const menu = document.getElementById(box.getAttribute("aria-controls") ?? "")!;
+        const items = Array.from(menu.querySelectorAll<HTMLElement>(".f-field-select__dropdown-item"));
         act(() => items.find(item => item.textContent?.startsWith("N - "))!.click());
 
         expect(onChange).toHaveBeenCalledWith(no);

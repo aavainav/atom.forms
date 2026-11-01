@@ -165,17 +165,18 @@ async function enter(box: HTMLElement | null, field: AnyField, code?: string): P
         // a coded box: open its menu and pick the option with the code, or the first
         act(() => box.click());
 
-        const select = box.closest(".f-field-select");
+        // the menu is drawn at the end of the document, found by the id its box names
+        const menu = document.getElementById(box.getAttribute("aria-controls") ?? "");
         const find = (): HTMLElement | undefined => {
-            const items = Array.from(select?.querySelectorAll<HTMLElement>(".f-field-select__dropdown-item") ?? []);
+            const items = Array.from(menu?.querySelectorAll<HTMLElement>(".f-field-select__dropdown-item") ?? []);
             return code === undefined ? items[0] : items.find(candidate => candidate.textContent?.startsWith(`${code} - `));
         };
 
         // a real list loads its options in a chunk of its own, after the box opens
-        await waitFor(() => !!select?.querySelector(".f-field-select__dropdown-item"), `The coded box for ${field.name} offered nothing to pick.`);
+        await waitFor(() => !!menu?.querySelector(".f-field-select__dropdown-item"), `The coded box for ${field.name} offered nothing to pick.`);
 
         // a long list shows only its first options, so a code further down is searched for, as an officer would
-        const search = select?.querySelector<HTMLInputElement>(".f-field-select__search input");
+        const search = menu?.querySelector<HTMLInputElement>(".f-field-select__search input");
         if (code !== undefined && search && !find()) {
             type(search, code);
             await waitFor(() => !!find(), `The coded box for ${field.name} found nothing for ${code}.`);

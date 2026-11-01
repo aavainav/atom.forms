@@ -6,6 +6,7 @@ Shared support for the packages' tests. Dev-only: a package lists it under `devD
 | Export | What it does |
 | --- | --- |
 | `fake(Type, members?)` | A fake built on `Type`'s own prototype, with only `members` set: it has every real method, so a class gaining members never breaks it, and needs no cast. `Partial<Type>` checks each member. Build fake forms, rules and rule contexts with it. |
+| `fakeMediaQueryList(query, matches)` | A `MediaQueryList` answering `matches`, which never changes. jsdom has no `matchMedia`, so the setup file installs one answering every query unmatched, as on a desktop; a test playing a phone stubs one that matches: `vi.stubGlobal("matchMedia", (query: string) => fakeMediaQueryList(query, true))`. |
 | `fakeConfigurator({ next?, services? })` | A shrub module configurator for a module's `configure` step, typed in full with no cast: it hands the module the services given (an empty collection otherwise) and `next` (a no-op otherwise), and throws if the module reads its `config` or `options`. |
 | `createServices(registration => ...)` | A real shrub `ServiceMap` holding what the test registers, as a module's `configureServices` would: `registration.registerInstance(IFooService, new FooService())`. `registerInstance` checks the instance against the key's interface, so register the real service and `vi.spyOn` the calls a test watches or can't run, never a plain object. Asking for a service not registered throws. |
 | `mount(element)` | Draws a React element into a container attached to the document and answers `{ container, render, unmount }`. Taken down after the test. |
@@ -16,7 +17,8 @@ Shared support for the packages' tests. Dev-only: a package lists it under `devD
 
 **The setup file** (`src/setup.ts`) is in every forms package's vitest config (`vitest.config.base.mts`) and
 `@common/react`'s: it sets `IS_REACT_ACT_ENVIRONMENT` and runs `unmountAll` after each test. So a test file never sets
-the flag, keeps a `mounted` list or writes an `afterEach` to unmount. **It imports nothing from React** (the list of
+the flag, keeps a `mounted` list or writes an `afterEach` to unmount. Under jsdom it also gives `window` the unmatched
+`matchMedia` above. **It imports nothing from React** (the list of
 mounted things lives in `src/mounted.ts`), so a test's own `vi.hoisted` globals -- `AnimationEvent`, say -- are in
 place before `react-dom` first loads.
 

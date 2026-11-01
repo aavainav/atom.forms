@@ -54,6 +54,15 @@ describe("FButton", () => {
             expect(render({ disabled: true })).toContain("disabled");
         });
 
+        /** A select's toggle names its menu, and says whether it is open. */
+        it("tells a screen reader what it opens, and whether that is open", () => {
+            const markup = render({ controls: "make-menu", expanded: true });
+
+            expect(markup).toContain('aria-controls="make-menu"');
+            expect(markup).toContain('aria-expanded="true"');
+            expect(render()).not.toContain("aria-controls");
+        });
+
         it("carries the id and class it is given", () => {
             const markup = render({ className: "extra", id: "save-button" });
 

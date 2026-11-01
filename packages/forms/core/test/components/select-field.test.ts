@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { createElement } from "react";
+import { act, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { fakeMediaQueryList, mount, settle } from "@common/testing";
 
 import FSelectField from "../../src/components/fields/select-field";
 import { IOptionValue } from "../../src/models/field";
@@ -14,6 +15,17 @@ describe("FSelectField", () => {
     const field = new OptionFieldModel({ label: "State", name: "state", value: { value: "", description: "" } });
     const load = async () => [alpha];
     const render = (props: Partial<Props> = {}): string => renderToStaticMarkup(createElement(FSelectField, { field, load, onChange: () => {}, ...props }));
+
+    /** Opens the box's menu, drawn at the end of the document, and answers it once its options have loaded. */
+    async function openMenu(props: Partial<Props> = {}): Promise<HTMLElement> {
+        const { container } = mount(createElement(FSelectField, { field, load, onChange: () => {}, ...props }));
+        const toggle = container.querySelector<HTMLElement>(".f-field-select__toggle")!;
+
+        act(() => toggle.click());
+        await settle();
+
+        return document.getElementById(toggle.getAttribute("aria-controls") ?? "")!;
+    }
 
     it("shows the field's own label by default", () => {
         expect(render()).toContain("State");
@@ -63,9 +75,16 @@ describe("FSelectField", () => {
         expect(render({ field: closed, placeholder: "Select a make first", showPlaceholderWhenDisabled: true })).toContain("Select a make first");
     });
 
-    it("offers a search box by default, and none when told not to", () => {
-        expect(render()).toContain("f-field-select__search");
-        expect(render({ searchable: false })).not.toContain("f-field-select__search");
+    it("offers a search box by default, and none when told not to", async () => {
+        expect((await openMenu()).querySelector(".f-field-select__search")).not.toBeNull();
+        expect((await openMenu({ searchable: false })).querySelector(".f-field-select__search")).toBeNull();
+    });
+
+    it("heads its menu on a phone with its label", async () => {
+        vi.stubGlobal("matchMedia", (query: string) => fakeMediaQueryList(query, true));
+
+        expect((await openMenu()).querySelector(".f-field-select__sheet-title")!.textContent).toBe("State");
+        expect((await openMenu({ label: "Home State" })).querySelector(".f-field-select__sheet-title")!.textContent).toBe("Home State");
     });
 
     it("hides the box's border when told to", () => {

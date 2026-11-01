@@ -42,6 +42,16 @@
 }
 
 .f-field-select__dropdown-menu {
+    // a column, so the list takes what room the search box leaves, held to the room fitToRoom measured
+    flex-direction: column;
+    max-height: var(--f-select-menu-room, none);
+    // drawn at the end of the document, so over a modal (1055) as well as the page
+    z-index: 1070;
+
+    &.show {
+        display: flex;
+    }
+
     .f-field-select__dropdown-item {
         font-size: variables.$font-size-5;
         font-weight: variables.$font-weight-bold;
@@ -59,8 +69,11 @@
 
     .f-field-select__options {
         max-height: 20rem;
+        min-height: 0;
         overflow-x: hidden;
         overflow-y: auto;
+        // scrolling to the end of the list doesn't carry on into the page behind
+        overscroll-behavior: contain;
     }
 
     .f-field-select__more {
@@ -75,4 +88,36 @@
         gap: variables.$padding-xs;
         padding: variables.$padding-xs variables.$padding-md;
     }
+}
+
+// a phone's menu fills the screen: its field's name and a close button, the search, then rows big enough for a finger
+.f-field-select__dropdown-menu--sheet {
+    border: 0;
+    border-radius: 0;
+    inset: 0;
+    max-height: none;
+    position: fixed;
+
+    .f-field-select__options {
+        flex: 1;
+        max-height: none;
+    }
+
+    .f-field-select__dropdown-item {
+        min-height: 3rem;
+        white-space: normal;
+    }
+}
+
+.f-field-select__sheet-header {
+    align-items: center;
+    border-bottom: 1px solid var(--bs-border-color);
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+}
+
+.f-field-select__sheet-title {
+    font-weight: bold;
+    text-transform: uppercase;
 }

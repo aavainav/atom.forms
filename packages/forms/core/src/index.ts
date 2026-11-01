@@ -55,7 +55,7 @@ export type { FBorderBackground, FBorderEdge, FBorderEdges, FBorderTextAlignment
 export type { FButtonSize, FButtonStyle, FButtonType, FButtonVariant } from "./components/button";
 export type { FCheckboxLabelFontWeight, FCheckboxLabelPlacement, FCheckboxLabelTextColor, FCheckboxType } from "./components/field-checkbox";
 export type { FControlBackground, FControlBorderEdge, FControlBorderEdges, FControlBorderStyle, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextCase, FControlLabelTextColor } from "./components/field-control";
-export type { FSelectFormat, Placement } from "./components/field-select";
+export type { FSelectFormat } from "./components/field-select";
 export type { FIconSize } from "./components/icon";
 export type { FTimelineEntryVariant } from "./components/timeline";
 export type { FToolbarGroupAlignment } from "./components/toolbar";

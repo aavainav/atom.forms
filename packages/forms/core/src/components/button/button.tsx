@@ -26,19 +26,34 @@ export type FButtonVariant =
     "outline-dark";
 
 interface IFButtonProps {
+    /** The id on the button or link. */
     readonly id?: string;
+    /** Bootstrap's own colours, or a muted take on them; defaults to default. */
     readonly buttonStyle?: FButtonStyle;
+    /** Classes added after the button's own. */
     readonly className?: string;
+    /** The id of what the button opens, for a screen reader (aria-controls). */
+    readonly controls?: string;
+    /** Whether the button can't be pressed; a link is marked aria-disabled and left out of the tab order; defaults to false. */
     readonly disabled?: boolean;
+    /** Whether what the button opens is open, for a screen reader (aria-expanded). */
+    readonly expanded?: boolean;
     /** The bootstrap icon beside the text, by its name without the `bi-` prefix, as `FIcon` takes it: `plus`, not `bi-plus`. */
     readonly icon?: string;
+    /** Where the button goes, drawing it as a link; a "#" link acts as a button. */
     readonly link?: string;
+    /** Whether the button keeps Bootstrap's shadow; defaults to true. */
     readonly shadow?: boolean;
+    /** large, normal or small; defaults to normal. */
     readonly size?: FButtonSize;
+    /** The text after the icon; children, when given, take the place of both. */
     readonly text?: string;
+    /** button, submit, reset or link; defaults to a button, or a link when `link` is given. */
     readonly type?: FButtonType;
+    /** Bootstrap's colour for it, or none for no colour of its own; defaults to primary. */
     readonly variant?: FButtonVariant;
-    
+
+    /** Called when the button is pressed. */
     onClick?: (event: React.MouseEvent<HTMLElement>) => void;
 }
 
@@ -79,6 +94,8 @@ export default function FButton({
     shadow = true,
     disabled = false,
     className,
+    controls,
+    expanded,
     children,
     onClick
 }: React.PropsWithChildren<IFButtonProps>): React.JSX.Element {
@@ -111,7 +128,7 @@ export default function FButton({
     }
 
     return (
-        <button id={id} type={resolvedType as "button" | "reset" | "submit"} className={buildClasses(visualClasses, className)} disabled={disabled} onClick={onClick}>
+        <button id={id} type={resolvedType as "button" | "reset" | "submit"} aria-controls={controls} aria-expanded={expanded} className={buildClasses(visualClasses, className)} disabled={disabled} onClick={onClick}>
             {content}
         </button>
     );

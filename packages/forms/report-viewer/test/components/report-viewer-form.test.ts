@@ -4,7 +4,7 @@ import { createServices, fake, fakeConfigurator, mount as mountElement, settle, 
 import { ServicesContext } from "@common/react";
 import { IAuditController, IAuditDescriptionService, IAuditService, AuditDescriptionService, AuditRecord, AuditService } from "@forms/audit";
 import { FormCatalogService } from "@forms/catalog";
-import { IActor, IDictationController, IDragAndDropController, IExternalEditorController, ILayoutController, IMigrationResult, ISpeechRecognizer, IUserPreferences, ControllerManager, FormLayout, FormController, FormMode, FormModel, FormStatus, PageDefinition, PageModel, ReportRole } from "@forms/core";
+import { IActor, IDictationController, IDragAndDropController, IExternalEditorController, ILayoutController, IMigrationResult, ISpeechRecognizer, IUserPreferences, ControllerManager, FormLayout, FormController, FormMode, FormModel, FormStatus, FormType, PageDefinition, PageModel, ReportRole } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { IViolationSelectorService, ViolationSelectorService } from "@forms/violations";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
@@ -32,17 +32,18 @@ const loadedRecord: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake For
 const heldComment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "held-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
 
 /** The form the viewer shows: the viewer, the controllers and the audit read only its identity, its mode and what extracting it gives. */
-function viewerForm(mode: FormMode = "editable", status: FormStatus = "draft", violationListId?: string, revision?: number): FormModel<any> {
+function viewerForm(mode: FormMode = "editable", status: FormStatus = "draft", violationListId?: string, revision?: number, type: FormType = "crash"): FormModel<any> {
     return fakeForm({
         mode,
         revision,
         status,
+        type,
         violationListId,
-        extractData: () => ({ name: "Fake Form", status, type: "crash", version: "1.0" }),
+        extractData: () => ({ name: "Fake Form", status, type, version: "1.0" }),
         getFieldPlacements: () => new Map(),
         getPages: () => [],
         getPagesFor: () => [],
-        setMode: next => viewerForm(next, status, violationListId, revision)
+        setMode: next => viewerForm(next, status, violationListId, revision, type)
     });
 }
 
@@ -73,6 +74,8 @@ interface IMountOptions {
     readonly status?: FormStatus;
     /** What the host registered to hear the officer with, if anything. */
     readonly recognizer?: ISpeechRecognizer;
+    /** The kind of report: a crash report unless said otherwise. */
+    readonly type?: FormType;
     readonly user?: IActor;
     /** The list of violations the form is written for, as a citation's is. */
     readonly violationListId?: string;
@@ -126,7 +129,7 @@ function mount(options: IMountOptions = {}) {
         audit,
         catalogItem: fakeCatalogItem(),
         comments,
-        form: viewerForm("editable", options.status, options.violationListId, options.isSaved ? 1 : undefined),
+        form: viewerForm("editable", options.status, options.violationListId, options.isSaved ? 1 : undefined, options.type),
         migration: options.migration,
         reason: "open",
         Component: () => createElement("div", { id: "fake-form" })
@@ -185,6 +188,24 @@ describe("ReportViewerForm", () => {
         it("offers the details where the details option is offered", () => {
             expect(mount({ hasBuiltInOptions: true }).container.querySelector("#status-bar-details")).not.toBeNull();
             expect(mount().container.querySelector("#status-bar-details")).toBeNull();
+        });
+
+        /** A citation never has comments, and the count opens the review panel, which only a crash report offers. */
+        it("counts no comments on a citation, even for a reviewer", () => {
+            const { container } = mount({ dataManager: { writeComments: async () => undefined }, hasBuiltInOptions: true, mode: "reviewable", role: "reviewer", type: "citation", user: rivera });
+
+            expect(container.querySelector("#status-bar-review")).toBeNull();
+        });
+
+        it("counts a crash report's comments for a reviewer, and for an author once there is one", () => {
+            const reviewed = mount({ dataManager: { writeComments: async () => undefined }, hasBuiltInOptions: true, mode: "reviewable", role: "reviewer", user: rivera });
+            expect(reviewed.container.querySelector("#status-bar-review")).not.toBeNull();
+
+            const authored = mount({ dataManager: { writeComments: async () => undefined }, hasBuiltInOptions: true, user: rivera });
+            expect(authored.container.querySelector("#status-bar-review")).toBeNull();
+
+            act(() => authored.review.load([heldComment]));
+            expect(authored.container.querySelector("#status-bar-review")).not.toBeNull();
         });
     });
 

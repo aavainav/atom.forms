@@ -50,6 +50,25 @@
 }
 
 @media (max-width: 575.98px) {
+    // one row, as the toolbar keeps: the state takes the room it needs and stays in reach, and what the report is
+    // (its status and a long ticket number) takes what is left, scrolling sideways
+    .f-status-bar__identity {
+        flex: 1 1 0;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+        white-space: nowrap;
+    }
+
+    // scrolls too, should the state alone outgrow a phone, as it can while dictation shows what it heard
+    .f-status-bar__state {
+        flex: 0 1 auto;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+        white-space: nowrap;
+    }
+
     .f-status-bar__edition {
         display: none;
     }

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
 import { beforeEach, describe, expect, it, vi, MockInstance } from "vitest";
-import { mount as mountElement, settle, waitFor } from "@common/testing";
+import { fakeMediaQueryList, mount as mountElement, settle, waitFor } from "@common/testing";
 
 import FFieldSelect from "../../src/components/field-select/field-select";
 import { dictationEvent, IDictationEventDetail } from "../../src/controllers/dictation-controller";
@@ -12,10 +12,10 @@ import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 const popper = vi.hoisted(() => {
     const instance = { destroy: vi.fn(), update: vi.fn() };
 
-    return { createPopper: vi.fn(() => instance), instance };
+    return { createPopper: vi.fn(() => instance), detectOverflow: vi.fn(), instance };
 });
 
-vi.mock("@popperjs/core", () => ({ createPopper: popper.createPopper }));
+vi.mock("@popperjs/core", () => ({ createPopper: popper.createPopper, detectOverflow: popper.detectOverflow }));
 
 type Props = Parameters<typeof FFieldSelect>[0];
 
@@ -41,14 +41,19 @@ function mount(props: Partial<Props> = {}) {
     const mounted = mountElement(select(props));
     const { container } = mounted;
     const render = (next: Partial<Props> = props): void => mounted.render(select(next));
+    const toggle = (): HTMLElement => container.querySelector<HTMLElement>(".f-field-select__toggle")!;
+    // drawn at the end of the document while it is open, found by the id its toggle names
+    const findMenu = (): HTMLElement | null => document.getElementById(toggle().getAttribute("aria-controls") ?? "");
+    const items = (): Array<HTMLElement> => Array.from(findMenu()?.querySelectorAll<HTMLElement>(".f-field-select__dropdown-item") ?? []);
 
     return {
         container,
+        findMenu,
         render,
-        toggle: () => container.querySelector<HTMLElement>(".f-field-select__toggle")!,
-        menu: () => container.querySelector<HTMLElement>(".f-field-select__dropdown-menu")!,
-        optionTexts: () => Array.from(container.querySelectorAll(".f-field-select__dropdown-item")).map(item => item.textContent),
-        optionLink: (text: string) => Array.from(container.querySelectorAll<HTMLElement>(".f-field-select__dropdown-item")).find(item => item.textContent === text)!
+        toggle,
+        menu: () => findMenu()!,
+        optionTexts: () => items().map(item => item.textContent),
+        optionLink: (text: string) => items().find(item => item.textContent === text)!
     };
 }
 
@@ -129,14 +134,24 @@ describe("FFieldSelect", () => {
     });
 
     describe("the menu", () => {
-        it("is closed to begin with, and opens when the toggle is clicked", async () => {
+        it("is not drawn to begin with, and opens when the toggle is clicked", async () => {
             const select = mount();
 
-            expect(select.menu().classList.contains("show")).toBe(false);
+            expect(select.findMenu()).toBeNull();
+            expect(select.toggle().getAttribute("aria-expanded")).toBe("false");
 
             await open(select);
 
             expect(select.menu().classList.contains("show")).toBe(true);
+            expect(select.toggle().getAttribute("aria-expanded")).toBe("true");
+        });
+
+        it("is drawn at the end of the document, out of reach of a form that scrolls", async () => {
+            const select = mount();
+
+            await open(select);
+
+            expect(select.menu().parentElement).toBe(document.body);
         });
 
         it("lists every option, with its value and description, once it has loaded", async () => {
@@ -158,10 +173,13 @@ describe("FFieldSelect", () => {
             expect(select.menu().textContent).toContain("No results found");
         });
 
-        it("puts the menu where it is told to be", async () => {
-            await open(mount({ menuPlacement: "top-end" }));
+        it("places the menu with popper, on whichever side of its box has more room", async () => {
+            await open(mount());
 
-            expect(popper.createPopper).toHaveBeenCalledWith(expect.anything(), expect.anything(), { placement: "top-end" });
+            expect(popper.createPopper).toHaveBeenCalledWith(expect.anything(), expect.anything(), {
+                modifiers: [{ name: "flip", enabled: false }, expect.objectContaining({ name: "fitToRoom" })],
+                placement: "bottom-start"
+            });
         });
 
         it("lets the menu go when it closes", async () => {
@@ -170,7 +188,7 @@ describe("FFieldSelect", () => {
             await open(select);
             act(() => select.toggle().click());
 
-            expect(select.menu().classList.contains("show")).toBe(false);
+            expect(select.findMenu()).toBeNull();
             expect(popper.instance.destroy).toHaveBeenCalled();
         });
 
@@ -180,16 +198,47 @@ describe("FFieldSelect", () => {
 
             act(() => document.body.click());
 
-            expect(select.menu().classList.contains("show")).toBe(false);
+            expect(select.findMenu()).toBeNull();
         });
 
         it("stays open when something inside it is clicked", async () => {
             const select = mount({ searchable: true });
             await open(select);
 
-            act(() => select.container.querySelector<HTMLElement>(".f-field-select__search")!.click());
+            act(() => select.menu().querySelector<HTMLElement>(".f-field-select__search")!.click());
 
             expect(select.menu().classList.contains("show")).toBe(true);
+        });
+
+        /** A menu opened on one side of the breakpoint is not redrawn for the other. */
+        it("closes when the window crosses the phone breakpoint", async () => {
+            let listener: EventListenerOrEventListenerObject | undefined;
+
+            vi.stubGlobal("matchMedia", (query: string): MediaQueryList => ({
+                ...fakeMediaQueryList(query, false),
+                addEventListener: (_type: string, added: EventListenerOrEventListenerObject) => { listener = added; }
+            }));
+
+            const select = mount();
+            await open(select);
+
+            act(() => {
+                if (typeof listener === "function") {
+                    listener(new Event("change"));
+                }
+            });
+
+            expect(select.findMenu()).toBeNull();
+        });
+
+        it("closes on Escape, handing the cursor back to its box", async () => {
+            const select = mount();
+            await open(select);
+
+            act(() => { select.menu().dispatchEvent(new KeyboardEvent("keydown", { bubbles: true, key: "Escape" })); });
+
+            expect(select.findMenu()).toBeNull();
+            expect(document.activeElement).toBe(select.toggle());
         });
     });
 
@@ -229,7 +278,7 @@ describe("FFieldSelect", () => {
         let consoleError: MockInstance<typeof console.error>;
 
         /** The menu's failure message, if it shows one. */
-        const failure = (select: ReturnType<typeof mount>) => select.container.querySelector(".f-field-select__load-failed");
+        const failure = (select: ReturnType<typeof mount>) => select.findMenu()?.querySelector(".f-field-select__load-failed") ?? null;
         const tryAgain = (select: ReturnType<typeof mount>) => failure(select)!.querySelector("button")!;
 
         beforeEach(() => {
@@ -299,7 +348,7 @@ describe("FFieldSelect", () => {
             act(() => select.optionLink("B - Bravo").click());
 
             expect(onChange).toHaveBeenCalledWith(bravo);
-            expect(select.menu().classList.contains("show")).toBe(false);
+            expect(select.findMenu()).toBeNull();
         });
 
         it("does not follow the link an option is", async () => {
@@ -316,8 +365,8 @@ describe("FFieldSelect", () => {
             const select = mount({ value: bravo });
             await open(select);
 
-            expect(select.optionLink("B - Bravo").querySelector("i.bi-check-circle-fill")).not.toBeNull();
-            expect(select.optionLink("A - Alpha").querySelector("i.bi-check-circle-fill")).toBeNull();
+            expect(select.optionLink("B - Bravo").querySelector(".f-field-select__check")).not.toBeNull();
+            expect(select.optionLink("A - Alpha").querySelector(".f-field-select__check")).toBeNull();
             expect(select.optionLink("B - Bravo").firstElementChild?.classList.contains("f-field-select__check")).toBe(true);
         });
 
@@ -361,13 +410,13 @@ describe("FFieldSelect", () => {
     });
 
     describe("searching", () => {
-        const searchBox = (select: ReturnType<typeof mount>): HTMLInputElement => select.container.querySelector<HTMLInputElement>(".f-field-select__search input")!;
+        const searchBox = (select: ReturnType<typeof mount>): HTMLInputElement => select.menu().querySelector<HTMLInputElement>(".f-field-select__search input")!;
 
         it("offers no search box unless asked to", async () => {
             const select = mount();
             await open(select);
 
-            expect(select.container.querySelector(".f-field-select__search")).toBeNull();
+            expect(select.menu().querySelector(".f-field-select__search")).toBeNull();
         });
 
         it("narrows the options to those whose value or description hold what was typed, in any case", async () => {
@@ -420,6 +469,40 @@ describe("FFieldSelect", () => {
         });
     });
 
+    describe("on a phone", () => {
+        beforeEach(() => {
+            vi.stubGlobal("matchMedia", (query: string) => fakeMediaQueryList(query, true));
+        });
+
+        it("fills the screen, headed by its title and a close button, with no popper", async () => {
+            const select = mount({ menuTitle: "Light" });
+            await open(select);
+
+            expect(select.menu().classList.contains("f-field-select__dropdown-menu--sheet")).toBe(true);
+            expect(select.menu().getAttribute("role")).toBe("dialog");
+            expect(select.menu().querySelector(".f-field-select__sheet-title")!.textContent).toBe("Light");
+            expect(select.menu().querySelector(".btn-close")).not.toBeNull();
+            expect(popper.createPopper).not.toHaveBeenCalled();
+        });
+
+        it("closes from its X, handing the cursor back to its box", async () => {
+            const select = mount({ menuTitle: "Light" });
+            await open(select);
+
+            act(() => select.menu().querySelector<HTMLElement>(".btn-close")!.click());
+
+            expect(select.findMenu()).toBeNull();
+            expect(document.activeElement).toBe(select.toggle());
+        });
+
+        it("takes the cursor itself rather than into its search, which would raise the keyboard over the list", async () => {
+            const select = mount({ searchable: true });
+            await open(select);
+
+            expect(document.activeElement).toBe(select.menu());
+        });
+    });
+
     describe("a long list", () => {
         const many = Array.from({ length: 5 }, (_, index) => ({ value: `V${index}`, description: `Value ${index}` }));
 
@@ -442,7 +525,7 @@ describe("FFieldSelect", () => {
             const select = mount({ maxVisibleItems: 2, options: many, searchable: true });
             await open(select);
 
-            type(select.container.querySelector<HTMLInputElement>(".f-field-select__search input")!, "value");
+            type(select.menu().querySelector<HTMLInputElement>(".f-field-select__search input")!, "value");
 
             expect(select.optionTexts()).toHaveLength(2);
             expect(select.menu().textContent).toContain("Showing 2 of 5");
@@ -493,7 +576,7 @@ describe("FFieldSelect", () => {
 
             expect(onChange).not.toHaveBeenCalled();
             expect(select.menu().classList).toContain("show");
-            expect(select.container.querySelector<HTMLInputElement>(".f-field-select__search input")!.value).toBe("front to side");
+            expect(select.menu().querySelector<HTMLInputElement>(".f-field-select__search input")!.value).toBe("front to side");
             expect(select.optionTexts()).toEqual(["21 - FRONT TO SIDE, SAME DIRECTION", "22 - FRONT TO SIDE, OPPOSITE DIRECTION"]);
         });
 
@@ -522,7 +605,7 @@ describe("FFieldSelect", () => {
 
             expect(await send(root(select), "")).toBe(false);
             expect(onChange).not.toHaveBeenCalled();
-            expect(select.menu().classList).not.toContain("show");
+            expect(select.findMenu()).toBeNull();
         });
 
         it("clears itself when sent nothing", async () => {
