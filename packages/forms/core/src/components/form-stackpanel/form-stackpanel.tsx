@@ -1,15 +1,16 @@
 import React from "react";
 
-import { FBorderContentAlignment, FBorderContentJustify } from "../border/border";
 import { buildClasses } from "../../utils/class-names";
 
+export type FStackPanelContentAlignment = "start" | "center" | "end" | "baseline" | "stretch";
+export type FStackPanelContentJustify = "start" | "center" | "end" | "between" | "around" | "evenly";
 export type FStackPanelDirection = "vertical" | "horizontal";
 
 interface IFFormStackPanelProps {
     /** Lines the children up across the panel's direction (Bootstrap's align-items). */
-    readonly contentAlignment?: FBorderContentAlignment;
+    readonly contentAlignment?: FStackPanelContentAlignment;
     /** Spreads the children along the panel's direction (Bootstrap's justify-content). */
-    readonly contentJustify?: FBorderContentJustify;
+    readonly contentJustify?: FStackPanelContentJustify;
     /** The direction which the content is display, horizontally or vertically; defaults to vertical. */
     readonly direction?: FStackPanelDirection;
     /** Exact height in pixels. The children are stretched to fill this height rather than overflowing it. */

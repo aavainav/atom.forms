@@ -4,13 +4,15 @@ import { FormLayout } from "../../controllers/layout-controller";
 import { FieldModel, TValueType } from "../../models/field";
 import { IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
 
-import { FControlBorderEdges, FControlBorderVisibility, FFieldControl } from "../field-control";
+import { FControlBackground, FControlBorderEdges, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
 import { IInputMask, FFieldInput, FInputType } from "../field-input";
 import { createMaskFormatter, getMaskSymbols } from "../field-input/mask-formatter";
 
 interface IFTextFieldProps {
     /** The field the box holds. */
     readonly field: FieldModel<TValueType>;
+    /** Fills the box from the form's palette, as a box on a black band is filled white; defaults to none, the page showing through. */
+    readonly background?: FControlBackground;
     /** Whether the box's border is drawn at all; defaults to visible. */
     readonly border?: FControlBorderVisibility;
     /** Which edges of the border are drawn; defaults to the whole border. */
@@ -25,8 +27,12 @@ interface IFTextFieldProps {
     readonly inputPadding?: FPaddingSize | IFPadding;
     /** The label printed above the box; defaults to the field's own label. */
     readonly label?: string;
+    /** How heavy the label is drawn; defaults to normal. */
+    readonly labelFontWeight?: FControlLabelFontWeight;
     /** The layout its label shows in, for a box whose paper form labels it some other way, such as a cell beside it; defaults to both. */
     readonly labelLayout?: FormLayout;
+    /** The colour of the label, from the form's palette; defaults to the page's text colour. A box on a black band takes white. */
+    readonly labelTextColor?: FControlLabelTextColor;
     /** The shape the box fills as it is typed: its punctuation written in, what does not fit refused. */
     readonly mask?: IInputMask;
     /** The maximum number of characters the box accepts; the mask's length when there is one. */
@@ -42,11 +48,11 @@ interface IFTextFieldProps {
 }
 
 /** A write-in text box bound directly to a field model -- its label, enabled state, error state and value are all read straight off it. */
-export default function FTextField({ field, border, borderEdges, disabled, height, inputMargin, inputPadding, label, labelLayout, mask, maxlength, showLabel = true, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
+export default function FTextField({ field, background, border, borderEdges, disabled, height, inputMargin, inputPadding, label, labelFontWeight, labelLayout, labelTextColor, mask, maxlength, showLabel = true, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
     const formatter = useMemo(() => mask && createMaskFormatter(mask), [mask]);
 
     return (
-        <FFieldControl border={border} width={width} height={height} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelLayout={labelLayout} borderEdges={borderEdges}>
+        <FFieldControl background={background} border={border} width={width} height={height} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontWeight={labelFontWeight} labelLayout={labelLayout} labelTextColor={labelTextColor} borderEdges={borderEdges}>
             <FFieldInput
                 id={field.id}
                 type={type}

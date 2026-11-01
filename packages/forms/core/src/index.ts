@@ -53,8 +53,8 @@ export type { FBadgeVariant } from "./components/badge";
 export type { FBannerVariant } from "./components/banner";
 export type { FBorderBackground, FBorderEdge, FBorderEdges, FBorderTextAlignment, FBorderVisibility } from "./components/border";
 export type { FButtonSize, FButtonStyle, FButtonType, FButtonVariant } from "./components/button";
-export type { FCheckboxType } from "./components/field-checkbox";
-export type { FControlBorderEdge, FControlBorderEdges, FControlBorderStyle, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextCase } from "./components/field-control";
+export type { FCheckboxLabelFontWeight, FCheckboxLabelPlacement, FCheckboxLabelTextColor, FCheckboxType } from "./components/field-checkbox";
+export type { FControlBackground, FControlBorderEdge, FControlBorderEdges, FControlBorderStyle, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextCase, FControlLabelTextColor } from "./components/field-control";
 export type { FSelectFormat, Placement } from "./components/field-select";
 export type { FIconSize } from "./components/icon";
 export type { FTimelineEntryVariant } from "./components/timeline";
@@ -79,7 +79,7 @@ export type {
 export type { IFModal, IModalAction, IModalCloseAction, IModalOptions, IModalResult, FModalSize } from "./components/modal";
 export type { FTextAreaFontWeight } from "./components/field-textarea";
 export type { FFormHeaderBorderVisibility } from "./components/form-header";
-export type { FStackPanelDirection } from "./components/form-stackpanel";
+export type { FStackPanelContentAlignment, FStackPanelContentJustify, FStackPanelDirection } from "./components/form-stackpanel";
 
 export type { IDraggableItem, DraggableItemType } from "./models/import/draggable-item";
 export type { IDropzone, DropzoneConstructor } from "./models/import/dropzone";

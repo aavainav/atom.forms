@@ -552,7 +552,10 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
   enough to read. Any `background` adds `f-border--filled`, whose `print-color-adjust: exact` keeps the fill on paper.
   **Adding a colour** is a `(day, night)` pair in the `$backgrounds` or `$texts` map in `theme/_theme.scss`, which
   generates the token and the class, and the name in `FBorderBackground` or `FLabelTextColor` -- both, or it compiles and
-  draws nothing.
+  draws nothing. A text colour is also a field label's (`FControlLabelTextColor`, `FCheckboxLabelTextColor`, each
+  component declaring its own), whose modifiers `_field-control.scss` and `_field-checkbox.scss` generate from `$texts`;
+  and a fill is also a field box's (`FControlBackground`, taken by `FTextField`), whose modifiers `_field-control.scss`
+  generates from `$backgrounds`.
 - `FWorkflowActions` renders an icon button (its `transition.icon`, no text) for each `IAvailableTransition` it is
   given (`transitions`, `openComments`, `user`), always tooltipped -- with its title while enabled, with a blocker
   it computes itself while not -- and reports a click as `onSelect(transition, user)`. Purely presentational, like
@@ -570,7 +573,10 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
   `FFieldControl` and `FFieldInput`/`FFieldSelect` by hand. Each takes `showLabel` (default true) so a caller can
   suppress the label for a row inside a table that prints its column labels once, in a header row above it, instead
   of on every row. `FTextField` and `FSelectField` also take `border` (for a borderless box) and `inputPadding`, and
-  `FTextField` `inputMargin`, which style the control inside the box rather than the box itself. Both take
+  `FTextField` `inputMargin`, which style the control inside the box rather than the box itself. Every one takes
+  `labelFontWeight` and `labelTextColor` (from the form's palette; a box on a black band takes white), passed to the
+  label, and `FCheckboxField` also `labelPlacement` (`start`, `end` -- the default -- `top` or `bottom`), for a label
+  printed before or above its box. Both take
   `disabled`, which closes the box on top of the field's own enabled state; `FSelectField` takes
   `placeholder`, `showPlaceholderWhenDisabled` and `searchable` (true by default). Every form package used to hand-roll this pairing, or keep a near-duplicate `TextBox`/`NumberBox`/
   `SelectBox` trio in its own `fields.tsx` -- these three are that pairing, generalized. A form-specific name or

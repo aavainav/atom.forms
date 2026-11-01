@@ -21,10 +21,20 @@ export const PersonHeaderSection = memo(function PersonHeaderSection({ binding }
         <FSection>
             <FFormStackPanel direction="horizontal">
                 <FFormStackPanel height={44} direction="horizontal">
-                    <FBorder background="black" borderEdges={["top", "left"]} width={452}>
-                        <FFormStackPanel direction="horizontal">
-                            <FLabel fontSize="6" fontWeight="bold" textColor="white">PERSON #</FLabel>
-                            <FTextField field={section.getPersonNumber()} width={90} border="hidden" disabled onChange={(value) => binding.setValue(section.personNumber, value)} />
+                    <FBorder background="black" borderEdges={["top", "left"]} padding={{ start: 4 }} width={452}>
+                        <FFormStackPanel contentAlignment="center" direction="horizontal">
+                            <FLabel fontSize="6" fontWeight="bold" margin={{ end: 24 }} textColor="white">PERSON #</FLabel>
+                            <FTextField
+                                field={section.getPersonNumber()}
+                                background="white"
+                                border="hidden"
+                                disabled
+                                height={32}
+                                inputPadding={{ start: 8, top: 0, end: 8, bottom: 0 }}
+                                showLabel={false}
+                                width={40}
+                                onChange={(value) => binding.setValue(section.personNumber, value)}
+                            />
                         </FFormStackPanel>
                     </FBorder>
                     <FTextField field={section.getUnitNumber()} width={60} borderEdges={["top", "left"]} disabled onChange={(value) => binding.setValue(section.unitNumber, value)} />

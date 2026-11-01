@@ -35,6 +35,13 @@ describe("FTextAreaField", () => {
         expect(render({ label: "Account" })).toContain("Account");
     });
 
+    it("draws its label in the weight and colour it is given", () => {
+        const markup = render({ labelFontWeight: "bold", labelTextColor: "white" });
+
+        expect(markup).toContain("fw-bold");
+        expect(markup).toContain("f-field-control__label--white");
+    });
+
     /** A narrative is drawn under the form's own heading, so its label is hidden; the text area is still named. */
     it("names the text area for assistive technology when its label is hidden", () => {
         const markup = render({ showLabel: false });

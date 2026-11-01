@@ -3,6 +3,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 
+import { FControlLabelFontWeight, FControlLabelTextColor } from "../../src/components/field-control/field-control";
 import FExternalField from "../../src/components/fields/external-field";
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { IExternalEditorController, IExternalEditorInfo, OpenExternalEditor } from "../../src/controllers/external-editor-controller";
@@ -20,6 +21,8 @@ interface IMountOptions {
     readonly hints?: ReadonlyArray<string>;
     readonly isEnabled?: boolean;
     readonly issueSeverity?: RuleIssueSeverity;
+    readonly labelFontWeight?: FControlLabelFontWeight;
+    readonly labelTextColor?: FControlLabelTextColor;
     readonly open?: OpenExternalEditor;
 }
 
@@ -38,7 +41,7 @@ function mount(options: IMountOptions = {}) {
     }
 
     const onChange = vi.fn();
-    const { container } = mountElement(createElement(FExternalField, { controller, field, kind: "diagram", emptyText: "No diagram. Click to draw.", onChange }));
+    const { container } = mountElement(createElement(FExternalField, { controller, field, kind: "diagram", emptyText: "No diagram. Click to draw.", labelFontWeight: options.labelFontWeight, labelTextColor: options.labelTextColor, onChange }));
 
     return { container, controller, onChange, button: () => container.querySelector("button") };
 }
@@ -49,6 +52,14 @@ describe("FExternalField", () => {
 
         expect(container.querySelector("img")?.getAttribute("src")).toBe(drawing.image);
         expect(container.querySelector("img")?.getAttribute("alt")).toBe("Diagram");
+    });
+
+    it("draws its label in the weight and colour it is given", () => {
+        const { container } = mount({ labelFontWeight: "bold", labelTextColor: "white" });
+        const label = container.querySelector("label")!;
+
+        expect(label.classList.contains("fw-bold")).toBe(true);
+        expect(label.classList.contains("f-field-control__label--white")).toBe(true);
     });
 
     it("offers to draw while it is empty and an editor can open it", () => {

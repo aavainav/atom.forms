@@ -2,7 +2,7 @@ import React from "react";
 
 import { NumberFieldModel } from "../../models/number-field";
 
-import { FControlBorderEdges, FFieldControl } from "../field-control";
+import { FControlBorderEdges, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
 import { FFieldInput } from "../field-input";
 
 interface IFNumberFieldProps {
@@ -12,6 +12,10 @@ interface IFNumberFieldProps {
     readonly borderEdges?: FControlBorderEdges;
     /** The label printed above the box; defaults to the field's own label. */
     readonly label?: string;
+    /** How heavy the label is drawn; defaults to normal. */
+    readonly labelFontWeight?: FControlLabelFontWeight;
+    /** The colour of the label, from the form's palette; defaults to the page's text colour. A box on a black band takes white. */
+    readonly labelTextColor?: FControlLabelTextColor;
     /** Whether the label is shown; defaults to true. False for a row inside a table that prints its column labels once, in a header row above it. */
     readonly showLabel?: boolean;
     /** Exact width in pixels. */
@@ -21,9 +25,9 @@ interface IFNumberFieldProps {
 }
 
 /** A numeric write-in box bound directly to a field model. The input hands back a string, so the value is converted on the way out -- a cleared box to null. */
-export default function FNumberField({ field, borderEdges, label, showLabel = true, width, onChange }: IFNumberFieldProps): React.JSX.Element {
+export default function FNumberField({ field, borderEdges, label, labelFontWeight, labelTextColor, showLabel = true, width, onChange }: IFNumberFieldProps): React.JSX.Element {
     return (
-        <FFieldControl width={width} hints={field.getIsEnabled() ? field.getHints() : undefined} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} borderEdges={borderEdges}>
+        <FFieldControl width={width} hints={field.getIsEnabled() ? field.getHints() : undefined} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} borderEdges={borderEdges}>
             <FFieldInput
                 id={field.id}
                 type="number"

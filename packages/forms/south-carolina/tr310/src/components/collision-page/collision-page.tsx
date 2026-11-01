@@ -1,5 +1,5 @@
 import React from "react";
-import { IPageBinding, FBorder, FFormStackPanel, FLabel } from "@forms/core";
+import { IPageBinding, FFormStackPanel } from "@forms/core";
 
 import { CollisionPageModel } from "../../models/collision-page/collision-page";
 
@@ -8,6 +8,7 @@ import { CollisionSection } from "./collision-section";
 import { CollisionDetailsSection } from "./collision-details-section";
 import { CollisionLocationSection } from "./collision-location-section";
 import { CollisionOfficerSection } from "./collision-officer-section";
+import { CrashInformationSection } from "./crash-information-section";
 import { RouteSection } from "./route-section";
 import { RouteDetailsSection } from "./route-details-section";
 import { BaseIntersectionSection } from "./base-intersection-section";
@@ -51,9 +52,7 @@ export default function CollisionPage({ binding }: ICollisionPageProps): React.J
             </FFormStackPanel>
             <TrafficwaySection binding={binding.getSection(page.trafficwaySection)} />
             <BarrierSection binding={binding.getSection(page.barrierSection)} />
-            <FBorder background="black" borderEdges={["top", "left", "right"]}>
-                <FLabel fontSize="6" fontWeight="bold" textAlignment="center" textColor="white">CRASH INFORMATION</FLabel>
-            </FBorder>
+            <CrashInformationSection binding={binding.getSection(page.collisionSection)} />
             <ConditionsSection binding={binding.getSection(page.conditionsSection)} />
             <HarmfulEventSection binding={binding.getSection(page.harmfulEventSection)} />
             <JunctionSection binding={binding.getSection(page.junctionSection)} />

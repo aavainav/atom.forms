@@ -15,12 +15,20 @@ export const UnitHeaderSection = memo(function UnitHeaderSection({ binding }: IU
     return (
         <FSection>
             <FFormStackPanel height={44} direction="horizontal">
-                <FBorder background="black" borderEdges={["top", "left"]} width={512}>
-                    <FFormStackPanel direction="horizontal">
-                        <FLabel fontSize="6" fontWeight="bold" textColor="white">UNIT #</FLabel>
-                        <div className="ps-4">
-                            <FTextField field={section.getUnitNumber()} width={90} border="hidden" disabled onChange={(value) => binding.setValue(section.unitNumber, value)} />
-                        </div>
+                <FBorder background="black" borderEdges={["top", "left"]} padding={{ start: 4 }} width={512}>
+                    <FFormStackPanel contentAlignment="center" direction="horizontal">
+                        <FLabel fontSize="6" fontWeight="bold" margin={{ end: 24 }} textColor="white">UNIT #</FLabel>
+                        <FTextField
+                            field={section.getUnitNumber()}
+                            background="white"
+                            border="hidden"
+                            disabled
+                            height={32}
+                            inputPadding={{ start: 8, top: 0, end: 8, bottom: 0 }}
+                            showLabel={false}
+                            width={40}
+                            onChange={(value) => binding.setValue(section.unitNumber, value)}
+                        />
                     </FFormStackPanel>
                 </FBorder>
                 

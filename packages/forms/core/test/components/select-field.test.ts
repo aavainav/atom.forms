@@ -23,6 +23,13 @@ describe("FSelectField", () => {
         expect(render({ showLabel: false })).not.toContain("<label");
     });
 
+    it("draws its label in the weight and colour it is given", () => {
+        const markup = render({ labelFontWeight: "bold", labelTextColor: "white" });
+
+        expect(markup).toContain("fw-bold");
+        expect(markup).toContain("f-field-control__label--white");
+    });
+
     it("reflects the field's enabled and error state", () => {
         const markup = render({ field: field.setIsEnabled(false).setIssue({ message: "Required", severity: RuleIssueSeverity.error }) });
 

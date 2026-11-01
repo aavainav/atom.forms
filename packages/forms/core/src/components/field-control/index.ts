@@ -1,2 +1,2 @@
 export { default as FFieldControl } from "./field-control";
-export type { FControlBorderEdge, FControlBorderEdges, FControlBorderStyle, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextCase } from "./field-control";
+export type { FControlBackground, FControlBorderEdge, FControlBorderEdges, FControlBorderStyle, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextCase, FControlLabelTextColor } from "./field-control";

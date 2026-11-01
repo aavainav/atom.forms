@@ -1,3 +1,4 @@
+@use "../theme";
 @use "../variables";
 
 .f-field-checkbox {
@@ -16,4 +17,32 @@
     .f-field-checkbox__label {
         font-size: variables.$font-size-6;
     }
+}
+
+// a colour given on the label
+@each $name, $pair in theme.$texts {
+    .f-field-checkbox__label--#{$name} {
+        color: var(--f-text-#{$name});
+    }
+}
+
+// end keeps bootstrap's own layout, the box floated before its label; the others lay the two out as a row or a column
+.f-field-checkbox--label-start,
+.f-field-checkbox--label-top,
+.f-field-checkbox--label-bottom {
+    align-items: center;
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0;
+    padding-inline-start: 0;
+
+    .f-field-checkbox__input {
+        float: none;
+        margin: 0;
+    }
+}
+
+.f-field-checkbox--label-top,
+.f-field-checkbox--label-bottom {
+    flex-direction: column;
 }

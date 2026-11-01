@@ -7,7 +7,7 @@
 // component reads var(--f-...) and carries no [data-bs-theme] selector of its own, so what changes at night is this file
 
 // each name's fill, (day, night): a black or white fill gives way to the page at night; a theme colour keeps a faint tint.
-// the names are FBorderBackground's, in border.tsx
+// the names are FBorderBackground's, in border.tsx, and a field box's: FControlBackground
 $backgrounds: (
     "black": (#000, transparent),
     "white": (#fff, transparent),
@@ -21,7 +21,7 @@ $backgrounds: (
 );
 
 // each name's text, (day, night): light enough at night to read on the dark page. the names are FLabelTextColor's, in
-// form-label.tsx
+// form-label.tsx, and a field label's: FControlLabelTextColor and FCheckboxLabelTextColor
 $texts: (
     "black": (#262626, #dee2e6),
     "white": (#fff, #dee2e6),

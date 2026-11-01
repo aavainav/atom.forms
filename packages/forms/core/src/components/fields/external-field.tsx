@@ -7,7 +7,7 @@ import { IExternalContent } from "../../models/field";
 import { buildClasses } from "../../utils/class-names";
 import { getIssueClass } from "../../utils/issue-class";
 
-import { FControlBorderEdges, FControlBorderVisibility, FFieldControl } from "../field-control";
+import { FControlBorderEdges, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
 
 interface IFExternalFieldProps {
     /** Whether the box's border is drawn at all; defaults to visible. */
@@ -26,6 +26,10 @@ interface IFExternalFieldProps {
     readonly kind: string;
     /** The label printed above the box; defaults to the field's own label. */
     readonly label?: string;
+    /** How heavy the label is drawn; defaults to normal. */
+    readonly labelFontWeight?: FControlLabelFontWeight;
+    /** The colour of the label, from the form's palette; defaults to the page's text colour. A box on a black band takes white. */
+    readonly labelTextColor?: FControlLabelTextColor;
     /** Whether the label is shown; defaults to true. */
     readonly showLabel?: boolean;
 
@@ -33,7 +37,7 @@ interface IFExternalFieldProps {
 }
 
 /** A box showing what a third-party editor made, which opens that editor while the field can be changed. */
-export default function FExternalField({ border, borderEdges, controller, emptyText = "Click to add.", field, height, kind, label, showLabel = true, onChange }: IFExternalFieldProps): React.JSX.Element {
+export default function FExternalField({ border, borderEdges, controller, emptyText = "Click to add.", field, height, kind, label, labelFontWeight, labelTextColor, showLabel = true, onChange }: IFExternalFieldProps): React.JSX.Element {
     const content = field.getValue();
     const canEdit = useEventValue<boolean>(controller.onChanged, () => controller.canEdit(kind, content?.vendor));
     const isOpen = field.getIsEnabled() && canEdit;
@@ -60,7 +64,7 @@ export default function FExternalField({ border, borderEdges, controller, emptyT
         : isOpen && <span className="f-external-field__empty">{emptyText}</span>;
 
     return (
-        <FFieldControl border={border} borderEdges={borderEdges} height={height} hints={field.getIsEnabled() ? field.getHints() : undefined} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id}>
+        <FFieldControl border={border} borderEdges={borderEdges} height={height} hints={field.getIsEnabled() ? field.getHints() : undefined} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor}>
             {isOpen
                 ? <button type="button" id={field.id} className={buildClasses("f-external-field f-external-field--open", issueClass)} disabled={isOpening} onClick={edit}>{picture}</button>
                 : (

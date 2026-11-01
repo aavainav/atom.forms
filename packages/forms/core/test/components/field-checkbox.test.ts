@@ -4,11 +4,17 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 
-import FFieldCheckbox from "../../src/components/field-checkbox/field-checkbox";
+import FFieldCheckbox, { FCheckboxLabelPlacement } from "../../src/components/field-checkbox/field-checkbox";
 import { dictationEvent, IDictationEventDetail } from "../../src/controllers/dictation-controller";
 import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 
 type Props = Parameters<typeof FFieldCheckbox>[0];
+
+/** Where a label is placed, and whether it then comes before the box. */
+interface IPlacement {
+    readonly labelPlacement: FCheckboxLabelPlacement;
+    readonly leads: boolean;
+}
 
 /** Sends a box what was spoken, as the dictation controller would; undefined when nothing answered. */
 async function send(element: Element, text?: string): Promise<boolean | undefined> {
@@ -97,6 +103,36 @@ describe("FFieldCheckbox", () => {
 
             expect(markup).toContain("margin-top:2px");
             expect(markup).toContain("padding-bottom:3px");
+        });
+
+        it("can be bold", () => {
+            expect(render({ label: "Agree", labelFontWeight: "bold" })).toContain("fw-bold");
+            expect(render({ label: "Agree" })).not.toContain("fw-bold");
+        });
+
+        /** A box on a black band takes white. */
+        it("is drawn in the colour it is given, and the page's otherwise", () => {
+            expect(render({ label: "Agree", labelTextColor: "white" })).toContain("f-field-checkbox__label--white");
+            expect(render({ label: "Agree" })).not.toContain("f-field-checkbox__label--");
+        });
+
+        it("follows the box by default, in bootstrap's own layout", () => {
+            const container = mount({ id: "agree", label: "Agree" });
+
+            expect(container.querySelector("input")!.nextElementSibling!.tagName).toBe("LABEL");
+            expect(container.innerHTML).not.toContain("f-field-checkbox--label-");
+        });
+
+        it("leads the box when placed at its start or top, and follows it at its bottom", () => {
+            const placements: ReadonlyArray<IPlacement> = [{ labelPlacement: "start", leads: true }, { labelPlacement: "top", leads: true }, { labelPlacement: "bottom", leads: false }];
+
+            for (const { labelPlacement, leads } of placements) {
+                const container = mount({ id: "agree", label: "Agree", labelPlacement });
+                const input = container.querySelector("input")!;
+
+                expect((leads ? input.previousElementSibling : input.nextElementSibling)!.tagName, labelPlacement).toBe("LABEL");
+                expect(container.firstElementChild!.classList.contains(`f-field-checkbox--label-${labelPlacement}`), labelPlacement).toBe(true);
+            }
         });
     });
 

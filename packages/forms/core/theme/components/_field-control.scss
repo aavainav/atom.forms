@@ -1,8 +1,23 @@
+@use "../theme";
 @use "../variables";
 
 .f-field-control__label {
     color: var(--f-page-text);
     font-size: variables.$font-size-6;
+}
+
+// after the label's own colour, so a colour given wins
+@each $name, $pair in theme.$texts {
+    .f-field-control__label--#{$name} {
+        color: var(--f-text-#{$name});
+    }
+}
+
+// a fill given on the box
+@each $name, $pair in theme.$backgrounds {
+    .f-field-control--#{$name} {
+        background-color: var(--f-bg-#{$name});
+    }
 }
 
 .f-field-control__content {

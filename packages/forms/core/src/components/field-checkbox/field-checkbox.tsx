@@ -7,7 +7,11 @@ import { getIsInvalid, getIssueClass } from "../../utils/issue-class";
 import { getMarginStyle, getPaddingStyle, IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
 import { RuleIssueSeverity } from "../../validation/rule-issue";
 
+export type FCheckboxLabelFontWeight = "normal" | "bold";
+export type FCheckboxLabelPlacement = "start" | "end" | "top" | "bottom";
 export type FCheckboxLabelTextCase = "uppercase" | "capitalize" | "none";
+// the form's palette; the names are the theme's $texts
+export type FCheckboxLabelTextColor = "black" | "white" | "gray" | "primary" | "secondary" | "success" | "info" | "warning" | "danger";
 export type FCheckboxType = "checkbox" | "radio";
 
 /** The words that tick a box, and those that untick it. */
@@ -31,12 +35,18 @@ interface IFFieldCheckboxProps {
     readonly issueSeverity?: RuleIssueSeverity;
     /** Text shown next to the input; ignored when `children` is given instead. */
     readonly label?: string;
+    /** How heavy the label is drawn; defaults to normal. */
+    readonly labelFontWeight?: FCheckboxLabelFontWeight;
     /** The margin applied to the label. A bare size applies to all four sides. */
     readonly labelMargin?: FMarginSize | IFMargin;
     /** The padding applied to the label. A bare size applies to all four sides. */
     readonly labelPadding?: FPaddingSize | IFPadding;
+    /** Which side of the box its label sits on; defaults to end. */
+    readonly labelPlacement?: FCheckboxLabelPlacement;
     /** Text casing applied to the label; defaults to "uppercase". */
     readonly labelTextCase?: FCheckboxLabelTextCase;
+    /** The colour of the label, from the form's palette; defaults to the page's text colour. A box on a black band takes white. */
+    readonly labelTextColor?: FCheckboxLabelTextColor;
     /** The margin applied to the wrapper. A bare size applies to all four sides. */
     readonly margin?: FMarginSize | IFMargin;
     /** The padding applied to the wrapper; defaults to 0 start padding while there is no label. A bare size applies to all four sides. */
@@ -60,9 +70,12 @@ export default function FFieldCheckbox({
     issue,
     issueSeverity,
     label,
+    labelFontWeight = "normal",
     labelMargin,
     labelPadding,
+    labelPlacement = "end",
     labelTextCase = "uppercase",
+    labelTextColor,
     margin,
     padding,
     switch: isSwitch = false,
@@ -104,11 +117,26 @@ export default function FFieldCheckbox({
         ...getPaddingStyle(undefined, labelPadding)
     };
 
+    // the label leads for start and top, and follows for end and bottom
+    const labelLeads = labelPlacement === "start" || labelPlacement === "top";
+
+    const labelElement = labelContent ? (
+        <label htmlFor={id} style={labelStyle} className={buildClasses(
+            "f-field-checkbox__label",
+            "form-check-label",
+            labelFontWeight === "bold" ? "fw-bold" : "",
+            labelTextCase === "uppercase" ? "text-uppercase" : "",
+            labelTextColor ? `f-field-checkbox__label--${labelTextColor}` : ""
+        )}>{labelContent}</label>
+    ) : null;
+
     return (
         <div data-field-id={id} style={wrapperStyle} className={buildClasses(
             "f-field-checkbox form-check",
-            isSwitch ? "form-switch" : ""
+            isSwitch ? "form-switch" : "",
+            labelPlacement !== "end" ? `f-field-checkbox--label-${labelPlacement}` : ""
         )}>
+            {labelLeads && labelElement}
             <input
                 ref={inputRef}
                 id={id}
@@ -127,11 +155,7 @@ export default function FFieldCheckbox({
                 disabled={disabled}
                 onChange={(event) => onChange?.(event.target.checked)}
             />
-            {labelContent ? <label htmlFor={id} style={labelStyle} className={buildClasses(
-                "f-field-checkbox__label",
-                "form-check-label",
-                labelTextCase === "uppercase" ? "text-uppercase" : ""
-            )}>{labelContent}</label> : null}
+            {!labelLeads && labelElement}
             {issue && (
                 <div className={buildClasses("f-field-checkbox__message", `f-field-checkbox__message--${issue.severity === RuleIssueSeverity.error ? "error" : "warning"}`)}>
                     {issue.message}

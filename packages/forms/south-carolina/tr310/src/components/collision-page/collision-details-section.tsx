@@ -48,17 +48,6 @@ export const CollisionDetailsSection = memo(function CollisionDetailsSection({ b
                         borderEdges={["top", "left"]}
                         onChange={(value) => binding.setValue(section.totalDamageOverThreshold, value)}
                     />
-                    {/* TODO: this needs to be moved */}
-                    {/* <FBorder height={44} borderEdges={["top", "left", "right"]}>
-                        <FFieldCheckbox
-                            id={picturesTaken.id}
-                            label={picturesTaken.label}
-                            checked={picturesTaken.getValue() === true}
-                            disabled={!picturesTaken.getIsEnabled()}
-                            issueSeverity={picturesTaken.getIssueSeverity()}
-                            onChange={(checked) => binding.setValue(section.picturesTaken, checked)}
-                        />
-                    </FBorder> */}
                 </FFormStackPanel>
             </FFormStackPanel>
         </FSection>

@@ -22,6 +22,14 @@ describe("FCheckboxField", () => {
         expect(render({ label: "Voided" })).toContain("Voided");
     });
 
+    it("draws its label in the weight, colour and place it is given", () => {
+        const markup = render({ labelFontWeight: "bold", labelPlacement: "start", labelTextColor: "white" });
+
+        expect(markup).toContain("fw-bold");
+        expect(markup).toContain("f-field-checkbox__label--white");
+        expect(markup).toContain("f-field-checkbox--label-start");
+    });
+
     it("shows whether the field is ticked", () => {
         expect(render({ field: field.setValue(true) })).toContain("checked=\"\"");
         expect(render()).not.toContain("checked=\"\"");

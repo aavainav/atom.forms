@@ -9,14 +9,20 @@ import { RuleIssueSeverity } from "../../validation/rule-issue";
 import { FShowIn } from "../show-in";
 import { FTooltip } from "../tooltip";
 
+// the form's palette; the names are the theme's $backgrounds
+export type FControlBackground = "black" | "white" | "gray" | "primary" | "secondary" | "success" | "info" | "warning" | "danger";
 export type FControlBorderEdge = "all" | "top" | "right" | "bottom" | "left";
 export type FControlBorderEdges = FControlBorderEdge | FControlBorderEdge[];
 export type FControlBorderStyle = "form" | "wizard";
 export type FControlBorderVisibility = "visible" | "hidden";
 export type FControlLabelFontWeight = "normal" | "bold";
 export type FControlLabelTextCase = "uppercase" | "capitalize" | "none";
+// the form's palette; the names are the theme's $texts
+export type FControlLabelTextColor = "black" | "white" | "gray" | "primary" | "secondary" | "success" | "info" | "warning" | "danger";
 
 interface IFFieldControlProps {
+    /** Fills the box from the form's palette, as a box on a black band is filled white; defaults to none, the page showing through. */
+    readonly background?: FControlBackground;
     /** Whether the border is drawn around the control. */
     readonly border?: FControlBorderVisibility;
     /** Which edges of the border are drawn when the border is visible. */
@@ -35,7 +41,7 @@ interface IFFieldControlProps {
     readonly label?: string;
     /** ID of the input the label is associated with, used as the label's htmlFor. */
     readonly labelFor?: string;
-    /** Font weight of the label text. */
+    /** Font weight of the label text; defaults to normal. */
     readonly labelFontWeight?: FControlLabelFontWeight;
     /** The layout its label shows in, for a box whose paper form labels it some other way, such as a cell beside it; defaults to both. */
     readonly labelLayout?: FormLayout;
@@ -45,6 +51,8 @@ interface IFFieldControlProps {
     readonly labelPadding?: FPaddingSize | IFPadding;
     /** Text case transform applied to the label. */
     readonly labelTextCase?: FControlLabelTextCase;
+    /** The colour of the label, from the form's palette; defaults to the page's text colour. A box on a black band takes white. */
+    readonly labelTextColor?: FControlLabelTextColor;
     /** The margin applied to the control. A bare size applies to all four sides. */
     readonly margin?: FMarginSize | IFMargin;
     /** The padding applied to the control. A bare size applies to all four sides. */
@@ -68,6 +76,7 @@ function getBorderEdges(edges: FControlBorderEdges): Record<FControlBorderEdge, 
 
 /** A field control wraps input and provides support for labels and validation feedback. */
 export default function FFieldControl({
+    background,
     border = "visible",
     borderEdges = "all",
     description,
@@ -81,6 +90,7 @@ export default function FFieldControl({
     labelMargin,
     labelPadding,
     labelTextCase = "uppercase",
+    labelTextColor,
     margin,
     padding,
     required = false,
@@ -129,7 +139,8 @@ export default function FFieldControl({
             "f-field-control__label", "form-label", "position-absolute",
             labelFontWeight === "bold" ? "fw-bold" : "",
             labelTextCase === "uppercase" ? "text-uppercase" : "",
-            labelTextCase === "capitalize" ? "text-capitalize" : ""
+            labelTextCase === "capitalize" ? "text-capitalize" : "",
+            labelTextColor ? `f-field-control__label--${labelTextColor}` : ""
         )}>
             {label} {required && <span className="text-danger">*</span>}
         </label>
@@ -138,6 +149,7 @@ export default function FFieldControl({
     return (
         <div data-field-id={labelFor} style={style} className={buildClasses(
             "f-field-control position-relative",
+            background ? `f-field-control--${background}` : "",
             border === "hidden" ? "border-0" : "",
             border === "visible" && edges.top ? "border-top" : "",
             border === "visible" && edges.right ? "border-end" : "",

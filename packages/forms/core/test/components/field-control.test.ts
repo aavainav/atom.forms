@@ -23,6 +23,12 @@ describe("FFieldControl", () => {
         expect(render({ labelFor: "name" })).toContain('data-field-id="name"');
     });
 
+    /** A box on a black band is filled white. */
+    it("is filled with the colour it is given, and left clear otherwise", () => {
+        expect(render({ background: "white" })).toContain("f-field-control--white");
+        expect(render()).not.toContain("f-field-control--");
+    });
+
     describe("the border", () => {
         it("is drawn on all four edges by default", () => {
             const markup = render();
@@ -67,6 +73,12 @@ describe("FFieldControl", () => {
             expect(render({ label: "Name", labelFontWeight: "bold" })).toContain("fw-bold");
             expect(render({ label: "Name", labelTextCase: "none" })).not.toContain("text-uppercase");
             expect(render({ label: "Name", labelTextCase: "capitalize" })).toContain("text-capitalize");
+        });
+
+        /** A box on a black band takes white. */
+        it("is drawn in the colour it is given, and the page's otherwise", () => {
+            expect(render({ label: "Name", labelTextColor: "white" })).toContain("f-field-control__label--white");
+            expect(render({ label: "Name" })).not.toContain("f-field-control__label--");
         });
 
         it("is offset a little from the control by default, and can be moved", () => {

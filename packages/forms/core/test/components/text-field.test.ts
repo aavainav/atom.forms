@@ -39,6 +39,17 @@ describe("FTextField", () => {
         expect(render({ showLabel: false })).not.toContain("<label");
     });
 
+    it("draws its label in the weight and colour it is given", () => {
+        const markup = render({ labelFontWeight: "bold", labelTextColor: "white" });
+
+        expect(markup).toContain("fw-bold");
+        expect(markup).toContain("f-field-control__label--white");
+    });
+
+    it("fills its box with the colour it is given", () => {
+        expect(render({ background: "white" })).toContain("f-field-control--white");
+    });
+
     it("closes the box when told to, on top of whatever the field itself says", () => {
         expect(render({ disabled: true })).toContain("disabled=\"\"");
         expect(render()).not.toContain("disabled=\"\"");
