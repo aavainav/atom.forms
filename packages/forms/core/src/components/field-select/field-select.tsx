@@ -23,6 +23,9 @@ const eventListenerOptions = { passive: true, capture: true };
 /** The number of matching options rendered at once when a select does not ask for another; the rest are reached by searching. */
 const defaultMaxVisibleItems = 50;
 
+/** The most options a list shows without a search box; a longer one offers to search. */
+const searchThreshold = 20;
+
 /** Space kept between the menu and the window's edge, in pixels. */
 const menuEdgeGap = 8;
 
@@ -134,7 +137,7 @@ interface IFFieldSelectProps {
     readonly parentValue?: string;
     /** A hint shown while nothing is selected, e.g. "Select a make first"; defaults to none. */
     readonly placeholder?: string;
-    /** Shows a search box to filter options by value/description; defaults to false. Recommended for long option lists. */
+    /** Offers a search box, filtering by value and description, once the list holds more than 20 options; defaults to false. */
     readonly searchable?: boolean;
     /** Keeps showing the placeholder while disabled -- for a field disabled because another field's value is missing, not because the form is read-only; defaults to false. */
     readonly showPlaceholderWhenDisabled?: boolean;
@@ -268,12 +271,19 @@ export default function FFieldSelect({
         });
         popperRef.current.update();
 
-        if (searchable) {
-            requestAnimationFrame(() => searchInputRef.current?.focus());
-        }
-
         return destroyPopper;
     }, [isOpen]);
+
+    // a short list is read at a glance; a longer one, or one dictation opened searched for what was said, offers to search
+    const showsSearch = searchable && (loadedOptions.length > searchThreshold || searchTerm !== "");
+
+    // the cursor goes to the search once it shows, which is after a long list loads; not on a phone, where it would
+    // raise the keyboard over the list
+    useEffect(() => {
+        if (isOpen && showsSearch && !isPhone) {
+            requestAnimationFrame(() => searchInputRef.current?.focus());
+        }
+    }, [isOpen, isPhone, showsSearch]);
 
     // follows the window across the phone breakpoint; a menu opened on one side is not redrawn for the other
     useEffect(() => {
@@ -401,7 +411,7 @@ export default function FFieldSelect({
                     <button type="button" className="btn-close" aria-label="Close" onClick={dismissMenu} />
                 </div>
             )}
-            {searchable && (
+            {showsSearch && (
                 <div className="f-field-select__search">
                     <FFieldControl margin={10}>
                         <FFieldInput

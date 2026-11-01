@@ -762,7 +762,9 @@ it. On a desktop popper hangs it off its box: its own `flip` is off, and `fitToR
 room and holds it to that room (`getMenuRoom` in `menu-room.ts`, never under 8rem), the list scrolling inside. Under
 576px (a `matchMedia` it follows as the window changes) it is a full-screen sheet instead, headed by `menuTitle` (`FSelectField` passes its label)
 and an X, with no popper and no focus in the search, which would raise the keyboard over the list. Escape and the X
-close it and hand focus back to the box; crossing the breakpoint closes it. jsdom has no `matchMedia`, so
+close it and hand focus back to the box; crossing the breakpoint closes it. A `searchable` select offers its search box
+only once the list holds more than 20 options (`searchThreshold`), or when dictation opened it searched for what was
+said; a shorter list is read at a glance. `FSelectField` is `searchable` by default. jsdom has no `matchMedia`, so
 `@common/testing`'s setup answers every query unmatched, and a phone test stubs `fakeMediaQueryList(query, true)`.
 
 ## Recipes

@@ -36,6 +36,12 @@ const bravo: IOptionValue = { value: "B", description: "Bravo" };
 const charlie: IOptionValue = { value: "C", description: "Charlie" };
 const options = [alpha, bravo, charlie];
 
+/** Enough to make a list long, holding nothing the searches below look for. */
+const fillers: Array<IOptionValue> = Array.from({ length: 20 }, (_, index) => ({ value: `F${index}`, description: `Filler ${index}` }));
+
+/** A list long enough to offer a search box. */
+const longOptions = [...options, ...fillers];
+
 function mount(props: Partial<Props> = {}) {
     const select = (next: Partial<Props>) => createElement(FFieldSelect, { options, ...next });
     const mounted = mountElement(select(props));
@@ -202,10 +208,10 @@ describe("FFieldSelect", () => {
         });
 
         it("stays open when something inside it is clicked", async () => {
-            const select = mount({ searchable: true });
+            const select = mount();
             await open(select);
 
-            act(() => select.menu().querySelector<HTMLElement>(".f-field-select__search")!.click());
+            act(() => select.menu().querySelector<HTMLElement>(".f-field-select__options")!.click());
 
             expect(select.menu().classList.contains("show")).toBe(true);
         });
@@ -412,15 +418,26 @@ describe("FFieldSelect", () => {
     describe("searching", () => {
         const searchBox = (select: ReturnType<typeof mount>): HTMLInputElement => select.menu().querySelector<HTMLInputElement>(".f-field-select__search input")!;
 
-        it("offers no search box unless asked to", async () => {
-            const select = mount();
+        it("offers no search box unless asked to, however long the list", async () => {
+            const select = mount({ options: longOptions });
             await open(select);
 
             expect(select.menu().querySelector(".f-field-select__search")).toBeNull();
         });
 
+        /** Twenty options or fewer are read at a glance. */
+        it("offers none on a short list, and one once the list holds more than twenty", async () => {
+            const short = mount({ options: [...options, ...fillers.slice(0, 17)], searchable: true });
+            await open(short);
+            expect(short.menu().querySelector(".f-field-select__search")).toBeNull();
+
+            const long = mount({ options: longOptions, searchable: true });
+            await open(long);
+            expect(long.menu().querySelector(".f-field-select__search")).not.toBeNull();
+        });
+
         it("narrows the options to those whose value or description hold what was typed, in any case", async () => {
-            const select = mount({ searchable: true });
+            const select = mount({ options: longOptions, searchable: true });
             await open(select);
 
             type(searchBox(select), "brav");
@@ -431,7 +448,7 @@ describe("FFieldSelect", () => {
         });
 
         it("says so when nothing matches", async () => {
-            const select = mount({ searchable: true });
+            const select = mount({ options: longOptions, searchable: true });
             await open(select);
 
             type(searchBox(select), "zzz");
@@ -440,29 +457,29 @@ describe("FFieldSelect", () => {
         });
 
         it("starts again from the whole list when the menu is closed by clicking away and opened again", async () => {
-            const select = mount({ searchable: true });
+            const select = mount({ options: longOptions, searchable: true });
             await open(select);
             type(searchBox(select), "brav");
 
             act(() => document.body.click());
             act(() => select.toggle().click());
 
-            expect(select.optionTexts()).toHaveLength(3);
+            expect(select.optionTexts()).toHaveLength(longOptions.length);
         });
 
         it("starts again from the whole list after an option is chosen", async () => {
-            const select = mount({ searchable: true });
+            const select = mount({ options: longOptions, searchable: true });
             await open(select);
             type(searchBox(select), "brav");
 
             act(() => select.optionLink("B - Bravo").click());
             act(() => select.toggle().click());
 
-            expect(select.optionTexts()).toHaveLength(3);
+            expect(select.optionTexts()).toHaveLength(longOptions.length);
         });
 
         it("puts the cursor in the search box when the menu opens", async () => {
-            const select = mount({ id: "make", searchable: true });
+            const select = mount({ id: "make", options: longOptions, searchable: true });
             await open(select);
 
             await waitFor(() => document.activeElement === searchBox(select), "The search box never took the cursor.");
@@ -496,7 +513,7 @@ describe("FFieldSelect", () => {
         });
 
         it("takes the cursor itself rather than into its search, which would raise the keyboard over the list", async () => {
-            const select = mount({ searchable: true });
+            const select = mount({ options: longOptions, searchable: true });
             await open(select);
 
             expect(document.activeElement).toBe(select.menu());
@@ -504,14 +521,15 @@ describe("FFieldSelect", () => {
     });
 
     describe("a long list", () => {
-        const many = Array.from({ length: 5 }, (_, index) => ({ value: `V${index}`, description: `Value ${index}` }));
+        // long enough to offer a search box
+        const many = Array.from({ length: 25 }, (_, index) => ({ value: `V${index}`, description: `Value ${index}` }));
 
         it("shows only as many options as it is allowed to, and says how many there are", async () => {
             const select = mount({ maxVisibleItems: 2, options: many });
             await open(select);
 
             expect(select.optionTexts()).toEqual(["V0 - Value 0", "V1 - Value 1"]);
-            expect(select.menu().textContent).toContain("Showing 2 of 5");
+            expect(select.menu().textContent).toContain("Showing 2 of 25");
         });
 
         it("says nothing of the rest when all of them show", async () => {
@@ -528,7 +546,7 @@ describe("FFieldSelect", () => {
             type(select.menu().querySelector<HTMLInputElement>(".f-field-select__search input")!, "value");
 
             expect(select.optionTexts()).toHaveLength(2);
-            expect(select.menu().textContent).toContain("Showing 2 of 5");
+            expect(select.menu().textContent).toContain("Showing 2 of 25");
         });
     });
 
@@ -567,6 +585,7 @@ describe("FFieldSelect", () => {
             expect(onChange).toHaveBeenLastCalledWith(weather[0]);
         });
 
+        /** The search box shows what was said, however short the list. */
         it("opens its list searched for what was said, when no one option is meant", async () => {
             const onChange = vi.fn();
             const select = mount({ id: "weather", options: weather, searchable: true, onChange });

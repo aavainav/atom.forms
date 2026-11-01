@@ -34,7 +34,7 @@ interface IFSelectFieldProps {
     readonly parentValue?: string;
     /** Text shown while nothing is chosen. */
     readonly placeholder?: string;
-    /** Whether the list can be searched by typing; defaults to true. */
+    /** Whether a long list, of more than 20 options, offers a search box; defaults to true. */
     readonly searchable?: boolean;
     /** Whether the placeholder still shows while the box is disabled. */
     readonly showPlaceholderWhenDisabled?: boolean;

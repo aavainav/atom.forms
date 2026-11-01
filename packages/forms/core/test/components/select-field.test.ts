@@ -75,9 +75,13 @@ describe("FSelectField", () => {
         expect(render({ field: closed, placeholder: "Select a make first", showPlaceholderWhenDisabled: true })).toContain("Select a make first");
     });
 
-    it("offers a search box by default, and none when told not to", async () => {
-        expect((await openMenu()).querySelector(".f-field-select__search")).not.toBeNull();
-        expect((await openMenu({ searchable: false })).querySelector(".f-field-select__search")).toBeNull();
+    it("offers a search box on a long list by default, and none when told not to", async () => {
+        // more than the twenty a list shows without one
+        const loadLong = async () => Array.from({ length: 25 }, (_, index) => ({ value: `${index}`, description: `Option ${index}` }));
+
+        expect((await openMenu({ load: loadLong })).querySelector(".f-field-select__search")).not.toBeNull();
+        expect((await openMenu({ load: loadLong, searchable: false })).querySelector(".f-field-select__search")).toBeNull();
+        expect((await openMenu()).querySelector(".f-field-select__search")).toBeNull();
     });
 
     it("heads its menu on a phone with its label", async () => {
