@@ -130,14 +130,20 @@ components only, so every box and legend can be laid out as its own spot on the 
 
 Unlike the S438, `TR310FormModel`'s setters **return `this`** and thread the change back through the page
 collection (`setCollisionValue`), so `initialize()` can chain
-`setDateOfCrash().setTimeOfCrash().setCrashNumber().addRuleCollection(...)`. This is the correct shape for an
+`setDateOfCrash().setTimeOfCrash().setCrashNumber().setVersion().addRuleCollection(...)`. This is the correct shape for an
 immutable model.
 
 - `setDateOfCrash` stamps `YYYY-MM-DD` (`formatIsoDate`, from `@forms/core`) and **disables** the box. The order
   matters: `DateRangeFieldRule` parses only it and `MM/DD/YYYY`, and an unparseable value silently skips date validation.
 - `setTimeOfCrash` stamps military `HHmm` (`formatMilitaryTime`) but leaves it editable, matching the time rule.
-- `setCrashNumber` **returns the form unchanged** — the SCDPS report number is assigned by the state and arrives
-  with the host's data.
+- `setCrashNumber` **returns the form unchanged** — the SCDPS Crash Report Number is the host's to deal:
+  `headerCrashReportNumber` is `numberedBy: "host"`, so a new report asks for it through the data manager's
+  `assignNumber`, once, for the collision page. `getReportNumber()` answers it, which the status bar shows.
+- `setVersion` stamps Ver **1**, as every new report starts. A saved record brings its own; the host raises it once the
+  report has been exported to the state, so the form never counts saves (a save advances the revision, drafts too,
+  and any Ver but 1 reads as an amendment to the rules). How a version past 1 comes about is still to be settled.
+
+The collision header's boxes for these, and its Page #, Of and # of Units, are drawn closed.
 
 ## `personHeaderPersonId` / `unitHeaderUnitId` — a hidden id that survives a save
 
@@ -172,6 +178,12 @@ holding only it is filled and numbered, and the numbering never blanks it. Every
 additional passenger's -- and core's `getIsFilled` and `SectionFilledCondition` both leave flagged fields out, so the
 numbering and the rules always agree on whether a row holds anyone.
 Deleting a pair closes the gap.
+
+**The headers are filled by `numberPages` too.** The collision page is always page 1, so its Page # is 1 and its Of is
+every page in the report (4 for a new one, 2 more for each pair), and its # of Units is the number of unit pages: each
+person's unit, pedestrians included, and any unit linked to no one. The person, unit and narrative headers each repeat
+the collision header's crash report number, copied there (`numberedBy: "form"`, closed), so the host deals one number
+per report rather than one per page.
 
 ## `getCrashData()` vs `ITR310Data`
 

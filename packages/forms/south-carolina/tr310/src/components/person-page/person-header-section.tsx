@@ -57,7 +57,7 @@ export const PersonHeaderSection = memo(function PersonHeaderSection({ binding }
                         </FFormStackPanel>
                     </FBorder>
 
-                    <FTextField field={section.getCrashReportNumber()} width={260} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
+                    <FTextField field={section.getCrashReportNumber()} width={260} borderEdges={["top", "left", "right"]} disabled onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
                 </FFormStackPanel>
             </FFormStackPanel>
         </FSection>

@@ -87,6 +87,7 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
             .setDateOfCrash()
             .setTimeOfCrash()
             .setCrashNumber()
+            .setVersion()
             .addRuleCollection(this.schema.ruleCollection)
             .numberPages();
     }
@@ -153,6 +154,11 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
         return this.getPersonPageCollection().getPages<PersonPageModel>();
     }
 
+    /** The report's number, from its collision header. */
+    public getReportNumber(): string | undefined {
+        return text(this.getCollisionPage().getHeaderSection().getCrashReportNumber()) || undefined;
+    }
+
     /** Retrieves the collection of unit pages for the form. */
     public getUnitPageCollection(): PageCollection {
         return this.get<PageCollection>(this.unitPage);
@@ -166,8 +172,11 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
     /**
      * Numbers the people and units from where they sit. Each person page takes the next person number, then its filled passenger rows do,
      * with the unit of that page's pair; a unit takes its pair's place, units linked to no one come after, and the additional passengers come last.
+     * The collision header counts the pages and units, and every other header shows its crash report number.
      */
     public numberPages(): this {
+        // the host deals the collision header's number once; every other page's header shows it
+        const crashNumber = text(this.getCollisionPage().getHeaderSection().getCrashReportNumber());
         const units = this.getUnitPages();
         const unitNumbers = new Map<string, string>();
         let person = 0;
@@ -183,7 +192,8 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
 
             const unitNumber = unit ? unitNumbers.get(unit.id!)! : "";
             const header = page.getPersonHeaderSection();
-            const numbered = this.setSection(page, page.personHeaderSection, this.setText(this.setText(header, header.personNumber, String(++person)), header.unitNumber, unitNumber));
+            const numberedHeader = this.setText(this.setText(this.setText(header, header.personNumber, String(++person)), header.unitNumber, unitNumber), header.crashReportNumber, crashNumber);
+            const numbered = this.setSection(page, page.personHeaderSection, numberedHeader);
 
             return this.setSection(numbered, numbered.passengersSection, this.numberRows(numbered.getPassengersSection(), row => {
                 person++;
@@ -195,17 +205,26 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
 
         const numberedUnits = units.map(unit => {
             const header = unit.getUnitHeaderSection();
-            return this.setSection(unit, unit.unitHeaderSection, this.setText(header, header.unitNumber, unitNumbers.get(unit.id!)!));
+            return this.setSection(unit, unit.unitHeaderSection, this.setText(this.setText(header, header.unitNumber, unitNumbers.get(unit.id!)!), header.crashReportNumber, crashNumber));
         });
 
-        // the overflow rows' unit can't be told from where they sit, so the officer types it
         const narrative = this.getNarrativePage();
-        const numberedNarrative = this.setSection(narrative, narrative.additionalPassengersSection, this.numberRows(narrative.getAdditionalPassengersSection(), row => {
+        const narrativeHeader = narrative.getNarrativeHeaderSection();
+        const headedNarrative = this.setSection(narrative, narrative.narrativeHeaderSection, this.setText(narrativeHeader, narrativeHeader.crashReportNumber, crashNumber));
+
+        // the overflow rows' unit can't be told from where they sit, so the officer types it
+        const numberedNarrative = this.setSection(headedNarrative, headedNarrative.additionalPassengersSection, this.numberRows(headedNarrative.getAdditionalPassengersSection(), row => {
             person++;
             return this.setText(row, row.personNumber, String(person));
         }));
 
-        return this.replacePages(this.personPage, persons)
+        // the collision page is always the first page; it counts every page, and the units
+        const collision = this.getCollisionPage();
+        const header = collision.getHeaderSection();
+        const counted = this.setNumber(this.setText(this.setText(header, header.pageNumber, "1"), header.pageCount, String(this.getPages().length)), header.unitCount, numberedUnits.length);
+
+        return this.replacePages(this.collisionPage, [this.setSection(collision, collision.headerSection, counted)])
+            .replacePages(this.personPage, persons)
             .replacePages(this.unitPage, numberedUnits)
             .replacePages(this.narrativePage, [numberedNarrative]);
     }
@@ -223,6 +242,15 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
     /** Returns a form with the current time stamped on the collision; unlike the date, the officer may correct it. */
     public setTimeOfCrash(): this {
         return this.setCollisionValue(this.schema.collisionFields.collisionTime, formatMilitaryTime(new Date()), true);
+    }
+
+    /** Returns a form at version 1, as every new report starts; a saved record brings its own, which the host raises once it is exported to the state. */
+    public setVersion(): this {
+        const collection = this.getCollisionPageCollection();
+        const page = collection.getFirstPage<CollisionPageModel>();
+        const header = page.getHeaderSection();
+
+        return this.set(this.collisionPage, collection.replace(0, page.set(page.headerSection, this.setText(header, header.version, "1"))));
     }
 
     /** Builds the common contract's unit from a unit page, taking the driver from the person page recording that unit. */
@@ -299,6 +327,12 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
         const field = section.get<StringFieldModel>(definition).setValue(value).setIsEnabled(isEnabled);
 
         return this.set(this.collisionPage, collection.replace(0, page.set(page.collisionSection, section.set(definition, field))));
+    }
+
+    /** Sets a number field, leaving the section as it was when it already holds the value. */
+    private setNumber<TSection extends SectionModel>(section: TSection, fieldDefinition: FieldDefinition<NumberFieldModel>, value: number): TSection {
+        const field = section.get<NumberFieldModel>(fieldDefinition);
+        return field.getValue() === value ? section : section.set(fieldDefinition, field.setValue(value));
     }
 
     /** Sets a page's section, leaving the page as it was when it already holds that one. */

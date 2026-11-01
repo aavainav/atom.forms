@@ -208,5 +208,67 @@ describe("TR310FormModel", () => {
 
             expect(form.numberPages()).toBe(form);
         });
+
+        /** The collision header's Page #, Of and # of Units. */
+        const counts = (form: TR310FormModel) => {
+            const header = form.getCollisionPage().getHeaderSection();
+            return [header.getPageNumber().getValue(), header.getPageCount().getValue(), header.getUnitCount().getValue()];
+        };
+
+        /** The crash report number each person, unit and narrative header shows. */
+        const copies = (form: TR310FormModel) => [
+            ...form.getPersonPages().map(page => page.getPersonHeaderSection().getCrashReportNumber().getValue()),
+            ...form.getUnitPages().map(page => page.getUnitHeaderSection().getCrashReportNumber().getValue()),
+            form.getNarrativePage().getNarrativeHeaderSection().getCrashReportNumber().getValue()
+        ];
+
+        /** The collision page, a person and their unit, and the narrative. */
+        it("counts a new report as page 1 of 4, with one unit", async () => {
+            expect(counts(await createForm())).toEqual(["1", "4", 1]);
+        });
+
+        it("counts the pages and units again as a pair is added and removed", async () => {
+            const { controller } = await load();
+            await controller.addPage(controller.form.personPage);
+
+            expect(counts(controller.form)).toEqual(["1", "6", 2]);
+
+            await controller.removePage(controller.form.personPage, controller.form.getPersonPages()[1].id!);
+
+            expect(counts(controller.form)).toEqual(["1", "4", 1]);
+        });
+
+        /** The host deals the number once, onto the collision page. */
+        it("shows the collision header's crash report number on every other page's header", async () => {
+            const form = await populate({ headerCrashReportNumber: "2026-0004-001947", persons: [{}, {}], units: [{}, {}] });
+
+            expect(copies(form)).toEqual(Array(5).fill("2026-0004-001947"));
+        });
+
+        it("writes over counts and copies a record or preset brings", async () => {
+            const form = await populate({ headerPageCount: "9", headerPageNumber: "3", headerUnitCount: 7, persons: [{ personHeaderCrashReportNumber: "elsewhere" }] });
+
+            expect(counts(form)).toEqual(["1", "4", 1]);
+            expect(copies(form)).toEqual(["", "", ""]);
+        });
+    });
+
+    describe("its header", () => {
+        it("starts a new report at version 1, and keeps the version a record brings", async () => {
+            const form = await createForm();
+            const exported = await form.populate({ data: { ...form.extractData(), headerVersion: "2" } });
+
+            expect(form.getCollisionPage().getHeaderSection().getVersion().getValue()).toBe("1");
+            expect(exported.getCollisionPage().getHeaderSection().getVersion().getValue()).toBe("2");
+        });
+
+        /** The status bar shows it. */
+        it("answers its crash report number as the report's number, and none while it has none", async () => {
+            const form = await createForm();
+            const numbered = await form.populate({ data: { ...form.extractData(), headerCrashReportNumber: "2026-0004-001947" } });
+
+            expect(form.getReportNumber()).toBeUndefined();
+            expect(numbered.getReportNumber()).toBe("2026-0004-001947");
+        });
     });
 });

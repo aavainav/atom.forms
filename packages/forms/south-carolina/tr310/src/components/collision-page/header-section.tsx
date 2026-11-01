@@ -23,18 +23,19 @@ export const HeaderSection = memo(function HeaderSection({ binding }: IHeaderSec
                     <FBorder background="gray" borderEdges={["top", "left"]} height={20}>
                         <FLabel fontWeight="bold" textAlignment="center">SCDPS/OHS & SCDMV USE</FLabel>
                     </FBorder>
+                    {/* the host deals the number and keeps the version, and the form counts the pages and units, so none is typed */}
                     <FFormStackPanel direction="horizontal">
-                        <FTextField field={section.getCrashReportNumber()} width={220} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
-                        <FTextField field={section.getVersion()} width={60} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.version, value)} />
+                        <FTextField field={section.getCrashReportNumber()} width={220} borderEdges={["top", "left"]} disabled onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
+                        <FTextField field={section.getVersion()} width={60} borderEdges={["top", "left"]} disabled onChange={(value) => binding.setValue(section.version, value)} />
                     </FFormStackPanel>
                 </FFormStackPanel>
 
                 <FFormStackPanel direction="vertical">
                     <FFormStackPanel direction="horizontal">
-                        <FTextField field={section.getPageNumber()} width={60} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.pageNumber, value)} />
-                        <FTextField field={section.getPageCount()} width={60} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.pageCount, value)} />
+                        <FTextField field={section.getPageNumber()} width={60} borderEdges={["top", "left"]} disabled onChange={(value) => binding.setValue(section.pageNumber, value)} />
+                        <FTextField field={section.getPageCount()} width={60} borderEdges={["top", "left"]} disabled onChange={(value) => binding.setValue(section.pageCount, value)} />
                     </FFormStackPanel>
-                    <FTextField field={section.getUnitCount()} height={44} width={120} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.unitCount, value === "" ? null : Number(value))} />
+                    <FTextField field={section.getUnitCount()} height={44} width={120} borderEdges={["top", "left"]} disabled onChange={(value) => binding.setValue(section.unitCount, value === "" ? null : Number(value))} />
                 </FFormStackPanel>
 
                 <FBorder background="gray" borderEdges={["top", "left"]} width={175}>

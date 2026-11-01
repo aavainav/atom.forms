@@ -21,7 +21,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
         headerPageCount: "4",
         headerVersion: "1",
         headerUnitCount: 2,
-        headerCrashReportNumber: "2026-0004-001947",
+        headerCrashReportNumber: "2601947",
         headerOfficerNotified: "07:41",
         headerOfficerArrived: "07:52",
         headerRoadwayCleared: "08:35",
@@ -107,7 +107,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
         collisionOfficerInternalAgency: "2026-001947",
 
         narrativeHeaderInternalAgencyCode: "0004",
-        narrativeHeaderCrashReportNumber: "2026-0004-001947",
+        narrativeHeaderCrashReportNumber: "2601947",
         narrativeText: "Unit 1 was stopped at the signal on Gervais St facing east when Unit 2, travelling east behind it, "
             + "failed to slow for the wet surface and struck Unit 1 in the rear. The passenger of Unit 1 complained of neck pain "
             + "and was transported by EMS. Unit 2 was disabled and towed from the scene.",
@@ -123,7 +123,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
                 personHeaderUnitId: "unit-1",
                 personHeaderUnitNumber: "1",
                 personHeaderPersonType: { value: "1", description: "MV DRIVER" },
-                personHeaderCrashReportNumber: "2026-0004-001947",
+                personHeaderCrashReportNumber: "2601947",
 
                 personFirstName: "James",
                 personMiddleName: "R",
@@ -190,7 +190,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
                 personHeaderUnitId: "unit-2",
                 personHeaderUnitNumber: "2",
                 personHeaderPersonType: { value: "1", description: "MV DRIVER" },
-                personHeaderCrashReportNumber: "2026-0004-001947",
+                personHeaderCrashReportNumber: "2601947",
 
                 personFirstName: "Teresa",
                 personMiddleName: "K",
@@ -240,7 +240,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
                 unitHeaderUnitNumber: "1",
                 unitHeaderUnitId: "unit-1",
                 unitHeaderFr10Number: "FR10-2026-88213",
-                unitHeaderCrashReportNumber: "2026-0004-001947",
+                unitHeaderCrashReportNumber: "2601947",
 
                 vehicleStatus: { value: "1", description: "IN TRANSPORT" },
                 vehiclePlateNumber: "4471KD",
@@ -299,7 +299,7 @@ export const mockTR310Records: Record<string, ITR310Data> = {
                 unitHeaderUnitNumber: "2",
                 unitHeaderUnitId: "unit-2",
                 unitHeaderFr10Number: "FR10-2026-88214",
-                unitHeaderCrashReportNumber: "2026-0004-001947",
+                unitHeaderCrashReportNumber: "2601947",
 
                 vehicleStatus: { value: "1", description: "IN TRANSPORT" },
                 vehiclePlateNumber: "9920BR",

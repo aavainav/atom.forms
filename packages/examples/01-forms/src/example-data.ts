@@ -39,6 +39,8 @@ interface IExampleForm<TData extends object> {
     readonly templates?: ReadonlyArray<IExampleTemplate<TData>>;
     /** What the host works out afresh for every new report, and what of it is locked, laid under the template's own data -- a ticket number dealt from the sequence the host keeps. Typed against the form's own contract, like the presets. */
     readonly assign?: (identity: Required<IFormIdentity>) => { readonly data: Partial<TData>; readonly readOnlyFields?: ReadOnlyFields<TData> };
+    /** How the host writes a number it deals for this form, from its place in the form's sequence; the year and ten digits when not given, as the citations' ticket numbers are. */
+    readonly formatNumber?: (sequence: number) => string;
     /** Tells the report this form holds for `?record=held`, as of the given time: its own id, where it stands, and the history and comments the people who worked on it left. */
     readonly held?: (now: number) => IHeldReport;
 }
@@ -113,6 +115,8 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
         identity: { name: "SC TR-310 - Traffic Collision Report", version: "1.0" },
         type: "crash",
         records: mockTR310Records,
+        // SCDPS numbers a crash report by the year's last two digits and five more: 2600001
+        formatNumber: sequence => `${String(new Date().getFullYear()).slice(-2)}${String(sequence).padStart(5, "0")}`,
         // no default of its own; these two are built wholly from presets, to show a template needing no data beside them
         presets: [
             {
@@ -309,7 +313,7 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
             return { data: stamp(form, form.records[scenario] ?? form.records.full) };
         },
         // deals the next number from the sequence kept for the form, for each box it numbers: a new report's first charge, and each one added
-        assignNumber: async identity => nextTicketNumber(identity),
+        assignNumber: async identity => nextTicketNumber(identity, form.formatNumber),
         // a real host voids or returns it as its rules say; the sandbox only says so
         releaseNumber: async (identity, number, page) => console.info(`${identity.name}: number ${number} released from ${page.page} ${page.pageOrdinal + 1}`),
         // the presets are the host's own and the officer's, the officer's first; the officer's are kept apart from the record, so a reset does not lose them
@@ -434,13 +438,18 @@ function merge<T extends Record<string, unknown>>(base: T, next: T): T {
     return merged as T;
 }
 
-/** Deals the next ticket number in the sequence the host keeps for the given form: the year, then a count of ten digits, as the mock records carry. */
-function nextTicketNumber(identity: IFormIdentity): string {
+/** A citation's ticket number: the year, then a count of ten digits, as the mock records carry. */
+function formatTicketNumber(sequence: number): string {
+    return `${new Date().getFullYear()}${String(sequence).padStart(10, "0")}`;
+}
+
+/** Deals the next number in the sequence the host keeps for the given form, written as the form's own format says. */
+function nextTicketNumber(identity: IFormIdentity, format: (sequence: number) => string = formatTicketNumber): string {
     const next = Number(sessionStorage.getItem(getTicketKey(identity)) ?? 0) + 1;
 
     sessionStorage.setItem(getTicketKey(identity), String(next));
 
-    return `${new Date().getFullYear()}${String(next).padStart(10, "0")}`;
+    return format(next);
 }
 
 /** Puts together what a new report starts with: what the host assigns it, and over that the presets the template names, in order, and then its own data on top. Nothing when there is neither, so the form starts as it makes itself. */

@@ -505,11 +505,11 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
 
     readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.collisionPage, HeaderSectionModel);
     readonly headerFields = defineFields(this.headerSection, {
-        headerPageNumber: { label: "Page #", ctor: StringFieldModel },
-        headerPageCount: { label: "Of", ctor: StringFieldModel },
+        headerPageNumber: { label: "Page #", ctor: StringFieldModel, numberedBy: "form" },
+        headerPageCount: { label: "Of", ctor: StringFieldModel, numberedBy: "form" },
         headerVersion: { label: "Ver", ctor: StringFieldModel },
-        headerUnitCount: { label: "# of Units", ctor: NumberFieldModel },
-        headerCrashReportNumber: { label: "SCDPS Crash Report Number", ctor: StringFieldModel },
+        headerUnitCount: { label: "# of Units", ctor: NumberFieldModel, numberedBy: "form" },
+        headerCrashReportNumber: { label: "SCDPS Crash Report Number", ctor: StringFieldModel, numberedBy: "host" },
         headerAmended: { label: "Amended", ctor: StringFieldModel },
         headerCorrected: { label: "Corrected", ctor: StringFieldModel },
         headerOfficerNotified: { label: "Officer Notified", ctor: StringFieldModel },
@@ -644,7 +644,8 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
         personHeaderPersonNumber: { label: "Person #", ctor: StringFieldModel, numberedBy: "form" },
         personHeaderUnitNumber: { label: "Unit #", ctor: StringFieldModel, numberedBy: "form" },
         personHeaderPersonType: { label: "Person Type", ctor: OptionFieldModel },
-        personHeaderCrashReportNumber: { label: "SCDPS Crash Report Number", ctor: StringFieldModel },
+        // the collision header's, copied
+        personHeaderCrashReportNumber: { label: "SCDPS Crash Report Number", ctor: StringFieldModel, numberedBy: "form" },
         // stamped once in PersonPageModel.initialize() so a person keeps the same id across every save
         personHeaderPersonId: { label: "Person Id", ctor: HiddenFieldModel },
         // the unit this person belongs to: that unit page's own unitHeaderUnitId
@@ -768,7 +769,8 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
     readonly unitHeaderFields = defineFields(this.unitHeaderSection, {
         unitHeaderUnitNumber: { label: "Unit #", ctor: StringFieldModel, numberedBy: "form" },
         unitHeaderFr10Number: { label: "FR-10 #", ctor: StringFieldModel },
-        unitHeaderCrashReportNumber: { label: "SCDPS Crash Report Number", ctor: StringFieldModel },
+        // the collision header's, copied
+        unitHeaderCrashReportNumber: { label: "SCDPS Crash Report Number", ctor: StringFieldModel, numberedBy: "form" },
         // stamped once in UnitPageModel.initialize() so a unit keeps the same id across every save
         unitHeaderUnitId: { label: "Unit Id", ctor: HiddenFieldModel }
     });
@@ -886,7 +888,8 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
     readonly narrativeHeaderSection: SectionDefinition<NarrativeHeaderSectionModel> = DefinitionFactory.section<NarrativeHeaderSectionModel>("narrative-header-section", this.narrativePage, NarrativeHeaderSectionModel);
     readonly narrativeHeaderFields = defineFields(this.narrativeHeaderSection, {
         narrativeHeaderInternalAgencyCode: { label: "Internal Agency Code", ctor: StringFieldModel },
-        narrativeHeaderCrashReportNumber: { label: "SCDPS Crash Report Number", ctor: StringFieldModel }
+        // the collision header's, copied
+        narrativeHeaderCrashReportNumber: { label: "SCDPS Crash Report Number", ctor: StringFieldModel, numberedBy: "form" }
     });
 
     readonly narrativeSection: SectionDefinition<NarrativeSectionModel> = DefinitionFactory.section<NarrativeSectionModel>("narrative-section", this.narrativePage, NarrativeSectionModel);

@@ -38,10 +38,11 @@ describe("UnitHeaderSection", () => {
         expect(getRenderedHiddenFieldIds(container, section)).toEqual([]);
     });
 
-    /** The form numbers its units. */
-    it("shows the Unit # closed to typing", async () => {
+    /** The form numbers its units, and shows the collision header's crash report number. */
+    it("shows the Unit # and crash report number closed to typing", async () => {
         const { section } = await mount();
 
         expect(isClosed(section.getUnitNumber().id)).toBe(true);
+        expect(isClosed(section.getCrashReportNumber().id)).toBe(true);
     });
 });
