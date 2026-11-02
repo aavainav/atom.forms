@@ -572,8 +572,11 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
   straight off it, `FFieldControl` and the raw control wired together underneath) rather than a caller wiring
   `FFieldControl` and `FFieldInput`/`FFieldSelect` by hand. Each takes `showLabel` (default true) so a caller can
   suppress the label for a row inside a table that prints its column labels once, in a header row above it, instead
-  of on every row. `FTextField` and `FSelectField` also take `border` (for a borderless box) and `inputPadding`, and
-  `FTextField` `inputMargin`, which style the control inside the box rather than the box itself. Every one takes
+  of on every row. `FTextField` and `FSelectField` also take `border` (for a borderless box), `inputMargin` and
+  `inputPadding`, which style the control inside the box rather than the box itself. `FTextField` keeps what is typed or
+  dictated in capitals (`textCase`, `"uppercase"` by default, as the coded lists are written; `"none"` keeps it as typed),
+  through `FFieldInput`'s `textCase`, which defaults to none and touches only a text input. A value that arrives another
+  way -- a loaded record, a preset, a drop -- keeps its case. Every one takes
   `labelFontWeight` and `labelTextColor` (from the form's palette; a box on a black band takes white), passed to the
   label, and `FCheckboxField` also `labelPlacement` (`start`, `end` -- the default -- `top` or `bottom`), for a label
   printed before or above its box. Both take

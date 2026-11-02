@@ -2,7 +2,7 @@ import React from "react";
 
 import { IOptionValue } from "../../models/field";
 import { OptionFieldModel } from "../../models/option-field";
-import { IFPadding, FPaddingSize } from "../../utils/spacing";
+import { IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
 
 import { FControlBorderEdges, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
 import { FFieldSelect, FSelectFormat, FSelectTextAlignment } from "../field-select";
@@ -22,6 +22,8 @@ interface IFSelectFieldProps {
     readonly format?: FSelectFormat;
     /** Exact height in pixels. */
     readonly height?: number;
+    /** The margin around the select inside the box. A bare size applies to all four sides. */
+    readonly inputMargin?: FMarginSize | IFMargin;
     /** The padding inside the select. A bare size applies to all four sides. */
     readonly inputPadding?: FPaddingSize | IFPadding;
     /** The label printed above the box; defaults to the field's own label. */
@@ -57,6 +59,7 @@ export default function FSelectField({
     disabled,
     format = "descriptionOnly",
     height,
+    inputMargin,
     inputPadding,
     label,
     labelFontWeight,
@@ -77,6 +80,7 @@ export default function FSelectField({
                 disabled={disabled || !field.getIsEnabled()}
                 format={format}
                 issueSeverity={field.getIssueSeverity()}
+                margin={inputMargin}
                 menuTitle={label ?? field.label}
                 options={load}
                 padding={inputPadding}

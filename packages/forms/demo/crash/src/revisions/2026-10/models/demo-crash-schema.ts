@@ -89,7 +89,7 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
         personHeaderUnitId: { label: "Unit Link", ctor: HiddenFieldModel }
     });
 
-    readonly personSection: SectionDefinition<PersonSectionModel> = DefinitionFactory.section<PersonSectionModel>("person-section", this.personPage, PersonSectionModel, { title: "Person" });
+    readonly personSection: SectionDefinition<PersonSectionModel> = DefinitionFactory.section<PersonSectionModel>("person-section", this.personPage, PersonSectionModel, { dictationName: "person", title: "Person" });
     readonly personFields = defineFields(this.personSection, {
         personFirstName: { label: "First Name", ctor: StringFieldModel },
         personLastName: { label: "Last Name", ctor: StringFieldModel },

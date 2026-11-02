@@ -70,6 +70,24 @@ defineFields(ownerSection, {
     ownerSex: { label: "Sex", ctor: OptionFieldModel }
 });
 
+/** A page saying "Name" for a driver and on each of three passenger rows, the rows named for dictation. */
+class RowsTestForm extends FormModel<any> { }
+class RowsTestPage extends PageModel { }
+class RowsDriverSection extends SectionModel { }
+class RowsPassengerSection extends SectionModel { }
+
+const rowsTestForm = DefinitionFactory.form("rows-test", RowsTestForm, {});
+const rowsTestPage = DefinitionFactory.page("rows", rowsTestForm, RowsTestPage);
+const rowsDriverSection = DefinitionFactory.section("driver", rowsTestPage, RowsDriverSection);
+const passengersSection = DefinitionFactory.sectionCollection("passengers", rowsTestPage, RowsPassengerSection, 3, { dictationName: "passenger" });
+
+defineFields(rowsDriverSection, {
+    driverName: { label: "Name", ctor: StringFieldModel }
+});
+defineFields(passengersSection, {
+    passengerName: { label: "Name", ctor: StringFieldModel }
+});
+
 /** Where a field sits, for finding it by its label. */
 interface IFieldWhere {
     /** Which page, counting from zero; the first by default. */
@@ -641,5 +659,59 @@ describe("names for dictation", () => {
             { label: "Plate #", names: ["plate", "tag", "driver plate #", "driver plate", "driver tag"] },
             { label: "Yes", names: ["cdl yes", "driver cdl yes"] }
         ]);
+    });
+});
+
+describe("rows by number", () => {
+    /** The rows form, every field mounted as a box that records what it was sent, its page showing. */
+    async function rows() {
+        const report = await setup(await new RowsTestForm().initialize());
+        const said = new Map<string, string | undefined>();
+        const placements = report.manager.getFormController().locator.placements;
+
+        report.fieldIds.forEach(fieldId => addBox(fieldId, text => {
+            said.set(fieldId, text);
+            return true;
+        }));
+        report.manager.getController<INavigationController>(INavigationController).setActivePage(report.manager.getFormController().form.getPages()[0].id);
+        report.dictation.listen();
+
+        /** The id of a passenger row's Name, counting rows from zero. */
+        const passenger = (row: number) => report.fieldIds.find(fieldId => placements.get(fieldId)!.definition.getSectionDefinition() === passengersSection && placements.get(fieldId)!.sectionOrdinal === row)!;
+
+        return { ...report, passenger, said };
+    }
+
+    it("reaches a row by its number, whichever row it is in", async () => {
+        const { fake, passenger, said } = await rows();
+
+        await fake.hear("passenger 3 name Lee");
+        expect(said.get(passenger(2))).toBe("Lee");
+
+        await fake.hear("passenger 1 name Kim");
+        expect(said.get(passenger(0))).toBe("Kim");
+    });
+
+    it("reads a row's number said as a word", async () => {
+        const { fake, passenger, said } = await rows();
+
+        await fake.hear("passenger two name Ray");
+
+        expect(said.get(passenger(1))).toBe("Ray");
+    });
+
+    /** Number words are read as digits only to find the box. */
+    it("sends a value's number words as they were heard", async () => {
+        const { fake, passenger, said } = await rows();
+
+        await fake.hear("passenger 2 name Room Four");
+
+        expect(said.get(passenger(1))).toBe("Room Four");
+    });
+
+    it("names a list's boxes for the help with # for the row", async () => {
+        const { dictation } = await rows();
+
+        expect(dictation.getDictationNames()).toEqual([{ label: "Name", names: ["passenger name", "passenger # name"] }]);
     });
 });

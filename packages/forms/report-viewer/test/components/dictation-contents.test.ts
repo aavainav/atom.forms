@@ -29,10 +29,10 @@ describe("DictationContents", () => {
         }
     });
 
-    it("shows how to fill boxes by name, tick a checkbox, erase and change page", () => {
+    it("shows how to fill boxes by name, tick a checkbox, erase, reach a row and change page", () => {
         const { text } = mount();
 
-        for (const phrase of ["plate 4471 KD", "seat belt", "plate erase", "page two"]) {
+        for (const phrase of ["plate 4471 KD", "seat belt", "plate erase", "passenger 2 first name", "page two"]) {
             expect(text()).toContain(phrase);
         }
     });

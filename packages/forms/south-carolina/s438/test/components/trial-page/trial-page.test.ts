@@ -46,12 +46,13 @@ describe("TrialPage", () => {
         sections.forEach(definition => getFieldIds(page.get(definition), definition).forEach(id => expect(() => getInput(id)).not.toThrow()));
     });
 
+    /** In capitals, as every text box keeps what is typed. */
     it("writes what is typed onto the trial page", async () => {
         const { controller, page } = await mountPage();
 
         type(getInput(page.getViolatorSection().getFirstName().id), "Casey");
 
-        expect(controller.form.getTrialPageCollection().getFirstPage<TrialPageModel>().getViolatorSection().getFirstName().getValue()).toBe("Casey");
+        expect(controller.form.getTrialPageCollection().getFirstPage<TrialPageModel>().getViolatorSection().getFirstName().getValue()).toBe("CASEY");
     });
 
     it("shares everything but the charge with the trial pages added after it, as the front pages do", async () => {
@@ -62,8 +63,8 @@ describe("TrialPage", () => {
         type(getInput(page.getViolationSection().getDescription().id), "Speeding");
 
         const [first, second] = controller.form.getTrialPageCollection().getPages<TrialPageModel>();
-        expect(second.getViolatorSection().getFirstName().getValue()).toBe("Casey");
-        expect(first.getViolationSection().getDescription().getValue()).toBe("Speeding");
+        expect(second.getViolatorSection().getFirstName().getValue()).toBe("CASEY");
+        expect(first.getViolationSection().getDescription().getValue()).toBe("SPEEDING");
         expect(second.getViolationSection().getDescription().getValue()).toBe("");
     });
 
@@ -91,8 +92,8 @@ describe("TrialPage", () => {
             type(input, "Casey");
             await dropPerson(input, "Dana", "Price");
 
-            expect(confirm).toHaveBeenCalledWith({ current: "Casey", next: "Dana Price", type: "person" });
-            expect(firstName(controller)).toBe("Casey");
+            expect(confirm).toHaveBeenCalledWith({ current: "CASEY", next: "Dana Price", type: "person" });
+            expect(firstName(controller)).toBe("CASEY");
         });
 
         it("replaces the violator once told to", async () => {

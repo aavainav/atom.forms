@@ -32,6 +32,7 @@ describe("PrimaryReasonSection", () => {
         await mounted.enter(other);
         await mounted.type(otherSpecify, "Welfare check");
 
-        expect(mounted.value(otherSpecify)).toBe("Welfare check");
+        // in capitals, as every text box keeps what is typed
+        expect(mounted.value(otherSpecify)).toBe("WELFARE CHECK");
     });
 });

@@ -5,7 +5,7 @@ import { FieldModel, TValueType } from "../../models/field";
 import { IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
 
 import { FControlBackground, FControlBorderEdges, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
-import { IInputMask, FFieldInput, FInputTextAlignment, FInputType } from "../field-input";
+import { IInputMask, FFieldInput, FInputTextAlignment, FInputTextCase, FInputType } from "../field-input";
 import { createMaskFormatter, getMaskSymbols } from "../field-input/mask-formatter";
 
 interface IFTextFieldProps {
@@ -41,6 +41,8 @@ interface IFTextFieldProps {
     readonly showLabel?: boolean;
     /** Where the value sits across the box; defaults to start. */
     readonly textAlignment?: FInputTextAlignment;
+    /** Turns what is typed or dictated into capitals, so the record holds it that way; defaults to uppercase. */
+    readonly textCase?: FInputTextCase;
     /** The input type; defaults to text. */
     readonly type?: FInputType;
     /** Exact width in pixels. */
@@ -50,7 +52,7 @@ interface IFTextFieldProps {
 }
 
 /** A write-in text box bound directly to a field model -- its label, enabled state, error state and value are all read straight off it. */
-export default function FTextField({ field, background, border, borderEdges, disabled, height, inputMargin, inputPadding, label, labelFontWeight, labelLayout, labelTextColor, mask, maxlength, showLabel = true, textAlignment, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
+export default function FTextField({ field, background, border, borderEdges, disabled, height, inputMargin, inputPadding, label, labelFontWeight, labelLayout, labelTextColor, mask, maxlength, showLabel = true, textAlignment, textCase = "uppercase", type, width, onChange }: IFTextFieldProps): React.JSX.Element {
     const formatter = useMemo(() => mask && createMaskFormatter(mask), [mask]);
 
     return (
@@ -67,6 +69,7 @@ export default function FTextField({ field, background, border, borderEdges, dis
                 padding={inputPadding}
                 symbols={mask && getMaskSymbols(mask)}
                 textAlignment={textAlignment}
+                textCase={textCase}
                 value={field.getValue()}
                 onChange={onChange}
             />

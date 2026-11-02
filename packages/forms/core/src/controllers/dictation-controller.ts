@@ -6,6 +6,7 @@ import { IFormController } from "./form-controller";
 import { INavigationController } from "./navigation-controller";
 
 import { IFieldPlacement } from "../models/field-locator";
+import { SectionCollectionDefinition } from "../models/section-collection-definition";
 
 /** Names the dictation controller. */
 export const IDictationController = createController<IDictationController>("dictation");
@@ -140,11 +141,11 @@ const commands: ReadonlyArray<IDictationCommandEntry> = [
     { command: "stop", phrase: "stop listening", description: "Stop dictating" }
 ];
 
-/** Numbers as a browser may write them out, for "page two". */
-const numberWords: Readonly<Record<string, number>> = {
-    one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
-    eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20
-};
+/** Numbers as a browser may write them out, read as their digits: "page two", "passenger two". */
+const numberWords: ReadonlyMap<string, number> = new Map([
+    ["one", 1], ["two", 2], ["three", 3], ["four", 4], ["five", 5], ["six", 6], ["seven", 7], ["eight", 8], ["nine", 9], ["ten", 10],
+    ["eleven", 11], ["twelve", 12], ["thirteen", 13], ["fourteen", 14], ["fifteen", 15], ["sixteen", 16], ["seventeen", 17], ["eighteen", 18], ["nineteen", 19], ["twenty", 20]
+]);
 
 /** What the dictation controller holds. */
 interface IDictationControllerState {
@@ -217,16 +218,17 @@ export class DictationController extends Controller<IDictationControllerState> i
         const names = new Map<string, IDictationName>();
 
         for (const fieldId of pageId ? locator.getFieldIds(pageId) : []) {
-            const definition = locator.placements.get(fieldId)?.definition;
+            const placement = locator.placements.get(fieldId);
 
-            if (!definition?.label) {
+            if (!placement?.definition.label) {
                 continue;
             }
 
-            // each named once, though a page may repeat a label in every row; its names gathered from each section it is in
-            const known = names.get(definition.label)?.names ?? [];
-            const spoken = this.namesOf(definition).filter(name => name !== definition.label);
-            names.set(definition.label, { label: definition.label, names: [...new Set([...known, ...spoken])] });
+            const { label } = placement.definition;
+            // each named once, though a page may repeat a label in every row; its names gathered from each section it is in, a row's number as #
+            const known = names.get(label)?.names ?? [];
+            const spoken = this.namesOf(placement, "#").filter(name => name !== label);
+            names.set(label, { label, names: [...new Set([...known, ...spoken])] });
         }
 
         return [...names.values()];
@@ -397,13 +399,22 @@ export class DictationController extends Controller<IDictationControllerState> i
         return a.definition.getSectionDefinition() === b.definition.getSectionDefinition() && a.pageId === b.pageId && a.sectionOrdinal === b.sectionOrdinal;
     }
 
-    /** Every name a field is known by: its label unless turned off, its other names, and each again after its section's name. */
-    private namesOf(definition: IFieldPlacement["definition"]): Array<string> {
+    /**
+     * Every name a field is known by: its label unless turned off, its other names, each again after its section's name, and in a list
+     * of rows after its row's number too; `rowNumber` is the row's number as spoken, or "#" for the help to stand for any row.
+     */
+    private namesOf(placement: IFieldPlacement, rowNumber: string = String(placement.sectionOrdinal + 1)): Array<string> {
+        const { definition } = placement;
         const names = [...(definition.dictationLabel ? [definition.label] : []), ...definition.dictationNames];
-        const sectionName = definition.getSectionDefinition().dictationName;
+        const section = definition.getSectionDefinition();
 
-        // "sex", and "driver sex" where the section has a name
-        return sectionName ? [...names, ...names.map(name => `${sectionName} ${name.toLowerCase()}`)] : names;
+        if (!section.dictationName) {
+            return names;
+        }
+
+        // "sex" and "driver sex"; in a list of rows "passenger 2 sex" too, which reaches its row from anywhere on the page
+        const prefixes = section instanceof SectionCollectionDefinition ? [section.dictationName, `${section.dictationName} ${rowNumber}`] : [section.dictationName];
+        return [...names, ...prefixes.flatMap(prefix => names.map(name => `${prefix} ${name.toLowerCase()}`))];
     }
 
     /** What the status bar calls a field: its label, or its first dictation name when its label is not spoken, as that is what the officer said. */
@@ -438,7 +449,8 @@ export class DictationController extends Controller<IDictationControllerState> i
             return undefined;
         }
 
-        const number = numberWords[words[at + 1]] ?? Number(words[at + 1]);
+        // a number word arrives as its digits
+        const number = Number(words[at + 1]);
         return Number.isInteger(number) && number > 0 ? number : undefined;
     }
 
@@ -540,7 +552,7 @@ export class DictationController extends Controller<IDictationControllerState> i
                 continue;
             }
 
-            for (const name of this.namesOf(placement.definition)) {
+            for (const name of this.namesOf(placement)) {
                 this.offer(byName, target, { fieldId, label: this.spokenLabel(placement.definition), words: this.toWords(name) }, placement);
             }
         }
@@ -574,8 +586,9 @@ export class DictationController extends Controller<IDictationControllerState> i
         return starts.map((start, position) => ({ field: start.field, text: spoken.slice(start.index + start.field.words.length, starts[position + 1]?.index).join(" ") }));
     }
 
-    /** Lower case words, punctuation dropped and # read as "number", so "Plate #." reads as ["plate", "number"]. */
+    /** Lower case words, punctuation dropped, # read as "number" and a number word as its digits, so "Plate #." reads as ["plate", "number"] and "passenger two" as ["passenger", "2"]. */
     private toWords(text: string): Array<string> {
-        return text.toLowerCase().replace(/#/g, " number ").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+        return text.toLowerCase().replace(/#/g, " number ").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean)
+            .map(word => String(numberWords.get(word) ?? word));
     }
 }

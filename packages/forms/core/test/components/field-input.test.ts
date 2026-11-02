@@ -188,6 +188,31 @@ describe("FFieldInput", () => {
             expect(onInput).toHaveBeenCalledWith("Dana");
         });
 
+        it("turns what is typed into capitals when told to, keeping the cursor where it was", () => {
+            const onChange = vi.fn();
+            const { input } = mount({ onChange, textCase: "uppercase" });
+            const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+
+            act(() => {
+                setValue.call(input(), "dana");
+                input().setSelectionRange(2, 2);
+                input().dispatchEvent(new Event("input", { bubbles: true }));
+            });
+
+            expect(onChange).toHaveBeenCalledWith("DANA");
+            expect(input().value).toBe("DANA");
+            expect(input().selectionStart).toBe(2);
+        });
+
+        it("leaves a number box's input as typed, even when told to use capitals", () => {
+            const onChange = vi.fn();
+            const { input } = mount({ onChange, textCase: "uppercase", type: "number" });
+
+            type(input(), "12");
+
+            expect(onChange).toHaveBeenCalledWith("12");
+        });
+
         it("says what was typed as the value its converter makes of it", () => {
             const onChange = vi.fn();
             const { input } = mount({ converter: { toPropertyValue: value => Number(value) }, onChange });
@@ -531,6 +556,15 @@ describe("FFieldInput", () => {
             const digits = value.replace(/\s/g, "");
             return /^\d*$/.test(digits) && (partial || digits.length % 2 === 0) ? digits.replace(/(\d{2})(?=\d)/g, "$1-") : undefined;
         };
+
+        it("puts what was spoken in as capitals when told to", async () => {
+            const onChange = vi.fn();
+            const { input } = mount({ id: "name", onChange, textCase: "uppercase" });
+
+            await send(input(), "dana price");
+
+            expect(onChange).toHaveBeenLastCalledWith("DANA PRICE");
+        });
 
         it("puts what was spoken in, shaped as a finished typed value would be", async () => {
             const onChange = vi.fn();

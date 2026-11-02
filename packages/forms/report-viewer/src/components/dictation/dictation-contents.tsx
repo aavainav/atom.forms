@@ -41,6 +41,7 @@ export function DictationContents({ onClose }: IDictationContentsProps): React.J
                     <DictationPhrase phrase="4471 KD">Or click a box, then speak</DictationPhrase>
                     <DictationPhrase phrase="seat belt">A checkbox's name alone ticks it; add "no" to untick</DictationPhrase>
                     <DictationPhrase phrase="plate erase">Empty a box by name; "erase plate" works too</DictationPhrase>
+                    <DictationPhrase phrase="passenger 2 first name">In a list of rows, say which row; # in a name below is the row's number</DictationPhrase>
                     <DictationPhrase phrase="page two">Go to a page by its number</DictationPhrase>
 
                     <FListGroupHeading>Commands</FListGroupHeading>

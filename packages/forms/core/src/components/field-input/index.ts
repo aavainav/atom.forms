@@ -10,6 +10,7 @@ export type {
     FInputAutocomplete,
     FInputFontWeight,
     FInputTextAlignment,
+    FInputTextCase,
     FInputType
 } from "./field-input";
 

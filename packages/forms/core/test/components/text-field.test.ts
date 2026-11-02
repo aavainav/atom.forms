@@ -96,9 +96,18 @@ describe("FTextField", () => {
         expect(render({ field: field.setValue("Dana") })).toContain('value="Dana"');
     });
 
-    it("forwards a change straight through, unconverted", () => {
+    /** As the coded boxes' lists are written, and as these records are kept. */
+    it("forwards a change in capitals by default", () => {
         const onChange = vi.fn();
         const { container } = mount(createElement(FTextField, { field, onChange }));
+        type(container.querySelector("input")!, "Dana");
+
+        expect(onChange).toHaveBeenCalledWith("DANA");
+    });
+
+    it("forwards a change as typed when told to keep its case", () => {
+        const onChange = vi.fn();
+        const { container } = mount(createElement(FTextField, { field, textCase: "none", onChange }));
         type(container.querySelector("input")!, "Dana");
 
         expect(onChange).toHaveBeenCalledWith("Dana");

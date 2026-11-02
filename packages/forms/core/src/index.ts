@@ -72,6 +72,7 @@ export type {
     FInputAutocomplete,
     FInputFontWeight,
     FInputTextAlignment,
+    FInputTextCase,
     FInputType,
     DateFormat,
     PhoneFormat,

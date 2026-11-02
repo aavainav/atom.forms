@@ -42,6 +42,7 @@ export const AgencySection = memo(function AgencySection({ binding }: IAgencySec
                         load={loadCountyOptions}
                         border="hidden"
                         height={20}
+                        inputMargin={{ start: 70 }}
                         inputPadding={0}
                         searchable={false}
                         width={240}

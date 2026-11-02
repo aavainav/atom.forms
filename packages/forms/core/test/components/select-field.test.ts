@@ -96,6 +96,13 @@ describe("FSelectField", () => {
         expect(render()).not.toContain("f-field-control position-relative border-0");
     });
 
+    it("applies the select's own margin and padding", () => {
+        const markup = render({ inputMargin: { start: 40 }, inputPadding: 0 });
+
+        expect(markup).toContain("margin-inline-start:40px");
+        expect(markup).toContain("padding-inline-start:0");
+    });
+
     it("sits its value where it is told to", () => {
         expect(render()).toContain("f-field-select__value text-start");
         expect(render({ textAlignment: "center" })).toContain("f-field-select__value text-center");

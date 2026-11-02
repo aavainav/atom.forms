@@ -17,6 +17,7 @@ export type FIconColor = "primary" | "secondary" | "success" | "info" | "warning
 export type FInputAutocomplete = "off" | "on";
 export type FInputFontWeight = "normal" | "bold";
 export type FInputTextAlignment = "start" | "center" | "end";
+export type FInputTextCase = "uppercase" | "none";
 export type FInputType = "text" | "number" | "email" | "date";
 
 export interface IAsyncCallback<TResult = any> {
@@ -177,6 +178,8 @@ interface IFFieldInputProps {
     readonly symbols?: string[];
     /** Where the value sits across the input; defaults to start. */
     readonly textAlignment?: FInputTextAlignment;
+    /** Turns what is typed or dictated into a text input into capitals as it comes in, so the record holds it that way; defaults to none. */
+    readonly textCase?: FInputTextCase;
     /** The input type attribute; defaults to "text". */
     readonly type?: FInputType;
     /** Whether the input is marked as valid. */
@@ -229,6 +232,7 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
     placeholderItalic = false,
     symbols = [],
     textAlignment = "start",
+    textCase = "none",
     type = "text",
     valid = false,
     value,
@@ -341,6 +345,12 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
         });
     }, [applyFilter, async, converter, onChange, onClear, onInput, onResult]);
 
+    // only a text box: a date or number has no letters, and a browser refuses to place their cursor
+    const isUppercase = textCase === "uppercase" && type === "text";
+
+    /** What was typed or spoken, in the case the box keeps. */
+    const toCase = (text: string): string => isUppercase ? text.toUpperCase() : text;
+
     // spoken dates come later, so a date box is left out for now
     const takesDictation = dictation && !disabled && type !== "date" && !!id;
 
@@ -356,7 +366,7 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
             return false;
         }
 
-        const formatted = formatter ? formatter(text, { partial: false }) : text;
+        const formatted = formatter ? formatter(toCase(text), { partial: false }) : toCase(text);
         const limit = typeof maxlength === "string" ? parseInt(maxlength, 10) : maxlength;
 
         if (formatted === undefined || (limit !== undefined && formatted.length > limit)) {
@@ -369,6 +379,13 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
         const target = event.target;
+
+        // the cursor put back where it was, so typing mid-word doesn't jump to the end
+        if (isUppercase) {
+            const { selectionEnd, selectionStart } = target;
+            target.value = toCase(target.value);
+            target.setSelectionRange(selectionStart, selectionEnd);
+        }
 
         if (formatter) {
             if (!target.value) {
