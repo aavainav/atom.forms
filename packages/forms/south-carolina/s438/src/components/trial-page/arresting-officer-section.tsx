@@ -15,17 +15,17 @@ export default memo(function TrialArrestingOfficerSection({ binding }: ITrialArr
 
     return (
         <FSection binding={binding}>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getOfficerName()} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.officerName, value)} />
                 <FTextField field={section.getOfficerRank()} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.officerRank, value)} />
                 <FTextField field={section.getSccjaOfficerNumber()} mask={s438SccjaNumberMask} width={196} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.sccjaOfficerNumber, value)} />
             </FFormStackPanel>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getBailDeposited()} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.bailDeposited, value)} />
                 <FTextField field={section.getDateOfArrest()} mask={s438DateMask} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dateOfArrest, value)} />
                 <FTextField field={section.getBondAmountRequested()} width={196} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.bondAmountRequested, value)} />
             </FFormStackPanel>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getDateBailReceived()} mask={s438DateMask} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dateBailReceived, value)} />
                 <FTextField field={section.getBailReceivedBy()} width={392} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.bailReceivedBy, value)} />
             </FFormStackPanel>

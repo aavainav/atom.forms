@@ -42,6 +42,9 @@ quietly show the wrong data rather than fail.
   (or a tab or line break).
 - `findByDescription` normalizes with `trim().toLowerCase()` — that is how a name arriving from a drag-and-drop
   drop is turned into the code a form stores. **First match wins** on genuine duplicates in legacy code lists.
+- `findByValueOrDescription` is for text that may be either: the code as written, then in capitals, then the
+  description. A dropped person's state arrives that way ("SC" or "South Carolina"), and each form's
+  `resolvePersonDropzone` turns it into the option with it.
 - A child row with no `parentValue` is skipped when grouping (unreachable).
 
 ## The dynamic-import rule

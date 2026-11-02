@@ -54,16 +54,16 @@ export interface IS438FormSchema extends ISchema {
         readonly violatorZipCode: FieldDefinition<StringFieldModel>;
         readonly violatorDriverLicenseState: FieldDefinition<OptionFieldModel>;
         readonly violatorDriverLicenseNumber: FieldDefinition<StringFieldModel>;
-        readonly violatorDriverLicenseClass: FieldDefinition<StringFieldModel>;
+        readonly violatorDriverLicenseClass: FieldDefinition<OptionFieldModel>;
         readonly violatorCommercialDriverLicenseYes: FieldDefinition<BooleanFieldModel>;
         readonly violatorCommercialDriverLicenseNo: FieldDefinition<BooleanFieldModel>;
-        readonly violatorRace: FieldDefinition<StringFieldModel>;
+        readonly violatorRace: FieldDefinition<OptionFieldModel>;
         readonly violatorSex: FieldDefinition<OptionFieldModel>;
         readonly violatorDateOfBirth: FieldDefinition<StringFieldModel>;
         readonly violatorHeight: FieldDefinition<StringFieldModel>;
         readonly violatorWeight: FieldDefinition<NumberFieldModel>;
-        readonly violatorHairColor: FieldDefinition<StringFieldModel>;
-        readonly violatorEyeColor: FieldDefinition<StringFieldModel>;
+        readonly violatorHairColor: FieldDefinition<OptionFieldModel>;
+        readonly violatorEyeColor: FieldDefinition<OptionFieldModel>;
     };
 
     readonly vehicleSection: SectionDefinition<VehicleSectionModel>;
@@ -162,16 +162,16 @@ export interface IS438FormSchema extends ISchema {
         readonly trialViolatorZipCode: FieldDefinition<StringFieldModel>;
         readonly trialViolatorDriverLicenseState: FieldDefinition<OptionFieldModel>;
         readonly trialViolatorDriverLicenseNumber: FieldDefinition<StringFieldModel>;
-        readonly trialViolatorDriverLicenseClass: FieldDefinition<StringFieldModel>;
+        readonly trialViolatorDriverLicenseClass: FieldDefinition<OptionFieldModel>;
         readonly trialViolatorCommercialDriverLicenseYes: FieldDefinition<BooleanFieldModel>;
         readonly trialViolatorCommercialDriverLicenseNo: FieldDefinition<BooleanFieldModel>;
-        readonly trialViolatorRace: FieldDefinition<StringFieldModel>;
+        readonly trialViolatorRace: FieldDefinition<OptionFieldModel>;
         readonly trialViolatorSex: FieldDefinition<OptionFieldModel>;
         readonly trialViolatorDateOfBirth: FieldDefinition<StringFieldModel>;
         readonly trialViolatorHeight: FieldDefinition<StringFieldModel>;
         readonly trialViolatorWeight: FieldDefinition<NumberFieldModel>;
-        readonly trialViolatorHairColor: FieldDefinition<StringFieldModel>;
-        readonly trialViolatorEyeColor: FieldDefinition<StringFieldModel>;
+        readonly trialViolatorHairColor: FieldDefinition<OptionFieldModel>;
+        readonly trialViolatorEyeColor: FieldDefinition<OptionFieldModel>;
     };
 
     readonly trialVehicleSection: SectionDefinition<TrialVehicleSectionModel>;
@@ -311,16 +311,16 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         violatorZipCode: { label: "Zip Code", ctor: StringFieldModel },
         violatorDriverLicenseState: { label: "DL State", ctor: OptionFieldModel, dictationNames: ["driver license state"] },
         violatorDriverLicenseNumber: { label: "Driver License No.", ctor: StringFieldModel, dictationNames: ["driver license", "driver license number"] },
-        violatorDriverLicenseClass: { label: "Class", ctor: StringFieldModel, dictationNames: ["license class"] },
+        violatorDriverLicenseClass: { label: "Class", ctor: OptionFieldModel, dictationNames: ["license class"] },
         violatorCommercialDriverLicenseYes: { label: "Yes", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["cdl yes"] },
         violatorCommercialDriverLicenseNo: { label: "No", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["cdl no"] },
-        violatorRace: { label: "Race", ctor: StringFieldModel },
+        violatorRace: { label: "Race", ctor: OptionFieldModel },
         violatorSex: { label: "Sex", ctor: OptionFieldModel },
         violatorDateOfBirth: { label: "Date of Birth", ctor: StringFieldModel },
         violatorHeight: { label: "Height", ctor: StringFieldModel },
         violatorWeight: { label: "Weight", ctor: NumberFieldModel },
-        violatorHairColor: { label: "Hair Color", ctor: StringFieldModel },
-        violatorEyeColor: { label: "Eye Color", ctor: StringFieldModel }
+        violatorHairColor: { label: "Hair Color", ctor: OptionFieldModel },
+        violatorEyeColor: { label: "Eye Color", ctor: OptionFieldModel }
     });
 
     readonly vehicleSection: SectionDefinition<VehicleSectionModel> = DefinitionFactory.section<VehicleSectionModel>("vehicle-section", this.frontPage, VehicleSectionModel, { isShared: true, title: "Vehicle" });
@@ -421,16 +421,16 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         trialViolatorZipCode: { label: "Zip Code", ctor: StringFieldModel },
         trialViolatorDriverLicenseState: { label: "DL State", ctor: OptionFieldModel, dictationNames: ["driver license state"] },
         trialViolatorDriverLicenseNumber: { label: "Driver License No.", ctor: StringFieldModel, dictationNames: ["driver license", "driver license number"] },
-        trialViolatorDriverLicenseClass: { label: "Class", ctor: StringFieldModel, dictationNames: ["license class"] },
+        trialViolatorDriverLicenseClass: { label: "Class", ctor: OptionFieldModel, dictationNames: ["license class"] },
         trialViolatorCommercialDriverLicenseYes: { label: "Yes", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["cdl yes"] },
         trialViolatorCommercialDriverLicenseNo: { label: "No", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["cdl no"] },
-        trialViolatorRace: { label: "Race", ctor: StringFieldModel },
+        trialViolatorRace: { label: "Race", ctor: OptionFieldModel },
         trialViolatorSex: { label: "Sex", ctor: OptionFieldModel },
         trialViolatorDateOfBirth: { label: "Date of Birth", ctor: StringFieldModel },
         trialViolatorHeight: { label: "Height", ctor: StringFieldModel },
         trialViolatorWeight: { label: "Weight", ctor: NumberFieldModel },
-        trialViolatorHairColor: { label: "Hair Color", ctor: StringFieldModel },
-        trialViolatorEyeColor: { label: "Eye Color", ctor: StringFieldModel }
+        trialViolatorHairColor: { label: "Hair Color", ctor: OptionFieldModel },
+        trialViolatorEyeColor: { label: "Eye Color", ctor: OptionFieldModel }
     });
 
     readonly trialVehicleSection: SectionDefinition<TrialVehicleSectionModel> = DefinitionFactory.section<TrialVehicleSectionModel>("trial-vehicle-section", this.trialPage, TrialVehicleSectionModel, { isShared: true, title: "Vehicle" });

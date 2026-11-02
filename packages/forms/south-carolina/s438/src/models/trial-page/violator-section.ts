@@ -20,16 +20,16 @@ export class TrialViolatorSectionModel extends SectionModel implements ITrialVio
     public readonly zipCode: FieldDefinition<StringFieldModel> = this.schema.trialViolatorFields.trialViolatorZipCode;
     public readonly driverLicenseState: FieldDefinition<OptionFieldModel> = this.schema.trialViolatorFields.trialViolatorDriverLicenseState;
     public readonly driverLicenseNumber: FieldDefinition<StringFieldModel> = this.schema.trialViolatorFields.trialViolatorDriverLicenseNumber;
-    public readonly driverLicenseClass: FieldDefinition<StringFieldModel> = this.schema.trialViolatorFields.trialViolatorDriverLicenseClass;
+    public readonly driverLicenseClass: FieldDefinition<OptionFieldModel> = this.schema.trialViolatorFields.trialViolatorDriverLicenseClass;
     public readonly commercialDriverLicenseYes: FieldDefinition<BooleanFieldModel> = this.schema.trialViolatorFields.trialViolatorCommercialDriverLicenseYes;
     public readonly commercialDriverLicenseNo: FieldDefinition<BooleanFieldModel> = this.schema.trialViolatorFields.trialViolatorCommercialDriverLicenseNo;
-    public readonly race: FieldDefinition<StringFieldModel> = this.schema.trialViolatorFields.trialViolatorRace;
+    public readonly race: FieldDefinition<OptionFieldModel> = this.schema.trialViolatorFields.trialViolatorRace;
     public readonly sex: FieldDefinition<OptionFieldModel> = this.schema.trialViolatorFields.trialViolatorSex;
     public readonly dateOfBirth: FieldDefinition<StringFieldModel> = this.schema.trialViolatorFields.trialViolatorDateOfBirth;
     public readonly height: FieldDefinition<StringFieldModel> = this.schema.trialViolatorFields.trialViolatorHeight;
     public readonly weight: FieldDefinition<NumberFieldModel> = this.schema.trialViolatorFields.trialViolatorWeight;
-    public readonly hairColor: FieldDefinition<StringFieldModel> = this.schema.trialViolatorFields.trialViolatorHairColor;
-    public readonly eyeColor: FieldDefinition<StringFieldModel> = this.schema.trialViolatorFields.trialViolatorEyeColor;
+    public readonly hairColor: FieldDefinition<OptionFieldModel> = this.schema.trialViolatorFields.trialViolatorHairColor;
+    public readonly eyeColor: FieldDefinition<OptionFieldModel> = this.schema.trialViolatorFields.trialViolatorEyeColor;
 
     public getFirstName(): StringFieldModel { return this.get<StringFieldModel>(this.firstName); }
     public getMiddleName(): StringFieldModel { return this.get<StringFieldModel>(this.middleName); }
@@ -40,16 +40,16 @@ export class TrialViolatorSectionModel extends SectionModel implements ITrialVio
     public getZipCode(): StringFieldModel { return this.get<StringFieldModel>(this.zipCode); }
     public getDriverLicenseState(): OptionFieldModel { return this.get<OptionFieldModel>(this.driverLicenseState); }
     public getDriverLicenseNumber(): StringFieldModel { return this.get<StringFieldModel>(this.driverLicenseNumber); }
-    public getDriverLicenseClass(): StringFieldModel { return this.get<StringFieldModel>(this.driverLicenseClass); }
+    public getDriverLicenseClass(): OptionFieldModel { return this.get<OptionFieldModel>(this.driverLicenseClass); }
     public getCommercialDriverLicenseYes(): BooleanFieldModel { return this.get<BooleanFieldModel>(this.commercialDriverLicenseYes); }
     public getCommercialDriverLicenseNo(): BooleanFieldModel { return this.get<BooleanFieldModel>(this.commercialDriverLicenseNo); }
-    public getRace(): StringFieldModel { return this.get<StringFieldModel>(this.race); }
+    public getRace(): OptionFieldModel { return this.get<OptionFieldModel>(this.race); }
     public getSex(): OptionFieldModel { return this.get<OptionFieldModel>(this.sex); }
     public getDateOfBirth(): StringFieldModel { return this.get<StringFieldModel>(this.dateOfBirth); }
     public getHeight(): StringFieldModel { return this.get<StringFieldModel>(this.height); }
     public getWeight(): NumberFieldModel { return this.get<NumberFieldModel>(this.weight); }
-    public getHairColor(): StringFieldModel { return this.get<StringFieldModel>(this.hairColor); }
-    public getEyeColor(): StringFieldModel { return this.get<StringFieldModel>(this.eyeColor); }
+    public getHairColor(): OptionFieldModel { return this.get<OptionFieldModel>(this.hairColor); }
+    public getEyeColor(): OptionFieldModel { return this.get<OptionFieldModel>(this.eyeColor); }
 
     /** Answers the CDL question: the box given is ticked and the other cleared, in one update, as the printed Yes/No pair means. */
     public selectCommercialDriverLicense(selected: FieldDefinition<BooleanFieldModel>): this {

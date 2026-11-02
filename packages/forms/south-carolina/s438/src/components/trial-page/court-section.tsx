@@ -20,11 +20,11 @@ export default memo(function TrialCourtSection({ binding }: ITrialCourtSectionPr
 
     return (
         <FSection binding={binding}>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getCourtName()} width={294} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.courtName, value)} />
                 <FTextField field={section.getStreetAddress()} width={294} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.streetAddress, value)} />
             </FFormStackPanel>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getDateOfTrial()} mask={s438DateMask} width={118} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dateOfTrial, value)} />
                 <FTextField field={section.getTimeOfTrial()} mask={s438TimeMask} width={118} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.timeOfTrial, value)} />
                 <FTextField field={section.getCity()} width={118} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.city, value)} />

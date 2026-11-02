@@ -52,8 +52,16 @@ export interface IS438CitationService {
     getAppliedViolations(controllers: IControllerManager, violations: ReadonlyArray<IViolation>, formCtor: FormModelConstructor<S438FormModel>): ReadonlyArray<IViolation>;
     /** Loads the options for the violation location's county box. */
     getCountyOptions(): Promise<Array<IOptionValue>>;
+    /** Loads the options for the violator's eye color box. */
+    getEyeColorOptions(): Promise<Array<IOptionValue>>;
     /** Loads the options for the violator's sex box. */
     getGenderOptions(): Promise<Array<IOptionValue>>;
+    /** Loads the options for the violator's hair color box. */
+    getHairColorOptions(): Promise<Array<IOptionValue>>;
+    /** Loads the options for the driver license class box. */
+    getLicenseClassOptions(): Promise<Array<IOptionValue>>;
+    /** Loads the options for the violator's race box. */
+    getRaceOptions(): Promise<Array<IOptionValue>>;
     /** Loads the options for the citation's state boxes: the violator's, the license's, the plate's, the owner's and the court's. */
     getStateOptions(): Promise<Array<IOptionValue>>;
     /** Loads the options for the vehicle make box. */
@@ -239,8 +247,24 @@ export class S438CitationService implements IS438CitationService {
         return this.getOptions(S438ValueListId.county);
     }
 
+    async getEyeColorOptions(): Promise<Array<IOptionValue>> {
+        return this.getOptions(S438ValueListId.eyeColor);
+    }
+
     async getGenderOptions(): Promise<Array<IOptionValue>> {
         return this.getOptions(S438ValueListId.gender);
+    }
+
+    async getHairColorOptions(): Promise<Array<IOptionValue>> {
+        return this.getOptions(S438ValueListId.hairColor);
+    }
+
+    async getLicenseClassOptions(): Promise<Array<IOptionValue>> {
+        return this.getOptions(S438ValueListId.licenseClass);
+    }
+
+    async getRaceOptions(): Promise<Array<IOptionValue>> {
+        return this.getOptions(S438ValueListId.race);
     }
 
     async getStateOptions(): Promise<Array<IOptionValue>> {
@@ -272,10 +296,7 @@ export class S438CitationService implements IS438CitationService {
         const dropped = stateField?.getValue();
 
         // a state arrives as its code ("SC") or its name ("South Carolina")
-        const state = isOptionValue(dropped) && dropped.value
-            ? await this.valueListService.findByValue(ValueListId.state, dropped.value.toUpperCase())
-                ?? await this.valueListService.findByDescription(ValueListId.state, dropped.value)
-            : undefined;
+        const state = isOptionValue(dropped) && dropped.value ? await this.valueListService.findByValueOrDescription(ValueListId.state, dropped.value) : undefined;
 
         return dropzone.setFields({ ...fields, [PersonDropzoneFields.state]: stateField?.setValue(state ?? { value: "", description: "" }) });
     }

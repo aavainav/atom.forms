@@ -13,7 +13,15 @@ describe("TrialViolatorSection", () => {
         const section = mounted.section();
 
         await expectEveryBoxWritesItsField(mounted, {
-            lists: [[section.state, ValueListId.state], [section.driverLicenseState, ValueListId.state], [section.sex, S438ValueListId.gender]],
+            lists: [
+                [section.state, ValueListId.state],
+                [section.driverLicenseState, ValueListId.state],
+                [section.driverLicenseClass, S438ValueListId.licenseClass],
+                [section.race, S438ValueListId.race],
+                [section.sex, S438ValueListId.gender],
+                [section.hairColor, S438ValueListId.hairColor],
+                [section.eyeColor, S438ValueListId.eyeColor]
+            ],
             oneOf: [[section.commercialDriverLicenseYes, section.commercialDriverLicenseNo]]
         });
     });

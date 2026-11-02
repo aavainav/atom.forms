@@ -20,11 +20,11 @@ export default memo(function TrialViolationLocationSection({ binding }: ITrialVi
 
     return (
         <FSection binding={binding}>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getLocation()} width={392} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.location, value)} />
                 <FSelectField field={section.getCounty()} load={loadCountyOptions} format="descriptionOnly" width={196} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.county, value)} />
             </FFormStackPanel>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getLatitude()} mask={s438LatitudeMask} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.latitude, value)} />
                 <FTextField field={section.getLongitude()} mask={s438LongitudeMask} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.longitude, value)} />
                 <FTextField field={section.getCity()} width={196} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.city, value)} />

@@ -3,7 +3,7 @@
 Catalog identity: **name `"S438 Citation"`, version `"1.0"`**. Sandbox route `sc/s438`, which the host owns. Module name `s438-citation-form`.
 Form type `"citation"` (extends `CitationForm`).
 
-The simplest of the citation packages: three page types, two value lists of its own. Reach for this one as the template for
+The simplest of the citation packages: three page types, six value lists of its own. Reach for this one as the template for
 putting the violation selector on a form — it is where that pattern was worked out first.
 
 ## Structure
@@ -54,7 +54,7 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
 | [src/mapping/s438-data.ts](src/mapping/s438-data.ts) | `IS438Data` — flat, every field optional, plus `variant` and `additionalViolations`/`additionalTrialViolations` for the charges beyond the first. `IS438ViolationData`/`IS438TrialViolationData` are the per-page halves. |
 | [src/mapping/s438-mapper.ts](src/mapping/s438-mapper.ts) | `S438Mapper extends FormMapper<S438FormModel, IS438Data>`. Reads and writes only the copy the citation is on. `populate` is **async**, since the pages repeat and creating one means awaiting `initialize`. |
 | [src/services/s438-citation.ts](src/services/s438-citation.ts) | `IS438CitationService` — four `apply*Dropzone` methods for the front page, four `applyTrial*Dropzone` for the trial page, plus `applyViolations`/`getAppliedViolations`, which work on whichever copy the citation is on; a `get*Options` per list; and `resolvePersonDropzone`/`resolveVehicleDropzone`, which the pages await before applying a drop. |
-| [src/value-lists.ts](src/value-lists.ts) · [data/value-lists/](data/value-lists/) | `S438ValueListId` + `s438ValueLists`: `sc-s438:county` (generated from `data/value-lists/counties.json`, a copy of the SC 432's) and `sc-s438:gender` (written out). In a folder of their own, since `data/lists.json` is the violation generator's; `yarn generate` runs both. |
+| [src/value-lists.ts](src/value-lists.ts) · [data/value-lists/](data/value-lists/) | `S438ValueListId` + `s438ValueLists`: `sc-s438:county` and `sc-s438:race` (copies of the SC 432's, the race list in its source order, which a lookup by name relies on), `sc-s438:hair-color`, `sc-s438:eye-color` and `sc-s438:license-class`, each generated from its file in `data/value-lists/`, and `sc-s438:gender` (written out). In a folder of their own, since `data/lists.json` is the violation generator's; `yarn generate` runs both. |
 | [src/violations.ts](src/violations.ts) · [data/](data/) · [src/generated/](src/generated/) | The `sc-s438:violation` list. |
 
 ## Notable specifics
@@ -117,8 +117,10 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
   a host loads, through the defaults for a new form.
 - **Coded boxes, on both copies**: every state (the violator's, the license's, the plate's, the owner's and the court's)
   and the vehicle make draw from the national lists, showing the code; the violation county from `sc-s438:county`,
-  showing the name; and the trial copy's sex from `sc-s438:gender`. Race, hair, eyes and license class are still text,
-  waiting on their lists; city stays text, as there is no list for it; the citation has no model box.
+  showing the name; the license class, hair and eyes from `sc-s438:license-class`, `sc-s438:hair-color` and
+  `sc-s438:eye-color`, showing the code; and the trial copy's race and sex from `sc-s438:race` and `sc-s438:gender`. City
+  stays text, as there is no list for it; the citation has no model box. A class A, B or C, or AM, BM or CM (the same with
+  motorcycles), asks for CDL Yes.
 - **A drop is looked up before it applies.** The vehicle dropzones hold the dropped make as a name
   (`{ value: "", description }`), and core's `PersonDropzone` the dropped state as its code (`{ value, description: "" }`);
   `resolveVehicleDropzone` / `resolvePersonDropzone` turn them into the list's own option -- a state by its code, else
@@ -167,7 +169,7 @@ described by its own id), and `expectEveryBoxWritesItsField` fills in each box a
 no other. The stamped date of violation goes in `closed`, a Yes/No radio pair in `oneOf`, every coded box in `lists`
 with the list it draws from, and a field the section declares but does not draw yet (the front page's race, sex,
 vehicle types and court appearance) in `notDrawn`. `mounted.type(field, text)` types exactly what it is given, for the
-masks. [test/value-lists.test.ts](test/value-lists.test.ts) checks the county list against its data file, each code
+masks. [test/value-lists.test.ts](test/value-lists.test.ts) checks each generated list against its data file, each code
 once, and which list each `get…Options` answers.
 
 ## Recipes

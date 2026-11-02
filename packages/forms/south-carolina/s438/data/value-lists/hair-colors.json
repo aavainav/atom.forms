@@ -1,0 +1,16 @@
+[
+    {"value":"BLD","description":"BALD"},
+    {"value":"BLK","description":"BLACK"},
+    {"value":"BLN","description":"BLOND OR STRAWBERRY"},
+    {"value":"BLU","description":"BLUE"},
+    {"value":"BRO","description":"BROWN"},
+    {"value":"GRN","description":"GREEN"},
+    {"value":"GRY","description":"GRAY OR PARTIALLY GRAY"},
+    {"value":"ONG","description":"ORANGE"},
+    {"value":"PLE","description":"PURPLE"},
+    {"value":"PNK","description":"PINK"},
+    {"value":"RED","description":"RED OR AUBURN"},
+    {"value":"SDY","description":"SANDY"},
+    {"value":"WHI","description":"WHITE"},
+    {"value":"XXX","description":"UNKNOWN"}
+]

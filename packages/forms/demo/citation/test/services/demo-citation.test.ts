@@ -82,6 +82,18 @@ describe("DemoCitationService", () => {
             expect(dropzone.getFields()[PersonDropzoneFields.firstName]).toBeDefined();
         });
 
+        it("fills the violator's state with a dropped state, looked up by its code or its name", async () => {
+            const drop = async (state: string) => {
+                const resolved = await service.resolvePersonDropzone(page().getDropzone(CitationViolatorDropzone).onDrop({ firstName: "Dana", lastName: "Whitfield", state }));
+                return service.applyViolatorDropzone(page(), resolved).getViolatorSection().getState().getValue();
+            };
+
+            expect(await drop("sc")).toEqual({ value: "SC", description: "SOUTH CAROLINA" });
+            expect(await drop("South Carolina")).toEqual({ value: "SC", description: "SOUTH CAROLINA" });
+            // one the list doesn't know is cleared rather than carried onto the form
+            expect(await drop("Atlantis")).toEqual({ value: "", description: "" });
+        });
+
         it("fills the charge with a dropped violation, locking it as a chosen one is", () => {
             const dropzone = page().getDropzone(CitationChargeDropzone).onDrop({ code: "DC-101", description: "Speeding", statute: "DC 1-101", fine: 150 });
             const charge = service.applyChargeDropzone(page(), dropzone).getChargeSection();

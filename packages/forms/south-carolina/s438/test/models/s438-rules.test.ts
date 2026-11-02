@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ControllerManager } from "@forms/core";
+import { ControllerManager, IOptionValue } from "@forms/core";
 import { toViolations } from "@forms/violations";
 
 import { violations } from "../../src/generated/violations";
@@ -32,6 +32,11 @@ function validateTrial(data: IS438Data = {}): Promise<Array<IIssue>> {
 
 function messagesOn(issues: Array<IIssue>, field: string): Array<string> {
     return issues.filter(issue => issue.field === field).map(issue => issue.message);
+}
+
+/** A license class as its box holds it once picked; the rules read only the code. */
+function licenseClass(code: string): IOptionValue {
+    return { value: code, description: `CLASS ${code}` };
 }
 
 describe("the S438 rules", () => {
@@ -106,9 +111,16 @@ describe("the S438 rules", () => {
 
         it("requires a CDL answer, and Yes for a class A, B or C license", async () => {
             expect(messagesOn(await validate(), "violator-commercial-driver-license-yes")).toContain("Choose Yes or No for CDL");
-            expect(messagesOn(await validate({ violatorDriverLicenseClass: "A", violatorCommercialDriverLicenseNo: true }), "violator-commercial-driver-license-yes"))
-                .toContain("CDL should be Yes when the driver license class is A, B or C");
-            expect(messagesOn(await validate({ violatorDriverLicenseClass: "D", violatorCommercialDriverLicenseNo: true }), "violator-commercial-driver-license-yes")).toEqual([]);
+            expect(messagesOn(await validate({ violatorDriverLicenseClass: licenseClass("A"), violatorCommercialDriverLicenseNo: true }), "violator-commercial-driver-license-yes"))
+                .toContain("CDL should be Yes when the driver license class is A, B or C, with or without motorcycles");
+            expect(messagesOn(await validate({ violatorDriverLicenseClass: licenseClass("D"), violatorCommercialDriverLicenseNo: true }), "violator-commercial-driver-license-yes")).toEqual([]);
+        });
+
+        /** AM, BM and CM are A, B and C with motorcycles added, so still commercial. */
+        it("asks for CDL Yes for a class with motorcycles added to a commercial one, but not to a non-commercial one", async () => {
+            expect(messagesOn(await validate({ violatorDriverLicenseClass: licenseClass("AM"), violatorCommercialDriverLicenseNo: true }), "violator-commercial-driver-license-yes"))
+                .toContain("CDL should be Yes when the driver license class is A, B or C, with or without motorcycles");
+            expect(messagesOn(await validate({ violatorDriverLicenseClass: licenseClass("DM"), violatorCommercialDriverLicenseNo: true }), "violator-commercial-driver-license-yes")).toEqual([]);
         });
 
         it("checks the height's digits and the weight's range", async () => {

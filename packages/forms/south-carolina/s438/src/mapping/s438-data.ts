@@ -274,17 +274,17 @@ export interface IS438Data {
     /** The violator's date of birth, as the trial copy records it. */
     readonly trialViolatorDateOfBirth?: string;
     /** The class of the violator's driver's license, as the trial copy records it. */
-    readonly trialViolatorDriverLicenseClass?: string;
+    readonly trialViolatorDriverLicenseClass?: IOptionValue;
     /** The violator's driver's license number, as the trial copy records it. */
     readonly trialViolatorDriverLicenseNumber?: string;
     /** The state that issued the violator's driver's license, as the trial copy records it. */
     readonly trialViolatorDriverLicenseState?: IOptionValue;
     /** The violator's eye color, as the trial copy records it. */
-    readonly trialViolatorEyeColor?: string;
+    readonly trialViolatorEyeColor?: IOptionValue;
     /** The violator's first name, as the trial copy records it. */
     readonly trialViolatorFirstName?: string;
     /** The violator's hair color, as the trial copy records it. */
-    readonly trialViolatorHairColor?: string;
+    readonly trialViolatorHairColor?: IOptionValue;
     /** The violator's height, as the trial copy records it. */
     readonly trialViolatorHeight?: string;
     /** The violator's last name, as the trial copy records it. */
@@ -292,7 +292,7 @@ export interface IS438Data {
     /** The violator's middle name, as the trial copy records it. */
     readonly trialViolatorMiddleName?: string;
     /** The violator's race, as the trial copy records it. */
-    readonly trialViolatorRace?: string;
+    readonly trialViolatorRace?: IOptionValue;
     /** The violator's sex, as the trial copy records it. */
     readonly trialViolatorSex?: IOptionValue;
     /** The violator's state, as the trial copy records it. */
@@ -370,17 +370,17 @@ export interface IS438Data {
     /** The violator's date of birth. */
     readonly violatorDateOfBirth?: string;
     /** The class of the violator's driver's license. */
-    readonly violatorDriverLicenseClass?: string;
+    readonly violatorDriverLicenseClass?: IOptionValue;
     /** The violator's driver's license number. */
     readonly violatorDriverLicenseNumber?: string;
     /** The state that issued the violator's driver's license. */
     readonly violatorDriverLicenseState?: IOptionValue;
     /** The violator's eye color. */
-    readonly violatorEyeColor?: string;
+    readonly violatorEyeColor?: IOptionValue;
     /** The violator's first name; required by the form. */
     readonly violatorFirstName?: string;
     /** The violator's hair color. */
-    readonly violatorHairColor?: string;
+    readonly violatorHairColor?: IOptionValue;
     /** The violator's height. */
     readonly violatorHeight?: string;
     /** The violator's last name; required by the form. */
@@ -388,7 +388,7 @@ export interface IS438Data {
     /** The violator's middle name. */
     readonly violatorMiddleName?: string;
     /** The violator's race. */
-    readonly violatorRace?: string;
+    readonly violatorRace?: IOptionValue;
     /** The violator's sex. */
     readonly violatorSex?: IOptionValue;
     /** The violator's state. */

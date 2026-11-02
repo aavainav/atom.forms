@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ValueListId } from "@forms/value-lists";
 
 import ViolatorSection from "../../../src/components/front-page/violator-section";
+import { S438ValueListId } from "../../../src/value-lists";
 import { expectEveryBoxWritesItsField, frontPage, mountSection } from "../../fixtures/section";
 
 const mount = () => mountSection(frontPage, page => page.violatorSection, ViolatorSection);
@@ -12,7 +13,13 @@ describe("ViolatorSection", () => {
         const section = mounted.section();
 
         await expectEveryBoxWritesItsField(mounted, {
-            lists: [[section.state, ValueListId.state], [section.driverLicenseState, ValueListId.state]],
+            lists: [
+                [section.state, ValueListId.state],
+                [section.driverLicenseState, ValueListId.state],
+                [section.driverLicenseClass, S438ValueListId.licenseClass],
+                [section.hairColor, S438ValueListId.hairColor],
+                [section.eyeColor, S438ValueListId.eyeColor]
+            ],
             notDrawn: [section.race, section.sex],
             oneOf: [[section.commercialDriverLicenseYes, section.commercialDriverLicenseNo]]
         });

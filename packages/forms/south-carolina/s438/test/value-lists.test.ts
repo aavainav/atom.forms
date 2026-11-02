@@ -24,7 +24,11 @@ const service = createS438CitationService(valueLists);
 
 /** The data file each generated list is built from; one for each list data/value-lists/lists.json names. */
 const sources: Record<string, DataFile> = {
-    [S438ValueListId.county]: () => import("../data/value-lists/counties.json")
+    [S438ValueListId.county]: () => import("../data/value-lists/counties.json"),
+    [S438ValueListId.eyeColor]: () => import("../data/value-lists/eye-colors.json"),
+    [S438ValueListId.hairColor]: () => import("../data/value-lists/hair-colors.json"),
+    [S438ValueListId.licenseClass]: () => import("../data/value-lists/license-classes.json"),
+    [S438ValueListId.race]: () => import("../data/value-lists/race-ethnicities.json")
 };
 
 describe("the citation's own value lists", () => {
@@ -48,7 +52,11 @@ describe("the service's option methods", () => {
     /** Each option method and the list it answers; a method added to the service fails to compile until it is listed here. */
     const answers = {
         getCountyOptions: { list: S438ValueListId.county, load: () => service.getCountyOptions() },
+        getEyeColorOptions: { list: S438ValueListId.eyeColor, load: () => service.getEyeColorOptions() },
         getGenderOptions: { list: S438ValueListId.gender, load: () => service.getGenderOptions() },
+        getHairColorOptions: { list: S438ValueListId.hairColor, load: () => service.getHairColorOptions() },
+        getLicenseClassOptions: { list: S438ValueListId.licenseClass, load: () => service.getLicenseClassOptions() },
+        getRaceOptions: { list: S438ValueListId.race, load: () => service.getRaceOptions() },
         getStateOptions: { list: ValueListId.state, load: () => service.getStateOptions() },
         getVehicleMakeOptions: { list: ValueListId.vehicleMake, load: () => service.getVehicleMakeOptions() }
     } satisfies Record<OptionMethod, IListAnswer>;

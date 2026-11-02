@@ -16,6 +16,8 @@ export interface IValueListService {
     findByDescription(listId: string, description: string, parentValue?: string): Promise<IValueListOption | undefined>;
     /** Finds the option in a list carrying the given code, within the parent's options on a child list. */
     findByValue(listId: string, value: string, parentValue?: string): Promise<IValueListOption | undefined>;
+    /** Finds the option some text names: by its code as written, then in capitals ("sc" for "SC"), then by its description; how a dropped code or name becomes an option. */
+    findByValueOrDescription(listId: string, text: string, parentValue?: string): Promise<IValueListOption | undefined>;
     /** Loads a list's options, or only those under `parentValue` when it has a parent -- a child list with no parent value has none, answered without loading the list at all. */
     getOptions(listId: string, parentValue?: string): Promise<ReadonlyArray<IValueListOption>>;
     /** Gets the id of the list the given list hangs off, or undefined when it hangs off nothing. */
@@ -43,6 +45,12 @@ export class ValueListService implements IValueListService, IValueListRegistrati
 
     public async findByValue(listId: string, value: string, parentValue?: string): Promise<IValueListOption | undefined> {
         return (await this.getList(this.getDefinition(listId))).findByValue(value, parentValue);
+    }
+
+    public async findByValueOrDescription(listId: string, text: string, parentValue?: string): Promise<IValueListOption | undefined> {
+        const list = await this.getList(this.getDefinition(listId));
+
+        return list.findByValue(text, parentValue) ?? list.findByValue(text.toUpperCase(), parentValue) ?? list.findByDescription(text, parentValue);
     }
 
     public async getOptions(listId: string, parentValue?: string): Promise<ReadonlyArray<IValueListOption>> {

@@ -19,12 +19,12 @@ export default memo(function OwnerSection({ binding }: IOwnerSectionProps): Reac
 
     return (
         <FSection binding={binding}>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getFirstName()} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.firstName, value)} />
                 <FTextField field={section.getMiddleName()} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.middleName, value)} />
                 <FTextField field={section.getLastName()} width={196} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.lastName, value)} />
             </FFormStackPanel>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getStreetAddress()} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.streetAddress, value)} />
                 <FTextField field={section.getCity()} width={147} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.city, value)} />
                 <FSelectField field={section.getState()} load={loadStateOptions} format="valueOnly" width={98} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.state, value)} />

@@ -4,5 +4,35 @@
         "output": "counties.ts",
         "export": "counties",
         "doc": "The South Carolina counties a violation can take place in."
+    },
+    {
+        "source": "eye-colors.json",
+        "output": "eye-colors.ts",
+        "export": "eyeColors",
+        "doc": "The violator's eye colors, by their NCIC codes."
+    },
+    {
+        "source": "hair-colors.json",
+        "output": "hair-colors.ts",
+        "export": "hairColors",
+        "doc": "The violator's hair colors, by their NCIC codes."
+    },
+    {
+        "source": "license-classes.json",
+        "output": "license-classes.ts",
+        "export": "licenseClasses",
+        "doc": "South Carolina's driver license classes: A to G and M, the same with motorcycles (AM to FM), and identification only."
+    },
+    {
+        "source": "race-ethnicities.json",
+        "output": "race-ethnicities.ts",
+        "export": "raceEthnicities",
+        "doc": [
+            "The race/ethnicity codes, in the order the source list carries them rather than alphabetically.",
+            "",
+            "The order is load-bearing rather than cosmetic: this is a merged legacy code list carrying genuine",
+            "duplicates - A and AP both read ASIAN OR PACIFIC ISLANDER, as do I/AI, B/BK and O/AO - and a lookup by",
+            "description stops on the first match. Re-sorting it would change which code a dropped name resolves to."
+        ]
     }
 ]

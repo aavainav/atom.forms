@@ -1,0 +1,12 @@
+[
+    {"value":"BLK","description":"BLACK"},
+    {"value":"BLU","description":"BLUE"},
+    {"value":"BRO","description":"BROWN"},
+    {"value":"GRN","description":"GREEN"},
+    {"value":"GRY","description":"GRAY"},
+    {"value":"HAZ","description":"HAZEL"},
+    {"value":"MAR","description":"MAROON"},
+    {"value":"MUL","description":"MULTICOLORED"},
+    {"value":"PNK","description":"PINK"},
+    {"value":"XXX","description":"UNKNOWN"}
+]

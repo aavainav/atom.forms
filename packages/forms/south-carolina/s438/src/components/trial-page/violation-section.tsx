@@ -15,7 +15,7 @@ export default memo(function TrialViolationSection({ binding }: ITrialViolationS
 
     return (
         <FSection binding={binding}>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getSectionNumber()} width={196} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.sectionNumber, value)} />
                 <FTextField field={section.getDescription()} width={244} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.description, value)} />
                 <FBorder width={148} borderEdges={["left", "top", "right"]}>
@@ -27,7 +27,7 @@ export default memo(function TrialViolationSection({ binding }: ITrialViolationS
                     </FBorder>
                 </FBorder>
             </FFormStackPanel>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getDateOfViolation()} mask={s438DateMask} width={118} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dateOfViolation, value)} />
                 <FTextField field={section.getTimeOfViolation()} mask={s438TimeMask} width={100} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.timeOfViolation, value)} />
                 <FNumberField field={section.getSpeed()} width={80} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.speed, value)} />

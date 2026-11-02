@@ -20,7 +20,7 @@ export default memo(function TrialCourtInformationSection({ binding }: ITrialCou
                     <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">COURT INFORMATION</span></FLabel>
                 </FBorder>
             </FShowIn>
-            <FBorder width={588} borderEdges={["left", "top", "right"]} contentJustify="evenly" contentAlignment="center">
+            <FBorder width={588} height={44} borderEdges={["left", "top", "right"]} contentJustify="evenly" contentAlignment="center">
                 <FLabel fontSize="6">CASE BEFORE</FLabel>
                 <FCheckboxField field={section.getCaseBeforeMagistrate()} onChange={(checked) => binding.setValue(section.caseBeforeMagistrate, checked)} />
                 <FCheckboxField field={section.getCaseBeforeMunicipalCourt()} onChange={(checked) => binding.setValue(section.caseBeforeMunicipalCourt, checked)} />
@@ -28,10 +28,10 @@ export default memo(function TrialCourtInformationSection({ binding }: ITrialCou
                 <FCheckboxField field={section.getCaseBeforeFamilyCourt()} onChange={(checked) => binding.setValue(section.caseBeforeFamilyCourt, checked)} />
                 <FCheckboxField field={section.getCaseBeforeFederalCourt()} onChange={(checked) => binding.setValue(section.caseBeforeFederalCourt, checked)} />
             </FBorder>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getCourtIfDifferent()} width={588} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.courtIfDifferent, value)} />
             </FFormStackPanel>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FBorder width={294} borderEdges={["left", "top"]} contentJustify="evenly" contentAlignment="center">
                     <FLabel fontSize="6">TRIAL BY</FLabel>
                     <FCheckboxField field={section.getTrialByJudge()} onChange={(checked) => binding.setValue(section.trialByJudge, checked)} />
@@ -43,7 +43,7 @@ export default memo(function TrialCourtInformationSection({ binding }: ITrialCou
                     <FCheckboxField field={section.getDefendantAppeared()} onChange={(checked) => binding.setValue(section.defendantAppeared, checked)} />
                 </FBorder>
             </FFormStackPanel>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getDispositionDate()} mask={s438DateMask} width={110} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.dispositionDate, value)} />
                 <FBorder width={380} borderEdges={["left", "top"]}>
                     <FLabel fontSize="6">DISPOSITION</FLabel>
@@ -59,14 +59,14 @@ export default memo(function TrialCourtInformationSection({ binding }: ITrialCou
                     <FCheckboxField field={section.getDeterminedBac()} onChange={(checked) => binding.setValue(section.determinedBac, checked)} />
                 </FBorder>
             </FFormStackPanel>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getChargeConvictedOf()} width={392} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.chargeConvictedOf, value)} />
                 <FBorder width={110} borderEdges={["left", "top"]} contentAlignment="center">
                     <FCheckboxField field={section.getSameAsOriginal()} onChange={(checked) => binding.setValue(section.sameAsOriginal, checked)} />
                 </FBorder>
                 <FNumberField field={section.getScPoints()} width={86} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.scPoints, value)} />
             </FFormStackPanel>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getJail()} width={70} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.jail, value)} />
                 <FTextField field={section.getSuspend()} width={70} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.suspend, value)} />
                 <FTextField field={section.getFine()} width={70} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.fine, value)} />
@@ -77,7 +77,7 @@ export default memo(function TrialCourtInformationSection({ binding }: ITrialCou
                     <FCheckboxField field={section.getVehicleSearched()} onChange={(checked) => binding.setValue(section.vehicleSearched, checked)} />
                 </FBorder>
             </FFormStackPanel>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getCertifiedCorrect()} width={294} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.certifiedCorrect, value)} />
                 <FTextField field={section.getCertifiedDate()} mask={s438DateMask} width={176} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.certifiedDate, value)} />
                 <FBorder width={118} borderEdges={["left", "top", "right"]} contentAlignment="center">

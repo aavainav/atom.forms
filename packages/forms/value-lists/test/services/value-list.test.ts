@@ -144,6 +144,31 @@ describe("ValueListService", () => {
         });
     });
 
+    describe("findByValueOrDescription", () => {
+        beforeEach(() => {
+            service.registerList(definition("states", states));
+            service.registerList(definition("vehicle-models", models, "vehicle-makes"));
+        });
+
+        it("finds an option by its code, as written or in another case", async () => {
+            expect((await service.findByValueOrDescription("states", "GA"))?.description).toBe("Georgia");
+            expect((await service.findByValueOrDescription("states", "sc"))?.description).toBe("South Carolina");
+        });
+
+        it("finds an option by its description when the text is no code", async () => {
+            expect((await service.findByValueOrDescription("states", "south carolina"))?.value).toBe("SC");
+        });
+
+        it("answers undefined for text the list knows neither way", async () => {
+            expect(await service.findByValueOrDescription("states", "Atlantis")).toBeUndefined();
+        });
+
+        it("scopes a child list's lookup to the parent", async () => {
+            expect((await service.findByValueOrDescription("vehicle-models", "cam", "TOYT"))?.description).toBe("Camry");
+            expect(await service.findByValueOrDescription("vehicle-models", "Camry", "FORD")).toBeUndefined();
+        });
+    });
+
     describe("getParentId", () => {
         it("answers the id of the list a child hangs off", () => {
             service.registerList(definition("vehicle-models", models, "vehicle-makes"));

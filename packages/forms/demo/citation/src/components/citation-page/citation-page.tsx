@@ -34,7 +34,9 @@ export default function CitationPage({ binding }: ICitationPageProps): React.JSX
                 binding={binding}
                 controller={dragAndDropController}
                 dropzone={page.getDropzone(CitationViolatorDropzone)}
-                onDrop={(dropzone) => binding.update({ update: (current) => service.applyViolatorDropzone(current, dropzone), reason: { kind: "dropped", type: dropzone.type } })}
+                // resolved before applying, since the state becomes a code through a list that has to load
+                onDrop={(dropzone) => service.resolvePersonDropzone(dropzone)
+                    .then((resolved) => binding.update({ update: (current) => service.applyViolatorDropzone(current, resolved), reason: { kind: "dropped", type: dropzone.type } }))}
             >
                 <ViolatorSection binding={binding.getSection(page.violatorSection)} />
             </FDropzone>

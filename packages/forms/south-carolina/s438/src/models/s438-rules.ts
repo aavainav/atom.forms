@@ -45,8 +45,8 @@ const bloodAlcoholLevelPattern = /^\d\.\d{2}$/;
 /** Matches an SCCJA officer number: eight digits, written `1234-5678`. */
 const sccjaNumberPattern = /^\d{4}-\d{4}$/;
 
-/** The driver license classes that require a commercial driver license. */
-const commercialClasses = ["A", "B", "C"];
+/** The driver license classes that require a commercial driver license, with or without motorcycles. */
+const commercialClasses = ["A", "B", "C", "AM", "BM", "CM"];
 
 /** The violator fields the rules read, named the same whichever copy of the ticket they come from. */
 interface IViolatorFields {
@@ -59,16 +59,16 @@ interface IViolatorFields {
     readonly zipCode: FieldDefinition<StringFieldModel>;
     readonly driverLicenseState: FieldDefinition<OptionFieldModel>;
     readonly driverLicenseNumber: FieldDefinition<StringFieldModel>;
-    readonly driverLicenseClass: FieldDefinition<StringFieldModel>;
+    readonly driverLicenseClass: FieldDefinition<OptionFieldModel>;
     readonly commercialDriverLicenseYes: FieldDefinition<BooleanFieldModel>;
     readonly commercialDriverLicenseNo: FieldDefinition<BooleanFieldModel>;
-    readonly race: FieldDefinition<StringFieldModel>;
+    readonly race: FieldDefinition<OptionFieldModel>;
     readonly sex: FieldDefinition<OptionFieldModel>;
     readonly dateOfBirth: FieldDefinition<StringFieldModel>;
     readonly height: FieldDefinition<StringFieldModel>;
     readonly weight: FieldDefinition<NumberFieldModel>;
-    readonly hairColor: FieldDefinition<StringFieldModel>;
-    readonly eyeColor: FieldDefinition<StringFieldModel>;
+    readonly hairColor: FieldDefinition<OptionFieldModel>;
+    readonly eyeColor: FieldDefinition<OptionFieldModel>;
 }
 
 /** The vehicle fields the rules read. */
@@ -337,10 +337,7 @@ function createTicketRules(fields: ITicketFields, options: ITicketOptions): Arra
 
 function createViolatorRules(violator: IViolatorFields, options: ITicketOptions): Array<Rule> {
     const hasLicenseNumber = new FieldValueCondition(violator.driverLicenseNumber, ComparisonOperator.isNotEmpty);
-    const isCommercialClass = CompositeCondition.any(...commercialClasses.flatMap(licenseClass => [
-        new FieldValueCondition(violator.driverLicenseClass, ComparisonOperator.equals, licenseClass),
-        new FieldValueCondition(violator.driverLicenseClass, ComparisonOperator.equals, licenseClass.toLowerCase())
-    ]));
+    const isCommercialClass = new FieldValueCondition(violator.driverLicenseClass, ComparisonOperator.in, commercialClasses);
 
     const rules: Array<Rule> = [
         new RequiredFieldRule(violator.firstName, "Name is required"),
@@ -358,24 +355,20 @@ function createViolatorRules(violator: IViolatorFields, options: ITicketOptions)
         new RequiredFieldRule(violator.driverLicenseState, "DL state is required when a license number is entered").when(hasLicenseNumber),
         new MaxLengthFieldRule(violator.driverLicenseNumber, 0, 20, "Driver's license number cannot be more than 20 characters"),
         new RequiredFieldRule(violator.driverLicenseClass, "DL class is required when a license number is entered").when(hasLicenseNumber),
-        new MaxLengthFieldRule(violator.driverLicenseClass, 0, 3, "DL class cannot be more than 3 characters"),
         new RequiredSelectionRule(violator.commercialDriverLicenseYes, [violator.commercialDriverLicenseYes, violator.commercialDriverLicenseNo], "Choose Yes or No for CDL"),
-        new RequiredFieldRule(violator.commercialDriverLicenseYes, "CDL should be Yes when the driver license class is A, B or C").when(isCommercialClass),
+        new RequiredFieldRule(violator.commercialDriverLicenseYes, "CDL should be Yes when the driver license class is A, B or C, with or without motorcycles").when(isCommercialClass),
         new RequiredFieldRule(violator.dateOfBirth, "DOB is required"),
         new PatternFieldRule(violator.dateOfBirth, datePattern, "DOB must be formatted mm/dd/yyyy"),
         DateRangeFieldRule.notInFuture(violator.dateOfBirth, "DOB cannot be in the future"),
         new RequiredFieldRule(violator.height, "Height is required"),
         new PatternFieldRule(violator.height, heightPattern, "Height must be 2 or 3 digits, e.g. 74 or 602 for 6'2\""),
         new RequiredFieldRule(violator.weight, "Weight is required"),
-        new NumberRangeFieldRule(violator.weight, 25, 999, "Weight must be between 25 and 999 lbs."),
-        new MaxLengthFieldRule(violator.hairColor, 0, 3, "Hair cannot be more than 3 characters"),
-        new MaxLengthFieldRule(violator.eyeColor, 0, 3, "Eyes cannot be more than 3 characters")
+        new NumberRangeFieldRule(violator.weight, 25, 999, "Weight must be between 25 and 999 lbs.")
     ];
 
     if (options.drawsRaceAndSex) {
         rules.push(
             new RequiredFieldRule(violator.race, "Race is required"),
-            new MaxLengthFieldRule(violator.race, 0, 2, "Race cannot be more than 2 characters"),
             new RequiredFieldRule(violator.sex, "Sex is required"));
     }
 

@@ -20,13 +20,13 @@ export default memo(function TrialVehicleSection({ binding }: ITrialVehicleSecti
 
     return (
         <FSection binding={binding}>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getLicenseNumber()} width={147} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.licenseNumber, value)} />
                 <FSelectField field={section.getLicenseState()} load={loadStateOptions} format="valueOnly" width={147} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.licenseState, value)} />
                 <FSelectField field={section.getMake()} load={loadMakeOptions} format="valueOnly" width={147} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.make, value)} />
                 <FNumberField field={section.getYear()} width={147} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.year, value)} />
             </FFormStackPanel>
-            <FBorder width={588} borderEdges={["left", "top", "right"]} contentJustify="evenly">
+            <FBorder width={588} height={44} borderEdges={["left", "top", "right"]} contentJustify="evenly">
                 <FCheckboxField field={section.getHazardousMaterials()} onChange={(checked) => binding.setValue(section.hazardousMaterials, checked)} />
                 <FCheckboxField field={section.getAuto()} onChange={(checked) => binding.setValue(section.auto, checked)} />
                 <FCheckboxField field={section.getBicycle()} onChange={(checked) => binding.setValue(section.bicycle, checked)} />
