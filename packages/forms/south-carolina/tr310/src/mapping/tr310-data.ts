@@ -374,7 +374,7 @@ export interface ITR310Data {
     readonly collisionOfficerReviewerRank?: string;
     /** "Crash Information (Check if Pictures Taken)", from the collision section of the collision page. */
     readonly collisionPicturesTaken?: boolean;
-    /** "Private Property Collison", from the collision section of the collision page. */
+    /** "Private Property Collision", from the collision section of the collision page. */
     readonly collisionPrivatePropertyCollision?: IOptionValue;
     /** "Secondary Crash?", from the collision section of the collision page. */
     readonly collisionSecondaryCrash?: IOptionValue;

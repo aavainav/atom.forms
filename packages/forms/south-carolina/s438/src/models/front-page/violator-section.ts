@@ -1,4 +1,4 @@
-import { BooleanFieldModel, FieldDefinition, ISection, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { BooleanFieldModel, FieldDefinition, ISection, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { S438FormSchema } from "../s438-form-schema";
 
 export interface IViolatorSection extends ISection {
@@ -16,15 +16,15 @@ export class ViolatorSectionModel extends SectionModel implements IViolatorSecti
     public readonly lastName: FieldDefinition<StringFieldModel> = this.schema.violatorFields.violatorLastName;
     public readonly streetAddress: FieldDefinition<StringFieldModel> = this.schema.violatorFields.violatorStreetAddress;
     public readonly city: FieldDefinition<StringFieldModel> = this.schema.violatorFields.violatorCity;
-    public readonly state: FieldDefinition<StringFieldModel> = this.schema.violatorFields.violatorState;
+    public readonly state: FieldDefinition<OptionFieldModel> = this.schema.violatorFields.violatorState;
     public readonly zipCode: FieldDefinition<StringFieldModel> = this.schema.violatorFields.violatorZipCode;
-    public readonly driverLicenseState: FieldDefinition<StringFieldModel> = this.schema.violatorFields.violatorDriverLicenseState;
+    public readonly driverLicenseState: FieldDefinition<OptionFieldModel> = this.schema.violatorFields.violatorDriverLicenseState;
     public readonly driverLicenseNumber: FieldDefinition<StringFieldModel> = this.schema.violatorFields.violatorDriverLicenseNumber;
     public readonly driverLicenseClass: FieldDefinition<StringFieldModel> = this.schema.violatorFields.violatorDriverLicenseClass;
     public readonly commercialDriverLicenseYes: FieldDefinition<BooleanFieldModel> = this.schema.violatorFields.violatorCommercialDriverLicenseYes;
     public readonly commercialDriverLicenseNo: FieldDefinition<BooleanFieldModel> = this.schema.violatorFields.violatorCommercialDriverLicenseNo;
     public readonly race: FieldDefinition<StringFieldModel> = this.schema.violatorFields.violatorRace;
-    public readonly sex: FieldDefinition<StringFieldModel> = this.schema.violatorFields.violatorSex;
+    public readonly sex: FieldDefinition<OptionFieldModel> = this.schema.violatorFields.violatorSex;
     public readonly dateOfBirth: FieldDefinition<StringFieldModel> = this.schema.violatorFields.violatorDateOfBirth;
     public readonly height: FieldDefinition<StringFieldModel> = this.schema.violatorFields.violatorHeight;
     public readonly weight: FieldDefinition<NumberFieldModel> = this.schema.violatorFields.violatorWeight;
@@ -36,15 +36,15 @@ export class ViolatorSectionModel extends SectionModel implements IViolatorSecti
     public getLastName(): StringFieldModel { return this.get<StringFieldModel>(this.lastName); }
     public getStreetAddress(): StringFieldModel { return this.get<StringFieldModel>(this.streetAddress); }
     public getCity(): StringFieldModel { return this.get<StringFieldModel>(this.city); }
-    public getState(): StringFieldModel { return this.get<StringFieldModel>(this.state); }
+    public getState(): OptionFieldModel { return this.get<OptionFieldModel>(this.state); }
     public getZipCode(): StringFieldModel { return this.get<StringFieldModel>(this.zipCode); }
-    public getDriverLicenseState(): StringFieldModel { return this.get<StringFieldModel>(this.driverLicenseState); }
+    public getDriverLicenseState(): OptionFieldModel { return this.get<OptionFieldModel>(this.driverLicenseState); }
     public getDriverLicenseNumber(): StringFieldModel { return this.get<StringFieldModel>(this.driverLicenseNumber); }
     public getDriverLicenseClass(): StringFieldModel { return this.get<StringFieldModel>(this.driverLicenseClass); }
     public getCommercialDriverLicenseYes(): BooleanFieldModel { return this.get<BooleanFieldModel>(this.commercialDriverLicenseYes); }
     public getCommercialDriverLicenseNo(): BooleanFieldModel { return this.get<BooleanFieldModel>(this.commercialDriverLicenseNo); }
     public getRace(): StringFieldModel { return this.get<StringFieldModel>(this.race); }
-    public getSex(): StringFieldModel { return this.get<StringFieldModel>(this.sex); }
+    public getSex(): OptionFieldModel { return this.get<OptionFieldModel>(this.sex); }
     public getDateOfBirth(): StringFieldModel { return this.get<StringFieldModel>(this.dateOfBirth); }
     public getHeight(): StringFieldModel { return this.get<StringFieldModel>(this.height); }
     public getWeight(): NumberFieldModel { return this.get<NumberFieldModel>(this.weight); }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { ValueListId } from "@forms/value-lists";
 
 import TrialViolatorSection from "../../../src/components/trial-page/violator-section";
+import { S438ValueListId } from "../../../src/value-lists";
 import { expectEveryBoxWritesItsField, mountSection, trialPage } from "../../fixtures/section";
 
 const mount = () => mountSection(trialPage, page => page.violatorSection, TrialViolatorSection);
@@ -10,7 +12,10 @@ describe("TrialViolatorSection", () => {
         const mounted = await mount();
         const section = mounted.section();
 
-        await expectEveryBoxWritesItsField(mounted, { oneOf: [[section.commercialDriverLicenseYes, section.commercialDriverLicenseNo]] });
+        await expectEveryBoxWritesItsField(mounted, {
+            lists: [[section.state, ValueListId.state], [section.driverLicenseState, ValueListId.state], [section.sex, S438ValueListId.gender]],
+            oneOf: [[section.commercialDriverLicenseYes, section.commercialDriverLicenseNo]]
+        });
     });
 
     it("writes the weight back as a number", async () => {

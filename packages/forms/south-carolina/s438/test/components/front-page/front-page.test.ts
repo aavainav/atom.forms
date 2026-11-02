@@ -7,9 +7,10 @@ import { ControllerManager, ControllerManagerContext, FieldDefinition, FieldMode
 import FrontPage from "../../../src/components/front-page/front-page";
 import { FrontPageModel } from "../../../src/models/front-page/front-page";
 import { S438FormModel } from "../../../src/models/s438-form";
-import { IS438CitationService, S438CitationService } from "../../../src/services";
+import { IS438CitationService } from "../../../src/services";
 import { createForm } from "../../fixtures/form";
 import { getFieldIds } from "../../fixtures/section";
+import { createS438CitationService } from "../../fixtures/service";
 
 /** Renders the front page of a real court citation, bound through a real form controller. */
 async function mountPage(): Promise<FrontPageModel> {
@@ -19,7 +20,7 @@ async function mountPage(): Promise<FrontPageModel> {
     const controller = controllers.getFormController<S438FormModel>();
     const page = controller.form.getFrontPageCollection().getFirstPage<FrontPageModel>();
     const binding = controller.getPageBinding(controller.form.frontPage, page.id!);
-    const services = createServices(registration => registration.registerInstance(IS438CitationService, new S438CitationService()));
+    const services = createServices(registration => registration.registerInstance(IS438CitationService, createS438CitationService()));
 
     mount(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(FrontPage, { binding }))));
 

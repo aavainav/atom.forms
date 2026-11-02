@@ -145,7 +145,7 @@ describe("the S438 rules", () => {
 
     describe("the court, violation and location", () => {
         it("requires the court's state to be SC", async () => {
-            expect(messagesOn(await validate({ courtState: "NC" }), "court-state")).toContain("Court address state code must be SC");
+            expect(messagesOn(await validate({ courtState: { value: "NC", description: "NORTH CAROLINA" } }), "court-state")).toContain("Court address state code must be SC");
         });
 
         it("refuses a coordinate outside South Carolina", async () => {

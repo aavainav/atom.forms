@@ -1,6 +1,7 @@
 import { act, createElement, ComponentType, ReactElement } from "react";
 import { expect, vi } from "vitest";
-import { mount, settle } from "@common/testing";
+import { ServicesContext } from "@common/react";
+import { createServices, mount, settle, waitFor } from "@common/testing";
 import {
     useForm,
     ControllerManager,
@@ -16,11 +17,14 @@ import {
     SectionModel,
     TValueType
 } from "@forms/core";
+import { IValueListService, ValueListService } from "@forms/value-lists";
 
 import { FrontPageModel } from "../../src/models/front-page/front-page";
 import { S438FormModel } from "../../src/models/s438-form";
 import { TrialPageModel } from "../../src/models/trial-page/trial-page";
+import { IS438CitationService } from "../../src/services";
 import { createForm, createTrialForm } from "./form";
+import { createS438CitationService, createStandInLists, standInDescription } from "./service";
 
 type AnyField = FieldDefinition<FieldModel<TValueType>>;
 
@@ -45,7 +49,7 @@ export interface IMountedSection<TSection extends SectionModel> {
 
     /** The box drawn for a field, by the field's id. */
     box(field: AnyField): HTMLElement | null;
-    /** Enters something into a field's box the way a user would: types into a text box, or ticks a tick box or radio. */
+    /** Enters something into a field's box the way a user would: types into a text box, ticks a tick box or radio, or picks a coded box's first option. */
     enter(field: AnyField): Promise<void>;
     /** The section as it now stands on the form. */
     section(): TSection;
@@ -59,11 +63,12 @@ export interface IMountedSection<TSection extends SectionModel> {
 export async function mountSection<TPage extends PageModel, TSection extends SectionModel>(
     page: ISectionPage<TPage>,
     select: (page: TPage) => SectionDefinition<TSection>,
-    component: ComponentType<{ binding: ISectionBinding<TSection> }>): Promise<IMountedSection<TSection> & { readonly container: HTMLElement }> {
+    component: ComponentType<{ binding: ISectionBinding<TSection> }>,
+    valueLists: ValueListService = createStandInLists()): Promise<IMountedSection<TSection> & { readonly container: HTMLElement }> {
     const { controller, pageModel, pageBinding } = await load(page);
     const definition = select(pageModel);
     const binding = pageBinding.getSection(definition);
-    const container = await draw(controller, () => createElement(component, { binding }));
+    const container = await draw(controller, () => createElement(component, { binding }), valueLists);
 
     return { container, ...bind(binding, getVisibleFields(definition)) };
 }
@@ -78,14 +83,20 @@ async function load<TPage extends PageModel>(page: ISectionPage<TPage>) {
     return { controllers, controller, pageModel, pageBinding: controller.getPageBinding(page.definition(controller.form), pageModel.id!) };
 }
 
-/** Draws the element, rendering it again on every update as the page holding it does. */
-async function draw(controller: IFormController<S438FormModel>, render: () => ReactElement): Promise<HTMLElement> {
+/** Draws the element with the citation's real service over the value lists given, rendering it again on every update as the page holding it does. */
+async function draw(controller: IFormController<S438FormModel>, render: () => ReactElement, valueLists: ValueListService): Promise<HTMLElement> {
+    const services = createServices(registration => {
+        registration.registerInstance(IS438CitationService, createS438CitationService(valueLists));
+        registration.registerInstance(IValueListService, valueLists);
+    });
     const Host = () => {
         useForm(controller);
         return render();
     };
 
-    const { container } = mount(createElement(Host));
+    const { container } = mount(createElement(ServicesContext.Provider, { value: services }, createElement(Host)));
+
+    // a coded box loads its options after the first render
     await settle();
 
     return container;
@@ -132,6 +143,15 @@ async function enter(box: HTMLElement | null, field: AnyField): Promise<void> {
         }
 
         act(() => box.dispatchEvent(new FocusEvent("blur")));
+    } else if (box instanceof HTMLButtonElement) {
+        // a coded box: open its menu, drawn at the end of the document under the id its box names, and pick the first option
+        act(() => box.click());
+
+        const menu = document.getElementById(box.getAttribute("aria-controls") ?? "");
+        await waitFor(() => !!menu?.querySelector(".f-field-select__dropdown-item"), `The coded box for ${field.name} offered nothing to pick.`);
+
+        const item = menu!.querySelector<HTMLElement>(".f-field-select__dropdown-item")!;
+        act(() => item.click());
     } else {
         throw new Error(`The box for ${field.name} is a ${box.tagName}, which this fixture cannot fill in.`);
     }
@@ -186,6 +206,8 @@ export function getInput(id: string | undefined): HTMLInputElement {
 export interface IEveryBoxOptions {
     /** Fields drawn closed, which take nothing; checked to be disabled rather than filled in, and free to change as others are, since the form writes them. */
     readonly closed?: ReadonlyArray<AnyField>;
+    /** The list each coded box draws from; every coded box the section draws is named here. */
+    readonly lists?: ReadonlyArray<readonly [AnyField, string]>;
     /** Fields the section declares but does not draw yet; checked not to be drawn. */
     readonly notDrawn?: ReadonlyArray<AnyField>;
     /** Sets of boxes answering one question, as the paper prints them: choosing one clears the rest, so they may change one another. */
@@ -217,9 +239,14 @@ export async function expectEveryBoxWritesItsField<TSection extends SectionModel
 
         const open = fields.filter(other => !closed.has(other));
         const before = new Map(open.map(other => [other, mounted.value(other)]));
+        const list = box instanceof HTMLButtonElement && box.closest(".f-field-select") ? listOf(field, options) : undefined;
         await mounted.enter(field);
 
         expect(mounted.value(field), `${field.name} takes what is entered`).not.toEqual(before.get(field));
+
+        if (list) {
+            expect(mounted.value(field), `${field.name} draws from ${list}`).toMatchObject({ description: standInDescription(list) });
+        }
 
         const answeringTogether = options.oneOf?.find(set => set.includes(field)) ?? [];
 
@@ -227,4 +254,15 @@ export async function expectEveryBoxWritesItsField<TSection extends SectionModel
             expect(mounted.value(other), `entering ${field.name} leaves ${other.name} alone`).toEqual(before.get(other));
         }
     }
+}
+
+/** The list a coded box should draw from, which a test checking every box must name. */
+function listOf(field: AnyField, options: IEveryBoxOptions): string {
+    const list = options.lists?.find(([candidate]) => candidate === field)?.[1];
+
+    if (!list) {
+        throw new Error(`${field.name} is a coded box, so the test names the list it draws from.`);
+    }
+
+    return list;
 }

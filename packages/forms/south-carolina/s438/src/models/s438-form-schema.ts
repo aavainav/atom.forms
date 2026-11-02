@@ -6,6 +6,7 @@ import {
     FieldDefinition,
     FormDefinition,
     NumberFieldModel,
+    OptionFieldModel,
     PageDefinition,
     RuleCollection,
     Schema,
@@ -49,15 +50,15 @@ export interface IS438FormSchema extends ISchema {
         readonly violatorLastName: FieldDefinition<StringFieldModel>;
         readonly violatorStreetAddress: FieldDefinition<StringFieldModel>;
         readonly violatorCity: FieldDefinition<StringFieldModel>;
-        readonly violatorState: FieldDefinition<StringFieldModel>;
+        readonly violatorState: FieldDefinition<OptionFieldModel>;
         readonly violatorZipCode: FieldDefinition<StringFieldModel>;
-        readonly violatorDriverLicenseState: FieldDefinition<StringFieldModel>;
+        readonly violatorDriverLicenseState: FieldDefinition<OptionFieldModel>;
         readonly violatorDriverLicenseNumber: FieldDefinition<StringFieldModel>;
         readonly violatorDriverLicenseClass: FieldDefinition<StringFieldModel>;
         readonly violatorCommercialDriverLicenseYes: FieldDefinition<BooleanFieldModel>;
         readonly violatorCommercialDriverLicenseNo: FieldDefinition<BooleanFieldModel>;
         readonly violatorRace: FieldDefinition<StringFieldModel>;
-        readonly violatorSex: FieldDefinition<StringFieldModel>;
+        readonly violatorSex: FieldDefinition<OptionFieldModel>;
         readonly violatorDateOfBirth: FieldDefinition<StringFieldModel>;
         readonly violatorHeight: FieldDefinition<StringFieldModel>;
         readonly violatorWeight: FieldDefinition<NumberFieldModel>;
@@ -68,8 +69,8 @@ export interface IS438FormSchema extends ISchema {
     readonly vehicleSection: SectionDefinition<VehicleSectionModel>;
     readonly vehicleFields: {
         readonly vehicleLicenseNumber: FieldDefinition<StringFieldModel>;
-        readonly vehicleLicenseState: FieldDefinition<StringFieldModel>;
-        readonly vehicleMake: FieldDefinition<StringFieldModel>;
+        readonly vehicleLicenseState: FieldDefinition<OptionFieldModel>;
+        readonly vehicleMake: FieldDefinition<OptionFieldModel>;
         readonly vehicleYear: FieldDefinition<NumberFieldModel>;
         readonly vehicleAuto: FieldDefinition<BooleanFieldModel>;
         readonly vehicleBicycle: FieldDefinition<BooleanFieldModel>;
@@ -89,7 +90,7 @@ export interface IS438FormSchema extends ISchema {
         readonly ownerLastName: FieldDefinition<StringFieldModel>;
         readonly ownerStreetAddress: FieldDefinition<StringFieldModel>;
         readonly ownerCity: FieldDefinition<StringFieldModel>;
-        readonly ownerState: FieldDefinition<StringFieldModel>;
+        readonly ownerState: FieldDefinition<OptionFieldModel>;
         readonly ownerZipCode: FieldDefinition<StringFieldModel>;
     };
 
@@ -100,7 +101,7 @@ export interface IS438FormSchema extends ISchema {
         readonly courtDateOfTrial: FieldDefinition<StringFieldModel>;
         readonly courtTimeOfTrial: FieldDefinition<StringFieldModel>;
         readonly courtCity: FieldDefinition<StringFieldModel>;
-        readonly courtState: FieldDefinition<StringFieldModel>;
+        readonly courtState: FieldDefinition<OptionFieldModel>;
         readonly courtZipCode: FieldDefinition<StringFieldModel>;
     };
 
@@ -121,7 +122,7 @@ export interface IS438FormSchema extends ISchema {
     readonly violationLocationSection: SectionDefinition<ViolationLocationSectionModel>;
     readonly violationLocationFields: {
         readonly violationLocation: FieldDefinition<StringFieldModel>;
-        readonly violationLocationCounty: FieldDefinition<StringFieldModel>;
+        readonly violationLocationCounty: FieldDefinition<OptionFieldModel>;
         readonly violationLocationLatitude: FieldDefinition<StringFieldModel>;
         readonly violationLocationLongitude: FieldDefinition<StringFieldModel>;
         readonly violationLocationCity: FieldDefinition<StringFieldModel>;
@@ -157,15 +158,15 @@ export interface IS438FormSchema extends ISchema {
         readonly trialViolatorLastName: FieldDefinition<StringFieldModel>;
         readonly trialViolatorStreetAddress: FieldDefinition<StringFieldModel>;
         readonly trialViolatorCity: FieldDefinition<StringFieldModel>;
-        readonly trialViolatorState: FieldDefinition<StringFieldModel>;
+        readonly trialViolatorState: FieldDefinition<OptionFieldModel>;
         readonly trialViolatorZipCode: FieldDefinition<StringFieldModel>;
-        readonly trialViolatorDriverLicenseState: FieldDefinition<StringFieldModel>;
+        readonly trialViolatorDriverLicenseState: FieldDefinition<OptionFieldModel>;
         readonly trialViolatorDriverLicenseNumber: FieldDefinition<StringFieldModel>;
         readonly trialViolatorDriverLicenseClass: FieldDefinition<StringFieldModel>;
         readonly trialViolatorCommercialDriverLicenseYes: FieldDefinition<BooleanFieldModel>;
         readonly trialViolatorCommercialDriverLicenseNo: FieldDefinition<BooleanFieldModel>;
         readonly trialViolatorRace: FieldDefinition<StringFieldModel>;
-        readonly trialViolatorSex: FieldDefinition<StringFieldModel>;
+        readonly trialViolatorSex: FieldDefinition<OptionFieldModel>;
         readonly trialViolatorDateOfBirth: FieldDefinition<StringFieldModel>;
         readonly trialViolatorHeight: FieldDefinition<StringFieldModel>;
         readonly trialViolatorWeight: FieldDefinition<NumberFieldModel>;
@@ -176,8 +177,8 @@ export interface IS438FormSchema extends ISchema {
     readonly trialVehicleSection: SectionDefinition<TrialVehicleSectionModel>;
     readonly trialVehicleFields: {
         readonly trialVehicleLicenseNumber: FieldDefinition<StringFieldModel>;
-        readonly trialVehicleLicenseState: FieldDefinition<StringFieldModel>;
-        readonly trialVehicleMake: FieldDefinition<StringFieldModel>;
+        readonly trialVehicleLicenseState: FieldDefinition<OptionFieldModel>;
+        readonly trialVehicleMake: FieldDefinition<OptionFieldModel>;
         readonly trialVehicleYear: FieldDefinition<NumberFieldModel>;
         readonly trialVehicleAuto: FieldDefinition<BooleanFieldModel>;
         readonly trialVehicleBicycle: FieldDefinition<BooleanFieldModel>;
@@ -197,7 +198,7 @@ export interface IS438FormSchema extends ISchema {
         readonly trialOwnerLastName: FieldDefinition<StringFieldModel>;
         readonly trialOwnerStreetAddress: FieldDefinition<StringFieldModel>;
         readonly trialOwnerCity: FieldDefinition<StringFieldModel>;
-        readonly trialOwnerState: FieldDefinition<StringFieldModel>;
+        readonly trialOwnerState: FieldDefinition<OptionFieldModel>;
         readonly trialOwnerZipCode: FieldDefinition<StringFieldModel>;
     };
 
@@ -208,7 +209,7 @@ export interface IS438FormSchema extends ISchema {
         readonly trialCourtDateOfTrial: FieldDefinition<StringFieldModel>;
         readonly trialCourtTimeOfTrial: FieldDefinition<StringFieldModel>;
         readonly trialCourtCity: FieldDefinition<StringFieldModel>;
-        readonly trialCourtState: FieldDefinition<StringFieldModel>;
+        readonly trialCourtState: FieldDefinition<OptionFieldModel>;
         readonly trialCourtZipCode: FieldDefinition<StringFieldModel>;
     };
 
@@ -229,7 +230,7 @@ export interface IS438FormSchema extends ISchema {
     readonly trialViolationLocationSection: SectionDefinition<TrialViolationLocationSectionModel>;
     readonly trialViolationLocationFields: {
         readonly trialViolationLocation: FieldDefinition<StringFieldModel>;
-        readonly trialViolationLocationCounty: FieldDefinition<StringFieldModel>;
+        readonly trialViolationLocationCounty: FieldDefinition<OptionFieldModel>;
         readonly trialViolationLocationLatitude: FieldDefinition<StringFieldModel>;
         readonly trialViolationLocationLongitude: FieldDefinition<StringFieldModel>;
         readonly trialViolationLocationCity: FieldDefinition<StringFieldModel>;
@@ -306,15 +307,15 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         violatorLastName: { label: "Last Name", ctor: StringFieldModel },
         violatorStreetAddress: { label: "Street Address", ctor: StringFieldModel },
         violatorCity: { label: "City", ctor: StringFieldModel },
-        violatorState: { label: "State", ctor: StringFieldModel },
+        violatorState: { label: "State", ctor: OptionFieldModel },
         violatorZipCode: { label: "Zip Code", ctor: StringFieldModel },
-        violatorDriverLicenseState: { label: "DL State", ctor: StringFieldModel, dictationNames: ["driver license state"] },
+        violatorDriverLicenseState: { label: "DL State", ctor: OptionFieldModel, dictationNames: ["driver license state"] },
         violatorDriverLicenseNumber: { label: "Driver License No.", ctor: StringFieldModel, dictationNames: ["driver license", "driver license number"] },
         violatorDriverLicenseClass: { label: "Class", ctor: StringFieldModel, dictationNames: ["license class"] },
         violatorCommercialDriverLicenseYes: { label: "Yes", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["cdl yes"] },
         violatorCommercialDriverLicenseNo: { label: "No", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["cdl no"] },
         violatorRace: { label: "Race", ctor: StringFieldModel },
-        violatorSex: { label: "Sex", ctor: StringFieldModel },
+        violatorSex: { label: "Sex", ctor: OptionFieldModel },
         violatorDateOfBirth: { label: "Date of Birth", ctor: StringFieldModel },
         violatorHeight: { label: "Height", ctor: StringFieldModel },
         violatorWeight: { label: "Weight", ctor: NumberFieldModel },
@@ -325,8 +326,8 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
     readonly vehicleSection: SectionDefinition<VehicleSectionModel> = DefinitionFactory.section<VehicleSectionModel>("vehicle-section", this.frontPage, VehicleSectionModel, { isShared: true, title: "Vehicle" });
     readonly vehicleFields = defineFields(this.vehicleSection, {
         vehicleLicenseNumber: { label: "License Number", ctor: StringFieldModel, dictationNames: ["plate", "tag"] },
-        vehicleLicenseState: { label: "License State", ctor: StringFieldModel, dictationNames: ["plate state"] },
-        vehicleMake: { label: "Make", ctor: StringFieldModel },
+        vehicleLicenseState: { label: "License State", ctor: OptionFieldModel, dictationNames: ["plate state"] },
+        vehicleMake: { label: "Make", ctor: OptionFieldModel },
         vehicleYear: { label: "Year", ctor: NumberFieldModel },
         vehicleAuto: { label: "Auto", ctor: BooleanFieldModel },
         vehicleBicycle: { label: "Bicycle", ctor: BooleanFieldModel },
@@ -346,7 +347,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         ownerLastName: { label: "Last Name", ctor: StringFieldModel },
         ownerStreetAddress: { label: "Street Address", ctor: StringFieldModel },
         ownerCity: { label: "City", ctor: StringFieldModel },
-        ownerState: { label: "State", ctor: StringFieldModel },
+        ownerState: { label: "State", ctor: OptionFieldModel },
         ownerZipCode: { label: "Zip Code", ctor: StringFieldModel }
     });
 
@@ -357,7 +358,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         courtDateOfTrial: { label: "Date of Trial", ctor: StringFieldModel, dictationNames: ["trial date"] },
         courtTimeOfTrial: { label: "Time of Trial", ctor: StringFieldModel, dictationNames: ["trial time"] },
         courtCity: { label: "City", ctor: StringFieldModel },
-        courtState: { label: "State", ctor: StringFieldModel },
+        courtState: { label: "State", ctor: OptionFieldModel },
         courtZipCode: { label: "Zip Code", ctor: StringFieldModel }
     });
 
@@ -378,7 +379,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
     readonly violationLocationSection: SectionDefinition<ViolationLocationSectionModel> = DefinitionFactory.section<ViolationLocationSectionModel>("violation-location-section", this.frontPage, ViolationLocationSectionModel, { dictationName: "location", isShared: true, title: "Violation Location" });
     readonly violationLocationFields = defineFields(this.violationLocationSection, {
         violationLocation: { label: "Violation Location", ctor: StringFieldModel, dictationNames: ["location"] },
-        violationLocationCounty: { label: "County", ctor: StringFieldModel, name: "violation-county" },
+        violationLocationCounty: { label: "County", ctor: OptionFieldModel, name: "violation-county" },
         violationLocationLatitude: { label: "Latitude", ctor: StringFieldModel, name: "violation-latitude" },
         violationLocationLongitude: { label: "Longitude", ctor: StringFieldModel, name: "violation-longitude" },
         violationLocationCity: { label: "City", ctor: StringFieldModel, name: "violation-city" }
@@ -416,15 +417,15 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         trialViolatorLastName: { label: "Last Name", ctor: StringFieldModel },
         trialViolatorStreetAddress: { label: "Street Address", ctor: StringFieldModel },
         trialViolatorCity: { label: "City", ctor: StringFieldModel },
-        trialViolatorState: { label: "State", ctor: StringFieldModel },
+        trialViolatorState: { label: "State", ctor: OptionFieldModel },
         trialViolatorZipCode: { label: "Zip Code", ctor: StringFieldModel },
-        trialViolatorDriverLicenseState: { label: "DL State", ctor: StringFieldModel, dictationNames: ["driver license state"] },
+        trialViolatorDriverLicenseState: { label: "DL State", ctor: OptionFieldModel, dictationNames: ["driver license state"] },
         trialViolatorDriverLicenseNumber: { label: "Driver License No.", ctor: StringFieldModel, dictationNames: ["driver license", "driver license number"] },
         trialViolatorDriverLicenseClass: { label: "Class", ctor: StringFieldModel, dictationNames: ["license class"] },
         trialViolatorCommercialDriverLicenseYes: { label: "Yes", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["cdl yes"] },
         trialViolatorCommercialDriverLicenseNo: { label: "No", ctor: BooleanFieldModel, dictationLabel: false, dictationNames: ["cdl no"] },
         trialViolatorRace: { label: "Race", ctor: StringFieldModel },
-        trialViolatorSex: { label: "Sex", ctor: StringFieldModel },
+        trialViolatorSex: { label: "Sex", ctor: OptionFieldModel },
         trialViolatorDateOfBirth: { label: "Date of Birth", ctor: StringFieldModel },
         trialViolatorHeight: { label: "Height", ctor: StringFieldModel },
         trialViolatorWeight: { label: "Weight", ctor: NumberFieldModel },
@@ -435,8 +436,8 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
     readonly trialVehicleSection: SectionDefinition<TrialVehicleSectionModel> = DefinitionFactory.section<TrialVehicleSectionModel>("trial-vehicle-section", this.trialPage, TrialVehicleSectionModel, { isShared: true, title: "Vehicle" });
     readonly trialVehicleFields = defineFields(this.trialVehicleSection, {
         trialVehicleLicenseNumber: { label: "License Number", ctor: StringFieldModel, dictationNames: ["plate", "tag"] },
-        trialVehicleLicenseState: { label: "License State", ctor: StringFieldModel, dictationNames: ["plate state"] },
-        trialVehicleMake: { label: "Make", ctor: StringFieldModel },
+        trialVehicleLicenseState: { label: "License State", ctor: OptionFieldModel, dictationNames: ["plate state"] },
+        trialVehicleMake: { label: "Make", ctor: OptionFieldModel },
         trialVehicleYear: { label: "Year", ctor: NumberFieldModel },
         trialVehicleAuto: { label: "Auto", ctor: BooleanFieldModel },
         trialVehicleBicycle: { label: "Bicycle", ctor: BooleanFieldModel },
@@ -456,7 +457,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         trialOwnerLastName: { label: "Last Name", ctor: StringFieldModel },
         trialOwnerStreetAddress: { label: "Street Address", ctor: StringFieldModel },
         trialOwnerCity: { label: "City", ctor: StringFieldModel },
-        trialOwnerState: { label: "State", ctor: StringFieldModel },
+        trialOwnerState: { label: "State", ctor: OptionFieldModel },
         trialOwnerZipCode: { label: "Zip Code", ctor: StringFieldModel }
     });
 
@@ -467,7 +468,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         trialCourtDateOfTrial: { label: "Date of Trial", ctor: StringFieldModel, dictationNames: ["trial date"] },
         trialCourtTimeOfTrial: { label: "Time of Trial", ctor: StringFieldModel, dictationNames: ["trial time"] },
         trialCourtCity: { label: "City", ctor: StringFieldModel },
-        trialCourtState: { label: "State", ctor: StringFieldModel },
+        trialCourtState: { label: "State", ctor: OptionFieldModel },
         trialCourtZipCode: { label: "Zip Code", ctor: StringFieldModel }
     });
 
@@ -488,7 +489,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
     readonly trialViolationLocationSection: SectionDefinition<TrialViolationLocationSectionModel> = DefinitionFactory.section<TrialViolationLocationSectionModel>("trial-violation-location-section", this.trialPage, TrialViolationLocationSectionModel, { dictationName: "location", isShared: true, title: "Violation Location" });
     readonly trialViolationLocationFields = defineFields(this.trialViolationLocationSection, {
         trialViolationLocation: { label: "Violation Location", ctor: StringFieldModel, dictationNames: ["location"] },
-        trialViolationLocationCounty: { label: "County", ctor: StringFieldModel },
+        trialViolationLocationCounty: { label: "County", ctor: OptionFieldModel },
         trialViolationLocationLatitude: { label: "Latitude", ctor: StringFieldModel },
         trialViolationLocationLongitude: { label: "Longitude", ctor: StringFieldModel },
         trialViolationLocationCity: { label: "City", ctor: StringFieldModel }

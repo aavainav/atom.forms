@@ -1,24 +1,26 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { ControllerManager, FormModel, PageCollection } from "@forms/core";
+import { ControllerManager, FormModel, PageCollection, TValueType } from "@forms/core";
 import { IViolation } from "@forms/violations";
 
 import { createForm, createTrialForm } from "../fixtures/form";
 
 import { FrontPageModel } from "../../src/models/front-page/front-page";
+import { FrontPageVehicleDropzone } from "../../src/models/front-page/dropzones/front-page-vehicle-dropzone";
+import { FrontPageViolatorDropzone } from "../../src/models/front-page/dropzones/front-page-violator-dropzone";
 import { TrialPageModel } from "../../src/models/trial-page/trial-page";
 import { TrialPageOwnerDropzone } from "../../src/models/trial-page/dropzones/trial-page-owner-dropzone";
 import { TrialPageVehicleDropzone } from "../../src/models/trial-page/dropzones/trial-page-vehicle-dropzone";
 import { TrialPageViolationDropzone } from "../../src/models/trial-page/dropzones/trial-page-violation-dropzone";
 import { TrialPageViolatorDropzone } from "../../src/models/trial-page/dropzones/trial-page-violator-dropzone";
 
-import { S438CitationService } from "../../src/services/s438-citation";
+import { createS438CitationService } from "../fixtures/service";
 import { S438FormModel } from "../../src/models/s438-form";
 import { S438FormSchema } from "../../src/models/s438-form-schema";
 
 const schema = FormModel.getSchema<S438FormSchema>(S438FormModel);
 
 describe("S438CitationService", () => {
-    const service = new S438CitationService();
+    const service = createS438CitationService();
     let controllers: ControllerManager;
 
     beforeEach(async () => {
@@ -166,11 +168,20 @@ describe("S438CitationService", () => {
             expect(section.getStreetAddress().getValue()).toBe("412 MEETING STREET");
         });
 
-        it("writes a dropped vehicle onto the trial page's vehicle section", () => {
+        it("writes a dropped person's state onto the trial page's violator section as its code and name, once looked up", async () => {
             const page = getTrialPage();
-            const section = service.applyTrialVehicleDropzone(page, page.getDropzone(TrialPageVehicleDropzone).onDrop({ make: "Toyota", model: "Camry", year: 2021 })).getVehicleSection();
+            const resolved = await service.resolvePersonDropzone(page.getDropzone(TrialPageViolatorDropzone).onDrop(person));
+            const section = service.applyTrialViolatorDropzone(page, resolved).getViolatorSection();
 
-            expect(section.getMake().getValue()).toBe("TOYOTA");
+            expect(section.getState().getValue()).toEqual({ value: "SC", description: "SOUTH CAROLINA" });
+        });
+
+        it("writes a dropped vehicle onto the trial page's vehicle section, its make looked up", async () => {
+            const page = getTrialPage();
+            const resolved = await service.resolveVehicleDropzone(page.getDropzone(TrialPageVehicleDropzone).onDrop({ make: "Toyota", model: "Camry", year: 2021 }));
+            const section = service.applyTrialVehicleDropzone(page, resolved).getVehicleSection();
+
+            expect(section.getMake().getValue()).toEqual({ value: "TOYT", description: "TOYOTA" });
             expect(section.getYear().getValue()).toBe(2021);
         });
 
@@ -185,6 +196,34 @@ describe("S438CitationService", () => {
             expect(section.getScPoints().getValue()).toBe(4);
             expect(section.getSectionNumber().getIsEnabled()).toBe(false);
             expect(section.getDescription().getIsEnabled()).toBe(false);
+        });
+    });
+
+    describe("resolvePersonDropzone", () => {
+        /** The state a drop carries, as the state box holds it once looked up. */
+        async function resolveState(state: string): Promise<TValueType | undefined> {
+            const dropped = getFrontPage().getDropzone(FrontPageViolatorDropzone).onDrop({ firstName: "James", lastName: "Whitfield", state });
+            return (await service.resolvePersonDropzone(dropped)).getFields().state?.getValue();
+        }
+
+        it("looks a dropped state up by its code, whatever its case", async () => {
+            expect(await resolveState("sc")).toEqual({ value: "SC", description: "SOUTH CAROLINA" });
+        });
+
+        it("looks a dropped state up by its name when it isn't a code", async () => {
+            expect(await resolveState("South Carolina")).toEqual({ value: "SC", description: "SOUTH CAROLINA" });
+        });
+
+        it("clears a state the list doesn't know rather than carry it onto the form", async () => {
+            expect(await resolveState("Atlantis")).toEqual({ value: "", description: "" });
+        });
+    });
+
+    describe("resolveVehicleDropzone", () => {
+        it("clears a make the list doesn't know rather than carry it onto the form", async () => {
+            const dropped = getFrontPage().getDropzone(FrontPageVehicleDropzone).onDrop({ make: "Nonesuch", model: "", year: 2021 });
+
+            expect((await service.resolveVehicleDropzone(dropped)).getFields().make?.getValue()).toEqual({ value: "", description: "" });
         });
     });
 });

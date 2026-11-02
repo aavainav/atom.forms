@@ -11,7 +11,7 @@
         "build": "yarn run build-ts",
         "build-ts": "tsc -b .",
         "clean": "rimraf ./dist && rimraf tsconfig.tsbuildinfo",
-        "generate": "generate-violation-lists --data ./data --out ./src/generated",
+        "generate": "generate-violation-lists --data ./data --out ./src/generated && generate-value-lists --data ./data/value-lists --out ./src/generated",
         "test": "vitest run",
         "test-types": "tsc -p test/tsconfig.json",
         "test-watch": "vitest"
@@ -19,6 +19,7 @@
     "dependencies": {
         "@forms/catalog": "1.0.0",
         "@forms/core": "1.0.0",
+        "@forms/value-lists": "1.0.0",
         "@forms/violations": "1.0.0",
         "@forms/workbench": "1.0.0",
         "@forms/workflow": "1.0.0"

@@ -1,4 +1,5 @@
 import { FormCatalogModule, IFormCatalogConfiguration } from "@forms/catalog";
+import { IValueListsConfiguration, ValueListsModule } from "@forms/value-lists";
 import { IViolationsConfiguration, ViolationsModule } from "@forms/violations";
 import { createConfig, IModule, IModuleConfigurator, IModuleInitializer, IServiceRegistration } from "@shrub/core";
 
@@ -18,7 +19,7 @@ export const CATALOG_IDENTITY = {
 /** Defines the s438 citation module. */
 export class S438CitationModule implements IModule {
     readonly name = "s438-citation-form";
-    readonly dependencies = [FormCatalogModule, ViolationsModule];
+    readonly dependencies = [FormCatalogModule, ValueListsModule, ViolationsModule];
 
     initialize(init: IModuleInitializer): void {
         init.settings.bindToOptions<IS438CitationOptions>(IS438CitationOptions);
@@ -32,6 +33,7 @@ export class S438CitationModule implements IModule {
         const { name, description, version } = CATALOG_IDENTITY;
 
         const violations = config.get<IViolationsConfiguration>(IViolationsConfiguration);
+        const valueLists = config.get<IValueListsConfiguration>(IValueListsConfiguration);
         const catalog = config.get<IFormCatalogConfiguration>(IFormCatalogConfiguration);
 
         catalog.registerCatalogItem({
@@ -43,10 +45,15 @@ export class S438CitationModule implements IModule {
                 import("./models/s438-form"),
                 import("./models/s438-form-schema"),
                 import("./components/"),
-                import("./violations")
-            ]).then(([formModule, schemaModule, componentModule, violationsModule]) => {
+                import("./violations"),
+                import("./value-lists")
+            ]).then(([formModule, schemaModule, componentModule, violationsModule, valueListsModule]) => {
                 for (const definition of violationsModule.s438ViolationLists) {
                     violations.registerList(definition);
+                }
+
+                for (const definition of valueListsModule.s438ValueLists) {
+                    valueLists.registerList(definition);
                 }
 
                 violations.registerViolations({ name, version }, {

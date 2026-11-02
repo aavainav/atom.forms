@@ -1,3 +1,5 @@
+import { IOptionValue } from "@forms/core";
+
 /** Which copy a citation is written on: the front pages, returned to court, or the trial pages, set for trial. */
 export type S438CitationType = "court" | "trial";
 
@@ -74,7 +76,7 @@ export interface IS438Data {
     /** The name of the trial court. */
     readonly courtName?: string;
     /** The state of the trial court. */
-    readonly courtState?: string;
+    readonly courtState?: IOptionValue;
     /** The street address of the trial court. */
     readonly courtStreetAddress?: string;
     /** The time of trial. */
@@ -92,7 +94,7 @@ export interface IS438Data {
     /** The middle name of the registered owner, when the owner is not the violator. */
     readonly ownerMiddleName?: string;
     /** The state of the registered owner, when the owner is not the violator. */
-    readonly ownerState?: string;
+    readonly ownerState?: IOptionValue;
     /** The street address of the registered owner, when the owner is not the violator. */
     readonly ownerStreetAddress?: string;
     /** The zip code of the registered owner, when the owner is not the violator. */
@@ -180,7 +182,7 @@ export interface IS438Data {
     /** The name of the trial court, as the trial copy records it. */
     readonly trialCourtName?: string;
     /** The state of the trial court, as the trial copy records it. */
-    readonly trialCourtState?: string;
+    readonly trialCourtState?: IOptionValue;
     /** The street address of the trial court, as the trial copy records it. */
     readonly trialCourtStreetAddress?: string;
     /** The time of trial, as the trial copy records it. */
@@ -202,7 +204,7 @@ export interface IS438Data {
     /** The middle name of the registered owner, as the trial copy records it. */
     readonly trialOwnerMiddleName?: string;
     /** The state of the registered owner, as the trial copy records it. */
-    readonly trialOwnerState?: string;
+    readonly trialOwnerState?: IOptionValue;
     /** The street address of the registered owner, as the trial copy records it. */
     readonly trialOwnerStreetAddress?: string;
     /** The zip code of the registered owner, as the trial copy records it. */
@@ -220,9 +222,9 @@ export interface IS438Data {
     /** The vehicle's license plate number, as the trial copy records it. */
     readonly trialVehicleLicenseNumber?: string;
     /** The state that issued the vehicle's plate, as the trial copy records it. */
-    readonly trialVehicleLicenseState?: string;
+    readonly trialVehicleLicenseState?: IOptionValue;
     /** The make of the vehicle, as the trial copy records it. */
-    readonly trialVehicleMake?: string;
+    readonly trialVehicleMake?: IOptionValue;
     /** Checked when the vehicle is a moped, on the trial copy. */
     readonly trialVehicleMoped?: boolean;
     /** Checked when the vehicle is a motorcycle, on the trial copy. */
@@ -248,7 +250,7 @@ export interface IS438Data {
     /** The city of the violation, as the trial copy records it. */
     readonly trialViolationLocationCity?: string;
     /** The county of the violation, as the trial copy records it. */
-    readonly trialViolationLocationCounty?: string;
+    readonly trialViolationLocationCounty?: IOptionValue;
     /** The latitude of the violation, as the trial copy records it. */
     readonly trialViolationLocationLatitude?: string;
     /** The longitude of the violation, as the trial copy records it. */
@@ -276,7 +278,7 @@ export interface IS438Data {
     /** The violator's driver's license number, as the trial copy records it. */
     readonly trialViolatorDriverLicenseNumber?: string;
     /** The state that issued the violator's driver's license, as the trial copy records it. */
-    readonly trialViolatorDriverLicenseState?: string;
+    readonly trialViolatorDriverLicenseState?: IOptionValue;
     /** The violator's eye color, as the trial copy records it. */
     readonly trialViolatorEyeColor?: string;
     /** The violator's first name, as the trial copy records it. */
@@ -292,9 +294,9 @@ export interface IS438Data {
     /** The violator's race, as the trial copy records it. */
     readonly trialViolatorRace?: string;
     /** The violator's sex, as the trial copy records it. */
-    readonly trialViolatorSex?: string;
+    readonly trialViolatorSex?: IOptionValue;
     /** The violator's state, as the trial copy records it. */
-    readonly trialViolatorState?: string;
+    readonly trialViolatorState?: IOptionValue;
     /** The violator's street address, as the trial copy records it. */
     readonly trialViolatorStreetAddress?: string;
     /** The violator's weight, as the trial copy records it. */
@@ -316,9 +318,9 @@ export interface IS438Data {
     /** The vehicle's license plate number. */
     readonly vehicleLicenseNumber?: string;
     /** The state that issued the vehicle's plate. */
-    readonly vehicleLicenseState?: string;
+    readonly vehicleLicenseState?: IOptionValue;
     /** The make of the vehicle. */
-    readonly vehicleMake?: string;
+    readonly vehicleMake?: IOptionValue;
     /** Checked when the vehicle is a moped. */
     readonly vehicleMoped?: boolean;
     /** Checked when the vehicle is a motorcycle. */
@@ -344,7 +346,7 @@ export interface IS438Data {
     /** The city the violation took place in. */
     readonly violationLocationCity?: string;
     /** The county the violation took place in. */
-    readonly violationLocationCounty?: string;
+    readonly violationLocationCounty?: IOptionValue;
     /** The latitude of the violation. */
     readonly violationLocationLatitude?: string;
     /** The longitude of the violation. */
@@ -372,7 +374,7 @@ export interface IS438Data {
     /** The violator's driver's license number. */
     readonly violatorDriverLicenseNumber?: string;
     /** The state that issued the violator's driver's license. */
-    readonly violatorDriverLicenseState?: string;
+    readonly violatorDriverLicenseState?: IOptionValue;
     /** The violator's eye color. */
     readonly violatorEyeColor?: string;
     /** The violator's first name; required by the form. */
@@ -388,9 +390,9 @@ export interface IS438Data {
     /** The violator's race. */
     readonly violatorRace?: string;
     /** The violator's sex. */
-    readonly violatorSex?: string;
+    readonly violatorSex?: IOptionValue;
     /** The violator's state. */
-    readonly violatorState?: string;
+    readonly violatorState?: IOptionValue;
     /** The violator's street address. */
     readonly violatorStreetAddress?: string;
     /** The violator's weight. */

@@ -1,4 +1,4 @@
-import { FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { S438FormSchema } from "../s438-form-schema";
 
 export interface IViolationLocationSection extends ISection {
@@ -12,13 +12,13 @@ export class ViolationLocationSectionModel extends SectionModel implements IViol
     private schema: S438FormSchema = this.getSchema<S438FormSchema>();
 
     public readonly violationLocation: FieldDefinition<StringFieldModel> = this.schema.violationLocationFields.violationLocation;
-    public readonly violationLocationCounty: FieldDefinition<StringFieldModel> = this.schema.violationLocationFields.violationLocationCounty;
+    public readonly violationLocationCounty: FieldDefinition<OptionFieldModel> = this.schema.violationLocationFields.violationLocationCounty;
     public readonly violationLocationLatitude: FieldDefinition<StringFieldModel> = this.schema.violationLocationFields.violationLocationLatitude;
     public readonly violationLocationLongitude: FieldDefinition<StringFieldModel> = this.schema.violationLocationFields.violationLocationLongitude;
     public readonly violationLocationCity: FieldDefinition<StringFieldModel> = this.schema.violationLocationFields.violationLocationCity;
 
     public getLocation(): StringFieldModel { return this.get<StringFieldModel>(this.violationLocation); }
-    public getCounty(): StringFieldModel { return this.get<StringFieldModel>(this.violationLocationCounty); }
+    public getCounty(): OptionFieldModel { return this.get<OptionFieldModel>(this.violationLocationCounty); }
     public getLatitude(): StringFieldModel { return this.get<StringFieldModel>(this.violationLocationLatitude); }
     public getLongitude(): StringFieldModel { return this.get<StringFieldModel>(this.violationLocationLongitude); }
     public getCity(): StringFieldModel { return this.get<StringFieldModel>(this.violationLocationCity); }

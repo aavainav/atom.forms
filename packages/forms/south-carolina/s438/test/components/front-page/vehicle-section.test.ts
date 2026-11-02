@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ValueListId } from "@forms/value-lists";
 
 import VehicleSection from "../../../src/components/front-page/vehicle-section";
 import { expectEveryBoxWritesItsField, frontPage, mountSection } from "../../fixtures/section";
@@ -11,6 +12,7 @@ describe("VehicleSection", () => {
         const section = mounted.section();
 
         await expectEveryBoxWritesItsField(mounted, {
+            lists: [[section.licenseState, ValueListId.state], [section.make, ValueListId.vehicleMake]],
             notDrawn: [section.auto, section.bicycle, section.combination, section.commercial, section.hazardousMaterials, section.moped, section.motorcycle, section.pedestrian, section.other]
         });
     });

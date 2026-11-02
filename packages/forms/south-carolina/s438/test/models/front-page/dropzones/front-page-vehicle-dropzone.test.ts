@@ -18,7 +18,9 @@ describe("FrontPageVehicleDropzone", () => {
 
         const fields = page.getDropzone(FrontPageVehicleDropzone).onDrop(data).getFields();
 
-        expect(fields.make?.getValue()).toBe("TOYOTA");
+        // held as the name until the service looks it up
+
+        expect(fields.make?.getValue()).toEqual({ value: "", description: "Toyota" });
         expect(fields.year?.getValue()).toBe(2021);
     });
 

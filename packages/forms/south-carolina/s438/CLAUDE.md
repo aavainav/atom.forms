@@ -3,7 +3,7 @@
 Catalog identity: **name `"S438 Citation"`, version `"1.0"`**. Sandbox route `sc/s438`, which the host owns. Module name `s438-citation-form`.
 Form type `"citation"` (extends `CitationForm`).
 
-The simplest of the citation packages: three page types, no value lists. Reach for this one as the template for
+The simplest of the citation packages: three page types, two value lists of its own. Reach for this one as the template for
 putting the violation selector on a form — it is where that pattern was worked out first.
 
 ## Structure
@@ -53,7 +53,8 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
 | [src/components/](src/components/) | `s438-citation-form.tsx` (root) and `front-page/`, `notice-page/` and `trial-page/` mirroring the models tree. Both pages' sections use core's `FTextField`/`FNumberField`/`FCheckboxField` wrappers and size every box with a pixel `width` -- each row adds up to 588px, the 640px citation page less its padding and border. |
 | [src/mapping/s438-data.ts](src/mapping/s438-data.ts) | `IS438Data` — flat, every field optional, plus `variant` and `additionalViolations`/`additionalTrialViolations` for the charges beyond the first. `IS438ViolationData`/`IS438TrialViolationData` are the per-page halves. |
 | [src/mapping/s438-mapper.ts](src/mapping/s438-mapper.ts) | `S438Mapper extends FormMapper<S438FormModel, IS438Data>`. Reads and writes only the copy the citation is on. `populate` is **async**, since the pages repeat and creating one means awaiting `initialize`. |
-| [src/services/s438-citation.ts](src/services/s438-citation.ts) | `IS438CitationService` — four `apply*Dropzone` methods for the front page, four `applyTrial*Dropzone` for the trial page, plus `applyViolations`/`getAppliedViolations`, which work on whichever copy the citation is on. No value-list methods; this form has no option fields. |
+| [src/services/s438-citation.ts](src/services/s438-citation.ts) | `IS438CitationService` — four `apply*Dropzone` methods for the front page, four `applyTrial*Dropzone` for the trial page, plus `applyViolations`/`getAppliedViolations`, which work on whichever copy the citation is on; a `get*Options` per list; and `resolvePersonDropzone`/`resolveVehicleDropzone`, which the pages await before applying a drop. |
+| [src/value-lists.ts](src/value-lists.ts) · [data/value-lists/](data/value-lists/) | `S438ValueListId` + `s438ValueLists`: `sc-s438:county` (generated from `data/value-lists/counties.json`, a copy of the SC 432's) and `sc-s438:gender` (written out). In a folder of their own, since `data/lists.json` is the violation generator's; `yarn generate` runs both. |
 | [src/violations.ts](src/violations.ts) · [data/](data/) · [src/generated/](src/generated/) | The `sc-s438:violation` list. |
 
 ## Notable specifics
@@ -69,8 +70,9 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
 - **Rules live in [src/models/s438-rules.ts](src/models/s438-rules.ts)** (`createRuleCollection(schema)`, like the other
   forms), taken from the agency's business-rules sheet. One `createTicketRules` builds the rules for a copy of the
   ticket from its fields, and is called for the front page and again for the trial copy's own fields; the court's
-  disposition rules are separate. Behaviours (CDL auto-set, the none boxes, Same as Driver) and pick-lists are
-  still to do.
+  disposition rules are separate. Behaviours (CDL auto-set, the none boxes, Same as Driver) are still to do. The coded
+  boxes carry no length rules, since a picked code always fits, and the court's state is `FieldConditionRule.oneOf`
+  `SC`, as a pattern rule reads an option box as text.
 - **One-answer Yes/No pairs are radios**, still drawn as square boxes: the CDL answer on both violator sections
   (`selectCommercialDriverLicense`) and the court appearance on the trial violation section
   (`selectCourtAppearanceRequired`). Picking one ticks it and clears the other in one update; the data keeps its two
@@ -113,8 +115,14 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
   an issued record is loaded. Georgia and Oklahoma keep the family's whole-form lock.
 - `setTicketNumber` returns the form unchanged -- the citation cannot issue its own number, so it arrives with the data
   a host loads, through the defaults for a new form.
-- `VehicleSectionModel.make` is a `StringFieldModel` here (free text), so the vehicle dropzone applies the dropped
-  make and year directly with no value-list resolution — contrast the other two forms.
+- **Coded boxes, on both copies**: every state (the violator's, the license's, the plate's, the owner's and the court's)
+  and the vehicle make draw from the national lists, showing the code; the violation county from `sc-s438:county`,
+  showing the name; and the trial copy's sex from `sc-s438:gender`. Race, hair, eyes and license class are still text,
+  waiting on their lists; city stays text, as there is no list for it; the citation has no model box.
+- **A drop is looked up before it applies.** The vehicle dropzones hold the dropped make as a name
+  (`{ value: "", description }`), and core's `PersonDropzone` the dropped state as its code (`{ value, description: "" }`);
+  `resolveVehicleDropzone` / `resolvePersonDropzone` turn them into the list's own option -- a state by its code, else
+  its name -- or clear one the list doesn't know, and the pages await them before applying.
 - `IS438Data` says which copy it is on in `variant` (the default variant, a court citation, when omitted), and `populate` reshapes the form to it first; a record naming none, such as a host template,
   keeps the copy the form was started as. It keeps the first charge in its **flat** `violation*` (or
   `trialViolation*`) fields and carries the rest in `additionalViolations` (or `additionalTrialViolations`), so a
@@ -153,11 +161,14 @@ so a dragged violation is on the citation exactly as a chosen one is.
 
 `yarn test`, `yarn test-types`. Every component has a test file. Sections use
 [test/fixtures/section.ts](test/fixtures/section.ts): `mountSection(frontPage | trialPage, ...)` draws one over a real
-form through a real form controller (the trial page on a trial citation, since a court citation has none), and
-`expectEveryBoxWritesItsField` fills in each box and checks it changed its own field and no other. The stamped date of
-violation goes in `closed`, a Yes/No radio pair in `oneOf`, and a field the section declares but does not draw yet (the
-front page's race, sex, vehicle types and court appearance) in `notDrawn`. `mounted.type(field, text)` types exactly
-what it is given, for the masks.
+form through a real form controller (the trial page on a trial citation, since a court citation has none) and the real
+service over stand-in lists ([test/fixtures/service.ts](test/fixtures/service.ts): each list answers the codes 1 and 2,
+described by its own id), and `expectEveryBoxWritesItsField` fills in each box and checks it changed its own field and
+no other. The stamped date of violation goes in `closed`, a Yes/No radio pair in `oneOf`, every coded box in `lists`
+with the list it draws from, and a field the section declares but does not draw yet (the front page's race, sex,
+vehicle types and court appearance) in `notDrawn`. `mounted.type(field, text)` types exactly what it is given, for the
+masks. [test/value-lists.test.ts](test/value-lists.test.ts) checks the county list against its data file, each code
+once, and which list each `get…Options` answers.
 
 ## Recipes
 

@@ -6,6 +6,7 @@ import { useDictation } from "../../hooks/use-dictation";
 import { IOptionValue } from "../../models/field";
 import { buildClasses } from "../../utils/class-names";
 import { getIssueClass } from "../../utils/issue-class";
+import { toDigits } from "../../utils/number-words";
 import { getMarginStyle, getPaddingStyle, IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
 import { RuleIssueSeverity } from "../../validation/rule-issue";
 
@@ -82,9 +83,15 @@ function isSelected(option: IOptionValue, value: IOptionValue | IOptionValue[] |
     return Array.isArray(value) ? value.some(selected => selected.value === option.value) : value.value === option.value;
 }
 
-/** Lower case, with punctuation as spaces, so "Front-to-rear." reads as "front to rear". */
+/** Whether the words are the option's code; a numbered code is read by its value, so "1" is "01". */
+function isCode(option: IOptionValue, words: string): boolean {
+    const code = normalize(option.value);
+    return code === words || (/^\d+$/.test(code) && /^\d+$/.test(words) && Number(code) === Number(words));
+}
+
+/** Lower case, punctuation as spaces and number words as digits, so "Front-to-rear." reads as "front to rear" and "one" as "1". */
 function normalize(text: string): string {
-    return text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    return text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").map(word => toDigits(word)).join(" ");
 }
 
 /** The one option among those given, read by its code; none when they are not all the same code. */
@@ -100,7 +107,7 @@ function matchOption(options: ReadonlyArray<IOptionValue>, spoken: string): IOpt
         return undefined;
     }
 
-    const exact = options.filter(option => normalize(option.value) === words || normalize(option.description) === words);
+    const exact = options.filter(option => isCode(option, words) || normalize(option.description) === words);
 
     if (exact.length > 0) {
         return only(exact);

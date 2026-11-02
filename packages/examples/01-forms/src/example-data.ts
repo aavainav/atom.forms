@@ -183,8 +183,8 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
                 title: "Columbia Municipal Court",
                 variants: ["court", "trial"],
                 data: {
-                    courtName: "Columbia Municipal Court", courtCity: "Columbia", courtState: "SC",
-                    trialCourtName: "Columbia Municipal Court", trialCourtCity: "Columbia", trialCourtState: "SC"
+                    courtName: "Columbia Municipal Court", courtCity: "Columbia", courtState: { value: "SC", description: "SOUTH CAROLINA" },
+                    trialCourtName: "Columbia Municipal Court", trialCourtCity: "Columbia", trialCourtState: { value: "SC", description: "SOUTH CAROLINA" }
                 },
                 readOnlyFields: { courtName: true, trialCourtName: true }
             },

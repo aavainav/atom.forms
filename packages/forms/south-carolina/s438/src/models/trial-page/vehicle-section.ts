@@ -1,4 +1,4 @@
-import { BooleanFieldModel, FieldDefinition, ISection, NumberFieldModel, SectionModel, StringFieldModel } from "@forms/core";
+import { BooleanFieldModel, FieldDefinition, ISection, NumberFieldModel, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { S438FormSchema } from "../s438-form-schema";
 
 export interface ITrialVehicleSection extends ISection {
@@ -12,8 +12,8 @@ export class TrialVehicleSectionModel extends SectionModel implements ITrialVehi
     private schema: S438FormSchema = this.getSchema<S438FormSchema>();
 
     public readonly licenseNumber: FieldDefinition<StringFieldModel> = this.schema.trialVehicleFields.trialVehicleLicenseNumber;
-    public readonly licenseState: FieldDefinition<StringFieldModel> = this.schema.trialVehicleFields.trialVehicleLicenseState;
-    public readonly make: FieldDefinition<StringFieldModel> = this.schema.trialVehicleFields.trialVehicleMake;
+    public readonly licenseState: FieldDefinition<OptionFieldModel> = this.schema.trialVehicleFields.trialVehicleLicenseState;
+    public readonly make: FieldDefinition<OptionFieldModel> = this.schema.trialVehicleFields.trialVehicleMake;
     public readonly year: FieldDefinition<NumberFieldModel> = this.schema.trialVehicleFields.trialVehicleYear;
     public readonly auto: FieldDefinition<BooleanFieldModel> = this.schema.trialVehicleFields.trialVehicleAuto;
     public readonly bicycle: FieldDefinition<BooleanFieldModel> = this.schema.trialVehicleFields.trialVehicleBicycle;
@@ -26,8 +26,8 @@ export class TrialVehicleSectionModel extends SectionModel implements ITrialVehi
     public readonly other: FieldDefinition<BooleanFieldModel> = this.schema.trialVehicleFields.trialVehicleOther;
 
     public getLicenseNumber(): StringFieldModel { return this.get<StringFieldModel>(this.licenseNumber); }
-    public getLicenseState(): StringFieldModel { return this.get<StringFieldModel>(this.licenseState); }
-    public getMake(): StringFieldModel { return this.get<StringFieldModel>(this.make); }
+    public getLicenseState(): OptionFieldModel { return this.get<OptionFieldModel>(this.licenseState); }
+    public getMake(): OptionFieldModel { return this.get<OptionFieldModel>(this.make); }
     public getYear(): NumberFieldModel { return this.get<NumberFieldModel>(this.year); }
     public getAuto(): BooleanFieldModel { return this.get<BooleanFieldModel>(this.auto); }
     public getBicycle(): BooleanFieldModel { return this.get<BooleanFieldModel>(this.bicycle); }

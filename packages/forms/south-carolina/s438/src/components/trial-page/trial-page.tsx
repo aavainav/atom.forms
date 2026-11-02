@@ -40,7 +40,9 @@ export default function TrialPage({ binding }: ITrialPageProps): React.JSX.Eleme
                 binding={binding}
                 controller={dragAndDropController}
                 dropzone={trialPage.getDropzone(TrialPageViolatorDropzone)}
-                onDrop={(dropzone) => binding.update({ update: (page) => s438CitationService.applyTrialViolatorDropzone(page, dropzone), reason: { kind: "dropped", type: dropzone.type } })}
+                // resolved before applying, since the state becomes a code through a list that has to load
+                onDrop={(dropzone) => s438CitationService.resolvePersonDropzone(dropzone)
+                    .then((resolved) => binding.update({ update: (page) => s438CitationService.applyTrialViolatorDropzone(page, resolved), reason: { kind: "dropped", type: dropzone.type } }))}
             >
                 <TrialViolatorSection binding={binding.getSection(trialPage.violatorSection)} />
             </FDropzone>
@@ -48,7 +50,9 @@ export default function TrialPage({ binding }: ITrialPageProps): React.JSX.Eleme
                 binding={binding}
                 controller={dragAndDropController}
                 dropzone={trialPage.getDropzone(TrialPageVehicleDropzone)}
-                onDrop={(dropzone) => binding.update({ update: (page) => s438CitationService.applyTrialVehicleDropzone(page, dropzone), reason: { kind: "dropped", type: dropzone.type } })}
+                // resolved before applying, since the make becomes a code through a list that has to load
+                onDrop={(dropzone) => s438CitationService.resolveVehicleDropzone(dropzone)
+                    .then((resolved) => binding.update({ update: (page) => s438CitationService.applyTrialVehicleDropzone(page, resolved), reason: { kind: "dropped", type: dropzone.type } }))}
             >
                 <TrialVehicleSection binding={binding.getSection(trialPage.vehicleSection)} />
             </FDropzone>
@@ -56,7 +60,8 @@ export default function TrialPage({ binding }: ITrialPageProps): React.JSX.Eleme
                 binding={binding}
                 controller={dragAndDropController}
                 dropzone={trialPage.getDropzone(TrialPageOwnerDropzone)}
-                onDrop={(dropzone) => binding.update({ update: (page) => s438CitationService.applyTrialOwnerDropzone(page, dropzone), reason: { kind: "dropped", type: dropzone.type } })}
+                onDrop={(dropzone) => s438CitationService.resolvePersonDropzone(dropzone)
+                    .then((resolved) => binding.update({ update: (page) => s438CitationService.applyTrialOwnerDropzone(page, resolved), reason: { kind: "dropped", type: dropzone.type } }))}
             >
                 <TrialOwnerSection binding={binding.getSection(trialPage.ownerSection)} />
             </FDropzone>

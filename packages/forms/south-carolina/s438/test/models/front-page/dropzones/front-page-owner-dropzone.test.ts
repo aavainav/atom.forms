@@ -31,7 +31,8 @@ describe("FrontPageOwnerDropzone", () => {
         expect(fields.last_name?.getValue()).toBe("WHITFIELD");
         expect(fields.address?.getValue()).toBe("412 MEETING STREET");
         expect(fields.city?.getValue()).toBe("CHARLESTON");
-        expect(fields.state?.getValue()).toBe("SC");
+        // held as the code until the service looks it up
+        expect(fields.state?.getValue()).toEqual({ value: "SC", description: "" });
         expect(fields.zip_code?.getValue()).toBe("29403");
     });
 });

@@ -1,0 +1,8 @@
+[
+    {
+        "source": "counties.json",
+        "output": "counties.ts",
+        "export": "counties",
+        "doc": "The South Carolina counties a violation can take place in."
+    }
+]

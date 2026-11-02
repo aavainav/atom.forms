@@ -58,6 +58,25 @@ describe("Dropzone", () => {
         });
     });
 
+    describe("onDrop", () => {
+        /** A code box can't hold the dropped text as it is; the form looks the code up before the drop applies. */
+        it("drops a person's state into a code box as the code, with no description yet", async () => {
+            const page = firstPage(await createTestForm());
+            const section = page.get<SectionModel>(chargeSection);
+            const zone = new PersonDropzone(page, section, section.get<StringFieldModel>(chargeFields.offenseDescription), undefined, undefined, undefined, undefined, section.get<OptionFieldModel>(chargeFields.offenseCode));
+
+            expect(zone.onDrop({ firstName: "Dana", lastName: "Price", state: "SC" }).getFields().state?.getValue()).toEqual({ value: "SC", description: "" });
+        });
+
+        it("drops a person's state into a text box as written", async () => {
+            const page = firstPage(await createTestForm());
+            const section = page.get<SectionModel>(violatorSection);
+            const zone = new PersonDropzone(page, section, section.get<StringFieldModel>(violatorFields.firstName), undefined, undefined, undefined, undefined, section.get<StringFieldModel>(violatorFields.firstName));
+
+            expect(zone.onDrop({ firstName: "Dana", lastName: "Price", state: "SC" }).getFields().state?.getValue()).toBe("SC");
+        });
+    });
+
     describe("describe", () => {
         it("names a person by first and last name, as far as they go", async () => {
             const zone = personZone(firstPage(await createTestForm()));

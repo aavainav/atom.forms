@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ValueListId } from "@forms/value-lists";
 
 import ViolatorSection from "../../../src/components/front-page/violator-section";
 import { expectEveryBoxWritesItsField, frontPage, mountSection } from "../../fixtures/section";
@@ -6,11 +7,12 @@ import { expectEveryBoxWritesItsField, frontPage, mountSection } from "../../fix
 const mount = () => mountSection(frontPage, page => page.violatorSection, ViolatorSection);
 
 describe("ViolatorSection", () => {
-    it("draws a box for each of its fields, each writing to its own field, but not race and sex, which are not wired up yet", async () => {
+    it("draws a box for each of its fields, each writing to its own field, but not race and sex, which only the trial copy draws", async () => {
         const mounted = await mount();
         const section = mounted.section();
 
         await expectEveryBoxWritesItsField(mounted, {
+            lists: [[section.state, ValueListId.state], [section.driverLicenseState, ValueListId.state]],
             notDrawn: [section.race, section.sex],
             oneOf: [[section.commercialDriverLicenseYes, section.commercialDriverLicenseNo]]
         });

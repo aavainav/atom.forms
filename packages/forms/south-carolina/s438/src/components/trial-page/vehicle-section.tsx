@@ -1,7 +1,9 @@
-import React, { memo } from "react";
-import { useSection, ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FNumberField, FSection, FTextField } from "@forms/core";
+import React, { memo, useCallback } from "react";
+import { useService } from "@common/react";
+import { useSection, ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FNumberField, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { TrialVehicleSectionModel } from "../../models/trial-page/vehicle-section";
+import { IS438CitationService } from "../../services";
 
 interface ITrialVehicleSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -11,13 +13,17 @@ interface ITrialVehicleSectionProps {
 /** Defines the vehicle section for the trial page of the S438 citation form. */
 export default memo(function TrialVehicleSection({ binding }: ITrialVehicleSectionProps): React.JSX.Element {
     const section = useSection<TrialVehicleSectionModel>(binding);
+    const s438CitationService = useService<IS438CitationService>(IS438CitationService);
+
+    const loadStateOptions = useCallback(() => s438CitationService.getStateOptions(), [s438CitationService]);
+    const loadMakeOptions = useCallback(() => s438CitationService.getVehicleMakeOptions(), [s438CitationService]);
 
     return (
         <FSection binding={binding}>
             <FFormStackPanel direction="horizontal">
                 <FTextField field={section.getLicenseNumber()} width={147} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.licenseNumber, value)} />
-                <FTextField field={section.getLicenseState()} width={147} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.licenseState, value)} />
-                <FTextField field={section.getMake()} width={147} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.make, value)} />
+                <FSelectField field={section.getLicenseState()} load={loadStateOptions} format="valueOnly" width={147} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.licenseState, value)} />
+                <FSelectField field={section.getMake()} load={loadMakeOptions} format="valueOnly" width={147} borderEdges={["left", "top"]} onChange={(value) => binding.setValue(section.make, value)} />
                 <FNumberField field={section.getYear()} width={147} borderEdges={["left", "top", "right"]} onChange={(value) => binding.setValue(section.year, value)} />
             </FFormStackPanel>
             <FBorder width={588} borderEdges={["left", "top", "right"]} contentJustify="evenly">

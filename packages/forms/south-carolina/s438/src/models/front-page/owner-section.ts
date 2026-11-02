@@ -1,4 +1,4 @@
-import { FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { S438FormSchema } from "../s438-form-schema";
 
 export interface IOwnerSection extends ISection {
@@ -16,7 +16,7 @@ export class OwnerSectionModel extends SectionModel implements IOwnerSectionMode
     public readonly lastName: FieldDefinition<StringFieldModel> = this.schema.ownerFields.ownerLastName;
     public readonly streetAddress: FieldDefinition<StringFieldModel> = this.schema.ownerFields.ownerStreetAddress;
     public readonly city: FieldDefinition<StringFieldModel> = this.schema.ownerFields.ownerCity;
-    public readonly state: FieldDefinition<StringFieldModel> = this.schema.ownerFields.ownerState;
+    public readonly state: FieldDefinition<OptionFieldModel> = this.schema.ownerFields.ownerState;
     public readonly zipCode: FieldDefinition<StringFieldModel> = this.schema.ownerFields.ownerZipCode;
 
     public getFirstName(): StringFieldModel { return this.get<StringFieldModel>(this.firstName); }
@@ -24,6 +24,6 @@ export class OwnerSectionModel extends SectionModel implements IOwnerSectionMode
     public getLastName(): StringFieldModel { return this.get<StringFieldModel>(this.lastName); }
     public getStreetAddress(): StringFieldModel { return this.get<StringFieldModel>(this.streetAddress); }
     public getCity(): StringFieldModel { return this.get<StringFieldModel>(this.city); }
-    public getState(): StringFieldModel { return this.get<StringFieldModel>(this.state); }
+    public getState(): OptionFieldModel { return this.get<OptionFieldModel>(this.state); }
     public getZipCode(): StringFieldModel { return this.get<StringFieldModel>(this.zipCode); }
 } 

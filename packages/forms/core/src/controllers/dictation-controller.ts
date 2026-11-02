@@ -7,6 +7,7 @@ import { INavigationController } from "./navigation-controller";
 
 import { IFieldPlacement } from "../models/field-locator";
 import { SectionCollectionDefinition } from "../models/section-collection-definition";
+import { toDigits } from "../utils/number-words";
 
 /** Names the dictation controller. */
 export const IDictationController = createController<IDictationController>("dictation");
@@ -140,12 +141,6 @@ const commands: ReadonlyArray<IDictationCommandEntry> = [
     { command: "help", phrase: "dictation help", description: "Show this help" },
     { command: "stop", phrase: "stop listening", description: "Stop dictating" }
 ];
-
-/** Numbers as a browser may write them out, read as their digits: "page two", "passenger two". */
-const numberWords: ReadonlyMap<string, number> = new Map([
-    ["one", 1], ["two", 2], ["three", 3], ["four", 4], ["five", 5], ["six", 6], ["seven", 7], ["eight", 8], ["nine", 9], ["ten", 10],
-    ["eleven", 11], ["twelve", 12], ["thirteen", 13], ["fourteen", 14], ["fifteen", 15], ["sixteen", 16], ["seventeen", 17], ["eighteen", 18], ["nineteen", 19], ["twenty", 20]
-]);
 
 /** What the dictation controller holds. */
 interface IDictationControllerState {
@@ -589,6 +584,6 @@ export class DictationController extends Controller<IDictationControllerState> i
     /** Lower case words, punctuation dropped, # read as "number" and a number word as its digits, so "Plate #." reads as ["plate", "number"] and "passenger two" as ["passenger", "2"]. */
     private toWords(text: string): Array<string> {
         return text.toLowerCase().replace(/#/g, " number ").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean)
-            .map(word => String(numberWords.get(word) ?? word));
+            .map(word => toDigits(word));
     }
 }

@@ -1,4 +1,4 @@
-import { FieldDefinition, ISection, SectionModel, StringFieldModel } from "@forms/core";
+import { FieldDefinition, ISection, OptionFieldModel, SectionModel, StringFieldModel } from "@forms/core";
 import { S438FormSchema } from "../s438-form-schema";
 
 export interface ITrialCourtSection extends ISection {
@@ -16,7 +16,7 @@ export class TrialCourtSectionModel extends SectionModel implements ITrialCourtS
     public readonly dateOfTrial: FieldDefinition<StringFieldModel> = this.schema.trialCourtFields.trialCourtDateOfTrial;
     public readonly timeOfTrial: FieldDefinition<StringFieldModel> = this.schema.trialCourtFields.trialCourtTimeOfTrial;
     public readonly city: FieldDefinition<StringFieldModel> = this.schema.trialCourtFields.trialCourtCity;
-    public readonly state: FieldDefinition<StringFieldModel> = this.schema.trialCourtFields.trialCourtState;
+    public readonly state: FieldDefinition<OptionFieldModel> = this.schema.trialCourtFields.trialCourtState;
     public readonly zipCode: FieldDefinition<StringFieldModel> = this.schema.trialCourtFields.trialCourtZipCode;
 
     public getCourtName(): StringFieldModel { return this.get<StringFieldModel>(this.courtName); }
@@ -24,6 +24,6 @@ export class TrialCourtSectionModel extends SectionModel implements ITrialCourtS
     public getDateOfTrial(): StringFieldModel { return this.get<StringFieldModel>(this.dateOfTrial); }
     public getTimeOfTrial(): StringFieldModel { return this.get<StringFieldModel>(this.timeOfTrial); }
     public getCity(): StringFieldModel { return this.get<StringFieldModel>(this.city); }
-    public getState(): StringFieldModel { return this.get<StringFieldModel>(this.state); }
+    public getState(): OptionFieldModel { return this.get<OptionFieldModel>(this.state); }
     public getZipCode(): StringFieldModel { return this.get<StringFieldModel>(this.zipCode); }
 }

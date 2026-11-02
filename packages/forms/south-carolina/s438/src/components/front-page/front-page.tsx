@@ -39,7 +39,9 @@ export default function FrontPage({ binding }: IFrontPageProps): React.JSX.Eleme
                 binding={binding}
                 controller={dragAndDropController}
                 dropzone={frontPage.getDropzone(FrontPageViolatorDropzone)}
-                onDrop={(dropzone) => binding.update({ update: (page) => s438CitationService.applyViolatorDropzone(page, dropzone), reason: { kind: "dropped", type: dropzone.type } })}
+                // resolved before applying, since the state becomes a code through a list that has to load
+                onDrop={(dropzone) => s438CitationService.resolvePersonDropzone(dropzone)
+                    .then((resolved) => binding.update({ update: (page) => s438CitationService.applyViolatorDropzone(page, resolved), reason: { kind: "dropped", type: dropzone.type } }))}
             >
                 <ViolatorSection binding={binding.getSection(frontPage.violatorSection)} />
             </FDropzone>
@@ -55,7 +57,9 @@ export default function FrontPage({ binding }: IFrontPageProps): React.JSX.Eleme
                 binding={binding}
                 controller={dragAndDropController}
                 dropzone={frontPage.getDropzone(FrontPageVehicleDropzone)}
-                onDrop={(dropzone) => binding.update({ update: (page) => s438CitationService.applyVehicleDropzone(page, dropzone), reason: { kind: "dropped", type: dropzone.type } })}
+                // resolved before applying, since the make becomes a code through a list that has to load
+                onDrop={(dropzone) => s438CitationService.resolveVehicleDropzone(dropzone)
+                    .then((resolved) => binding.update({ update: (page) => s438CitationService.applyVehicleDropzone(page, resolved), reason: { kind: "dropped", type: dropzone.type } }))}
             >
                 <VehicleSection binding={binding.getSection(frontPage.vehicleSection)} />
             </FDropzone>
@@ -63,7 +67,8 @@ export default function FrontPage({ binding }: IFrontPageProps): React.JSX.Eleme
                 binding={binding}
                 controller={dragAndDropController}
                 dropzone={frontPage.getDropzone(FrontPageOwnerDropzone)}
-                onDrop={(dropzone) => binding.update({ update: (page) => s438CitationService.applyOwnerDropzone(page, dropzone), reason: { kind: "dropped", type: dropzone.type } })}
+                onDrop={(dropzone) => s438CitationService.resolvePersonDropzone(dropzone)
+                    .then((resolved) => binding.update({ update: (page) => s438CitationService.applyOwnerDropzone(page, resolved), reason: { kind: "dropped", type: dropzone.type } }))}
             >
                 <OwnerSection binding={binding.getSection(frontPage.ownerSection)} />
             </FDropzone>

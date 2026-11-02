@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ValueListId } from "@forms/value-lists";
 
 import CourtSection from "../../../src/components/front-page/court-section";
 import { expectEveryBoxWritesItsField, frontPage, mountSection } from "../../fixtures/section";
@@ -7,7 +8,9 @@ const mount = () => mountSection(frontPage, page => page.courtSection, CourtSect
 
 describe("CourtSection", () => {
     it("draws a box for each of its fields, each writing to its own field", async () => {
-        await expectEveryBoxWritesItsField(await mount());
+        const mounted = await mount();
+
+        await expectEveryBoxWritesItsField(mounted, { lists: [[mounted.section().state, ValueListId.state]] });
     });
 
     it("fills the date of trial as mm/dd/yyyy as it is typed", async () => {

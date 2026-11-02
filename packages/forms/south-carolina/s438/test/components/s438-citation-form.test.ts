@@ -7,9 +7,10 @@ import { ControllerManager, ControllerManagerContext, PageCollection, PageModel,
 import S438Form from "../../src/components/s438-citation-form";
 import { FrontPageModel } from "../../src/models/front-page/front-page";
 import { S438FormModel } from "../../src/models/s438-form";
-import { IS438CitationService, S438CitationService } from "../../src/services";
+import { IS438CitationService } from "../../src/services";
 import { createForm, createTrialForm } from "../fixtures/form";
 import { getFieldIds } from "../fixtures/section";
+import { createS438CitationService } from "../fixtures/service";
 
 /** How many times each text box has been drawn, by its field's name. */
 const boxRenders = vi.hoisted(() => new Map<string, number>());
@@ -30,7 +31,7 @@ function mount(form: S438FormModel) {
     const controllers = new ControllerManager();
     controllers.loadForm(form);
 
-    const services = createServices(registration => registration.registerInstance(IS438CitationService, new S438CitationService()));
+    const services = createServices(registration => registration.registerInstance(IS438CitationService, createS438CitationService()));
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(S438Form, {}))));
 
     return {

@@ -1,4 +1,5 @@
-import { Dropzone, FieldModel, FormModel, FormModelConstructor, IControllerManager, PageCollection, PageDefinition, PageModel, SectionModel, TValueType } from "@forms/core";
+import { isOptionValue, Dropzone, FieldModel, FormModel, FormModelConstructor, IControllerManager, IOptionValue, PageCollection, PageDefinition, PageModel, PersonDropzoneFields, SectionModel, TValueType, VehicleDropzoneFields } from "@forms/core";
+import { IValueListService, ValueListId } from "@forms/value-lists";
 import { IViolation } from "@forms/violations";
 import { createService, Singleton } from "@shrub/core";
 
@@ -6,6 +7,27 @@ import { FrontPageModel } from "../models/front-page/front-page";
 import { TrialPageModel } from "../models/trial-page/trial-page";
 import { S438FormModel } from "../models/s438-form";
 import { S438FormSchema } from "../models/s438-form-schema";
+import { S438ValueListId } from "../value-lists";
+
+/** A page one charge is written on: a court citation's front pages, or a trial citation's trial pages. Their violation sections share every member a charge touches. */
+type ChargePage = FrontPageModel | TrialPageModel;
+
+/** The pages the citation's charges are written on, by which copy it is. */
+function getChargePageDefinition(form: S438FormModel, formSchema: S438FormSchema): PageDefinition {
+    return form.getCitationType() === "trial" ? formSchema.trialPage : formSchema.frontPage;
+}
+
+/** Returns the field disabled, which is how a box filled in from the violation list is marked as not hand-editable. */
+function lock<TField extends FieldModel<TValueType>>(field: TField): TField {
+    return field.setIsEnabled(false);
+}
+
+/** Whether the page carries no charge yet. Section number and description identify the charge; date and time are stamped by the form itself, so a page holding only those is still unwritten. */
+function isChargeEmpty(page: ChargePage): boolean {
+    const section = page.getViolationSection();
+
+    return section.getSectionNumber().getIsEmpty() && section.getDescription().getIsEmpty();
+}
 
 export const IS438CitationService = createService<IS438CitationService>("forms-s438-citation-service");
 
@@ -28,13 +50,27 @@ export interface IS438CitationService {
     applyViolations(controllers: IControllerManager, violations: ReadonlyArray<IViolation>, formCtor: FormModelConstructor<S438FormModel>): Promise<void>;
     /** Narrows the given violations to those the citation's pages already carry, front or trial. */
     getAppliedViolations(controllers: IControllerManager, violations: ReadonlyArray<IViolation>, formCtor: FormModelConstructor<S438FormModel>): ReadonlyArray<IViolation>;
+    /** Loads the options for the violation location's county box. */
+    getCountyOptions(): Promise<Array<IOptionValue>>;
+    /** Loads the options for the violator's sex box. */
+    getGenderOptions(): Promise<Array<IOptionValue>>;
+    /** Loads the options for the citation's state boxes: the violator's, the license's, the plate's, the owner's and the court's. */
+    getStateOptions(): Promise<Array<IOptionValue>>;
+    /** Loads the options for the vehicle make box. */
+    getVehicleMakeOptions(): Promise<Array<IOptionValue>>;
     /** Returns a new page with the dropped person data applied to the citation's violator section. */
     applyViolatorDropzone(page: FrontPageModel, dropzone: Dropzone): FrontPageModel;
+    /** Returns the dropped person with the state turned from what arrived, a code or a name, into its code and name, clearing one the state list doesn't know. Await this before applying. */
+    resolvePersonDropzone(dropzone: Dropzone): Promise<Dropzone>;
+    /** Returns the dropped vehicle with its make turned from a name into its code, clearing one the list doesn't know. Await this before applying. */
+    resolveVehicleDropzone(dropzone: Dropzone): Promise<Dropzone>;
 }
-
 
 @Singleton
 export class S438CitationService implements IS438CitationService {
+    constructor(@IValueListService private readonly valueListService: IValueListService) {
+    }
+
     applyOwnerDropzone(page: FrontPageModel, dropzone: Dropzone): FrontPageModel {
         const ownerSection = page.getOwnerSection();
         const updatedSection = dropzone.applyTo(ownerSection, {
@@ -199,6 +235,22 @@ export class S438CitationService implements IS438CitationService {
         return violations.filter(violation => carried.has(`${violation.statute ?? violation.code}::${violation.description}`.toUpperCase()));
     }
 
+    async getCountyOptions(): Promise<Array<IOptionValue>> {
+        return this.getOptions(S438ValueListId.county);
+    }
+
+    async getGenderOptions(): Promise<Array<IOptionValue>> {
+        return this.getOptions(S438ValueListId.gender);
+    }
+
+    async getStateOptions(): Promise<Array<IOptionValue>> {
+        return this.getOptions(ValueListId.state);
+    }
+
+    async getVehicleMakeOptions(): Promise<Array<IOptionValue>> {
+        return this.getOptions(ValueListId.vehicleMake);
+    }
+
     applyViolatorDropzone(page: FrontPageModel, dropzone: Dropzone): FrontPageModel {
         const violatorSection = page.getViolatorSection();
         const updatedSection = dropzone.applyTo(violatorSection, {
@@ -213,24 +265,33 @@ export class S438CitationService implements IS438CitationService {
 
         return page.set(page.violatorSection, updatedSection).setDropzone(dropzone);
     }
-}
 
-/** A page one charge is written on: a court citation's front pages, or a trial citation's trial pages. Their violation sections share every member a charge touches. */
-type ChargePage = FrontPageModel | TrialPageModel;
+    async resolvePersonDropzone(dropzone: Dropzone): Promise<Dropzone> {
+        const fields = dropzone.getFields();
+        const stateField = fields[PersonDropzoneFields.state];
+        const dropped = stateField?.getValue();
 
-/** The pages the citation's charges are written on, by which copy it is. */
-function getChargePageDefinition(form: S438FormModel, formSchema: S438FormSchema): PageDefinition {
-    return form.getCitationType() === "trial" ? formSchema.trialPage : formSchema.frontPage;
-}
+        // a state arrives as its code ("SC") or its name ("South Carolina")
+        const state = isOptionValue(dropped) && dropped.value
+            ? await this.valueListService.findByValue(ValueListId.state, dropped.value.toUpperCase())
+                ?? await this.valueListService.findByDescription(ValueListId.state, dropped.value)
+            : undefined;
 
-/** Returns the field disabled, which is how a box filled in from the violation list is marked as not hand-editable. */
-function lock<TField extends FieldModel<TValueType>>(field: TField): TField {
-    return field.setIsEnabled(false);
-}
+        return dropzone.setFields({ ...fields, [PersonDropzoneFields.state]: stateField?.setValue(state ?? { value: "", description: "" }) });
+    }
 
-/** Whether the page carries no charge yet. Section number and description identify the charge; date and time are stamped by the form itself, so a page holding only those is still unwritten. */
-function isChargeEmpty(page: ChargePage): boolean {
-    const section = page.getViolationSection();
+    async resolveVehicleDropzone(dropzone: Dropzone): Promise<Dropzone> {
+        const fields = dropzone.getFields();
+        const makeField = fields[VehicleDropzoneFields.make];
+        const dropped = makeField?.getValue();
 
-    return section.getSectionNumber().getIsEmpty() && section.getDescription().getIsEmpty();
+        const make = isOptionValue(dropped) ? await this.valueListService.findByDescription(ValueListId.vehicleMake, dropped.description) : undefined;
+
+        return dropzone.setFields({ ...fields, [VehicleDropzoneFields.make]: makeField?.setValue(make ?? { value: "", description: "" }) });
+    }
+
+    /** Copies the registry's options before handing them out, so a box's list isn't the value list service's own cached one. */
+    private async getOptions(listId: string): Promise<Array<IOptionValue>> {
+        return [...await this.valueListService.getOptions(listId)];
+    }
 }

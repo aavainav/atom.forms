@@ -1,6 +1,7 @@
 import {
     ISection,
     FieldDefinition,
+    OptionFieldModel,
     SectionModel,
     StringFieldModel
 } from "@forms/core";
@@ -21,7 +22,7 @@ export class CourtSectionModel extends SectionModel implements ICourtSectionMode
     public readonly dateOfTrial: FieldDefinition<StringFieldModel> = this.schema.courtFields.courtDateOfTrial;
     public readonly timeOfTrial: FieldDefinition<StringFieldModel> = this.schema.courtFields.courtTimeOfTrial;
     public readonly city: FieldDefinition<StringFieldModel> = this.schema.courtFields.courtCity;
-    public readonly state: FieldDefinition<StringFieldModel> = this.schema.courtFields.courtState;
+    public readonly state: FieldDefinition<OptionFieldModel> = this.schema.courtFields.courtState;
     public readonly zipCode: FieldDefinition<StringFieldModel> = this.schema.courtFields.courtZipCode;
 
     public getCourtName(): StringFieldModel { return this.get<StringFieldModel>(this.courtName); }
@@ -29,6 +30,6 @@ export class CourtSectionModel extends SectionModel implements ICourtSectionMode
     public getDateOfTrial(): StringFieldModel { return this.get<StringFieldModel>(this.dateOfTrial); }
     public getTimeOfTrial(): StringFieldModel { return this.get<StringFieldModel>(this.timeOfTrial); }
     public getCity(): StringFieldModel { return this.get<StringFieldModel>(this.city); }
-    public getState(): StringFieldModel { return this.get<StringFieldModel>(this.state); }
+    public getState(): OptionFieldModel { return this.get<OptionFieldModel>(this.state); }
     public getZipCode(): StringFieldModel { return this.get<StringFieldModel>(this.zipCode); }
 } 

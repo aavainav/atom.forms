@@ -16,7 +16,9 @@ describe("TrialPageVehicleDropzone", () => {
     it("maps make and year onto the fields the trial copy prints", async () => {
         const fields = (await getDropzone()).onDrop(data).getFields();
 
-        expect(fields.make?.getValue()).toBe("TOYOTA");
+        // held as the name until the service looks it up
+
+        expect(fields.make?.getValue()).toEqual({ value: "", description: "Toyota" });
         expect(fields.year?.getValue()).toBe(2021);
     });
 

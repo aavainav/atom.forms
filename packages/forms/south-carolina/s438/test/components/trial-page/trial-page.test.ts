@@ -7,9 +7,10 @@ import { IDragAndDropController, ControllerManager, ControllerManagerContext } f
 import TrialPage from "../../../src/components/trial-page/trial-page";
 import { S438FormModel } from "../../../src/models/s438-form";
 import { TrialPageModel } from "../../../src/models/trial-page/trial-page";
-import { IS438CitationService, S438CitationService } from "../../../src/services";
+import { IS438CitationService } from "../../../src/services";
 import { createTrialForm } from "../../fixtures/form";
 import { getFieldIds, getInput, type } from "../../fixtures/section";
+import { createS438CitationService } from "../../fixtures/service";
 
 /** Renders the trial page of a real form, bound through a real form controller. */
 async function mountPage() {
@@ -19,7 +20,7 @@ async function mountPage() {
     const controller = controllers.getFormController<S438FormModel>();
     const page = controller.form.getTrialPageCollection().getFirstPage<TrialPageModel>();
     const binding = controller.getPageBinding(controller.form.trialPage, page.id!);
-    const services = createServices(registration => registration.registerInstance(IS438CitationService, new S438CitationService()));
+    const services = createServices(registration => registration.registerInstance(IS438CitationService, createS438CitationService()));
 
     mount(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(TrialPage, { binding }))));
 
@@ -43,7 +44,10 @@ describe("TrialPage", () => {
             page.violationSection, page.violationLocationSection, page.arrestingOfficerSection, page.courtInformationSection, page.footerSection
         ];
 
-        sections.forEach(definition => getFieldIds(page.get(definition), definition).forEach(id => expect(() => getInput(id)).not.toThrow()));
+        // a text box, tick box or coded box, whichever the field is drawn as
+        const ids = sections.flatMap(definition => getFieldIds(page.get(definition), definition));
+
+        expect(ids.filter(id => !document.getElementById(id))).toEqual([]);
     });
 
     /** In capitals, as every text box keeps what is typed. */

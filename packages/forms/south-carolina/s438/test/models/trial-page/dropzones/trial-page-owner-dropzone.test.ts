@@ -27,7 +27,8 @@ describe("TrialPageOwnerDropzone", () => {
         expect(fields.last_name?.getValue()).toBe("WHITFIELD");
         expect(fields.address?.getValue()).toBe("88 BROAD STREET");
         expect(fields.city?.getValue()).toBe("CHARLESTON");
-        expect(fields.state?.getValue()).toBe("SC");
+        // held as the code until the service looks it up
+        expect(fields.state?.getValue()).toEqual({ value: "SC", description: "" });
         expect(fields.zip_code?.getValue()).toBe("29401");
     });
 });

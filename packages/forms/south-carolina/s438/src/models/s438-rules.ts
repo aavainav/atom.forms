@@ -4,11 +4,13 @@ import {
     ComparisonOperator,
     CompositeCondition,
     DateRangeFieldRule,
+    FieldConditionRule,
     FieldDefinition,
     FieldValueCondition,
     MaxLengthFieldRule,
     NumberFieldModel,
     NumberRangeFieldRule,
+    OptionFieldModel,
     PatternFieldRule,
     RequiredFieldRule,
     RequiredSelectionRule,
@@ -53,15 +55,15 @@ interface IViolatorFields {
     readonly lastName: FieldDefinition<StringFieldModel>;
     readonly streetAddress: FieldDefinition<StringFieldModel>;
     readonly city: FieldDefinition<StringFieldModel>;
-    readonly state: FieldDefinition<StringFieldModel>;
+    readonly state: FieldDefinition<OptionFieldModel>;
     readonly zipCode: FieldDefinition<StringFieldModel>;
-    readonly driverLicenseState: FieldDefinition<StringFieldModel>;
+    readonly driverLicenseState: FieldDefinition<OptionFieldModel>;
     readonly driverLicenseNumber: FieldDefinition<StringFieldModel>;
     readonly driverLicenseClass: FieldDefinition<StringFieldModel>;
     readonly commercialDriverLicenseYes: FieldDefinition<BooleanFieldModel>;
     readonly commercialDriverLicenseNo: FieldDefinition<BooleanFieldModel>;
     readonly race: FieldDefinition<StringFieldModel>;
-    readonly sex: FieldDefinition<StringFieldModel>;
+    readonly sex: FieldDefinition<OptionFieldModel>;
     readonly dateOfBirth: FieldDefinition<StringFieldModel>;
     readonly height: FieldDefinition<StringFieldModel>;
     readonly weight: FieldDefinition<NumberFieldModel>;
@@ -72,8 +74,8 @@ interface IViolatorFields {
 /** The vehicle fields the rules read. */
 interface IVehicleFields {
     readonly licenseNumber: FieldDefinition<StringFieldModel>;
-    readonly licenseState: FieldDefinition<StringFieldModel>;
-    readonly make: FieldDefinition<StringFieldModel>;
+    readonly licenseState: FieldDefinition<OptionFieldModel>;
+    readonly make: FieldDefinition<OptionFieldModel>;
     readonly year: FieldDefinition<NumberFieldModel>;
     readonly types: ReadonlyArray<FieldDefinition<BooleanFieldModel>>;
     readonly combination: FieldDefinition<BooleanFieldModel>;
@@ -87,7 +89,7 @@ interface IOwnerFields {
     readonly lastName: FieldDefinition<StringFieldModel>;
     readonly streetAddress: FieldDefinition<StringFieldModel>;
     readonly city: FieldDefinition<StringFieldModel>;
-    readonly state: FieldDefinition<StringFieldModel>;
+    readonly state: FieldDefinition<OptionFieldModel>;
     readonly zipCode: FieldDefinition<StringFieldModel>;
 }
 
@@ -98,7 +100,7 @@ interface ICourtFields {
     readonly dateOfTrial: FieldDefinition<StringFieldModel>;
     readonly timeOfTrial: FieldDefinition<StringFieldModel>;
     readonly city: FieldDefinition<StringFieldModel>;
-    readonly state: FieldDefinition<StringFieldModel>;
+    readonly state: FieldDefinition<OptionFieldModel>;
     readonly zipCode: FieldDefinition<StringFieldModel>;
 }
 
@@ -116,7 +118,7 @@ interface IViolationFields {
 /** The violation location fields the rules read. */
 interface IViolationLocationFields {
     readonly location: FieldDefinition<StringFieldModel>;
-    readonly county: FieldDefinition<StringFieldModel>;
+    readonly county: FieldDefinition<OptionFieldModel>;
     readonly latitude: FieldDefinition<StringFieldModel>;
     readonly longitude: FieldDefinition<StringFieldModel>;
 }
@@ -351,11 +353,9 @@ function createViolatorRules(violator: IViolatorFields, options: ITicketOptions)
         new RequiredFieldRule(violator.city, "City is required"),
         new MaxLengthFieldRule(violator.city, 0, 20, "City cannot be more than 20 characters"),
         new RequiredFieldRule(violator.state, "State is required"),
-        new MaxLengthFieldRule(violator.state, 0, 2, "State cannot be more than 2 characters"),
         new RequiredFieldRule(violator.zipCode, "Zip code is required"),
         new MaxLengthFieldRule(violator.zipCode, 0, 10, "Zip code cannot be more than 10 characters"),
         new RequiredFieldRule(violator.driverLicenseState, "DL state is required when a license number is entered").when(hasLicenseNumber),
-        new MaxLengthFieldRule(violator.driverLicenseState, 0, 2, "DL state cannot be more than 2 characters"),
         new MaxLengthFieldRule(violator.driverLicenseNumber, 0, 20, "Driver's license number cannot be more than 20 characters"),
         new RequiredFieldRule(violator.driverLicenseClass, "DL class is required when a license number is entered").when(hasLicenseNumber),
         new MaxLengthFieldRule(violator.driverLicenseClass, 0, 3, "DL class cannot be more than 3 characters"),
@@ -376,8 +376,7 @@ function createViolatorRules(violator: IViolatorFields, options: ITicketOptions)
         rules.push(
             new RequiredFieldRule(violator.race, "Race is required"),
             new MaxLengthFieldRule(violator.race, 0, 2, "Race cannot be more than 2 characters"),
-            new RequiredFieldRule(violator.sex, "Sex is required"),
-            new MaxLengthFieldRule(violator.sex, 0, 1, "Sex cannot be more than 1 character"));
+            new RequiredFieldRule(violator.sex, "Sex is required"));
     }
 
     return rules;
@@ -392,9 +391,7 @@ function createVehicleRules(vehicle: IVehicleFields, options: ITicketOptions): A
         new PatternFieldRule(vehicle.licenseNumber, notNonePattern, "Vehicle license number cannot be NONE"),
         new RequiredFieldRule(vehicle.licenseState, "Vehicle state is required when a license number is entered")
             .when(new FieldValueCondition(vehicle.licenseNumber, ComparisonOperator.isNotEmpty)),
-        new MaxLengthFieldRule(vehicle.licenseState, 0, 2, "Vehicle state cannot be more than 2 characters"),
         new RequiredFieldRule(vehicle.make, "Make of vehicle is required").when(isVehicleInvolved),
-        new MaxLengthFieldRule(vehicle.make, 0, 4, "Make of vehicle cannot be more than 4 characters"),
         new RequiredFieldRule(vehicle.year, "Vehicle year is required").when(isVehicleInvolved),
         new MaxLengthFieldRule(vehicle.year, 4, 4, "Vehicle year must be four characters long.")
     ];
@@ -427,7 +424,6 @@ function createOwnerRules(owner: IOwnerFields, pedestrian: FieldDefinition<Boole
         new RequiredFieldRule(owner.city, "Owner city is required").when(isVehicleInvolved),
         new MaxLengthFieldRule(owner.city, 0, 20, "Owner city cannot be more than 20 characters"),
         new RequiredFieldRule(owner.state, "Owner state is required").when(isVehicleInvolved),
-        new MaxLengthFieldRule(owner.state, 0, 2, "Owner state cannot be more than 2 characters"),
         new RequiredFieldRule(owner.zipCode, "Owner zip code is required").when(isVehicleInvolved),
         new MaxLengthFieldRule(owner.zipCode, 0, 10, "Owner zip code cannot be more than 10 characters")
     ];
@@ -443,7 +439,7 @@ function createCourtAddressRules(court: ICourtFields, dispositionDate?: FieldDef
         dispositionDate ? trialDateInFuture.when(new FieldValueCondition(dispositionDate, ComparisonOperator.isEmpty)) : trialDateInFuture,
         new PatternFieldRule(court.timeOfTrial, militaryTimePattern, "Time of trial must be in military format, hhmm"),
         new MaxLengthFieldRule(court.city, 0, 30, "Court city cannot be more than 30 characters"),
-        new PatternFieldRule(court.state, /^SC$/, "Court address state code must be SC"),
+        FieldConditionRule.oneOf(court.state, ["SC"], "Court address state code must be SC"),
         new MaxLengthFieldRule(court.zipCode, 0, 10, "Court zip code cannot be more than 10 characters")
     ];
 }
@@ -471,7 +467,6 @@ function createViolationLocationRules(location: IViolationLocationFields): Array
     return [
         new RequiredFieldRule(location.location, "Violation location is required"),
         new MaxLengthFieldRule(location.location, 0, 50, "Violation location cannot be more than 50 characters"),
-        new MaxLengthFieldRule(location.county, 0, 2, "County cannot be more than 2 characters"),
         new MaxLengthFieldRule(location.latitude, 0, 8, "Latitude cannot be more than 8 characters"),
         new PatternFieldRule(location.latitude, coordinatePattern, "Latitude must be two degrees and 5 decimals"),
         new NumberRangeFieldRule(location.latitude, 32, 35.3, "Latitude must be within South Carolina"),

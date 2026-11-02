@@ -606,6 +606,20 @@ describe("FFieldSelect", () => {
             expect(onChange).toHaveBeenLastCalledWith(weather[2]);
         });
 
+        it("chooses a numbered code by its value, however it was said", async () => {
+            const onChange = vi.fn();
+            const select = mount({ id: "weather", options: weather, onChange });
+
+            await send(root(select), "1");
+            expect(onChange).toHaveBeenLastCalledWith(weather[0]);
+
+            await send(root(select), "two");
+            expect(onChange).toHaveBeenLastCalledWith(weather[1]);
+
+            await send(root(select), "twenty");
+            expect(onChange).toHaveBeenLastCalledWith(weather[3]);
+        });
+
         it("chooses the only option whose description holds every word spoken", async () => {
             const onChange = vi.fn();
             const select = mount({ id: "weather", options: weather, onChange });
