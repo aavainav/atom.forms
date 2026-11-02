@@ -366,6 +366,14 @@ describe("PresetService", () => {
             expect(keys).toEqual(["agencyCity"]);
         });
 
+        /** The crash a citation was written from belongs to that one report. */
+        it("leaves out the report it was written from", () => {
+            const source = { identity: { name: "Demo Crash", version: "2026-10" }, id: "crash-1", pageId: "person-1" };
+            const keys = service.getSavableGroups(report({ agencyCity: "Columbia", source }), undefined).flatMap(group => group.fields.map(field => field.key));
+
+            expect(keys).toEqual(["agencyCity"]);
+        });
+
         it("leaves out what is not answered", () => {
             const keys = service.getSavableGroups(report({ agencyCity: "Columbia", agencyName: "", isCommercial: false, notes: undefined, tags: [] }), undefined).flatMap(group => group.fields.map(field => field.key));
 

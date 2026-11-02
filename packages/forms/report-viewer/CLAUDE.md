@@ -162,6 +162,9 @@ type WriteError =                                       // each carries the mess
   `loadForm` calls `IWorkflowService.restoreWorkflow(form, result.status, result.workflow)` right after populating,
   so the lock the status carries (an issued citation's, a submitted crash report's) is applied again on load, and a
   status a form cannot have rejects the load. Without them the form keeps the status it was built with, `draft`.
+- **A report written from another carries `source` in its data** (an `IReportReference`: a citation's crash and
+  person), unlike `status` and `workflow`, which travel beside it. It goes out with `write` and comes back with the
+  record, so a host has nothing to hand back separately. Presets never save or write it.
 - **The audit history and the comments come in with the record, in the one `read()` object, and go out through
   separate writes.** They are the host's to keep beside the record and never part of `write`'s data, and each changes
   on its own clock: the record on Save, the comments on every change, the audit as records are raised. So each has its

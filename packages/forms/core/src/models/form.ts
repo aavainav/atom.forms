@@ -25,6 +25,7 @@ import { RuleIssueCollection } from "../validation/rule-issue-collection";
 import { IWorkflow, IWorkflowEntry } from "./workflow";
 
 import { IFormMapper, IPopulateData, ReadOnlyFields } from "../mapping/form-mapper";
+import { IReportReference } from "../mapping/data/citation-prefill";
 import { IReportData } from "../mapping/data/report-data";
 import { mergeReadOnlyFields } from "../mapping/merge-read-only-fields";
 import { withChanges } from "../utils/clone";
@@ -124,6 +125,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     readonly pageLinks: ReadonlyArray<IPageLink>;
     /** Which of the contract's fields the host closed when it populated the form, so that a change made later can leave them alone. */
     readonly readOnlyFields?: ReadOnlyFields<TData>;
+    /** The report this one was written from, such as the crash a citation came out of; undefined for a report started on its own. */
+    readonly source?: IReportReference;
     /** The status of the form. This will also determine if a watermark is needed to be displayed. */
     readonly status: FormStatus;
     /** The type of the form. */
@@ -219,6 +222,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     removePage(index: number, pageDefinition: PageDefinition): this;
     /** Sets the mode; anything but "editable" disables every field, and "editable" re-enables nothing. */
     setMode(mode: FormMode): this;
+    /** Returns the form naming the report it was written from. */
+    setSource(source: IReportReference): this;
     /** Returns a form with the given status, which determines the watermark stamped across its pages. */
     setStatus(status: FormStatus): this;
     /** Returns a form whose every page of the definition holds the first page's shared sections, as a page the officer adds is given them; a mapper writes them onto the first page and spreads them with this. */
@@ -239,6 +244,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     public readonly name: string;
     public readonly pageLinks: ReadonlyArray<IPageLink> = [];
     public readonly readOnlyFields?: ReadOnlyFields<TData>;
+    public readonly source?: IReportReference;
     public readonly status: FormStatus = "draft";
     public readonly type: FormType;
     public readonly valueListIds?: ReadonlyArray<string>;
@@ -398,6 +404,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
             status: this.status,
             type: this.type,
             version: this.version,
+            ...(this.source ? { source: this.source } : {}),
             ...(this.workflow ? { workflow: { history: this.history, id: this.workflow.id, version: this.workflow.version } } : {})
         };
     }
@@ -638,12 +645,15 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     public populate(input: IPopulateData<IReportData>): this | Promise<this> {
-        if (!this.mapper) {
-            return this;
+        // the report this one was written from travels in its data, mapper or not
+        const sourced = input.data.source ? this.setSource(input.data.source) : this;
+
+        if (!sourced.mapper) {
+            return sourced;
         }
 
         // a form's mapper rebuilds the form it is handed, so what comes back is of this form's own class
-        const populated = this.mapper.populate(this, <IPopulateData<TData>>input) as this | Promise<this>;
+        const populated = sourced.mapper.populate(sourced, <IPopulateData<TData>>input) as this | Promise<this>;
         // kept as the locked sections are, so that a later change can tell which fields the host closed
         const remember = (form: this): this => input.readOnlyFields
             ? withChanges(form, { readOnlyFields: mergeReadOnlyFields(this.readOnlyFields, <ReadOnlyFields<TData>>input.readOnlyFields) })
@@ -671,6 +681,10 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     public setMode(mode: FormMode): this {
         const form = mode === "editable" ? this : this.mapFields(field => field.setIsEnabled(false));
         return withChanges(form, { mode });
+    }
+
+    public setSource(source: IReportReference): this {
+        return withChanges(this, { source });
     }
 
     public setStatus(status: FormStatus): this {

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { IReportReference } from "../../src/mapping/data/citation-prefill";
 import { IFormMapper } from "../../src/mapping/form-mapper";
 import { FieldModel, TValueType } from "../../src/models/field";
 import { PageCollection } from "../../src/models/page-collection";
@@ -427,6 +428,48 @@ describe("FormModel", () => {
             expect(issued).not.toBe(form);
             expect(issued.status).toBe("issued");
             expect(form.status).toBe("draft");
+        });
+    });
+
+    describe("the report it was written from", () => {
+        const crash: IReportReference = { identity: { name: "Demo Crash", version: "2026-10" }, id: "crash-1", pageId: "person-1", reportNumber: "2600001" };
+
+        /** The test citation with a mapper that publishes nothing and populates nothing, as a form's own would around the source. */
+        async function mapped(): Promise<TestCitationForm> {
+            const mapper: IFormMapper<FormModel<any>, any> = { extract: () => ({}), populate: populated => populated };
+
+            return withChanges(await createTestForm(), { mapper });
+        }
+
+        it("names it once told, leaving the form it came from alone", () => {
+            const sourced = form.setSource(crash);
+
+            expect(sourced.source).toEqual(crash);
+            expect(form.source).toBeUndefined();
+        });
+
+        it("saves it with the data, and leaves it out of a report started on its own", async () => {
+            const report = await mapped();
+
+            expect(report.setSource(crash).extractData().source).toEqual(crash);
+            expect(report.extractData()).not.toHaveProperty("source");
+        });
+
+        it("takes it back from the data it is populated with", async () => {
+            const populated = await (await mapped()).populate({ data: { ...form.extractData(), source: crash } });
+
+            expect(populated.source).toEqual(crash);
+        });
+
+        /** A form with nothing to map still keeps which report it came from. */
+        it("takes it back on a form with no mapper", async () => {
+            expect((await form.populate({ data: { ...form.extractData(), source: crash } })).source).toEqual(crash);
+        });
+
+        it("keeps its own when the data names none", async () => {
+            const populated = await (await mapped()).setSource(crash).populate({ data: form.extractData() });
+
+            expect(populated.source).toEqual(crash);
         });
     });
 

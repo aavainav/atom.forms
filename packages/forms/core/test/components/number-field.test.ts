@@ -60,6 +60,18 @@ describe("FNumberField", () => {
         expect(onChange).toHaveBeenCalledWith(42);
     });
 
+    it("sets its value at the start of the box by default", () => {
+        const { container } = mount(createElement(FNumberField, { field, onChange: () => {} }));
+
+        expect(container.querySelector("input")!.classList).toContain("text-start");
+    });
+
+    it("sets its value where it is told across the box", () => {
+        const { container } = mount(createElement(FNumberField, { field, textAlignment: "center", onChange: () => {} }));
+
+        expect(container.querySelector("input")!.classList).toContain("text-center");
+    });
+
     it("shows a blank box for an unanswered field", () => {
         expect(render()).toContain("value=\"\"");
     });

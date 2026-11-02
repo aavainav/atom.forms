@@ -3,7 +3,7 @@ import React from "react";
 import { NumberFieldModel } from "../../models/number-field";
 
 import { FControlBorderEdges, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
-import { FFieldInput } from "../field-input";
+import { FFieldInput, FInputTextAlignment } from "../field-input";
 
 interface IFNumberFieldProps {
     /** The number field the box holds; its value is written back as a number. */
@@ -18,6 +18,8 @@ interface IFNumberFieldProps {
     readonly labelTextColor?: FControlLabelTextColor;
     /** Whether the label is shown; defaults to true. False for a row inside a table that prints its column labels once, in a header row above it. */
     readonly showLabel?: boolean;
+    /** Where the value sits across the box; defaults to start. */
+    readonly textAlignment?: FInputTextAlignment;
     /** Exact width in pixels. */
     readonly width?: number;
 
@@ -25,7 +27,7 @@ interface IFNumberFieldProps {
 }
 
 /** A numeric write-in box bound directly to a field model. The input hands back a string, so the value is converted on the way out -- a cleared box to null. */
-export default function FNumberField({ field, borderEdges, label, labelFontWeight, labelTextColor, showLabel = true, width, onChange }: IFNumberFieldProps): React.JSX.Element {
+export default function FNumberField({ field, borderEdges, label, labelFontWeight, labelTextColor, showLabel = true, textAlignment, width, onChange }: IFNumberFieldProps): React.JSX.Element {
     return (
         <FFieldControl width={width} hints={field.getIsEnabled() ? field.getHints() : undefined} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} borderEdges={borderEdges}>
             <FFieldInput
@@ -33,6 +35,7 @@ export default function FNumberField({ field, borderEdges, label, labelFontWeigh
                 type="number"
                 disabled={!field.getIsEnabled()}
                 issueSeverity={field.getIssueSeverity()}
+                textAlignment={textAlignment}
                 value={field.getValue() ?? ""}
                 onChange={(value) => onChange(value === "" ? null : Number(value))}
             />
