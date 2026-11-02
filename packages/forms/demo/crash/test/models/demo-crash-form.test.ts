@@ -169,8 +169,9 @@ describe("DemoCrashFormModel", () => {
 
         const crash = form.getCrashData();
 
-        expect(crash.locationStreet).toBe("Main St at 1st Ave");
-        expect(crash.units.map(entry => [entry.unitId, entry.driverFirstName])).toEqual([["1", "Dana"]]);
+        // in capitals, as the boxes keep them
+        expect(crash.locationStreet).toBe("MAIN ST AT 1ST AVE");
+        expect(crash.units.map(entry => [entry.unitId, entry.driverFirstName])).toEqual([["1", "DANA"]]);
     });
 });
 

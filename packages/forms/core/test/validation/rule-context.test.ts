@@ -23,20 +23,20 @@ describe("RuleContext", () => {
     it("reads a row's field from the row it is bound to", async () => {
         const { form, page } = await named();
 
-        expect(new RuleContext(form, page, 1).getField(rowFields.name)?.getValue()).toBe("Bea");
-        expect(new RuleContext(form, page, 2).getField(rowFields.name)?.getValue()).toBe("Cal");
+        expect(new RuleContext(form, page, 1).getField(rowFields.name)?.getValue()).toBe("BEA");
+        expect(new RuleContext(form, page, 2).getField(rowFields.name)?.getValue()).toBe("CAL");
     });
 
     it("reads the first row's field when bound to no row", async () => {
         const { form, page } = await named();
 
-        expect(new RuleContext(form, page).getField(rowFields.name)?.getValue()).toBe("Ann");
+        expect(new RuleContext(form, page).getField(rowFields.name)?.getValue()).toBe("ANN");
     });
 
     it("reads an ordinary section's field as before, whatever row it is bound to", async () => {
         const { form, page } = await named();
 
-        expect(new RuleContext(form, page, 2).getField(titleFields.title)?.getValue()).toBe("Passengers");
+        expect(new RuleContext(form, page, 2).getField(titleFields.title)?.getValue()).toBe("PASSENGERS");
     });
 
     it("finds nothing for a row the collection does not have", async () => {

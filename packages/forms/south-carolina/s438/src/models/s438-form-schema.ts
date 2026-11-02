@@ -404,7 +404,8 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
 
     readonly trialHeaderSection: SectionDefinition<TrialHeaderSectionModel> = DefinitionFactory.section<TrialHeaderSectionModel>("trial-header-section", this.trialPage, TrialHeaderSectionModel, { isShared: true, title: "Notes" });
     readonly trialHeaderFields = defineFields(this.trialHeaderSection, {
-        trialHeaderNotes: { label: "Notes", ctor: StringFieldModel },
+        // free text, kept as written
+        trialHeaderNotes: { label: "Notes", ctor: StringFieldModel, textCase: "none" },
         trialHeaderVoid: { label: "Void", ctor: BooleanFieldModel }
     });
 

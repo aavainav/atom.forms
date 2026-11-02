@@ -895,8 +895,9 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
 
     readonly narrativeSection: SectionDefinition<NarrativeSectionModel> = DefinitionFactory.section<NarrativeSectionModel>("narrative-section", this.narrativePage, NarrativeSectionModel);
     readonly narrativeFields = defineFields(this.narrativeSection, {
-        narrativeText: { label: "Narrative", ctor: StringFieldModel },
-        narrativeAmendedOrCorrectedNotes: { label: "Amended or Corrected Notes", ctor: StringFieldModel }
+        // free text, kept as written
+        narrativeText: { label: "Narrative", ctor: StringFieldModel, textCase: "none" },
+        narrativeAmendedOrCorrectedNotes: { label: "Amended or Corrected Notes", ctor: StringFieldModel, textCase: "none" }
     });
 
     readonly diagramSection: SectionDefinition<DiagramSectionModel> = DefinitionFactory.section<DiagramSectionModel>("diagram-section", this.narrativePage, DiagramSectionModel);

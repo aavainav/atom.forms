@@ -36,7 +36,7 @@ describe("useSection", () => {
 
         act(() => page.getSection(chargeSection).setValue(chargeFields.offenseDescription, "Speeding"));
         expect(hook.renders()).toBe(before + 1);
-        expect(hook.result.current.get<StringFieldModel>(chargeFields.offenseDescription).getValue()).toBe("Speeding");
+        expect(hook.result.current.get<StringFieldModel>(chargeFields.offenseDescription).getValue()).toBe("SPEEDING");
     });
 
     it("follows a shared section written through another page's binding", async () => {
@@ -47,7 +47,7 @@ describe("useSection", () => {
 
         act(() => other.getSection(violatorSection).setValue(violatorFields.firstName, "Riley"));
 
-        expect(hook.result.current.get<StringFieldModel>(violatorFields.firstName).getValue()).toBe("Riley");
+        expect(hook.result.current.get<StringFieldModel>(violatorFields.firstName).getValue()).toBe("RILEY");
     });
 
     it("stops listening once unmounted", async () => {
@@ -87,6 +87,6 @@ describe("useSectionCollection", () => {
 
         act(() => page.getSectionCollection(rowsDefinition).getSection(1).setValue(rowFields.name, "Dana"));
         expect(hook.renders()).toBe(before + 1);
-        expect(hook.result.current.getSections()[1].get<StringFieldModel>(rowFields.name).getValue()).toBe("Dana");
+        expect(hook.result.current.getSections()[1].get<StringFieldModel>(rowFields.name).getValue()).toBe("DANA");
     });
 });

@@ -23,6 +23,19 @@ describe("StringFieldModel", () => {
     it("resets to a blank string", () => {
         expect(new StringFieldModel(spec).setValue("Dana").setDefaultValue().getValue()).toBe("");
     });
+
+    it("keeps what it is set to as given, unless kept in capitals", () => {
+        expect(new StringFieldModel(spec).setValue("Dana").getValue()).toBe("Dana");
+        expect(new StringFieldModel({ ...spec, textCase: "uppercase" }).setValue("Dana").getValue()).toBe("DANA");
+        expect(new StringFieldModel({ ...spec, textCase: "uppercase" }).setValue(["Dana", "Lee"]).getValue()).toEqual(["DANA", "LEE"]);
+    });
+
+    /** A copy is made on every change, so the setting has to travel with it. */
+    it("stays in capitals through later changes", () => {
+        const field = new StringFieldModel({ ...spec, textCase: "uppercase" }).setIsEnabled(false).setValue("Dana");
+
+        expect(field.getValue()).toBe("DANA");
+    });
 });
 
 describe("NumberFieldModel", () => {

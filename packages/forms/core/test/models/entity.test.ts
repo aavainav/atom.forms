@@ -53,7 +53,7 @@ describe("Entity", () => {
             const updated = section.set(violatorFields.firstName, field.setValue("Dana"));
 
             expect(updated).not.toBe(section);
-            expect(updated.get<StringFieldModel>(violatorFields.firstName).getValue()).toBe("Dana");
+            expect(updated.get<StringFieldModel>(violatorFields.firstName).getValue()).toBe("DANA");
             expect(section.get<StringFieldModel>(violatorFields.firstName).getValue()).toBe("");
         });
 

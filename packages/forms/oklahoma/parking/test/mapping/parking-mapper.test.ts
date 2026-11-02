@@ -13,50 +13,50 @@ const violation: Required<IOKParkingViolationData> = {
     paymentIncreasedDueDate: "03/14/2026",
     violationCode: "10-402",
     violationDate: "01/31/2026",
-    violationDescription: "Parked in a loading zone",
-    violationLocation: "200 block N Robinson Ave",
+    violationDescription: "PARKED IN A LOADING ZONE",
+    violationLocation: "200 BLOCK N ROBINSON AVE",
     violationTime: "09:15"
 };
 
 const data: Required<IOKParkingData> = {
     ...violation,
     additionalViolations: [violation],
-    certificationClerkSignature: "M. Reyes",
+    certificationClerkSignature: "M. REYES",
     certificationDate: "02/02/2026",
     complaintCitationNumber: "OKC-2026-000123",
-    complaintCounselor: "A. Nguyen",
+    complaintCounselor: "A. NGUYEN",
     complaintDate: "02/01/2026",
     courtDate: "03/10/2026",
     courtTime: "08:30",
-    notesOffenseNotes: "Vehicle blocking hydrant access",
-    notesOfficerNotes: "Owner not present at time of citation",
+    notesOffenseNotes: "VEHICLE BLOCKING HYDRANT ACCESS",
+    notesOfficerNotes: "OWNER NOT PRESENT AT TIME OF CITATION",
     officerCommissionNumber: "OKC-4412",
-    officerName: "R. Ellis",
-    ownerAddress: "1420 NW 23rd Street",
-    ownerCity: "Oklahoma City",
-    ownerFirstName: "Dana",
-    ownerLastName: "Whitfield",
+    officerName: "R. ELLIS",
+    ownerAddress: "1420 NW 23RD STREET",
+    ownerCity: "OKLAHOMA CITY",
+    ownerFirstName: "DANA",
+    ownerLastName: "WHITFIELD",
     ownerMiddleName: "R",
     ownerState: { value: "OK", description: "Oklahoma" },
-    ownerSuffix: "Jr",
+    ownerSuffix: "JR",
     ownerZipCode: "73106",
     recordBeat: "12",
     recordCitationNumber: "OKC-2026-000123",
     recordCounty: { value: "55", description: "Oklahoma" },
-    recordTribe: "Cherokee Nation",
-    recordVoidReason: "Issued in error",
-    vehicleColor: "Blue",
+    recordTribe: "CHEROKEE NATION",
+    recordVoidReason: "ISSUED IN ERROR",
+    vehicleColor: "BLUE",
     vehicleLicenseNumber: "OK-4417",
     vehicleMake: { value: "FORD", description: "Ford" },
     vehicleMeterNumber: "M-2210",
     vehicleModel: "F-150",
     vehicleNoLicensePlate: true,
     vehicleRegistrationExpires: "11/30/2026",
-    vehicleType: "Pickup",
+    vehicleType: "PICKUP",
     vehicleVin: "1FTFW1E50MFA12345",
     vehicleYear: 2019,
     warrantApproved: true,
-    warrantCounselor: "A. Nguyen"
+    warrantCounselor: "A. NGUYEN"
 };
 
 describe("OKParkingMapper", () => {
@@ -142,7 +142,7 @@ describe("OKParkingMapper", () => {
             const once = await mapper.populate(form, { data: { ownerFirstName: "Dana" } });
             const twice = await mapper.populate(once, { data: { ownerLastName: "Whitfield" } });
 
-            expect(mapper.extract(twice).ownerFirstName).toBe("Dana");
+            expect(mapper.extract(twice).ownerFirstName).toBe("DANA");
         });
 
         it("returns a new form rather than changing the one it was given", async () => {

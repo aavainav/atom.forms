@@ -1,5 +1,5 @@
 import { IDefinition, Definition } from "./definition";
-import { FieldModel, FieldModelConstructor, TValueType as FieldValue } from "./field";
+import { FieldModel, FieldModelConstructor, FieldTextCase, TValueType as FieldValue } from "./field";
 import { PageModel } from "./page";
 import { PageDefinition } from "./page-definition";
 import { SectionCollectionDefinition } from "./section-collection-definition";
@@ -27,6 +27,8 @@ export interface IFieldDefinitionOptions {
     readonly hint?: string;
     /** Who supplies the box's number, typed by nobody; none for a box the officer fills. */
     readonly numberedBy?: FieldNumbering;
+    /** Whether a text field keeps its value in capitals; defaults to uppercase, "none" for free text such as a narrative. */
+    readonly textCase?: FieldTextCase;
 }
 
 /** Defines the definition of a field within a section. */
@@ -41,6 +43,8 @@ export interface IFieldDefinition extends IDefinition {
     readonly label: string;
     /** Who supplies the box's number: the form, from where its page sits and again as pages move (`FormModel.numberPages`), or the host, once, from a sequence it keeps (`assignNumbers`). Either way it says nothing about whether its section holds anything. */
     readonly numberedBy?: FieldNumbering;
+    /** Whether a text field keeps its value in capitals, however it arrives: typed, dictated, loaded, preset or dropped. */
+    readonly textCase: FieldTextCase;
 
     /** Returns the section, or section collection, definition that this field belongs to. */
     getSectionDefinition(): FieldParentDefinition;
@@ -57,6 +61,7 @@ export class FieldDefinition<TField extends FieldModel<TValueType>> extends Defi
     public readonly hint?: string;
     public readonly label: string;
     public readonly numberedBy?: FieldNumbering;
+    public readonly textCase: FieldTextCase;
 
     constructor(
         name: string,
@@ -75,6 +80,7 @@ export class FieldDefinition<TField extends FieldModel<TValueType>> extends Defi
         this.hint = options.hint;
         this.label = label;
         this.numberedBy = options.numberedBy;
+        this.textCase = options.textCase ?? "uppercase";
         sectionDefinition.registerField(this);
     }
 
@@ -88,6 +94,6 @@ export class FieldDefinition<TField extends FieldModel<TValueType>> extends Defi
 
     public createNew(): TField {
         const ctor = this.valueType as FieldModelConstructor<TField>;
-        return new ctor({ name: this.name, label: this.label, value: "" });
+        return new ctor({ label: this.label, name: this.name, textCase: this.textCase, value: "" });
     }
 }

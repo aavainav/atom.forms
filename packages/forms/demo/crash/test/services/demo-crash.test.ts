@@ -15,7 +15,8 @@ describe("DemoCrashService", () => {
 
         const person = service.applyPersonDropzone(page, dropzone).getPersonSection();
 
-        expect([person.getFirstName().getValue(), person.getLastName().getValue(), person.getCity().getValue()]).toEqual(["Dana", "Whitfield", "Columbia"]);
+        // in capitals, however a lookup wrote it
+        expect([person.getFirstName().getValue(), person.getLastName().getValue(), person.getCity().getValue()]).toEqual(["DANA", "WHITFIELD", "COLUMBIA"]);
     });
 
     it("fills the vehicle section with a dropped vehicle", async () => {

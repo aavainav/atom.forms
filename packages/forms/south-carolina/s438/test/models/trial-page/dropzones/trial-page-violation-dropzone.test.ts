@@ -16,7 +16,7 @@ describe("TrialPageViolationDropzone", () => {
     it("maps description, statute and points onto the fields the trial copy prints", async () => {
         const fields = (await getDropzone()).onDrop(data).getFields();
 
-        expect(fields.description?.getValue()).toBe("Failure to yield");
+        expect(fields.description?.getValue()).toBe("FAILURE TO YIELD");
         expect(fields.statute?.getValue()).toBe("56-5-2930");
         expect(fields.points?.getValue()).toBe(4);
     });

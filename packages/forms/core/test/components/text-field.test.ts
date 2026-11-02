@@ -96,18 +96,19 @@ describe("FTextField", () => {
         expect(render({ field: field.setValue("Dana") })).toContain('value="Dana"');
     });
 
-    /** As the coded boxes' lists are written, and as these records are kept. */
-    it("forwards a change in capitals by default", () => {
+    /** The field keeps its case; the box follows it as it is typed. */
+    it("forwards a change in capitals for a field kept in capitals", () => {
         const onChange = vi.fn();
-        const { container } = mount(createElement(FTextField, { field, onChange }));
+        const capitals = new StringFieldModel({ label: "First Name", name: "firstName", textCase: "uppercase", value: "" });
+        const { container } = mount(createElement(FTextField, { field: capitals, onChange }));
         type(container.querySelector("input")!, "Dana");
 
         expect(onChange).toHaveBeenCalledWith("DANA");
     });
 
-    it("forwards a change as typed when told to keep its case", () => {
+    it("forwards a change as typed for a field that keeps its case", () => {
         const onChange = vi.fn();
-        const { container } = mount(createElement(FTextField, { field, textCase: "none", onChange }));
+        const { container } = mount(createElement(FTextField, { field, onChange }));
         type(container.querySelector("input")!, "Dana");
 
         expect(onChange).toHaveBeenCalledWith("Dana");

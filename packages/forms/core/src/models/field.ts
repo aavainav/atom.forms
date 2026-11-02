@@ -3,9 +3,11 @@ import { IRuleIssue, RuleIssueSeverity } from "../validation/rule-issue";
 
 export type FieldModelConstructor<T> = new (field: IField) => T;
 
-/** Represents a value/description pair */
+/** Represents a value/description pair. */
 export interface IOptionValue {
+    /** The value. */
     readonly value: string;
+    /** The description. */
     readonly description: string;
 }
 
@@ -24,6 +26,9 @@ export interface IFieldIssue extends Pick<IRuleIssue, "message" | "severity"> { 
 
 export type TValueType = string | number | boolean | string[] | number[] | boolean[] | IOptionValue | IExternalContent | null;
 
+/** Whether a text field keeps its value in capitals, or as given. */
+export type FieldTextCase = "uppercase" | "none";
+
 /** Describes the raw shape of a field, as provided to a `FieldModel` constructor. */
 export interface IField {
     /** The unique identifier of the field. */
@@ -32,6 +37,8 @@ export interface IField {
     readonly label: string;
     /** The name of the field. */
     readonly name: string;
+    /** Whether a text field keeps its value in capitals; none when left out. */
+    readonly textCase?: FieldTextCase;
     /** The current value of the field. */
     readonly value: TValueType;
 

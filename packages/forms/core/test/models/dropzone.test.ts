@@ -33,7 +33,7 @@ describe("Dropzone", () => {
             const answered = setFieldValue(form, violatorSection, violatorFields.firstName, "James");
 
             expect(zone.getFields().first_name?.getValue()).toBe("");
-            expect(zone.getCurrentFields(firstPage(answered)).first_name?.getValue()).toBe("James");
+            expect(zone.getCurrentFields(firstPage(answered)).first_name?.getValue()).toBe("JAMES");
         });
     });
 
@@ -62,7 +62,7 @@ describe("Dropzone", () => {
         it("names a person by first and last name, as far as they go", async () => {
             const zone = personZone(firstPage(await createTestForm()));
 
-            expect(zone.describe(zone.onDrop({ firstName: "Dana", lastName: "Price" }).getFields())).toBe("Dana");
+            expect(zone.describe(zone.onDrop({ firstName: "Dana", lastName: "Price" }).getFields())).toBe("DANA");
             expect(zone.describe(zone.getFields())).toBeUndefined();
         });
 

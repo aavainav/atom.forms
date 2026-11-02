@@ -39,7 +39,7 @@ describe("S438CitationService", () => {
 
             const section = getFrontPage().getViolationSection();
             expect(section.getSectionNumber().getValue()).toBe("56-5-2930");
-            expect(section.getDescription().getValue()).toBe("Failure to yield");
+            expect(section.getDescription().getValue()).toBe("FAILURE TO YIELD");
             expect(section.getScPoints().getValue()).toBe(4);
         });
 
@@ -118,7 +118,7 @@ describe("S438CitationService", () => {
             await service.applyViolations(controllers, [first, second], S438FormModel);
 
             const pages = getTrialPages();
-            expect(pages.map(page => page.getViolationSection().getDescription().getValue())).toEqual(["Failure to yield", "Failure to stop for a blue light"]);
+            expect(pages.map(page => page.getViolationSection().getDescription().getValue())).toEqual(["FAILURE TO YIELD", "FAILURE TO STOP FOR A BLUE LIGHT"]);
             expect(pages[0].getViolationSection().getSectionNumber().getIsEnabled()).toBe(false);
             expect(controllers.getFormController<S438FormModel>().form.getFrontPageCollection().pages).toHaveLength(0);
         });
@@ -153,8 +153,8 @@ describe("S438CitationService", () => {
             const page = getTrialPage();
             const section = service.applyTrialViolatorDropzone(page, page.getDropzone(TrialPageViolatorDropzone).onDrop(person)).getViolatorSection();
 
-            expect(section.getFirstName().getValue()).toBe("James");
-            expect(section.getLastName().getValue()).toBe("Whitfield");
+            expect(section.getFirstName().getValue()).toBe("JAMES");
+            expect(section.getLastName().getValue()).toBe("WHITFIELD");
             expect(section.getZipCode().getValue()).toBe("29403");
         });
 
@@ -162,15 +162,15 @@ describe("S438CitationService", () => {
             const page = getTrialPage();
             const section = service.applyTrialOwnerDropzone(page, page.getDropzone(TrialPageOwnerDropzone).onDrop(person)).getOwnerSection();
 
-            expect(section.getFirstName().getValue()).toBe("James");
-            expect(section.getStreetAddress().getValue()).toBe("412 Meeting Street");
+            expect(section.getFirstName().getValue()).toBe("JAMES");
+            expect(section.getStreetAddress().getValue()).toBe("412 MEETING STREET");
         });
 
         it("writes a dropped vehicle onto the trial page's vehicle section", () => {
             const page = getTrialPage();
             const section = service.applyTrialVehicleDropzone(page, page.getDropzone(TrialPageVehicleDropzone).onDrop({ make: "Toyota", model: "Camry", year: 2021 })).getVehicleSection();
 
-            expect(section.getMake().getValue()).toBe("Toyota");
+            expect(section.getMake().getValue()).toBe("TOYOTA");
             expect(section.getYear().getValue()).toBe(2021);
         });
 
@@ -181,7 +181,7 @@ describe("S438CitationService", () => {
             const section = service.applyTrialViolationDropzone(page, dropped).getViolationSection();
 
             expect(section.getSectionNumber().getValue()).toBe("56-5-2930");
-            expect(section.getDescription().getValue()).toBe("Failure to yield");
+            expect(section.getDescription().getValue()).toBe("FAILURE TO YIELD");
             expect(section.getScPoints().getValue()).toBe(4);
             expect(section.getSectionNumber().getIsEnabled()).toBe(false);
             expect(section.getDescription().getIsEnabled()).toBe(false);

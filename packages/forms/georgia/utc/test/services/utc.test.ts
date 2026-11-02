@@ -33,7 +33,7 @@ describe("GAUTCService", () => {
 
             const section = getCitationPage().getOffenseSection();
             expect(section.getCodeSection().getValue()).toBe("40-6-181");
-            expect(section.getDescription().getValue()).toBe("Speeding");
+            expect(section.getDescription().getValue()).toBe("SPEEDING");
         });
 
         it("does nothing when there are no violations to apply", async () => {

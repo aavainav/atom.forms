@@ -79,7 +79,7 @@ describe("TrialPage", () => {
             await dropPerson(getInput(page.getViolatorSection().getFirstName().id), "Dana", "Price");
 
             expect(confirm).not.toHaveBeenCalled();
-            expect(firstName(controller)).toBe("Dana");
+            expect(firstName(controller)).toBe("DANA");
         });
 
         /** What the zone holds is read off the page as it stands, so a name typed after the page was built counts. */
@@ -92,7 +92,8 @@ describe("TrialPage", () => {
             type(input, "Casey");
             await dropPerson(input, "Dana", "Price");
 
-            expect(confirm).toHaveBeenCalledWith({ current: "CASEY", next: "Dana Price", type: "person" });
+            // both named as the boxes would hold them
+            expect(confirm).toHaveBeenCalledWith({ current: "CASEY", next: "DANA PRICE", type: "person" });
             expect(firstName(controller)).toBe("CASEY");
         });
 
@@ -104,7 +105,7 @@ describe("TrialPage", () => {
             type(input, "Casey");
             await dropPerson(input, "Dana", "Price");
 
-            expect(firstName(controller)).toBe("Dana");
+            expect(firstName(controller)).toBe("DANA");
         });
     });
 });

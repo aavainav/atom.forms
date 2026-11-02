@@ -4,12 +4,12 @@ import { IDemoCitationChargeData, IDemoCitationData } from "../../src/mapping/de
 import { DemoCitationMapper } from "../../src/mapping/demo-citation-mapper";
 import { createForm } from "../fixtures/form";
 
-/** A value for every charge field; `Required<...>` makes a forgotten one fail `yarn test-types`. */
+/** A value for every charge field, text in capitals as the boxes keep it; `Required<...>` makes a forgotten one fail `yarn test-types`. */
 const charge: Required<IDemoCitationChargeData> = {
     chargeCitationNumber: "DC-2026-0001",
-    chargeDescription: "Speeding",
+    chargeDescription: "SPEEDING",
     chargeFine: 150,
-    chargeLocation: "Main St at 1st Ave",
+    chargeLocation: "MAIN ST AT 1ST AVE",
     chargeStatute: "DC 1-101",
     chargeViolationDate: "2026-01-31",
     chargeViolationTime: "1342"
@@ -18,22 +18,22 @@ const charge: Required<IDemoCitationChargeData> = {
 /** Every value distinct and drawn from its own field, so one written into a neighbouring box shows as a mismatch. */
 const data: Required<IDemoCitationData> = {
     ...charge,
-    additionalCharges: [{ ...charge, chargeCitationNumber: "DC-2026-0002", chargeDescription: "Running a red light", chargeFine: 125, chargeStatute: "DC 1-121" }],
+    additionalCharges: [{ ...charge, chargeCitationNumber: "DC-2026-0002", chargeDescription: "RUNNING A RED LIGHT", chargeFine: 125, chargeStatute: "DC 1-121" }],
     courtDate: "2026-03-10",
-    courtName: "Demo Municipal Court",
+    courtName: "DEMO MUNICIPAL COURT",
     courtTime: "0830",
     officerBadgeNumber: "4471",
-    officerName: "Sgt. Rivera",
+    officerName: "SGT. RIVERA",
     vehicleMake: { value: "FORD", description: "Ford" },
     vehicleModel: { value: "F150", description: "F-150" },
     vehiclePlate: "ABC 123",
     vehiclePlateState: { value: "SC", description: "SOUTH CAROLINA" },
     vehicleYear: 2019,
-    violatorAddress: "1 Elm St",
-    violatorCity: "Columbia",
+    violatorAddress: "1 ELM ST",
+    violatorCity: "COLUMBIA",
     violatorDateOfBirth: "1990-05-04",
-    violatorFirstName: "Dana",
-    violatorLastName: "Whitfield",
+    violatorFirstName: "DANA",
+    violatorLastName: "WHITFIELD",
     violatorSex: { value: "F", description: "FEMALE" },
     violatorState: { value: "SC", description: "SOUTH CAROLINA" },
     violatorZipCode: "29201"
@@ -66,7 +66,7 @@ describe("DemoCitationMapper", () => {
         it("writes the shared sections onto every page", async () => {
             const pages = (await mapper.populate(await createForm(), { data })).getCitationPages();
 
-            expect(pages.map(page => page.getViolatorSection().getLastName().getValue())).toEqual(["Whitfield", "Whitfield"]);
+            expect(pages.map(page => page.getViolatorSection().getLastName().getValue())).toEqual(["WHITFIELD", "WHITFIELD"]);
         });
 
         /** Every charge is issued under a number of its own. */

@@ -19,7 +19,7 @@ describe("CitationPageViolationDropzone", () => {
         const fields = page.getDropzone(CitationPageViolationDropzone).onDrop(data).getFields();
 
         expect(fields.code?.getValue()).toBe("18-100");
-        expect(fields.description?.getValue()).toBe("No parking zone");
+        expect(fields.description?.getValue()).toBe("NO PARKING ZONE");
     });
 
     it("ignores statute, since the citation prints its own municipal code instead", async () => {

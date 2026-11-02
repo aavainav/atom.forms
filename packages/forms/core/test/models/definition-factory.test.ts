@@ -30,7 +30,8 @@ const fields = defineFields(sectionDefinition, {
 
 const ownerFields = defineFields(sharedSectionDefinition, {
     plate: { label: "Plate #", ctor: StringFieldModel, dictationNames: ["plate", "tag"] },
-    cdlYes: { label: "Yes", ctor: StringFieldModel, dictationLabel: false, dictationNames: ["cdl yes"] }
+    cdlYes: { label: "Yes", ctor: StringFieldModel, dictationLabel: false, dictationNames: ["cdl yes"] },
+    notes: { label: "Notes", ctor: StringFieldModel, textCase: "none" }
 });
 
 describe("DefinitionFactory", () => {
@@ -96,6 +97,14 @@ describe("defineFields", () => {
     it("builds a field of the type its spec named", () => {
         expect(fields.modelYear.createNew()).toBeInstanceOf(NumberFieldModel);
         expect(fields.make.createNew()).toBeInstanceOf(StringFieldModel);
+    });
+
+    /** As the coded lists are written; free text such as notes opts out. */
+    it("keeps a text field in capitals unless its spec says otherwise", () => {
+        expect(fields.make.textCase).toBe("uppercase");
+        expect(fields.make.createNew().setValue("Ford").getValue()).toBe("FORD");
+        expect(ownerFields.notes.textCase).toBe("none");
+        expect(ownerFields.notes.createNew().setValue("Left at scene").getValue()).toBe("Left at scene");
     });
 });
 

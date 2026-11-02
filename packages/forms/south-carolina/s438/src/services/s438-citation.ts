@@ -191,12 +191,12 @@ export class S438CitationService implements IS438CitationService {
         const form = controllers.getFormController<S438FormModel>().form;
         const pages = form.get<PageCollection>(getChargePageDefinition(form, FormModel.getSchema<S438FormSchema>(formCtor))).getPages<ChargePage>();
 
-        // statute and description together identify a charge, as offense variants share a code
+        // statute and description together identify a charge, as offense variants share a code; in capitals, as the boxes keep them
         const carried = new Set(pages
-            .map(page => `${page.getViolationSection().getSectionNumber().getValue()}::${page.getViolationSection().getDescription().getValue()}`)
+            .map(page => `${page.getViolationSection().getSectionNumber().getValue()}::${page.getViolationSection().getDescription().getValue()}`.toUpperCase())
             .filter(key => key !== "::"));
 
-        return violations.filter(violation => carried.has(`${violation.statute ?? violation.code}::${violation.description}`));
+        return violations.filter(violation => carried.has(`${violation.statute ?? violation.code}::${violation.description}`.toUpperCase()));
     }
 
     applyViolatorDropzone(page: FrontPageModel, dropzone: Dropzone): FrontPageModel {

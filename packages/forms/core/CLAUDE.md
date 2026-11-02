@@ -68,8 +68,16 @@ FormModel      ── PageCollection ── PageModel ── SectionModel ──
 | `OptionFieldModel` | `IOptionValue` (`{value, description}`) | `{"",""}` | overridden: empty when both halves are blank |
 | `ExternalFieldModel` | `IExternalContent | null` (`{image, source?, vendor}`) | `null` | overridden: empty until it holds an `image` |
 
-`FieldModelFor` maps each contract value type to the one model that holds it, so a contract's `IExternalContent` key is
-written from an `ExternalFieldModel`.
+`FieldModelFor` maps each contract value type to the model that holds it, so a contract's `IExternalContent` key is
+written from an `ExternalFieldModel`; a string from a `StringFieldModel` or a `HiddenFieldModel` (a page's id).
+
+**Text in capitals.** A text field keeps its value in capitals, however it arrives -- typed, dictated, loaded by a mapper,
+a preset, a drop, the form's own stamp -- as the coded lists are written and these records are kept. A field spec's
+`textCase` (`FieldTextCase`) says so, `"uppercase"` by default; free text such as a narrative or notes gives `"none"`.
+The definition hands it to the `StringFieldModel` it builds (`createNew`), whose `setValue` capitalises; a field built
+directly, as tests do, keeps its case unless given `textCase`. Hidden fields are their own model and keep their ids as
+they are; option boxes hold their list's code and description untouched. Anything that compares a text field against
+fixed text compares in capitals: the citations' `getAppliedViolations`, and the report viewer's preset plan.
 
 Every field also carries `issueSeverity`, `isEnabled`, and a uuid `id` used as the DOM id. `FormModel.validate`
 marks each field with the worst issue on it (an error outranks a warning) or with none. The raw controls take it as
@@ -573,10 +581,8 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
   `FFieldControl` and `FFieldInput`/`FFieldSelect` by hand. Each takes `showLabel` (default true) so a caller can
   suppress the label for a row inside a table that prints its column labels once, in a header row above it, instead
   of on every row. `FTextField` and `FSelectField` also take `border` (for a borderless box), `inputMargin` and
-  `inputPadding`, which style the control inside the box rather than the box itself. `FTextField` keeps what is typed or
-  dictated in capitals (`textCase`, `"uppercase"` by default, as the coded lists are written; `"none"` keeps it as typed),
-  through `FFieldInput`'s `textCase`, which defaults to none and touches only a text input. A value that arrives another
-  way -- a loaded record, a preset, a drop -- keeps its case. Every one takes
+  `inputPadding`, which style the control inside the box rather than the box itself. `FTextField` capitalises as it is typed
+  when its field keeps capitals (see *Text in capitals* below), through `FFieldInput`'s `textCase`, so the cursor stays put. Every one takes
   `labelFontWeight` and `labelTextColor` (from the form's palette; a box on a black band takes white), passed to the
   label, and `FCheckboxField` also `labelPlacement` (`start`, `end` -- the default -- `top` or `bottom`), for a label
   printed before or above its box. Both take

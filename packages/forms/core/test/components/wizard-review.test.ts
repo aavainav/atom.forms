@@ -82,9 +82,9 @@ describe("FWizardReview", () => {
         openAll();
         const [violator, first, second] = cards();
 
-        expect(violator.answers).toEqual(["First name: Dana"]);
+        expect(violator.answers).toEqual(["First name: DANA"]);
         expect(first.answers).toEqual(expect.arrayContaining(["Speeding related: Yes", "Offense code: Speeding"]));
-        expect(second.answers).toEqual(["Offense description: Ran the stop sign"]);
+        expect(second.answers).toEqual(["Offense description: RAN THE STOP SIGN"]);
     });
 
     it("leaves empty boxes out, and says so of a card with nothing filled in", async () => {
@@ -101,7 +101,7 @@ describe("FWizardReview", () => {
         openAll();
         const rows = cards().find(card => card.title === "Rows")!;
 
-        expect(rows.answers).toEqual(["Rows 2 · Name: Bo"]);
+        expect(rows.answers).toEqual(["Rows 2 · Name: BO"]);
     });
 
     describe("opening and closing the cards", () => {
@@ -117,7 +117,7 @@ describe("FWizardReview", () => {
             act(() => cards()[0].toggle.click());
 
             expect(cards()[0].isOpen).toBe(true);
-            expect(cards()[0].answers).toEqual(["First name: Dana"]);
+            expect(cards()[0].answers).toEqual(["First name: DANA"]);
             expect(cards()[1].isOpen).toBe(false);
         });
 

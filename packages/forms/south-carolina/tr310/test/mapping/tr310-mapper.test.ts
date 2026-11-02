@@ -69,7 +69,7 @@ describe("TR310Mapper", () => {
         it("reports an unanswered field within a person at its default rather than omitting it", async () => {
             const extracted = mapper.extract(await mapper.populate(form, { data: { persons: [{ personFirstName: "Dana" }] } }));
 
-            expect(extracted.persons?.[0].personFirstName).toBe("Dana");
+            expect(extracted.persons?.[0].personFirstName).toBe("DANA");
             expect(extracted.persons?.[0].personLastName).toBe("");
         });
     });
@@ -103,7 +103,7 @@ describe("TR310Mapper", () => {
             const extracted = mapper.extract(twice);
 
             expect(extracted.collisionDate).toBe("01/31/2026");
-            expect(extracted.collisionCityOrTown).toBe("Columbia");
+            expect(extracted.collisionCityOrTown).toBe("COLUMBIA");
         });
 
         it("returns a new form rather than changing the one it was given", async () => {

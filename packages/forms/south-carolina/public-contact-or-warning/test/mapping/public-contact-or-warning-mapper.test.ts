@@ -6,11 +6,11 @@ import { PublicContactOrWarningMapper } from "../../src/mapping/public-contact-o
 import { RecordPageModel } from "../../src/models/record-page/record-page";
 import { createForm } from "../fixtures/form";
 
-/** A value for every field; `Required<...>` makes a forgotten one fail `yarn test-types`. */
+/** A value for every field, text in capitals as the boxes keep it; `Required<...>` makes a forgotten one fail `yarn test-types`. */
 const data: Required<IPublicContactOrWarningData> = {
-    agencyCity: "Columbia",
+    agencyCity: "COLUMBIA",
     agencyCounty: { value: "40", description: "Richland" },
-    agencyName: "Columbia Police Department",
+    agencyName: "COLUMBIA POLICE DEPARTMENT",
     natureChangingLanesUnlawfully: true,
     natureContactOnly: true,
     natureDefectiveEquipment: true,
@@ -28,19 +28,19 @@ const data: Required<IPublicContactOrWarningData> = {
     natureImproperTurn: true,
     natureNoRightOfWay: true,
     natureOther: true,
-    natureOtherSpecify: "Obstructed plate",
+    natureOtherSpecify: "OBSTRUCTED PLATE",
     naturePedestrian: true,
     natureSeatBeltViolation: true,
     natureSpeeding: true,
     natureVehicleLicenseViolation: true,
-    officerIssuedBy: "R. Ellis",
-    officerRank: "Sergeant",
+    officerIssuedBy: "R. ELLIS",
+    officerRank: "SERGEANT",
     officerScCjaNumber: "SC-99812",
     personDateOfBirth: "07/04/1988",
     personDriverLicenseNumber: "SC1234567",
-    personFirstName: "Dana",
+    personFirstName: "DANA",
     personGender: { value: "F", description: "Female" },
-    personLastName: "Whitfield",
+    personLastName: "WHITFIELD",
     personLatitude: "34.0007",
     personLicensedState: { value: "SC", description: "South Carolina" },
     personLongitude: "-81.0348",
@@ -50,12 +50,12 @@ const data: Required<IPublicContactOrWarningData> = {
     primaryReasonMotoristAssistance: true,
     primaryReasonMovingViolation: true,
     primaryReasonNonMovingViolation: true,
-    primaryReasonOtherSpecify: "Welfare check",
+    primaryReasonOtherSpecify: "WELFARE CHECK",
     primaryReasonSuspiciousActivity: true,
     primaryReasonTrafficCollision: true,
     routeNumberOrName: "I-26",
-    routeType: "Interstate",
-    searchesBasisOtherSpecify: "Plain view",
+    routeType: "INTERSTATE",
+    searchesBasisOtherSpecify: "PLAIN VIEW",
     searchesConsentGivenNo: true,
     searchesConsentGivenYes: true,
     searchesConsentGiven: true,
@@ -142,7 +142,7 @@ describe("PublicContactOrWarningMapper", () => {
             const once = await mapper.populate(form, { data: { personFirstName: "Dana" } });
             const twice = await mapper.populate(once, { data: { personLastName: "Whitfield" } });
 
-            expect(mapper.extract(twice).personFirstName).toBe("Dana");
+            expect(mapper.extract(twice).personFirstName).toBe("DANA");
         });
 
         it("returns a new form rather than changing the one it was given", async () => {

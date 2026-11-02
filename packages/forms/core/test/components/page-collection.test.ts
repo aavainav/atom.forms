@@ -562,7 +562,7 @@ describe("FPageCollection", () => {
         it("weaves each person with their own unit, by link rather than position", async () => {
             const { container } = mountGroups(await crash(), [personPage, unitPage]);
 
-            expect(strip(container)).toEqual(["Dana", "motorcycle", "Alex", "car", "Sam"]);
+            expect(strip(container)).toEqual(["DANA", "MOTORCYCLE", "ALEX", "CAR", "SAM"]);
         });
 
         it("weaves the pairs again when a person is linked to another unit", async () => {
@@ -572,20 +572,20 @@ describe("FPageCollection", () => {
 
             act(() => controller.getPageBinding(personPage, dana.id!).getSection(personSection).setValue(personFields.unitId, ""));
 
-            expect(strip(container)).toEqual(["Dana", "Alex", "car", "Sam", "motorcycle"]);
+            expect(strip(container)).toEqual(["DANA", "ALEX", "CAR", "SAM", "MOTORCYCLE"]);
         });
 
         it("leads with whichever paired group comes first", async () => {
             const { container } = mountGroups(await crash(), [unitPage, personPage]);
 
-            expect(strip(container)).toEqual(["car", "Alex", "motorcycle", "Dana", "Sam"]);
+            expect(strip(container)).toEqual(["CAR", "ALEX", "MOTORCYCLE", "DANA", "SAM"]);
         });
 
         /** Left last, the unlinked person stays in sight for the link rule to flag. */
         it("puts a page linked to nothing after the pairs", async () => {
             const { container } = mountGroups(await crash(), [personPage, unitPage]);
 
-            expect(strip(container).at(-1)).toBe("Sam");
+            expect(strip(container).at(-1)).toBe("SAM");
         });
 
         it("shows the person added, the first page of the link, rather than their unit", async () => {
@@ -616,11 +616,11 @@ describe("FPageCollection", () => {
 
             // the woven strip is Dana, motorcycle, Alex, car, Kim, truck, Sam; Kim's truck is page 6
             await deleteTab("Page 6");
-            expect(showing()).toBe("Alex");
+            expect(showing()).toBe("ALEX");
 
             // Sam, now page 5
             await deleteTab("Page 5");
-            expect(showing()).toBe("Alex");
+            expect(showing()).toBe("ALEX");
         });
 
         it("prints the pairs woven the same way", async () => {
@@ -628,14 +628,14 @@ describe("FPageCollection", () => {
 
             act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" }));
 
-            expect(Array.from(container.querySelectorAll(".page-body")).map(page => page.textContent)).toEqual(["Dana", "motorcycle", "Alex", "car", "Sam"]);
+            expect(Array.from(container.querySelectorAll(".page-body")).map(page => page.textContent)).toEqual(["DANA", "MOTORCYCLE", "ALEX", "CAR", "SAM"]);
         });
 
         /** A form without the link, or with only one end of it shown, lays its groups out one after another as before. */
         it("lays a paired group out on its own when its partner is not shown", async () => {
             const { container } = mountGroups(await crash(), [unitPage]);
 
-            expect(strip(container)).toEqual(["car", "motorcycle"]);
+            expect(strip(container)).toEqual(["CAR", "MOTORCYCLE"]);
         });
 
         /** Which of add and delete each tab offers, clicked in turn. */

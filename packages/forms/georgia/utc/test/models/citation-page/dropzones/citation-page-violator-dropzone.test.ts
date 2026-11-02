@@ -26,11 +26,11 @@ describe("CitationPageViolatorDropzone", () => {
 
         const fields = page.getDropzone(CitationPageViolatorDropzone).onDrop(data).getFields();
 
-        expect(fields.first_name?.getValue()).toBe("James");
-        expect(fields.middle_name?.getValue()).toBe("Robert");
-        expect(fields.last_name?.getValue()).toBe("Whitfield");
-        expect(fields.address?.getValue()).toBe("412 Peachtree Street NE");
-        expect(fields.city?.getValue()).toBe("Atlanta");
+        expect(fields.first_name?.getValue()).toBe("JAMES");
+        expect(fields.middle_name?.getValue()).toBe("ROBERT");
+        expect(fields.last_name?.getValue()).toBe("WHITFIELD");
+        expect(fields.address?.getValue()).toBe("412 PEACHTREE STREET NE");
+        expect(fields.city?.getValue()).toBe("ATLANTA");
         expect(fields.zip_code?.getValue()).toBe("30308");
     });
 

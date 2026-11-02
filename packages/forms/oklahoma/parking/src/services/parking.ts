@@ -80,10 +80,10 @@ export class OKParkingService implements IOKParkingService {
         const formSchema = FormModel.getSchema<OKParkingFormSchema>(formCtor);
         const pages = controllers.getFormController().form.get<PageCollection>(formSchema.citationPage).getPages<CitationPageModel>();
 
-        // the citation prints the agency's own code in its violation block, so that is what identifies a charge
-        const carried = new Set(pages.map(page => page.getViolationSection().getCode().getValue()).filter(Boolean));
+        // the citation prints the agency's own code in its violation block, so that is what identifies a charge; in capitals, as the box keeps it
+        const carried = new Set(pages.map(page => String(page.getViolationSection().getCode().getValue()).toUpperCase()).filter(Boolean));
 
-        return violations.filter(violation => carried.has(violation.code));
+        return violations.filter(violation => carried.has(violation.code.toUpperCase()));
     }
 
     async applyViolations(controllers: IControllerManager, violations: ReadonlyArray<IViolation>, formCtor: FormModelConstructor<OKParkingFormModel>): Promise<void> {

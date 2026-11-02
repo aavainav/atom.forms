@@ -15,26 +15,29 @@ export const emptyPassenger: Required<IDemoCrashPassengerData> = {
 /** A passenger in the first row, numbered as the form numbers them: after their person, in their person's unit. */
 export const passenger: Required<IDemoCrashPassengerData> = {
     dateOfBirth: "2012-08-19",
-    firstName: "Kai",
+    firstName: "KAI",
     injuryStatus: { value: "C", description: "POSSIBLE INJURY" },
-    lastName: "Whitfield",
+    lastName: "WHITFIELD",
     personNumber: "2",
-    seatingPosition: "Rear left",
+    seatingPosition: "REAR LEFT",
     unitNumber: "1"
 };
 
-/** A value for every field, distinct and drawn from its own field; the numbers are those the form would give, since it writes over any a record brings. */
+/**
+ * A value for every field, distinct and drawn from its own field; the numbers are those the form would give, since it writes over any a
+ * record brings, and text in capitals, as the boxes keep it (the narrative, free text, as written).
+ */
 export const person: Required<IDemoCrashPersonData> = {
     passengers: [passenger, emptyPassenger, emptyPassenger],
-    personAddress: "1 Elm St",
-    personCity: "Columbia",
+    personAddress: "1 ELM ST",
+    personCity: "COLUMBIA",
     personDateOfBirth: "1990-05-04",
-    personFirstName: "Dana",
+    personFirstName: "DANA",
     personHeaderPersonNumber: "1",
     personHeaderUnitId: "unit-a",
     personHeaderUnitNumber: "1",
     personInjuryStatus: { value: "O", description: "NO APPARENT INJURY" },
-    personLastName: "Whitfield",
+    personLastName: "WHITFIELD",
     personState: { value: "SC", description: "SOUTH CAROLINA" },
     personZipCode: "29201"
 };
@@ -50,15 +53,15 @@ export const unit: Required<IDemoCrashUnitData> = {
 };
 
 export const collision: Required<IDemoCrashCollisionData> = {
-    collisionCity: "Columbia",
+    collisionCity: "COLUMBIA",
     collisionDate: "2026-01-31",
-    collisionLocation: "Main St at 1st Ave",
+    collisionLocation: "MAIN ST AT 1ST AVE",
     collisionTime: "1342",
     conditionsLight: { value: "1", description: "DAYLIGHT" },
     conditionsWeather: { value: "3", description: "RAIN" },
     headerReportNumber: "DCR-2026-0001",
     officerBadgeNumber: "4471",
-    officerName: "Sgt. Rivera"
+    officerName: "SGT. RIVERA"
 };
 
 export const narrative: Required<IDemoCrashNarrativeData> = {

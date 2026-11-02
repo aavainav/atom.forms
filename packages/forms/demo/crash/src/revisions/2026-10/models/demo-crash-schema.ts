@@ -135,7 +135,8 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
 
     readonly narrativeSection: SectionDefinition<NarrativeSectionModel> = DefinitionFactory.section<NarrativeSectionModel>("narrative-section", this.narrativePage, NarrativeSectionModel, { title: "Narrative" });
     readonly narrativeFields = defineFields(this.narrativeSection, {
-        narrativeText: { label: "Narrative", ctor: StringFieldModel }
+        // free text, kept as written
+        narrativeText: { label: "Narrative", ctor: StringFieldModel, textCase: "none" }
     });
 
     readonly diagramSection: SectionDefinition<DiagramSectionModel> = DefinitionFactory.section<DiagramSectionModel>("diagram-section", this.narrativePage, DiagramSectionModel, { title: "Diagram" });

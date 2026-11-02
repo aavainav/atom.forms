@@ -206,7 +206,7 @@ describe("LayoutController", () => {
             const pageId = form.getPages()[0].id!;
             const step = (section: typeof violatorSection | typeof chargeSection): IWizardSectionStep => ({ kind: "section", pageId, section, title: section.title });
 
-            expect(layout.getAnswers([step(violatorSection)])).toEqual([{ label: "First name", value: "Dana" }]);
+            expect(layout.getAnswers([step(violatorSection)])).toEqual([{ label: "First name", value: "DANA" }]);
             expect(layout.getAnswers([step(chargeSection)])).toEqual(expect.arrayContaining([{ label: "Speeding related", value: "Yes" }, { label: "Offense code", value: "Speeding" }]));
         });
 
@@ -221,7 +221,7 @@ describe("LayoutController", () => {
             const form = setRowValue(await createRowsForm(), 1, rowFields.name, "Bo");
             const { layout } = await setup(form);
 
-            expect(layout.getAnswers([{ kind: "section", pageId: form.getPages()[0].id!, section: rowsDefinition, title: "Rows" }])).toEqual([{ label: "Rows 2 · Name", value: "Bo" }]);
+            expect(layout.getAnswers([{ kind: "section", pageId: form.getPages()[0].id!, section: rowsDefinition, title: "Rows" }])).toEqual([{ label: "Rows 2 · Name", value: "BO" }]);
         });
 
         it("are none for a step whose page is gone", async () => {

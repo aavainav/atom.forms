@@ -151,6 +151,14 @@ describe("PresetService", () => {
                 expect(plan.fields).toEqual([]);
                 expect(plan.skipped).toEqual([]);
             });
+
+            /** A field kept in capitals holds "COLUMBIA" for a preset's "Columbia". */
+            it("holds what the preset sets whatever the text's case", () => {
+                const plan = service.plan(preset({ agencyCity: "Columbia" }), report({ agencyCity: "COLUMBIA" }), undefined, false);
+
+                expect(plan.fields).toEqual([]);
+                expect(plan.skipped).toEqual([]);
+            });
         });
 
         describe("a field the host locked", () => {

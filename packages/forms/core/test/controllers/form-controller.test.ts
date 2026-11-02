@@ -130,7 +130,7 @@ describe("FormController", () => {
             const fields = readAll<StringFieldModel>(violatorSection, violatorFields.firstName);
 
             expect(fields).toHaveLength(2);
-            expect(fields.map(field => field.getValue())).toEqual(["Dana", "Dana"]);
+            expect(fields.map(field => field.getValue())).toEqual(["DANA", "DANA"]);
             expect(new Set(fields.map(field => field.id)).size).toBe(2);
         });
 
@@ -141,7 +141,7 @@ describe("FormController", () => {
             const second = controller.form.getPages()[1];
 
             expect(controller.getPageBinding(citationPage, second.id!).getSection(violatorSection)
-                .get().get<StringFieldModel>(violatorFields.firstName).getValue()).toBe("Dana");
+                .get().get<StringFieldModel>(violatorFields.firstName).getValue()).toBe("DANA");
         });
 
         it("leaves a section that is not shared alone on the other pages", async () => {
@@ -153,7 +153,7 @@ describe("FormController", () => {
                 .setValue(chargeFields.offenseDescription, "Speeding");
 
             expect(readAll<StringFieldModel>(chargeSection, chargeFields.offenseDescription).map(field => field.getValue()))
-                .toEqual(["Speeding", ""]);
+                .toEqual(["SPEEDING", ""]);
         });
     });
 
@@ -189,7 +189,7 @@ describe("FormController", () => {
         it("reads the row at the given index", () => {
             binding().getSection(1).setValue(rowFields.name, "Riley");
 
-            expect(binding().getSection(1).get().get<StringFieldModel>(rowFields.name).getValue()).toBe("Riley");
+            expect(binding().getSection(1).get().get<StringFieldModel>(rowFields.name).getValue()).toBe("RILEY");
         });
 
         it("writes to one row without disturbing the others", () => {
@@ -197,7 +197,7 @@ describe("FormController", () => {
 
             const names = binding().get().getSections().map(section => section.get<StringFieldModel>(rowFields.name).getValue());
 
-            expect(names).toEqual(["", "Riley", ""]);
+            expect(names).toEqual(["", "RILEY", ""]);
         });
 
         it("computes a row's update from its own current state, not a stale snapshot", () => {
@@ -206,7 +206,7 @@ describe("FormController", () => {
 
             row.update({ update: section => section.set(rowFields.name, section.get<StringFieldModel>(rowFields.name).setValue(section.get<StringFieldModel>(rowFields.name).getValue() + " Lee")) });
 
-            expect(row.get().get<StringFieldModel>(rowFields.name).getValue()).toBe("Dana Lee");
+            expect(row.get().get<StringFieldModel>(rowFields.name).getValue()).toBe("DANA LEE");
         });
 
         it("computes a collection update from its own current state", () => {
@@ -214,7 +214,7 @@ describe("FormController", () => {
                 update: collection => collection.replace(2, collection.getSections()[2].set(rowFields.name, collection.getSections()[2].get<StringFieldModel>(rowFields.name).setValue("Sam")))
             });
 
-            expect(binding().get().getSections()[2].get<StringFieldModel>(rowFields.name).getValue()).toBe("Sam");
+            expect(binding().get().getSections()[2].get<StringFieldModel>(rowFields.name).getValue()).toBe("SAM");
         });
 
         it("relays a row's update reason through, the same as any other section binding", async () => {
@@ -260,7 +260,7 @@ describe("FormController", () => {
 
             const fields = readAll<StringFieldModel>(violatorSection, violatorFields.firstName);
 
-            expect(fields.map(field => field.getValue())).toEqual(["Dana", "Dana"]);
+            expect(fields.map(field => field.getValue())).toEqual(["DANA", "DANA"]);
             expect(fields[0].id).not.toBe(fields[1].id);
         });
 
@@ -506,7 +506,7 @@ describe("FormController", () => {
                 await formController.fillNumbers();
 
                 const section = formController.form.getPages()[0].get<SectionModel>(numberedChargeSection);
-                expect(section.get<StringFieldModel>(numberedChargeFields.description).getValue()).toBe("Speeding");
+                expect(section.get<StringFieldModel>(numberedChargeFields.description).getValue()).toBe("SPEEDING");
                 expect(getTicketNumbers(formController.form)).toEqual(["T-41"]);
             });
 

@@ -115,7 +115,7 @@ describe("FormModel", () => {
 
             expect(two.mapPages<TestCitationPage>(citationPage, page => page)).toBe(two);
             expect(mapped.getPages()[0]).toBe(two.getPages()[0]);
-            expect(getFieldValue(mapped, chargeSection, chargeFields.offenseDescription, 1).getValue()).toBe("Speeding");
+            expect(getFieldValue(mapped, chargeSection, chargeFields.offenseDescription, 1).getValue()).toBe("SPEEDING");
         });
 
         it("spreads the first page's shared sections onto every other page, each keeping its own field ids and its charge", async () => {
@@ -123,9 +123,9 @@ describe("FormModel", () => {
 
             const spread = two.spreadSharedSections(citationPage);
 
-            expect(getFieldValue(spread, violatorSection, violatorFields.firstName, 1).getValue()).toBe("Dana");
+            expect(getFieldValue(spread, violatorSection, violatorFields.firstName, 1).getValue()).toBe("DANA");
             expect(getFieldValue(spread, violatorSection, violatorFields.firstName, 1).id).toBe(getFieldValue(two, violatorSection, violatorFields.firstName, 1).id);
-            expect(getFieldValue(spread, chargeSection, chargeFields.offenseDescription, 1).getValue()).toBe("Speeding");
+            expect(getFieldValue(spread, chargeSection, chargeFields.offenseDescription, 1).getValue()).toBe("SPEEDING");
             expect(spread.getPages()[0]).toBe(two.getPages()[0]);
         });
 

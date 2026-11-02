@@ -6,13 +6,13 @@ import { FrontPageModel } from "../../src/models/front-page/front-page";
 import { S438FormModel } from "../../src/models/s438-form";
 import { createForm, createTrialForm } from "../fixtures/form";
 
-/** A value for every field; `Required<...>` makes a forgotten one fail `yarn test-types`. */
+/** A value for every field, text in capitals as the boxes keep it (the trial notes, free text, as written); `Required<...>` makes a forgotten one fail `yarn test-types`. */
 const violation: Required<IS438ViolationData> = {
     violationBloodAlcoholLevel: "0.02",
     violationCourtAppearanceRequiredNo: true,
     violationCourtAppearanceRequiredYes: true,
     violationDateOfViolation: "02/14/2026",
-    violationDescription: "Failure to yield",
+    violationDescription: "FAILURE TO YIELD",
     violationScPoints: 4,
     violationSectionNumber: "56-5-2930",
     violationSpeed: 45,
@@ -25,7 +25,7 @@ const trialViolation: Required<IS438TrialViolationData> = {
     trialViolationCourtAppearanceRequiredNo: true,
     trialViolationCourtAppearanceRequiredYes: true,
     trialViolationDateOfViolation: "02/15/2026",
-    trialViolationDescription: "Improper lane change",
+    trialViolationDescription: "IMPROPER LANE CHANGE",
     trialViolationScPoints: 2,
     trialViolationSectionNumber: "56-5-1900",
     trialViolationSpeed: 50,
@@ -39,33 +39,33 @@ const data: Required<IS438Data> = {
     arrestingOfficerBailDeposited: "150.00",
     arrestingOfficerBondAmountRequested: "500.00",
     arrestingOfficerDateOfArrest: "01/31/2026",
-    arrestingOfficerName: "R. Ellis",
-    arrestingOfficerRank: "Sergeant",
+    arrestingOfficerName: "R. ELLIS",
+    arrestingOfficerRank: "SERGEANT",
     arrestingOfficerSccjaOfficerNumber: "SC-99812",
-    courtCity: "Columbia",
+    courtCity: "COLUMBIA",
     courtDateOfTrial: "03/02/2026",
-    courtName: "Richland County Magistrate",
+    courtName: "RICHLAND COUNTY MAGISTRATE",
     courtState: "SC",
-    courtStreetAddress: "1701 Main Street",
+    courtStreetAddress: "1701 MAIN STREET",
     courtTimeOfTrial: "09:00",
     courtZipCode: "29201",
     footerTicketNumber: "20260000001234",
-    ownerCity: "Charleston",
-    ownerFirstName: "Marion",
-    ownerLastName: "Whitfield",
+    ownerCity: "CHARLESTON",
+    ownerFirstName: "MARION",
+    ownerLastName: "WHITFIELD",
     ownerMiddleName: "T",
     ownerState: "SC",
-    ownerStreetAddress: "88 Broad Street",
+    ownerStreetAddress: "88 BROAD STREET",
     ownerZipCode: "29401",
     trialArrestingOfficerBailDeposited: "175.00",
-    trialArrestingOfficerBailReceivedBy: "Clerk Adams",
+    trialArrestingOfficerBailReceivedBy: "CLERK ADAMS",
     trialArrestingOfficerBondAmountRequested: "525.00",
     trialArrestingOfficerDateBailReceived: "02/02/2026",
     trialArrestingOfficerDateOfArrest: "02/01/2026",
-    trialArrestingOfficerName: "T. Ramos",
-    trialArrestingOfficerRank: "Corporal",
+    trialArrestingOfficerName: "T. RAMOS",
+    trialArrestingOfficerRank: "CORPORAL",
     trialArrestingOfficerSccjaOfficerNumber: "SC-44120",
-    trialCourtCity: "Lexington",
+    trialCourtCity: "LEXINGTON",
     trialCourtDateOfTrial: "03/09/2026",
     trialCourtInformationAmountCollected: "150.00",
     trialCourtInformationAmountSuspended: "50.00",
@@ -75,11 +75,11 @@ const data: Required<IS438Data> = {
     trialCourtInformationCaseBeforeFederalCourt: true,
     trialCourtInformationCaseBeforeMagistrate: true,
     trialCourtInformationCaseBeforeMunicipalCourt: true,
-    trialCourtInformationCertifiedCorrect: "J. Moore",
+    trialCourtInformationCertifiedCorrect: "J. MOORE",
     trialCourtInformationCertifiedDate: "03/10/2026",
-    trialCourtInformationChargeConvictedOf: "Speeding 10 over",
-    trialCourtInformationCommittedTo: "Lexington County Detention",
-    trialCourtInformationCourtIfDifferent: "Lexington County Magistrate",
+    trialCourtInformationChargeConvictedOf: "SPEEDING 10 OVER",
+    trialCourtInformationCommittedTo: "LEXINGTON COUNTY DETENTION",
+    trialCourtInformationCourtIfDifferent: "LEXINGTON COUNTY MAGISTRATE",
     trialCourtInformationDefendantAppeared: true,
     trialCourtInformationDefendantDidNotAppear: true,
     trialCourtInformationDeterminedBac: true,
@@ -87,30 +87,30 @@ const data: Required<IS438Data> = {
     trialCourtInformationFine: "200.00",
     trialCourtInformationForfeitedBond: true,
     trialCourtInformationGuilty: true,
-    trialCourtInformationJail: "5 days",
+    trialCourtInformationJail: "5 DAYS",
     trialCourtInformationNolleProssed: true,
     trialCourtInformationNotGuilty: true,
     trialCourtInformationPledNoloContendere: true,
     trialCourtInformationSameAsOriginal: true,
     trialCourtInformationScPoints: 3,
-    trialCourtInformationSuspend: "3 days",
+    trialCourtInformationSuspend: "3 DAYS",
     trialCourtInformationTrialByJudge: true,
     trialCourtInformationTrialByJury: true,
     trialCourtInformationVehicleSearched: true,
-    trialCourtName: "Lexington County Magistrate",
+    trialCourtName: "LEXINGTON COUNTY MAGISTRATE",
     trialCourtState: "SC",
-    trialCourtStreetAddress: "139 E Main Street",
+    trialCourtStreetAddress: "139 E MAIN STREET",
     trialCourtTimeOfTrial: "10:30",
     trialCourtZipCode: "29072",
     trialFooterTicketNumber: "20260000005678",
     trialHeaderNotes: "Continued once at the defendant's request",
     trialHeaderVoid: true,
-    trialOwnerCity: "Greenville",
-    trialOwnerFirstName: "Leslie",
-    trialOwnerLastName: "Ortega",
+    trialOwnerCity: "GREENVILLE",
+    trialOwnerFirstName: "LESLIE",
+    trialOwnerLastName: "ORTEGA",
     trialOwnerMiddleName: "K",
     trialOwnerState: "SC",
-    trialOwnerStreetAddress: "12 Pine Street",
+    trialOwnerStreetAddress: "12 PINE STREET",
     trialOwnerZipCode: "29601",
     trialVehicleAuto: true,
     trialVehicleBicycle: true,
@@ -119,7 +119,7 @@ const data: Required<IS438Data> = {
     trialVehicleHazardousMaterials: true,
     trialVehicleLicenseNumber: "CAR-9921",
     trialVehicleLicenseState: "NC",
-    trialVehicleMake: "Toyota",
+    trialVehicleMake: "TOYOTA",
     trialVehicleMoped: true,
     trialVehicleMotorcycle: true,
     trialVehicleOther: true,
@@ -129,10 +129,10 @@ const data: Required<IS438Data> = {
     trialViolationCourtAppearanceRequiredNo: true,
     trialViolationCourtAppearanceRequiredYes: true,
     trialViolationDateOfViolation: "02/01/2026",
-    trialViolationDescription: "Speeding 10 over",
-    trialViolationLocation: "US-1 northbound near Gibson Road",
-    trialViolationLocationCity: "Lexington",
-    trialViolationLocationCounty: "Lexington",
+    trialViolationDescription: "SPEEDING 10 OVER",
+    trialViolationLocation: "US-1 NORTHBOUND NEAR GIBSON ROAD",
+    trialViolationLocationCity: "LEXINGTON",
+    trialViolationLocationCounty: "LEXINGTON",
     trialViolationLocationLatitude: "33.9815",
     trialViolationLocationLongitude: "-81.2362",
     trialViolationScPoints: 3,
@@ -140,7 +140,7 @@ const data: Required<IS438Data> = {
     trialViolationSpeed: 65,
     trialViolationSpeedLimit: 55,
     trialViolationTimeOfViolation: "08:15",
-    trialViolatorCity: "Lexington",
+    trialViolatorCity: "LEXINGTON",
     trialViolatorCommercialDriverLicenseNo: true,
     trialViolatorCommercialDriverLicenseYes: true,
     trialViolatorDateOfBirth: "11/23/1990",
@@ -148,15 +148,15 @@ const data: Required<IS438Data> = {
     trialViolatorDriverLicenseNumber: "SC7654321",
     trialViolatorDriverLicenseState: "SC",
     trialViolatorEyeColor: "BLU",
-    trialViolatorFirstName: "Casey",
+    trialViolatorFirstName: "CASEY",
     trialViolatorHairColor: "BRO",
     trialViolatorHeight: "6-01",
-    trialViolatorLastName: "Ortega",
+    trialViolatorLastName: "ORTEGA",
     trialViolatorMiddleName: "J",
     trialViolatorRace: "H",
     trialViolatorSex: "M",
     trialViolatorState: "SC",
-    trialViolatorStreetAddress: "300 Park Road",
+    trialViolatorStreetAddress: "300 PARK ROAD",
     trialViolatorWeight: 180,
     trialViolatorZipCode: "29072",
     variant: "court",
@@ -167,7 +167,7 @@ const data: Required<IS438Data> = {
     vehicleHazardousMaterials: true,
     vehicleLicenseNumber: "TRK-4417",
     vehicleLicenseState: "SC",
-    vehicleMake: "Ford",
+    vehicleMake: "FORD",
     vehicleMoped: true,
     vehicleMotorcycle: true,
     vehicleOther: true,
@@ -177,10 +177,10 @@ const data: Required<IS438Data> = {
     violationCourtAppearanceRequiredNo: true,
     violationCourtAppearanceRequiredYes: true,
     violationDateOfViolation: "01/31/2026",
-    violationDescription: "Speeding 15 over",
-    violationLocation: "I-26 westbound near mile 108",
-    violationLocationCity: "Columbia",
-    violationLocationCounty: "Richland",
+    violationDescription: "SPEEDING 15 OVER",
+    violationLocation: "I-26 WESTBOUND NEAR MILE 108",
+    violationLocationCity: "COLUMBIA",
+    violationLocationCounty: "RICHLAND",
     violationLocationLatitude: "34.0007",
     violationLocationLongitude: "-81.0348",
     violationScPoints: 2,
@@ -188,7 +188,7 @@ const data: Required<IS438Data> = {
     violationSpeed: 70,
     violationSpeedLimit: 55,
     violationTimeOfViolation: "13:42",
-    violatorCity: "Columbia",
+    violatorCity: "COLUMBIA",
     violatorCommercialDriverLicenseNo: true,
     violatorCommercialDriverLicenseYes: true,
     violatorDateOfBirth: "07/04/1988",
@@ -196,15 +196,15 @@ const data: Required<IS438Data> = {
     violatorDriverLicenseNumber: "SC1234567",
     violatorDriverLicenseState: "SC",
     violatorEyeColor: "BRO",
-    violatorFirstName: "Dana",
+    violatorFirstName: "DANA",
     violatorHairColor: "BLK",
     violatorHeight: "5-09",
-    violatorLastName: "Whitfield",
+    violatorLastName: "WHITFIELD",
     violatorMiddleName: "R",
     violatorRace: "W",
     violatorSex: "F",
     violatorState: "SC",
-    violatorStreetAddress: "1420 Gervais Street",
+    violatorStreetAddress: "1420 GERVAIS STREET",
     violatorWeight: 145,
     violatorZipCode: "29201"
 };
@@ -333,7 +333,7 @@ describe("S438Mapper", () => {
                 .getPages<FrontPageModel>()
                 .map(page => page.getViolatorSection().getFirstName().getValue());
 
-            expect(names).toEqual(["Dana", "Dana"]);
+            expect(names).toEqual(["DANA", "DANA"]);
         });
 
         it("reshapes the form as the copy the record names", async () => {
@@ -341,7 +341,7 @@ describe("S438Mapper", () => {
 
             expect(populated.getCitationType()).toBe("trial");
             expect(populated.getFrontPageCollection().pages).toHaveLength(0);
-            expect(mapper.extract(populated).trialViolatorFirstName).toBe("Dana");
+            expect(mapper.extract(populated).trialViolatorFirstName).toBe("DANA");
         });
 
         /** A host template names no copy, so the blank form the officer picked decides it. */
@@ -349,13 +349,13 @@ describe("S438Mapper", () => {
             const populated = await mapper.populate(await createTrialForm(), { data: { trialViolatorFirstName: "Dana" } });
 
             expect(populated.getCitationType()).toBe("trial");
-            expect(mapper.extract(populated).trialViolatorFirstName).toBe("Dana");
+            expect(mapper.extract(populated).trialViolatorFirstName).toBe("DANA");
         });
 
         it("ignores the other copy's fields", async () => {
             const extracted = mapper.extract(await mapper.populate(form, { data: { trialViolatorFirstName: "Dana", violatorFirstName: "Casey" } }));
 
-            expect(extracted.violatorFirstName).toBe("Casey");
+            expect(extracted.violatorFirstName).toBe("CASEY");
             expect(extracted).not.toHaveProperty("trialViolatorFirstName");
         });
 
@@ -364,8 +364,8 @@ describe("S438Mapper", () => {
             const extracted = mapper.extract(populated);
 
             expect(populated.getTrialPageCollection().pages).toHaveLength(2);
-            expect(extracted.trialViolationDescription).toBe("Speeding");
-            expect(extracted.additionalTrialViolations?.[0].trialViolationDescription).toBe("Improper lane change");
+            expect(extracted.trialViolationDescription).toBe("SPEEDING");
+            expect(extracted.additionalTrialViolations?.[0].trialViolationDescription).toBe("IMPROPER LANE CHANGE");
         });
 
         it("keeps the first violation in the flat fields and the rest in the array", async () => {
@@ -376,8 +376,8 @@ describe("S438Mapper", () => {
                 }
             }));
 
-            expect(extracted.violationDescription).toBe("Speeding 15 over");
-            expect(extracted.additionalViolations?.[0].violationDescription).toBe("Failure to yield");
+            expect(extracted.violationDescription).toBe("SPEEDING 15 OVER");
+            expect(extracted.additionalViolations?.[0].violationDescription).toBe("FAILURE TO YIELD");
         });
 
         /** A record naming fewer violations than the form holds must not silently discard a page. */

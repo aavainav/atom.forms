@@ -28,7 +28,7 @@ describe("DemoCitationService", () => {
             await service.applyViolations(controllers, [speeding], DemoCitationFormModel);
 
             const charge = form().getCitationPages()[0].getChargeSection();
-            expect([charge.getStatute().getValue(), charge.getDescription().getValue(), charge.getFine().getValue()]).toEqual(["DC 1-101", "Speeding", 150]);
+            expect([charge.getStatute().getValue(), charge.getDescription().getValue(), charge.getFine().getValue()]).toEqual(["DC 1-101", "SPEEDING", 150]);
             expect([charge.getStatute().getIsEnabled(), charge.getDescription().getIsEnabled(), charge.getFine().getIsEnabled()]).toEqual([false, false, false]);
         });
 
@@ -61,6 +61,14 @@ describe("DemoCitationService", () => {
 
             expect(service.getAppliedViolations(controllers, [speeding, redLight], DemoCitationFormModel)).toEqual([speeding]);
         });
+
+        /** The box keeps its statute in capitals, however the list writes it. */
+        it("knows a violation whose statute the list writes in lower case", async () => {
+            const lowerCase = { ...speeding, statute: "dc 1-101(a)" };
+            await service.applyViolations(controllers, [lowerCase], DemoCitationFormModel);
+
+            expect(service.getAppliedViolations(controllers, [lowerCase, redLight], DemoCitationFormModel)).toEqual([lowerCase]);
+        });
     });
 
     describe("the drops", () => {
@@ -70,7 +78,7 @@ describe("DemoCitationService", () => {
             const dropzone = page().getDropzone(CitationViolatorDropzone).onDrop({ firstName: "Dana", lastName: "Whitfield", address: "1 Elm St", city: "Columbia", zipCode: "29201" });
             const violator = service.applyViolatorDropzone(page(), dropzone).getViolatorSection();
 
-            expect([violator.getFirstName().getValue(), violator.getLastName().getValue(), violator.getZipCode().getValue()]).toEqual(["Dana", "Whitfield", "29201"]);
+            expect([violator.getFirstName().getValue(), violator.getLastName().getValue(), violator.getZipCode().getValue()]).toEqual(["DANA", "WHITFIELD", "29201"]);
             expect(dropzone.getFields()[PersonDropzoneFields.firstName]).toBeDefined();
         });
 

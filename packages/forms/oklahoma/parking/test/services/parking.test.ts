@@ -33,7 +33,7 @@ describe("OKParkingService", () => {
 
             const section = getCitationPage().getViolationSection();
             expect(section.getCode().getValue()).toBe("18-100");
-            expect(section.getDescription().getValue()).toBe("No parking zone");
+            expect(section.getDescription().getValue()).toBe("NO PARKING ZONE");
         });
 
         it("does nothing when there are no violations to apply", async () => {

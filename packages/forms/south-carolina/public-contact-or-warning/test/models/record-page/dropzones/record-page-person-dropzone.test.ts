@@ -14,9 +14,9 @@ describe("RecordPagePersonDropzone", () => {
 
         const fields = page.getDropzone(RecordPagePersonDropzone).onDrop(data).getFields();
 
-        expect(fields.first_name?.getValue()).toBe("James");
-        expect(fields.middle_name?.getValue()).toBe("Robert");
-        expect(fields.last_name?.getValue()).toBe("Whitfield");
+        expect(fields.first_name?.getValue()).toBe("JAMES");
+        expect(fields.middle_name?.getValue()).toBe("ROBERT");
+        expect(fields.last_name?.getValue()).toBe("WHITFIELD");
     });
 
     it("ignores address, city, state and zip, since the record has no fields for them", async () => {

@@ -3,19 +3,20 @@ import { ExternalFieldModel } from "../models/external-field";
 import { FieldModel, IExternalContent, IOptionValue, TValueType } from "../models/field";
 import { FieldDefinition } from "../models/field-definition";
 import { FormModel, FormStatus } from "../models/form";
+import { HiddenFieldModel } from "../models/hidden-field";
 import { NumberFieldModel } from "../models/number-field";
 import { OptionFieldModel } from "../models/option-field";
 import { SectionModel } from "../models/section";
 import { StringFieldModel } from "../models/string-field";
 import { IWorkflowStamp } from "../models/workflow";
 
-/** Maps a contract field's own value type to the one concrete `FieldModel` capable of holding it. */
+/** Maps a contract field's own value type to the concrete `FieldModel` capable of holding it; a string is a text box's, or a hidden reference's. */
 export type FieldModelFor<T> =
     T extends IOptionValue ? OptionFieldModel :
     T extends IExternalContent ? ExternalFieldModel :
     T extends boolean | boolean[] ? BooleanFieldModel :
     T extends number | number[] ? NumberFieldModel :
-    T extends string | string[] ? StringFieldModel :
+    T extends string | string[] ? StringFieldModel | HiddenFieldModel :
     never;
 
 /** A form's data contract while it is being built up, before it is handed out as readonly. */

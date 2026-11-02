@@ -26,11 +26,11 @@ describe("PersonPagePersonDropzone", () => {
 
         const fields = page.getDropzone(PersonPagePersonDropzone).onDrop(data).getFields();
 
-        expect(fields.first_name?.getValue()).toBe("James");
-        expect(fields.middle_name?.getValue()).toBe("Robert");
-        expect(fields.last_name?.getValue()).toBe("Whitfield");
-        expect(fields.address?.getValue()).toBe("88 King Street");
-        expect(fields.city?.getValue()).toBe("Charleston");
+        expect(fields.first_name?.getValue()).toBe("JAMES");
+        expect(fields.middle_name?.getValue()).toBe("ROBERT");
+        expect(fields.last_name?.getValue()).toBe("WHITFIELD");
+        expect(fields.address?.getValue()).toBe("88 KING STREET");
+        expect(fields.city?.getValue()).toBe("CHARLESTON");
         expect(fields.zip_code?.getValue()).toBe("29401");
     });
 

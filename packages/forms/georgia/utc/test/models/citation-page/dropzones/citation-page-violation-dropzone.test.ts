@@ -18,7 +18,7 @@ describe("CitationPageViolationDropzone", () => {
 
         const fields = page.getDropzone(CitationPageViolationDropzone).onDrop(data).getFields();
 
-        expect(fields.description?.getValue()).toBe("Speeding");
+        expect(fields.description?.getValue()).toBe("SPEEDING");
         expect(fields.statute?.getValue()).toBe("40-6-181");
     });
 

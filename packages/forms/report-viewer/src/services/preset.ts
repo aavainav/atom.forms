@@ -146,6 +146,15 @@ function getLock(locked: unknown, key: string | number): unknown {
     return isFieldGroup(locked) ? locked[key] : undefined;
 }
 
+/** Whether the report already holds what the preset sets; text whatever its case, since a field kept in capitals holds "COLUMBIA" for a preset's "Columbia". */
+function isSame(wanted: unknown, current: unknown): boolean {
+    if (typeof wanted === "string" && typeof current === "string") {
+        return wanted.toUpperCase() === current.toUpperCase();
+    }
+
+    return JSON.stringify(wanted) === JSON.stringify(current);
+}
+
 /** Cuts what the preset wants down to what may be written, noting what it leaves alone and what it sets. */
 function cut(wanted: unknown, current: unknown, locked: unknown, path: string, context: IContext): unknown {
     if (isFieldGroup(wanted)) {
@@ -175,7 +184,7 @@ function cut(wanted: unknown, current: unknown, locked: unknown, path: string, c
     }
 
     // one value: a field, an option box's pair, or a list of plain values. already what the preset sets is nothing to do
-    if (JSON.stringify(wanted) === JSON.stringify(current)) {
+    if (isSame(wanted, current)) {
         return undefined;
     }
 

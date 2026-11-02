@@ -22,11 +22,11 @@ describe("TrialPageOwnerDropzone", () => {
 
         const fields = page.getDropzone(TrialPageOwnerDropzone).onDrop(data).getFields();
 
-        expect(fields.first_name?.getValue()).toBe("Marion");
+        expect(fields.first_name?.getValue()).toBe("MARION");
         expect(fields.middle_name?.getValue()).toBe("T");
-        expect(fields.last_name?.getValue()).toBe("Whitfield");
-        expect(fields.address?.getValue()).toBe("88 Broad Street");
-        expect(fields.city?.getValue()).toBe("Charleston");
+        expect(fields.last_name?.getValue()).toBe("WHITFIELD");
+        expect(fields.address?.getValue()).toBe("88 BROAD STREET");
+        expect(fields.city?.getValue()).toBe("CHARLESTON");
         expect(fields.state?.getValue()).toBe("SC");
         expect(fields.zip_code?.getValue()).toBe("29401");
     });

@@ -13,13 +13,14 @@ async function pageWith(statute: string, description: string): Promise<CitationP
 
 describe("CitationPageModel", () => {
     /** It heads the charge's entry in the wizard's list of violations. */
+    /** In capitals, as the boxes keep them. */
     it("sums its charge up as the statute and the description", async () => {
-        expect((await pageWith("4-5-10", "Speeding")).getSummary()).toBe("4-5-10 - Speeding");
+        expect((await pageWith("4-5-10", "Speeding")).getSummary()).toBe("4-5-10 - SPEEDING");
     });
 
     it("says whichever of the two is filled when only one is", async () => {
         expect((await pageWith("4-5-10", "")).getSummary()).toBe("4-5-10");
-        expect((await pageWith("", "Speeding")).getSummary()).toBe("Speeding");
+        expect((await pageWith("", "Speeding")).getSummary()).toBe("SPEEDING");
     });
 
     it("says nothing while neither is filled", async () => {

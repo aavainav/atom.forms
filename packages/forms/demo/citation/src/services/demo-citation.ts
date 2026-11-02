@@ -132,9 +132,10 @@ export class DemoCitationService implements IDemoCitationService {
     getAppliedViolations(controllers: IControllerManager, violations: ReadonlyArray<IViolation>, formCtor: FormModelConstructor<DemoCitationFormModel>): ReadonlyArray<IViolation> {
         const schema = FormModel.getSchema<DemoCitationFormSchema>(formCtor);
         const pages = controllers.getFormController().form.get<PageCollection>(schema.citationPage).getPages<CitationPageModel>();
-        const carried = new Set(pages.map(page => page.getChargeSection().getStatute().getValue()).filter(Boolean));
+        // in capitals, as the box keeps it
+        const carried = new Set(pages.map(page => String(page.getChargeSection().getStatute().getValue()).toUpperCase()).filter(Boolean));
 
-        return violations.filter(violation => carried.has(violation.statute ?? violation.code));
+        return violations.filter(violation => carried.has((violation.statute ?? violation.code).toUpperCase()));
     }
 
     async getSexOptions(): Promise<Array<IOptionValue>> {

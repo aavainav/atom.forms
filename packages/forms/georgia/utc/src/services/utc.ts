@@ -85,10 +85,10 @@ export class GAUTCService implements IGAUTCService {
         const formSchema = FormModel.getSchema<GAUTCFormSchema>(formCtor);
         const pages = controllers.getFormController().form.get<PageCollection>(formSchema.citationPage).getPages<CitationPageModel>();
 
-        // a charge is identified by its statute, or its code when it has none
-        const carried = new Set(pages.map(page => page.getOffenseSection().getCodeSection().getValue()).filter(Boolean));
+        // a charge is identified by its statute, or its code when it has none; in capitals, as the box keeps it
+        const carried = new Set(pages.map(page => String(page.getOffenseSection().getCodeSection().getValue()).toUpperCase()).filter(Boolean));
 
-        return violations.filter(violation => carried.has(violation.statute ?? violation.code));
+        return violations.filter(violation => carried.has((violation.statute ?? violation.code).toUpperCase()));
     }
 
     async applyViolations(controllers: IControllerManager, violations: ReadonlyArray<IViolation>, formCtor: FormModelConstructor<GAUTCFormModel>): Promise<void> {

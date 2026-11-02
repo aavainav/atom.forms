@@ -96,7 +96,7 @@ describe("FormMapper", () => {
 
         it("includes a string field once it holds text", () => {
             expect(mapper.extract(setFieldValue(form, violatorSection, violatorFields.firstName, "Dana")).firstName)
-                .toBe("Dana");
+                .toBe("DANA");
         });
     });
 
@@ -104,9 +104,9 @@ describe("FormMapper", () => {
         it("applies every value the data carries", () => {
             const populated = mapper.populate(form, { data: { firstName: "Dana", fineAmount: 250, offenseDescription: "Speeding" } });
 
-            expect(getFieldValue(populated, violatorSection, violatorFields.firstName).getValue()).toBe("Dana");
+            expect(getFieldValue(populated, violatorSection, violatorFields.firstName).getValue()).toBe("DANA");
             expect(getFieldValue(populated, chargeSection, chargeFields.fineAmount).getValue()).toBe(250);
-            expect(getFieldValue(populated, chargeSection, chargeFields.offenseDescription).getValue()).toBe("Speeding");
+            expect(getFieldValue(populated, chargeSection, chargeFields.offenseDescription).getValue()).toBe("SPEEDING");
         });
 
         /** A key the data does not mention leaves the field at whatever it already held. */
@@ -115,7 +115,7 @@ describe("FormMapper", () => {
 
             const populated = mapper.populate(seeded, { data: { fineAmount: 250 } });
 
-            expect(getFieldValue(populated, violatorSection, violatorFields.firstName).getValue()).toBe("Dana");
+            expect(getFieldValue(populated, violatorSection, violatorFields.firstName).getValue()).toBe("DANA");
         });
 
         it("returns a new form, leaving the original alone", () => {
@@ -131,7 +131,7 @@ describe("FormMapper", () => {
                 form,
                 { data: { firstName: "Dana", fineAmount: 250 }, readOnlyFields: { firstName: true } });
 
-            expect(getFieldValue(populated, violatorSection, violatorFields.firstName).getValue()).toBe("Dana");
+            expect(getFieldValue(populated, violatorSection, violatorFields.firstName).getValue()).toBe("DANA");
             expect(getFieldValue(populated, violatorSection, violatorFields.firstName).isEnabled).toBe(false);
         });
 
@@ -151,13 +151,13 @@ describe("FormMapper", () => {
     });
 
     describe("a round trip", () => {
-        /** Everything answered has to survive a write and read back. */
+        /** Everything answered has to survive a write and read back; text in capitals, as its fields keep it. */
         it("returns everything it was given", () => {
             const data: ITestCitationData = {
-                firstName: "Dana",
+                firstName: "DANA",
                 fineAmount: 250,
                 isSpeedingRelated: true,
-                offenseDescription: "Speeding"
+                offenseDescription: "SPEEDING"
             };
 
             expect(mapper.extract(mapper.populate(form, { data }))).toEqual(data);

@@ -40,7 +40,7 @@ describe("TR310FormModel", () => {
                 }
             });
 
-            expect(populated.getCrashData().units[0].driverFirstName).toBe("James");
+            expect(populated.getCrashData().units[0].driverFirstName).toBe("JAMES");
         });
 
         it("matches a unit to its own driver, not another unit's", async () => {
@@ -56,8 +56,8 @@ describe("TR310FormModel", () => {
             });
 
             const [unitOne, unitTwo] = populated.getCrashData().units;
-            expect(unitOne.driverFirstName).toBe("James");
-            expect(unitTwo.driverFirstName).toBe("Dana");
+            expect(unitOne.driverFirstName).toBe("JAMES");
+            expect(unitTwo.driverFirstName).toBe("DANA");
         });
     });
 

@@ -65,7 +65,7 @@ describe("SectionCollectionDefinition", () => {
         const rows = page.get<SectionCollection<TestRowSection>>(rowsDefinition);
         const updated = page.set(rowsDefinition, rows.replace(2, named(rows.getSections()[2], "Dana")));
 
-        expect(updated.getFields<StringFieldModel>(fields.name).map(field => field.getValue())).toEqual(["", "", "Dana"]);
+        expect(updated.getFields<StringFieldModel>(fields.name).map(field => field.getValue())).toEqual(["", "", "DANA"]);
     });
 });
 
@@ -77,7 +77,7 @@ describe("SectionCollection", () => {
     it("replaces only the section at the given index", () => {
         const updated = threeRows().replace(1, named(threeRows().getSections()[1], "Riley"));
 
-        expect(updated.getSections().map(nameOf)).toEqual(["", "Riley", ""]);
+        expect(updated.getSections().map(nameOf)).toEqual(["", "RILEY", ""]);
     });
 
     it("leaves the collection it was called on untouched", () => {

@@ -130,7 +130,7 @@ describe("SectionModel", () => {
             const cleared = getRow(form, 0).clearAutoNumbered();
 
             expect(cleared.get<StringFieldModel>(rowFields.position).getValue()).toBe("");
-            expect(cleared.get<StringFieldModel>(rowFields.name).getValue()).toBe("Bea");
+            expect(cleared.get<StringFieldModel>(rowFields.name).getValue()).toBe("BEA");
         });
 
         /** The host's number is given once and kept. */

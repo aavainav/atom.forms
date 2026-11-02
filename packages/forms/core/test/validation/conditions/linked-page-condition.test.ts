@@ -14,7 +14,8 @@ function crash() {
 }
 
 describe("LinkedPageCondition", () => {
-    const isOnMotorcycle = new LinkedPageCondition(personUnitLink, new FieldValueCondition(unitFields.unitType, ComparisonOperator.equals, "motorcycle"));
+    // a text field keeps capitals, so the condition names it so
+    const isOnMotorcycle = new LinkedPageCondition(personUnitLink, new FieldValueCondition(unitFields.unitType, ComparisonOperator.equals, "MOTORCYCLE"));
 
     /** Without the link, a person's rule reading a unit field would read the first unit page whoever's it is. */
     it("reads the person's own unit, not the first unit page", async () => {
@@ -36,7 +37,7 @@ describe("LinkedPageCondition", () => {
     it("follows the link from the unit side, to the person pointing at it", async () => {
         const form = await crash();
         const [car, motorcycle] = form.getPagesFor(unitPage);
-        const isDanas = new LinkedPageCondition(personUnitLink, new FieldValueCondition(personFields.name, ComparisonOperator.equals, "Dana"));
+        const isDanas = new LinkedPageCondition(personUnitLink, new FieldValueCondition(personFields.name, ComparisonOperator.equals, "DANA"));
 
         expect(isDanas.isSatisfied(new RuleContext(form, motorcycle))).toBe(true);
         expect(isDanas.isSatisfied(new RuleContext(form, car))).toBe(false);
