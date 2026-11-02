@@ -1,6 +1,7 @@
-import { IFormMigration, SectionDefinition } from "@forms/core";
+import { ICitationPrefillVehicle, IFormMigration, SectionDefinition } from "@forms/core";
 
 import { DemoCrashFormBase } from "../../../models/demo-crash-form-base";
+import { UnitPageModel } from "../../../models/unit-page/unit-page";
 import { EDITION } from "../edition";
 import { DemoCrashMapper } from "../mapping/demo-crash-mapper";
 import { IDemoCrashData } from "../mapping/demo-crash-data";
@@ -18,4 +19,16 @@ export class DemoCrashFormModel extends DemoCrashFormBase<IDemoCrashData> {
 
     /** The edition's own vehicle section, typed as this edition holds it, for what draws or maps the vehicle. */
     public readonly vehicleSection: SectionDefinition<VehicleSectionModel> = this.getSchema<DemoCrashFormSchema>().vehicleSection;
+
+    /** The year, make, model and plate; the plate type has no place on a citation. */
+    protected getCitationVehicle(unit: UnitPageModel): ICitationPrefillVehicle {
+        const vehicle = unit.get<VehicleSectionModel>(this.vehicleSection);
+
+        return {
+            make: vehicle.getMake().getValue(),
+            model: vehicle.getModel().getValue(),
+            plate: this.text(vehicle.getPlate()),
+            year: this.count(vehicle.getYear())
+        };
+    }
 }

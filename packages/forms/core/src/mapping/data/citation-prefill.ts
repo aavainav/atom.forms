@@ -13,6 +13,14 @@ export interface IReportReference {
     readonly reportNumber?: string;
 }
 
+/** A person a citation can be written for, as the "Write citation" panel lists them. */
+export interface ICitationCandidate {
+    /** The lasting id of the person's page. */
+    readonly pageId: string;
+    /** How the panel names them, such as "Person 1: DANA WHITFIELD". */
+    readonly title: string;
+}
+
 /** A person as a crash hands them to a citation. A coded answer travels as its code and its name; the rest as the crash wrote it. */
 export interface ICitationPrefillPerson {
     readonly address?: string;

@@ -66,6 +66,17 @@ describe("DemoCrashFormModel", () => {
             expect(new Set(unitIds).size).toBe(3);
         });
 
+        /** A person keeps one id for good, which a citation written for them names. */
+        it("stamps each added person page with an id of its own, which a save and reload keeps", async () => {
+            const form = await createForm();
+            const personIds = (await form.ensurePageCount(form.personPage, 3)).getPersonPages().map(page => page.getPersonHeaderSection().getPersonId().getValue());
+
+            expect(new Set(personIds).size).toBe(3);
+
+            const reloaded = await (await createForm()).populate({ data: form.extractData() });
+            expect(reloaded.getPersonPages()[0].getPersonHeaderSection().getPersonId().getValue()).toBe(personIds[0]);
+        });
+
         it("hands back the form as it was when it already has enough pages", async () => {
             const form = await createForm();
 

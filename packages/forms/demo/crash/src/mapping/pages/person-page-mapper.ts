@@ -11,6 +11,7 @@ export class PersonPageMapper extends FieldMapper {
         const person = page.getPersonSection();
         const data: FormValues<IDemoCrashPersonData> = {};
 
+        this.read(data, "personHeaderPersonId", header.getPersonId());
         this.read(data, "personHeaderPersonNumber", header.getPersonNumber());
         this.read(data, "personHeaderUnitId", header.getUnitId());
         this.read(data, "personHeaderUnitNumber", header.getUnitNumber());
@@ -31,7 +32,8 @@ export class PersonPageMapper extends FieldMapper {
         const header = page.getPersonHeaderSection();
         const person = page.getPersonSection();
 
-        let updatedHeader = this.write(header, header.personNumber, data, "personHeaderPersonNumber");
+        let updatedHeader = this.write(header, header.personId, data, "personHeaderPersonId");
+        updatedHeader = this.write(updatedHeader, header.personNumber, data, "personHeaderPersonNumber");
         updatedHeader = this.write(updatedHeader, header.unitId, data, "personHeaderUnitId");
         updatedHeader = this.write(updatedHeader, header.unitNumber, data, "personHeaderUnitNumber");
 

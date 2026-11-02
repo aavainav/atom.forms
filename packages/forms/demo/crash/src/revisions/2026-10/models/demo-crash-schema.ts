@@ -85,6 +85,8 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
     readonly personHeaderFields = defineFields(this.personHeaderSection, {
         personHeaderPersonNumber: { label: "Person #", ctor: StringFieldModel, numberedBy: "form" },
         personHeaderUnitNumber: { label: "Unit #", ctor: StringFieldModel, numberedBy: "form" },
+        // stamped once in PersonPageModel.initialize() so a person keeps the same id across every save
+        personHeaderPersonId: { label: "Person Id", ctor: HiddenFieldModel },
         // the unit this person belongs to: that unit page's own unitHeaderUnitId
         personHeaderUnitId: { label: "Unit Link", ctor: HiddenFieldModel }
     });

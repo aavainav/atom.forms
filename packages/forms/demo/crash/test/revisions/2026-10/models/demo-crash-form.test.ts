@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { DemoCrashFormBase } from "../../../../src/models/demo-crash-form-base";
+import { DemoCrashFormModel } from "../../../../src/revisions/2026-10/models/demo-crash-form";
 import { DemoCrashValueListId } from "../../../../src/revisions/2026-10/value-lists";
 import { createForm as createBaseForm } from "../../../fixtures/form";
+import { data } from "../fixtures/data";
 import { createForm, schema as revisionSchema } from "../fixtures/form";
 
 /** The names of the fields the edition's vehicle section defines. */
@@ -52,6 +54,20 @@ describe("DemoCrashFormModel, Rev. 10/2026", () => {
         expect(form.getPersonPages()).toHaveLength(1);
         expect(form.getUnitPages()).toHaveLength(1);
         expect(form.getCollisionPage().getCollisionSection().getDate().getIsEnabled()).toBe(false);
+    });
+});
+
+describe("its citation prefill", () => {
+    /** The edition's vehicle has no plate state, so a citation written from it is handed the rest of the vehicle. */
+    it("carries the vehicle's year, make, model and plate, and no plate state", async () => {
+        const report = await new DemoCrashFormModel({ id: "crash-1", revision: 1 }).initialize().then(form => form.populate({ data: { ...form.extractData(), ...data } }));
+
+        expect(report.getCitationPrefill("person-a")?.vehicle).toEqual({
+            make: { value: "FORD", description: "Ford" },
+            model: { value: "F150", description: "F-150" },
+            plate: "ABC 123",
+            year: 2019
+        });
     });
 });
 

@@ -2,6 +2,9 @@ import {
     crashWorkflow,
     formatIsoDate,
     formatMilitaryTime,
+    ICitationCandidate,
+    ICitationPrefill,
+    ICitationPrefillVehicle,
     ICrash,
     IForm,
     IPageLink,
@@ -64,6 +67,45 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
             .setCrashNumber()
             .addRuleCollection(this.schema.ruleCollection)
             .numberPages();
+    }
+
+    /** Every person page, named by number and name: the demo has drivers only, as its passengers are rows. */
+    public getCitationCandidates(): ReadonlyArray<ICitationCandidate> {
+        return this.getPersonPages().map(page => ({ pageId: page.getPersonHeaderSection().getPersonId().getValue(), title: this.describePerson(page) }));
+    }
+
+    /** The person, their unit's vehicle and the collision, with the report and the person it came from; none for a report never saved, whose id is not yet one to link to. */
+    public getCitationPrefill(pageId: string): ICitationPrefill | undefined {
+        const page = this.getPersonPages().find(candidate => candidate.getPersonHeaderSection().getPersonId().getValue() === pageId);
+
+        // a new report has an id of its own from the start, but only a saved one keeps it
+        if (!page || !this.id || this.getIsNew()) {
+            return undefined;
+        }
+
+        const person = page.getPersonSection();
+        const collision = this.getCollisionPage().getCollisionSection();
+        const unit = this.getLinkedPages(this.schema.personUnitLink, page).find(linked => linked instanceof UnitPageModel);
+
+        return {
+            source: { identity: { name: this.name, version: this.version }, id: this.id, pageId, reportNumber: this.getReportNumber() },
+            person: {
+                address: this.text(person.getAddress()),
+                city: this.text(person.getCity()),
+                dateOfBirth: this.text(person.getDateOfBirth()),
+                firstName: this.text(person.getFirstName()),
+                lastName: this.text(person.getLastName()),
+                state: person.getState().getValue(),
+                zipCode: this.text(person.getZipCode())
+            },
+            vehicle: unit instanceof UnitPageModel ? this.getCitationVehicle(unit) : undefined,
+            incident: {
+                city: this.text(collision.getCity()),
+                date: this.text(collision.getDate()),
+                location: this.text(collision.getLocation()),
+                time: this.text(collision.getTime())
+            }
+        };
     }
 
     /** The common crash summary, as the MMUCC export reads it; the demo fills what it holds and leaves the rest blank. */
@@ -206,6 +248,30 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
         return this.setCollisionValue(this.schema.collisionFields.collisionTime, formatMilitaryTime(new Date()), true);
     }
 
+    /** The person's vehicle as this edition's vehicle section holds it. */
+    protected abstract getCitationVehicle(unit: UnitPageModel): ICitationPrefillVehicle;
+
+    /** Reads a number field as the single value it holds; no box on the report is a list, so a list is something written from outside, and its first value stands. */
+    protected count(field: NumberFieldModel): number | null {
+        const value = field.getValue();
+        return Array.isArray(value) ? (value[0] ?? null) : value;
+    }
+
+    /** Reads a text field as the single value it holds; a list, written from outside, is joined rather than dropped. */
+    protected text(field: StringFieldModel): string {
+        const value = field.getValue();
+        return Array.isArray(value) ? value.join(", ") : value;
+    }
+
+    /** "Person 1: DANA WHITFIELD", or "Person 1" for someone not yet named. */
+    private describePerson(page: PersonPageModel): string {
+        const person = page.getPersonSection();
+        const name = [this.text(person.getFirstName()), this.text(person.getLastName())].filter(Boolean).join(" ");
+        const title = `Person ${this.text(page.getPersonHeaderSection().getPersonNumber())}`;
+
+        return name ? `${title}: ${name}` : title;
+    }
+
     /** Returns a form whose first person is linked to its first unit, as a new report opens with one of each. */
     private linkFirstPerson(): this {
         const unitId = this.getUnitPages()[0].getUnitHeaderSection().getUnitId().getValue();
@@ -237,18 +303,6 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
     /** Sets a page's section, leaving the page as it was when it already holds that one. */
     private setSection<TPage extends PageModel, TValue>(page: TPage, definition: SectionDefinition<SectionModel> | SectionCollectionDefinition<SectionModel>, value: TValue): TPage {
         return page.get<TValue>(definition) === value ? page : page.set(definition, value);
-    }
-
-    /** Reads a number field as the single value it holds; no box on the report is a list, so a list is something written from outside, and its first value stands. */
-    private count(field: NumberFieldModel): number | null {
-        const value = field.getValue();
-        return Array.isArray(value) ? (value[0] ?? null) : value;
-    }
-
-    /** Reads a text field as the single value it holds; a list, written from outside, is joined rather than dropped. */
-    private text(field: StringFieldModel): string {
-        const value = field.getValue();
-        return Array.isArray(value) ? value.join(", ") : value;
     }
 
     /** Sets a text field, leaving the section as it was when it already holds the value. */

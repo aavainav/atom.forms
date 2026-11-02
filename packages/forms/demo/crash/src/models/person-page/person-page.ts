@@ -19,11 +19,13 @@ export class PersonPageModel extends PageModel implements IPersonPageModel {
     public readonly personSection: SectionDefinition<PersonSectionModel> = this.schema.personSection;
     public readonly passengersSection: SectionCollectionDefinition<PassengersSectionModel> = this.schema.passengersSection;
 
-    /** Initializes the page and registers its person dropzone. */
+    /** Initializes the page, registers its person dropzone, and stamps the person's own id, which a citation written for them names. */
     public async initialize(): Promise<this> {
-        const page = await super.initialize();
+        const initialized = await super.initialize();
+        const page = initialized.setDropzone(new PersonPagePersonDropzone(initialized, this.schema));
+        const header = page.getPersonHeaderSection();
 
-        return page.setDropzone(new PersonPagePersonDropzone(page, this.schema));
+        return page.set(page.personHeaderSection, header.set(header.personId, header.getPersonId().setValue(crypto.randomUUID())));
     }
 
     public getPassengersSection(): SectionCollection<PassengersSectionModel> { return this.get<SectionCollection<PassengersSectionModel>>(this.passengersSection); }

@@ -30,6 +30,8 @@ export interface IDemoCrashPersonData {
     readonly personDateOfBirth?: string;
     /** "First Name", from the person section. */
     readonly personFirstName?: string;
+    /** The person page's own id, stamped once and kept across saves; a citation written for the person names it. */
+    readonly personHeaderPersonId?: string;
     /** "Person #", which the form numbers; one in a record is written over. */
     readonly personHeaderPersonNumber?: string;
     /** The unit page this person is linked to, by that page's `unitHeaderUnitId`. */

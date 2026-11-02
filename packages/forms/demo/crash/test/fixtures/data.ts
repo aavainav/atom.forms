@@ -33,6 +33,7 @@ export const person: Required<IDemoCrashPersonData> = {
     personCity: "COLUMBIA",
     personDateOfBirth: "1990-05-04",
     personFirstName: "DANA",
+    personHeaderPersonId: "person-a",
     personHeaderPersonNumber: "1",
     personHeaderUnitId: "unit-a",
     personHeaderUnitNumber: "1",
