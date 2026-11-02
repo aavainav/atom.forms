@@ -10,7 +10,7 @@ import { createForm } from "../../../fixtures/form";
 const schema = FormModel.getSchema<TR310FormSchema>(TR310FormModel);
 
 describe("UnitPageOwnerDropzone", () => {
-    it("maps every field but state onto the owner section", async () => {
+    it("maps every field onto the owner section", async () => {
         const form = await createForm();
         const page = form.get<PageCollection>(schema.unitPage).getFirstPage<UnitPageModel>();
 
@@ -32,16 +32,7 @@ describe("UnitPageOwnerDropzone", () => {
         expect(fields.address?.getValue()).toBe("88 KING STREET");
         expect(fields.city?.getValue()).toBe("CHARLESTON");
         expect(fields.zip_code?.getValue()).toBe("29401");
-    });
-
-    it("ignores state, since the report holds it as a value-list code a dropped name can't supply", async () => {
-        const form = await createForm();
-        const page = form.get<PageCollection>(schema.unitPage).getFirstPage<UnitPageModel>();
-
-        const data: IImportablePerson = { firstName: "James", lastName: "Whitfield", state: "SC" };
-
-        const fields = page.getDropzone(UnitPageOwnerDropzone).onDrop(data).getFields();
-
-        expect(fields).not.toHaveProperty("state");
+        // held as the code until the service looks it up
+        expect(fields.state?.getValue()).toEqual({ value: "SC", description: "" });
     });
 });

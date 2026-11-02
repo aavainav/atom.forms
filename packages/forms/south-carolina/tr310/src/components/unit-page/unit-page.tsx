@@ -57,7 +57,9 @@ export default function UnitPage({ binding }: IUnitPageProps): React.JSX.Element
                 binding={binding}
                 controller={dragAndDropController}
                 dropzone={page.getDropzone(UnitPageOwnerDropzone)}
-                onDrop={(dropzone) => binding.update({ update: (current) => tr310Service.applyOwnerDropzone(current, dropzone), reason: { kind: "dropped", type: dropzone.type } })}
+                // resolved before applying, since the state becomes a code through a list that has to load
+                onDrop={(dropzone) => tr310Service.resolvePersonDropzone(dropzone)
+                    .then((resolved) => binding.update({ update: (current) => tr310Service.applyOwnerDropzone(current, resolved), reason: { kind: "dropped", type: dropzone.type } }))}
             >
                 <OwnerSection binding={binding.getSection(page.ownerSection)} />
             </FDropzone>

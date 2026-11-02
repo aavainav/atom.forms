@@ -13,7 +13,7 @@ const catalogIdentity = { name: "S438 Citation", version: "1.0" };
 function describeItem(item: IDraggableItem<IImportablePerson | IImportableVehicle | IImportableViolation>): string {
     if (item.type === "person") {
         const person = item.data as IImportablePerson;
-        return `${person.firstName} ${person.lastName}`;
+        return `${person.firstName} ${person.lastName}${person.state ? `, ${person.state}` : ""}`;
     }
 
     if (item.type === "violation") {

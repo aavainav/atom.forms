@@ -22,6 +22,8 @@ and unit groups **woven into pairs** by `personUnitLink` -- each person, then th
 person linked to no unit comes after the pairs. The person and unit groups carry the add/delete affordances.
 
 Dropzones: `PersonPagePersonDropzone` (person page); `UnitPageVehicleDropzone`, `UnitPageOwnerDropzone` (unit page).
+A drop is looked up before it applies: the pages await `resolvePersonDropzone` (the state, as a code or a name) and
+`resolveVehicleDropzone` (the make and model names), and a value the lists don't know is cleared.
 
 ## Files
 

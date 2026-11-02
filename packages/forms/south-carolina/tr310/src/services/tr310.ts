@@ -136,6 +136,8 @@ export interface ITR310Service {
     /** Loads the yes/no/unknown options the report codes as 1, 2 and 9. */
     getYesNoUnknownOptions(): Promise<Array<IOptionValue>>;
 
+    /** Returns the dropped person with the state turned from what arrived, a code or a name, into its code and name, clearing one the state list doesn't know. Await this before applying the drop. */
+    resolvePersonDropzone(dropzone: Dropzone): Promise<Dropzone>;
     /** Returns the dropped vehicle with make/model turned from arrival names into stored codes, dropping either the value lists don't recognize. Await this before applying the dropzone, so a name with no code never reaches the form. */
     resolveVehicleDropzone(dropzone: Dropzone): Promise<Dropzone>;
 }
@@ -153,6 +155,7 @@ export class TR310Service implements ITR310Service {
             [PersonDropzoneFields.lastName]: section.lastName,
             [PersonDropzoneFields.address]: section.address,
             [PersonDropzoneFields.city]: section.city,
+            [PersonDropzoneFields.state]: section.state,
             [PersonDropzoneFields.zipCode]: section.zipCode
         });
 
@@ -167,6 +170,7 @@ export class TR310Service implements ITR310Service {
             [PersonDropzoneFields.lastName]: section.lastName,
             [PersonDropzoneFields.address]: section.address,
             [PersonDropzoneFields.city]: section.city,
+            [PersonDropzoneFields.state]: section.state,
             [PersonDropzoneFields.zipCode]: section.zipCode
         });
 
@@ -418,6 +422,17 @@ export class TR310Service implements ITR310Service {
 
     async getYesNoUnknownOptions(): Promise<Array<IOptionValue>> {
         return this.getOptions(TR310ValueListId.yesNoUnknown);
+    }
+
+    async resolvePersonDropzone(dropzone: Dropzone): Promise<Dropzone> {
+        const fields = dropzone.getFields();
+        const stateField = fields[PersonDropzoneFields.state];
+        const dropped = stateField?.getValue();
+
+        // a state arrives as its code ("SC") or its name ("South Carolina")
+        const state = isOptionValue(dropped) && dropped.value ? await this.valueListService.findByValueOrDescription(ValueListId.state, dropped.value) : undefined;
+
+        return dropzone.setFields({ ...fields, [PersonDropzoneFields.state]: stateField?.setValue(state ?? { value: "", description: "" }) });
     }
 
     async resolveVehicleDropzone(dropzone: Dropzone): Promise<Dropzone> {

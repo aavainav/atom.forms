@@ -38,7 +38,9 @@ export default function PersonPage({ binding }: IPersonPageProps): React.JSX.Ele
                 binding={binding}
                 controller={dragAndDropController}
                 dropzone={page.getDropzone(PersonPagePersonDropzone)}
-                onDrop={(dropzone) => binding.update({ update: (current) => tr310Service.applyPersonDropzone(current, dropzone), reason: { kind: "dropped", type: dropzone.type } })}
+                // resolved before applying, since the state becomes a code through a list that has to load
+                onDrop={(dropzone) => tr310Service.resolvePersonDropzone(dropzone)
+                    .then((resolved) => binding.update({ update: (current) => tr310Service.applyPersonDropzone(current, resolved), reason: { kind: "dropped", type: dropzone.type } }))}
             >
                 <PersonSection binding={binding.getSection(page.personSection)} />
             </FDropzone>
