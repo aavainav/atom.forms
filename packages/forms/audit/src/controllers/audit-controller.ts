@@ -39,6 +39,8 @@ export interface IAuditController extends ISnapshotController<"audit"> {
     flush(): void;
     /** Loads the history the host holds for the report, ahead of the records raised since. */
     load(records: ReadonlyArray<AuditRecord>): void;
+    /** Records that a citation was created for a person on the report, by their page's lasting id. */
+    recordCitationCreated(page: string): void;
     /** Records that the form was closed, once for each form opened. Edits still pending are recorded first. */
     recordClosed(): void;
     /** Records that report data was copied, naming the tab. */
@@ -138,6 +140,11 @@ export class AuditController extends Controller<IAuditControllerState> implement
 
     public load(records: ReadonlyArray<AuditRecord>): void {
         this.refresh({ loaded: records });
+    }
+
+    public recordCitationCreated(page: string): void {
+        this.flush();
+        this.raise({ kind: "citation-created", page });
     }
 
     public recordClosed(): void {

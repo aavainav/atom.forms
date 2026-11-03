@@ -394,6 +394,35 @@ describe("PresetsContents", () => {
             expect($("#preset-preview-empty")).not.toBeNull();
         });
 
+        it("stamps a preset with the variant it was saved from, since it holds only that variant's fields", async () => {
+            const { $, byId, manager, open } = mount({ form: variantForm("trial", answers) });
+            await open();
+            act(() => $<HTMLElement>("#presets-save-button")!.click());
+            type($<HTMLInputElement>("#preset-title")!, "Trial city");
+            act(() => byId("preset-field-agencyCity")!.click());
+
+            act(() => $<HTMLElement>("#preset-save-button")!.click());
+            await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+
+            expect(manager.writePreset).toHaveBeenCalledWith(expect.objectContaining({ variants: ["trial"] }));
+        });
+
+        it("records that it was saved, naming what it was saved from and never what they held", async () => {
+            const { $, byId, controllers, open } = mount({ answers });
+            await open();
+            act(() => $<HTMLElement>("#presets-save-button")!.click());
+            type($<HTMLInputElement>("#preset-title")!, "Rileys page");
+            act(() => byId("preset-field-persons[1].first")!.click());
+            act(() => byId("preset-pages-persons")!.click());
+
+            act(() => $<HTMLElement>("#preset-save-button")!.click());
+            await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+
+            const saved = controllers.getController<IAuditController>(IAuditController).session.find(record => record.kind === "preset-saved");
+            expect(saved).toMatchObject({ fields: ["persons[1].first", "persons"] });
+            expect(JSON.stringify(saved)).not.toContain("Riley");
+        });
+
         it("says why, stays on the step, and records nothing, when the host refuses", async () => {
             const { $, byId, controllers, onError, open } = mount({ answers, dataManager: { writePreset: async () => { throw new Error("Presets may not hold a person's name."); } } });
             await open();
@@ -552,7 +581,7 @@ describe("PresetsContents", () => {
         });
 
         it("deletes it, records that it did, reads the list again, and chooses nothing, once confirmed", async () => {
-            const { $, choose, manager, open, readPresets, showConfirmModal } = mount();
+            const { $, choose, kinds, manager, open, readPresets, showConfirmModal } = mount();
             await open();
             choose("mine");
             act(() => $<HTMLElement>("#presets-delete-button")!.click());
@@ -560,6 +589,7 @@ describe("PresetsContents", () => {
             await act(async () => { await showConfirmModal.mock.calls[0][0].onConfirm(); });
 
             expect(manager.deletePreset).toHaveBeenCalledWith("mine");
+            expect(kinds()).toContain("preset-deleted");
             expect(readPresets).toHaveBeenCalledTimes(2);
             expect($("#preset-preview")).toBeNull();
         });
@@ -576,7 +606,7 @@ describe("PresetsContents", () => {
         });
 
         it("says why, and records nothing, when the host cannot delete it", async () => {
-            const { $, choose, onError, open, showConfirmModal } = mount({ dataManager: { deletePreset: async () => { throw new Error("offline"); } } });
+            const { $, choose, kinds, onError, open, showConfirmModal } = mount({ dataManager: { deletePreset: async () => { throw new Error("offline"); } } });
             await open();
             choose("mine");
             act(() => $<HTMLElement>("#presets-delete-button")!.click());
@@ -584,6 +614,7 @@ describe("PresetsContents", () => {
             await act(async () => { await showConfirmModal.mock.calls[0][0].onConfirm(); });
 
             expect(onError).toHaveBeenCalledWith("offline");
+            expect(kinds()).not.toContain("preset-deleted");
         });
     });
 

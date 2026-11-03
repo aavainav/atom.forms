@@ -812,6 +812,19 @@ describe("AuditController", () => {
         });
     });
 
+    describe("citations", () => {
+        /** By the person page's lasting id, never who they are. */
+        it("records a citation created for a person, naming their page", () => {
+            const { audit, manager, records } = watch({ name: "Dana" });
+            edit(manager, { name: "Riley" });
+
+            audit.recordCitationCreated("person-a");
+
+            expect(kinds(records)).toEqual(["form-opened", "fields-edited", "citation-created"]);
+            expect(records[2]).toMatchObject({ kind: "citation-created", page: "person-a" });
+        });
+    });
+
     describe("presets", () => {
         it("records a preset being saved, naming the fields it was saved from", () => {
             const { audit, records } = watch();

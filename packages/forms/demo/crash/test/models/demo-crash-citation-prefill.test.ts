@@ -13,7 +13,7 @@ describe("DemoCrashFormModel's citation prefill", () => {
     it("offers every person page, named by number and name", async () => {
         const form = await savedReport();
 
-        expect(form.getCitationCandidates()).toEqual([{ pageId: "person-a", title: "Person 1: DANA WHITFIELD" }]);
+        expect(form.getCitationCandidates()).toEqual([{ formPageId: form.getPersonPages()[0].id, pageId: "person-a", title: "Person 1: DANA WHITFIELD" }]);
     });
 
     it("names a person not yet named by number alone", async () => {
@@ -53,14 +53,6 @@ describe("DemoCrashFormModel's citation prefill", () => {
             pageId: "person-a",
             reportNumber: "DCR-2026-0001"
         });
-    });
-
-    /** A report never saved has no id that will last, so there is nothing yet to link to. */
-    it("gives nothing for a report never saved", async () => {
-        const form = await createForm();
-        const [candidate] = form.getCitationCandidates();
-
-        expect(form.getCitationPrefill(candidate.pageId)).toBeUndefined();
     });
 
     it("gives nothing for a person the report does not hold", async () => {

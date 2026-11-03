@@ -1,6 +1,6 @@
 import { SetURLSearchParams } from "react-router";
 import { importKey } from "@common/crypto";
-import { userPreferenceSchema, IFormIdentity, IReportData, IUserPreferences, FormType, ReadOnlyFields } from "@forms/core";
+import { userPreferenceSchema, ICitationPrefill, IFormIdentity, IReportData, IUserPreferences, FormType, ReadOnlyFields } from "@forms/core";
 import { IDemoCitationData } from "@forms/demo-citation";
 import { IDemoCrash202610Data } from "@forms/demo-crash";
 import { IGAUTCData } from "@forms/ga-utc";
@@ -46,6 +46,16 @@ interface IExampleForm<TData extends object> {
     readonly numberFormats?: Readonly<Record<string, NumberFormat>>;
     /** Tells the report this form holds for `?record=held`, as of the given time: its own id, where it stands, and the history and comments the people who worked on it left. */
     readonly held?: (now: number) => IHeldReport;
+    /** How the host opens a citation for one of a crash report's people; a form without one is not offered "Create citation". */
+    readonly createCitation?: (prefill: ICitationPrefill) => Promise<void>;
+}
+
+/** A stand-in for opening the demo citation, until it can take a prefill: says what it was handed, the whole of it in the console. */
+async function showCitationPrefill(prefill: ICitationPrefill): Promise<void> {
+    const name = [prefill.person.firstName, prefill.person.lastName].filter(Boolean).join(" ") || "an unnamed person";
+
+    console.info("Create citation: the prefill handed to the host", prefill);
+    window.alert(`The sandbox would now open the demo citation for ${name}, from crash report ${prefill.source.reportNumber ?? prefill.source.id}.\n\nThe whole prefill is in the console.`);
 }
 
 /** What the host keeps beside a record, apart from the record itself. */
@@ -73,7 +83,9 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
         records: mockDemoCrashRecords,
         templates: [
             { id: "standard", title: "Crash report", description: "A blank demo crash report, investigated by the demo officer.", isDefault: true, data: { officerName: "Sgt. Rivera", officerBadgeNumber: "4471" } }
-        ]
+        ],
+        // a stand-in until the demo citation can start from a prefill
+        createCitation: showCitationPrefill
     }),
     defineForm<IGAUTCData>({
         identity: { name: "GA Uniform Traffic Citation", version: "1.0" },
@@ -321,6 +333,7 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
         },
         // deals the next number from the sequence kept for the form, for each box it numbers: a new report's first charge, and each one added
         assignNumber: async (identity, page) => nextNumber(identity, page.page, form.numberFormats?.[page.page]),
+        ...(form.createCitation ? { createCitation: form.createCitation } : {}),
         // a real host voids or returns it as its rules say; the sandbox only says so
         releaseNumber: async (identity, number, page) => console.info(`${identity.name}: number ${number} released from ${page.page} ${page.pageOrdinal + 1}`),
         // the presets are the host's own and the officer's, the officer's first; the officer's are kept apart from the record, so a reset does not lose them

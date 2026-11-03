@@ -45,6 +45,7 @@ export class AuditDescriptionService implements IAuditDescriptionService {
         this.register("form-restored", () => ({ category: "activity", title: "Returned to" }));
         this.register("form-closed", ({ isDirty }) => ({ category: "activity", title: isDirty ? "Closed with unsaved changes" : "Closed" }));
         this.register("print-started", ({ pageNames }) => ({ category: "activity", title: "Printed", detail: pageNames?.join(", ") }));
+        this.register("citation-created", () => ({ category: "activity", title: "Created a citation" }));
         this.register("report-data-viewed", ({ tab }) => ({ category: "activity", title: "Viewed the report data", detail: tab }));
         this.register("report-data-copied", ({ tab }) => ({ category: "activity", title: "Copied the report data", detail: tab }));
         this.register("preset-saved", ({ fields, preset }) => ({ category: "activity", title: `Saved preset ${preset}`, fields }));

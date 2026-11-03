@@ -71,15 +71,14 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
 
     /** Every person page, named by number and name: the demo has drivers only, as its passengers are rows. */
     public getCitationCandidates(): ReadonlyArray<ICitationCandidate> {
-        return this.getPersonPages().map(page => ({ pageId: page.getPersonHeaderSection().getPersonId().getValue(), title: this.describePerson(page) }));
+        return this.getPersonPages().map(page => ({ formPageId: page.id!, pageId: page.getPersonHeaderSection().getPersonId().getValue(), title: this.describePerson(page) }));
     }
 
-    /** The person, their unit's vehicle and the collision, with the report and the person it came from; none for a report never saved, whose id is not yet one to link to. */
+    /** The person, their unit's vehicle and the collision, with the report and the person it came from; none for a person the report does not hold. */
     public getCitationPrefill(pageId: string): ICitationPrefill | undefined {
         const page = this.getPersonPages().find(candidate => candidate.getPersonHeaderSection().getPersonId().getValue() === pageId);
 
-        // a new report has an id of its own from the start, but only a saved one keeps it
-        if (!page || !this.id || this.getIsNew()) {
+        if (!page || !this.id) {
             return undefined;
         }
 

@@ -87,6 +87,10 @@ describe("AuditDescriptionService", () => {
         expect(service.describe({ ...base, kind: "print-started", layout: "top-down" })).toEqual({ category: "activity", title: "Printed", detail: undefined });
     });
 
+    it("files a citation created from the report as activity, naming no one", () => {
+        expect(new AuditDescriptionService().describe({ ...base, kind: "citation-created", page: "person-a" })).toEqual({ category: "activity", title: "Created a citation" });
+    });
+
     /** The History panel leaves these out, but a host's own log of them still reads. */
     it("describes the records kept for troubleshooting", () => {
         const service = new AuditDescriptionService();

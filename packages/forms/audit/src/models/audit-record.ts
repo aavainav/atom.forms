@@ -32,6 +32,8 @@ export type SessionDiscardReason = "declined" | "expired" | "stale";
 
 /** Every kind of record and what it carries beyond `at` and `form`, including the kinds other packages report. Records name the fields touched, never what they held. */
 export interface IAuditRecordMap extends IControllerActivityMap, WithChangedFields<IFormActivityMap> {
+    /** A citation was created for one of a crash report's people. `page` is the lasting id of their page, never who they are. */
+    "citation-created": { readonly page: string };
     /** Edits settled. `fields` are data-contract paths, such as `violatorSex` or `additionalViolations[1].violationDescription`. */
     "fields-edited": { readonly fields: ReadonlyArray<string> };
     /** The form was closed: unmounted, put away with the page, or replaced by another. `isDirty` says whether it still held changes that were never saved. */

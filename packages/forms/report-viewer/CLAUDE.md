@@ -90,6 +90,7 @@ reloads.
 ```ts
 interface IReportViewerDataManager<TData extends object = IReportData> {
     assignNumber?(identity, page): Promise<string>;                         // the next number for a box the host numbers
+    createCitation?(prefill: ICitationPrefill): Promise<void>;               // opens a citation for one of a crash's people
     read(reason: ReadReason, template?: string): Promise<IReadDataResult<TData> | undefined>;   // one object in
     readTemplates?(): Promise<ReadonlyArray<IReportTemplate>>;               // what a new report can start from
     releaseNumber?(identity, number, page): Promise<void>;                  // a number whose page the user removed
@@ -162,6 +163,14 @@ type WriteError =                                       // each carries the mess
   `loadForm` calls `IWorkflowService.restoreWorkflow(form, result.status, result.workflow)` right after populating,
   so the lock the status carries (an issued citation's, a submitted crash report's) is applied again on load, and a
   status a form cannot have rejects the load. Without them the form keeps the status it was built with, `draft`.
+- **A crash report hands a citation to the host through `createCitation(prefill)`.** The "Create citation" option opens
+  the `citation` panel (`CitationContents`): the crash's people (`getCitationCandidates`), starting on the one whose
+  page is showing, and what the chosen one's citation would start with (`getCitationPrefill`), read-only and grouped as
+  Person, Vehicle, Owner and Incident. Its Create citation button hands the host the `ICitationPrefill` -- what is on
+  screen, saved or not since -- and the host opens the citation however it opens any report. It is held back, and says
+  why, until the crash has been saved once, since only a saved report's id lasts. Taken, the audit records
+  `citation-created` with the person page's lasting id and the panel closes; refused, the host's reason is shown and the
+  panel stays.
 - **A report written from another carries `source` in its data** (an `IReportReference`: a citation's crash and
   person), unlike `status` and `workflow`, which travel beside it. It goes out with `write` and comes back with the
   record, so a host has nothing to hand back separately. Presets never save or write it.
@@ -229,7 +238,7 @@ comments into one object and persists nothing; the ref's `getBundle()` returns t
 the form alone so that **what a preview shows and what a save sends cannot drift** — the report-data option renders
 exactly this payload without touching the writer.
 
-Like the preset service's actions they take the controllers rather than holding any, **reject** with what went wrong
+Like the preset service's `apply` they take the controllers rather than holding any, **reject** with what went wrong
 (a reason of their own when the host gives none), and leave the report as it was when they do. The write itself is a
 private step they share, so a caller cannot write a report and leave the audit blind to it.
 
@@ -403,7 +412,7 @@ cleared (`clearAssignedNumbers`), so no number is offered or kept; applying one 
 number box and lays each page's own numbers back (`copyAssignedNumbers`, by page id), and a page it adds is numbered by
 the host afterwards (`fillNumbers`).
 
-- **The logic and the actions are a service, and only the panel calls it.** `IPresetService` is registered by the module and public, with
+- **The logic is a service, and only the panel calls it.** `IPresetService` is registered by the module and public, with
   the types of what it answers (`IPresetPlan`, `ISavableGroup`, `IPageList` and the rest). The panel is the one
   component that resolves it and hands the results **down as props**, so `PresetSaveForm` and `PresetPreview` stay
   presentational: what they show is already worded. A result carries its display strings -- `ISavableGroup.title`
@@ -413,12 +422,12 @@ the host afterwards (`fillNumbers`).
   that changes one (a host that counts a zero as an answer, or words a key from its own field labels) changes what is
   planned, offered and shown alike. `IPresetSelectorService` is separate on purpose: it holds a listener and nothing
   else, and the option only ever needs it.
-- **`apply`, `save` and `remove` are the service's too, and the panel keeps only what is on screen.** Each takes the
-  controllers (and, for the last two, the data manager) rather than holding any, as `ReportViewerService.save`
-  does, so a host can apply a preset from its own launcher and get the audit records with it. They **reject** with
-  what went wrong -- the panel already turns an error into `onError` -- and answer with what they did (`apply` the plan,
-  `save` the preset). The panel is left with `isApplying`, closing the step, choosing the new preset, reading the list
-  again, and the confirm before a delete.
+- **`apply` is the service's too**; it takes the controllers rather than holding any, as `ReportViewerService.save`
+  does, so a host can apply a preset from its own launcher and get the audit records with it. It **rejects** with
+  what went wrong -- the panel turns an error into `onError` -- and answers with the plan.
+- **Saving and deleting are the panel's**: each is one host call (`writePreset`, `deletePreset`) and its audit record,
+  as creating a citation is. The panel builds the preset (`toPresetData`, a new id, `isPersonal`, the form's variant)
+  and records only once the host has kept or deleted it.
 - **`IPresetService.plan(preset, current, locked, overwrite)` decides what is written**, before `populate` is asked:
   - a field the host **locked** is never written, whatever the mode, and is `locked`;
   - a field the report **answers** is not written unless told to overwrite, and is `answered`. Blank text, an
@@ -468,8 +477,8 @@ the host afterwards (`fillNumbers`).
   preset to save it.", then "Tick what to keep.") and otherwise counts what will be kept. `PresetSaveForm` is
   **controlled** for that reason -- the panel holds the draft, and starts it empty each time the step opens -- and
   puts the cursor in the name box.
-- **The audit is told each of the three, by the service**: `preset-applied` and `preset-skipped` (above), `preset-saved` (the paths
-  ticked) and `preset-deleted`, never a value.
+- **The audit is told each of the three**: `preset-applied` and `preset-skipped` by the service (above), `preset-saved` (the paths
+  ticked) and `preset-deleted` by the panel, never a value.
 - **`ReadOnlyFields` types an optional list as a plain `boolean`**, so a contract's `persons?: ReadonlyArray<...>`
   cannot be locked page by page in a typed way today. `plan` and the save step understand a `true` on a whole
   list, and marks by position where a host builds them.
@@ -497,6 +506,7 @@ changes.
 | `validate` | draft | |
 | `review` | crash; author, reviewer | `canReview`, and then a reviewer always (to make the first comment) and an author only once there is a comment to read |
 | `violations` | citation; draft | `!!form.violationListId` |
+| `create-citation` | crash; author | a data manager with `createCitation`, and a `CrashForm` naming someone to cite (`getCitationCandidates()`); any status, since the citation is a report of its own |
 | `presets` | author; draft | an `"editable"` form, and a data manager with `readPresets` |
 | `new-form` | author | |
 | `report-data` | `enabled: false` | `!!form.mapper` |
@@ -621,7 +631,7 @@ title once.
 ## The panel seam — where an off canvas goes
 
 `PanelManager` mounts the report viewer's **one** side panel at its root, beside `ModalManager` and `NotificationManager`:
-a single `FOffCanvas` on the end edge, the id of the panel open (`presets`, `review`, `validation` or `violations`), and
+a single `FOffCanvas` on the end edge, the id of the panel open (`SidePanel`: `audit`, `citation`, `details`, `dictation`, `presets`, `review`, `validation` or `violations`), and
 only that panel's contents. Each package declares what its panel shows -- `PresetsContents` and `ValidationContents`
 here, `ReviewContents` in `@forms/review`, `ViolationsContents` in `@forms/violations` -- as the off-canvas's header,
 body and optional footer, closing through the `onClose` it is given. So:

@@ -1,0 +1,15 @@
+// one fact's label beside its value, the label quieter
+.f-list-group-detail {
+    display: flex;
+    gap: 1rem;
+}
+
+.f-list-group-detail__label {
+    color: var(--bs-secondary-color);
+    flex: 0 0 6.5rem;
+}
+
+.f-list-group-detail__value {
+    flex: 1;
+    min-width: 0;
+}

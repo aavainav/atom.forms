@@ -4,6 +4,7 @@ import { IAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogService, IResolvedFormCatalogItem } from "@forms/catalog";
 import {
     IActor,
+    ICitationPrefill,
     IController,
     IControllerManager,
     IControllerToken,
@@ -59,6 +60,8 @@ export interface IReportViewerDataManager<TData extends object = IReportData> {
 
     /** The next number from the sequence the host keeps for the form, for a box it numbers, such as a charge's ticket number: a new report's first page, and each page the user adds. Never one dealt before, even one never saved. A number dealt to a report that is never saved (closed, refreshed untouched, or lost to a crash) isn't released; one that never appears in a saved report is the host's to void. Rejects when none can be had, leaving the box blank for a retry. Without it those boxes stay empty. */
     assignNumber?(identity: Required<IFormIdentity>, page: IPagePosition): Promise<string>;
+    /** Opens a new citation started from the prefill, as the host opens any report; rejects with what went wrong. Without it "Create citation" is not offered. */
+    createCitation?(prefill: ICitationPrefill): Promise<void>;
     /** Deletes a preset the user saved. Without it a personal preset cannot be deleted. */
     deletePreset?(id: string): Promise<void>;
     /** Reads the host's record in the form's own contract: `"open"` on first load, `"new"` (from `template`, if picked) for a blank form. */

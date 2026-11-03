@@ -13,8 +13,10 @@ export interface IReportReference {
     readonly reportNumber?: string;
 }
 
-/** A person a citation can be written for, as the "Write citation" panel lists them. */
+/** A person a citation can be written for, as the "Create citation" panel lists them. */
 export interface ICitationCandidate {
+    /** The page's id in the form as it stands, as the navigation names it; unlike `pageId`, it changes when the report is opened again. */
+    readonly formPageId: string;
     /** The lasting id of the person's page. */
     readonly pageId: string;
     /** How the panel names them, such as "Person 1: DANA WHITFIELD". */

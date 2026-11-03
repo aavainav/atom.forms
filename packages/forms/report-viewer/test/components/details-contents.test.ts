@@ -23,9 +23,9 @@ function mount(form: FormModel<any> = fakeForm(), onShowHistory?: () => void) {
     const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(DetailsContents, { onClose, onShowHistory })));
 
     /** A row's value, by its label. */
-    const row = (label: string): string | undefined => Array.from(container.querySelectorAll(".f-details__row"))
-        .find(candidate => candidate.querySelector(".f-details__label")?.textContent === label)
-        ?.querySelector(".f-details__value")?.textContent ?? undefined;
+    const row = (label: string): string | undefined => Array.from(container.querySelectorAll(".f-list-group-detail"))
+        .find(candidate => candidate.querySelector(".f-list-group-detail__label")?.textContent === label)
+        ?.querySelector(".f-list-group-detail__value")?.textContent ?? undefined;
 
     return { container, controllers, onClose, row, text: () => container.textContent ?? "" };
 }

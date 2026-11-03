@@ -2,7 +2,7 @@ import { IAuditController, IPresetSkip } from "@forms/audit";
 import { isExternalContent, isFieldGroup, FormModel, IControllerManager, IReportData, ReadOnlyFields } from "@forms/core";
 import { createService, Singleton } from "@shrub/core";
 
-import { IReportPreset, IReportViewerDataManager } from "./report-viewer";
+import { IReportPreset } from "./report-viewer";
 
 export const IPresetService = createService<IPresetService>("report-viewer-preset-service");
 
@@ -80,7 +80,7 @@ export interface ISaveRequest {
     readonly title: string;
 }
 
-/** Defines the service that works out what a preset does to a report, what of a report can be kept as a preset, and applies, saves and deletes them. */
+/** Defines the service that works out what a preset does to a report, what of a report can be kept as a preset, and applies them. */
 export interface IPresetService {
     /** Applies the preset in one undoable change and records what it changed and skipped; rejects if it cannot or the report was edited meanwhile. */
     apply(controllers: IControllerManager, preset: IReportPreset, overwrite: boolean): Promise<IPresetPlan>;
@@ -96,10 +96,6 @@ export interface IPresetService {
     isAnswered(value: unknown): boolean;
     /** Works out what applying the preset would do: never a locked field, an answered one only when overwriting. */
     plan(preset: IReportPreset, current: IReportData, locked: ReadOnlyFields<IReportData> | undefined, overwrite: boolean): IPresetPlan;
-    /** Has the host delete a preset the user saved, and records that it was deleted. Rejects, recording nothing, when the host cannot or will not. */
-    remove(controllers: IControllerManager, dataManager: IReportViewerDataManager<any>, id: string): Promise<void>;
-    /** Has the host keep a preset of what was ticked, and records it by field names only; rejects if the host cannot or refuses. */
-    save(controllers: IControllerManager, dataManager: IReportViewerDataManager<any>, request: ISaveRequest): Promise<IReportPreset>;
     /** Builds a preset's data from what was ticked, by path such as `agencyName` or `persons[1].nonMotoristUnitType`. `pageCounts` are lists to keep the number of pages of, blank. */
     toPresetData(current: IReportData, selected: ReadonlySet<string>, pageCounts: ReadonlySet<string>): Record<string, unknown>;
 }
@@ -366,33 +362,6 @@ export class PresetService implements IPresetService {
             readOnlyFields: cutLocks(preset.readOnlyFields, data) as ReadOnlyFields<IReportData> | undefined,
             skipped: context.skipped
         };
-    }
-
-    async remove(controllers: IControllerManager, dataManager: IReportViewerDataManager<any>, id: string): Promise<void> {
-        if (!dataManager.deletePreset) {
-            throw new Error("The host cannot delete presets.");
-        }
-
-        await dataManager.deletePreset(id);
-        controllers.getController<IAuditController>(IAuditController).recordPresetDeleted(id);
-    }
-
-    async save(controllers: IControllerManager, dataManager: IReportViewerDataManager<any>, { pageCounts, selected, title }: ISaveRequest): Promise<IReportPreset> {
-        if (!dataManager.writePreset) {
-            throw new Error("The host cannot keep presets.");
-        }
-
-        const form = controllers.getFormController().form;
-        // a number belongs to this report alone, so a preset never carries one
-        const current = form.clearAssignedNumbers().extractData();
-        const variant = form.getVariant();
-        // stamped with the variant it was saved from, since its data holds only that variant's fields
-        const saved: IReportPreset = { data: this.toPresetData(current, selected, pageCounts), id: crypto.randomUUID(), isPersonal: true, title, ...(variant ? { variants: [variant] } : {}) };
-
-        await dataManager.writePreset(saved);
-        controllers.getController<IAuditController>(IAuditController).recordPresetSaved(saved.id, [...selected, ...pageCounts]);
-
-        return saved;
     }
 
     toPresetData(current: IReportData, selected: ReadonlySet<string>, pageCounts: ReadonlySet<string>): Record<string, unknown> {

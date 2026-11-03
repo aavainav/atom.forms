@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { createServices, fake, fakeConfigurator } from "@common/testing";
 import { FormCatalogService } from "@forms/catalog";
-import { IDictationController, ISpeechRecognizer, ControllerManager, FormMapper, FormMode, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
+import { ICitationCandidate, IDictationController, ISpeechRecognizer, ControllerManager, FormMapper, FormMode, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
 import { AuditDescriptionService, IAuditDescriptionService, IAuditRecordBase } from "@forms/audit";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportViewerModule } from "../src/module";
 import { IReportViewerDataManager, IReportViewerOptionRegistrationService, IReportViewerService, ReportViewerOptionRuleOverrides, ReportViewerService } from "../src/services/report-viewer";
-import { fakeForm } from "./fixtures/fake-form";
+import { fakeCrashForm, fakeForm } from "./fixtures/fake-form";
 import { fakeRecognizer } from "./fixtures/fake-recognizer";
 
 const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
@@ -62,6 +62,7 @@ describe("the report viewer's own options", () => {
 
         expect(Object.fromEntries(registered.map(option => [option.id, option.group]))).toEqual({
             audit: "report",
+            "create-citation": "entry",
             "day-night-mode": "display",
             details: "report",
             dictation: "entry",
@@ -120,6 +121,50 @@ describe("the report viewer's own options", () => {
 
     it("offers the report data only once a host turns it on", () => {
         expect(shown({ optionRules: { "report-data": { enabled: true } } })).toContain("report-data");
+    });
+});
+
+describe("create citation", () => {
+    const candidate: ICitationCandidate = { formPageId: "page-1", pageId: "person-a", title: "Person 1: DANA WHITFIELD" };
+
+    /** Whether "Create citation" is offered over the form, to the role, by a host that can or cannot create one. */
+    function isOffered(form: FormModel<any>, role: ReportRole = "author", canCreate = true): boolean {
+        const service = new ReportViewerService(new FormCatalogService(), new WorkflowService());
+        const services = createServices(registration => {
+            registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
+            registration.registerInstance(IReportViewerOptionRegistrationService, service);
+            registration.registerInstance(IReportViewerService, service);
+        });
+        void new ReportViewerModule().configure(fakeConfigurator({ services }));
+
+        const controllers = new ControllerManager();
+        controllers.setRole(role);
+        controllers.loadForm(form);
+        const dataManager: IReportViewerDataManager<any> = { read: async () => undefined, ...(canCreate ? { createCitation: async () => undefined } : {}) };
+
+        return service.isOptionShown("create-citation", service.getOptionContext(controllers, dataManager));
+    }
+
+    it("is offered on a crash report with someone to cite, by a host that can create the citation", () => {
+        expect(isOffered(fakeCrashForm({ getCitationCandidates: () => [candidate] }))).toBe(true);
+    });
+
+    /** The citation is a report of its own, so the crash's status does not hold it back. */
+    it("is offered whatever the crash report's status", () => {
+        expect(isOffered(fakeCrashForm({ getCitationCandidates: () => [candidate], status: "inReview" }))).toBe(true);
+    });
+
+    it("is not offered by a host that cannot create the citation", () => {
+        expect(isOffered(fakeCrashForm({ getCitationCandidates: () => [candidate] }), "author", false)).toBe(false);
+    });
+
+    it("is not offered on a crash form that names no one to cite", () => {
+        expect(isOffered(fakeCrashForm())).toBe(false);
+    });
+
+    it("is not offered on a report that is not a crash report, or to a reviewer", () => {
+        expect(isOffered(fakeForm({ type: "citation" }))).toBe(false);
+        expect(isOffered(fakeCrashForm({ getCitationCandidates: () => [candidate] }), "reviewer")).toBe(false);
     });
 });
 

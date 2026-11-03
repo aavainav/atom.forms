@@ -28,6 +28,7 @@ export type { FLabelSize, FLabelTextAlignment, FLabelTextColor } from "./compone
 export { FFormStackPanel } from "./components/form-stackpanel";
 export { FListGroup } from "./components/list-group";
 export { FListGroupCheckbox } from "./components/list-group-checkbox";
+export { FListGroupDetail } from "./components/list-group-detail";
 export { FListGroupHeading } from "./components/list-group-heading";
 export { FListGroupItem } from "./components/list-group-item";
 export { FLoadingIndicator } from "./components/loading-indicator";

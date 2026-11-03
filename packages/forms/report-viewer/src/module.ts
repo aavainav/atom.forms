@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { AuditModule, IAuditDescriptionService } from "@forms/audit";
-import { IDictationController } from "@forms/core";
+import { CrashForm, IDictationController } from "@forms/core";
 import { FormCatalogModule } from "@forms/catalog";
 import { PrintingModule } from "@forms/printing";
 import { ValueListsModule } from "@forms/value-lists";
@@ -88,6 +88,16 @@ export class ReportViewerModule implements IModule {
             Component: lazy(() => import("@forms/violations").then(module => ({ default: module.ViolationsOption }))),
             rules: { formTypes: ["citation"], statuses: ["draft"] },
             canShow: ({ form }) => !!form.violationListId
+        });
+
+        options.registerOption({
+            id: "create-citation",
+            title: "Create citation",
+            group: "entry",
+            Component: lazy(() => import("./components/options").then(module => ({ default: module.CreateCitationOption }))),
+            rules: { formTypes: ["crash"], roles: ["author"] },
+            // a crash form that says who can be cited, and a host that can open the citation
+            canShow: ({ dataManager, form }) => !!dataManager?.createCitation && form instanceof CrashForm && form.getCitationCandidates().length > 0
         });
 
         options.registerOption({

@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { IAuditController } from "@forms/audit";
 import { IReportData, ControllerManager, FormModel, ReadOnlyFields } from "@forms/core";
 
-import { IReportPreset, IReportViewerDataManager } from "../../src/services/report-viewer";
-import { ISaveRequest, PresetService } from "../../src/services/preset";
+import { IReportPreset } from "../../src/services/report-viewer";
+import { PresetService } from "../../src/services/preset";
 import { blankFields, identity, populated, presetForm, variantForm } from "../fixtures/preset-form";
 
 /** A report as it stands: its identity, every field the fake form has, and whatever of them has been answered. */
@@ -826,121 +826,5 @@ describe("PresetService", () => {
             });
         });
 
-        describe("save", () => {
-            const answers = { agencyCity: "Columbia", persons: [{ first: "Dana" }, { first: "Riley", type: "3" }] };
-            const request = (selected: Array<string>, pageCounts: Array<string> = [], title = "Rileys page"): ISaveRequest => ({ pageCounts: new Set(pageCounts), selected: new Set(selected), title });
-
-            /** A host that keeps what it is given. */
-            function host(writePreset: (preset: IReportPreset) => Promise<void> = async () => undefined): IReportViewerDataManager<any> {
-                return { read: async () => undefined, writePreset: vi.fn(writePreset) };
-            }
-
-            /** A number belongs to this report alone. */
-            it("saves from the report with its numbers cleared, so a preset never carries one", async () => {
-                const { controllers, form$ } = open({ ...answers, ticketNumber: "T-41" });
-                vi.spyOn(form$(), "clearAssignedNumbers").mockReturnValue(presetForm(answers));
-                const manager = host();
-
-                const saved = await service.save(controllers, manager, request(["agencyCity", "ticketNumber"]));
-
-                expect(saved.data).toEqual({ agencyCity: "Columbia" });
-            });
-
-            it("hands the host a preset of the user's own, with what was ticked kept by position, and answers with it", async () => {
-                const { controllers } = open(answers);
-                const manager = host();
-
-                const saved = await service.save(controllers, manager, request(["persons[1].first"]));
-
-                expect(manager.writePreset).toHaveBeenCalledTimes(1);
-                expect(manager.writePreset).toHaveBeenCalledWith({ data: { persons: [{}, { first: "Riley" }] }, id: expect.any(String), isPersonal: true, title: "Rileys page" });
-                expect(saved).toBe(vi.mocked(manager.writePreset!).mock.calls[0][0]);
-            });
-
-            it("stamps a preset with the variant it was saved from, since it holds only that variant's fields", async () => {
-                const { controllers } = open(undefined, undefined, variantForm("trial", answers));
-
-                expect((await service.save(controllers, host(), request(["agencyCity"]))).variants).toEqual(["trial"]);
-            });
-
-            it("names no variant on a preset saved from a form with none", async () => {
-                const { controllers } = open(answers);
-
-                expect(await service.save(controllers, host(), request(["agencyCity"]))).not.toHaveProperty("variants");
-            });
-
-            it("gives each preset an id of its own", async () => {
-                const { controllers } = open(answers);
-
-                const first = await service.save(controllers, host(), request(["agencyCity"]));
-                const second = await service.save(controllers, host(), request(["agencyCity"]));
-
-                expect(first.id).not.toBe(second.id);
-            });
-
-            it("keeps what the report holds when it is saved, not what it held before", async () => {
-                const { controllers } = open(answers);
-                controllers.getFormController().setForm(presetForm({ agencyCity: "Charleston" }));
-
-                const saved = await service.save(controllers, host(), request(["agencyCity"]));
-
-                expect(saved.data).toEqual({ agencyCity: "Charleston" });
-            });
-
-            it("records that it was saved, naming what it was saved from and never what they held", async () => {
-                const { controllers, records } = open(answers);
-
-                await service.save(controllers, host(), request(["persons[1].first"], ["persons"]));
-
-                const saved = records().find(record => record.kind === "preset-saved");
-                expect(saved).toMatchObject({ fields: ["persons[1].first", "persons"] });
-                expect(JSON.stringify(saved)).not.toContain("Riley");
-            });
-
-            it("rejects with the host's reason, and records nothing, when the host refuses", async () => {
-                const { controllers, kinds } = open(answers);
-                const refusing = host(async () => { throw new Error("Presets may not hold a person's name."); });
-
-                await expect(service.save(controllers, refusing, request(["persons[1].first"]))).rejects.toThrow("Presets may not hold a person's name.");
-
-                expect(kinds()).not.toContain("preset-saved");
-            });
-
-            it("rejects, and records nothing, when the host cannot keep presets", async () => {
-                const { controllers, kinds } = open(answers);
-
-                await expect(service.save(controllers, { read: async () => undefined }, request(["agencyCity"]))).rejects.toThrow("The host cannot keep presets.");
-
-                expect(kinds()).not.toContain("preset-saved");
-            });
-        });
-
-        describe("remove", () => {
-            it("has the host delete the preset, and records that it did", async () => {
-                const { controllers, records } = open();
-                const deletePreset = vi.fn(async () => undefined);
-
-                await service.remove(controllers, { deletePreset, read: async () => undefined }, "mine");
-
-                expect(deletePreset).toHaveBeenCalledWith("mine");
-                expect(records().at(-1)).toMatchObject({ kind: "preset-deleted", preset: "mine" });
-            });
-
-            it("rejects with the host's reason, and records nothing, when the host cannot delete it", async () => {
-                const { controllers, kinds } = open();
-
-                await expect(service.remove(controllers, { deletePreset: async () => { throw new Error("offline"); }, read: async () => undefined }, "mine")).rejects.toThrow("offline");
-
-                expect(kinds()).not.toContain("preset-deleted");
-            });
-
-            it("rejects, and records nothing, when the host has no way to delete one", async () => {
-                const { controllers, kinds } = open();
-
-                await expect(service.remove(controllers, { read: async () => undefined }, "mine")).rejects.toThrow("The host cannot delete presets.");
-
-                expect(kinds()).not.toContain("preset-deleted");
-            });
-        });
     });
 });

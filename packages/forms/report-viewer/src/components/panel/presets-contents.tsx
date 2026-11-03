@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useService } from "@common/react";
+import { IAuditController } from "@forms/audit";
 import { useControllerManager, useForm, FormModel, FButton, FListGroup, FListGroupCheckbox, FLoadingIndicator, FOffCanvas } from "@forms/core";
 
 import { PresetList } from "./preset-list";
@@ -97,9 +98,18 @@ export function PresetsContents({ dataManager, onClose, onError }: IPresetsConte
         setIsSaving(true);
     };
 
-    const save = async (request: ISaveRequest): Promise<void> => {
+    const save = async ({ pageCounts, selected, title }: ISaveRequest): Promise<void> => {
+        if (!dataManager.writePreset) {
+            return;
+        }
+
+        const variant = form.getVariant();
+        // a number belongs to this report alone, so a preset never carries one; stamped with its variant, since its data holds only that variant's fields
+        const saved: IReportPreset = { data: presetService.toPresetData(form.clearAssignedNumbers().extractData(), selected, pageCounts), id: crypto.randomUUID(), isPersonal: true, title, ...(variant ? { variants: [variant] } : {}) };
+
         try {
-            const saved = await presetService.save(controllers, dataManager, request);
+            await dataManager.writePreset(saved);
+            controllers.getController<IAuditController>(IAuditController).recordPresetSaved(saved.id, [...selected, ...pageCounts]);
 
             setIsSaving(false);
             setSelected(saved.id);
@@ -111,7 +121,9 @@ export function PresetsContents({ dataManager, onClose, onError }: IPresetsConte
     };
 
     const remove = (): void => {
-        if (!preset) {
+        const { deletePreset } = dataManager;
+
+        if (!preset || !deletePreset) {
             return;
         }
 
@@ -124,7 +136,8 @@ export function PresetsContents({ dataManager, onClose, onError }: IPresetsConte
             onCancel: async () => {},
             onConfirm: async () => {
                 try {
-                    await presetService.remove(controllers, dataManager, id);
+                    await deletePreset(id);
+                    controllers.getController<IAuditController>(IAuditController).recordPresetDeleted(id);
                     setSelected(undefined);
                     await loadPresets();
                 }

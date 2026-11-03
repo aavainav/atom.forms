@@ -7,7 +7,7 @@ import { ICrash } from "../mapping/data/crash";
 export interface ICrashForm extends IForm {
     /** The people a citation can be written for; none on a crash form that cannot write one. */
     getCitationCandidates(): ReadonlyArray<ICitationCandidate>;
-    /** What a citation written for the person would start with; undefined for no such person, or a report not yet saved, since it has nothing to link to. */
+    /** What a citation written for the person would start with; undefined for a person the report does not hold. A report never saved has one too, to review, but has nothing yet to link to, so it is not sent. */
     getCitationPrefill(pageId: string): ICitationPrefill | undefined;
     /** Gets the mapped crash data. */
     getCrashData(): ICrash;
