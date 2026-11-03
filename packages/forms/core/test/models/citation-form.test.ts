@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
+import { IReportReference, FindOption } from "../../src/mapping/data/citation-prefill";
 import { CitationForm } from "../../src/models/citation-form";
 import { DefinitionFactory } from "../../src/models/definition-factory";
 import { withChanges } from "../../src/utils/clone";
@@ -35,6 +36,20 @@ describe("CitationForm", () => {
 
             expect(form.stamped).not.toContain("issued date");
             expect(form.stamped).not.toContain("issued time");
+        });
+    });
+
+    describe("applyCitationPrefill", () => {
+        it("only takes the link back, until a citation says how a crash's person fills it", async () => {
+            const source: IReportReference = { id: "crash-1", identity: { name: "Crash", version: "1" } };
+            const findOption = vi.fn<FindOption>(async () => undefined);
+            const form = await new StampingCitationForm().initialize();
+
+            const applied = await form.applyCitationPrefill({ incident: {}, person: { lastName: "Whitfield", state: { value: "SC", description: "" } }, source }, findOption);
+
+            expect(applied.source).toEqual(source);
+            expect(applied.stamped).toEqual(form.stamped);
+            expect(findOption).not.toHaveBeenCalled();
         });
     });
 });

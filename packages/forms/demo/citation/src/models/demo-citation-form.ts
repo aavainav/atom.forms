@@ -1,8 +1,9 @@
-import { citationWorkflow, formatIsoDate, formatMilitaryTime, IForm, IWorkflow, CitationForm, FieldDefinition, PageCollection, PageDefinition, StringFieldModel } from "@forms/core";
+import { citationWorkflow, formatIsoDate, formatMilitaryTime, militaryTimePattern, parseFormDate, ICitationPrefill, IForm, IOptionValue, IWorkflow, CitationForm, FieldDefinition, FindOption, PageCollection, PageDefinition, StringFieldModel } from "@forms/core";
+import { ValueListId } from "@forms/value-lists";
 
 import { CATALOG_IDENTITY } from "../module";
 import { DemoCitationMapper, IDemoCitationData } from "../mapping";
-import { demoCitationValueLists } from "../value-lists";
+import { demoCitationValueLists, DemoCitationValueListId } from "../value-lists";
 import { DemoCitationViolationListId } from "../violations";
 import { DemoCitationFormSchema } from "./demo-citation-schema";
 import { CitationPageModel } from "./citation-page/citation-page";
@@ -31,6 +32,40 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
 
     public readonly citationPage: PageDefinition<CitationPageModel> = this.schema.citationPage;
     public readonly noticePage: PageDefinition<NoticePageModel> = this.schema.noticePage;
+
+    /** Returns the citation started from what a crash handed it: the person as the violator, their vehicle, and the crash's date, time and place as the first charge's. A coded answer is looked up in the citation's own lists and left blank when they don't hold it. */
+    public async applyCitationPrefill(prefill: ICitationPrefill, findOption: FindOption): Promise<this> {
+        const { incident, person, vehicle } = prefill;
+        const date = this.readDate(incident.date);
+        // the model is found under its make, since a model's name is unique only within one
+        const make = await this.findCode(findOption, ValueListId.vehicleMake, vehicle?.make);
+
+        const data: IDemoCitationData = {
+            chargeLocation: incident.location,
+            chargeViolationDate: date,
+            // a time the citation can't read is left blank rather than keeping today's
+            chargeViolationTime: incident.time && militaryTimePattern.test(incident.time) ? incident.time : "",
+            vehicleMake: make,
+            vehicleModel: make && await this.findCode(findOption, ValueListId.vehicleModel, vehicle?.model, make.value),
+            vehiclePlate: vehicle?.plate,
+            vehiclePlateState: await this.findCode(findOption, ValueListId.state, vehicle?.plateState),
+            vehicleYear: vehicle?.year,
+            violatorAddress: person.address,
+            violatorCity: person.city,
+            violatorDateOfBirth: this.readDate(person.dateOfBirth),
+            violatorFirstName: person.firstName,
+            violatorLastName: person.lastName,
+            violatorSex: await this.findCode(findOption, DemoCitationValueListId.sex, person.sex),
+            violatorState: await this.findCode(findOption, ValueListId.state, person.state),
+            violatorZipCode: person.zipCode
+        };
+
+        // the link back travels in the data, as a saved citation's does
+        const populated = await this.populate({ data: { ...data, name: this.name, source: prefill.source, status: this.status, type: this.type, version: this.version } });
+
+        // the crash's date stays closed, as the stamp was; one the citation can't read is cleared and opened for the officer
+        return date ? populated : populated.setChargeValue(this.schema.chargeFields.chargeViolationDate, "", true);
+    }
 
     public async initialize(): Promise<this> {
         const form = await super.initialize();
@@ -87,6 +122,19 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
     /** Returns a form with the current time stamped on the first violation; unlike the date, the officer may correct it. */
     public setTimeOfViolation(): this {
         return this.setChargeValue(this.schema.chargeFields.chargeViolationTime, formatMilitaryTime(new Date()), true);
+    }
+
+    /** Finds a coded answer in one of the citation's lists; nothing for one not given or not held. */
+    private async findCode(findOption: FindOption, listId: string, option?: IOptionValue, parentValue?: string): Promise<IOptionValue | undefined> {
+        return option && (option.value || option.description) ? findOption(listId, option, parentValue) : undefined;
+    }
+
+    /** A date as the citation holds it, `YYYY-MM-DD`, read from either order a form writes; nothing for one it can't read. */
+    private readDate(value?: string): string | undefined {
+        const date = value ? parseFormDate(value) : undefined;
+
+        // parsed at UTC midnight, so read back in UTC, or the date moves back a day in US time zones
+        return date?.toISOString().slice(0, 10);
     }
 
     /** Returns a form with the given charge field set on the first citation page, threading the change back up through the page collection. */

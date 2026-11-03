@@ -23,6 +23,9 @@ export interface ICitationCandidate {
     readonly title: string;
 }
 
+/** Finds an option in one of a form's lists from another form's coded answer: by its name first, since forms' lists don't share codes, then by its code. */
+export type FindOption = (listId: string, option: IOptionValue, parentValue?: string) => Promise<IOptionValue | undefined>;
+
 /** A person as a crash hands them to a citation. A coded answer travels as its code and its name; the rest as the crash wrote it. */
 export interface ICitationPrefillPerson {
     readonly address?: string;
