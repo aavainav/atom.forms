@@ -473,6 +473,56 @@ describe("FormModel", () => {
         });
     });
 
+    describe("the reports written from it", () => {
+        const citation: IReportReference = { identity: { name: "Demo Citation", version: "1.0" }, id: "citation-1", pageId: "person-1" };
+        const warning: IReportReference = { identity: { name: "Demo Warning", version: "1.0" }, id: "warning-1", pageId: "person-2" };
+
+        /** The test citation with a mapper publishing the violator's first name, as a form's own would around the links. */
+        async function mapped(): Promise<TestCitationForm> {
+            const mapper: IFormMapper<FormModel<any>, any> = { extract: (form: FormModel<any>) => ({ firstName: getFieldValue(form, violatorSection, violatorFields.firstName, 0).getValue() }), populate: populated => populated };
+
+            return withChanges(await createTestForm(), { mapper });
+        }
+
+        it("holds none until told, then those given, leaving the form it came from alone", () => {
+            const linked = form.setLinkedReports([citation, warning]);
+
+            expect(form.linkedReports).toEqual([]);
+            expect(linked.linkedReports).toEqual([citation, warning]);
+        });
+
+        it("saves them with the data, and leaves them out of a report with none", async () => {
+            const report = await mapped();
+
+            expect(report.setLinkedReports([citation]).extractData().linkedReports).toEqual([citation]);
+            expect(report.extractData()).not.toHaveProperty("linkedReports");
+        });
+
+        it("takes them back from the data it is populated with", async () => {
+            const populated = await (await mapped()).populate({ data: { ...form.extractData(), linkedReports: [citation] } });
+
+            expect(populated.linkedReports).toEqual([citation]);
+        });
+
+        it("takes them back on a form with no mapper", async () => {
+            expect((await form.populate({ data: { ...form.extractData(), linkedReports: [citation] } })).linkedReports).toEqual([citation]);
+        });
+
+        /** A preset or a resumed snapshot carrying none leaves the form's own alone. */
+        it("keeps its own when the data names none", async () => {
+            const populated = await (await mapped()).setLinkedReports([citation]).populate({ data: form.extractData() });
+
+            expect(populated.linkedReports).toEqual([citation]);
+        });
+
+        /** The host adds a link to the saved record, so the officer has nothing to save. */
+        it("leaves the report clean when one is added", async () => {
+            const linked = (await mapped()).clean().setLinkedReports([citation]);
+
+            expect(linked.getIsDirty()).toBe(false);
+        });
+    });
+
     describe("assignNumbers", () => {
         /** As a new report takes its first numbers from the host. */
         it("asks the host for a number for every empty box it numbers, page by page", async () => {

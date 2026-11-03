@@ -31,7 +31,7 @@ export function DetailsContents({ onClose, onShowHistory }: IDetailsContentsProp
     const comments = useReviewComments(review);
     const migration = controllers.getController<IMigrationController>(IMigrationController);
 
-    // the reports linked to this one: the crash a citation came from, and a crash's citations with who each is for
+    // the reports linked to this one: the one it was written from, and those written from it; a crash also says who each is for
     const crash = form instanceof CrashForm ? form : undefined;
     const candidates = crash?.getCitationCandidates() ?? [];
 
@@ -70,14 +70,14 @@ export function DetailsContents({ onClose, onShowHistory }: IDetailsContentsProp
                         </FListGroupItem>
                     )}
 
-                    {(form.source || (crash && crash.linkedCitations.length > 0)) && (
+                    {(form.source || form.linkedReports.length > 0) && (
                         <>
                             <FListGroupHeading>Linked reports</FListGroupHeading>
                             {form.source && <FListGroupDetail label="Written from">{describeReport(form.source)}</FListGroupDetail>}
-                            {crash?.linkedCitations.map(citation => (
-                                <FListGroupDetail key={citation.id} label="Citation">
-                                    {describeReport(citation)}
-                                    <span className="f-details__note">{describePerson(citation.pageId)}</span>
+                            {form.linkedReports.map(report => (
+                                <FListGroupDetail key={report.id} label="Written">
+                                    {describeReport(report)}
+                                    {crash && <span className="f-details__note">{describePerson(report.pageId)}</span>}
                                 </FListGroupDetail>
                             ))}
                         </>

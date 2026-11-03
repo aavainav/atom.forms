@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
-import { withChanges, IActor, ICitationPrefill, ICrash, ICrashReportData, IFormController, IFormMapper, ILayoutController, INavigationController, IOptionValue, IReportData, IReportReference, IWorkflowEntry, IWorkflowStamp, CitationForm, ControllerManager, CrashForm, FindOption, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
+import { withChanges, IActor, ICitationPrefill, IFormController, IFormMapper, ILayoutController, INavigationController, IOptionValue, IReportData, IReportReference, IWorkflowEntry, IWorkflowStamp, CitationForm, ControllerManager, FindOption, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { ValueListService } from "@forms/value-lists";
 import { WorkflowService } from "@forms/workflow";
@@ -39,17 +39,6 @@ class FakeFormModel extends FormModel<IReportData> {
     public readonly version: string = "1.0";
 }
 
-/** A crash report with no pages, enough for `loadForm` to hand it the citations the host holds. */
-class FakeCrashFormModel extends CrashForm<IReportData> {
-    public readonly name: string = "Fake Crash";
-    public readonly version: string = "1.0";
-
-    public getCrashData(): ICrash { throw new Error("A fake crash report has no crash data."); }
-    public setCrashNumber(): this { return this; }
-    public setDateOfCrash(): this { return this; }
-    public setTimeOfCrash(): this { return this; }
-}
-
 /** A citation with no pages, which takes the link back from a prefill and looks its violator's sex up in its own list. */
 class FakeCitationFormModel extends CitationForm<IReportData> {
     public readonly name: string = "Fake Citation";
@@ -73,7 +62,6 @@ class FakeSchema extends Schema {
 
 // registered once, since Entity.set validates by reference identity
 new FormDefinition("fake-form", FakeFormModel, {});
-new FormDefinition("fake-crash-form", FakeCrashFormModel, {});
 new FormDefinition("fake-citation-form", FakeCitationFormModel, {});
 
 /** Builds a "Fake"@"1.0" catalog item whose `load` resolves FakeFormModel/FakeSchema without touching real files. */
@@ -84,17 +72,6 @@ function fakeCatalogItem(): IFormCatalogItem {
         type: "none",
         version: "1.0",
         load: async () => ({ ctor: FakeFormModel, schema: FakeSchema, component: () => null })
-    };
-}
-
-/** Builds a "Fake Crash"@"1.0" catalog item whose `load` resolves FakeCrashFormModel. */
-function fakeCrashCatalogItem(): IFormCatalogItem {
-    return {
-        name: "Fake Crash",
-        description: "",
-        type: "crash",
-        version: "1.0",
-        load: async () => ({ ctor: FakeCrashFormModel, schema: FakeSchema, component: () => null })
     };
 }
 
@@ -299,25 +276,19 @@ describe("ReportViewerService", () => {
                 .rejects.toThrowError('"bogus" is not a status a form can have.');
         });
 
-        describe("the citations written from a crash report", () => {
+        describe("the reports written from it", () => {
             const citation: IReportReference = { id: "citation-1", identity: { name: "Demo Citation", version: "1.0" }, pageId: "person-a", reportNumber: "T-41" };
 
-            it("gives a crash report the citations saved in its data", async () => {
-                const service = createService(fakeCrashCatalogItem());
-                const data: ICrashReportData = { ...record("Fake Crash"), linkedCitations: [citation], type: "crash" };
+            it("gives the form the reports saved in its data", async () => {
+                const initialForm = await createService(catalogItem).loadForm({ name: "Fake" }, { read: async () => ({ data: { ...record("Fake"), linkedReports: [citation] } }) });
 
-                const initialForm = await service.loadForm({ name: "Fake Crash" }, { read: async () => ({ data }) });
-
-                expect(initialForm.form).toBeInstanceOf(CrashForm);
-                expect(initialForm.form instanceof CrashForm && initialForm.form.linkedCitations).toEqual([citation]);
+                expect(initialForm.form.linkedReports).toEqual([citation]);
             });
 
-            it("gives a crash report none when its data holds none", async () => {
-                const service = createService(fakeCrashCatalogItem());
+            it("gives the form none when its data holds none", async () => {
+                const initialForm = await createService(catalogItem).loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake") }) });
 
-                const initialForm = await service.loadForm({ name: "Fake Crash" }, { read: async () => ({ data: { ...record("Fake Crash"), type: "crash" } }) });
-
-                expect(initialForm.form instanceof CrashForm && initialForm.form.linkedCitations).toEqual([]);
+                expect(initialForm.form.linkedReports).toEqual([]);
             });
         });
 

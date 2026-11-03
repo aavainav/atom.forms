@@ -118,7 +118,7 @@ export function CitationContents({ dataManager, onClose, onError }: ICitationCon
         try {
             const citation = await dataManager.createCitation(prefill);
             // shown straight away; the host hands it back on the next read
-            controllers.getFormController().update({ update: current => current instanceof CrashForm ? current.setLinkedCitations([...current.linkedCitations, citation]) : current });
+            controllers.getFormController().update({ update: current => current.setLinkedReports([...current.linkedReports, citation]) });
             controllers.getController<IAuditController>(IAuditController).recordCitationCreated(person.pageId);
             onClose();
         } catch (error) {

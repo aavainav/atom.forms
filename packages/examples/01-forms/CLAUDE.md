@@ -143,7 +143,7 @@ which is how the officer reads and resolves a reviewer's comment. The other demo
 **Create citation opens the citation in the same tab.** A crash's entry in the table names its `citationForm`, and the
 manager offers `createCitation` only when the route page hands it `navigate` (the demo pages don't). It deals the
 citation an id, keeps the prefill beside the citation form under `:prefills`, adds the link to the crash's saved record
-(`linkedCitations`), and goes to the citation's route with `?record=new&from=<id>` once the panel is done. That read
+(`linkedReports`), and goes to the citation's route with `?record=new&from=<id>` once the panel is done. That read
 answers the default template under the citation's id, with `citationPrefill`; New Form from there drops `from`, so a
 blank citation is blank. Rough edges, left as the sandbox is: it holds one saved record per form, so a second citation saved
 replaces the first while the crash lists both; the citation's number never reaches the crash's link, which reads "not

@@ -1,6 +1,6 @@
 import { SetURLSearchParams } from "react-router";
 import { importKey } from "@common/crypto";
-import { userPreferenceSchema, ICitationPrefill, ICrashReportData, IFormIdentity, IReportData, IReportReference, IUserPreferences, FormType, ReadOnlyFields } from "@forms/core";
+import { userPreferenceSchema, ICitationPrefill, IFormIdentity, IReportData, IReportReference, IUserPreferences, FormType, ReadOnlyFields } from "@forms/core";
 import { IDemoCitationData } from "@forms/demo-citation";
 import { IDemoCrash202610Data } from "@forms/demo-crash";
 import { IGAUTCData } from "@forms/ga-utc";
@@ -345,13 +345,13 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
         ...(citationForm && navigate ? {
             createCitation: async (prefill: ICitationPrefill): Promise<IReportReference> => {
                 const citation: IReportReference = { id: crypto.randomUUID(), identity: citationForm, pageId: prefill.source.pageId };
-                const crash: ICrashReportData | undefined = getSavedData(form.identity);
+                const crash = getSavedData(form.identity);
 
                 setKept(citationForm, "prefills", [...getKept<IStartedCitation>(citationForm, "prefills"), { id: citation.id, prefill }]);
 
                 // into the record as well as the open form, so a crash closed to editing keeps it too
                 if (crash?.id === prefill.source.id) {
-                    sessionStorage.setItem(getStorageKey(form.identity), JSON.stringify({ ...crash, linkedCitations: [...(crash.linkedCitations ?? []), citation] }));
+                    sessionStorage.setItem(getStorageKey(form.identity), JSON.stringify({ ...crash, linkedReports: [...(crash.linkedReports ?? []), citation] }));
                 }
                 // once the panel has finished with the crash, which is saved by now
                 setTimeout(() => navigate(`${getFormRoutePath(citationForm.name)}?record=new&from=${citation.id}`));

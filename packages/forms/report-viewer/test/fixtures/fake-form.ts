@@ -5,6 +5,8 @@ import { CrashForm, FormModel } from "@forms/core";
 const shared = {
     history: [],
     id: "form-1",
+    // a fake skips the class's initializers, so it starts with none as a real one does
+    linkedReports: [],
     mapper: undefined,
     mode: "editable",
     name: "Fake Form",
@@ -28,15 +30,13 @@ export function fakeForm(members: Partial<FormModel<any>> = {}): FormModel<any> 
     });
 }
 
-/** A crash report on the real CrashForm's prototype, as `fakeForm` is, for what asks whether a form is a crash report: who a citation can be written for, what it would start with, and the citations written from it. */
+/** A crash report on the real CrashForm's prototype, as `fakeForm` is, for what asks whether a form is a crash report: who a citation can be written for, and what it would start with. */
 export function fakeCrashForm(members: Partial<CrashForm<any>> = {}): CrashForm<any> {
     return fake(CrashForm<any>, {
         ...shared,
         hintFields(this: CrashForm<any>) {
             return this;
         },
-        // a fake skips the class's initializers, so it starts with none as a real one does
-        linkedCitations: [],
         ...members
     });
 }

@@ -112,7 +112,7 @@ interface IContext {
 }
 
 // the report's variant is its identity too, not a field a preset could be saved from; so are the reports linked to it
-const identityKeys: ReadonlySet<string> = new Set(["id", "linkedCitations", "name", "revision", "source", "status", "type", "variant", "version", "workflow"]);
+const identityKeys: ReadonlySet<string> = new Set(["id", "linkedReports", "name", "revision", "source", "status", "type", "variant", "version", "workflow"]);
 
 /** Matches the page a path sits on, such as `persons[1].`, at the start of it. */
 const pageOf = /^(\w+)\[(\d+)\]\./;

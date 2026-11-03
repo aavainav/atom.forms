@@ -115,6 +115,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     readonly description?: string;
     /** What has been done to move the report along its workflow, oldest first. */
     readonly history: ReadonlyArray<IWorkflowEntry>;
+    /** The reports written from this one, such as the citations a crash's people were given, each `pageId` the page on this report it was written for; saved with it as `linkedReports`. */
+    readonly linkedReports: ReadonlyArray<IReportReference>;
     /** Translates this form to and from the data contract it publishes. A form without one can be neither extracted nor saved. */
     readonly mapper?: IFormMapper<any, TData>;
     /** How a report from an earlier edition is brought up to this one, a step per edition; empty on a form's first edition. */
@@ -220,6 +222,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     populate(input: IPopulateData<IReportData>): this | Promise<this>;
     /** Removes the page at the specified index from the page collection for the specified page definition. */
     removePage(index: number, pageDefinition: PageDefinition): this;
+    /** Returns a form holding the reports given in place of those it held. */
+    setLinkedReports(linkedReports: ReadonlyArray<IReportReference>): this;
     /** Sets the mode; anything but "editable" disables every field, and "editable" re-enables nothing. */
     setMode(mode: FormMode): this;
     /** Returns the form naming the report it was written from. */
@@ -238,6 +242,7 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
 export class FormModel<TData extends object> extends Entity<PageDefinition> implements IFormModel<TData> {
     public readonly description?: string;
     public readonly history: ReadonlyArray<IWorkflowEntry> = [];
+    public readonly linkedReports: ReadonlyArray<IReportReference> = [];
     public readonly mapper?: IFormMapper<FormModel<TData>, TData>;
     public readonly migrations: ReadonlyArray<IFormMigration> = [];
     public readonly mode: FormMode = "editable";
@@ -405,6 +410,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
             type: this.type,
             version: this.version,
             ...(this.source ? { source: this.source } : {}),
+            ...(this.linkedReports.length ? { linkedReports: this.linkedReports } : {}),
             ...(this.workflow ? { workflow: { history: this.history, id: this.workflow.id, version: this.workflow.version } } : {})
         };
     }
@@ -645,15 +651,16 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     public populate(input: IPopulateData<IReportData>): this | Promise<this> {
-        // the report this one was written from travels in its data, mapper or not
+        // the reports this one was written from and written for travel in its data, mapper or not
         const sourced = input.data.source ? this.setSource(input.data.source) : this;
+        const linked = input.data.linkedReports ? sourced.setLinkedReports(input.data.linkedReports) : sourced;
 
-        if (!sourced.mapper) {
-            return sourced;
+        if (!linked.mapper) {
+            return linked;
         }
 
         // a form's mapper rebuilds the form it is handed, so what comes back is of this form's own class
-        const populated = sourced.mapper.populate(sourced, <IPopulateData<TData>>input) as this | Promise<this>;
+        const populated = linked.mapper.populate(linked, <IPopulateData<TData>>input) as this | Promise<this>;
         // kept as the locked sections are, so that a later change can tell which fields the host closed
         const remember = (form: this): this => input.readOnlyFields
             ? withChanges(form, { readOnlyFields: mergeReadOnlyFields(this.readOnlyFields, <ReadOnlyFields<TData>>input.readOnlyFields) })
@@ -676,6 +683,10 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         }
 
         return this.set(pageDefinition, pageCollection.remove(index));
+    }
+
+    public setLinkedReports(linkedReports: ReadonlyArray<IReportReference>): this {
+        return withChanges(this, { linkedReports });
     }
 
     public setMode(mode: FormMode): this {

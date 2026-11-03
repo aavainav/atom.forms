@@ -169,7 +169,7 @@ type WriteError =                                       // each carries the mess
   Person, Vehicle, Owner and Incident. Its Create citation button hands the host the `ICitationPrefill` -- what is on
   screen, saved or not since -- and the host opens the citation however it opens any report. It is held back, and says
   why, until the crash has been saved once, since only a saved report's id lasts. Taken, the host answers with the citation it created (an `IReportReference`,
-  its `pageId` the person's page from `prefill.source`), which is added to the crash's `linkedCitations` straight away,
+  its `pageId` the person's page from `prefill.source`), which is added to the crash's `linkedReports` straight away,
   the audit records `citation-created` with the person page's lasting id, and the panel closes; refused, the host's
   reason is shown and the panel stays.
 - **The citation's own viewer starts it from the prefill.** The host opens the citation as a new report under the id
@@ -179,13 +179,14 @@ type WriteError =                                       // each carries the mess
   `findOption` is the service's own over `IValueListService`: an answer is looked up by its name (`findByDescription`),
   since forms' lists don't share codes, then by its code (`findByValueOrDescription`), and left blank when the list
   holds neither. A saved citation is never prefilled again.
-- **A crash carries its citations in its data**, as `linkedCitations` (`ICrashReportData`), the way a citation carries
-  its `source`: `CrashForm.extractData` writes them and `populate` takes them back. The host adds each one to the
-  crash's saved record as it creates the citation, since adding it on screen doesn't make the crash unsaved and a crash
-  closed to editing can't be saved at all; a later save of the crash writes the same list. Presets never save it. The
-  citation's number is not in the link yet: it is dealt as the citation opens, after the link is made. Report details lists them
-  under "Linked reports", each by form, number ("not numbered yet" without one) and the person it is for ("A person no
-  longer on the report" once their page is gone), and a citation's own `source` as "Written from".
+- **A report carries the reports written from it in its data**, as `linkedReports` (any form: a crash's citations
+  today, a citation's warnings later), the way it carries its `source`: `FormModel.extractData` writes them, only once
+  there is one, and `populate` takes them back. The host adds each one to the saved record as it creates the report,
+  since adding it on screen doesn't make the form unsaved and one closed to editing can't be saved at all; a later save
+  writes the same list. Presets never save it. A citation's number is not in its link yet: it is dealt as the citation
+  opens, after the link is made. Report details lists them under "Linked reports", each as "Written", by form and
+  number ("not numbered yet" without one), on a crash with the person it is for ("A person no longer on the report"
+  once their page is gone), and the report's own `source` as "Written from".
 - **A report written from another carries `source` in its data** (an `IReportReference`: a citation's crash and
   person), unlike `status` and `workflow`, which travel beside it. It goes out with `write` and comes back with the
   record, so a host has nothing to hand back separately. Presets never save or write it.

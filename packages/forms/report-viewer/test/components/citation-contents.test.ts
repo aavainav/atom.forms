@@ -111,13 +111,12 @@ describe("CitationContents", () => {
 
     it("links the crash to the citation the host created, beside any it had", async () => {
         const earlier: IReportReference = { id: "citation-0", identity: { name: "Demo Citation", version: "1.0" }, pageId: "person-b" };
-        const { controllers, create } = mount(fakeCrashForm({ revision: 1, linkedCitations: [earlier], getCitationCandidates: () => candidates, getCitationPrefill: pageId => prefills[pageId] }));
+        const { controllers, create } = mount(fakeCrashForm({ revision: 1, linkedReports: [earlier], getCitationCandidates: () => candidates, getCitationPrefill: pageId => prefills[pageId] }));
 
         await act(async () => create().click());
         await settle();
 
-        const form = controllers.getFormController().form;
-        expect(form instanceof CrashForm && form.linkedCitations).toEqual([earlier, citation]);
+        expect(controllers.getFormController().form.linkedReports).toEqual([earlier, citation]);
     });
 
     it("shows the host's refusal and stays open, recording nothing", async () => {
@@ -129,8 +128,7 @@ describe("CitationContents", () => {
 
         expect(onError).toHaveBeenCalledWith("The citation service is down.");
         expect(recordCitationCreated).not.toHaveBeenCalled();
-        const form = controllers.getFormController().form;
-        expect(form instanceof CrashForm && form.linkedCitations).toEqual([]);
+        expect(controllers.getFormController().form.linkedReports).toEqual([]);
         expect(onClose).not.toHaveBeenCalled();
         expect(create().disabled).toBe(false);
     });

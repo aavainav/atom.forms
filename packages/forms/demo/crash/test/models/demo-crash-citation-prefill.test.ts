@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { IReportReference } from "@forms/core";
 
 import { DemoCrashFormModel } from "../../src/models/demo-crash-form";
 import { data } from "../fixtures/data";
@@ -58,43 +57,5 @@ describe("DemoCrashFormModel's citation prefill", () => {
 
     it("gives nothing for a person the report does not hold", async () => {
         expect((await savedReport()).getCitationPrefill("person-z")).toBeUndefined();
-    });
-});
-
-describe("DemoCrashFormModel's linked citations", () => {
-    const citation: IReportReference = { id: "citation-1", identity: { name: "Demo Citation", version: "1.0" }, pageId: "person-a", reportNumber: "2026-0000000001" };
-
-    it("holds none until the host gives them", async () => {
-        expect((await savedReport()).linkedCitations).toEqual([]);
-    });
-
-    it("holds the citations given", async () => {
-        const form = (await savedReport()).setLinkedCitations([citation]);
-
-        expect(form.linkedCitations).toEqual([citation]);
-    });
-
-    it("saves them with the report", async () => {
-        const data = (await savedReport()).setLinkedCitations([citation]).extractData();
-
-        expect(data.linkedCitations).toEqual([citation]);
-    });
-
-    it("leaves them out of a report that has none", async () => {
-        expect((await savedReport()).extractData()).not.toHaveProperty("linkedCitations");
-    });
-
-    it("takes them back from the saved data", async () => {
-        const saved = (await savedReport()).setLinkedCitations([citation]).extractData();
-        const reopened = await new DemoCrashFormModel({ id: "crash-1", revision: 1 }).initialize().then(form => form.populate({ data: saved }));
-
-        expect(reopened.linkedCitations).toEqual([citation]);
-    });
-
-    /** The host adds the link to the saved record, so the officer has nothing to save. */
-    it("leaves the report clean when one is added", async () => {
-        const linked = (await savedReport()).clean().setLinkedCitations([citation]);
-
-        expect(linked.getIsDirty()).toBe(false);
     });
 });
