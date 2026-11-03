@@ -6,6 +6,7 @@ import { ServicesContext } from "@common/react";
 import { IAuditController } from "@forms/audit";
 import { FormCatalogService } from "@forms/catalog";
 import { IModalOptions, INavigationController, ControllerManager } from "@forms/core";
+import { ValueListService } from "@forms/value-lists";
 import { WorkflowService } from "@forms/workflow";
 
 import { snapshotQuietPeriod, snapshotSealDelay, useSessionSnapshots } from "../../src/hooks/use-session-snapshots";
@@ -82,7 +83,7 @@ function mount(snapshots?: ISessionSnapshotStore, { isStrict = false, match = "s
     const notificationService = new NotificationService();
     vi.spyOn(notificationService, "showNotification");
     // matching, resuming and taking a snapshot are the service's, tested there; this is about when the hook asks
-    const reportViewerService = new ReportViewerService(new FormCatalogService(), new WorkflowService());
+    const reportViewerService = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
     vi.spyOn(reportViewerService, "getSnapshotMatch").mockReturnValue(match);
     vi.spyOn(reportViewerService, "resumeSnapshot").mockResolvedValue(undefined);
     vi.spyOn(reportViewerService, "takeSnapshot").mockReturnValue(taken);

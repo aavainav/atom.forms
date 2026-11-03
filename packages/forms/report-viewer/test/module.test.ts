@@ -4,6 +4,7 @@ import { FormCatalogService } from "@forms/catalog";
 import { ICitationCandidate, IDictationController, ISpeechRecognizer, ControllerManager, FormMapper, FormMode, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
 import { AuditDescriptionService, IAuditDescriptionService, IAuditRecordBase } from "@forms/audit";
 import { IReviewComment, IReviewController } from "@forms/review";
+import { ValueListService } from "@forms/value-lists";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportViewerModule } from "../src/module";
@@ -30,7 +31,7 @@ interface IShownOptions {
 
 /** The ids of the report viewer's own options shown to the given role, over an editable form with a violation list and a mapper. */
 function shown({ comments = [], mode = "editable", optionRules, recognizer, role = "author", status = "draft", type = "crash" }: IShownOptions = {}): Array<string> {
-    const service = new ReportViewerService(new FormCatalogService(), new WorkflowService());
+    const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
     const services = createServices(registration => {
         registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
         registration.registerInstance(IReportViewerOptionRegistrationService, service);
@@ -50,7 +51,7 @@ function shown({ comments = [], mode = "editable", optionRules, recognizer, role
 
 describe("the report viewer's own options", () => {
     it("files each option under its toolbar group", () => {
-        const service = new ReportViewerService(new FormCatalogService(), new WorkflowService());
+        const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
         const registerOption = vi.spyOn(service, "registerOption");
         const services = createServices(registration => {
             registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
@@ -129,7 +130,7 @@ describe("create citation", () => {
 
     /** Whether "Create citation" is offered over the form, to the role, by a host that can or cannot create one. */
     function isOffered(form: FormModel<any>, role: ReportRole = "author", canCreate = true): boolean {
-        const service = new ReportViewerService(new FormCatalogService(), new WorkflowService());
+        const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
         const services = createServices(registration => {
             registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
             registration.registerInstance(IReportViewerOptionRegistrationService, service);
@@ -140,7 +141,7 @@ describe("create citation", () => {
         const controllers = new ControllerManager();
         controllers.setRole(role);
         controllers.loadForm(form);
-        const dataManager: IReportViewerDataManager<any> = { read: async () => undefined, ...(canCreate ? { createCitation: async () => undefined } : {}) };
+        const dataManager: IReportViewerDataManager<any> = { read: async () => undefined, ...(canCreate ? { createCitation: async () => ({ id: "citation-1", identity: { name: "Demo Citation", version: "1.0" } }) } : {}) };
 
         return service.isOptionShown("create-citation", service.getOptionContext(controllers, dataManager));
     }
@@ -171,7 +172,7 @@ describe("create citation", () => {
 describe("the descriptions the viewer adds", () => {
     it("describes the kinds the packages beneath it add, which the audit cannot see", () => {
         const descriptions = new AuditDescriptionService();
-        const service = new ReportViewerService(new FormCatalogService(), new WorkflowService());
+        const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
         const services = createServices(registration => {
             registration.registerInstance(IAuditDescriptionService, descriptions);
             registration.registerInstance(IReportViewerOptionRegistrationService, service);

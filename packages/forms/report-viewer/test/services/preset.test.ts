@@ -374,6 +374,16 @@ describe("PresetService", () => {
             expect(keys).toEqual(["agencyCity"]);
         });
 
+        /** The citations written from a crash belong to that one report too. */
+        it("leaves out the citations written from it", () => {
+            const linkedCitations = [{ identity: { name: "Demo Citation", version: "1.0" }, id: "citation-1", pageId: "person-1" }];
+            const current = report({ agencyCity: "Columbia", linkedCitations });
+            const keys = service.getSavableGroups(current, undefined).flatMap(group => group.fields.map(field => field.key));
+
+            expect(keys).toEqual(["agencyCity"]);
+            expect(service.getPageLists(current).map(list => list.list)).not.toContain("linkedCitations");
+        });
+
         it("leaves out what is not answered", () => {
             const keys = service.getSavableGroups(report({ agencyCity: "Columbia", agencyName: "", isCommercial: false, notes: undefined, tags: [] }), undefined).flatMap(group => group.fields.map(field => field.key));
 

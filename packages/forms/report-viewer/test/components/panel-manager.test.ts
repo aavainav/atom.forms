@@ -7,6 +7,7 @@ import { FormCatalogService } from "@forms/catalog";
 import { ControllerManager, ControllerManagerContext, FormMode, FormModel, FormType, PageModel, ReportRole } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { IViolationSelectorService, IViolationService, ViolationSelectorService, ViolationService } from "@forms/violations";
+import { ValueListService } from "@forms/value-lists";
 import { WorkflowService } from "@forms/workflow";
 
 import PanelManager from "../../src/components/panel/manager";
@@ -68,7 +69,7 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
     const validationService = new ValidationService();
     const violationSelector = new ViolationSelectorService();
     const readPresets = vi.fn(async () => []);
-    const reportViewerService = new ReportViewerService(new FormCatalogService(), new WorkflowService());
+    const reportViewerService = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
     const services = createServices(registration => {
         registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
         registration.registerInstance(IModalService, new ModalService());

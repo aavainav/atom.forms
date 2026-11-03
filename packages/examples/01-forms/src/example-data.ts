@@ -1,6 +1,6 @@
 import { SetURLSearchParams } from "react-router";
 import { importKey } from "@common/crypto";
-import { userPreferenceSchema, ICitationPrefill, IFormIdentity, IReportData, IUserPreferences, FormType, ReadOnlyFields } from "@forms/core";
+import { userPreferenceSchema, ICitationPrefill, ICrashReportData, IFormIdentity, IReportData, IReportReference, IUserPreferences, FormType, ReadOnlyFields } from "@forms/core";
 import { IDemoCitationData } from "@forms/demo-citation";
 import { IDemoCrash202610Data } from "@forms/demo-crash";
 import { IGAUTCData } from "@forms/ga-utc";
@@ -10,6 +10,7 @@ import { IS438Data } from "@forms/s438";
 import { ITR310Data } from "@forms/tr310";
 
 import { getCitationReport, getCrashReport, getDraftCitationReport, getWarningReport, IHeldReport } from "./example-held-reports";
+import { getFormRoutePath } from "./form-routes";
 import { mockCitations } from "./mock-citation-data";
 import { mockDemoCitationRecords } from "./mock-demo-citation-data";
 import { mockDemoCrashRecords } from "./mock-demo-crash-data";
@@ -46,20 +47,18 @@ interface IExampleForm<TData extends object> {
     readonly numberFormats?: Readonly<Record<string, NumberFormat>>;
     /** Tells the report this form holds for `?record=held`, as of the given time: its own id, where it stands, and the history and comments the people who worked on it left. */
     readonly held?: (now: number) => IHeldReport;
-    /** How the host opens a citation for one of a crash report's people; a form without one is not offered "Create citation". */
-    readonly createCitation?: (prefill: ICitationPrefill) => Promise<void>;
+    /** The citation form a person on this crash report is cited on; a form without one is not offered "Create citation". */
+    readonly citationForm?: Required<IFormIdentity>;
 }
 
-/** A stand-in for opening the demo citation, until it can take a prefill: says what it was handed, the whole of it in the console. */
-async function showCitationPrefill(prefill: ICitationPrefill): Promise<void> {
-    const name = [prefill.person.firstName, prefill.person.lastName].filter(Boolean).join(" ") || "an unnamed person";
-
-    console.info("Create citation: the prefill handed to the host", prefill);
-    window.alert(`The sandbox would now open the demo citation for ${name}, from crash report ${prefill.source.reportNumber ?? prefill.source.id}.\n\nThe whole prefill is in the console.`);
+/** A citation the host created from a crash, held until it is opened, by the citation's id. */
+interface IStartedCitation {
+    readonly id: string;
+    readonly prefill: ICitationPrefill;
 }
 
 /** What the host keeps beside a record, apart from the record itself. */
-type Kept = "audit" | "comments";
+type Kept = "audit" | "comments" | "prefills";
 
 /** Declares one form's fixtures, pinning the contract its records and defaults are typed against. */
 function defineForm<TData extends object>(form: IExampleForm<TData>): IExampleForm<any> {
@@ -84,8 +83,8 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
         templates: [
             { id: "standard", title: "Crash report", description: "A blank demo crash report, investigated by the demo officer.", isDefault: true, data: { officerName: "Sgt. Rivera", officerBadgeNumber: "4471" } }
         ],
-        // a stand-in until the demo citation can start from a prefill
-        createCitation: showCitationPrefill
+        // a person on it is cited on the demo citation
+        citationForm: { name: "Demo Citation", version: "1.0" }
     }),
     defineForm<IGAUTCData>({
         identity: { name: "GA Uniform Traffic Citation", version: "1.0" },
@@ -238,15 +237,15 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
     })
 ];
 
-/** Builds the data manager for one form from fixtures and sessionStorage, with `?record=`, `?template=` and `&reset=1` picking what it reads. */
-export function createExampleDataManager(identity: IFormIdentity, searchParams: URLSearchParams, setSearchParams: SetURLSearchParams, keepsHistory = false): IReportViewerDataManager | undefined {
+/** Builds the data manager for one form from fixtures and sessionStorage, with `?record=`, `?template=` and `&reset=1` picking what it reads; `navigate` opens another report, without which a crash report offers no "Create citation". */
+export function createExampleDataManager(identity: IFormIdentity, searchParams: URLSearchParams, setSearchParams: SetURLSearchParams, keepsHistory = false, navigate?: (path: string) => void): IReportViewerDataManager | undefined {
     const form = forms.find(entry => entry.identity.name === identity.name && entry.identity.version === identity.version);
 
     if (!form) {
         return undefined;
     }
 
-    const { templates } = form;
+    const { citationForm, templates } = form;
 
     return {
         preferences: {
@@ -281,6 +280,9 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
                         stamped.delete("template");
                     }
 
+                    // a blank one, not the citation a crash started
+                    stamped.delete("from");
+
                     if (stamped.toString() !== searchParams.toString()) {
                         setSearchParams(stamped, { replace: true });
                     }
@@ -293,7 +295,13 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
                 }
 
                 // a new record starts from the asked or default template, never a stale saved record
-                return resolveTemplate(form, template ?? templates?.find(entry => entry.isDefault)?.id);
+                const begun = resolveTemplate(form, template ?? templates?.find(entry => entry.isDefault)?.id);
+                // a citation the host started from a crash: its own id, and what the crash handed it
+                const started = reason === "open" ? getKept<IStartedCitation>(form.identity, "prefills").find(entry => entry.id === searchParams.get("from")) : undefined;
+
+                return started
+                    ? { ...begun, citationPrefill: started.prefill, data: { ...(begun?.data ?? stamp(form, {})), id: started.id } }
+                    : begun;
             }
 
             const saved = getSavedData(form.identity);
@@ -333,7 +341,24 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
         },
         // deals the next number from the sequence kept for the form, for each box it numbers: a new report's first charge, and each one added
         assignNumber: async (identity, page) => nextNumber(identity, page.page, form.numberFormats?.[page.page]),
-        ...(form.createCitation ? { createCitation: form.createCitation } : {}),
+        // the prefill is kept beside the citation until it opens, and the link goes into the crash's own record
+        ...(citationForm && navigate ? {
+            createCitation: async (prefill: ICitationPrefill): Promise<IReportReference> => {
+                const citation: IReportReference = { id: crypto.randomUUID(), identity: citationForm, pageId: prefill.source.pageId };
+                const crash: ICrashReportData | undefined = getSavedData(form.identity);
+
+                setKept(citationForm, "prefills", [...getKept<IStartedCitation>(citationForm, "prefills"), { id: citation.id, prefill }]);
+
+                // into the record as well as the open form, so a crash closed to editing keeps it too
+                if (crash?.id === prefill.source.id) {
+                    sessionStorage.setItem(getStorageKey(form.identity), JSON.stringify({ ...crash, linkedCitations: [...(crash.linkedCitations ?? []), citation] }));
+                }
+                // once the panel has finished with the crash, which is saved by now
+                setTimeout(() => navigate(`${getFormRoutePath(citationForm.name)}?record=new&from=${citation.id}`));
+
+                return citation;
+            }
+        } : {}),
         // a real host voids or returns it as its rules say; the sandbox only says so
         releaseNumber: async (identity, number, page) => console.info(`${identity.name}: number ${number} released from ${page.page} ${page.pageOrdinal + 1}`),
         // the presets are the host's own and the officer's, the officer's first; the officer's are kept apart from the record, so a reset does not lose them
@@ -362,6 +387,7 @@ export function clearExampleData(identity: IFormIdentity): void {
     sessionStorage.removeItem(getStorageKey(identity));
     sessionStorage.removeItem(getStorageKey(identity, "audit"));
     sessionStorage.removeItem(getStorageKey(identity, "comments"));
+    sessionStorage.removeItem(getStorageKey(identity, "prefills"));
     sessionStorage.removeItem(getSnapshotKey(identity));
 }
 

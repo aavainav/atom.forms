@@ -95,7 +95,7 @@ export type { IImportableViolation } from "./models/import/importable-violation"
 
 export type { ICitationCandidate, ICitationPrefill, ICitationPrefillIncident, ICitationPrefillPerson, ICitationPrefillVehicle, IReportReference, FindOption } from "./mapping/data/citation-prefill";
 export type { ICrash } from "./mapping/data/crash";
-export type { IReportData } from "./mapping/data/report-data";
+export type { ICrashReportData, IReportData } from "./mapping/data/report-data";
 export type { IFormMapper, IPopulateData, FormValues, ReadOnlyFields } from "./mapping/form-mapper";
 
 export type { IActor } from "./models/actor";

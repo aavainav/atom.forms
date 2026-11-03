@@ -5,6 +5,7 @@ import { ServicesContext } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
 import { withChanges, IActor, ILayoutController, ControllerManager, ControllerManagerContext, FormModel, ReportRole, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
+import { ValueListService } from "@forms/value-lists";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
 import { WorkflowActions } from "../../src/components/workflow/workflow-actions";
@@ -53,7 +54,7 @@ async function mount(options: IMountOptions = {}) {
     const notificationService = new NotificationService();
     const showNotification = vi.spyOn(notificationService, "showNotification");
     // the service keeps and moves the report, and is tested on its own; what is asked of it, and what it answers, is all the component sees
-    const reportViewerService = new ReportViewerService(new FormCatalogService(), new WorkflowService());
+    const reportViewerService = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
     vi.spyOn(reportViewerService, "canSaveForm").mockReturnValue(canSave);
     const save = vi.spyOn(reportViewerService, "save").mockResolvedValue(undefined);
     const transition = vi.spyOn(reportViewerService, "transition").mockResolvedValue(undefined);

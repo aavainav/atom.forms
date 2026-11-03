@@ -1,6 +1,6 @@
 import React from "react";
 import { IAuditController, AuditRecord } from "@forms/audit";
-import { describeRole, useControllerManager, useControllerState, useForm, IMigrationController, IRulesController, FBadge, FButton, FListGroup, FListGroupDetail, FListGroupHeading, FListGroupItem, FOffCanvas, FormModel } from "@forms/core";
+import { describeRole, useControllerManager, useControllerState, useForm, IMigrationController, IReportReference, IRulesController, CrashForm, FBadge, FButton, FListGroup, FListGroupDetail, FListGroupHeading, FListGroupItem, FOffCanvas, FormModel } from "@forms/core";
 import { useReviewComments, IReviewController } from "@forms/review";
 
 import { formatWhen, statusVariants } from "../status-bar/report-status";
@@ -31,7 +31,13 @@ export function DetailsContents({ onClose, onShowHistory }: IDetailsContentsProp
     const comments = useReviewComments(review);
     const migration = controllers.getController<IMigrationController>(IMigrationController);
 
+    // the reports linked to this one: the crash a citation came from, and a crash's citations with who each is for
+    const crash = form instanceof CrashForm ? form : undefined;
+    const candidates = crash?.getCitationCandidates() ?? [];
+
     const by = (name?: string): string => name ? ` · ${name}` : "";
+    const describePerson = (pageId?: string): string => candidates.find(candidate => candidate.pageId === pageId)?.title ?? "A person no longer on the report";
+    const describeReport = (reference: IReportReference): string => `${reference.identity.name} · ${reference.reportNumber ?? "not numbered yet"}`;
 
     return (
         <>
@@ -62,6 +68,19 @@ export function DetailsContents({ onClose, onShowHistory }: IDetailsContentsProp
                         <FListGroupItem>
                             <FButton id="details-full-history" variant="link" size="small" text="Full history" onClick={onShowHistory} />
                         </FListGroupItem>
+                    )}
+
+                    {(form.source || (crash && crash.linkedCitations.length > 0)) && (
+                        <>
+                            <FListGroupHeading>Linked reports</FListGroupHeading>
+                            {form.source && <FListGroupDetail label="Written from">{describeReport(form.source)}</FListGroupDetail>}
+                            {crash?.linkedCitations.map(citation => (
+                                <FListGroupDetail key={citation.id} label="Citation">
+                                    {describeReport(citation)}
+                                    <span className="f-details__note">{describePerson(citation.pageId)}</span>
+                                </FListGroupDetail>
+                            ))}
+                        </>
                     )}
 
                     {migration.isMigrated && (

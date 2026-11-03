@@ -7,6 +7,7 @@ import { FormCatalogService } from "@forms/catalog";
 import { IActor, IDictationController, IDragAndDropController, IExternalEditorController, ILayoutController, IMigrationResult, ISpeechRecognizer, IUserPreferences, ControllerManager, FormLayout, FormController, FormMode, FormModel, FormStatus, FormType, PageDefinition, PageModel, ReportRole } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { IViolationSelectorService, ViolationSelectorService } from "@forms/violations";
+import { ValueListService } from "@forms/value-lists";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
 import { IReportViewerComponent, ReportViewerForm } from "../../src/components/report-viewer-form";
@@ -85,7 +86,7 @@ interface IMountOptions {
 function mount(options: IMountOptions = {}) {
     const { mode = "editable" } = options;
     const controllers = new ControllerManager();
-    const reportViewerService = new ReportViewerService(new FormCatalogService(), new WorkflowService());
+    const reportViewerService = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
 
     if (options.option) {
         reportViewerService.registerOption(options.option);

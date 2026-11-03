@@ -2,12 +2,12 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 import { IAuditController } from "@forms/audit";
-import { withChanges, IMigrationController, ControllerManager, ControllerManagerContext, FormModel, IWorkflowEntry, RuleCollection } from "@forms/core";
+import { withChanges, ICitationCandidate, IMigrationController, IReportReference, ControllerManager, ControllerManagerContext, FormModel, IWorkflowEntry, RuleCollection } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 
 import { DetailsContents } from "../../src/components/panel/details-contents";
 import { PlateNumberMigration } from "../fixtures/edition-forms";
-import { fakeForm } from "../fixtures/fake-form";
+import { fakeCrashForm, fakeForm } from "../fixtures/fake-form";
 import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
 const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
@@ -86,6 +86,48 @@ describe("DetailsContents", () => {
             act(() => container.querySelector<HTMLButtonElement>("#details-full-history")!.click());
 
             expect(onShowHistory).toHaveBeenCalledOnce();
+        });
+    });
+
+    describe("its linked reports", () => {
+        const candidates: ReadonlyArray<ICitationCandidate> = [{ formPageId: "page-1", pageId: "person-a", title: "Person 1: DANA WHITFIELD" }];
+        const crashReport: IReportReference = { id: "crash-1", identity: { name: "Demo Crash Report", version: "2026-10" }, pageId: "person-a", reportNumber: "DCR-0001" };
+
+        /** The Citation row's value. */
+        function citationValue(container: HTMLElement): Element | undefined {
+            return Array.from(container.querySelectorAll(".f-list-group-detail"))
+                .find(candidate => candidate.querySelector(".f-list-group-detail__label")?.textContent === "Citation")
+                ?.querySelector(".f-list-group-detail__value") ?? undefined;
+        }
+
+        /** A citation the host holds for the crash, for the person given. */
+        function citation(id: string, pageId: string, reportNumber?: string): IReportReference {
+            return { id, identity: { name: "Demo Citation", version: "1.0" }, pageId, ...(reportNumber ? { reportNumber } : {}) };
+        }
+
+        it("leaves the group out of a report linked to no other", () => {
+            expect(mount().text()).not.toContain("Linked reports");
+            expect(mount(fakeCrashForm()).text()).not.toContain("Linked reports");
+        });
+
+        it("names the report a citation was written from", () => {
+            expect(mount(fakeForm({ source: crashReport })).row("Written from")).toBe("Demo Crash Report · DCR-0001");
+        });
+
+        it("lists a crash report's citations, each with who it is for", () => {
+            const { container } = mount(fakeCrashForm({ getCitationCandidates: () => candidates, linkedCitations: [citation("citation-1", "person-a", "T-41")] }));
+            const value = citationValue(container);
+
+            expect(value?.firstChild?.textContent).toBe("Demo Citation · T-41");
+            expect(value?.querySelector(".f-details__note")?.textContent).toBe("Person 1: DANA WHITFIELD");
+        });
+
+        it("says when a citation has no number yet, or its person has left the report", () => {
+            const { container } = mount(fakeCrashForm({ getCitationCandidates: () => candidates, linkedCitations: [citation("citation-2", "person-z")] }));
+            const value = citationValue(container);
+
+            expect(value?.firstChild?.textContent).toBe("Demo Citation · not numbered yet");
+            expect(value?.querySelector(".f-details__note")?.textContent).toBe("A person no longer on the report");
         });
     });
 

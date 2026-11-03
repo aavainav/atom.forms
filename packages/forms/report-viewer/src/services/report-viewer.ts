@@ -15,10 +15,13 @@ import {
     IMigrationResult,
     IModalOptions,
     INavigationController,
+    IOptionValue,
     IPagePosition,
     IPopulateData,
     IReportData,
+    IReportReference,
     IUserPreferences,
+    CitationForm,
     ControllerSnapshots,
     FormArrival,
     FormModel,
@@ -30,6 +33,7 @@ import {
     TooltipPlacement
 } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
+import { IValueListService } from "@forms/value-lists";
 import { IWorkflowService } from "@forms/workflow";
 import { createService, Singleton } from "@shrub/core";
 
@@ -60,8 +64,8 @@ export interface IReportViewerDataManager<TData extends object = IReportData> {
 
     /** The next number from the sequence the host keeps for the form, for a box it numbers, such as a charge's ticket number: a new report's first page, and each page the user adds. Never one dealt before, even one never saved. A number dealt to a report that is never saved (closed, refreshed untouched, or lost to a crash) isn't released; one that never appears in a saved report is the host's to void. Rejects when none can be had, leaving the box blank for a retry. Without it those boxes stay empty. */
     assignNumber?(identity: Required<IFormIdentity>, page: IPagePosition): Promise<string>;
-    /** Opens a new citation started from the prefill, as the host opens any report; rejects with what went wrong. Without it "Create citation" is not offered. */
-    createCitation?(prefill: ICitationPrefill): Promise<void>;
+    /** Opens a new citation started from the prefill, as the host opens any report, and answers with the citation it created, its `pageId` the person's page from `prefill.source`, and adds it to the crash's saved record (`linkedCitations`), since a crash closed to editing cannot save it; rejects with what went wrong. Without it "Create citation" is not offered. */
+    createCitation?(prefill: ICitationPrefill): Promise<IReportReference>;
     /** Deletes a preset the user saved. Without it a personal preset cannot be deleted. */
     deletePreset?(id: string): Promise<void>;
     /** Reads the host's record in the form's own contract: `"open"` on first load, `"new"` (from `template`, if picked) for a blank form. */
@@ -127,6 +131,8 @@ export interface ISessionSnapshotStore {
 export interface IReadDataResult<TData extends object = IReportData> extends IPopulateData<TData> {
     /** The audit history of the report, for the history to carry on from. Shown, never written back. */
     readonly audit?: ReadonlyArray<AuditRecord>;
+    /** What a new citation starts with, from a crash's person; applied as it loads, and only to a citation never saved. */
+    readonly citationPrefill?: ICitationPrefill;
     /** The review comments made on the report. */
     readonly comments?: ReadonlyArray<IReviewComment>;
 }
@@ -356,6 +362,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
 
     constructor(
         @IFormCatalogService private readonly formCatalogService: IFormCatalogService,
+        @IValueListService private readonly valueListService: IValueListService,
         @IWorkflowService private readonly workflowService: IWorkflowService) {
     }
 
@@ -458,6 +465,11 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
 
             // restores the record's status and history, and the lock its status carries
             form = this.workflowService.restoreWorkflow(form, result.status, result.workflow);
+        }
+
+        // a citation started from a crash's person; over the template, so the crash's answers win
+        if (result?.citationPrefill && form instanceof CitationForm && form.getIsNew()) {
+            form = await form.applyCitationPrefill(result.citationPrefill, (listId, option, parentValue) => this.findOption(listId, option, parentValue));
         }
 
         // never saved: any numbers it came with (a template, a fixture) aren't its own
@@ -591,6 +603,12 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
     }
 
     /** Writes the form to the host, telling the audit when it could not; once it is kept, the report as the user left it is cleared. */
+    /** Finds another form's coded answer in one of this form's lists: by its name, since forms' lists don't share codes, then by its code. */
+    private async findOption(listId: string, option: IOptionValue, parentValue?: string): Promise<IOptionValue | undefined> {
+        return (option.description ? await this.valueListService.findByDescription(listId, option.description, parentValue) : undefined)
+            ?? (option.value ? await this.valueListService.findByValueOrDescription(listId, option.value, parentValue) : undefined);
+    }
+
     private async persist(form: FormModel<any>, controllers: IControllerManager, dataManager?: IReportViewerDataManager<any>): Promise<void> {
         try {
             const data = this.extractData(form);

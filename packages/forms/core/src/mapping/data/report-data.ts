@@ -10,3 +10,9 @@ export interface IReportData extends IForm {
     /** The history of the report in its workflow. A form without a workflow leaves it out. */
     readonly workflow?: IWorkflowStamp;
 }
+
+/** A crash report's data, with the citations written from it. */
+export interface ICrashReportData extends IReportData {
+    /** The citations written from the report, each `pageId` the person it was written for; left out until there is one. */
+    readonly linkedCitations?: ReadonlyArray<IReportReference>;
+}

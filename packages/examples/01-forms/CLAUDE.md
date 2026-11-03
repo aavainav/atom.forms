@@ -17,7 +17,7 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | [src/main.ts](src/main.ts) | The app's startup: one `WorkbenchBootstrapper.start` call listing every bootstrapper. **The file every new form is registered in.** |
 | [src/form-routes.ts](src/form-routes.ts) | `formRoutes` — identity → path for every catalog form this app routes to. Read twice: to register the routes, and by the home page to build its menu. `disabledForms` marks a form deliberately left out, with why. |
 | [src/forms/](src/forms/) | `FormsModule` registers one route per `formRoutes` entry, all pointing at `form-route-page.tsx` — **the one route component every catalog form is rendered by.** |
-| [src/example-data.ts](src/example-data.ts) | The host data boundary: `createExampleDataManager(identity, searchParams, setSearchParams, keepsHistory)`, the fixture-per-identity table, and the sessionStorage round trip -- the record, the audit and comments, presets, the user's preferences and the encrypted session snapshot. A plain function, not a module or a service. |
+| [src/example-data.ts](src/example-data.ts) | The host data boundary: `createExampleDataManager(identity, searchParams, setSearchParams, keepsHistory, navigate?)`, the fixture-per-identity table, and the sessionStorage round trip -- the record, the audit and comments, presets, the user's preferences and the encrypted session snapshot. A plain function, not a module or a service. |
 | [src/example-held-reports.ts](src/example-held-reports.ts) · [example-actors.ts](src/example-actors.ts) | The report each form holds for `?record=held`: its own id, status, workflow history, audit history and comments, told for one person or another. And the Futurama actors (Fry the officer, Hermes the reviewer, Judge Whitey) the stories, the sandbox pages and the workflow demo share. |
 | [src/home/](src/home/) | The index route at `/`: `HomeModule` registers it, `home-page.tsx` renders it. |
 | [src/mock-citation-data.ts](src/mock-citation-data.ts) · [mock-ga-utc-data.ts](src/mock-ga-utc-data.ts) · [mock-public-contact-or-warning-data.ts](src/mock-public-contact-or-warning-data.ts) · [mock-tr310-data.ts](src/mock-tr310-data.ts) | The fixtures, each written in its own form's published data contract. Each exports a `Record<string, T>` keyed by scenario: `full` and `minimal`. |
@@ -139,6 +139,15 @@ With `keepsHistory` (the form route page asks for it) the manager also has `writ
 store the history and the comments in `sessionStorage` beside the record, so a report the host has held shows them and
 what is done to it is added to them. A host that can keep comments makes the review option appear on an editable form,
 which is how the officer reads and resolves a reviewer's comment. The other demos leave it off.
+
+**Create citation opens the citation in the same tab.** A crash's entry in the table names its `citationForm`, and the
+manager offers `createCitation` only when the route page hands it `navigate` (the demo pages don't). It deals the
+citation an id, keeps the prefill beside the citation form under `:prefills`, adds the link to the crash's saved record
+(`linkedCitations`), and goes to the citation's route with `?record=new&from=<id>` once the panel is done. That read
+answers the default template under the citation's id, with `citationPrefill`; New Form from there drops `from`, so a
+blank citation is blank. Rough edges, left as the sandbox is: it holds one saved record per form, so a second citation saved
+replaces the first while the crash lists both; the citation's number never reaches the crash's link, which reads "not
+numbered yet"; and a refresh with `from` still in the url starts the citation over, as any `?record=new` refresh does.
 
 **"Load test data" is a real reload.** It clears what was saved for the form, then sets `?record=held` and a `load`
 nonce; the route page keys the viewer on the nonce so it mounts again and reads the record the way it always does. It

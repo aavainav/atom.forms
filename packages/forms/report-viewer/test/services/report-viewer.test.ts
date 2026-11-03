@@ -2,8 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
-import { withChanges, IActor, IFormController, IFormMapper, ILayoutController, INavigationController, IReportData, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
+import { withChanges, IActor, ICitationPrefill, ICrash, ICrashReportData, IFormController, IFormMapper, ILayoutController, INavigationController, IOptionValue, IReportData, IReportReference, IWorkflowEntry, IWorkflowStamp, CitationForm, ControllerManager, CrashForm, FindOption, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
+import { ValueListService } from "@forms/value-lists";
 import { WorkflowService } from "@forms/workflow";
 
 import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ISessionSnapshot, ISessionSnapshotStore, IWriteResult, ReportNotKeptError, ReportViewerService, WriteError } from "../../src/services/report-viewer";
@@ -38,11 +39,42 @@ class FakeFormModel extends FormModel<IReportData> {
     public readonly version: string = "1.0";
 }
 
+/** A crash report with no pages, enough for `loadForm` to hand it the citations the host holds. */
+class FakeCrashFormModel extends CrashForm<IReportData> {
+    public readonly name: string = "Fake Crash";
+    public readonly version: string = "1.0";
+
+    public getCrashData(): ICrash { throw new Error("A fake crash report has no crash data."); }
+    public setCrashNumber(): this { return this; }
+    public setDateOfCrash(): this { return this; }
+    public setTimeOfCrash(): this { return this; }
+}
+
+/** A citation with no pages, which takes the link back from a prefill and looks its violator's sex up in its own list. */
+class FakeCitationFormModel extends CitationForm<IReportData> {
+    public readonly name: string = "Fake Citation";
+    public readonly sex?: IOptionValue;
+    public readonly version: string = "1.0";
+
+    public async applyCitationPrefill(prefill: ICitationPrefill, findOption: FindOption): Promise<this> {
+        const sex = prefill.person.sex && await findOption("fake:sex", prefill.person.sex);
+        return withChanges(this.setSource(prefill.source), { sex });
+    }
+
+    public setDateOfViolation(): this { return this; }
+    public setIssuedDate(): this { return this; }
+    public setIssuedTime(): this { return this; }
+    public setTicketNumber(): this { return this; }
+    public setTimeOfViolation(): this { return this; }
+}
+
 class FakeSchema extends Schema {
 }
 
 // registered once, since Entity.set validates by reference identity
 new FormDefinition("fake-form", FakeFormModel, {});
+new FormDefinition("fake-crash-form", FakeCrashFormModel, {});
+new FormDefinition("fake-citation-form", FakeCitationFormModel, {});
 
 /** Builds a "Fake"@"1.0" catalog item whose `load` resolves FakeFormModel/FakeSchema without touching real files. */
 function fakeCatalogItem(): IFormCatalogItem {
@@ -52,6 +84,28 @@ function fakeCatalogItem(): IFormCatalogItem {
         type: "none",
         version: "1.0",
         load: async () => ({ ctor: FakeFormModel, schema: FakeSchema, component: () => null })
+    };
+}
+
+/** Builds a "Fake Crash"@"1.0" catalog item whose `load` resolves FakeCrashFormModel. */
+function fakeCrashCatalogItem(): IFormCatalogItem {
+    return {
+        name: "Fake Crash",
+        description: "",
+        type: "crash",
+        version: "1.0",
+        load: async () => ({ ctor: FakeCrashFormModel, schema: FakeSchema, component: () => null })
+    };
+}
+
+/** Builds a "Fake Citation"@"1.0" catalog item whose `load` resolves FakeCitationFormModel. */
+function fakeCitationCatalogItem(): IFormCatalogItem {
+    return {
+        name: "Fake Citation",
+        description: "",
+        type: "citation",
+        version: "1.0",
+        load: async () => ({ ctor: FakeCitationFormModel, schema: FakeSchema, component: () => null })
     };
 }
 
@@ -71,14 +125,14 @@ function fakeControllers(): ControllerManager {
 }
 
 /** The service resolves the form itself now, so every test needs a catalog to resolve it from. */
-function createService(catalogItem: IFormCatalogItem): ReportViewerService {
+function createService(catalogItem: IFormCatalogItem, valueListService: ValueListService = new ValueListService()): ReportViewerService {
     const formCatalogService: IFormCatalogService = {
         catalogItems: new Map(),
         get: async () => ({ ...catalogItem, ...(await catalogItem.load()) }),
         getLatestVersions: async () => new Map([[catalogItem.name, catalogItem]])
     };
 
-    return new ReportViewerService(formCatalogService, new WorkflowService());
+    return new ReportViewerService(formCatalogService, valueListService, new WorkflowService());
 }
 
 describe("ReportViewerService", () => {
@@ -243,6 +297,71 @@ describe("ReportViewerService", () => {
             // @ts-expect-error a status no form can have, as a record stored by hand might hold
             await expect(service.loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake"), status: "bogus" }) }))
                 .rejects.toThrowError('"bogus" is not a status a form can have.');
+        });
+
+        describe("the citations written from a crash report", () => {
+            const citation: IReportReference = { id: "citation-1", identity: { name: "Demo Citation", version: "1.0" }, pageId: "person-a", reportNumber: "T-41" };
+
+            it("gives a crash report the citations saved in its data", async () => {
+                const service = createService(fakeCrashCatalogItem());
+                const data: ICrashReportData = { ...record("Fake Crash"), linkedCitations: [citation], type: "crash" };
+
+                const initialForm = await service.loadForm({ name: "Fake Crash" }, { read: async () => ({ data }) });
+
+                expect(initialForm.form).toBeInstanceOf(CrashForm);
+                expect(initialForm.form instanceof CrashForm && initialForm.form.linkedCitations).toEqual([citation]);
+            });
+
+            it("gives a crash report none when its data holds none", async () => {
+                const service = createService(fakeCrashCatalogItem());
+
+                const initialForm = await service.loadForm({ name: "Fake Crash" }, { read: async () => ({ data: { ...record("Fake Crash"), type: "crash" } }) });
+
+                expect(initialForm.form instanceof CrashForm && initialForm.form.linkedCitations).toEqual([]);
+            });
+        });
+
+        describe("a citation started from a crash's person", () => {
+            const source: IReportReference = { id: "crash-1", identity: { name: "Demo Crash Report", version: "2026-10" }, pageId: "person-a", reportNumber: "DCR-0001" };
+
+            /** Dana, her sex as the crash wrote it. */
+            function prefill(sex: IOptionValue): ICitationPrefill {
+                return { incident: {}, person: { firstName: "DANA", sex }, source };
+            }
+
+            /** Loads the fake citation from the record and prefill given, over a real value list service holding its sex list. */
+            async function load(sex: IOptionValue, revision?: number): Promise<FakeCitationFormModel | undefined> {
+                const valueLists = new ValueListService();
+                valueLists.registerList({ id: "fake:sex", load: async () => [{ value: "1", description: "Female" }, { value: "2", description: "Male" }] });
+
+                const data: IReportData = { ...record("Fake Citation"), id: "citation-1", type: "citation", ...(revision ? { revision } : {}) };
+                const { form } = await createService(fakeCitationCatalogItem(), valueLists).loadForm({ name: "Fake Citation" }, { read: async () => ({ data, citationPrefill: prefill(sex) }) });
+
+                return form instanceof FakeCitationFormModel ? form : undefined;
+            }
+
+            it("starts a new citation from the prefill, with the link back", async () => {
+                expect((await load({ value: "F", description: "FEMALE" }))?.source).toEqual(source);
+            });
+
+            it("finds a coded answer by its name first, since forms' lists don't share codes", async () => {
+                expect((await load({ value: "F", description: "FEMALE" }))?.sex).toEqual({ value: "1", description: "Female" });
+            });
+
+            it("finds a coded answer by its code when its name isn't held", async () => {
+                expect((await load({ value: "2", description: "Hombre" }))?.sex).toEqual({ value: "2", description: "Male" });
+            });
+
+            it("leaves a coded answer the list doesn't hold blank", async () => {
+                expect((await load({ value: "X", description: "Unknown" }))?.sex).toBeUndefined();
+            });
+
+            it("leaves a saved citation as it was saved", async () => {
+                const form = await load({ value: "F", description: "FEMALE" }, 1);
+
+                expect(form?.source).toBeUndefined();
+                expect(form?.sex).toBeUndefined();
+            });
         });
 
         it("builds a form without populating it when there is no data manager", async () => {

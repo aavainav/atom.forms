@@ -111,8 +111,8 @@ interface IContext {
     readonly written: Array<string>;
 }
 
-// the report's variant is its identity too, not a field a preset could be saved from
-const identityKeys: ReadonlySet<string> = new Set(["id", "name", "revision", "source", "status", "type", "variant", "version", "workflow"]);
+// the report's variant is its identity too, not a field a preset could be saved from; so are the reports linked to it
+const identityKeys: ReadonlySet<string> = new Set(["id", "linkedCitations", "name", "revision", "source", "status", "type", "variant", "version", "workflow"]);
 
 /** Matches the page a path sits on, such as `persons[1].`, at the start of it. */
 const pageOf = /^(\w+)\[(\d+)\]\./;
@@ -300,7 +300,7 @@ export class PresetService implements IPresetService {
         const lists: Array<IPageList> = [];
 
         for (const [list, value] of Object.entries(current)) {
-            if (isList(value)) {
+            if (!identityKeys.has(list) && isList(value)) {
                 lists.push({ count: value.length, label: this.humanize(list), list });
             }
         }
@@ -314,7 +314,8 @@ export class PresetService implements IPresetService {
         const pages: Array<ISavableGroup> = [];
 
         for (const [list, value] of Object.entries(current)) {
-            if (!isList(value)) {
+            // a list of linked reports is the report's identity, not pages
+            if (identityKeys.has(list) || !isList(value)) {
                 continue;
             }
 

@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { IMigrationController, ActivityEventArgs, ControllerManager, IFieldLocation } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
+import { ValueListService } from "@forms/value-lists";
 import { WorkflowService } from "@forms/workflow";
 
 import { IInitialForm, ReportViewerService } from "../../src/services/report-viewer";
 import { editionCatalog, savedOnFirstEdition } from "../fixtures/edition-forms";
 
-const service = new ReportViewerService(editionCatalog, new WorkflowService());
+const service = new ReportViewerService(editionCatalog, new ValueListService(), new WorkflowService());
 
 /** A field on the vehicle, as a comment points at it. */
 const onVehicle = (field: string): IFieldLocation => ({ field, page: "unit-page", pageOrdinal: 0, section: "vehicle-section", sectionOrdinal: 0 });

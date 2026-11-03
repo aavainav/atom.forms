@@ -90,7 +90,7 @@ reloads.
 ```ts
 interface IReportViewerDataManager<TData extends object = IReportData> {
     assignNumber?(identity, page): Promise<string>;                         // the next number for a box the host numbers
-    createCitation?(prefill: ICitationPrefill): Promise<void>;               // opens a citation for one of a crash's people
+    createCitation?(prefill: ICitationPrefill): Promise<IReportReference>;   // opens a citation for one of a crash's people, answering with it
     read(reason: ReadReason, template?: string): Promise<IReadDataResult<TData> | undefined>;   // one object in
     readTemplates?(): Promise<ReadonlyArray<IReportTemplate>>;               // what a new report can start from
     releaseNumber?(identity, number, page): Promise<void>;                  // a number whose page the user removed
@@ -104,8 +104,8 @@ interface IReportViewerDataManager<TData extends object = IReportData> {
 
 interface IReadDataResult<TData extends object = IReportData> extends IPopulateData<TData> {
     readonly audit?: ReadonlyArray<AuditRecord>;        // the report's audit history, shown and carried on from
-    readonly comments?: ReadonlyArray<IReviewComment>;  // the review comments made on it
-    // and, from IPopulateData: data, readOnlyFields?, status?, workflow?
+    readonly citationPrefill?: ICitationPrefill;        // what a new citation started from a crash's person starts with
+    readonly comments?: ReadonlyArray<IReviewComment>;  // the review comments made on it    // and, from IPopulateData: data, readOnlyFields?, status?, workflow?
 }
 
 interface IWriteResult {
@@ -168,9 +168,24 @@ type WriteError =                                       // each carries the mess
   page is showing, and what the chosen one's citation would start with (`getCitationPrefill`), read-only and grouped as
   Person, Vehicle, Owner and Incident. Its Create citation button hands the host the `ICitationPrefill` -- what is on
   screen, saved or not since -- and the host opens the citation however it opens any report. It is held back, and says
-  why, until the crash has been saved once, since only a saved report's id lasts. Taken, the audit records
-  `citation-created` with the person page's lasting id and the panel closes; refused, the host's reason is shown and the
-  panel stays.
+  why, until the crash has been saved once, since only a saved report's id lasts. Taken, the host answers with the citation it created (an `IReportReference`,
+  its `pageId` the person's page from `prefill.source`), which is added to the crash's `linkedCitations` straight away,
+  the audit records `citation-created` with the person page's lasting id, and the panel closes; refused, the host's
+  reason is shown and the panel stays.
+- **The citation's own viewer starts it from the prefill.** The host opens the citation as a new report under the id
+  it answered with, and hands the prefill back with it in `read()` as `citationPrefill`. `loadForm` applies it to a
+  `CitationForm` never saved -- `applyCitationPrefill(prefill, findOption)` -- after the template is populated and
+  before the numbers are dealt, so the crash's answers win over the template's and the citation still gets its number.
+  `findOption` is the service's own over `IValueListService`: an answer is looked up by its name (`findByDescription`),
+  since forms' lists don't share codes, then by its code (`findByValueOrDescription`), and left blank when the list
+  holds neither. A saved citation is never prefilled again.
+- **A crash carries its citations in its data**, as `linkedCitations` (`ICrashReportData`), the way a citation carries
+  its `source`: `CrashForm.extractData` writes them and `populate` takes them back. The host adds each one to the
+  crash's saved record as it creates the citation, since adding it on screen doesn't make the crash unsaved and a crash
+  closed to editing can't be saved at all; a later save of the crash writes the same list. Presets never save it. The
+  citation's number is not in the link yet: it is dealt as the citation opens, after the link is made. Report details lists them
+  under "Linked reports", each by form, number ("not numbered yet" without one) and the person it is for ("A person no
+  longer on the report" once their page is gone), and a citation's own `source` as "Written from".
 - **A report written from another carries `source` in its data** (an `IReportReference`: a citation's crash and
   person), unlike `status` and `workflow`, which travel beside it. It goes out with `write` and comes back with the
   record, so a host has nothing to hand back separately. Presets never save or write it.
