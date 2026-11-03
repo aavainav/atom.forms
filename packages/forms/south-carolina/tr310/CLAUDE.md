@@ -192,6 +192,16 @@ person's unit, pedestrians included, and any unit linked to no one. The person, 
 the collision header's crash report number, copied there (`numberedBy: "form"`, closed), so the host deals one number
 per report rather than one per page.
 
+## Create citation — who can be cited, and what an S438 starts with
+
+`getCitationCandidates()` offers every person page, named "Person 3: DANA WHITFIELD" (or "Person 3" before a name), by
+its lasting `personHeaderPersonId`. `getCitationPrefill(pageId)` hands the S438 the person (names, address, date of
+birth, sex, state, and the licence's number, state and class), and, **for a driver only**, their linked unit's vehicle
+(make, model, plate, plate state, VIN, year) and owner; a pedestrian's unit is themselves, so they get neither. Race and
+licence class are text boxes here, so they travel as a code (`{ value, description: "" }`) for the citation to look up.
+The incident is the collision as written: date, time, city, county, coordinates, and the location as the On Route's name
+**AT** the Base Intersection's. The S438 is named as its citation form in the sandbox's table.
+
 ## `getCrashData()` vs `ITR310Data`
 
 Two different contracts, don't confuse them:

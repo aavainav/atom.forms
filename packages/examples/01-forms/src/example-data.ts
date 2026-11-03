@@ -181,7 +181,9 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
             { id: "rear-end-collision-rain", title: "Rear-end collision in the rain", description: "The same, on a wet road in daylight.", presets: ["rear-end", "wet-daylight"] },
             { id: "mv-and-pedestrian-collision", title: "Motor vehicle and pedestrian", description: "A collision between a vehicle and a pedestrian, with a page for each.", presets: ["mv-and-pedestrian"] }
         ],
-        held: getCrashReport
+        held: getCrashReport,
+        // a person on it is cited on the S438
+        citationForm: { name: "S438 Citation", version: "1.0" }
     }),
     defineForm<IS438Data>({
         identity: { name: "S438 Citation", version: "1.0" },

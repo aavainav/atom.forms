@@ -104,6 +104,15 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
   - `setTimeOfViolation` stamps military `hhmm` (`formatMilitaryTime`, from `@forms/core`) and leaves it editable, matching the time rule. The base `initialize()` calls it, so a new form starts with it.
   - `setIssuedDate` / `setIssuedTime` return the form unchanged — the citation has no boxes for them distinct from
     the arrest date and time of violation.
+- **Started from a crash's person** (`ICitationPrefill`, from the TR-310): `applyCitationPrefill` reads the prefill into
+  `IS438PrefillValues` once, then writes it under the keys of whichever copy the citation is on (`toCourtData` /
+  `toTrialData`) through `populate`: the person as the violator with their licence, the vehicle, the owner, and the
+  crash's place, date and time as the first charge's. Codes are looked up by name then code -- the states and make in
+  the national lists, the county, race, sex and licence class in the ticket's own -- and left blank when not held. Dates
+  are rewritten `mm/dd/yyyy`, coordinates rounded to the boxes' 5 decimals, ZIP codes cut to 5 digits. The owner is left
+  off when it is the violator by name, since the owner boxes are for an owner who is not. The crash's date replaces the
+  stamp and stays closed; one it can't read is cleared and opened (`clearDateOfViolation`), and an unreadable time is
+  cleared. The citation has no model box, so the vehicle's model is not carried.
 - **The workflow is South Carolina's own.** `S438FormModel.workflow` is `citationWorkflow.with({ id: "sc-citation", locks })`:
   the transitions are the citation family's (one, `issue`), and only the lock differs. In SC an officer may correct an
   issued citation until the court takes it, so issuing closes just what the citation *charges* -- the violation section,

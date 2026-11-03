@@ -2,8 +2,13 @@ import {
     crashWorkflow,
     formatIsoDate,
     formatMilitaryTime,
+    ICitationCandidate,
+    ICitationPrefill,
+    ICitationPrefillPerson,
+    ICitationPrefillVehicle,
     ICrash,
     IForm,
+    IOptionValue,
     IPageLink,
     IWorkflow,
     CrashForm,
@@ -90,6 +95,59 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
             .setVersion()
             .addRuleCollection(this.schema.ruleCollection)
             .numberPages();
+    }
+
+    /** Every person page, by number and name, since anyone in a collision can be cited. */
+    public getCitationCandidates(): ReadonlyArray<ICitationCandidate> {
+        return this.getPersonPages().map(page => ({ formPageId: page.id!, pageId: page.getPersonHeaderSection().getPersonId().getValue(), title: this.describePerson(page) }));
+    }
+
+    /** The person, their licence, their unit's vehicle and owner when they drove it, and the collision. */
+    public getCitationPrefill(pageId: string): ICitationPrefill | undefined {
+        const page = this.getPersonPages().find(candidate => candidate.getPersonHeaderSection().getPersonId().getValue() === pageId);
+
+        if (!page || !this.id) {
+            return undefined;
+        }
+
+        const person = page.getPersonSection();
+        const license = page.getDriverLicenseSection();
+        const collisionPage = this.getCollisionPage();
+        const collision = collisionPage.getCollisionSection();
+        const coordinates = collisionPage.getCoordinatesSection();
+        const unit = this.getLinkedPages(this.schema.personUnitLink, page).find(linked => linked instanceof UnitPageModel);
+        // only a driver was in the unit's vehicle; a pedestrian's unit is themselves
+        const driven = page.getPersonHeaderSection().getPersonType().getValue().value === driver && unit instanceof UnitPageModel ? unit : undefined;
+
+        return {
+            source: { identity: { name: this.name, version: this.version }, id: this.id, pageId, reportNumber: this.getReportNumber() },
+            person: {
+                address: text(person.getAddress()),
+                city: text(person.getCity()),
+                dateOfBirth: text(person.getDateOfBirth()),
+                firstName: text(person.getFirstName()),
+                lastName: text(person.getLastName()),
+                licenseClass: this.toCode(text(license.getClass())),
+                licenseNumber: text(license.getNumber()),
+                licenseState: license.getState().getValue(),
+                middleName: text(person.getMiddleName()),
+                race: this.toCode(text(person.getRace())),
+                sex: person.getSex().getValue(),
+                state: person.getState().getValue(),
+                zipCode: text(person.getZipCode())
+            },
+            ...(driven ? { owner: this.getCitationOwner(driven), vehicle: this.getCitationVehicle(driven) } : {}),
+            incident: {
+                city: text(collision.getCityOrTown()),
+                county: collision.getCounty().getValue(),
+                date: text(collision.getDate()),
+                latitude: text(coordinates.getLatitude()),
+                // the road it happened on, at the base intersection, as the report locates it
+                location: [text(collisionPage.getRouteSection().getRouteName()), text(collisionPage.getBaseIntersectionSection().getRouteName())].filter(Boolean).join(" AT "),
+                longitude: text(coordinates.getLongitude()),
+                time: text(collision.getTime())
+            }
+        };
     }
 
     /** Builds the common crash contract from the report. */
@@ -253,6 +311,44 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
         return this.set(this.collisionPage, collection.replace(0, page.set(page.headerSection, this.setText(header, header.version, "1"))));
     }
 
+    /** How the citation panel names a person: their number, and their name once they have one. */
+    private describePerson(page: PersonPageModel): string {
+        const person = page.getPersonSection();
+        const name = [text(person.getFirstName()), text(person.getLastName())].filter(Boolean).join(" ");
+        const title = `Person ${text(page.getPersonHeaderSection().getPersonNumber())}`;
+
+        return name ? `${title}: ${name}` : title;
+    }
+
+    /** The unit's owner, as a citation's owner boxes take them. */
+    private getCitationOwner(unit: UnitPageModel): ICitationPrefillPerson {
+        const owner = unit.getOwnerSection();
+
+        return {
+            address: text(owner.getAddress()),
+            city: text(owner.getCity()),
+            firstName: text(owner.getFirstName()),
+            lastName: text(owner.getLastName()),
+            middleName: text(owner.getMiddleName()),
+            state: owner.getState().getValue(),
+            zipCode: text(owner.getZipCode())
+        };
+    }
+
+    /** The unit's vehicle, as a citation's vehicle boxes take it. */
+    private getCitationVehicle(unit: UnitPageModel): ICitationPrefillVehicle {
+        const vehicle = unit.getVehicleSection();
+
+        return {
+            make: vehicle.getMake().getValue(),
+            model: vehicle.getModel().getValue(),
+            plate: text(vehicle.getPlateNumber()),
+            plateState: vehicle.getState().getValue(),
+            vin: text(vehicle.getIdentificationNumber()),
+            year: count(vehicle.getYear())
+        };
+    }
+
     /** Builds the common contract's unit from a unit page, taking the driver from the person page recording that unit. */
     private getUnitData(page: UnitPageModel): ICrash["units"][number] {
         const vehicle = page.getVehicleSection();
@@ -344,5 +440,10 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
     private setText<TSection extends SectionModel>(section: TSection, fieldDefinition: FieldDefinition<StringFieldModel>, value: string): TSection {
         const field = section.get<StringFieldModel>(fieldDefinition);
         return field.getValue() === value ? section : section.set(fieldDefinition, field.setValue(value));
+    }
+
+    /** A code typed into a text box, as a coded answer a citation can look up; the report keeps race and licence class as text. */
+    private toCode(value: string): IOptionValue | undefined {
+        return value ? { value, description: "" } : undefined;
     }
 }
