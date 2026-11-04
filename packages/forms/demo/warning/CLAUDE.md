@@ -15,9 +15,7 @@ It is deliberately small, but it carries every feature a warning family has once
 | Person and vehicle drop zones | `models/warning-page/dropzones/`, applied by `DemoWarningService` after it resolves the state, make and model |
 | National and own value lists, a dependent make/model pair | `value-lists.ts` (sex), `ValueListId` for states, makes and models |
 | A print copy | `module.ts` (`person`) |
-
-Not yet: starting a warning from a crash's person (`applyPrefill`), and being offered as the demo crash's second child
-form. That is the next step.
+| Started from a crash's person (`IReportPrefill`) | `DemoWarningFormModel.applyPrefill`: the person, vehicle and the stop's date, time and place, through `populate`; codes looked up by name then code and left blank when not held; a date or time it can't read is left blank and open; the reason and officer are left to the officer; the source links back. The sandbox offers it as the demo crash's second child form |
 
 Layout: the page is drawn like the demo citation's, each row `height={44}` with one box that fills the rest.
 

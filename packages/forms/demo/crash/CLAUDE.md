@@ -19,7 +19,7 @@ It is deliberately small, but it carries every feature a crash family has once:
 | An external field (a diagram drawn in a third-party editor) | `narrative-page/diagram-section` |
 | Person and vehicle drop zones, own and national value lists | `models/*/dropzones/`, `value-lists.ts` |
 | A print copy, `crashWorkflow`, and the common `getCrashData` export | `module.ts`, `DemoCrashFormModel` |
-| A citation started from a person: who can be cited, and what the citation starts with | `getPrefillCandidates` / `getPrefill` on `DemoCrashFormBase`, each person page named by its lasting `personHeaderPersonId` (stamped as the page initializes); each edition's `getPrefillVehicle` gives its vehicle (Rev. 10/2026 has no plate state to give). The sandbox offers the demo citation as its child form, and `/demo/child-reports` shows what is created |
+| A citation started from a person: who can be cited, and what the citation starts with | `getPrefillCandidates` / `getPrefill` on `DemoCrashFormBase`, each person page named by its lasting `personHeaderPersonId` (stamped as the page initializes); each edition's `getPrefillVehicle` gives its vehicle (Rev. 10/2026 has no plate state to give). The sandbox offers the demo citation and the demo warning as its child forms, and `/demo/child-reports` shows what is created |
 
 Layout: the crash page is 1024px wide and about 974px inside; each row has one box that fills the rest and every row
 is `height={44}`.

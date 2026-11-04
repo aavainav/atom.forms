@@ -80,8 +80,8 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
         templates: [
             { id: "standard", title: "Crash report", description: "A blank demo crash report, investigated by the demo officer.", isDefault: true, data: { officerName: "Sgt. Rivera", officerBadgeNumber: "4471" } }
         ],
-        // a person on it can be cited on the demo citation
-        childForms: [{ name: "Demo Citation", version: "1.0" }]
+        // a person on it can be cited on the demo citation, or warned on the demo warning
+        childForms: [{ name: "Demo Citation", version: "1.0" }, { name: "Demo Warning", version: "1.0" }]
     }),
     defineForm<IDemoWarningData>({
         identity: { name: "Demo Warning", version: "1.0" },
@@ -332,8 +332,9 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
 
             return { data: stamp(form, form.records[scenario] ?? form.records.full) };
         },
-        // deals the next number from the sequence kept for the form, for each box it numbers: a new report's first charge, and each one added
-        assignNumber: async (identity, page) => nextNumber(identity, page.page, form.numberFormats?.[page.page]),
+        // deals the next number from the sequence kept for the form, for each box it numbers: a new report's first charge, and each one added;
+        // the number may be for a report another starts, so the format is that form's own
+        assignNumber: async (identity, page) => nextNumber(identity, page.page, findForm(identity)?.numberFormats?.[page.page]),
         ...(childForms ? {
             // each starts from its own default template, as a new report on it would
             childForms: childForms.map(child => ({ identity: child, read: async () => readChildStart(child) })),

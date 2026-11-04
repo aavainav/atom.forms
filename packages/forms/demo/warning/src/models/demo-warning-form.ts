@@ -1,8 +1,9 @@
-import { formatIsoDate, formatMilitaryTime, warningWorkflow, IForm, IWorkflow, FieldDefinition, PageCollection, PageDefinition, StringFieldModel, WarningForm } from "@forms/core";
+import { formatIsoDate, formatMilitaryTime, militaryTimePattern, parseFormDate, warningWorkflow, IForm, IOptionValue, IReportPrefill, IWorkflow, FieldDefinition, FindOption, PageCollection, PageDefinition, StringFieldModel, WarningForm } from "@forms/core";
+import { ValueListId } from "@forms/value-lists";
 
 import { CATALOG_IDENTITY } from "../module";
 import { DemoWarningMapper, IDemoWarningData } from "../mapping";
-import { demoWarningValueLists } from "../value-lists";
+import { demoWarningValueLists, DemoWarningValueListId } from "../value-lists";
 import { DemoWarningFormSchema } from "./demo-warning-schema";
 import { WarningPageModel } from "./warning-page/warning-page";
 
@@ -26,6 +27,36 @@ export class DemoWarningFormModel extends WarningForm<IDemoWarningData> implemen
     private schema: DemoWarningFormSchema = this.getSchema<DemoWarningFormSchema>();
 
     public readonly warningPage: PageDefinition<WarningPageModel> = this.schema.warningPage;
+
+    /** Returns the warning started from what a crash handed it: the person, their vehicle, and the crash's date, time and place as the stop's. A coded answer is looked up in the warning's own lists and left blank when they don't hold it. */
+    public async applyPrefill(prefill: IReportPrefill, findOption: FindOption): Promise<this> {
+        const { incident, person, vehicle } = prefill;
+        // the model is found under its make, since a model's name is unique only within one
+        const make = await this.findCode(findOption, ValueListId.vehicleMake, vehicle?.make);
+
+        const data: IDemoWarningData = {
+            personAddress: person.address,
+            personCity: person.city,
+            personDateOfBirth: this.readDate(person.dateOfBirth),
+            personFirstName: person.firstName,
+            personLastName: person.lastName,
+            personSex: await this.findCode(findOption, DemoWarningValueListId.sex, person.sex),
+            personState: await this.findCode(findOption, ValueListId.state, person.state),
+            personZipCode: person.zipCode,
+            // a date or time the warning can't read is left blank for the officer
+            stopDate: this.readDate(incident.date),
+            stopLocation: incident.location,
+            stopTime: incident.time && militaryTimePattern.test(incident.time) ? incident.time : undefined,
+            vehicleMake: make,
+            vehicleModel: make && await this.findCode(findOption, ValueListId.vehicleModel, vehicle?.model, make.value),
+            vehiclePlate: vehicle?.plate,
+            vehiclePlateState: await this.findCode(findOption, ValueListId.state, vehicle?.plateState),
+            vehicleYear: vehicle?.year
+        };
+
+        // the link back travels in the data, as a saved warning's does
+        return this.populate({ data: { ...data, name: this.name, source: prefill.source, status: this.status, type: this.type, version: this.version } });
+    }
 
     public async initialize(): Promise<this> {
         const form = await super.initialize();
@@ -77,5 +108,18 @@ export class DemoWarningFormModel extends WarningForm<IDemoWarningData> implemen
         const field = section.get<StringFieldModel>(definition).setValue(value).setIsEnabled(false);
 
         return this.set(this.warningPage, collection.replace(0, page.set(page.officerSection, section.set(definition, field))));
+    }
+
+    /** Finds a coded answer in one of the warning's lists; nothing for one not given or not held. */
+    private async findCode(findOption: FindOption, listId: string, option?: IOptionValue, parentValue?: string): Promise<IOptionValue | undefined> {
+        return option && (option.value || option.description) ? findOption(listId, option, parentValue) : undefined;
+    }
+
+    /** A date as the warning holds it, `YYYY-MM-DD`, read from either order a form writes; nothing for one it can't read. */
+    private readDate(value?: string): string | undefined {
+        const date = value ? parseFormDate(value) : undefined;
+
+        // parsed at UTC midnight, so read back in UTC, or the date moves back a day in US time zones
+        return date?.toISOString().slice(0, 10);
     }
 }
