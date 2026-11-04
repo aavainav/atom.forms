@@ -191,8 +191,8 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
             { id: "mv-and-pedestrian-collision", title: "Motor vehicle and pedestrian", description: "A collision between a vehicle and a pedestrian, with a page for each.", presets: ["mv-and-pedestrian"] }
         ],
         held: getCrashReport,
-        // a person on it can be cited on the S438
-        childForms: [{ name: "S438 Citation", version: "1.0" }]
+        // a person on it can be cited on the S438, or warned on SC 432
+        childForms: [{ name: "S438 Citation", version: "1.0" }, { name: "SC Form 432 - Public Contact / Warning", version: "1.0" }]
     }),
     defineForm<IS438Data>({
         identity: { name: "S438 Citation", version: "1.0" },

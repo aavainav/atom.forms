@@ -13,6 +13,13 @@ section's `agencyWarningNumber` (published as `warningNumber`) is a hidden field
 data manager's `assignNumber` as a new warning starts, and what `getReportNumber()` answers; `getReportNumberTerm()`
 calls it a "warning number". `setTicketNumber()` is a no-op.
 
+**It can be started from a crash's person** (`applyPrefill`, the TR-310's second child form in the sandbox): the
+person, their licence and vehicle, and the crash's county, date, time and coordinates as the stop's. Codes are looked
+up in its own lists by name, then code (race by its code, since the TR-310 types one), and left blank when not held;
+dates are written `mm/dd/yyyy` as S438 writes them, coordinates to five decimals, the middle initial from the middle
+name, and a date or time it can't read is left blank. The prefill names no route on its own, so the route, the reasons,
+the agency and the officer are left to the officer. The source links back.
+
 The **middle-sized** form package: one page, fixed (no repeating pages), a synchronous mapper, but with option
 fields and its own value lists. Reach for this one as the template for a single-page form with code lists.
 
