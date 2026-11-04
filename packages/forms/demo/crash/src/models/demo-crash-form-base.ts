@@ -2,12 +2,12 @@ import {
     crashWorkflow,
     formatIsoDate,
     formatMilitaryTime,
-    ICitationCandidate,
-    ICitationPrefill,
-    ICitationPrefillVehicle,
     ICrash,
     IForm,
     IPageLink,
+    IPrefillCandidate,
+    IReportPrefill,
+    IReportPrefillVehicle,
     IWorkflow,
     CrashForm,
     FieldDefinition,
@@ -67,44 +67,6 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
             .setCrashNumber()
             .addRuleCollection(this.schema.ruleCollection)
             .numberPages();
-    }
-
-    /** Every person page, named by number and name: the demo has drivers only, as its passengers are rows. */
-    public getCitationCandidates(): ReadonlyArray<ICitationCandidate> {
-        return this.getPersonPages().map(page => ({ formPageId: page.id!, pageId: page.getPersonHeaderSection().getPersonId().getValue(), title: this.describePerson(page) }));
-    }
-
-    /** The person, their unit's vehicle and the collision, with the report and the person it came from; none for a person the report does not hold. */
-    public getCitationPrefill(pageId: string): ICitationPrefill | undefined {
-        const page = this.getPersonPages().find(candidate => candidate.getPersonHeaderSection().getPersonId().getValue() === pageId);
-
-        if (!page || !this.id) {
-            return undefined;
-        }
-
-        const person = page.getPersonSection();
-        const collision = this.getCollisionPage().getCollisionSection();
-        const unit = this.getLinkedPages(this.schema.personUnitLink, page).find(linked => linked instanceof UnitPageModel);
-
-        return {
-            source: { identity: { name: this.name, version: this.version }, id: this.id, pageId, reportNumber: this.getReportNumber() },
-            person: {
-                address: this.text(person.getAddress()),
-                city: this.text(person.getCity()),
-                dateOfBirth: this.text(person.getDateOfBirth()),
-                firstName: this.text(person.getFirstName()),
-                lastName: this.text(person.getLastName()),
-                state: person.getState().getValue(),
-                zipCode: this.text(person.getZipCode())
-            },
-            vehicle: unit instanceof UnitPageModel ? this.getCitationVehicle(unit) : undefined,
-            incident: {
-                city: this.text(collision.getCity()),
-                date: this.text(collision.getDate()),
-                location: this.text(collision.getLocation()),
-                time: this.text(collision.getTime())
-            }
-        };
     }
 
     /** The common crash summary, as the MMUCC export reads it; the demo fills what it holds and leaves the rest blank. */
@@ -180,6 +142,44 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
         return this.getPersonPageCollection().getPages<PersonPageModel>();
     }
 
+    /** The person, their unit's vehicle and the collision, with the report and the person it came from; none for a person the report does not hold. */
+    public getPrefill(pageId: string): IReportPrefill | undefined {
+        const page = this.getPersonPages().find(candidate => candidate.getPersonHeaderSection().getPersonId().getValue() === pageId);
+
+        if (!page || !this.id) {
+            return undefined;
+        }
+
+        const person = page.getPersonSection();
+        const collision = this.getCollisionPage().getCollisionSection();
+        const unit = this.getLinkedPages(this.schema.personUnitLink, page).find(linked => linked instanceof UnitPageModel);
+
+        return {
+            source: { identity: { name: this.name, version: this.version }, id: this.id, pageId, reportNumber: this.getReportNumber() },
+            person: {
+                address: this.text(person.getAddress()),
+                city: this.text(person.getCity()),
+                dateOfBirth: this.text(person.getDateOfBirth()),
+                firstName: this.text(person.getFirstName()),
+                lastName: this.text(person.getLastName()),
+                state: person.getState().getValue(),
+                zipCode: this.text(person.getZipCode())
+            },
+            vehicle: unit instanceof UnitPageModel ? this.getPrefillVehicle(unit) : undefined,
+            incident: {
+                city: this.text(collision.getCity()),
+                date: this.text(collision.getDate()),
+                location: this.text(collision.getLocation()),
+                time: this.text(collision.getTime())
+            }
+        };
+    }
+
+    /** Every person page, named by number and name: the demo has drivers only, as its passengers are rows. */
+    public getPrefillCandidates(): ReadonlyArray<IPrefillCandidate> {
+        return this.getPersonPages().map(page => ({ formPageId: page.id!, pageId: page.getPersonHeaderSection().getPersonId().getValue(), title: this.describePerson(page) }));
+    }
+
     /** Retrieves the collection of unit pages, one per unit involved. */
     public getUnitPageCollection(): PageCollection {
         return this.get<PageCollection>(this.unitPage);
@@ -248,7 +248,7 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
     }
 
     /** The person's vehicle as this edition's vehicle section holds it. */
-    protected abstract getCitationVehicle(unit: UnitPageModel): ICitationPrefillVehicle;
+    protected abstract getPrefillVehicle(unit: UnitPageModel): IReportPrefillVehicle;
 
     /** Reads a number field as the single value it holds; no box on the report is a list, so a list is something written from outside, and its first value stands. */
     protected count(field: NumberFieldModel): number | null {

@@ -1,6 +1,6 @@
 import { SetURLSearchParams } from "react-router";
 import { importKey } from "@common/crypto";
-import { userPreferenceSchema, ICitationPrefill, IFormIdentity, IReportData, IReportReference, IUserPreferences, FormType, ReadOnlyFields } from "@forms/core";
+import { userPreferenceSchema, IFormIdentity, IReportData, IReportPrefill, IReportReference, IUserPreferences, FormType, ReadOnlyFields } from "@forms/core";
 import { IDemoCitationData } from "@forms/demo-citation";
 import { IDemoCrash202610Data } from "@forms/demo-crash";
 import { IGAUTCData } from "@forms/ga-utc";
@@ -41,20 +41,18 @@ interface IExampleForm<TData extends object> {
     readonly presets?: ReadonlyArray<IReportPreset<TData>>;
     /** What a new report can start from. The one flagged as the default replaces the form's own, so it is where a settled value is locked for every report. */
     readonly templates?: ReadonlyArray<IExampleTemplate<TData>>;
-    /** What the host works out afresh for every new report, and what of it is locked, laid under the template's own data -- a ticket number dealt from the sequence the host keeps. Typed against the form's own contract, like the presets. */
-    readonly assign?: (identity: Required<IFormIdentity>) => { readonly data: Partial<TData>; readonly readOnlyFields?: ReadOnlyFields<TData> };
     /** How the host writes the numbers it deals for this form, by the page each is for, each such page counting on its own; any other page takes a ticket number, the year and ten digits, from the form's one sequence. */
     readonly numberFormats?: Readonly<Record<string, NumberFormat>>;
     /** Tells the report this form holds for `?record=held`, as of the given time: its own id, where it stands, and the history and comments the people who worked on it left. */
     readonly held?: (now: number) => IHeldReport;
-    /** The citation form a person on this crash report is cited on; a form without one is not offered "Create citation". */
+    /** The citation form a person on this crash report is cited on; a form without one is not offered "Create report". */
     readonly citationForm?: Required<IFormIdentity>;
 }
 
 /** A citation the host created from a crash, held until it is opened, by the citation's id. */
 interface IStartedCitation {
     readonly id: string;
-    readonly prefill: ICitationPrefill;
+    readonly prefill: IReportPrefill;
 }
 
 /** What the host keeps beside a record, apart from the record itself. */
@@ -226,20 +224,11 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
                 data: { violationDescription: "Failure to stop at a stop sign", violationSectionNumber: "56-05-2110" }
             }
         ],
-        // deals the next ticket number, locked, onto both copies; the form keeps the one it is on
-        assign: identity => {
-            const ticketNumber = nextNumber(identity);
-
-            return {
-                data: { footerTicketNumber: ticketNumber, trialFooterTicketNumber: ticketNumber },
-                readOnlyFields: { footerTicketNumber: true, trialFooterTicketNumber: true }
-            };
-        },
         held: getCitationReport
     })
 ];
 
-/** Builds the data manager for one form from fixtures and sessionStorage, with `?record=`, `?template=` and `&reset=1` picking what it reads; `navigate` opens another report, without which a crash report offers no "Create citation". */
+/** Builds the data manager for one form from fixtures and sessionStorage, with `?record=`, `?template=` and `&reset=1` picking what it reads; `navigate` opens another report, without which a crash report offers no "Create report". */
 export function createExampleDataManager(identity: IFormIdentity, searchParams: URLSearchParams, setSearchParams: SetURLSearchParams, keepsHistory = false, navigate?: (path: string) => void): IReportViewerDataManager | undefined {
     const form = forms.find(entry => entry.identity.name === identity.name && entry.identity.version === identity.version);
 
@@ -345,7 +334,7 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
         assignNumber: async (identity, page) => nextNumber(identity, page.page, form.numberFormats?.[page.page]),
         // the prefill is kept beside the citation until it opens, and the link goes into the crash's own record
         ...(citationForm && navigate ? {
-            createCitation: async (prefill: ICitationPrefill): Promise<IReportReference> => {
+            createReport: async (prefill: IReportPrefill): Promise<IReportReference> => {
                 const citation: IReportReference = { id: crypto.randomUUID(), identity: citationForm, pageId: prefill.source.pageId };
                 const crash = getSavedData(form.identity);
 
@@ -501,7 +490,7 @@ function nextNumber(identity: IFormIdentity, page?: string, format?: NumberForma
     return (format ?? formatTicketNumber)(next);
 }
 
-/** Puts together what a new report starts with: what the host assigns it, and over that the presets the template names, in order, and then its own data on top. Nothing when there is neither, so the form starts as it makes itself. */
+/** Puts together what a new report starts with: the presets the template names, in order, and then its own data on top. Nothing without a template, so the form starts as it makes itself. */
 function resolveTemplate(form: IExampleForm<any>, id?: string): IReadDataResult | undefined {
     const template = id === undefined ? undefined : form.templates?.find(entry => entry.id === id);
 
@@ -509,16 +498,14 @@ function resolveTemplate(form: IExampleForm<any>, id?: string): IReadDataResult 
         throw new Error(`"${form.identity.name}" has no template called "${id}".`);
     }
 
-    const assigned = form.assign?.(form.identity);
-
-    if (!template && !assigned) {
+    if (!template) {
         return undefined;
     }
 
-    let data: Record<string, unknown> = { ...assigned?.data };
-    let readOnlyFields: ReadOnlyFields<any> = { ...assigned?.readOnlyFields };
+    let data: Record<string, unknown> = {};
+    let readOnlyFields: ReadOnlyFields<any> = {};
 
-    for (const presetId of template?.presets ?? []) {
+    for (const presetId of template.presets ?? []) {
         const preset = form.presets?.find(entry => entry.id === presetId);
 
         if (!preset) {
@@ -529,7 +516,7 @@ function resolveTemplate(form: IExampleForm<any>, id?: string): IReadDataResult 
         readOnlyFields = merge(readOnlyFields, preset.readOnlyFields ?? {});
     }
 
-    return { data: stamp(form, merge(data, template?.data ?? {})), readOnlyFields: merge(readOnlyFields, template?.readOnlyFields ?? {}) };
+    return { data: stamp(form, merge(data, template.data ?? {})), readOnlyFields: merge(readOnlyFields, template.readOnlyFields ?? {}) };
 }
 
 /** Keeps what the host holds beside the record for the given form, replacing what was kept. */

@@ -1,4 +1,4 @@
-import { citationWorkflow, formatMilitaryTime, formatUsDate, militaryTimePattern, parseFormDate, ICitationPrefill, ICitationPrefillPerson, IForm, IFormVariant, IOptionValue, IWorkflow, CitationForm, FieldDefinition, FindOption, PageCollection, PageDefinition, PageModel, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
+import { citationWorkflow, formatMilitaryTime, formatUsDate, militaryTimePattern, parseFormDate, IForm, IFormVariant, IOptionValue, IReportPrefill, IReportPrefillPerson, IWorkflow, CitationForm, FieldDefinition, FindOption, PageCollection, PageDefinition, PageModel, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
 import { ValueListId } from "@forms/value-lists";
 import { CATALOG_IDENTITY } from "../module";
 import { IS438Data, S438CitationType, S438Mapper } from "../mapping";
@@ -12,9 +12,13 @@ import { TrialPageModel } from "./trial-page/trial-page";
 export interface IS438Form extends IForm {
 }
 
+/** The S438 citation's page definitions. A citation is on the front or the trial pages, never both, and the notice page follows either. */
 export interface IS438FormModel extends IS438Form {
+    /** The court copy's page, one per charge. */
     readonly frontPage: PageDefinition<FrontPageModel>;
+    /** The trial copy's page, one per charge. */
     readonly trialPage: PageDefinition<TrialPageModel>;
+    /** The printed notice text, with no sections. */
     readonly noticePage: PageDefinition<NoticePageModel>;
 }
 
@@ -38,7 +42,7 @@ interface IS438PrefillValues {
     readonly make?: IOptionValue;
     readonly middleName?: string;
     /** Only an owner who is not the violator, as the ticket's owner boxes are for. */
-    readonly owner?: ICitationPrefillPerson;
+    readonly owner?: IReportPrefillPerson;
     readonly plate?: string;
     readonly plateState?: IOptionValue;
     readonly race?: IOptionValue;
@@ -89,7 +93,7 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
     }
 
     /** Returns the citation started from what a crash handed it, on the copy it is on: the person as the violator, their licence, vehicle and owner, and the crash's place, date and time as the first charge's. A coded answer is looked up in the ticket's own lists and left blank when they don't hold it. */
-    public async applyCitationPrefill(prefill: ICitationPrefill, findOption: FindOption): Promise<this> {
+    public async applyPrefill(prefill: IReportPrefill, findOption: FindOption): Promise<this> {
         const { incident, owner, person, vehicle } = prefill;
         const date = this.readDate(incident.date);
         const values: IS438PrefillValues = {
@@ -195,7 +199,7 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
         return this;
     }
 
-    /** Returns the form unchanged -- the citation cannot issue its own ticket number, so it arrives with the data a host loads, through the defaults for a new form, rather than being stamped here. */
+    /** Returns the form unchanged; the host deals each violation's ticket number as its page is added. */
     public setTicketNumber(): this {
         return this;
     }
@@ -222,8 +226,8 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
     }
 
     /** Whether two people are the same by name, so the owner is not written as the violator's own owner. */
-    private isSamePerson(one: ICitationPrefillPerson, other: ICitationPrefillPerson): boolean {
-        const name = (person: ICitationPrefillPerson): string => [person.firstName, person.lastName].map(part => part?.trim().toLowerCase() ?? "").join(" ");
+    private isSamePerson(one: IReportPrefillPerson, other: IReportPrefillPerson): boolean {
+        const name = (person: IReportPrefillPerson): string => [person.firstName, person.lastName].map(part => part?.trim().toLowerCase() ?? "").join(" ");
         return name(one) === name(other);
     }
 

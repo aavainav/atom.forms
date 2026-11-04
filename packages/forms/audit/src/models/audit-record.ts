@@ -32,8 +32,6 @@ export type SessionDiscardReason = "declined" | "expired" | "stale";
 
 /** Every kind of record and what it carries beyond `at` and `form`, including the kinds other packages report. Records name the fields touched, never what they held. */
 export interface IAuditRecordMap extends IControllerActivityMap, WithChangedFields<IFormActivityMap> {
-    /** A citation was created for one of a crash report's people. `page` is the lasting id of their page, never who they are. */
-    "citation-created": { readonly page: string };
     /** Edits settled. `fields` are data-contract paths, such as `violatorSex` or `additionalViolations[1].violationDescription`. */
     "fields-edited": { readonly fields: ReadonlyArray<string> };
     /** The form was closed: unmounted, put away with the page, or replaced by another. `isDirty` says whether it still held changes that were never saved. */
@@ -56,6 +54,8 @@ export interface IAuditRecordMap extends IControllerActivityMap, WithChangedFiel
     "print-ended": Record<never, never>;
     /** The form went into its print layout. `pageNames` is undefined when every page prints. */
     "print-started": { readonly layout: PrintLayout; readonly pageNames?: ReadonlyArray<string> };
+    /** Another report was created for one of this report's people, such as a citation for a crash's driver. `page` is the lasting id of their page, never who they are. */
+    "report-created": { readonly page: string };
     /** Report data was copied to the clipboard. `tab` is the id of the tab copied, such as `data` or `all`. */
     "report-data-copied": { readonly tab: string };
     /** Report data was shown. `tab` is the id of the tab that came into view, such as `data` or `audit`. */

@@ -17,6 +17,7 @@ const violation: Required<IS438ViolationData> = {
     violationSectionNumber: "56-5-2930",
     violationSpeed: 45,
     violationSpeedLimit: 35,
+    violationTicketNumber: "20260000001235",
     violationTimeOfViolation: "14:05"
 };
 
@@ -30,6 +31,7 @@ const trialViolation: Required<IS438TrialViolationData> = {
     trialViolationSectionNumber: "56-5-1900",
     trialViolationSpeed: 50,
     trialViolationSpeedLimit: 45,
+    trialViolationTicketNumber: "20260000005679",
     trialViolationTimeOfViolation: "15:10"
 };
 
@@ -49,7 +51,6 @@ const data: Required<IS438Data> = {
     courtStreetAddress: "1701 MAIN STREET",
     courtTimeOfTrial: "09:00",
     courtZipCode: "29201",
-    footerTicketNumber: "20260000001234",
     ownerCity: "CHARLESTON",
     ownerFirstName: "MARION",
     ownerLastName: "WHITFIELD",
@@ -102,7 +103,6 @@ const data: Required<IS438Data> = {
     trialCourtStreetAddress: "139 E MAIN STREET",
     trialCourtTimeOfTrial: "10:30",
     trialCourtZipCode: "29072",
-    trialFooterTicketNumber: "20260000005678",
     trialHeaderNotes: "Continued once at the defendant's request",
     trialHeaderVoid: true,
     trialOwnerCity: "GREENVILLE",
@@ -139,6 +139,7 @@ const data: Required<IS438Data> = {
     trialViolationSectionNumber: "56-5-1520",
     trialViolationSpeed: 65,
     trialViolationSpeedLimit: 55,
+    trialViolationTicketNumber: "20260000005678",
     trialViolationTimeOfViolation: "08:15",
     trialViolatorCity: "LEXINGTON",
     trialViolatorCommercialDriverLicenseNo: true,
@@ -187,6 +188,7 @@ const data: Required<IS438Data> = {
     violationSectionNumber: "56-5-1520",
     violationSpeed: 70,
     violationSpeedLimit: 55,
+    violationTicketNumber: "20260000001234",
     violationTimeOfViolation: "13:42",
     violatorCity: "COLUMBIA",
     violatorCommercialDriverLicenseNo: true,
@@ -285,9 +287,9 @@ describe("S438Mapper", () => {
             expect(extracted.violationTimeOfViolation).toBeTruthy();
         });
 
-        /** The ticket number is the host's to give, through the defaults for a new form, so a new form has none of its own. */
+        /** The ticket number is the host's to deal, so a new form has none of its own. */
         it("stamps no ticket number on a new form", () => {
-            expect(mapper.extract(form).footerTicketNumber).toBe("");
+            expect(mapper.extract(form).violationTicketNumber).toBe("");
         });
 
         /** An unanswered number field holds null, and extract reports that rather than omitting the key. */
@@ -378,6 +380,15 @@ describe("S438Mapper", () => {
 
             expect(extracted.violationDescription).toBe("SPEEDING 15 OVER");
             expect(extracted.additionalViolations?.[0].violationDescription).toBe("FAILURE TO YIELD");
+        });
+
+        /** Each violation is a ticket of its own, so its number is not shared with the others. */
+        it("keeps each violation's own ticket number", async () => {
+            const court = mapper.extract(await mapper.populate(form, { data: { violationTicketNumber: "T1", additionalViolations: [{ violationTicketNumber: "T2" }] } }));
+            const trial = mapper.extract(await mapper.populate(form, { data: { variant: "trial", trialViolationTicketNumber: "T3", additionalTrialViolations: [{ trialViolationTicketNumber: "T4" }] } }));
+
+            expect([court.violationTicketNumber, court.additionalViolations?.[0].violationTicketNumber]).toEqual(["T1", "T2"]);
+            expect([trial.trialViolationTicketNumber, trial.additionalTrialViolations?.[0].trialViolationTicketNumber]).toEqual(["T3", "T4"]);
         });
 
         /** A record naming fewer violations than the form holds must not silently discard a page. */

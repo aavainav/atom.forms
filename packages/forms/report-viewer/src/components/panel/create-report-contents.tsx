@@ -4,11 +4,10 @@ import {
     useActivePageId,
     useControllerManager,
     useForm,
-    ICitationPrefill,
-    ICitationPrefillPerson,
+    IReportPrefill,
+    IReportPrefillPerson,
     INavigationController,
     IOptionValue,
-    CrashForm,
     FButton,
     FListGroup,
     FListGroupDetail,
@@ -20,7 +19,7 @@ import {
 
 import { IReportViewerDataManager } from "../../services";
 
-interface ICitationContentsProps {
+interface ICreateReportContentsProps {
     /** Where the citation is created. */
     readonly dataManager: IReportViewerDataManager<any>;
     /** Closes the panel the contents are in. */
@@ -52,7 +51,7 @@ function join(parts: ReadonlyArray<string | undefined>, separator = " "): string
 }
 
 /** A person's lines: who they are, where they live, and their license. */
-function personRows(person?: ICitationPrefillPerson): Array<IPrefillRow> {
+function personRows(person?: IReportPrefillPerson): Array<IPrefillRow> {
     return [
         { label: "Name", value: join([person?.firstName, person?.middleName, person?.lastName]) },
         { label: "Date of birth", value: person?.dateOfBirth },
@@ -64,7 +63,7 @@ function personRows(person?: ICitationPrefillPerson): Array<IPrefillRow> {
 }
 
 /** What the citation will start with, grouped as the panel shows it. */
-function groupsOf(prefill: ICitationPrefill): ReadonlyArray<IPrefillGroup> {
+function groupsOf(prefill: IReportPrefill): ReadonlyArray<IPrefillGroup> {
     const { incident, owner, vehicle } = prefill;
 
     return [
@@ -88,13 +87,12 @@ function groupsOf(prefill: ICitationPrefill): ReadonlyArray<IPrefillGroup> {
     ];
 }
 
-/** What a citation written for one of the crash's people would start with, to review before the host creates it. Whoever mounts it supplies the off-canvas around it. */
-export function CitationContents({ dataManager, onClose, onError }: ICitationContentsProps): React.JSX.Element {
+/** What a report written for one of this report's people would start with, to review before the host creates it. Whoever mounts it supplies the off-canvas around it. */
+export function CreateReportContents({ dataManager, onClose, onError }: ICreateReportContentsProps): React.JSX.Element {
     const controllers = useControllerManager();
 
     const form = useForm<FormModel<any>>(controllers.getFormController());
-    const crash = form instanceof CrashForm ? form : undefined;
-    const candidates = crash?.getCitationCandidates() ?? [];
+    const candidates = form.getPrefillCandidates();
 
     // starts on the person whose page is showing, else the first
     const activePageId = useActivePageId(controllers.getController<INavigationController>(INavigationController));
@@ -103,23 +101,23 @@ export function CitationContents({ dataManager, onClose, onError }: ICitationCon
 
     // a person removed while the panel is open falls back to the first
     const person = candidates.find(candidate => candidate.pageId === chosen) ?? candidates[0];
-    const prefill = person && crash?.getCitationPrefill(person.pageId);
+    const prefill = person && form.getPrefill(person.pageId);
 
     // a report never saved has no id that lasts, so the citation would have nothing to link to
     const blocker = form.getIsNew() ? "Save the report first, so the citation can link to it." : undefined;
 
     const create = async (): Promise<void> => {
-        if (!prefill || !person || blocker || !dataManager.createCitation) {
+        if (!prefill || !person || blocker || !dataManager.createReport) {
             return;
         }
 
         setIsCreating(true);
 
         try {
-            const citation = await dataManager.createCitation(prefill);
+            const citation = await dataManager.createReport(prefill);
             // shown straight away; the host hands it back on the next read
             controllers.getFormController().update({ update: current => current.setLinkedReports([...current.linkedReports, citation]) });
-            controllers.getController<IAuditController>(IAuditController).recordCitationCreated(person.pageId);
+            controllers.getController<IAuditController>(IAuditController).recordReportCreated(person.pageId);
             onClose();
         } catch (error) {
             onError(error instanceof Error ? error.message : "The citation could not be created.");
@@ -129,12 +127,12 @@ export function CitationContents({ dataManager, onClose, onError }: ICitationCon
 
     return (
         <>
-            <FOffCanvas.Header borderVisibility="visible" onClose={onClose}><h5>Create citation</h5></FOffCanvas.Header>
+            <FOffCanvas.Header borderVisibility="visible" onClose={onClose}><h5>Create report</h5></FOffCanvas.Header>
             <FOffCanvas.Body>
                 <FListGroup>
                     <FListGroupHeading>Who for</FListGroupHeading>
                     {candidates.map(candidate => (
-                        <FListGroupItem key={candidate.pageId} id={`citation-person-${candidate.pageId}`} active={candidate.pageId === person?.pageId} onClick={() => setChosen(candidate.pageId)}>
+                        <FListGroupItem key={candidate.pageId} id={`create-report-person-${candidate.pageId}`} active={candidate.pageId === person?.pageId} onClick={() => setChosen(candidate.pageId)}>
                             {candidate.title}
                         </FListGroupItem>
                     ))}
@@ -153,8 +151,8 @@ export function CitationContents({ dataManager, onClose, onError }: ICitationCon
                 </FListGroup>
             </FOffCanvas.Body>
             <FOffCanvas.Footer borderVisibility="visible" contentAlignment="center" contentJustify="between">
-                <span id="citation-hint" className="small text-muted">{blocker}</span>
-                <FButton id="citation-create-button" variant="primary" type="button" disabled={!prefill || !!blocker || isCreating} text={isCreating ? "Creating..." : "Create citation"} onClick={create} />
+                <span id="create-report-hint" className="small text-muted">{blocker}</span>
+                <FButton id="create-report-confirm-button" variant="primary" type="button" disabled={!prefill || !!blocker || isCreating} text={isCreating ? "Creating..." : "Create report"} onClick={create} />
             </FOffCanvas.Footer>
         </>
     );

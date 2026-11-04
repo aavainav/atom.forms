@@ -1,6 +1,6 @@
 import React from "react";
 import { IAuditController, AuditRecord } from "@forms/audit";
-import { describeRole, useControllerManager, useControllerState, useForm, IMigrationController, IReportReference, IRulesController, CrashForm, FBadge, FButton, FListGroup, FListGroupDetail, FListGroupHeading, FListGroupItem, FOffCanvas, FormModel } from "@forms/core";
+import { describeRole, useControllerManager, useControllerState, useForm, IMigrationController, IReportReference, IRulesController, FBadge, FButton, FListGroup, FListGroupDetail, FListGroupHeading, FListGroupItem, FOffCanvas, FormModel } from "@forms/core";
 import { useReviewComments, IReviewController } from "@forms/review";
 
 import { formatWhen, statusVariants } from "../status-bar/report-status";
@@ -31,9 +31,8 @@ export function DetailsContents({ onClose, onShowHistory }: IDetailsContentsProp
     const comments = useReviewComments(review);
     const migration = controllers.getController<IMigrationController>(IMigrationController);
 
-    // the reports linked to this one: the one it was written from, and those written from it; a crash also says who each is for
-    const crash = form instanceof CrashForm ? form : undefined;
-    const candidates = crash?.getCitationCandidates() ?? [];
+    // the reports linked to this one: the one it was written from, and those written from it, with who each is for
+    const candidates = form.getPrefillCandidates();
 
     const by = (name?: string): string => name ? ` · ${name}` : "";
     const describePerson = (pageId?: string): string => candidates.find(candidate => candidate.pageId === pageId)?.title ?? "A person no longer on the report";
@@ -77,7 +76,7 @@ export function DetailsContents({ onClose, onShowHistory }: IDetailsContentsProp
                             {form.linkedReports.map(report => (
                                 <FListGroupDetail key={report.id} label="Written">
                                     {describeReport(report)}
-                                    {crash && <span className="f-details__note">{describePerson(report.pageId)}</span>}
+                                    {candidates.length > 0 && <span className="f-details__note">{describePerson(report.pageId)}</span>}
                                 </FListGroupDetail>
                             ))}
                         </>

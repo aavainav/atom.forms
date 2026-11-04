@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { IReportReference } from "../../src/mapping/data/citation-prefill";
+import { IReportReference, FindOption } from "../../src/mapping/data/report-prefill";
 import { IFormMapper } from "../../src/mapping/form-mapper";
 import { FieldModel, TValueType } from "../../src/models/field";
 import { PageCollection } from "../../src/models/page-collection";
@@ -470,6 +470,23 @@ describe("FormModel", () => {
             const populated = await (await mapped()).setSource(crash).populate({ data: form.extractData() });
 
             expect(populated.source).toEqual(crash);
+        });
+
+        it("only takes the link back from a prefill, until a form says how another report's person fills it", async () => {
+            const findOption = vi.fn<FindOption>(async () => undefined);
+
+            const applied = await form.applyPrefill({ incident: {}, person: { lastName: "Whitfield", state: { value: "SC", description: "" } }, source: crash }, findOption);
+
+            expect(applied.source).toEqual(crash);
+            expect(applied.extractData()).toEqual({ ...form.extractData(), source: crash });
+            expect(findOption).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("the reports it can start", () => {
+        it("offers nobody and no prefill, until a form says how", () => {
+            expect(form.getPrefillCandidates()).toEqual([]);
+            expect(form.getPrefill("person-1")).toBeUndefined();
         });
     });
 

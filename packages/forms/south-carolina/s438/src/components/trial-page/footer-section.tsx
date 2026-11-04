@@ -19,7 +19,14 @@ export default memo(function TrialFooterSection({ binding }: ITrialFooterSection
                     <FLabel fontSize="6"><span className="fw-bold">Electronic Copy - Trial</span></FLabel>
                     <FLabel fontSize="6"><span className="fw-bold">Officer / Driver's Record</span></FLabel>
                 </FBorder>
-                <FTextField field={section.getTicketNumber()} width={294} borderEdges={["top", "right", "bottom"]} onChange={(value) => binding.setValue(section.ticketNumber, value)} />
+                <FTextField
+                    field={section.getTicketNumber()}
+                    borderEdges={["top", "right", "bottom"]}
+                    // the host's number, which nobody may change
+                    disabled
+                    width={294}
+                    onChange={(value) => binding.setValue(section.ticketNumber, value)}
+                />
             </FFormStackPanel>
         </FSection>
     );

@@ -4,7 +4,6 @@ import { IAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogService, IResolvedFormCatalogItem } from "@forms/catalog";
 import {
     IActor,
-    ICitationPrefill,
     IController,
     IControllerManager,
     IControllerToken,
@@ -19,9 +18,9 @@ import {
     IPagePosition,
     IPopulateData,
     IReportData,
+    IReportPrefill,
     IReportReference,
     IUserPreferences,
-    CitationForm,
     ControllerSnapshots,
     FormArrival,
     FormModel,
@@ -64,8 +63,8 @@ export interface IReportViewerDataManager<TData extends object = IReportData> {
 
     /** The next number from the sequence the host keeps for the form, for a box it numbers, such as a charge's ticket number: a new report's first page, and each page the user adds. Never one dealt before, even one never saved. A number dealt to a report that is never saved (closed, refreshed untouched, or lost to a crash) isn't released; one that never appears in a saved report is the host's to void. Rejects when none can be had, leaving the box blank for a retry. Without it those boxes stay empty. */
     assignNumber?(identity: Required<IFormIdentity>, page: IPagePosition): Promise<string>;
-    /** Opens a new citation started from the prefill, as the host opens any report, and answers with the citation it created, its `pageId` the person's page from `prefill.source`, and adds it to the crash's saved record (`linkedReports`), since a crash closed to editing cannot save it; rejects with what went wrong. Without it "Create citation" is not offered. */
-    createCitation?(prefill: ICitationPrefill): Promise<IReportReference>;
+    /** Opens a new report started from the prefill, as the host opens any report, and answers with the report it created, its `pageId` the person's page from `prefill.source`, and adds it to this report's saved record (`linkedReports`), since a report closed to editing cannot save it; rejects with what went wrong. Without it "Create report" is not offered. */
+    createReport?(prefill: IReportPrefill): Promise<IReportReference>;
     /** Deletes a preset the user saved. Without it a personal preset cannot be deleted. */
     deletePreset?(id: string): Promise<void>;
     /** Reads the host's record in the form's own contract: `"open"` on first load, `"new"` (from `template`, if picked) for a blank form. */
@@ -132,7 +131,7 @@ export interface IReadDataResult<TData extends object = IReportData> extends IPo
     /** The audit history of the report, for the history to carry on from. Shown, never written back. */
     readonly audit?: ReadonlyArray<AuditRecord>;
     /** What a new citation starts with, from a crash's person; applied as it loads, and only to a citation never saved. */
-    readonly citationPrefill?: ICitationPrefill;
+    readonly citationPrefill?: IReportPrefill;
     /** The review comments made on the report. */
     readonly comments?: ReadonlyArray<IReviewComment>;
 }
@@ -467,9 +466,9 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
             form = this.workflowService.restoreWorkflow(form, result.status, result.workflow);
         }
 
-        // a citation started from a crash's person; over the template, so the crash's answers win
-        if (result?.citationPrefill && form instanceof CitationForm && form.getIsNew()) {
-            form = await form.applyCitationPrefill(result.citationPrefill, (listId, option, parentValue) => this.findOption(listId, option, parentValue));
+        // a report started from another's person; over the template, so the other report's answers win
+        if (result?.citationPrefill && form.getIsNew()) {
+            form = await form.applyPrefill(result.citationPrefill, (listId, option, parentValue) => this.findOption(listId, option, parentValue));
         }
 
         // never saved: any numbers it came with (a template, a fixture) aren't its own

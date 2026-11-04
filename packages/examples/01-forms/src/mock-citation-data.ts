@@ -48,6 +48,7 @@ export const mockCitations: Record<string, IS438Data> = {
         violationDescription: "Speeding, 15 mph over posted limit",
         violationScPoints: 4,
         violationSectionNumber: "56-05-1520",
+        violationTicketNumber: "20260000012345",
         violationTimeOfViolation: "1432",
 
         violationLocation: "Meeting Street at Calhoun Street",
@@ -59,9 +60,7 @@ export const mockCitations: Record<string, IS438Data> = {
         arrestingOfficerName: "A Vainavicz",
         arrestingOfficerRank: "SGT",
         arrestingOfficerBailDeposited: "150",
-        arrestingOfficerSccjaOfficerNumber: "0000-0000",
-
-        footerTicketNumber: "20260000012345"
+        arrestingOfficerSccjaOfficerNumber: "0000-0000"
     },
     minimal: {
         violatorCity: "Charleston",

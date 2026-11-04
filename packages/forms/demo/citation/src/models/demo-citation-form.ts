@@ -1,4 +1,4 @@
-import { citationWorkflow, formatIsoDate, formatMilitaryTime, militaryTimePattern, parseFormDate, ICitationPrefill, IForm, IOptionValue, IWorkflow, CitationForm, FieldDefinition, FindOption, PageCollection, PageDefinition, StringFieldModel } from "@forms/core";
+import { citationWorkflow, formatIsoDate, formatMilitaryTime, militaryTimePattern, parseFormDate, IForm, IOptionValue, IReportPrefill, IWorkflow, CitationForm, FieldDefinition, FindOption, PageCollection, PageDefinition, StringFieldModel } from "@forms/core";
 import { ValueListId } from "@forms/value-lists";
 
 import { CATALOG_IDENTITY } from "../module";
@@ -34,7 +34,7 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
     public readonly noticePage: PageDefinition<NoticePageModel> = this.schema.noticePage;
 
     /** Returns the citation started from what a crash handed it: the person as the violator, their vehicle, and the crash's date, time and place as the first charge's. A coded answer is looked up in the citation's own lists and left blank when they don't hold it. */
-    public async applyCitationPrefill(prefill: ICitationPrefill, findOption: FindOption): Promise<this> {
+    public async applyPrefill(prefill: IReportPrefill, findOption: FindOption): Promise<this> {
         const { incident, person, vehicle } = prefill;
         const date = this.readDate(incident.date);
         // the model is found under its make, since a model's name is unique only within one

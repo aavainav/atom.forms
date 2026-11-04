@@ -140,8 +140,8 @@ store the history and the comments in `sessionStorage` beside the record, so a r
 what is done to it is added to them. A host that can keep comments makes the review option appear on an editable form,
 which is how the officer reads and resolves a reviewer's comment. The other demos leave it off.
 
-**Create citation opens the citation in the same tab.** A crash's entry in the table names its `citationForm`, and the
-manager offers `createCitation` only when the route page hands it `navigate` (the demo pages don't). It deals the
+**Create report opens the citation in the same tab.** A crash's entry in the table names its `citationForm`, and the
+manager offers `createReport` only when the route page hands it `navigate` (the demo pages don't). It deals the
 citation an id, keeps the prefill beside the citation form under `:prefills`, adds the link to the crash's saved record
 (`linkedReports`), and goes to the citation's route with `?record=new&from=<id>` once the panel is done. That read
 answers the default template under the citation's id, with `citationPrefill`; New Form from there drops `from`, so a
@@ -169,13 +169,10 @@ is the host's business, so this file is the reference for how a host might, not 
   | SC 432 (`/sc/432?record=new&reset=1`) | Public contact, from the `columbia-pd` preset | agency name, agency city | agency name |
   | S438 (`/sc/s438?record=new&reset=1`) | Citation, from the `columbia-court` preset | court name, city, state | court name |
 
-- **A host can also deal a value to every new report**, through a form's `assign` in the table: what to work out afresh
-  each time, and what of it to lock, laid **under** the template's own data so a template can still set it. S438 uses it
-  for the ticket number, which the form stamps none of: the next in a sequence the host keeps in `sessionStorage`
-  (a reset of the record does not rewind it), and locked, since an officer cannot correct a number that was issued.
-  It is the pattern for any value that is the host's to give. The demo citation's ticket numbers come the newer way
-  instead, through the data manager's `assignNumber` from the same sequence -- one per charge, and again for each
-  charge added -- which S438 moves to next. TR-310's numbers come the same way: its crash report number once per
+- **A host deals the numbers a form leaves to it** through the data manager's `assignNumber`, from a sequence it keeps in
+  `sessionStorage` (a reset of the record does not rewind it). The demo citation's and S438's ticket numbers come this
+  way -- one per violation, and again for each violation added -- and the form draws them closed, since an officer
+  cannot correct a number that was issued. TR-310's numbers come the same way: its crash report number once per
   report, and each unit's FR-10 # as its unit page is created. A form's entry can name a format per page
   (`numberFormats`), and each page so named counts on its own: TR-310's collision page is the year's last two digits and
   five more (`2600001`), its unit pages `XX-` and six digits (`XX-000001`). Any other page takes the year and ten

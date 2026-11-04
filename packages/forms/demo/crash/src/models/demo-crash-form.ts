@@ -1,4 +1,4 @@
-import { ICitationPrefillVehicle } from "@forms/core";
+import { IReportPrefillVehicle } from "@forms/core";
 
 import { CATALOG_IDENTITY } from "../module";
 import { DemoCrashMapper, IDemoCrashData } from "../mapping";
@@ -11,7 +11,7 @@ export class DemoCrashFormModel extends DemoCrashFormBase<IDemoCrashData> {
     public readonly version: string = CATALOG_IDENTITY.version;
 
     /** The year, make, model, plate and plate state. */
-    protected getCitationVehicle(unit: UnitPageModel): ICitationPrefillVehicle {
+    protected getPrefillVehicle(unit: UnitPageModel): IReportPrefillVehicle {
         const vehicle = unit.getVehicleSection();
 
         return {

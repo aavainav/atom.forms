@@ -3,20 +3,20 @@ import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 import { ControllerManager, ControllerManagerContext } from "@forms/core";
 
-import { CreateCitationOption } from "../../src/components/options/create-citation-option";
+import { CreateReportOption } from "../../src/components/options/create-report-option";
 import { IPanelController } from "../../src/controllers/panel-controller";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeCrashForm } from "../fixtures/fake-form";
 
-describe("CreateCitationOption", () => {
+describe("CreateReportOption", () => {
     it("opens the citation panel, and closes it again", () => {
         const controllers = new ControllerManager();
         controllers.loadForm(fakeCrashForm());
-        const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(CreateCitationOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "Create citation" })));
-        const button = () => container.querySelector<HTMLButtonElement>("#create-citation-button")!;
+        const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(CreateReportOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "Create report" })));
+        const button = () => container.querySelector<HTMLButtonElement>("#create-report-button")!;
 
         act(() => button().click());
-        expect(controllers.getController<IPanelController>(IPanelController).open).toBe("citation");
+        expect(controllers.getController<IPanelController>(IPanelController).open).toBe("create-report");
 
         act(() => button().click());
         expect(controllers.getController<IPanelController>(IPanelController).open).toBeUndefined();

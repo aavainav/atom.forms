@@ -90,7 +90,7 @@ reloads.
 ```ts
 interface IReportViewerDataManager<TData extends object = IReportData> {
     assignNumber?(identity, page): Promise<string>;                         // the next number for a box the host numbers
-    createCitation?(prefill: ICitationPrefill): Promise<IReportReference>;   // opens a citation for one of a crash's people, answering with it
+    createReport?(prefill: IReportPrefill): Promise<IReportReference>;   // opens a report for one of this report's people, answering with it
     read(reason: ReadReason, template?: string): Promise<IReadDataResult<TData> | undefined>;   // one object in
     readTemplates?(): Promise<ReadonlyArray<IReportTemplate>>;               // what a new report can start from
     releaseNumber?(identity, number, page): Promise<void>;                  // a number whose page the user removed
@@ -104,7 +104,7 @@ interface IReportViewerDataManager<TData extends object = IReportData> {
 
 interface IReadDataResult<TData extends object = IReportData> extends IPopulateData<TData> {
     readonly audit?: ReadonlyArray<AuditRecord>;        // the report's audit history, shown and carried on from
-    readonly citationPrefill?: ICitationPrefill;        // what a new citation started from a crash's person starts with
+    readonly citationPrefill?: IReportPrefill;        // what a new report started from another's person starts with
     readonly comments?: ReadonlyArray<IReviewComment>;  // the review comments made on it    // and, from IPopulateData: data, readOnlyFields?, status?, workflow?
 }
 
@@ -163,18 +163,19 @@ type WriteError =                                       // each carries the mess
   `loadForm` calls `IWorkflowService.restoreWorkflow(form, result.status, result.workflow)` right after populating,
   so the lock the status carries (an issued citation's, a submitted crash report's) is applied again on load, and a
   status a form cannot have rejects the load. Without them the form keeps the status it was built with, `draft`.
-- **A crash report hands a citation to the host through `createCitation(prefill)`.** The "Create citation" option opens
-  the `citation` panel (`CitationContents`): the crash's people (`getCitationCandidates`), starting on the one whose
-  page is showing, and what the chosen one's citation would start with (`getCitationPrefill`), read-only and grouped as
-  Person, Vehicle, Owner and Incident. Its Create citation button hands the host the `ICitationPrefill` -- what is on
-  screen, saved or not since -- and the host opens the citation however it opens any report. It is held back, and says
-  why, until the crash has been saved once, since only a saved report's id lasts. Taken, the host answers with the citation it created (an `IReportReference`,
-  its `pageId` the person's page from `prefill.source`), which is added to the crash's `linkedReports` straight away,
-  the audit records `citation-created` with the person page's lasting id, and the panel closes; refused, the host's
-  reason is shown and the panel stays.
-- **The citation's own viewer starts it from the prefill.** The host opens the citation as a new report under the id
-  it answered with, and hands the prefill back with it in `read()` as `citationPrefill`. `loadForm` applies it to a
-  `CitationForm` never saved -- `applyCitationPrefill(prefill, findOption)` -- after the template is populated and
+- **A report hands another written for one of its people to the host through `createReport(prefill)`** -- today a
+  crash's citations. The "Create report" option opens the `create-report` panel (`CreateReportContents`): the report's
+  people (`FormModel.getPrefillCandidates`), starting on the one whose page is showing, and what the chosen one's report
+  would start with (`getPrefill`), read-only and grouped as Person, Vehicle, Owner and Incident. Its Create report
+  button hands the host the `IReportPrefill` -- what is on screen, saved or not since -- and the host opens the new
+  report however it opens any report. It is held back, and says why, until the report has been saved once, since only a
+  saved report's id lasts. Taken, the host answers with the report it created (an `IReportReference`, its `pageId` the
+  person's page from `prefill.source`), which is added to `linkedReports` straight away, the audit records
+  `report-created` with the person page's lasting id, and the panel closes; refused, the host's reason is shown and the
+  panel stays.
+- **The new report's own viewer starts it from the prefill.** The host opens it as a new report under the id it
+  answered with, and hands the prefill back with it in `read()` as `citationPrefill`. `loadForm` applies it to any form
+  never saved -- `FormModel.applyPrefill(prefill, findOption)` -- after the template is populated and
   before the numbers are dealt, so the crash's answers win over the template's and the citation still gets its number.
   `findOption` is the service's own over `IValueListService`: an answer is looked up by its name (`findByDescription`),
   since forms' lists don't share codes, then by its code (`findByValueOrDescription`), and left blank when the list
@@ -522,7 +523,7 @@ changes.
 | `validate` | draft | |
 | `review` | crash; author, reviewer | `canReview`, and then a reviewer always (to make the first comment) and an author only once there is a comment to read |
 | `violations` | citation; draft | `!!form.violationListId` |
-| `create-citation` | crash; author | a data manager with `createCitation`, and a `CrashForm` naming someone to cite (`getCitationCandidates()`); any status, since the citation is a report of its own |
+| `create-report` | crash; author | a data manager with `createReport`, and a form naming someone another report can be written for (`getPrefillCandidates()`); any status, since the new report is one of its own |
 | `presets` | author; draft | an `"editable"` form, and a data manager with `readPresets` |
 | `new-form` | author | |
 | `report-data` | `enabled: false` | `!!form.mapper` |
@@ -647,7 +648,7 @@ title once.
 ## The panel seam — where an off canvas goes
 
 `PanelManager` mounts the report viewer's **one** side panel at its root, beside `ModalManager` and `NotificationManager`:
-a single `FOffCanvas` on the end edge, the id of the panel open (`SidePanel`: `audit`, `citation`, `details`, `dictation`, `presets`, `review`, `validation` or `violations`), and
+a single `FOffCanvas` on the end edge, the id of the panel open (`SidePanel`: `audit`, `create-report`, `details`, `dictation`, `presets`, `review`, `validation` or `violations`), and
 only that panel's contents. Each package declares what its panel shows -- `PresetsContents` and `ValidationContents`
 here, `ReviewContents` in `@forms/review`, `ViolationsContents` in `@forms/violations` -- as the off-canvas's header,
 body and optional footer, closing through the `onClose` it is given. So:

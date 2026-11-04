@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
-import { withChanges, IActor, ICitationPrefill, IFormController, IFormMapper, ILayoutController, INavigationController, IOptionValue, IReportData, IReportReference, IWorkflowEntry, IWorkflowStamp, CitationForm, ControllerManager, FindOption, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
+import { withChanges, IActor, IFormController, IFormMapper, ILayoutController, INavigationController, IOptionValue, IReportData, IReportPrefill, IReportReference, IWorkflowEntry, IWorkflowStamp, CitationForm, ControllerManager, FindOption, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { ValueListService } from "@forms/value-lists";
 import { WorkflowService } from "@forms/workflow";
@@ -45,7 +45,7 @@ class FakeCitationFormModel extends CitationForm<IReportData> {
     public readonly sex?: IOptionValue;
     public readonly version: string = "1.0";
 
-    public async applyCitationPrefill(prefill: ICitationPrefill, findOption: FindOption): Promise<this> {
+    public async applyPrefill(prefill: IReportPrefill, findOption: FindOption): Promise<this> {
         const sex = prefill.person.sex && await findOption("fake:sex", prefill.person.sex);
         return withChanges(this.setSource(prefill.source), { sex });
     }
@@ -296,7 +296,7 @@ describe("ReportViewerService", () => {
             const source: IReportReference = { id: "crash-1", identity: { name: "Demo Crash Report", version: "2026-10" }, pageId: "person-a", reportNumber: "DCR-0001" };
 
             /** Dana, her sex as the crash wrote it. */
-            function prefill(sex: IOptionValue): ICitationPrefill {
+            function prefill(sex: IOptionValue): IReportPrefill {
                 return { incident: {}, person: { firstName: "DANA", sex }, source };
             }
 

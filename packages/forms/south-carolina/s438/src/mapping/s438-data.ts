@@ -23,6 +23,8 @@ export interface IS438ViolationData {
     readonly violationSpeed?: number | null;
     /** The legal speed limit, for a speeding violation. An unanswered limit is null. */
     readonly violationSpeedLimit?: number | null;
+    /** The ticket number the violation was issued under, dealt by the host. */
+    readonly violationTicketNumber?: string;
     /** The time of the violation. */
     readonly violationTimeOfViolation?: string;
 }
@@ -47,6 +49,8 @@ export interface IS438TrialViolationData {
     readonly trialViolationSpeed?: number | null;
     /** The legal speed limit, for a speeding violation. An unanswered limit is null. */
     readonly trialViolationSpeedLimit?: number | null;
+    /** The ticket number the violation was issued under, dealt by the host. */
+    readonly trialViolationTicketNumber?: string;
     /** The time of the violation. */
     readonly trialViolationTimeOfViolation?: string;
 }
@@ -83,8 +87,6 @@ export interface IS438Data {
     readonly courtTimeOfTrial?: string;
     /** The zip code of the trial court. */
     readonly courtZipCode?: string;
-    /** The ticket number the citation was issued under. */
-    readonly footerTicketNumber?: string;
     /** The city of the registered owner, when the owner is not the violator. */
     readonly ownerCity?: string;
     /** The first name of the registered owner, when the owner is not the violator. */
@@ -189,8 +191,6 @@ export interface IS438Data {
     readonly trialCourtTimeOfTrial?: string;
     /** The zip code of the trial court, as the trial copy records it. */
     readonly trialCourtZipCode?: string;
-    /** The ticket number, as the trial copy records it. */
-    readonly trialFooterTicketNumber?: string;
     /** Notes written on the trial copy. */
     readonly trialHeaderNotes?: string;
     /** Checked when the trial copy is void. */
@@ -263,6 +263,8 @@ export interface IS438Data {
     readonly trialViolationSpeed?: number | null;
     /** The legal speed limit, as the trial copy records it. */
     readonly trialViolationSpeedLimit?: number | null;
+    /** The first violation's ticket number, dealt by the host, as the trial copy records it. */
+    readonly trialViolationTicketNumber?: string;
     /** The time of the violation, as the trial copy records it. */
     readonly trialViolationTimeOfViolation?: string;
     /** The city of the violator, as the trial copy records it. */
@@ -359,6 +361,8 @@ export interface IS438Data {
     readonly violationSpeed?: number | null;
     /** The legal speed limit, for a speeding violation. An unanswered limit is null. */
     readonly violationSpeedLimit?: number | null;
+    /** The first violation's ticket number, dealt by the host. */
+    readonly violationTicketNumber?: string;
     /** The time of the violation. */
     readonly violationTimeOfViolation?: string;
     /** The city of the violator. */

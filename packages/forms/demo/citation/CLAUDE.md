@@ -17,7 +17,7 @@ It is deliberately small, but it carries every feature a citation family has onc
 | Rules of every common kind, incl. per page and across a shared and a per-page field | `models/demo-citation-rules.ts` |
 | Two print copies | `module.ts` (`violator`, `court`) |
 | `citationWorkflow` | `DemoCitationFormModel.workflow` |
-| Started from a crash's person (`ICitationPrefill`) | `DemoCitationFormModel.applyCitationPrefill`: the violator, vehicle and first charge's date, time and place, through `populate`; codes looked up by name then code and left blank when not held; the crash's date replaces the stamp and stays closed, one it can't read is cleared and opened, and an unreadable time is cleared; the source links back |
+| Started from a crash's person (`IReportPrefill`) | `DemoCitationFormModel.applyPrefill`: the violator, vehicle and first charge's date, time and place, through `populate`; codes looked up by name then code and left blank when not held; the crash's date replaces the stamp and stays closed, one it can't read is cleared and opened, and an unreadable time is cleared; the source links back |
 
 Layout: the citation page is 640px wide and about 588px inside, so each row has one box that fills the rest
 (`<div className="w-100"><FTextField height={44} ... /></div>`) and the others fixed; every row is `height={44}`.

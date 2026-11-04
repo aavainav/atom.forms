@@ -8,7 +8,7 @@ import { IViolationSelectorService } from "@forms/violations";
 
 import { ValidationContents } from "../validation";
 import { DictationContents } from "../dictation";
-import { CitationContents } from "./citation-contents";
+import { CreateReportContents } from "./create-report-contents";
 import { DetailsContents } from "./details-contents";
 import { IPanelController, SidePanel } from "../../controllers";
 import { IModalService, IPresetSelectorService, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../../services";
@@ -93,8 +93,8 @@ export default function PanelManager({ catalogItem, dataManager, onError, option
         switch (openPanel) {
             case "audit":
                 return <AuditContents onClose={close} />;
-            case "citation":
-                return dataManager && <CitationContents dataManager={dataManager} onClose={close} onError={onError} />;
+            case "create-report":
+                return dataManager && <CreateReportContents dataManager={dataManager} onClose={close} onError={onError} />;
             case "details":
                 return <DetailsContents onClose={close} onShowHistory={canOffer("audit") ? () => panel.show("audit") : undefined} />;
             case "dictation":

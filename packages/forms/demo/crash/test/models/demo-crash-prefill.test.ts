@@ -13,17 +13,17 @@ describe("DemoCrashFormModel's citation prefill", () => {
     it("offers every person page, named by number and name", async () => {
         const form = await savedReport();
 
-        expect(form.getCitationCandidates()).toEqual([{ formPageId: form.getPersonPages()[0].id, pageId: "person-a", title: "Person 1: DANA WHITFIELD" }]);
+        expect(form.getPrefillCandidates()).toEqual([{ formPageId: form.getPersonPages()[0].id, pageId: "person-a", title: "Person 1: DANA WHITFIELD" }]);
     });
 
     it("names a person not yet named by number alone", async () => {
         const form = await createForm();
 
-        expect(form.getCitationCandidates().map(candidate => candidate.title)).toEqual(["Person 1"]);
+        expect(form.getPrefillCandidates().map(candidate => candidate.title)).toEqual(["Person 1"]);
     });
 
     it("carries the person, their unit's vehicle and the collision, as the crash wrote them", async () => {
-        const prefill = (await savedReport()).getCitationPrefill("person-a");
+        const prefill = (await savedReport()).getPrefill("person-a");
 
         expect(prefill?.person).toEqual({
             address: "1 ELM ST",
@@ -47,7 +47,7 @@ describe("DemoCrashFormModel's citation prefill", () => {
     it("names the report and the person it came from", async () => {
         const form = await savedReport();
 
-        expect(form.getCitationPrefill("person-a")?.source).toEqual({
+        expect(form.getPrefill("person-a")?.source).toEqual({
             identity: { name: form.name, version: form.version },
             id: "crash-1",
             pageId: "person-a",
@@ -56,6 +56,6 @@ describe("DemoCrashFormModel's citation prefill", () => {
     });
 
     it("gives nothing for a person the report does not hold", async () => {
-        expect((await savedReport()).getCitationPrefill("person-z")).toBeUndefined();
+        expect((await savedReport()).getPrefill("person-z")).toBeUndefined();
     });
 });

@@ -52,7 +52,7 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
             : this.populateFrontPages(updated, data, readOnlyFields);
     }
 
-    /** Reads a court citation's front pages: the first in full, and the charge alone from each after it. */
+    /** Reads a court citation's front pages: the first in full, and the charge and its ticket number from each after it. */
     private extractFrontPages(pages: ReadonlyArray<FrontPageModel>, data: FormValues<IS438Data>): void {
         const page = pages[0];
 
@@ -66,11 +66,11 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
         this.extractFooter(page.getFooterSection(), data);
 
         if (pages.length > 1) {
-            data.additionalViolations = pages.slice(1).map(additional => this.extractAdditionalViolation(additional.getViolationSection()));
+            data.additionalViolations = pages.slice(1).map(additional => this.extractAdditionalViolation(additional));
         }
     }
 
-    /** Reads a trial citation's trial pages: the first in full, and the charge alone from each after it. */
+    /** Reads a trial citation's trial pages: the first in full, and the charge and its ticket number from each after it. */
     private extractTrialPages(pages: ReadonlyArray<TrialPageModel>, data: FormValues<IS438Data>): void {
         const page = pages[0];
 
@@ -86,11 +86,11 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
         this.extractTrialFooter(page.getFooterSection(), data);
 
         if (pages.length > 1) {
-            data.additionalTrialViolations = pages.slice(1).map(additional => this.extractAdditionalTrialViolation(additional.getViolationSection()));
+            data.additionalTrialViolations = pages.slice(1).map(additional => this.extractAdditionalTrialViolation(additional));
         }
     }
 
-    /** Applies the data to the front pages, adding one per further violation; the shared sections go onto the first page and are spread from it, and a page beyond the data keeps its charge. */
+    /** Applies the data to the front pages, adding one per further violation; the shared sections go onto the first page and are spread from it, and a page beyond the data keeps its charge and ticket number. */
     private async populateFrontPages(form: S438FormModel, data: IS438Data, readOnlyFields?: ReadOnlyFields<IS438Data>): Promise<S438FormModel> {
         const additional = data.additionalViolations ?? [];
         const paged = await form.ensurePageCount(form.frontPage, additional.length + 1);
@@ -105,13 +105,16 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
                         .set(page.courtSection, this.populateCourt(page.getCourtSection(), data, readOnlyFields))
                         .set(page.violationLocationSection, this.populateViolationLocation(page.getViolationLocationSection(), data, readOnlyFields))
                         .set(page.arrestingOfficerSection, this.populateArrestingOfficer(page.getArrestingOfficerSection(), data, readOnlyFields))
-                        .set(page.footerSection, this.populateFooter(page.getFooterSection(), data, readOnlyFields))
                     : page;
 
                 // the first violation is flat, the rest from the array
                 const violation = index === 0 ? data : additional[index - 1];
 
-                return violation ? shared.set(shared.violationSection, this.populateViolation(shared.getViolationSection(), violation)) : shared;
+                return violation
+                    ? shared
+                        .set(shared.violationSection, this.populateViolation(shared.getViolationSection(), violation))
+                        .set(shared.footerSection, this.populateFooter(shared.getFooterSection(), violation))
+                    : shared;
             })
             .spreadSharedSections(paged.frontPage);
     }
@@ -124,9 +127,14 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
         return paged
             .mapPages(paged.trialPage, (page: TrialPageModel, index) => {
                 if (index > 0) {
-                    // the violation differs page to page; a page beyond the array keeps its own
+                    // the violation and its ticket number differ page to page; a page beyond the array keeps its own
                     const violation = additional[index - 1];
-                    return violation ? page.set(page.violationSection, this.populateTrialViolation(page.getViolationSection(), violation)) : page;
+
+                    return violation
+                        ? page
+                            .set(page.violationSection, this.populateTrialViolation(page.getViolationSection(), violation))
+                            .set(page.footerSection, this.populateTrialFooter(page.getFooterSection(), violation))
+                        : page;
                 }
 
                 return page
@@ -138,7 +146,7 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
                     .set(page.violationLocationSection, this.populateTrialViolationLocation(page.getViolationLocationSection(), data, readOnlyFields))
                     .set(page.arrestingOfficerSection, this.populateTrialArrestingOfficer(page.getArrestingOfficerSection(), data, readOnlyFields))
                     .set(page.courtInformationSection, this.populateTrialCourtInformation(page.getCourtInformationSection(), data, readOnlyFields))
-                    .set(page.footerSection, this.populateTrialFooter(page.getFooterSection(), data, readOnlyFields))
+                    .set(page.footerSection, this.populateTrialFooter(page.getFooterSection(), data))
                     .set(page.violationSection, this.populateTrialViolation(page.getViolationSection(), data, readOnlyFields));
             })
             .spreadSharedSections(paged.trialPage);
@@ -277,11 +285,12 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
         this.read(data, "violationTimeOfViolation", section.getTimeOfViolation());
     }
 
-    /** Returns one further violation's values, as the record carried for each front page beyond the first. */
-    private extractAdditionalViolation(section: ViolationSectionModel): IS438ViolationData {
+    /** Returns one further violation's values and ticket number, as the record carried for each front page beyond the first. */
+    private extractAdditionalViolation(page: FrontPageModel): IS438ViolationData {
         const violation: FormValues<IS438ViolationData> = {};
 
-        this.extractViolation(section, violation);
+        this.extractViolation(page.getViolationSection(), violation);
+        this.extractFooter(page.getFooterSection(), violation);
 
         return violation;
     }
@@ -337,12 +346,13 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
         return this.write(updated, section.sccjaOfficerNumber, data, "arrestingOfficerSccjaOfficerNumber", readOnlyFields);
     }
 
-    private extractFooter(section: FooterSectionModel, data: FormValues<IS438Data>): void {
-        this.read(data, "footerTicketNumber", section.getTicketNumber());
+    private extractFooter(section: FooterSectionModel, data: FormValues<IS438ViolationData>): void {
+        this.read(data, "violationTicketNumber", section.getTicketNumber());
     }
 
-    private populateFooter(section: FooterSectionModel, data: IS438Data, readOnlyFields?: ReadOnlyFields<IS438Data>): FooterSectionModel {
-        return this.write(section, section.ticketNumber, data, "footerTicketNumber", readOnlyFields);
+    /** Takes the violation half of the contract, since each ticket number is its violation's. */
+    private populateFooter(section: FooterSectionModel, data: IS438ViolationData): FooterSectionModel {
+        return this.write(section, section.ticketNumber, data, "violationTicketNumber");
     }
 
     private extractTrialHeader(section: TrialHeaderSectionModel, data: FormValues<IS438Data>): void {
@@ -489,11 +499,12 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
         this.read(data, "trialViolationTimeOfViolation", section.getTimeOfViolation());
     }
 
-    /** Returns one further trial violation's values, as the record carried for each trial page beyond the first. */
-    private extractAdditionalTrialViolation(section: TrialViolationSectionModel): IS438TrialViolationData {
+    /** Returns one further trial violation's values and ticket number, as the record carried for each trial page beyond the first. */
+    private extractAdditionalTrialViolation(page: TrialPageModel): IS438TrialViolationData {
         const violation: FormValues<IS438TrialViolationData> = {};
 
-        this.extractTrialViolation(section, violation);
+        this.extractTrialViolation(page.getViolationSection(), violation);
+        this.extractTrialFooter(page.getFooterSection(), violation);
 
         return violation;
     }
@@ -620,11 +631,12 @@ export class S438Mapper extends FormMapper<S438FormModel, IS438Data> {
         return this.write(updated, section.vehicleSearched, data, "trialCourtInformationVehicleSearched", readOnlyFields);
     }
 
-    private extractTrialFooter(section: TrialFooterSectionModel, data: FormValues<IS438Data>): void {
-        this.read(data, "trialFooterTicketNumber", section.getTicketNumber());
+    private extractTrialFooter(section: TrialFooterSectionModel, data: FormValues<IS438TrialViolationData>): void {
+        this.read(data, "trialViolationTicketNumber", section.getTicketNumber());
     }
 
-    private populateTrialFooter(section: TrialFooterSectionModel, data: IS438Data, readOnlyFields?: ReadOnlyFields<IS438Data>): TrialFooterSectionModel {
-        return this.write(section, section.ticketNumber, data, "trialFooterTicketNumber", readOnlyFields);
+    /** Takes the violation half of the contract, since each ticket number is its violation's. */
+    private populateTrialFooter(section: TrialFooterSectionModel, data: IS438TrialViolationData): TrialFooterSectionModel {
+        return this.write(section, section.ticketNumber, data, "trialViolationTicketNumber");
     }
 }

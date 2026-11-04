@@ -62,7 +62,7 @@ describe("its citation prefill", () => {
     it("carries the vehicle's year, make, model and plate, and no plate state", async () => {
         const report = await new DemoCrashFormModel({ id: "crash-1", revision: 1 }).initialize().then(form => form.populate({ data: { ...form.extractData(), ...data } }));
 
-        expect(report.getCitationPrefill("person-a")?.vehicle).toEqual({
+        expect(report.getPrefill("person-a")?.vehicle).toEqual({
             make: { value: "FORD", description: "Ford" },
             model: { value: "F150", description: "F-150" },
             plate: "ABC 123",

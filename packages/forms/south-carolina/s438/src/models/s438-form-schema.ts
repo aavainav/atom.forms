@@ -296,7 +296,7 @@ export interface IS438FormSchema extends ISchema {
 export class S438FormSchema extends Schema implements IS438FormSchema {
     readonly formDefinition: FormDefinition<S438FormModel> = DefinitionFactory.form<S438FormModel>("s438-form", S438FormModel, this);
 
-    readonly frontPage: PageDefinition<FrontPageModel> = DefinitionFactory.page<FrontPageModel>("front-page", this.formDefinition, FrontPageModel, { isRepeating: true });
+    readonly frontPage: PageDefinition<FrontPageModel> = DefinitionFactory.page<FrontPageModel>("front-page", this.formDefinition, FrontPageModel, { isRepeating: true, title: "Violation" });
 
     readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.frontPage, HeaderSectionModel, { isShared: true });
 
@@ -395,13 +395,14 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         arrestingOfficerBondAmountRequested: { label: "Bond Amount Requested", ctor: StringFieldModel, dictationNames: ["bond"] }
     });
 
-    readonly footerSection: SectionDefinition<FooterSectionModel> = DefinitionFactory.section<FooterSectionModel>("footer-section", this.frontPage, FooterSectionModel, { isShared: true, title: "Ticket Number" });
+    // each violation is a ticket of its own, under a number the host deals
+    readonly footerSection: SectionDefinition<FooterSectionModel> = DefinitionFactory.section<FooterSectionModel>("footer-section", this.frontPage, FooterSectionModel, { title: "Ticket Number" });
     readonly footerFields = defineFields(this.footerSection, {
-        footerTicketNumber: { label: "Ticket Number", ctor: StringFieldModel }
+        footerTicketNumber: { label: "Ticket Number", ctor: StringFieldModel, numberedBy: "host" }
     });
 
     // the trial copy, written in place of the front pages: one page per charge, plus the disposition
-    readonly trialPage: PageDefinition<TrialPageModel> = DefinitionFactory.page<TrialPageModel>("trial-page", this.formDefinition, TrialPageModel, { isRepeating: true });
+    readonly trialPage: PageDefinition<TrialPageModel> = DefinitionFactory.page<TrialPageModel>("trial-page", this.formDefinition, TrialPageModel, { isRepeating: true, title: "Violation" });
 
     readonly trialHeaderSection: SectionDefinition<TrialHeaderSectionModel> = DefinitionFactory.section<TrialHeaderSectionModel>("trial-header-section", this.trialPage, TrialHeaderSectionModel, { isShared: true, title: "Notes" });
     readonly trialHeaderFields = defineFields(this.trialHeaderSection, {
@@ -541,9 +542,9 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
         trialCourtInformationArrestResultOfCollision: { label: "Arrest as Result of Collision", ctor: BooleanFieldModel }
     });
 
-    readonly trialFooterSection: SectionDefinition<TrialFooterSectionModel> = DefinitionFactory.section<TrialFooterSectionModel>("trial-footer-section", this.trialPage, TrialFooterSectionModel, { isShared: true, title: "Ticket Number" });
+    readonly trialFooterSection: SectionDefinition<TrialFooterSectionModel> = DefinitionFactory.section<TrialFooterSectionModel>("trial-footer-section", this.trialPage, TrialFooterSectionModel, { title: "Ticket Number" });
     readonly trialFooterFields = defineFields(this.trialFooterSection, {
-        trialFooterTicketNumber: { label: "Ticket #", ctor: StringFieldModel }
+        trialFooterTicketNumber: { label: "Ticket #", ctor: StringFieldModel, numberedBy: "host" }
     });
 
     // declared after the front and trial pages, so whichever of them the citation is on comes before it

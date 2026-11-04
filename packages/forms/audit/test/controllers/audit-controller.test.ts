@@ -818,10 +818,10 @@ describe("AuditController", () => {
             const { audit, manager, records } = watch({ name: "Dana" });
             edit(manager, { name: "Riley" });
 
-            audit.recordCitationCreated("person-a");
+            audit.recordReportCreated("person-a");
 
-            expect(kinds(records)).toEqual(["form-opened", "fields-edited", "citation-created"]);
-            expect(records[2]).toMatchObject({ kind: "citation-created", page: "person-a" });
+            expect(kinds(records)).toEqual(["form-opened", "fields-edited", "report-created"]);
+            expect(records[2]).toMatchObject({ kind: "report-created", page: "person-a" });
         });
     });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ICitationPrefill, IOptionValue, IReportReference, FindOption } from "@forms/core";
+import { IOptionValue, IReportPrefill, IReportReference, FindOption } from "@forms/core";
 
 import { FrontPageModel } from "../../src/models/front-page/front-page";
 import { S438FormModel } from "../../src/models/s438-form";
@@ -11,7 +11,7 @@ const source: IReportReference = { id: "crash-1", identity: { name: "SC TR-310 -
 const southCarolina: IOptionValue = { value: "SC", description: "SOUTH CAROLINA" };
 
 /** Dana, driving Pat's Toyota, as the TR-310 hands her over: race and licence class as typed codes, the county by another list's code. */
-const prefill: ICitationPrefill = {
+const prefill: IReportPrefill = {
     incident: { city: "COLUMBIA", county: { value: "79", description: "Richland" }, date: "2026-10-14", latitude: "34.0007123", location: "MAIN ST AT GERVAIS ST", longitude: "-81.0348145", time: "1532" },
     owner: { address: "40 OAK AVE", city: "CAYCE", firstName: "PAT", lastName: "WHITFIELD", state: southCarolina, zipCode: "29033-1234" },
     person: {
@@ -40,8 +40,8 @@ const findOption: FindOption = async (listId, option, parentValue) =>
     ?? (option.value ? await valueLists.findByValueOrDescription(listId, option.value, parentValue) : undefined);
 
 /** A new court citation, or the citation given, with the prefill applied. */
-async function apply(given: ICitationPrefill = prefill, form?: S438FormModel): Promise<S438FormModel> {
-    return (form ?? await createForm()).applyCitationPrefill(given, findOption);
+async function apply(given: IReportPrefill = prefill, form?: S438FormModel): Promise<S438FormModel> {
+    return (form ?? await createForm()).applyPrefill(given, findOption);
 }
 
 /** The court copy's date of violation box. */
@@ -49,7 +49,7 @@ function courtDate(form: S438FormModel) {
     return form.getFrontPageCollection().getFirstPage<FrontPageModel>().getViolationSection().getDateOfViolation();
 }
 
-describe("S438FormModel.applyCitationPrefill", () => {
+describe("S438FormModel.applyPrefill", () => {
     it("writes the person as the violator, codes looked up in the ticket's own lists", async () => {
         const data = (await apply()).extractData();
 

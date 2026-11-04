@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ICitationPrefill, IReportReference, FindOption } from "@forms/core";
+import { IReportPrefill, IReportReference, FindOption } from "@forms/core";
 
 import { DemoCitationFormModel } from "../../src/models/demo-citation-form";
 import { createForm } from "../fixtures/form";
@@ -8,7 +8,7 @@ import { createValueLists } from "../fixtures/service";
 const source: IReportReference = { id: "crash-1", identity: { name: "Demo Crash Report", version: "2026-10" }, pageId: "person-1", reportNumber: "2600001" };
 
 /** Dana, driving her Camry, as the demo crash hands her over: a state by another list's code, her sex by code alone. */
-const prefill: ICitationPrefill = {
+const prefill: IReportPrefill = {
     incident: { city: "Columbia", county: { value: "40", description: "Richland" }, date: "10/14/2026", location: "Main St at Gervais St", time: "1532" },
     person: {
         address: "12 Elm St",
@@ -33,11 +33,11 @@ const findOption: FindOption = async (listId, option, parentValue) =>
     ?? (option.value ? await valueLists.findByValueOrDescription(listId, option.value, parentValue) : undefined);
 
 /** A new demo citation with the prefill applied. */
-async function apply(given: ICitationPrefill = prefill, form?: DemoCitationFormModel): Promise<DemoCitationFormModel> {
-    return (form ?? await createForm()).applyCitationPrefill(given, findOption);
+async function apply(given: IReportPrefill = prefill, form?: DemoCitationFormModel): Promise<DemoCitationFormModel> {
+    return (form ?? await createForm()).applyPrefill(given, findOption);
 }
 
-describe("DemoCitationFormModel.applyCitationPrefill", () => {
+describe("DemoCitationFormModel.applyPrefill", () => {
     it("fills the violator from the person, as the crash wrote them", async () => {
         const violator = (await apply()).getCitationPages()[0].getViolatorSection();
 

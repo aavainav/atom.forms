@@ -1,12 +1,8 @@
 import { IForm, FormModel, FormType } from "./form";
 import { defineWorkflow, IWorkflow } from "./workflow";
-import { ICitationPrefill, FindOption } from "../mapping/data/citation-prefill";
 
 /** Defines the citation form. */
 export interface ICitationForm extends IForm {
-    /** Returns the citation started from what a crash handed it, linked back to the crash; its coded answers are looked up with `findOption`. */
-    applyCitationPrefill(prefill: ICitationPrefill, findOption: FindOption): Promise<this>;
-
     /** Returns a form with the date of violation set. */
     setDateOfViolation(): this;
     /** Returns a form with the date the citation was issued set. */
@@ -39,11 +35,6 @@ export const citationWorkflow: IWorkflow = defineWorkflow({
 /** Base class for a citation form; its setters return a new form. */
 export abstract class CitationForm<TData extends object> extends FormModel<TData> implements ICitationForm {
     readonly type: FormType = "citation";
-
-    /** Only the link back, until a citation says how a crash's person fills it. */
-    public async applyCitationPrefill(prefill: ICitationPrefill, _findOption: FindOption): Promise<this> {
-        return this.setSource(prefill.source);
-    }
 
     /** Starts the form stamped with the date and time of violation, and with the ticket number where the form issues its own. */
     public async initialize(): Promise<this> {

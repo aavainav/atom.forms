@@ -2,14 +2,14 @@ import {
     crashWorkflow,
     formatIsoDate,
     formatMilitaryTime,
-    ICitationCandidate,
-    ICitationPrefill,
-    ICitationPrefillPerson,
-    ICitationPrefillVehicle,
     ICrash,
     IForm,
     IOptionValue,
     IPageLink,
+    IPrefillCandidate,
+    IReportPrefill,
+    IReportPrefillPerson,
+    IReportPrefillVehicle,
     IWorkflow,
     CrashForm,
     FieldDefinition,
@@ -97,59 +97,6 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
             .numberPages();
     }
 
-    /** Every person page, by number and name, since anyone in a collision can be cited. */
-    public getCitationCandidates(): ReadonlyArray<ICitationCandidate> {
-        return this.getPersonPages().map(page => ({ formPageId: page.id!, pageId: page.getPersonHeaderSection().getPersonId().getValue(), title: this.describePerson(page) }));
-    }
-
-    /** The person, their licence, their unit's vehicle and owner when they drove it, and the collision. */
-    public getCitationPrefill(pageId: string): ICitationPrefill | undefined {
-        const page = this.getPersonPages().find(candidate => candidate.getPersonHeaderSection().getPersonId().getValue() === pageId);
-
-        if (!page || !this.id) {
-            return undefined;
-        }
-
-        const person = page.getPersonSection();
-        const license = page.getDriverLicenseSection();
-        const collisionPage = this.getCollisionPage();
-        const collision = collisionPage.getCollisionSection();
-        const coordinates = collisionPage.getCoordinatesSection();
-        const unit = this.getLinkedPages(this.schema.personUnitLink, page).find(linked => linked instanceof UnitPageModel);
-        // only a driver was in the unit's vehicle; a pedestrian's unit is themselves
-        const driven = page.getPersonHeaderSection().getPersonType().getValue().value === driver && unit instanceof UnitPageModel ? unit : undefined;
-
-        return {
-            source: { identity: { name: this.name, version: this.version }, id: this.id, pageId, reportNumber: this.getReportNumber() },
-            person: {
-                address: text(person.getAddress()),
-                city: text(person.getCity()),
-                dateOfBirth: text(person.getDateOfBirth()),
-                firstName: text(person.getFirstName()),
-                lastName: text(person.getLastName()),
-                licenseClass: this.toCode(text(license.getClass())),
-                licenseNumber: text(license.getNumber()),
-                licenseState: license.getState().getValue(),
-                middleName: text(person.getMiddleName()),
-                race: this.toCode(text(person.getRace())),
-                sex: person.getSex().getValue(),
-                state: person.getState().getValue(),
-                zipCode: text(person.getZipCode())
-            },
-            ...(driven ? { owner: this.getCitationOwner(driven), vehicle: this.getCitationVehicle(driven) } : {}),
-            incident: {
-                city: text(collision.getCityOrTown()),
-                county: collision.getCounty().getValue(),
-                date: text(collision.getDate()),
-                latitude: text(coordinates.getLatitude()),
-                // the road it happened on, at the base intersection, as the report locates it
-                location: [text(collisionPage.getRouteSection().getRouteName()), text(collisionPage.getBaseIntersectionSection().getRouteName())].filter(Boolean).join(" AT "),
-                longitude: text(coordinates.getLongitude()),
-                time: text(collision.getTime())
-            }
-        };
-    }
-
     /** Builds the common crash contract from the report. */
     public getCrashData(): ICrash {
         const page = this.getCollisionPage();
@@ -210,6 +157,59 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
     /** Retrieves the person pages of the report, one per person involved, in page order. */
     public getPersonPages(): Array<PersonPageModel> {
         return this.getPersonPageCollection().getPages<PersonPageModel>();
+    }
+
+    /** The person, their licence, their unit's vehicle and owner when they drove it, and the collision. */
+    public getPrefill(pageId: string): IReportPrefill | undefined {
+        const page = this.getPersonPages().find(candidate => candidate.getPersonHeaderSection().getPersonId().getValue() === pageId);
+
+        if (!page || !this.id) {
+            return undefined;
+        }
+
+        const person = page.getPersonSection();
+        const license = page.getDriverLicenseSection();
+        const collisionPage = this.getCollisionPage();
+        const collision = collisionPage.getCollisionSection();
+        const coordinates = collisionPage.getCoordinatesSection();
+        const unit = this.getLinkedPages(this.schema.personUnitLink, page).find(linked => linked instanceof UnitPageModel);
+        // only a driver was in the unit's vehicle; a pedestrian's unit is themselves
+        const driven = page.getPersonHeaderSection().getPersonType().getValue().value === driver && unit instanceof UnitPageModel ? unit : undefined;
+
+        return {
+            source: { identity: { name: this.name, version: this.version }, id: this.id, pageId, reportNumber: this.getReportNumber() },
+            person: {
+                address: text(person.getAddress()),
+                city: text(person.getCity()),
+                dateOfBirth: text(person.getDateOfBirth()),
+                firstName: text(person.getFirstName()),
+                lastName: text(person.getLastName()),
+                licenseClass: this.toCode(text(license.getClass())),
+                licenseNumber: text(license.getNumber()),
+                licenseState: license.getState().getValue(),
+                middleName: text(person.getMiddleName()),
+                race: this.toCode(text(person.getRace())),
+                sex: person.getSex().getValue(),
+                state: person.getState().getValue(),
+                zipCode: text(person.getZipCode())
+            },
+            ...(driven ? { owner: this.getPrefillOwner(driven), vehicle: this.getPrefillVehicle(driven) } : {}),
+            incident: {
+                city: text(collision.getCityOrTown()),
+                county: collision.getCounty().getValue(),
+                date: text(collision.getDate()),
+                latitude: text(coordinates.getLatitude()),
+                // the road it happened on, at the base intersection, as the report locates it
+                location: [text(collisionPage.getRouteSection().getRouteName()), text(collisionPage.getBaseIntersectionSection().getRouteName())].filter(Boolean).join(" AT "),
+                longitude: text(coordinates.getLongitude()),
+                time: text(collision.getTime())
+            }
+        };
+    }
+
+    /** Every person page, by number and name, since anyone in a collision can be cited. */
+    public getPrefillCandidates(): ReadonlyArray<IPrefillCandidate> {
+        return this.getPersonPages().map(page => ({ formPageId: page.id!, pageId: page.getPersonHeaderSection().getPersonId().getValue(), title: this.describePerson(page) }));
     }
 
     /** The report's number, from its collision header. */
@@ -311,7 +311,7 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
         return this.set(this.collisionPage, collection.replace(0, page.set(page.headerSection, this.setText(header, header.version, "1"))));
     }
 
-    /** How the citation panel names a person: their number, and their name once they have one. */
+    /** How the Create report panel names a person: their number, and their name once they have one. */
     private describePerson(page: PersonPageModel): string {
         const person = page.getPersonSection();
         const name = [text(person.getFirstName()), text(person.getLastName())].filter(Boolean).join(" ");
@@ -321,7 +321,7 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
     }
 
     /** The unit's owner, as a citation's owner boxes take them. */
-    private getCitationOwner(unit: UnitPageModel): ICitationPrefillPerson {
+    private getPrefillOwner(unit: UnitPageModel): IReportPrefillPerson {
         const owner = unit.getOwnerSection();
 
         return {
@@ -336,7 +336,7 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
     }
 
     /** The unit's vehicle, as a citation's vehicle boxes take it. */
-    private getCitationVehicle(unit: UnitPageModel): ICitationPrefillVehicle {
+    private getPrefillVehicle(unit: UnitPageModel): IReportPrefillVehicle {
         const vehicle = unit.getVehicleSection();
 
         return {

@@ -71,14 +71,14 @@ describe("TR310FormModel's citation prefill", () => {
         const form = await savedReport();
         const pages = form.getPersonPages();
 
-        expect(form.getCitationCandidates()).toEqual([
+        expect(form.getPrefillCandidates()).toEqual([
             { formPageId: pages[0].id, pageId: "person-a", title: "Person 1: DANA WHITFIELD" },
             { formPageId: pages[1].id, pageId: "person-b", title: "Person 2: RILEY OKAFOR" }
         ]);
     });
 
     it("carries the person and their licence, a code typed as text as a code", async () => {
-        const prefill = (await savedReport()).getCitationPrefill("person-a");
+        const prefill = (await savedReport()).getPrefill("person-a");
 
         expect(prefill?.person).toEqual({
             address: "12 ELM ST",
@@ -98,7 +98,7 @@ describe("TR310FormModel's citation prefill", () => {
     });
 
     it("carries a driver's unit's vehicle and owner", async () => {
-        const prefill = (await savedReport()).getCitationPrefill("person-a");
+        const prefill = (await savedReport()).getPrefill("person-a");
 
         expect(prefill?.vehicle).toEqual({
             make: { value: "TOYT", description: "TOYOTA" },
@@ -113,7 +113,7 @@ describe("TR310FormModel's citation prefill", () => {
 
     /** A pedestrian's unit is themselves, with no vehicle or owner. */
     it("carries no vehicle or owner for someone who wasn't driving", async () => {
-        const prefill = (await savedReport()).getCitationPrefill("person-b");
+        const prefill = (await savedReport()).getPrefill("person-b");
 
         expect(prefill?.person.firstName).toBe("RILEY");
         expect(prefill?.vehicle).toBeUndefined();
@@ -121,7 +121,7 @@ describe("TR310FormModel's citation prefill", () => {
     });
 
     it("carries the collision as the report wrote it, the road at its base intersection", async () => {
-        const prefill = (await savedReport()).getCitationPrefill("person-a");
+        const prefill = (await savedReport()).getPrefill("person-a");
 
         expect(prefill?.incident).toEqual({
             city: "COLUMBIA",
@@ -137,10 +137,10 @@ describe("TR310FormModel's citation prefill", () => {
     it("names the report and the person it came from", async () => {
         const form = await savedReport();
 
-        expect(form.getCitationPrefill("person-a")?.source).toEqual({ identity: { name: form.name, version: form.version }, id: "crash-1", pageId: "person-a", reportNumber: "2600001" });
+        expect(form.getPrefill("person-a")?.source).toEqual({ identity: { name: form.name, version: form.version }, id: "crash-1", pageId: "person-a", reportNumber: "2600001" });
     });
 
     it("gives nothing for a person the report does not hold", async () => {
-        expect((await savedReport()).getCitationPrefill("person-z")).toBeUndefined();
+        expect((await savedReport()).getPrefill("person-z")).toBeUndefined();
     });
 });

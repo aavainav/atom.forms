@@ -1,7 +1,7 @@
 import { createController, ISnapshotController, Controller, RegisterController } from "@forms/core";
 
 /** The side panels the report viewer offers; at most one is open. */
-export type SidePanel = "audit" | "citation" | "details" | "dictation" | "presets" | "review" | "validation" | "violations";
+export type SidePanel = "audit" | "create-report" | "details" | "dictation" | "presets" | "review" | "validation" | "violations";
 
 declare module "@forms/core" {
     interface IControllerSnapshotMap {

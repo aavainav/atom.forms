@@ -25,7 +25,7 @@ import { RuleIssueCollection } from "../validation/rule-issue-collection";
 import { IWorkflow, IWorkflowEntry } from "./workflow";
 
 import { IFormMapper, IPopulateData, ReadOnlyFields } from "../mapping/form-mapper";
-import { IReportReference } from "../mapping/data/citation-prefill";
+import { IPrefillCandidate, IReportPrefill, IReportReference, FindOption } from "../mapping/data/report-prefill";
 import { IReportData } from "../mapping/data/report-data";
 import { mergeReadOnlyFields } from "../mapping/merge-read-only-fields";
 import { withChanges } from "../utils/clone";
@@ -156,6 +156,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     addPage(page: PageModel, pageDefinition: PageDefinition): this;
     /** Adds a rule collection used to validate the form. */
     addRuleCollection(ruleCollection: RuleCollection): this;
+    /** Returns the report started from what another handed it for one of its people, linked back to it; its coded answers are looked up with `findOption`. */
+    applyPrefill(prefill: IReportPrefill, findOption: FindOption): Promise<this>;
     /** Returns the form with a number asked for every blank box the host numbers, page by page, as a new report needs; the first the host can't give ends it, keeping those it gave. */
     assignNumbers(assign: AssignNumber): Promise<this>;
     /** Returns a new form whose reference for `getIsDirty()` is its own data, or the data of the form given -- what a save wrote, so anything typed while it was under way still reads dirty. */
@@ -192,6 +194,10 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     getPages(): Array<PageModel>;
     /** Gets the pages belonging to the specified page definition, or an empty array when the form has none. */
     getPagesFor(pageDefinition: PageDefinition): Array<PageModel>;
+    /** What another report written for the person would start with; undefined for a person the report does not hold. A report never saved has one too, to review, but has nothing yet to link to, so it is not sent. */
+    getPrefill(pageId: string): IReportPrefill | undefined;
+    /** The people another report can be written for; none on a form that cannot start one. */
+    getPrefillCandidates(): ReadonlyArray<IPrefillCandidate>;
     /** Why the officer can't remove the page of a repeating set -- it is the first, or it or a paired partner is locked -- or undefined when they can. */
     getRemovePageBlocker(pageDefinition: PageDefinition, pageId: string): PageChangeBlocker | undefined;
     /** Gets the rule collection used to validate the form. */
@@ -317,6 +323,11 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     public addRuleCollection(ruleCollection: RuleCollection): this {
         // new rules, new hints
         return withChanges(this, { ruleCollection: this.ruleCollection.addRuleCollection(ruleCollection) }).planHints();
+    }
+
+    /** Only the link back, until a form says how another report's person fills it. */
+    public async applyPrefill(prefill: IReportPrefill, _findOption: FindOption): Promise<this> {
+        return this.setSource(prefill.source);
     }
 
     public async assignNumbers(assign: AssignNumber): Promise<this> {
@@ -550,6 +561,16 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         }
 
         return this.get<PageCollection>(pageDefinition).getPages<PageModel>();
+    }
+
+    /** None, until a form says how one of its people fills another report. */
+    public getPrefill(_pageId: string): IReportPrefill | undefined {
+        return undefined;
+    }
+
+    /** None, until a form says who on it another report can be written for. */
+    public getPrefillCandidates(): ReadonlyArray<IPrefillCandidate> {
+        return [];
     }
 
     public getRemovePageBlocker(pageDefinition: PageDefinition, pageId: string): PageChangeBlocker | undefined {

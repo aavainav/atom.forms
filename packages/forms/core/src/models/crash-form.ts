@@ -1,15 +1,10 @@
 import { IForm, FormModel, FormType } from "./form";
 import { defineWorkflow, IWorkflow } from "./workflow";
 
-import { ICitationCandidate, ICitationPrefill } from "../mapping/data/citation-prefill";
 import { ICrash } from "../mapping/data/crash";
 
 /** Defines the crash form. */
 export interface ICrashForm extends IForm {
-    /** The people a citation can be written for; none on a crash form that cannot write one. */
-    getCitationCandidates(): ReadonlyArray<ICitationCandidate>;
-    /** What a citation written for the person would start with; undefined for a person the report does not hold. A report never saved has one too, to review, but has nothing yet to link to, so it is not sent. */
-    getCitationPrefill(pageId: string): ICitationPrefill | undefined;
     /** Gets the mapped crash data. */
     getCrashData(): ICrash;
 
@@ -39,16 +34,6 @@ export const crashWorkflow: IWorkflow = defineWorkflow({
 /** Base class for a crash form; its setters return a new form. */
 export abstract class CrashForm<TData extends object> extends FormModel<TData> implements ICrashForm {
     readonly type: FormType = "crash";
-
-    /** None, until a crash form says who on it a citation can be written for. */
-    public getCitationCandidates(): ReadonlyArray<ICitationCandidate> {
-        return [];
-    }
-
-    /** None, until a crash form says how its people fill a citation. */
-    public getCitationPrefill(_pageId: string): ICitationPrefill | undefined {
-        return undefined;
-    }
 
     abstract getCrashData(): ICrash;
     abstract setCrashNumber(): this;

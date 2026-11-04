@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 import { IAuditController } from "@forms/audit";
-import { withChanges, ICitationCandidate, IMigrationController, IReportReference, ControllerManager, ControllerManagerContext, FormModel, IWorkflowEntry, RuleCollection } from "@forms/core";
+import { withChanges, IMigrationController, IPrefillCandidate, IReportReference, ControllerManager, ControllerManagerContext, FormModel, IWorkflowEntry, RuleCollection } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 
 import { DetailsContents } from "../../src/components/panel/details-contents";
@@ -90,7 +90,7 @@ describe("DetailsContents", () => {
     });
 
     describe("its linked reports", () => {
-        const candidates: ReadonlyArray<ICitationCandidate> = [{ formPageId: "page-1", pageId: "person-a", title: "Person 1: DANA WHITFIELD" }];
+        const candidates: ReadonlyArray<IPrefillCandidate> = [{ formPageId: "page-1", pageId: "person-a", title: "Person 1: DANA WHITFIELD" }];
         const crashReport: IReportReference = { id: "crash-1", identity: { name: "Demo Crash Report", version: "2026-10" }, pageId: "person-a", reportNumber: "DCR-0001" };
 
         /** The Written row's value. */
@@ -115,7 +115,7 @@ describe("DetailsContents", () => {
         });
 
         it("lists a crash report's citations, each with who it is for", () => {
-            const { container } = mount(fakeCrashForm({ getCitationCandidates: () => candidates, linkedReports: [written("Demo Citation", "citation-1", "person-a", "T-41")] }));
+            const { container } = mount(fakeCrashForm({ getPrefillCandidates: () => candidates, linkedReports: [written("Demo Citation", "citation-1", "person-a", "T-41")] }));
             const value = writtenValue(container);
 
             expect(value?.firstChild?.textContent).toBe("Demo Citation · T-41");
@@ -123,15 +123,15 @@ describe("DetailsContents", () => {
         });
 
         it("says when a citation has no number yet, or its person has left the report", () => {
-            const { container } = mount(fakeCrashForm({ getCitationCandidates: () => candidates, linkedReports: [written("Demo Citation", "citation-2", "person-z")] }));
+            const { container } = mount(fakeCrashForm({ getPrefillCandidates: () => candidates, linkedReports: [written("Demo Citation", "citation-2", "person-z")] }));
             const value = writtenValue(container);
 
             expect(value?.firstChild?.textContent).toBe("Demo Citation · not numbered yet");
             expect(value?.querySelector(".f-details__note")?.textContent).toBe("A person no longer on the report");
         });
 
-        /** Only a crash can name its people, so another form's links say no one. */
-        it("lists the reports written from any other form, without naming who", () => {
+        /** Only a form that names its people says who, so another form's links say no one. */
+        it("lists the reports written from a form naming no people, without naming who", () => {
             const { container } = mount(fakeForm({ linkedReports: [written("Demo Warning", "warning-1", "person-a", "W-7")] }));
             const value = writtenValue(container);
 

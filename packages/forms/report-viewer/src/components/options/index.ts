@@ -1,5 +1,5 @@
 export { AuditOption } from "./audit-option";
-export { CreateCitationOption } from "./create-citation-option";
+export { CreateReportOption } from "./create-report-option";
 export { DayNightModeOption } from "./day-night-mode-option";
 export { DetailsOption } from "./details-option";
 export { DictationOption } from "./dictation-option";

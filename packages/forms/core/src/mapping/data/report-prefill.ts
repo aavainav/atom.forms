@@ -13,8 +13,8 @@ export interface IReportReference {
     readonly reportNumber?: string;
 }
 
-/** A person a citation can be written for, as the "Create citation" panel lists them. */
-export interface ICitationCandidate {
+/** A person another report can be written for, as the "Create report" panel lists them. */
+export interface IPrefillCandidate {
     /** The page's id in the form as it stands, as the navigation names it; unlike `pageId`, it changes when the report is opened again. */
     readonly formPageId: string;
     /** The lasting id of the person's page. */
@@ -26,8 +26,8 @@ export interface ICitationCandidate {
 /** Finds an option in one of a form's lists from another form's coded answer: by its name first, since forms' lists don't share codes, then by its code. */
 export type FindOption = (listId: string, option: IOptionValue, parentValue?: string) => Promise<IOptionValue | undefined>;
 
-/** A person as a crash hands them to a citation. A coded answer travels as its code and its name; the rest as the crash wrote it. */
-export interface ICitationPrefillPerson {
+/** A person as one report hands them to another. A coded answer travels as its code and its name; the rest as the report wrote it. */
+export interface IReportPrefillPerson {
     readonly address?: string;
     readonly city?: string;
     readonly dateOfBirth?: string;
@@ -43,8 +43,8 @@ export interface ICitationPrefillPerson {
     readonly zipCode?: string;
 }
 
-/** The person's vehicle, as their unit on the crash holds it. */
-export interface ICitationPrefillVehicle {
+/** The person's vehicle, as the report holds it, such as their unit on a crash. */
+export interface IReportPrefillVehicle {
     readonly make?: IOptionValue;
     readonly model?: IOptionValue;
     readonly plate?: string;
@@ -53,8 +53,8 @@ export interface ICitationPrefillVehicle {
     readonly year?: number | null;
 }
 
-/** Where and when the crash happened. */
-export interface ICitationPrefillIncident {
+/** Where and when it happened, such as a crash or a stop. */
+export interface IReportPrefillIncident {
     readonly city?: string;
     readonly county?: IOptionValue;
     readonly date?: string;
@@ -64,13 +64,13 @@ export interface ICitationPrefillIncident {
     readonly time?: string;
 }
 
-/** What a crash hands a citation written for one of its people, and which crash and person it came from. */
-export interface ICitationPrefill {
-    readonly incident: ICitationPrefillIncident;
+/** What a report hands another written for one of its people, and which report and person it came from. */
+export interface IReportPrefill {
+    readonly incident: IReportPrefillIncident;
     /** The person's unit's owner, when the unit is a vehicle. */
-    readonly owner?: ICitationPrefillPerson;
-    readonly person: ICitationPrefillPerson;
+    readonly owner?: IReportPrefillPerson;
+    readonly person: IReportPrefillPerson;
     readonly source: IReportReference;
     /** The person's unit's vehicle; none for a pedestrian. */
-    readonly vehicle?: ICitationPrefillVehicle;
+    readonly vehicle?: IReportPrefillVehicle;
 }

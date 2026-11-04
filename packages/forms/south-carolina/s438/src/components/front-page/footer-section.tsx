@@ -33,7 +33,13 @@ export default memo(function FooterSection({ binding }: IFooterSectionProps): Re
                 <p className="text-uppercase m-0" style={smallTextStyle}>See important information on the reverse side of this ticket.</p>
             </FBorder>
             <FFormStackPanel direction="horizontal">
-                <FTextField field={section.getTicketNumber()} width={588} onChange={(value) => binding.setValue(section.ticketNumber, value)} />
+                <FTextField
+                    field={section.getTicketNumber()}
+                    // the host's number, which nobody may change
+                    disabled
+                    width={588}
+                    onChange={(value) => binding.setValue(section.ticketNumber, value)}
+                />
             </FFormStackPanel>
         </FSection>
     );

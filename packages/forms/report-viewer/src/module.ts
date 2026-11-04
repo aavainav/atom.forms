@@ -1,6 +1,6 @@
 import { lazy } from "react";
 import { AuditModule, IAuditDescriptionService } from "@forms/audit";
-import { CrashForm, IDictationController } from "@forms/core";
+import { IDictationController } from "@forms/core";
 import { FormCatalogModule } from "@forms/catalog";
 import { PrintingModule } from "@forms/printing";
 import { ValueListsModule } from "@forms/value-lists";
@@ -91,13 +91,13 @@ export class ReportViewerModule implements IModule {
         });
 
         options.registerOption({
-            id: "create-citation",
-            title: "Create citation",
+            id: "create-report",
+            title: "Create report",
             group: "entry",
-            Component: lazy(() => import("./components/options").then(module => ({ default: module.CreateCitationOption }))),
+            Component: lazy(() => import("./components/options").then(module => ({ default: module.CreateReportOption }))),
             rules: { formTypes: ["crash"], roles: ["author"] },
-            // a crash form that says who can be cited, and a host that can open the citation
-            canShow: ({ dataManager, form }) => !!dataManager?.createCitation && form instanceof CrashForm && form.getCitationCandidates().length > 0
+            // a form that says who another report can be written for, and a host that can create one
+            canShow: ({ dataManager, form }) => !!dataManager?.createReport && form.getPrefillCandidates().length > 0
         });
 
         options.registerOption({

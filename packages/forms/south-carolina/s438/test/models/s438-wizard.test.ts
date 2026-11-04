@@ -23,15 +23,20 @@ function listStep(step: WizardStep | undefined): IWizardListStep {
 }
 
 describe("the S438 in the wizard layout", () => {
-    /** Only the violation differs between charge pages, so the rest is walked once and the violations listed. */
+    /** Only the violation and its ticket number differ between charge pages, so the rest is walked once and the violations listed. */
     it("walks a court citation's shared sections once, lists its violations, and ends on the review", async () => {
         const court = steps(await createForm());
+        const violations = listStep(court[4]);
 
-        expect(court.map(step => step.title)).toEqual(["Violator", "Vehicle", "Owner", "Court", "Violation", "Violation Location", "Arresting Officer", "Ticket Number", "Review"]);
-        expect(listStep(court[4]).instances.map(instance => instance.title)).toEqual(["Violation 1"]);
+        expect(court.map(step => step.title)).toEqual(["Violator", "Vehicle", "Owner", "Court", "Violation", "Violation Location", "Arresting Officer", "Review"]);
+        expect(violations.instances.map(instance => instance.title)).toEqual(["Violation 1"]);
+        expect(violations.instances[0].steps.map(step => step.title)).toEqual(["Violation", "Ticket Number"]);
     });
 
     it("walks a trial citation's the same way, with its notes and court information", async () => {
-        expect(steps(await createTrialForm()).map(step => step.title)).toEqual(["Notes", "Violator", "Vehicle", "Owner", "Court", "Violation", "Violation Location", "Arresting Officer", "Court Information", "Ticket Number", "Review"]);
+        const trial = steps(await createTrialForm());
+
+        expect(trial.map(step => step.title)).toEqual(["Notes", "Violator", "Vehicle", "Owner", "Court", "Violation", "Violation Location", "Arresting Officer", "Court Information", "Review"]);
+        expect(listStep(trial[5]).instances[0].steps.map(step => step.title)).toEqual(["Violation", "Ticket Number"]);
     });
 });

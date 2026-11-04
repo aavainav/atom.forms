@@ -31,10 +31,18 @@ front, trial, notice, so whichever copy is present comes before the notice page.
 `trial-*` definitions, models, components and `trial*` data-contract fields. "Same as Original" is a checkbox only;
 it does not fill in the charge convicted of.
 
-**On both copies, every section but `violation` is `{ isShared: true }`.** The S438 prints one charge per ticket, so
-a stop producing three charges produces three pages, and the violator, vehicle, owner, court, location and officer
-boxes read the same on all of them — a write to any of those fans out to every page. Only the violation section
-differs. The violation *location* is shared: one stop happens in one place.
+**On both copies, every section but `violation` and `footer` is `{ isShared: true }`.** The S438 prints one charge per
+ticket, so a stop producing three charges produces three pages, and the violator, vehicle, owner, court, location and
+officer boxes read the same on all of them — a write to any of those fans out to every page. Only the violation section
+and the footer's ticket number differ. The violation *location* is shared: one stop happens in one place. Both pages are
+titled "Violation", which names the wizard's list of them ("Violation 1"), since two sections differ per page.
+
+**Each violation is a ticket with its own number, dealt by the host.** Both footers' ticket number boxes are
+`numberedBy: "host"` and drawn closed, so core asks the data manager's `assignNumber` for one per page -- on a new
+citation, and again for each violation added -- and tells `releaseNumber` of a removed one. In the data each is its
+violation's: `violationTicketNumber` (or `trialViolationTicketNumber`), flat for the first and in each
+`additionalViolations` (or `additionalTrialViolations`) entry for the rest. The schema keeps its `footerTicketNumber`
+and `trialFooterTicketNumber` names.
 
 8 dropzones: violator (person), owner (person), vehicle and violation on the front page, and the same four on the
 trial page. Both violation dropzones lock the boxes they fill, as a chosen violation's are.
@@ -104,7 +112,7 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
   - `setTimeOfViolation` stamps military `hhmm` (`formatMilitaryTime`, from `@forms/core`) and leaves it editable, matching the time rule. The base `initialize()` calls it, so a new form starts with it.
   - `setIssuedDate` / `setIssuedTime` return the form unchanged — the citation has no boxes for them distinct from
     the arrest date and time of violation.
-- **Started from a crash's person** (`ICitationPrefill`, from the TR-310): `applyCitationPrefill` reads the prefill into
+- **Started from a crash's person** (`IReportPrefill`, from the TR-310): `applyPrefill` reads the prefill into
   `IS438PrefillValues` once, then writes it under the keys of whichever copy the citation is on (`toCourtData` /
   `toTrialData`) through `populate`: the person as the violator with their licence, the vehicle, the owner, and the
   crash's place, date and time as the first charge's. Codes are looked up by name then code -- the states and make in
@@ -122,8 +130,7 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
   the host's to say, by loading the record `viewable`. `FDropzone` asks
   `binding.isSectionLocked` of every zone's section as well as the mode, so the violation zones close with the lock, and the same lock is applied again when
   an issued record is loaded. Georgia and Oklahoma keep the family's whole-form lock.
-- `setTicketNumber` returns the form unchanged -- the citation cannot issue its own number, so it arrives with the data
-  a host loads, through the defaults for a new form.
+- `setTicketNumber` returns the form unchanged -- the host deals each violation's ticket number as its page is added.
 - **Coded boxes, on both copies**: every state (the violator's, the license's, the plate's, the owner's and the court's)
   and the vehicle make draw from the national lists, showing the code; the violation county from `sc-s438:county`,
   showing the name; the license class, hair and eyes from `sc-s438:license-class`, `sc-s438:hair-color` and
@@ -135,9 +142,9 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
   `resolveVehicleDropzone` / `resolvePersonDropzone` turn them into the list's own option -- a state by its code, else
   its name -- or clear one the list doesn't know, and the pages await them before applying.
 - `IS438Data` says which copy it is on in `variant` (the default variant, a court citation, when omitted), and `populate` reshapes the form to it first; a record naming none, such as a host template,
-  keeps the copy the form was started as. It keeps the first charge in its **flat** `violation*` (or
-  `trialViolation*`) fields and carries the rest in `additionalViolations` (or `additionalTrialViolations`), so a
-  record written before a citation could hold more than one charge round trips unchanged. `extract` reads the shared sections from the first page only; `populate` adds its pages with
+  keeps the copy the form was started as. It keeps the first charge, with its ticket number, in its **flat** `violation*` (or
+  `trialViolation*`) fields and carries the rest in `additionalViolations` (or `additionalTrialViolations`), each with
+  its own ticket number. `extract` reads the shared sections from the first page only; `populate` adds its pages with
   `ensurePageCount`, writes the shared sections onto the first page and spreads them onto the rest
   (`spreadSharedSections`), since a page it creates goes through `createPage` rather than the form controller and so is
   not seeded for it. Pages beyond the end of `additionalViolations` are left alone, not removed.

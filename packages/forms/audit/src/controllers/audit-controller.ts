@@ -39,8 +39,6 @@ export interface IAuditController extends ISnapshotController<"audit"> {
     flush(): void;
     /** Loads the history the host holds for the report, ahead of the records raised since. */
     load(records: ReadonlyArray<AuditRecord>): void;
-    /** Records that a citation was created for a person on the report, by their page's lasting id. */
-    recordCitationCreated(page: string): void;
     /** Records that the form was closed, once for each form opened. Edits still pending are recorded first. */
     recordClosed(): void;
     /** Records that report data was copied, naming the tab. */
@@ -53,6 +51,8 @@ export interface IAuditController extends ISnapshotController<"audit"> {
     recordPresetSaved(preset: string, fields: ReadonlyArray<string>): void;
     /** Records each field a preset left alone, and why, one record for each. */
     recordPresetSkipped(preset: string, skipped: ReadonlyArray<IPresetSkip>): void;
+    /** Records that another report was created for a person on the report, by their page's lasting id. */
+    recordReportCreated(page: string): void;
     /** Records that the form was saved. */
     recordSaved(): void;
     /** Records that saving the form failed. */
@@ -142,11 +142,6 @@ export class AuditController extends Controller<IAuditControllerState> implement
         this.refresh({ loaded: records });
     }
 
-    public recordCitationCreated(page: string): void {
-        this.flush();
-        this.raise({ kind: "citation-created", page });
-    }
-
     public recordClosed(): void {
         this.flush();
 
@@ -186,6 +181,11 @@ export class AuditController extends Controller<IAuditControllerState> implement
         for (const { field, reason } of skipped) {
             this.raise({ kind: "preset-skipped", preset, field, reason });
         }
+    }
+
+    public recordReportCreated(page: string): void {
+        this.flush();
+        this.raise({ kind: "report-created", page });
     }
 
     public recordSaved(): void {
