@@ -28,58 +28,58 @@ export const AlcoholDrugsSection = memo(function AlcoholDrugsSection({ binding }
             </FBorder>
             <FFormStackPanel height={44} direction="horizontal">
                 <FSelectField
-                    format="valueOnly"
                     field={section.getSuspectedUse()}
+                    borderEdges={["top", "left"]}
+                    format="valueOnly"
                     label={section.getSuspectedUse().label}
                     load={loadSuspectedOptions}
                     width={130}
-                    borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.suspectedUse, value)}
                 />
                 <FSelectField
-                    format="valueOnly"
                     field={section.getAlcoholTestStatus()}
+                    borderEdges={["top", "left"]}
+                    format="valueOnly"
                     label={section.getAlcoholTestStatus().label}
                     load={loadTestStatusOptions}
                     width={140}
-                    borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.alcoholTestStatus, value)}
                 />
                 <FSelectField
-                    format="valueOnly"
                     field={section.getAlcoholTestType()}
+                    borderEdges={["top", "left"]}
+                    format="valueOnly"
                     label={section.getAlcoholTestType().label}
                     load={loadAlcoholTypeOptions}
                     width={130}
-                    borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.alcoholTestType, value)}
                 />
                 <FTextField field={section.getBloodAlcoholContent()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.bloodAlcoholContent, value)} />
                 <FSelectField
-                    format="valueOnly"
                     field={section.getDrugTestStatus()}
+                    borderEdges={["top", "left"]}
+                    format="valueOnly"
                     label={section.getDrugTestStatus().label}
                     load={loadTestStatusOptions}
                     width={130}
-                    borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.drugTestStatus, value)}
                 />
                 <FSelectField
-                    format="valueOnly"
                     field={section.getDrugTestType()}
+                    borderEdges={["top", "left"]}
+                    format="valueOnly"
                     label={section.getDrugTestType().label}
                     load={loadDrugTypeOptions}
                     width={120}
-                    borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.drugTestType, value)}
                 />
                 <FSelectField
-                    format="valueOnly"
                     field={section.getDrugTestResult()}
+                    borderEdges={["top", "left", "right"]}
+                    format="valueOnly"
                     label={section.getDrugTestResult().label}
                     load={loadDrugResultOptions}
                     width={130}
-                    borderEdges={["top", "left", "right"]}
                     onChange={(value) => binding.setValue(section.drugTestResult, value)}
                 />
             </FFormStackPanel>

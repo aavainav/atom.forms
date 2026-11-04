@@ -26,12 +26,13 @@ export const NonMotoristSection = memo(function NonMotoristSection({ binding }: 
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
                             field={section.getUnitType()}
+                            borderEdges={["top", "right"]}
                             format="valueOnly"
                             load={loadUnitTypeOptions}
+                            margin={{ end: 8, start: 8 }}
                             showLabel={false}
                             textAlignment="center"
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.unitType, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -58,12 +59,13 @@ export const NonMotoristSection = memo(function NonMotoristSection({ binding }: 
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
                             field={section.getDistraction()}
+                            borderEdges={["top", "right"]}
                             format="valueOnly"
                             load={loadDistractionOptions}
+                            margin={{ end: 8, start: 8 }}
                             showLabel={false}
                             textAlignment="center"
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.distraction, value)}
                         />
                         <FGrid type="fluid" gutters={false}>

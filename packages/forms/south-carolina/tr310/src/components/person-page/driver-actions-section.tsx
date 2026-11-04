@@ -27,9 +27,10 @@ export const DriverActionsSection = memo(function DriverActionsSection({ binding
                         <FSelectField
                             field={section.getDistraction()}
                             format="valueOnly"
-                            load={loadDistractionOptions}
-                            showLabel={false}
                             height={44}
+                            load={loadDistractionOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.distraction, value)}
@@ -59,39 +60,43 @@ export const DriverActionsSection = memo(function DriverActionsSection({ binding
                         <FLabel fontWeight="bold" textAlignment="center">Driver Actions at Time of Crash</FLabel>
                         <FFormStackPanel direction="horizontal">
                             <FSelectField
+                                field={section.getFirst()}
                                 format="valueOnly"
                                 height={44}
+                                load={loadActionOptions}
+                                margin={{ end: 8, start: 8 }}
                                 textAlignment="center"
                                 width={44}
-                                field={section.getFirst()}
-                                load={loadActionOptions}
                                 onChange={(value) => binding.setValue(section.first, value)}
                             />
                             <FSelectField
+                                field={section.getSecond()}
                                 format="valueOnly"
                                 height={44}
+                                load={loadActionOptions}
+                                margin={{ end: 8, start: 8 }}
                                 textAlignment="center"
                                 width={44}
-                                field={section.getSecond()}
-                                load={loadActionOptions}
                                 onChange={(value) => binding.setValue(section.second, value)}
                             />
                             <FSelectField
+                                field={section.getThird()}
                                 format="valueOnly"
                                 height={44}
+                                load={loadActionOptions}
+                                margin={{ end: 8, start: 8 }}
                                 textAlignment="center"
                                 width={44}
-                                field={section.getThird()}
-                                load={loadActionOptions}
                                 onChange={(value) => binding.setValue(section.third, value)}
                             />
                             <FSelectField
+                                field={section.getFourth()}
                                 format="valueOnly"
                                 height={44}
+                                load={loadActionOptions}
+                                margin={{ end: 8, start: 8 }}
                                 textAlignment="center"
                                 width={44}
-                                field={section.getFourth()}
-                                load={loadActionOptions}
                                 onChange={(value) => binding.setValue(section.fourth, value)}
                             />
                         </FFormStackPanel>

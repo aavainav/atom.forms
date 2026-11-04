@@ -77,4 +77,10 @@ describe("FCheckboxField", () => {
     it("says no hints while its field is closed", () => {
         expect(render({ field: field.setHints(["Required"]).setIsEnabled(false) })).not.toContain("f-field-checkbox__hint");
     });
+
+    it("puts its margin around the box and its label", () => {
+        const { container } = mount(createElement(FCheckboxField, { field, margin: { top: 4 }, onChange: () => {} }));
+
+        expect(container.querySelector<HTMLElement>(".f-field-checkbox")!.style.marginTop).toBe("4px");
+    });
 });

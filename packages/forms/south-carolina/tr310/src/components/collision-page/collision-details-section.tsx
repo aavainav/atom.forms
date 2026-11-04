@@ -22,33 +22,33 @@ export const CollisionDetailsSection = memo(function CollisionDetailsSection({ b
             <FFormStackPanel direction="vertical">
                 <FFormStackPanel height={62} direction="horizontal">
                     <FSelectField
-                        format="valueOnly"
                         field={section.getSecondaryCrash()}
+                        borderEdges={["top", "left"]}
+                        format="valueOnly"
                         label={section.getSecondaryCrash().label}
                         load={loadYesNoUnknownOptions}
                         textAlignment="center"
                         width={100}
-                        borderEdges={["top", "left"]}
                         onChange={(value) => binding.setValue(section.secondaryCrash, value)}
                     />
                     <FSelectField
-                        format="valueOnly"
                         field={section.getPrivatePropertyCollision()}
+                        borderEdges={["top", "left"]}
+                        format="valueOnly"
                         label={section.getPrivatePropertyCollision().label}
                         load={loadYesNoUnknownOptions}
                         textAlignment="center"
                         width={120}
-                        borderEdges={["top", "left"]}
                         onChange={(value) => binding.setValue(section.privatePropertyCollision, value)}
                     />
                     <FSelectField
-                        format="valueOnly"
                         field={section.getTotalDamageOverThreshold()}
+                        borderEdges={["top", "left"]}
+                        format="valueOnly"
                         label={section.getTotalDamageOverThreshold().label}
                         load={loadYesNoUnknownOptions}
                         textAlignment="center"
                         width={180}
-                        borderEdges={["top", "left"]}
                         onChange={(value) => binding.setValue(section.totalDamageOverThreshold, value)}
                     />
                 </FFormStackPanel>

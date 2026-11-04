@@ -27,12 +27,13 @@ export const UnitTypeSection = memo(function UnitTypeSection({ binding }: IUnitT
                 <FFormStackPanel direction="horizontal">
                     <FSelectField
                         field={section.getUnit()}
+                        borderEdges={["top", "right"]}
                         format="valueOnly"
                         load={loadUnitTypeOptions}
+                        margin={{ end: 8, start: 8 }}
                         showLabel={false}
                         textAlignment="center"
                         width={44}
-                        borderEdges={["top", "right"]}
                         onChange={(value) => binding.setValue(section.unit, value)}
                     />
                     <FGrid type="fluid" gutters={false}>
@@ -84,12 +85,13 @@ export const UnitTypeSection = memo(function UnitTypeSection({ binding }: IUnitT
                 <FFormStackPanel direction="horizontal">
                     <FSelectField
                         field={section.getEmergencyVehicleUse()}
+                        borderEdges={["top", "right"]}
                         format="valueOnly"
                         load={loadEmergencyOptions}
+                        margin={{ end: 8, start: 8 }}
                         showLabel={false}
                         textAlignment="center"
                         width={44}
-                        borderEdges={["top", "right"]}
                         onChange={(value) => binding.setValue(section.emergencyVehicleUse, value)}
                     />
                     <FGrid type="fluid" gutters={false}>
@@ -113,12 +115,13 @@ export const UnitTypeSection = memo(function UnitTypeSection({ binding }: IUnitT
                 <FFormStackPanel direction="horizontal">
                     <FSelectField
                         field={section.getSpecialFunction()}
+                        borderEdges={["top", "right"]}
                         format="valueOnly"
                         load={loadSpecialFunctionOptions}
+                        margin={{ end: 8, start: 8 }}
                         showLabel={false}
                         textAlignment="center"
                         width={44}
-                        borderEdges={["top", "right"]}
                         onChange={(value) => binding.setValue(section.specialFunction, value)}
                     />
                     <FGrid type="fluid" gutters={false}>

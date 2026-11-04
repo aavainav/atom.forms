@@ -35,9 +35,10 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                         <FSelectField
                             field={related}
                             format="valueOnly"
-                            load={loadYesNoUnknownOptions}
-                            showLabel={false}
                             height={44}
+                            load={loadYesNoUnknownOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.related, value)}
@@ -57,12 +58,13 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                     <FLabel textAlignment="center"><span className="fw-bold">Crash in Work Zone</span></FLabel>
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
-                            disabled={isNotWorkZoneRelated}
                             field={section.getCrashLocation()}
+                            disabled={isNotWorkZoneRelated}
                             format="valueOnly"
-                            load={loadCrashLocationOptions}
-                            showLabel={false}
                             height={44}
+                            load={loadCrashLocationOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.crashLocation, value)}
@@ -86,12 +88,13 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                     <FLabel textAlignment="center"><span className="fw-bold">Type of Work Zone</span></FLabel>
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
-                            disabled={isNotWorkZoneRelated}
                             field={section.getType()}
+                            disabled={isNotWorkZoneRelated}
                             format="valueOnly"
-                            load={loadTypeOptions}
-                            showLabel={false}
                             height={44}
+                            load={loadTypeOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.type, value)}
@@ -116,12 +119,13 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                     <FLabel textAlignment="center"><span className="fw-bold">Worker Present</span></FLabel>
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
-                            disabled={isNotWorkZoneRelated}
                             field={section.getWorkerPresent()}
+                            disabled={isNotWorkZoneRelated}
                             format="valueOnly"
-                            load={loadPresenceOptions}
-                            showLabel={false}
                             height={44}
+                            load={loadPresenceOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.workerPresent, value)}
@@ -142,12 +146,13 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                     <FLabel textAlignment="center"><span className="fw-bold">Law Enforcement in Work Zone</span></FLabel>
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
-                            disabled={isNotWorkZoneRelated}
                             field={section.getLawEnforcement()}
+                            disabled={isNotWorkZoneRelated}
                             format="valueOnly"
-                            load={loadPresenceOptions}
-                            showLabel={false}
                             height={44}
+                            load={loadPresenceOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.lawEnforcement, value)}

@@ -31,9 +31,10 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                         <FSelectField
                             field={section.getLight()}
                             format="valueOnly"
-                            load={loadLightOptions}
-                            showLabel={false}
                             height={44}
+                            load={loadLightOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.light, value)}
@@ -60,23 +61,25 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                     <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">Weather Condition 1 &amp; 2 (up to 2)</span></FLabel>
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
+                            field={section.getWeatherFirst()}
                             format="valueOnly"
-                            showLabel={false}
                             height={44}
+                            load={loadWeatherOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
-                            field={section.getWeatherFirst()}
-                            load={loadWeatherOptions}
                             onChange={(value) => binding.setValue(section.weatherFirst, value)}
                         />
                         <FSelectField
+                            field={section.getWeatherSecond()}
                             format="valueOnly"
-                            showLabel={false}
                             height={44}
+                            load={loadWeatherOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
-                            field={section.getWeatherSecond()}
-                            load={loadWeatherOptions}
                             onChange={(value) => binding.setValue(section.weatherSecond, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -108,9 +111,10 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                         <FSelectField
                             field={section.getRoadSurface()}
                             format="valueOnly"
-                            load={loadRoadSurfaceOptions}
-                            showLabel={false}
                             height={44}
+                            load={loadRoadSurfaceOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.roadSurface, value)}
@@ -142,9 +146,10 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                         <FSelectField
                             field={section.getMannerOfCollision()}
                             format="valueOnly"
-                            load={loadMannerOptions}
-                            showLabel={false}
                             height={44}
+                            load={loadMannerOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.mannerOfCollision, value)}

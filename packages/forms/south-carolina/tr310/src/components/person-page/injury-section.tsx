@@ -29,12 +29,13 @@ export const InjurySection = memo(function InjurySection({ binding }: IInjurySec
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
                             field={section.getStatus()}
+                            borderEdges={["top", "right"]}
                             format="valueOnly"
                             load={loadInjuryOptions}
+                            margin={{ end: 8, start: 8 }}
                             showLabel={false}
                             textAlignment="center"
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.status, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -54,23 +55,25 @@ export const InjurySection = memo(function InjurySection({ binding }: IInjurySec
                     <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">Contributing Actions / Circumstances</span></FLabel>
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
-                            format="valueOnly"
-                            textAlignment="center"
-                            width={44}
                             field={section.getContributingActionFirst()}
+                            borderEdges={["top", "right"]}
+                            format="valueOnly"
                             label="1st"
                             load={loadContributingOptions}
-                            borderEdges={["top", "right"]}
+                            margin={{ end: 8, start: 8 }}
+                            textAlignment="center"
+                            width={44}
                             onChange={(value) => binding.setValue(section.contributingActionFirst, value)}
                         />
                         <FSelectField
-                            format="valueOnly"
-                            textAlignment="center"
-                            width={44}
                             field={section.getContributingActionSecond()}
+                            borderEdges={["top", "right"]}
+                            format="valueOnly"
                             label="2nd"
                             load={loadContributingOptions}
-                            borderEdges={["top", "right"]}
+                            margin={{ end: 8, start: 8 }}
+                            textAlignment="center"
+                            width={44}
                             onChange={(value) => binding.setValue(section.contributingActionSecond, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -104,12 +107,13 @@ export const InjurySection = memo(function InjurySection({ binding }: IInjurySec
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
                             field={section.getActionPriorToImpact()}
+                            borderEdges={["top", "right"]}
                             format="valueOnly"
                             load={loadActionOptions}
+                            margin={{ end: 8, start: 8 }}
                             showLabel={false}
                             textAlignment="center"
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.actionPriorToImpact, value)}
                         />
                         <FGrid type="fluid" gutters={false}>

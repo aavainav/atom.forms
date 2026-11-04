@@ -53,13 +53,13 @@ export const SafetyEquipmentSection = memo(function SafetyEquipmentSection({ bin
                     <FFormStackPanel key={index} height={44} direction="horizontal">
                         {row.map(({ field, definition }) => (
                             <FSelectField
-                                format="valueOnly"
                                 key={field.id}
                                 field={field}
+                                borderEdges={["top", "left"]}
+                                format="valueOnly"
                                 label={field.label}
                                 load={load}
                                 width={320}
-                                borderEdges={["top", "left"]}
                                 onChange={(value) => binding.setValue(definition, value)}
                             />
                         ))}

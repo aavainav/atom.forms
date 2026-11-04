@@ -44,9 +44,9 @@ export const PersonHeaderSection = memo(function PersonHeaderSection({ binding }
                             <FSelectField
                                 field={section.getPersonType()}
                                 format="valueOnly"
+                                height={40}
                                 load={loadPersonTypeOptions}
                                 showLabel={false}
-                                height={40}
                                 width={40}
                                 onChange={(value) => binding.setValue(section.personType, value)}
                             />

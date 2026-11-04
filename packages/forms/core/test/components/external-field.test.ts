@@ -9,6 +9,7 @@ import { ControllerManager } from "../../src/controllers/controller-manager";
 import { IExternalEditorController, IExternalEditorInfo, OpenExternalEditor } from "../../src/controllers/external-editor-controller";
 import { ExternalFieldModel } from "../../src/models/external-field";
 import { IExternalContent } from "../../src/models/field";
+import { IFMargin } from "../../src/utils/spacing";
 import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 
 const easyStreetDraw: IExternalEditorInfo = { kind: "diagram", title: "Easy Street Draw", vendor: "easy-street-draw" };
@@ -23,6 +24,7 @@ interface IMountOptions {
     readonly issueSeverity?: RuleIssueSeverity;
     readonly labelFontWeight?: FControlLabelFontWeight;
     readonly labelTextColor?: FControlLabelTextColor;
+    readonly margin?: IFMargin;
     readonly open?: OpenExternalEditor;
 }
 
@@ -41,7 +43,7 @@ function mount(options: IMountOptions = {}) {
     }
 
     const onChange = vi.fn();
-    const { container } = mountElement(createElement(FExternalField, { controller, field, kind: "diagram", emptyText: "No diagram. Click to draw.", labelFontWeight: options.labelFontWeight, labelTextColor: options.labelTextColor, onChange }));
+    const { container } = mountElement(createElement(FExternalField, { controller, field, kind: "diagram", emptyText: "No diagram. Click to draw.", labelFontWeight: options.labelFontWeight, labelTextColor: options.labelTextColor, margin: options.margin, onChange }));
 
     return { container, controller, onChange, button: () => container.querySelector("button") };
 }
@@ -136,5 +138,9 @@ describe("FExternalField", () => {
 
     it("says no hints while its field is closed", () => {
         expect(mount({ hints: ["Required"], isEnabled: false }).container.querySelector(".f-field-control__hint")).toBeNull();
+    });
+
+    it("puts its margin around the box, outside its border", () => {
+        expect(mount({ margin: { top: 4 } }).container.querySelector<HTMLElement>(".f-field-control")!.style.marginTop).toBe("4px");
     });
 });

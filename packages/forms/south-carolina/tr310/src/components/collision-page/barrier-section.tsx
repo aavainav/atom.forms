@@ -27,9 +27,10 @@ export const BarrierSection = memo(function BarrierSection({ binding }: IBarrier
                         <FSelectField
                             field={section.getType()}
                             format="valueOnly"
-                            load={loadBarrierOptions}
-                            showLabel={false}
                             height={44}
+                            load={loadBarrierOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.type, value)}
@@ -56,9 +57,10 @@ export const BarrierSection = memo(function BarrierSection({ binding }: IBarrier
                         <FSelectField
                             field={section.getIntersectionType()}
                             format="valueOnly"
-                            load={loadIntersectionOptions}
-                            showLabel={false}
                             height={44}
+                            load={loadIntersectionOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.intersectionType, value)}

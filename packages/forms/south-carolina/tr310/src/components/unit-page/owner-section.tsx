@@ -29,7 +29,7 @@ export const OwnerSection = memo(function OwnerSection({ binding }: IOwnerSectio
                 <FTextField field={section.getCity()} width={150} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.city, value)} />
             </FFormStackPanel>
             <FFormStackPanel height={44} direction="horizontal">
-                <FSelectField field={state} format="valueOnly" load={loadStateOptions} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.state, value)} />
+                <FSelectField field={state} borderEdges={["top", "left"]} format="valueOnly" load={loadStateOptions} width={80} onChange={(value) => binding.setValue(section.state, value)} />
                 <FTextField field={section.getZipCode()} width={100} maxlength={10} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.zipCode, value)} />
                 <FTextField field={section.getDriverLicenseNumber()} width={260} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.driverLicenseNumber, value)} />
             </FFormStackPanel>

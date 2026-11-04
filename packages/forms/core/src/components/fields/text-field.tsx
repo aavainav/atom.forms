@@ -34,6 +34,8 @@ interface IFTextFieldProps {
     readonly labelLayout?: FormLayout;
     /** The colour of the label, from the form's palette; defaults to the page's text colour. A box on a black band takes white. */
     readonly labelTextColor?: FControlLabelTextColor;
+    /** The margin around the box, outside its border. A bare size applies to all four sides. */
+    readonly margin?: FMarginSize | IFMargin;
     /** The shape the box fills as it is typed: its punctuation written in, what does not fit refused. */
     readonly mask?: IInputMask;
     /** The maximum number of characters the box accepts; the mask's length when there is one. */
@@ -51,11 +53,11 @@ interface IFTextFieldProps {
 }
 
 /** A write-in text box bound directly to a field model -- its label, enabled state, error state and value are all read straight off it. */
-export default function FTextField({ field, background, border, borderEdges, disabled, height, inputMargin, inputPadding, label, labelFontWeight, labelLayout, labelTextColor, mask, maxlength, showLabel = true, textAlignment, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
+export default function FTextField({ field, background, border, borderEdges, disabled, height, inputMargin, inputPadding, label, labelFontWeight, labelLayout, labelTextColor, margin, mask, maxlength, showLabel = true, textAlignment, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
     const formatter = useMemo(() => mask && createMaskFormatter(mask), [mask]);
 
     return (
-        <FFieldControl background={background} border={border} width={width} height={height} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontWeight={labelFontWeight} labelLayout={labelLayout} labelTextColor={labelTextColor} borderEdges={borderEdges}>
+        <FFieldControl background={background} border={border} width={width} height={height} margin={margin} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontWeight={labelFontWeight} labelLayout={labelLayout} labelTextColor={labelTextColor} borderEdges={borderEdges}>
             <FFieldInput
                 id={field.id}
                 type={type}

@@ -28,7 +28,7 @@ export const DriverLicenseSection = memo(function DriverLicenseSection({ binding
             <FFormStackPanel direction="horizontal">
                 <FFormStackPanel height={44} direction="horizontal">
                     <FTextField field={section.getNumber()} width={260} maxlength={25} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.number, value)} />
-                    <FSelectField field={state} format="valueOnly" load={loadStateOptions} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.state, value)} />
+                    <FSelectField field={state} borderEdges={["top", "left"]} format="valueOnly" load={loadStateOptions} width={80} onChange={(value) => binding.setValue(section.state, value)} />
                     <FTextField field={section.getClass()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.class, value)} />
                 </FFormStackPanel>
                 <FBorder borderEdges={["top", "left", "right"]} height={44} width={542}>
@@ -36,12 +36,12 @@ export const DriverLicenseSection = memo(function DriverLicenseSection({ binding
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
                             field={section.getJurisdiction()}
+                            borderEdges={["top", "right"]}
                             format="valueOnly"
                             load={loadJurisdictionOptions}
                             showLabel={false}
                             textAlignment="center"
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.jurisdiction, value)}
                         />
                         <FFormStackPanel direction="horizontal">

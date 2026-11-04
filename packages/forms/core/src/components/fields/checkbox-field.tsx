@@ -1,6 +1,7 @@
 import React from "react";
 
 import { BooleanFieldModel } from "../../models/boolean-field";
+import { IFMargin, FMarginSize } from "../../utils/spacing";
 
 import { FCheckboxLabelFontWeight, FCheckboxLabelPlacement, FCheckboxLabelTextColor, FCheckboxType, FFieldCheckbox } from "../field-checkbox";
 
@@ -15,6 +16,8 @@ interface IFCheckboxFieldProps {
     readonly labelPlacement?: FCheckboxLabelPlacement;
     /** The colour of the label, from the form's palette; defaults to the page's text colour. A box on a black band takes white. */
     readonly labelTextColor?: FCheckboxLabelTextColor;
+    /** The margin around the box and its label. A bare size applies to all four sides. */
+    readonly margin?: FMarginSize | IFMargin;
     /** Whether the box is drawn as a checkbox or a radio button; defaults to a checkbox. */
     readonly type?: FCheckboxType;
 
@@ -22,7 +25,7 @@ interface IFCheckboxFieldProps {
 }
 
 /** A tick box bound directly to a field model -- its label, enabled state, error state and value are all read straight off it. */
-export default function FCheckboxField({ field, label, labelFontWeight, labelPlacement, labelTextColor, type, onChange }: IFCheckboxFieldProps): React.JSX.Element {
+export default function FCheckboxField({ field, label, labelFontWeight, labelPlacement, labelTextColor, margin, type, onChange }: IFCheckboxFieldProps): React.JSX.Element {
     return (
         <FFieldCheckbox
             id={field.id}
@@ -30,6 +33,7 @@ export default function FCheckboxField({ field, label, labelFontWeight, labelPla
             labelFontWeight={labelFontWeight}
             labelPlacement={labelPlacement}
             labelTextColor={labelTextColor}
+            margin={margin}
             checked={field.getValue() === true}
             disabled={!field.getIsEnabled()}
             hints={field.getIsEnabled() ? field.getHints() : undefined}

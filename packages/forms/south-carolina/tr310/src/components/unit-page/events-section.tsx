@@ -29,25 +29,25 @@ export const EventsSection = memo(function EventsSection({ binding }: IEventsSec
             <FBorder borderEdges={["top", "left", "right"]}>
                 <FFormStackPanel height={44} direction="horizontal">
                     <FSelectField
-                        format="valueOnly"
                         field={section.getMostHarmful()}
+                        borderEdges={["top", "right"]}
+                        format="valueOnly"
                         label={section.getMostHarmful().label}
                         load={load}
                         width={180}
-                        borderEdges={["top", "right"]}
                         onChange={(value) => binding.setValue(section.mostHarmful, value)}
                     />
                     <FLabel fontSize="6"><span className="fw-bold">Sequence of Events</span></FLabel>
                     {sequence.map(({ field, definition, label }) => (
                         <FSelectField
-                            format="valueOnly"
-                            textAlignment="center"
-                            width={44}
                             key={field.id}
                             field={field}
+                            borderEdges={["top", "left"]}
+                            format="valueOnly"
                             label={label}
                             load={load}
-                            borderEdges={["top", "left"]}
+                            textAlignment="center"
+                            width={44}
                             onChange={(value) => binding.setValue(definition, value)}
                         />
                     ))}

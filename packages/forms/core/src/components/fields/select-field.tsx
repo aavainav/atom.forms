@@ -32,6 +32,8 @@ interface IFSelectFieldProps {
     readonly labelFontWeight?: FControlLabelFontWeight;
     /** The colour of the label, from the form's palette; defaults to the page's text colour. A box on a black band takes white. */
     readonly labelTextColor?: FControlLabelTextColor;
+    /** The margin around the box, outside its border. A bare size applies to all four sides. */
+    readonly margin?: FMarginSize | IFMargin;
     /** The value of the option this box's list hangs off, for a list with a parent -- reaches the loader as its argument. */
     readonly parentValue?: string;
     /** Text shown while nothing is chosen. */
@@ -64,6 +66,7 @@ export default function FSelectField({
     label,
     labelFontWeight,
     labelTextColor,
+    margin,
     parentValue,
     placeholder,
     searchable = true,
@@ -74,7 +77,7 @@ export default function FSelectField({
     onChange
 }: IFSelectFieldProps): React.JSX.Element {
     return (
-        <FFieldControl border={border} width={width} height={height} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} borderEdges={borderEdges}>
+        <FFieldControl border={border} width={width} height={height} margin={margin} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} borderEdges={borderEdges}>
             <FFieldSelect
                 id={field.id}
                 disabled={disabled || !field.getIsEnabled()}

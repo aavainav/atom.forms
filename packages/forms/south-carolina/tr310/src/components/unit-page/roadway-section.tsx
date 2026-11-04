@@ -38,12 +38,13 @@ export const RoadwaySection = memo(function RoadwaySection({ binding }: IRoadway
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
                             field={section.getGrade()}
+                            borderEdges={["top", "right"]}
                             format="valueOnly"
                             load={loadGradeOptions}
+                            margin={{ end: 8, start: 8 }}
                             showLabel={false}
                             textAlignment="center"
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.grade, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -66,12 +67,13 @@ export const RoadwaySection = memo(function RoadwaySection({ binding }: IRoadway
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
                             field={section.getAlignment()}
+                            borderEdges={["top", "right"]}
                             format="valueOnly"
                             load={loadAlignmentOptions}
+                            margin={{ end: 8, start: 8 }}
                             showLabel={false}
                             textAlignment="center"
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.alignment, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -92,12 +94,13 @@ export const RoadwaySection = memo(function RoadwaySection({ binding }: IRoadway
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
                             field={section.getVehicleActionPriorToImpact()}
+                            borderEdges={["top", "right"]}
                             format="valueOnly"
                             load={loadActionOptions}
+                            margin={{ end: 8, start: 8 }}
                             showLabel={false}
                             textAlignment="center"
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.vehicleActionPriorToImpact, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -131,14 +134,14 @@ export const RoadwaySection = memo(function RoadwaySection({ binding }: IRoadway
                 <FFormStackPanel height={44} direction="horizontal">
                     {devices.map(({ field, definition, label }) => (
                         <FSelectField
-                            format="valueOnly"
-                            textAlignment="center"
-                            width={44}
                             key={field.id}
                             field={field}
+                            borderEdges={["top", "left"]}
+                            format="valueOnly"
                             label={label}
                             load={loadDeviceOptions}
-                            borderEdges={["top", "left"]}
+                            textAlignment="center"
+                            width={44}
                             onChange={(value) => binding.setValue(definition, value)}
                         />
                     ))}
@@ -186,12 +189,13 @@ export const RoadwaySection = memo(function RoadwaySection({ binding }: IRoadway
                 <FFormStackPanel direction="horizontal">
                     <FSelectField
                         field={section.getVehicleContributingCircumstances()}
+                        borderEdges={["top", "right"]}
                         format="valueOnly"
                         load={loadCircumstanceOptions}
+                        margin={{ end: 8, start: 8 }}
                         showLabel={false}
                         textAlignment="center"
                         width={44}
-                        borderEdges={["top", "right"]}
                         onChange={(value) => binding.setValue(section.vehicleContributingCircumstances, value)}
                     />
                     <FGrid type="fluid" gutters={false}>

@@ -86,4 +86,10 @@ describe("FTextAreaField", () => {
 
         expect(onChange).toHaveBeenCalledWith("Unit 1 struck unit 2.\n\nWitness agreed.");
     });
+
+    it("puts its margin around the box, outside its border", () => {
+        const { container } = mount(createElement(FTextAreaField, { field, margin: { top: 4 }, onChange: () => {} }));
+
+        expect(container.querySelector<HTMLElement>(".f-field-control")!.style.marginTop).toBe("4px");
+    });
 });

@@ -26,7 +26,7 @@ export const CollisionSection = memo(function CollisionSection({ binding }: ICol
                 <FFormStackPanel height={62} direction="horizontal">
                     <FTextField field={section.getDate()} width={120} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.date, value)} />
                     <FTextField field={section.getTime()} mask={tr310TimeMask} width={100} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.time, value)} />
-                    <FSelectField field={county} format="descriptionOnly" load={loadCountyOptions} width={180} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.county, value)} />
+                    <FSelectField field={county} borderEdges={["top", "left"]} format="descriptionOnly" load={loadCountyOptions} width={180} onChange={(value) => binding.setValue(section.county, value)} />
                 </FFormStackPanel>
             </FFormStackPanel>
         </FSection>

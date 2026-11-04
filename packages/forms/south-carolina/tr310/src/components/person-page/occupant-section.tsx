@@ -33,12 +33,13 @@ export const OccupantSection = memo(function OccupantSection({ binding }: IOccup
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
                             field={section.getEjection()}
+                            borderEdges={["top", "right"]}
                             format="valueOnly"
                             load={loadEjectionOptions}
+                            margin={{ end: 8, start: 8 }}
                             showLabel={false}
                             textAlignment="center"
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.ejection, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -59,12 +60,13 @@ export const OccupantSection = memo(function OccupantSection({ binding }: IOccup
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
                             field={section.getMedicalFacilityTransport()}
+                            borderEdges={["top", "right"]}
                             format="valueOnly"
                             load={loadTransportOptions}
+                            margin={{ end: 8, start: 8 }}
                             showLabel={false}
                             textAlignment="center"
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.medicalFacilityTransport, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -92,12 +94,13 @@ export const OccupantSection = memo(function OccupantSection({ binding }: IOccup
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
                             field={section.getHeadInjury()}
+                            borderEdges={["top", "right"]}
                             format="valueOnly"
                             load={loadHeadInjuryOptions}
+                            margin={{ end: 8, start: 8 }}
                             showLabel={false}
                             textAlignment="center"
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.headInjury, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -115,12 +118,13 @@ export const OccupantSection = memo(function OccupantSection({ binding }: IOccup
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
                             field={section.getAirBagDeployment()}
+                            borderEdges={["top", "right"]}
                             format="valueOnly"
                             load={loadAirBagOptions}
+                            margin={{ end: 8, start: 8 }}
                             showLabel={false}
                             textAlignment="center"
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.airBagDeployment, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -146,12 +150,13 @@ export const OccupantSection = memo(function OccupantSection({ binding }: IOccup
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
                             field={section.getRestraintDevice()}
+                            borderEdges={["top", "right"]}
                             format="valueOnly"
                             load={loadRestraintOptions}
+                            margin={{ end: 8, start: 8 }}
                             showLabel={false}
                             textAlignment="center"
                             width={44}
-                            borderEdges={["top", "right"]}
                             onChange={(value) => binding.setValue(section.restraintDevice, value)}
                         />
                         <FGrid type="fluid" gutters={false}>

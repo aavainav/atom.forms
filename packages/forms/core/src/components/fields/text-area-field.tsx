@@ -1,6 +1,7 @@
 import React from "react";
 
 import { StringFieldModel } from "../../models/string-field";
+import { IFMargin, FMarginSize } from "../../utils/spacing";
 
 import { FControlBorderEdges, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
 import { FFieldTextArea } from "../field-textarea";
@@ -22,6 +23,8 @@ interface IFTextAreaFieldProps {
     readonly labelFontWeight?: FControlLabelFontWeight;
     /** The colour of the label, from the form's palette; defaults to the page's text colour. A box on a black band takes white. */
     readonly labelTextColor?: FControlLabelTextColor;
+    /** The margin around the box, outside its border. A bare size applies to all four sides. */
+    readonly margin?: FMarginSize | IFMargin;
     /** The maximum number of characters the box accepts. */
     readonly maxlength?: number;
     /** How many lines tall the text area is where the box isn't given a height, as in the wizard; defaults to 3. */
@@ -35,9 +38,9 @@ interface IFTextAreaFieldProps {
 }
 
 /** A write-in box of several lines bound directly to a field model, for text told in sentences and paragraphs, such as a narrative. */
-export default function FTextAreaField({ field, border, borderEdges, disabled, height, label, labelFontWeight, labelTextColor, maxlength, rows, showLabel = true, width, onChange }: IFTextAreaFieldProps): React.JSX.Element {
+export default function FTextAreaField({ field, border, borderEdges, disabled, height, label, labelFontWeight, labelTextColor, margin, maxlength, rows, showLabel = true, width, onChange }: IFTextAreaFieldProps): React.JSX.Element {
     return (
-        <FFieldControl border={border} width={width} height={height} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} borderEdges={borderEdges}>
+        <FFieldControl border={border} width={width} height={height} margin={margin} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} borderEdges={borderEdges}>
             <FFieldTextArea
                 id={field.id}
                 disabled={disabled || !field.getIsEnabled()}

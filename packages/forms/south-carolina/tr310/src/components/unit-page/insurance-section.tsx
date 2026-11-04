@@ -23,21 +23,21 @@ export const InsuranceSection = memo(function InsuranceSection({ binding }: IIns
             <FFormStackPanel height={44} direction="horizontal">
                 <FTextField field={section.getCompany()} width={280} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.company, value)} />
                 <FSelectField
-                    format="valueOnly"
                     field={section.getCdlRequired()}
+                    borderEdges={["top", "left"]}
+                    format="valueOnly"
                     label={section.getCdlRequired().label}
                     load={loadCdlOptions}
                     width={120}
-                    borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.cdlRequired, value)}
                 />
                 <FSelectField
-                    format="valueOnly"
                     field={section.getTowed()}
+                    borderEdges={["top", "left"]}
+                    format="valueOnly"
                     label={section.getTowed().label}
                     load={loadTowOptions}
                     width={100}
-                    borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.towed, value)}
                 />
                 <FTextField field={section.getTowedBy()} width={240} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.towedBy, value)} />

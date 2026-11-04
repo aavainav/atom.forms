@@ -29,12 +29,13 @@ export const DamageSection = memo(function DamageSection({ binding }: IDamageSec
                 <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">LOCATION OF DAMAGED AREAS</span></FLabel>
                 <FFormStackPanel direction="horizontal">
                     <FSelectField
-                        format="valueOnly"
                         field={section.getInitialPointOfContact()}
+                        borderEdges={["top", "right"]}
+                        format="valueOnly"
                         label={section.getInitialPointOfContact().label}
                         load={load}
+                        margin={{ end: 8, start: 8 }}
                         width={180}
-                        borderEdges={["top", "right"]}
                         onChange={(value) => binding.setValue(section.initialPointOfContact, value)}
                     />
                     <FGrid type="fluid" gutters={false}>
@@ -71,13 +72,13 @@ export const DamageSection = memo(function DamageSection({ binding }: IDamageSec
                 <FFormStackPanel height={44} direction="horizontal">
                     {areas.map((definition, index) => (
                         <FSelectField
-                            format="valueOnly"
                             key={index}
                             field={section.get<OptionFieldModel>(definition)}
+                            borderEdges={["top", "left"]}
+                            format="valueOnly"
                             label={String(index + 1)}
                             load={load}
                             width={60}
-                            borderEdges={["top", "left"]}
                             onChange={(value) => binding.setValue(definition, value)}
                         />
                     ))}

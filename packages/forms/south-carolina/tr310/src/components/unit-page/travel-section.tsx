@@ -22,21 +22,21 @@ export const TravelSection = memo(function TravelSection({ binding }: ITravelSec
         <FSection>
             <FFormStackPanel height={44} direction="horizontal">
                 <FSelectField
-                    format="valueOnly"
                     field={section.getDirection()}
+                    borderEdges={["top", "left"]}
+                    format="valueOnly"
                     label={section.getDirection().label}
                     load={loadDirectionOptions}
                     width={140}
-                    borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.direction, value)}
                 />
                 <FSelectField
-                    format="valueOnly"
                     field={section.getSpeedRelated()}
+                    borderEdges={["top", "left"]}
+                    format="valueOnly"
                     label={section.getSpeedRelated().label}
                     load={loadSpeedOptions}
                     width={140}
-                    borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.speedRelated, value)}
                 />
                 <FTextField field={section.getEstimatedSpeed()} width={110} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.estimatedSpeed, value)} />

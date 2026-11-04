@@ -27,9 +27,10 @@ export const HarmfulEventSection = memo(function HarmfulEventSection({ binding }
                         <FSelectField
                             field={section.getFirst()}
                             format="valueOnly"
-                            load={loadEventOptions}
-                            showLabel={false}
                             height={44}
+                            load={loadEventOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.first, value)}
@@ -100,9 +101,10 @@ export const HarmfulEventSection = memo(function HarmfulEventSection({ binding }
                         <FSelectField
                             field={section.getLocation()}
                             format="valueOnly"
-                            load={loadLocationOptions}
-                            showLabel={false}
                             height={44}
+                            load={loadLocationOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.location, value)}

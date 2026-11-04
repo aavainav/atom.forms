@@ -33,12 +33,12 @@ export const PersonSection = memo(function PersonSection({ binding }: IPersonSec
                 </FBorder>
                 <FTextField field={section.getPhoneNumber()} width={160} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.phoneNumber, value)} />
                 <FSelectField
-                    format="valueOnly"
                     field={section.getContributedTo()}
+                    borderEdges={["top", "left"]}
+                    format="valueOnly"
                     label={section.getContributedTo().label}
                     load={loadYesNoOptions}
                     width={140}
-                    borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.contributedTo, value)}
                 />
                 <FTextField field={section.getDateOfBirth()} width={140} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.dateOfBirth, value)} />
@@ -48,17 +48,17 @@ export const PersonSection = memo(function PersonSection({ binding }: IPersonSec
                     <FFormStackPanel direction="horizontal">
                         <FTextField field={section.getAddress()} width={391} border="hidden" onChange={(value) => binding.setValue(section.address, value)} />
                         <FTextField field={section.getCity()} width={200} border="hidden" onChange={(value) => binding.setValue(section.city, value)} />
-                        <FSelectField field={state} format="valueOnly" load={loadStateOptions} width={80} border="hidden" onChange={(value) => binding.setValue(section.state, value)} />
+                        <FSelectField field={state} border="hidden" format="valueOnly" load={loadStateOptions} width={80} onChange={(value) => binding.setValue(section.state, value)} />
                         <FTextField field={section.getZipCode()} width={120} maxlength={10} border="hidden" onChange={(value) => binding.setValue(section.zipCode, value)} />
                     </FFormStackPanel>
                 </FBorder>
                 <FSelectField
-                    format="valueOnly"
                     field={section.getSex()}
+                    borderEdges={["top", "left"]}
+                    format="valueOnly"
                     label={section.getSex().label}
                     load={loadGenderOptions}
                     width={80}
-                    borderEdges={["top", "left"]}
                     onChange={(value) => binding.setValue(section.sex, value)}
                 />
                 <FTextField field={section.getRace()} width={100} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.race, value)} />

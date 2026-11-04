@@ -30,9 +30,10 @@ export const JunctionSection = memo(function JunctionSection({ binding }: IJunct
                         <FSelectField
                             field={section.getRelation()}
                             format="valueOnly"
-                            load={loadRelationOptions}
-                            showLabel={false}
                             height={44}
+                            load={loadRelationOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.relation, value)}
@@ -62,23 +63,25 @@ export const JunctionSection = memo(function JunctionSection({ binding }: IJunct
                     <FLabel fontSize="6" textAlignment="center"><span className="fw-bold">Contributing Factor - Roadway/Environment 1 &amp; 2 (up to 2)</span></FLabel>
                     <FFormStackPanel direction="horizontal">
                         <FSelectField
+                            field={section.getContributingFactorFirst()}
                             format="valueOnly"
-                            showLabel={false}
                             height={44}
+                            load={loadFactorOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
-                            field={section.getContributingFactorFirst()}
-                            load={loadFactorOptions}
                             onChange={(value) => binding.setValue(section.contributingFactorFirst, value)}
                         />
                         <FSelectField
+                            field={section.getContributingFactorSecond()}
                             format="valueOnly"
-                            showLabel={false}
                             height={44}
+                            load={loadFactorOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
-                            field={section.getContributingFactorSecond()}
-                            load={loadFactorOptions}
                             onChange={(value) => binding.setValue(section.contributingFactorSecond, value)}
                         />
                         <FGrid type="fluid" gutters={false}>
@@ -124,9 +127,10 @@ export const JunctionSection = memo(function JunctionSection({ binding }: IJunct
                         <FSelectField
                             field={section.getSchoolBusRelated()}
                             format="valueOnly"
-                            load={loadSchoolBusOptions}
-                            showLabel={false}
                             height={44}
+                            load={loadSchoolBusOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.schoolBusRelated, value)}

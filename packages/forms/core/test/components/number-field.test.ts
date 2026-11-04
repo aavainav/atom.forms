@@ -99,4 +99,10 @@ describe("FNumberField", () => {
     it("says no hints while its field is closed", () => {
         expect(render({ field: field.setHints(["Required"]).setIsEnabled(false) })).not.toContain("f-field-control__hint");
     });
+
+    it("puts its margin around the box, outside its border", () => {
+        const { container } = mount(createElement(FNumberField, { field, margin: { top: 4 }, onChange: () => {} }));
+
+        expect(container.querySelector<HTMLElement>(".f-field-control")!.style.marginTop).toBe("4px");
+    });
 });

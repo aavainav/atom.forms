@@ -20,15 +20,16 @@ export const TrafficwaySection = memo(function TrafficwaySection({ binding }: IT
 
     return (
         <FSection>
-            <FFormStackPanel direction="horizontal">
+            <FFormStackPanel direction="horizontal" >
                 <FBorder borderEdges={["top", "left"]} width={300}>
                     <FLabel textAlignment="center"><span className="fw-bold">Trafficway Direction</span></FLabel>
-                    <FFormStackPanel direction="horizontal">
+                    <FFormStackPanel direction="horizontal" height={60}>
                         <FSelectField
                             field={section.getDirection()}
                             format="valueOnly"
                             height={44}
                             load={loadDirectionOptions}
+                            margin={{ end: 8, start: 8 }}
                             showLabel={false}
                             textAlignment="center"
                             width={44}
@@ -46,13 +47,14 @@ export const TrafficwaySection = memo(function TrafficwaySection({ binding }: IT
                 </FBorder>
                 <FBorder borderEdges={["top", "left", "right"]} width={672}>
                     <FLabel textAlignment="center"><span className="fw-bold">Trafficway Divided</span></FLabel>
-                    <FFormStackPanel direction="horizontal">
+                    <FFormStackPanel direction="horizontal" height={60}>
                         <FSelectField
                             field={section.getDivided()}
                             format="valueOnly"
-                            load={loadDivisionOptions}
-                            showLabel={false}
                             height={44}
+                            load={loadDivisionOptions}
+                            margin={{ end: 8, start: 8 }}
+                            showLabel={false}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.divided, value)}

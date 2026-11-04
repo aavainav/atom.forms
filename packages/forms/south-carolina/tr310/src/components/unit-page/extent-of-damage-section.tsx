@@ -23,14 +23,14 @@ export const ExtentOfDamageSection = memo(function ExtentOfDamageSection({ bindi
                 <FLabel fontSize="6" fontWeight="bold">EXTENT OF DAMAGE</FLabel>
                 <FFormStackPanel direction="horizontal">
                     <FSelectField
-                        format="valueOnly"
                         field={section.getDamageExtent()}
+                        borderEdges={["top", "left", "right"]}
+                        format="valueOnly"
+                        height={44}
                         label={section.getDamageExtent().label}
                         load={loadDamageExtentOptions}
-                        height={44}
                         textAlignment="center"
                         width={44}
-                        borderEdges={["top", "left", "right"]}
                         onChange={(value) => binding.setValue(section.damageExtent, value)}
                     />
 

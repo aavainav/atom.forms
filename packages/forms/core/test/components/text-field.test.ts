@@ -159,4 +159,10 @@ describe("FTextField", () => {
         expect(render({ field: hinted.setIsEnabled(false) })).not.toContain("f-field-control__hint");
         expect(render({ disabled: true, field: hinted })).not.toContain("f-field-control__hint");
     });
+
+    it("puts its margin around the box, outside its border", () => {
+        const { container } = mount(createElement(FTextField, { field, margin: { top: 4 }, onChange: () => {} }));
+
+        expect(container.querySelector<HTMLElement>(".f-field-control")!.style.marginTop).toBe("4px");
+    });
 });
