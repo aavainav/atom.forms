@@ -38,7 +38,7 @@ export const HeaderSection = memo(function HeaderSection({ binding }: IHeaderSec
                     <FTextField field={section.getUnitCount()} height={44} width={120} borderEdges={["top", "left"]} disabled onChange={(value) => binding.setValue(section.unitCount, value === "" ? null : Number(value))} />
                 </FFormStackPanel>
 
-                <FBorder background="gray" borderEdges={["top", "left"]} width={175}>
+                <FBorder background="gray" borderEdges={["top", "left"]} width={172}>
                     <FFormStackPanel direction="vertical">
                         <FLabel fontWeight="bold" textAlignment="center">TR-310</FLabel>
                         <FLabel fontWeight="bold" textAlignment="center">SOUTH CAROLINA</FLabel>

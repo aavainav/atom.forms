@@ -49,13 +49,13 @@ export const RoadwaySection = memo(function RoadwaySection({ binding }: IRoadway
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">01</span> LEVEL</FLabel>
-                                    <FLabel><span className="fw-bold">02</span> UPHILL</FLabel>
-                                    <FLabel><span className="fw-bold">03</span> HILLCREST</FLabel>
-                                    <FLabel><span className="fw-bold">04</span> DOWNHILL</FLabel>
-                                    <FLabel><span className="fw-bold">05</span> SAG (BOTTOM)</FLabel>
-                                    <FLabel><span className="fw-bold">77</span> NOT APPLICABLE</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> Level</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Uphill</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> Hillcrest</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> Downhill</FLabel>
+                                    <FLabel><span className="fw-bold">05</span> Sag (Bottom)</FLabel>
+                                    <FLabel><span className="fw-bold">77</span> Not Applicable</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -77,11 +77,11 @@ export const RoadwaySection = memo(function RoadwaySection({ binding }: IRoadway
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">01</span> STRAIGHT</FLabel>
-                                    <FLabel><span className="fw-bold">02</span> CURVE LEFT</FLabel>
-                                    <FLabel><span className="fw-bold">03</span> CURVE RIGHT</FLabel>
-                                    <FLabel><span className="fw-bold">77</span> NOT APPLICABLE</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> Straight</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Curve Left</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> Curve Right</FLabel>
+                                    <FLabel><span className="fw-bold">77</span> Not Applicable</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -103,23 +103,23 @@ export const RoadwaySection = memo(function RoadwaySection({ binding }: IRoadway
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">01</span> MOVEMENT ESSENTIALLY STRAIGHT AHEAD</FLabel>
-                                    <FLabel><span className="fw-bold">02</span> BACKING</FLabel>
-                                    <FLabel><span className="fw-bold">03</span> CHANGING LANES</FLabel>
-                                    <FLabel><span className="fw-bold">04</span> ENTERING TRAFFIC LANE</FLabel>
-                                    <FLabel><span className="fw-bold">05</span> LEAVING TRAFFIC LANE</FLabel>
-                                    <FLabel><span className="fw-bold">06</span> MAKING U-TURN</FLabel>
-                                    <FLabel><span className="fw-bold">07</span> NEGOTIATING A CURVE</FLabel>
-                                    <FLabel><span className="fw-bold">08</span> OVERTAKING/PASSING</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> Movement Essentially Straight Ahead</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Backing</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> Changing Lanes</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> Entering Traffic Lane</FLabel>
+                                    <FLabel><span className="fw-bold">05</span> Leaving Traffic Lane</FLabel>
+                                    <FLabel><span className="fw-bold">06</span> Making U-Turn</FLabel>
+                                    <FLabel><span className="fw-bold">07</span> Negotiating a Curve</FLabel>
+                                    <FLabel><span className="fw-bold">08</span> Overtaking/Passing</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">09</span> PARKED</FLabel>
-                                    <FLabel><span className="fw-bold">10</span> TURNING LEFT</FLabel>
-                                    <FLabel><span className="fw-bold">11</span> TURNING RIGHT</FLabel>
-                                    <FLabel><span className="fw-bold">12</span> SLOWING</FLabel>
-                                    <FLabel><span className="fw-bold">13</span> STOPPED</FLabel>
-                                    <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">09</span> Parked</FLabel>
+                                    <FLabel><span className="fw-bold">10</span> Turning Left</FLabel>
+                                    <FLabel><span className="fw-bold">11</span> Turning Right</FLabel>
+                                    <FLabel><span className="fw-bold">12</span> Slowing</FLabel>
+                                    <FLabel><span className="fw-bold">13</span> Stopped</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> Other</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -146,37 +146,37 @@ export const RoadwaySection = memo(function RoadwaySection({ binding }: IRoadway
                 <FGrid type="fluid" gutters={false}>
                     <FGrid.Row>
                         <FGrid.Column>
-                            <FLabel><span className="fw-bold">00</span> NO CONTROLS</FLabel>
-                            <FLabel><span className="fw-bold">01</span> FLAGGER, LAW ENFORCEMENT, CROSSING GUARD</FLabel>
-                            <FLabel><span className="fw-bold">02</span> BICYCLE CROSSING SIGN</FLabel>
-                            <FLabel><span className="fw-bold">03</span> PEDESTRIAN CROSSING SIGN</FLabel>
-                            <FLabel><span className="fw-bold">04</span> RR CROSSING SIGN</FLabel>
-                            <FLabel><span className="fw-bold">05</span> "CURVE AHEAD" SIGN</FLabel>
-                            <FLabel><span className="fw-bold">06</span> "INTERSECTION AHEAD" SIGN</FLabel>
-                            <FLabel><span className="fw-bold">07</span> "REDUCED SPEED" SIGN</FLabel>
-                            <FLabel><span className="fw-bold">08</span> STOP SIGN</FLabel>
+                            <FLabel><span className="fw-bold">00</span> No Controls</FLabel>
+                            <FLabel><span className="fw-bold">01</span> Flagger, Law Enforcement, Crossing Guard</FLabel>
+                            <FLabel><span className="fw-bold">02</span> Bicycle Crossing Sign</FLabel>
+                            <FLabel><span className="fw-bold">03</span> Pedestrian Crossing Sign</FLabel>
+                            <FLabel><span className="fw-bold">04</span> RR Crossing Sign</FLabel>
+                            <FLabel><span className="fw-bold">05</span> "Curve Ahead" Sign</FLabel>
+                            <FLabel><span className="fw-bold">06</span> "Intersection Ahead" Sign</FLabel>
+                            <FLabel><span className="fw-bold">07</span> "Reduced Speed" Sign</FLabel>
+                            <FLabel><span className="fw-bold">08</span> Stop Sign</FLabel>
                         </FGrid.Column>
                         <FGrid.Column>
-                            <FLabel><span className="fw-bold">09</span> YIELD SIGN</FLabel>
-                            <FLabel><span className="fw-bold">10</span> SCHOOL ZONE SIGN</FLabel>
-                            <FLabel><span className="fw-bold">11</span> OTHER WARNING SIGN</FLabel>
-                            <FLabel><span className="fw-bold">12</span> FLASHING RR CROSSING SIGNAL</FLabel>
-                            <FLabel><span className="fw-bold">13</span> FLASHING SCHOOL ZONE SIGNAL</FLabel>
-                            <FLabel><span className="fw-bold">14</span> FLASHING TRAFFIC CONTROL SIGNAL</FLabel>
-                            <FLabel><span className="fw-bold">15</span> LANE USE CONTROL SIGNAL</FLabel>
-                            <FLabel><span className="fw-bold">16</span> RAMP METER SIGNAL</FLabel>
-                            <FLabel><span className="fw-bold">17</span> TRAFFIC CONTROL SIGNAL</FLabel>
+                            <FLabel><span className="fw-bold">09</span> Yield Sign</FLabel>
+                            <FLabel><span className="fw-bold">10</span> School Zone Sign</FLabel>
+                            <FLabel><span className="fw-bold">11</span> Other Warning Sign</FLabel>
+                            <FLabel><span className="fw-bold">12</span> Flashing RR Crossing Signal</FLabel>
+                            <FLabel><span className="fw-bold">13</span> Flashing School Zone Signal</FLabel>
+                            <FLabel><span className="fw-bold">14</span> Flashing Traffic Control Signal</FLabel>
+                            <FLabel><span className="fw-bold">15</span> Lane Use Control Signal</FLabel>
+                            <FLabel><span className="fw-bold">16</span> Ramp Meter Signal</FLabel>
+                            <FLabel><span className="fw-bold">17</span> Traffic Control Signal</FLabel>
                         </FGrid.Column>
                         <FGrid.Column>
-                            <FLabel><span className="fw-bold">18</span> OTHER SIGNAL</FLabel>
-                            <FLabel><span className="fw-bold">19</span> BICYCLE CROSSING MARKINGS</FLabel>
-                            <FLabel><span className="fw-bold">20</span> PEDESTRIAN CROSSING MARKINGS</FLabel>
-                            <FLabel><span className="fw-bold">21</span> RAILROAD CROSSING MARKINGS</FLabel>
-                            <FLabel><span className="fw-bold">22</span> SCHOOL CROSSING MARKINGS</FLabel>
-                            <FLabel><span className="fw-bold">24</span> OTHER PAVEMENT MARKINGS</FLabel>
-                            <FLabel><span className="fw-bold">30</span> CONES BARRELS OR OTHER CHANNELIZING DEVICES</FLabel>
-                            <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
-                            <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                            <FLabel><span className="fw-bold">18</span> Other Signal</FLabel>
+                            <FLabel><span className="fw-bold">19</span> Bicycle Crossing Markings</FLabel>
+                            <FLabel><span className="fw-bold">20</span> Pedestrian Crossing Markings</FLabel>
+                            <FLabel><span className="fw-bold">21</span> Railroad Crossing Markings</FLabel>
+                            <FLabel><span className="fw-bold">22</span> School Crossing Markings</FLabel>
+                            <FLabel><span className="fw-bold">24</span> Other Pavement Markings</FLabel>
+                            <FLabel><span className="fw-bold">30</span> Cones Barrels or Other Channelizing Devices</FLabel>
+                            <FLabel><span className="fw-bold">88</span> Other</FLabel>
+                            <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                         </FGrid.Column>
                     </FGrid.Row>
                 </FGrid>
@@ -197,29 +197,29 @@ export const RoadwaySection = memo(function RoadwaySection({ binding }: IRoadway
                     <FGrid type="fluid" gutters={false}>
                         <FGrid.Row>
                             <FGrid.Column>
-                                <FLabel><span className="fw-bold">00</span> NONE</FLabel>
-                                <FLabel><span className="fw-bold">01</span> BRAKES</FLabel>
-                                <FLabel><span className="fw-bold">02</span> STEERING</FLabel>
-                                <FLabel><span className="fw-bold">03</span> POWERTRAIN</FLabel>
-                                <FLabel><span className="fw-bold">04</span> WINDOWS/WINDSHIELD</FLabel>
-                                <FLabel><span className="fw-bold">05</span> SAFETY SYSTEMS</FLabel>
-                                <FLabel><span className="fw-bold">06</span> COUPLING HITCH SAFETY CHAINS</FLabel>
+                                <FLabel><span className="fw-bold">00</span> None</FLabel>
+                                <FLabel><span className="fw-bold">01</span> Brakes</FLabel>
+                                <FLabel><span className="fw-bold">02</span> Steering</FLabel>
+                                <FLabel><span className="fw-bold">03</span> Powertrain</FLabel>
+                                <FLabel><span className="fw-bold">04</span> Windows/Windshield</FLabel>
+                                <FLabel><span className="fw-bold">05</span> Safety Systems</FLabel>
+                                <FLabel><span className="fw-bold">06</span> Coupling Hitch Safety Chains</FLabel>
                             </FGrid.Column>
                             <FGrid.Column>
-                                <FLabel><span className="fw-bold">07</span> CARGO</FLabel>
-                                <FLabel><span className="fw-bold">08</span> EXHAUST SYSTEM</FLabel>
-                                <FLabel><span className="fw-bold">09</span> BODY/DOORS</FLabel>
-                                <FLabel><span className="fw-bold">11</span> SUSPENSION</FLabel>
-                                <FLabel><span className="fw-bold">12</span> TIRES</FLabel>
-                                <FLabel><span className="fw-bold">13</span> WHEELS</FLabel>
-                                <FLabel><span className="fw-bold">15</span> MIRRORS</FLabel>
+                                <FLabel><span className="fw-bold">07</span> Cargo</FLabel>
+                                <FLabel><span className="fw-bold">08</span> Exhaust System</FLabel>
+                                <FLabel><span className="fw-bold">09</span> Body/Doors</FLabel>
+                                <FLabel><span className="fw-bold">11</span> Suspension</FLabel>
+                                <FLabel><span className="fw-bold">12</span> Tires</FLabel>
+                                <FLabel><span className="fw-bold">13</span> Wheels</FLabel>
+                                <FLabel><span className="fw-bold">15</span> Mirrors</FLabel>
                             </FGrid.Column>
                             <FGrid.Column>
-                                <FLabel><span className="fw-bold">16</span> WIPERS</FLabel>
-                                <FLabel><span className="fw-bold">17</span> HEADLIGHTS</FLabel>
-                                <FLabel><span className="fw-bold">18</span> SIGNAL LIGHTS</FLabel>
-                                <FLabel><span className="fw-bold">19</span> OTHER LIGHTS</FLabel>
-                                <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
+                                <FLabel><span className="fw-bold">16</span> Wipers</FLabel>
+                                <FLabel><span className="fw-bold">17</span> Headlights</FLabel>
+                                <FLabel><span className="fw-bold">18</span> Signal Lights</FLabel>
+                                <FLabel><span className="fw-bold">19</span> Other Lights</FLabel>
+                                <FLabel><span className="fw-bold">88</span> Other</FLabel>
                             </FGrid.Column>
                         </FGrid.Row>
                     </FGrid>

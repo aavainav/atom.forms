@@ -40,11 +40,11 @@ export const InjurySection = memo(function InjurySection({ binding }: IInjurySec
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">0</span> NO APPARENT INJURY</FLabel>
-                                    <FLabel><span className="fw-bold">1</span> POSSIBLE INJURY</FLabel>
-                                    <FLabel><span className="fw-bold">2</span> SUSPECTED MINOR INJURY</FLabel>
-                                    <FLabel><span className="fw-bold">3</span> SUSPECTED SERIOUS INJURY</FLabel>
-                                    <FLabel><span className="fw-bold">4</span> FATAL</FLabel>
+                                    <FLabel><span className="fw-bold">0</span> No Apparent Injury</FLabel>
+                                    <FLabel><span className="fw-bold">1</span> Possible Injury</FLabel>
+                                    <FLabel><span className="fw-bold">2</span> Suspected Minor Injury</FLabel>
+                                    <FLabel><span className="fw-bold">3</span> Suspected Serious Injury</FLabel>
+                                    <FLabel><span className="fw-bold">4</span> Fatal</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -76,24 +76,24 @@ export const InjurySection = memo(function InjurySection({ binding }: IInjurySec
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">00</span> NO IMPROPER ACTION</FLabel>
-                                    <FLabel><span className="fw-bold">01</span> INATTENTIVE DISTRACTED</FLabel>
-                                    <FLabel><span className="fw-bold">02</span> DART/DASH</FLabel>
-                                    <FLabel><span className="fw-bold">03</span> IN ROADWAY IMPROPERLY</FLabel>
-                                    <FLabel><span className="fw-bold">04</span> NOT VISIBLE (DARK CLOTHING, NO LIGHTING, ETC)</FLabel>
-                                    <FLabel><span className="fw-bold">05</span> DISREGARD SIGNS, SIGNALS, ETC.</FLabel>
-                                    <FLabel><span className="fw-bold">06</span> WRONG WAY RIDING OR WALKING</FLabel>
-                                    <FLabel><span className="fw-bold">07</span> FAILURE TO YIELD RIGHT OF WAY</FLabel>
+                                    <FLabel><span className="fw-bold">00</span> No Improper Action</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> Inattentive Distracted</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Dart/Dash</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> In Roadway Improperly</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> Not Visible (Dark Clothing, No Lighting, Etc)</FLabel>
+                                    <FLabel><span className="fw-bold">05</span> Disregard Signs, Signals, Etc.</FLabel>
+                                    <FLabel><span className="fw-bold">06</span> Wrong Way Riding or Walking</FLabel>
+                                    <FLabel><span className="fw-bold">07</span> Failure to Yield Right of Way</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">08</span> IMPROPER PASSING</FLabel>
-                                    <FLabel><span className="fw-bold">09</span> IMPROPER TURN/MERGE</FLabel>
-                                    <FLabel><span className="fw-bold">10</span> DISABLED VEHICLE RELATED</FLabel>
-                                    <FLabel><span className="fw-bold">11</span> ENTERING/EXITING PARKED/STANDING VEHICLE</FLabel>
-                                    <FLabel><span className="fw-bold">12</span> FLEEING OR EVADING LAW ENFORCEMENT</FLabel>
-                                    <FLabel><span className="fw-bold">55</span> PASSENGER CROSSING</FLabel>
-                                    <FLabel><span className="fw-bold">88</span> OTHER IMPROPER ACTION</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">08</span> Improper Passing</FLabel>
+                                    <FLabel><span className="fw-bold">09</span> Improper Turn/Merge</FLabel>
+                                    <FLabel><span className="fw-bold">10</span> Disabled Vehicle Related</FLabel>
+                                    <FLabel><span className="fw-bold">11</span> Entering/Exiting Parked/Standing Vehicle</FLabel>
+                                    <FLabel><span className="fw-bold">12</span> Fleeing or Evading Law Enforcement</FLabel>
+                                    <FLabel><span className="fw-bold">55</span> Passenger Crossing</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> Other Improper Action</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -115,21 +115,21 @@ export const InjurySection = memo(function InjurySection({ binding }: IInjurySec
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">22</span> ENTERING/CROSSING ROADWAY</FLabel>
-                                    <FLabel><span className="fw-bold">23</span> DISABLED VEHICLE RELATED</FLabel>
-                                    <FLabel><span className="fw-bold">24</span> PUSHING VEHICLE</FLabel>
-                                    <FLabel><span className="fw-bold">25</span> WAITING TO CROSS ROADWAY</FLabel>
-                                    <FLabel><span className="fw-bold">26</span> WORKING</FLabel>
-                                    <FLabel><span className="fw-bold">27</span> MOVEMENT WITH TRAFFIC</FLabel>
-                                    <FLabel><span className="fw-bold">28</span> MOVEMENT AGAINST TRAFFIC</FLabel>
+                                    <FLabel><span className="fw-bold">22</span> Entering/Crossing Roadway</FLabel>
+                                    <FLabel><span className="fw-bold">23</span> Disabled Vehicle Related</FLabel>
+                                    <FLabel><span className="fw-bold">24</span> Pushing Vehicle</FLabel>
+                                    <FLabel><span className="fw-bold">25</span> Waiting to Cross Roadway</FLabel>
+                                    <FLabel><span className="fw-bold">26</span> Working</FLabel>
+                                    <FLabel><span className="fw-bold">27</span> Movement with Traffic</FLabel>
+                                    <FLabel><span className="fw-bold">28</span> Movement Against Traffic</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">29</span> MOVEMENT ON SIDEWALK</FLabel>
-                                    <FLabel><span className="fw-bold">30</span> INCIDENT RESPONSE</FLabel>
-                                    <FLabel><span className="fw-bold">31</span> ADJACENT TO ROADWAY (SHOULDER, MEDIAN)</FLabel>
-                                    <FLabel><span className="fw-bold">32</span> IN ROADWAY OTHER</FLabel>
-                                    <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">29</span> Movement on Sidewalk</FLabel>
+                                    <FLabel><span className="fw-bold">30</span> Incident Response</FLabel>
+                                    <FLabel><span className="fw-bold">31</span> Adjacent to Roadway (Shoulder, Median)</FLabel>
+                                    <FLabel><span className="fw-bold">32</span> In Roadway Other</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> Other</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>

@@ -27,9 +27,9 @@ export const TrafficwaySection = memo(function TrafficwaySection({ binding }: IT
                         <FSelectField
                             field={section.getDirection()}
                             format="valueOnly"
+                            height={44}
                             load={loadDirectionOptions}
                             showLabel={false}
-                            height={44}
                             textAlignment="center"
                             width={44}
                             onChange={(value) => binding.setValue(section.direction, value)}
@@ -37,8 +37,8 @@ export const TrafficwaySection = memo(function TrafficwaySection({ binding }: IT
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">01</span> ONE WAY</FLabel>
-                                    <FLabel><span className="fw-bold">02</span> TWO WAY</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> One Way</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Two Way</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -60,14 +60,14 @@ export const TrafficwaySection = memo(function TrafficwaySection({ binding }: IT
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">01</span> NOT DIVIDED</FLabel>
-                                    <FLabel><span className="fw-bold">02</span> NOT DIVIDED, WITH CONTINUOUS LEFT TURN LANE</FLabel>
-                                    <FLabel><span className="fw-bold">03</span> DIVIDED, FLUSH MEDIAN (GREATER THAN 4FT WIDE)</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> Not Divided</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Not Divided, with Continuous Left Turn Lane</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> Divided, Flush Median (Greater than 4ft Wide)</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">04</span> DIVIDED, RAISED MEDIAN (CURBED)</FLabel>
-                                    <FLabel><span className="fw-bold">05</span> DIVIDED, DEPRESSED MEDIAN</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> Divided, Raised Median (Curbed)</FLabel>
+                                    <FLabel><span className="fw-bold">05</span> Divided, Depressed Median</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>

@@ -40,19 +40,19 @@ export const JunctionSection = memo(function JunctionSection({ binding }: IJunct
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">00</span> NON-JUNCTION</FLabel>
-                                    <FLabel><span className="fw-bold">01</span> ACCELERATION/DECELERATION LANE</FLabel>
-                                    <FLabel><span className="fw-bold">02</span> CROSSOVER RELATED</FLabel>
-                                    <FLabel><span className="fw-bold">03</span> DRIVEWAY ACCESS OR RELATED</FLabel>
-                                    <FLabel><span className="fw-bold">04</span> ENTRANCE/EXIT RAMP OR RELATED</FLabel>
-                                    <FLabel><span className="fw-bold">05</span> INTERSECTION OR RELATED</FLabel>
+                                    <FLabel><span className="fw-bold">00</span> Non-Junction</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> Acceleration/Deceleration Lane</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Crossover Related</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> Driveway Access or Related</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> Entrance/Exit Ramp or Related</FLabel>
+                                    <FLabel><span className="fw-bold">05</span> Intersection or Related</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">07</span> RAILWAY GRADE CROSSING</FLabel>
-                                    <FLabel><span className="fw-bold">08</span> SHARED USE PATH OR TRAIL</FLabel>
-                                    <FLabel><span className="fw-bold">12</span> THROUGH ROADWAY</FLabel>
-                                    <FLabel><span className="fw-bold">88</span> OTHER WITHIN INTERCHANGE AREA</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">07</span> Railway Grade Crossing</FLabel>
+                                    <FLabel><span className="fw-bold">08</span> Shared Use Path or Trail</FLabel>
+                                    <FLabel><span className="fw-bold">12</span> Through Roadway</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> Other Within Interchange Area</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -84,35 +84,35 @@ export const JunctionSection = memo(function JunctionSection({ binding }: IJunct
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">00</span> NONE</FLabel>
-                                    <FLabel><span className="fw-bold">01</span> ANIMAL ON ROAD</FLabel>
-                                    <FLabel><span className="fw-bold">02</span> GLARE</FLabel>
-                                    <FLabel><span className="fw-bold">03</span> VISUAL OBSTRUCTION</FLabel>
-                                    <FLabel><span className="fw-bold">04</span> WEATHER CONDITION</FLabel>
-                                    <FLabel><span className="fw-bold">10</span> DEBRIS</FLabel>
-                                    <FLabel><span className="fw-bold">11</span> OBSTRUCTION IN ROADWAY</FLabel>
-                                    <FLabel><span className="fw-bold">12</span> OBSTRUCTED CROSSWALKS</FLabel>
-                                    <FLabel><span className="fw-bold">13</span> ROAD SURFACE CONDITION (I.E. WET)</FLabel>
+                                    <FLabel><span className="fw-bold">00</span> None</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> Animal on Road</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Glare</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> Visual Obstruction</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> Weather Condition</FLabel>
+                                    <FLabel><span className="fw-bold">10</span> Debris</FLabel>
+                                    <FLabel><span className="fw-bold">11</span> Obstruction in Roadway</FLabel>
+                                    <FLabel><span className="fw-bold">12</span> Obstructed Crosswalks</FLabel>
+                                    <FLabel><span className="fw-bold">13</span> Road Surface Condition (i.e. Wet)</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">14</span> WORN, TRAVEL-POLISHED SURFACE</FLabel>
-                                    <FLabel><span className="fw-bold">15</span> RUTS, HOLES, BUMPS</FLabel>
-                                    <FLabel><span className="fw-bold">16</span> SHOULDER (NONE, LOW, SOFT, HIGH)</FLabel>
-                                    <FLabel><span className="fw-bold">17</span> TRAFFIC CONTROL DEVICE (I.E. MISSING)</FLabel>
-                                    <FLabel><span className="fw-bold">18</span> WORK ZONE (CONST/MAINT/UTILITY)</FLabel>
-                                    <FLabel><span className="fw-bold">20</span> TRAFFIC INCIDENT</FLabel>
-                                    <FLabel><span className="fw-bold">21</span> BACK DUE TO PRIOR CRASH</FLabel>
-                                    <FLabel><span className="fw-bold">22</span> BACKUP DUE TO NON-RECURRING INCIDENT</FLabel>
-                                    <FLabel><span className="fw-bold">23</span> BACKUP DUE TO REGULAR CONGESTION</FLabel>
+                                    <FLabel><span className="fw-bold">14</span> Worn, Travel-Polished Surface</FLabel>
+                                    <FLabel><span className="fw-bold">15</span> Ruts, Holes, Bumps</FLabel>
+                                    <FLabel><span className="fw-bold">16</span> Shoulder (None, Low, Soft, High)</FLabel>
+                                    <FLabel><span className="fw-bold">17</span> Traffic Control Device (i.e. Missing)</FLabel>
+                                    <FLabel><span className="fw-bold">18</span> Work Zone (Const/Maint/Utility)</FLabel>
+                                    <FLabel><span className="fw-bold">20</span> Traffic Incident</FLabel>
+                                    <FLabel><span className="fw-bold">21</span> Back Due to Prior Crash</FLabel>
+                                    <FLabel><span className="fw-bold">22</span> Backup Due to Non-Recurring Incident</FLabel>
+                                    <FLabel><span className="fw-bold">23</span> Backup Due to Regular Congestion</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">24</span> TOLL BOOTH/PLAZA RELATED</FLabel>
-                                    <FLabel><span className="fw-bold">25</span> RELATED TO BUS STOP</FLabel>
-                                    <FLabel><span className="fw-bold">26</span> POLICE PURSUIT INVOLVED</FLabel>
-                                    <FLabel><span className="fw-bold">27</span> NON-CONTACT VEHICLE</FLabel>
-                                    <FLabel><span className="fw-bold">28</span> EMERGENCY VEHICLE RELATED</FLabel>
-                                    <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">24</span> Toll Booth/Plaza Related</FLabel>
+                                    <FLabel><span className="fw-bold">25</span> Related to Bus Stop</FLabel>
+                                    <FLabel><span className="fw-bold">26</span> Police Pursuit Involved</FLabel>
+                                    <FLabel><span className="fw-bold">27</span> Non-Contact Vehicle</FLabel>
+                                    <FLabel><span className="fw-bold">28</span> Emergency Vehicle Related</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> Other</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -134,9 +134,9 @@ export const JunctionSection = memo(function JunctionSection({ binding }: IJunct
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">1</span> YES DIRECTLY</FLabel>
-                                    <FLabel><span className="fw-bold">2</span> YES INDIRECTLY</FLabel>
-                                    <FLabel><span className="fw-bold">3</span> NO</FLabel>
+                                    <FLabel><span className="fw-bold">1</span> Yes Directly</FLabel>
+                                    <FLabel><span className="fw-bold">2</span> Yes Indirectly</FLabel>
+                                    <FLabel><span className="fw-bold">3</span> No</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>

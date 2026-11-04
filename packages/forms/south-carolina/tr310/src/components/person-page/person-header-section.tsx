@@ -51,8 +51,8 @@ export const PersonHeaderSection = memo(function PersonHeaderSection({ binding }
                                 onChange={(value) => binding.setValue(section.personType, value)}
                             />
                             <FFormStackPanel direction="vertical">
-                                <FLabel><span className="fw-bold">1</span> MV DRIVER</FLabel>
-                                <FLabel><span className="fw-bold">3</span> NON-MOTORIST</FLabel>
+                                <FLabel><span className="fw-bold">1</span> MV Driver</FLabel>
+                                <FLabel><span className="fw-bold">3</span> Non-Motorist</FLabel>
                             </FFormStackPanel>
                         </FFormStackPanel>
                     </FBorder>

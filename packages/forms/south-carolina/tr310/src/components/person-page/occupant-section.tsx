@@ -44,11 +44,11 @@ export const OccupantSection = memo(function OccupantSection({ binding }: IOccup
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">1</span> NOT EJECTED</FLabel>
-                                    <FLabel><span className="fw-bold">2</span> PARTIALLY EJECTED</FLabel>
-                                    <FLabel><span className="fw-bold">3</span> TOTALLY EJECTED</FLabel>
-                                    <FLabel><span className="fw-bold">7</span> NOT APPLICABLE</FLabel>
-                                    <FLabel><span className="fw-bold">9</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">1</span> Not Ejected</FLabel>
+                                    <FLabel><span className="fw-bold">2</span> Partially Ejected</FLabel>
+                                    <FLabel><span className="fw-bold">3</span> Totally Ejected</FLabel>
+                                    <FLabel><span className="fw-bold">7</span> Not Applicable</FLabel>
+                                    <FLabel><span className="fw-bold">9</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -70,16 +70,16 @@ export const OccupantSection = memo(function OccupantSection({ binding }: IOccup
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">00</span> NOT TRANSPORTED</FLabel>
-                                    <FLabel><span className="fw-bold">10</span> EMS AIR</FLabel>
-                                    <FLabel><span className="fw-bold">11</span> EMS GROUND</FLabel>
-                                    <FLabel><span className="fw-bold">12</span> EMS UNK MODE</FLabel>
+                                    <FLabel><span className="fw-bold">00</span> Not Transported</FLabel>
+                                    <FLabel><span className="fw-bold">10</span> EMS Air</FLabel>
+                                    <FLabel><span className="fw-bold">11</span> EMS Ground</FLabel>
+                                    <FLabel><span className="fw-bold">12</span> EMS Unk Mode</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">20</span> LAW ENFORCEMENT</FLabel>
-                                    <FLabel><span className="fw-bold">40</span> TRANSPORTED UNK TYPE</FLabel>
-                                    <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">20</span> Law Enforcement</FLabel>
+                                    <FLabel><span className="fw-bold">40</span> Transported Unk Type</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> Other</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -103,8 +103,8 @@ export const OccupantSection = memo(function OccupantSection({ binding }: IOccup
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">1</span> YES</FLabel>
-                                    <FLabel><span className="fw-bold">2</span> NO</FLabel>
+                                    <FLabel><span className="fw-bold">1</span> Yes</FLabel>
+                                    <FLabel><span className="fw-bold">2</span> No</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -126,16 +126,16 @@ export const OccupantSection = memo(function OccupantSection({ binding }: IOccup
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">00</span> NOT DEPLOYED</FLabel>
-                                    <FLabel><span className="fw-bold">01</span> DEPLOYED FRONT</FLabel>
-                                    <FLabel><span className="fw-bold">02</span> DEPLOYED SIDE</FLabel>
-                                    <FLabel><span className="fw-bold">03</span> DEPLOYED CURTAIN</FLabel>
+                                    <FLabel><span className="fw-bold">00</span> Not Deployed</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> Deployed Front</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Deployed Side</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> Deployed Curtain</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">04</span> DEPLOYED OTHER</FLabel>
-                                    <FLabel><span className="fw-bold">05</span> COMBINATION</FLabel>
-                                    <FLabel><span className="fw-bold">06</span> DEPLOYED, UNKNOWN LOCATION</FLabel>
-                                    <FLabel><span className="fw-bold">7</span> NOT APPLICABLE</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> Deployed Other</FLabel>
+                                    <FLabel><span className="fw-bold">05</span> Combination</FLabel>
+                                    <FLabel><span className="fw-bold">06</span> Deployed, Unknown Location</FLabel>
+                                    <FLabel><span className="fw-bold">7</span> Not Applicable</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -157,21 +157,21 @@ export const OccupantSection = memo(function OccupantSection({ binding }: IOccup
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">00</span> NONE USED</FLabel>
-                                    <FLabel><span className="fw-bold">11</span> SHOULDER BELT ONLY</FLabel>
-                                    <FLabel><span className="fw-bold">12</span> LAP BELT ONLY</FLabel>
-                                    <FLabel><span className="fw-bold">13</span> SHOULDER & LAP BELT</FLabel>
-                                    <FLabel><span className="fw-bold">21</span> CHILD RESTRAINT (TYPE UNKNOWN)</FLabel>
-                                    <FLabel><span className="fw-bold">22</span> BOOSTER SEAT</FLabel>
-                                    <FLabel><span className="fw-bold">23</span> CHILD SAFETY SEAT (FORWARD FACING)</FLabel>
+                                    <FLabel><span className="fw-bold">00</span> None Used</FLabel>
+                                    <FLabel><span className="fw-bold">11</span> Shoulder Belt Only</FLabel>
+                                    <FLabel><span className="fw-bold">12</span> Lap Belt Only</FLabel>
+                                    <FLabel><span className="fw-bold">13</span> Shoulder & Lap Belt</FLabel>
+                                    <FLabel><span className="fw-bold">21</span> Child Restraint (Type Unknown)</FLabel>
+                                    <FLabel><span className="fw-bold">22</span> Booster Seat</FLabel>
+                                    <FLabel><span className="fw-bold">23</span> Child Safety Seat (Forward Facing)</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">24</span> CHILD SAFETY SEAT (REAR FACING)</FLabel>
-                                    <FLabel><span className="fw-bold">38</span> RACING-STYLE HARNESS USED</FLabel>
-                                    <FLabel><span className="fw-bold">40</span> RESTRAINT USED-TYPE UNKNOWN</FLabel>
-                                    <FLabel><span className="fw-bold">77</span> NOT APPLICABLE</FLabel>
-                                    <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">24</span> Child Safety Seat (Rear Facing)</FLabel>
+                                    <FLabel><span className="fw-bold">38</span> Racing-Style Harness Used</FLabel>
+                                    <FLabel><span className="fw-bold">40</span> Restraint Used-Type Unknown</FLabel>
+                                    <FLabel><span className="fw-bold">77</span> Not Applicable</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> Other</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>

@@ -45,9 +45,9 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">1</span> YES</FLabel>
-                                    <FLabel><span className="fw-bold">2</span> NO</FLabel>
-                                    <FLabel><span className="fw-bold">9</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">1</span> Yes</FLabel>
+                                    <FLabel><span className="fw-bold">2</span> No</FLabel>
+                                    <FLabel><span className="fw-bold">9</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -70,13 +70,13 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">1</span> BEFORE 1ST SIGN</FLabel>
-                                    <FLabel><span className="fw-bold">2</span> ADVANCED WARNING AREA</FLabel>
-                                    <FLabel><span className="fw-bold">3</span> TRANSITION AREA</FLabel>
-                                    <FLabel><span className="fw-bold">4</span> ACTIVITY AREA</FLabel>
-                                    <FLabel><span className="fw-bold">5</span> TERMINATION AREA</FLabel>
-                                    <FLabel><span className="fw-bold">7</span> NOT APPLICABLE</FLabel>
-                                    <FLabel><span className="fw-bold">9</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">1</span> Before 1st Sign</FLabel>
+                                    <FLabel><span className="fw-bold">2</span> Advanced Warning Area</FLabel>
+                                    <FLabel><span className="fw-bold">3</span> Transition Area</FLabel>
+                                    <FLabel><span className="fw-bold">4</span> Activity Area</FLabel>
+                                    <FLabel><span className="fw-bold">5</span> Termination Area</FLabel>
+                                    <FLabel><span className="fw-bold">7</span> Not Applicable</FLabel>
+                                    <FLabel><span className="fw-bold">9</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -99,14 +99,14 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">1</span> SHOULDER/MEDIAN WORK</FLabel>
-                                    <FLabel><span className="fw-bold">2</span> LANE SHIFT</FLabel>
-                                    <FLabel><span className="fw-bold">3</span> LANE CLOSURE</FLabel>
-                                    <FLabel><span className="fw-bold">4</span> INTERMITTENT/MOVING WORK</FLabel>
-                                    <FLabel><span className="fw-bold">5</span> CROSSOVER</FLabel>
-                                    <FLabel><span className="fw-bold">7</span> NOT APPLICABLE</FLabel>
-                                    <FLabel><span className="fw-bold">8</span> OTHER</FLabel>
-                                    <FLabel><span className="fw-bold">9</span> NON HIGHWAY WORK</FLabel>
+                                    <FLabel><span className="fw-bold">1</span> Shoulder/Median Work</FLabel>
+                                    <FLabel><span className="fw-bold">2</span> Lane Shift</FLabel>
+                                    <FLabel><span className="fw-bold">3</span> Lane Closure</FLabel>
+                                    <FLabel><span className="fw-bold">4</span> Intermittent/Moving Work</FLabel>
+                                    <FLabel><span className="fw-bold">5</span> Crossover</FLabel>
+                                    <FLabel><span className="fw-bold">7</span> Not Applicable</FLabel>
+                                    <FLabel><span className="fw-bold">8</span> Other</FLabel>
+                                    <FLabel><span className="fw-bold">9</span> Non Highway Work</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -129,10 +129,10 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">1</span> YES</FLabel>
-                                    <FLabel><span className="fw-bold">2</span> NO</FLabel>
-                                    <FLabel><span className="fw-bold">7</span> NOT APPLICABLE</FLabel>
-                                    <FLabel><span className="fw-bold">9</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">1</span> Yes</FLabel>
+                                    <FLabel><span className="fw-bold">2</span> No</FLabel>
+                                    <FLabel><span className="fw-bold">7</span> Not Applicable</FLabel>
+                                    <FLabel><span className="fw-bold">9</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -155,10 +155,10 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">1</span> YES</FLabel>
-                                    <FLabel><span className="fw-bold">2</span> NO</FLabel>
-                                    <FLabel><span className="fw-bold">7</span> NOT APPLICABLE</FLabel>
-                                    <FLabel><span className="fw-bold">9</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">1</span> Yes</FLabel>
+                                    <FLabel><span className="fw-bold">2</span> No</FLabel>
+                                    <FLabel><span className="fw-bold">7</span> Not Applicable</FLabel>
+                                    <FLabel><span className="fw-bold">9</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>

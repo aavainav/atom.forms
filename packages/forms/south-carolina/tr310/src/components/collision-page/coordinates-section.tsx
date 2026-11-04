@@ -15,13 +15,13 @@ export const CoordinatesSection = memo(function CoordinatesSection({ binding }: 
 
     return (
         <FSection>
-            <FBorder height={124} width={175} borderEdges={["top", "left", "right"]}>
+            <FBorder height={124} width={172} borderEdges={["top", "left", "right"]}>
                 <FFormStackPanel direction="vertical">
                     <FLabel fontWeight="bold" textAlignment="center">GPS COORDINATES DECIMAL FORMAT</FLabel>
                     <FLabel fontWeight="bold" textAlignment="center">DECIMAL FORMAT</FLabel>
                 
-                    <FTextField field={section.getLatitude()} mask={tr310LatitudeMask} width={140} height={22} border="hidden" onChange={(value) => binding.setValue(section.latitude, value)} />
-                    <FTextField field={section.getLongitude()} mask={tr310LongitudeMask} width={140} height={44} borderEdges={["top"]} onChange={(value) => binding.setValue(section.longitude, value)} />
+                    <FTextField field={section.getLatitude()} mask={tr310LatitudeMask} height={22} border="hidden" onChange={(value) => binding.setValue(section.latitude, value)} />
+                    <FTextField field={section.getLongitude()} mask={tr310LongitudeMask} height={44} borderEdges={["top"]} onChange={(value) => binding.setValue(section.longitude, value)} />
                 </FFormStackPanel>
             </FBorder>
         </FSection>

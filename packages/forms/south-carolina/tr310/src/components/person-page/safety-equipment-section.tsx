@@ -34,16 +34,16 @@ export const SafetyEquipmentSection = memo(function SafetyEquipmentSection({ bin
                     <FGrid type="fluid" gutters={false}>
                         <FGrid.Row>
                             <FGrid.Column>
-                                <FLabel><span className="fw-bold">Y</span> YES</FLabel>
+                                <FLabel><span className="fw-bold">Y</span> Yes</FLabel>
                             </FGrid.Column>
                             <FGrid.Column>
-                                <FLabel><span className="fw-bold">N</span> NO</FLabel>
+                                <FLabel><span className="fw-bold">N</span> No</FLabel>
                             </FGrid.Column>
                             <FGrid.Column>
-                                <FLabel><span className="fw-bold">U</span> UNKNOWN</FLabel>
+                                <FLabel><span className="fw-bold">U</span> Unknown</FLabel>
                             </FGrid.Column>
                             <FGrid.Column>
-                                <FLabel><span className="fw-bold">7</span> NOT APPLICABLE</FLabel>
+                                <FLabel><span className="fw-bold">7</span> Not Applicable</FLabel>
                             </FGrid.Column>
                         </FGrid.Row>
                     </FGrid>

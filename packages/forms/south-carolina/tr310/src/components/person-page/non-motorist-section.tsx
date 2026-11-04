@@ -37,17 +37,17 @@ export const NonMotoristSection = memo(function NonMotoristSection({ binding }: 
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">61</span> VEHICLE ON RAILS (TRAIN)</FLabel>
-                                    <FLabel><span className="fw-bold">62</span> ANIMAL DRAWN VEHICLE</FLabel>
-                                    <FLabel><span className="fw-bold">63</span> ANIMAL (RIDDEN)</FLabel>
-                                    <FLabel><span className="fw-bold">64</span> PEDESTRIAN</FLabel>
-                                    <FLabel><span className="fw-bold">65</span> OTHER PEDESTRIAN (WHEELCHAIR, SKATER, ETC.)</FLabel>
+                                    <FLabel><span className="fw-bold">61</span> Vehicle on Rails (Train)</FLabel>
+                                    <FLabel><span className="fw-bold">62</span> Animal Drawn Vehicle</FLabel>
+                                    <FLabel><span className="fw-bold">63</span> Animal (Ridden)</FLabel>
+                                    <FLabel><span className="fw-bold">64</span> Pedestrian</FLabel>
+                                    <FLabel><span className="fw-bold">65</span> Other Pedestrian (Wheelchair, Skater, Etc.)</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">66</span> BICYCLIST</FLabel>
-                                    <FLabel><span className="fw-bold">67</span> OTHER CYCLIST</FLabel>
-                                    <FLabel><span className="fw-bold">68</span> PERSON IN OR ON BUILDING</FLabel>
-                                    <FLabel><span className="fw-bold">69</span> UNKNOWN NON-MOTORIST</FLabel>
+                                    <FLabel><span className="fw-bold">66</span> Bicyclist</FLabel>
+                                    <FLabel><span className="fw-bold">67</span> Other Cyclist</FLabel>
+                                    <FLabel><span className="fw-bold">68</span> Person in or on Building</FLabel>
+                                    <FLabel><span className="fw-bold">69</span> Unknown Non-Motorist</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -69,12 +69,12 @@ export const NonMotoristSection = memo(function NonMotoristSection({ binding }: 
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">00</span> NOT DISTRACTED</FLabel>
-                                    <FLabel><span className="fw-bold">01</span> MOBILE ELECTRONIC DEVICE RELATED</FLabel>
+                                    <FLabel><span className="fw-bold">00</span> Not Distracted</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> Mobile Electronic Device Related</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">88</span> OTHER DISTRACTIONS</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN IF DISTRACTED</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> Other Distractions</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown If Distracted</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>

@@ -41,16 +41,16 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">01</span> DAYLIGHT</FLabel>
-                                    <FLabel><span className="fw-bold">02</span> DAWN</FLabel>
-                                    <FLabel><span className="fw-bold">03</span> DUSK</FLabel>
-                                    <FLabel><span className="fw-bold">04</span> DARK (NOT LIGHTED)</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> Daylight</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Dawn</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> Dusk</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> Dark (Not Lighted)</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">05</span> DARK (LIGHTED)</FLabel>
-                                    <FLabel><span className="fw-bold">06</span> DARK (UNKNOWN LIGHTING)</FLabel>
-                                    <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">05</span> Dark (Lighted)</FLabel>
+                                    <FLabel><span className="fw-bold">06</span> Dark (Unknown Lighting)</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> Other</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -82,21 +82,21 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">01</span> CLEAR (NO ADVERSE CONDITION)</FLabel>
-                                    <FLabel><span className="fw-bold">02</span> RAIN</FLabel>
-                                    <FLabel><span className="fw-bold">03</span> CLOUDY</FLabel>
-                                    <FLabel><span className="fw-bold">04</span> SLEET, HAIL</FLabel>
-                                    <FLabel><span className="fw-bold">05</span> SNOW</FLabel>
-                                    <FLabel><span className="fw-bold">06</span> FOG, MIST</FLabel>
-                                    <FLabel><span className="fw-bold">07</span> BLOWING SNOW</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> Clear (No Adverse Condition)</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Rain</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> Cloudy</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> Sleet, Hail</FLabel>
+                                    <FLabel><span className="fw-bold">05</span> Snow</FLabel>
+                                    <FLabel><span className="fw-bold">06</span> Fog, Mist</FLabel>
+                                    <FLabel><span className="fw-bold">07</span> Blowing Snow</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">08</span> BLOWING SAND SOIL DIRT DUST</FLabel>
-                                    <FLabel><span className="fw-bold">09</span> SEVERE CROSSWINDS</FLabel>
-                                    <FLabel><span className="fw-bold">10</span> FREEZING RAIN</FLabel>
-                                    <FLabel><span className="fw-bold">11</span> SMOG, SMOKE</FLabel>
-                                    <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">08</span> Blowing Sand Soil Dirt Dust</FLabel>
+                                    <FLabel><span className="fw-bold">09</span> Severe Crosswinds</FLabel>
+                                    <FLabel><span className="fw-bold">10</span> Freezing Rain</FLabel>
+                                    <FLabel><span className="fw-bold">11</span> Smog, Smoke</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> Other</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -118,19 +118,19 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">01</span> DRY</FLabel>
-                                    <FLabel><span className="fw-bold">02</span> WET</FLabel>
-                                    <FLabel><span className="fw-bold">03</span> SNOW</FLabel>
-                                    <FLabel><span className="fw-bold">04</span> SLUSH</FLabel>
-                                    <FLabel><span className="fw-bold">05</span> ICE/FROST</FLabel>
-                                    <FLabel><span className="fw-bold">06</span> SAND</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> Dry</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Wet</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> Snow</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> Slush</FLabel>
+                                    <FLabel><span className="fw-bold">05</span> Ice/Frost</FLabel>
+                                    <FLabel><span className="fw-bold">06</span> Sand</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">07</span> WATER (STANDING, ETC.)</FLabel>
-                                    <FLabel><span className="fw-bold">08</span> MUD, DIRT, GRAVEL</FLabel>
-                                    <FLabel><span className="fw-bold">09</span> OIL</FLabel>
-                                    <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">07</span> Water (Standing, Etc.)</FLabel>
+                                    <FLabel><span className="fw-bold">08</span> Mud, Dirt, Gravel</FLabel>
+                                    <FLabel><span className="fw-bold">09</span> Oil</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> Other</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -152,19 +152,19 @@ export const ConditionsSection = memo(function ConditionsSection({ binding }: IC
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">00</span> NOT A COLLISION WITH MV IN TRANSPORT</FLabel>
-                                    <FLabel><span className="fw-bold">10</span> FRONT TO FRONT</FLabel>
-                                    <FLabel><span className="fw-bold">20</span> FRONT TO REAR</FLabel>
-                                    <FLabel><span className="fw-bold">30</span> SIDESWIPE SAME DIR</FLabel>
-                                    <FLabel><span className="fw-bold">40</span> SIDESWIPE OPPOSITE DIR</FLabel>
-                                    <FLabel><span className="fw-bold">50</span> REAR TO FRONT</FLabel>
+                                    <FLabel><span className="fw-bold">00</span> Not a Collision with MV in Transport</FLabel>
+                                    <FLabel><span className="fw-bold">10</span> Front to Front</FLabel>
+                                    <FLabel><span className="fw-bold">20</span> Front to Rear</FLabel>
+                                    <FLabel><span className="fw-bold">30</span> Sideswipe Same Dir</FLabel>
+                                    <FLabel><span className="fw-bold">40</span> Sideswipe Opposite Dir</FLabel>
+                                    <FLabel><span className="fw-bold">50</span> Rear to Front</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">60</span> REAR TO SIDE</FLabel>
-                                    <FLabel><span className="fw-bold">70</span> REAR TO REAR</FLabel>
-                                    <FLabel><span className="fw-bold">80</span> ANGLE</FLabel>
-                                    <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">60</span> Rear to Side</FLabel>
+                                    <FLabel><span className="fw-bold">70</span> Rear to Rear</FLabel>
+                                    <FLabel><span className="fw-bold">80</span> Angle</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> Other</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>

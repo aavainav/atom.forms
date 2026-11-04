@@ -37,14 +37,14 @@ export const BarrierSection = memo(function BarrierSection({ binding }: IBarrier
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">00</span> NO BARRIER</FLabel>
-                                    <FLabel><span className="fw-bold">01</span> CABLE</FLabel>
-                                    <FLabel><span className="fw-bold">02</span> CONCRETE/JERSEY</FLabel>
+                                    <FLabel><span className="fw-bold">00</span> No Barrier</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> Cable</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Concrete/Jersey</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">03</span> EARTH EMBANKMENT</FLabel>
-                                    <FLabel><span className="fw-bold">04</span> GUARDRAIL</FLabel>
-                                    <FLabel><span className="fw-bold">88</span> OTHER</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> Earth Embankment</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> Guardrail</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> Other</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -66,18 +66,18 @@ export const BarrierSection = memo(function BarrierSection({ binding }: IBarrier
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">00</span> NOT AN INTERSECTION</FLabel>
-                                    <FLabel><span className="fw-bold">01</span> T INTERSECTION</FLabel>
-                                    <FLabel><span className="fw-bold">02</span> Y INTERSECTION</FLabel>
-                                    <FLabel><span className="fw-bold">03</span> L INTERSECTION</FLabel>
-                                    <FLabel><span className="fw-bold">04</span> FOUR LEG INTERSECTION</FLabel>
+                                    <FLabel><span className="fw-bold">00</span> Not an Intersection</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> T Intersection</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Y Intersection</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> L Intersection</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> Four Leg Intersection</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">05</span> FIVE LEG OR MORE</FLabel>
-                                    <FLabel><span className="fw-bold">06</span> ROUNDABOUT</FLabel>
-                                    <FLabel><span className="fw-bold">07</span> TRAFFIC CIRCLE</FLabel>
-                                    <FLabel><span className="fw-bold">88</span> OTHER INTERSECTION TYPE</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">05</span> Five Leg or More</FLabel>
+                                    <FLabel><span className="fw-bold">06</span> Roundabout</FLabel>
+                                    <FLabel><span className="fw-bold">07</span> Traffic Circle</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> Other Intersection Type</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>

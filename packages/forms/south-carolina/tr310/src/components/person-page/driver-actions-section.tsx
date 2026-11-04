@@ -37,18 +37,18 @@ export const DriverActionsSection = memo(function DriverActionsSection({ binding
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">00</span> NOT DISTRACTED</FLabel>
-                                    <FLabel><span className="fw-bold">01</span> TEXTING OR MANUALLY OPERATING A MOBILE ELECTRONIC DEVICE</FLabel>
-                                    <FLabel><span className="fw-bold">02</span> TALKING/LISTENING ON HANDS-FREE MOBILE ELECTRONIC DEVICE</FLabel>
-                                    <FLabel><span className="fw-bold">03</span> TALKING/LISTENING ON HANDS HELD MOBILE ELECTRONIC DEVICE</FLabel>
-                                    <FLabel><span className="fw-bold">04</span> UNKNOWN USE OF A MOBILE ELECTRONIC DEVICE</FLabel>
-                                    <FLabel><span className="fw-bold">05</span> VEHICLE-INTEGRATED DEVICE OR CONTROLS</FLabel>
-                                    <FLabel><span className="fw-bold">06</span> PASSENGER(S)</FLabel>
-                                    <FLabel><span className="fw-bold">07</span> OTHER INSIDE VEHICLE</FLabel>
-                                    <FLabel><span className="fw-bold">08</span> OTHER OUTSIDE VEHICLE</FLabel>
-                                    <FLabel><span className="fw-bold">09</span> DISTRACTED, DETAILS UNKNOWN</FLabel>
-                                    <FLabel><span className="fw-bold">77</span> NO DRIVER PRESENT UNKNOWN IF DRIVER PRESENT</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN IF DISTRACTED</FLabel>
+                                    <FLabel><span className="fw-bold">00</span> Not Distracted</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> Texting or Manually Operating a Mobile Electronic Device</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Talking/Listening on Hands-Free Mobile Electronic Device</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> Talking/Listening on Hands Held Mobile Electronic Device</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> Unknown Use of a Mobile Electronic Device</FLabel>
+                                    <FLabel><span className="fw-bold">05</span> Vehicle-Integrated Device or Controls</FLabel>
+                                    <FLabel><span className="fw-bold">06</span> Passenger(s)</FLabel>
+                                    <FLabel><span className="fw-bold">07</span> Other Inside Vehicle</FLabel>
+                                    <FLabel><span className="fw-bold">08</span> Other Outside Vehicle</FLabel>
+                                    <FLabel><span className="fw-bold">09</span> Distracted, Details Unknown</FLabel>
+                                    <FLabel><span className="fw-bold">77</span> No Driver Present Unknown If Driver Present</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown If Distracted</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>
@@ -99,41 +99,41 @@ export const DriverActionsSection = memo(function DriverActionsSection({ binding
                         <FGrid type="fluid" gutters={false}>
                             <FGrid.Row>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">00</span> NO CONTRIBUTING ACTION</FLabel>
-                                    <FLabel><span className="fw-bold">01</span> RAN RED LIGHT</FLabel>
-                                    <FLabel><span className="fw-bold">02</span> RAN STOP LIGHT</FLabel>
-                                    <FLabel><span className="fw-bold">03</span> DISREGARDED OTHER TRAFFIC SIGN</FLabel>
-                                    <FLabel><span className="fw-bold">04</span> DISREGARDED OTHER ROAD MARKINGS</FLabel>
-                                    <FLabel><span className="fw-bold">05</span> FAILED TO YIELD RIGHT OF WAY</FLabel>
-                                    <FLabel><span className="fw-bold">06</span> MADE IMPROPER TURN</FLabel>
-                                    <FLabel><span className="fw-bold">07</span> FOLLOWED TOO CLOSELY</FLabel>
-                                    <FLabel><span className="fw-bold">08</span> RAN OFF ROAD</FLabel>
-                                    <FLabel><span className="fw-bold">09</span> IMPROPER BACKING</FLabel>
-                                    <FLabel><span className="fw-bold">10</span> IMPROPER PASSING</FLabel>
+                                    <FLabel><span className="fw-bold">00</span> No Contributing Action</FLabel>
+                                    <FLabel><span className="fw-bold">01</span> Ran Red Light</FLabel>
+                                    <FLabel><span className="fw-bold">02</span> Ran Stop Light</FLabel>
+                                    <FLabel><span className="fw-bold">03</span> Disregarded Other Traffic Sign</FLabel>
+                                    <FLabel><span className="fw-bold">04</span> Disregarded Other Road Markings</FLabel>
+                                    <FLabel><span className="fw-bold">05</span> Failed to Yield Right of Way</FLabel>
+                                    <FLabel><span className="fw-bold">06</span> Made Improper Turn</FLabel>
+                                    <FLabel><span className="fw-bold">07</span> Followed Too Closely</FLabel>
+                                    <FLabel><span className="fw-bold">08</span> Ran Off Road</FLabel>
+                                    <FLabel><span className="fw-bold">09</span> Improper Backing</FLabel>
+                                    <FLabel><span className="fw-bold">10</span> Improper Passing</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">11</span> MEDICAL RELATED</FLabel>
-                                    <FLabel><span className="fw-bold">12</span> AGGRESSIVE OPERATION OF VEHICLE</FLabel>
-                                    <FLabel><span className="fw-bold">13</span> OVER-CORRECTING/OVER-STEERING</FLabel>
-                                    <FLabel><span className="fw-bold">14</span> SWERVING TO AVOID OBJECT</FLabel>
-                                    <FLabel><span className="fw-bold">15</span> WRONG SIDE/WRONG WAY</FLabel>
-                                    <FLabel><span className="fw-bold">16</span> VISION OBSCURED (WITHIN UNIT)</FLabel>
-                                    <FLabel><span className="fw-bold">17</span> IMPROPER LANE USE</FLabel>
-                                    <FLabel><span className="fw-bold">18</span> INATTENTIVE, CARELESS, NEGLIGENT</FLabel>
-                                    <FLabel><span className="fw-bold">19</span> FAILED TO MOVE OVER OR SLOW DOWN AS REQUIRED BY MOVE OVER LAW</FLabel>
-                                    <FLabel><span className="fw-bold">20</span> TOWING OR PUSHING IMPROPERLY</FLabel>
-                                    <FLabel><span className="fw-bold">21</span> FAILURE TO DIM LIGHTS OR TO HAVE LIGHTS ON WHEN REQUIRED</FLabel>
+                                    <FLabel><span className="fw-bold">11</span> Medical Related</FLabel>
+                                    <FLabel><span className="fw-bold">12</span> Aggressive Operation of Vehicle</FLabel>
+                                    <FLabel><span className="fw-bold">13</span> Over-Correcting/Over-Steering</FLabel>
+                                    <FLabel><span className="fw-bold">14</span> Swerving to Avoid Object</FLabel>
+                                    <FLabel><span className="fw-bold">15</span> Wrong Side/Wrong Way</FLabel>
+                                    <FLabel><span className="fw-bold">16</span> Vision Obscured (Within Unit)</FLabel>
+                                    <FLabel><span className="fw-bold">17</span> Improper Lane Use</FLabel>
+                                    <FLabel><span className="fw-bold">18</span> Inattentive, Careless, Negligent</FLabel>
+                                    <FLabel><span className="fw-bold">19</span> Failed to Move Over or Slow Down as Required by Move Over Law</FLabel>
+                                    <FLabel><span className="fw-bold">20</span> Towing or Pushing Improperly</FLabel>
+                                    <FLabel><span className="fw-bold">21</span> Failure to Dim Lights or to Have Lights on When Required</FLabel>
                                 </FGrid.Column>
                                 <FGrid.Column>
-                                    <FLabel><span className="fw-bold">22</span> SUSPECT FLEEING/EVADING LAW ENFORCEMENT</FLabel>
-                                    <FLabel><span className="fw-bold">23</span> POLICE OFFICER IN PURSUIT</FLabel>
-                                    <FLabel><span className="fw-bold">24</span> ILLEGALLY STOPPED OR STANDING IN ROADWAY (VEHICLE NOT ABANDONED)</FLabel>
-                                    <FLabel><span className="fw-bold">30</span> ASLEEP OR FATIGUED</FLabel>
-                                    <FLabel><span className="fw-bold">31</span> ILL (SICK), FAINTED</FLabel>
-                                    <FLabel><span className="fw-bold">32</span> PHYSICALLY IMPAIRED</FLabel>
-                                    <FLabel><span className="fw-bold">33</span> UNDER THE INFLUENCE</FLabel>
-                                    <FLabel><span className="fw-bold">88</span> OTHER CONTRIBUTING ACTION</FLabel>
-                                    <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                    <FLabel><span className="fw-bold">22</span> Suspect Fleeing/Evading Law Enforcement</FLabel>
+                                    <FLabel><span className="fw-bold">23</span> Police Officer in Pursuit</FLabel>
+                                    <FLabel><span className="fw-bold">24</span> Illegally Stopped or Standing in Roadway (Vehicle Not Abandoned)</FLabel>
+                                    <FLabel><span className="fw-bold">30</span> Asleep or Fatigued</FLabel>
+                                    <FLabel><span className="fw-bold">31</span> Ill (Sick), Fainted</FLabel>
+                                    <FLabel><span className="fw-bold">32</span> Physically Impaired</FLabel>
+                                    <FLabel><span className="fw-bold">33</span> Under the Influence</FLabel>
+                                    <FLabel><span className="fw-bold">88</span> Other Contributing Action</FLabel>
+                                    <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                                 </FGrid.Column>
                             </FGrid.Row>
                         </FGrid>

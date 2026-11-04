@@ -46,21 +46,21 @@ export const DriverLicenseSection = memo(function DriverLicenseSection({ binding
                         />
                         <FFormStackPanel direction="horizontal">
                             <FFormStackPanel direction="vertical">
-                                <FLabel><span className="fw-bold">0</span> NOT LICENSED</FLabel>
+                                <FLabel><span className="fw-bold">0</span> Not Licensed</FLabel>
                             </FFormStackPanel>
                             <FFormStackPanel direction="vertical">
-                                <FLabel><span className="fw-bold">1</span> US STATE</FLabel>
-                                <FLabel><span className="fw-bold">2</span> CANADA</FLabel>
-                                <FLabel><span className="fw-bold">3</span> MEXICO</FLabel>
+                                <FLabel><span className="fw-bold">1</span> US State</FLabel>
+                                <FLabel><span className="fw-bold">2</span> Canada</FLabel>
+                                <FLabel><span className="fw-bold">3</span> Mexico</FLabel>
                             </FFormStackPanel>
                             <FFormStackPanel direction="vertical">
-                                <FLabel><span className="fw-bold">4</span> OTHER INT'L LICENSE</FLabel>
-                                <FLabel><span className="fw-bold">5</span> US GOVERNMENT</FLabel>
-                                <FLabel><span className="fw-bold">6</span> INDIAN NATION</FLabel>
+                                <FLabel><span className="fw-bold">4</span> Other Int'l License</FLabel>
+                                <FLabel><span className="fw-bold">5</span> US Government</FLabel>
+                                <FLabel><span className="fw-bold">6</span> Indian Nation</FLabel>
                             </FFormStackPanel>
                             <FFormStackPanel direction="vertical">
-                                <FLabel><span className="fw-bold">7</span> NOT APPLICABLE</FLabel>
-                                <FLabel><span className="fw-bold">9</span> UNKNOWN</FLabel>
+                                <FLabel><span className="fw-bold">7</span> Not Applicable</FLabel>
+                                <FLabel><span className="fw-bold">9</span> Unknown</FLabel>
                             </FFormStackPanel>
                         </FFormStackPanel>
                     </FFormStackPanel>

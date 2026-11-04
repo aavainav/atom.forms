@@ -40,29 +40,29 @@ export const DamageSection = memo(function DamageSection({ binding }: IDamageSec
                     <FGrid type="fluid" gutters={false}>
                         <FGrid.Row>
                             <FGrid.Column>
-                                <FLabel><span className="fw-bold">00</span> NON-COLLISION</FLabel>
-                                <FLabel><span className="fw-bold">01</span> CLOCK POSITION 1</FLabel>
-                                <FLabel><span className="fw-bold">02</span> CLOCK POSITION 2</FLabel>
-                                <FLabel><span className="fw-bold">03</span> CLOCK POSITION 3</FLabel>
-                                <FLabel><span className="fw-bold">04</span> CLOCK POSITION 4</FLabel>
-                                <FLabel><span className="fw-bold">05</span> CLOCK POSITION 5</FLabel>
-                                <FLabel><span className="fw-bold">06</span> CLOCK POSITION 6</FLabel>
+                                <FLabel><span className="fw-bold">00</span> Non-Collision</FLabel>
+                                <FLabel><span className="fw-bold">01</span> Clock Position 1</FLabel>
+                                <FLabel><span className="fw-bold">02</span> Clock Position 2</FLabel>
+                                <FLabel><span className="fw-bold">03</span> Clock Position 3</FLabel>
+                                <FLabel><span className="fw-bold">04</span> Clock Position 4</FLabel>
+                                <FLabel><span className="fw-bold">05</span> Clock Position 5</FLabel>
+                                <FLabel><span className="fw-bold">06</span> Clock Position 6</FLabel>
                             </FGrid.Column>
                             <FGrid.Column>
-                                <FLabel><span className="fw-bold">07</span> CLOCK POSITION 7</FLabel>
-                                <FLabel><span className="fw-bold">08</span> CLOCK POSITION 8</FLabel>
-                                <FLabel><span className="fw-bold">09</span> CLOCK POSITION 9</FLabel>
-                                <FLabel><span className="fw-bold">10</span> CLOCK POSITION 10</FLabel>
-                                <FLabel><span className="fw-bold">11</span> CLOCK POSITION 11</FLabel>
-                                <FLabel><span className="fw-bold">12</span> CLOCK POSITION 12</FLabel>
-                                <FLabel><span className="fw-bold">13</span> TOP</FLabel>
+                                <FLabel><span className="fw-bold">07</span> Clock Position 7</FLabel>
+                                <FLabel><span className="fw-bold">08</span> Clock Position 8</FLabel>
+                                <FLabel><span className="fw-bold">09</span> Clock Position 9</FLabel>
+                                <FLabel><span className="fw-bold">10</span> Clock Position 10</FLabel>
+                                <FLabel><span className="fw-bold">11</span> Clock Position 11</FLabel>
+                                <FLabel><span className="fw-bold">12</span> Clock Position 12</FLabel>
+                                <FLabel><span className="fw-bold">13</span> Top</FLabel>
                             </FGrid.Column>
                             <FGrid.Column>
-                                <FLabel><span className="fw-bold">14</span> UNDERCARRIAGE</FLabel>
-                                <FLabel><span className="fw-bold">15</span> CARGO LOSS OBJECT/PERSON SET IN MOTION</FLabel>
-                                <FLabel><span className="fw-bold">16</span> VEHICLE NOT AT SCENE</FLabel>
-                                <FLabel><span className="fw-bold">17</span> VEHICLE PENETRATED</FLabel>
-                                <FLabel><span className="fw-bold">99</span> UNKNOWN</FLabel>
+                                <FLabel><span className="fw-bold">14</span> Undercarriage</FLabel>
+                                <FLabel><span className="fw-bold">15</span> Cargo Loss Object/Person Set in Motion</FLabel>
+                                <FLabel><span className="fw-bold">16</span> Vehicle Not at Scene</FLabel>
+                                <FLabel><span className="fw-bold">17</span> Vehicle Penetrated</FLabel>
+                                <FLabel><span className="fw-bold">99</span> Unknown</FLabel>
                             </FGrid.Column>
                         </FGrid.Row>
                     </FGrid>
