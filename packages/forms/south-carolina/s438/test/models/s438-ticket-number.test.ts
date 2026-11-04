@@ -65,4 +65,8 @@ describe("the S438 report number", () => {
     it("is undefined until the host deals one", async () => {
         expect((await createForm()).getReportNumber()).toBeUndefined();
     });
+
+    it("is called a ticket number", async () => {
+        expect((await createForm()).getReportNumberTerm()).toBe("ticket number");
+    });
 });

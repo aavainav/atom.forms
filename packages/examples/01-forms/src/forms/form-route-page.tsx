@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from "react";
-import { useBlocker, useLocation, useNavigate, useSearchParams, BlockerFunction, Location, NavigationType } from "react-router";
+import { useBlocker, useLocation, useSearchParams, BlockerFunction, Location, NavigationType } from "react-router";
 import { useService } from "@common/react";
 import { IModalService, INotificationService, IReportViewerComponent, ReportViewer } from "@forms/report-viewer";
 
@@ -23,14 +23,13 @@ const isLeaving: BlockerFunction = ({ currentLocation, historyAction, nextLocati
 export default function FormRoutePage(): React.JSX.Element {
     const { pathname } = useLocation();
     const [searchParams, setSearchParams] = useSearchParams();
-    const navigate = useNavigate();
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
 
     const route = findFormRouteByPath(pathname);
 
-    // the manager closes over the query string, can stamp it back, keeps the audit and comments, and opens a citation a crash starts
-    const dataManager = useMemo(() => route && createExampleDataManager(route.identity, searchParams, setSearchParams, true, path => navigate(path)), [route, searchParams]);
+    // the manager closes over the query string, can stamp it back, and keeps the audit and comments
+    const dataManager = useMemo(() => route && createExampleDataManager(route.identity, searchParams, setSearchParams, true), [route, searchParams]);
 
     const reportViewerRef = useRef<IReportViewerComponent>(null);
 

@@ -87,8 +87,8 @@ describe("AuditDescriptionService", () => {
         expect(service.describe({ ...base, kind: "print-started", layout: "top-down" })).toEqual({ category: "activity", title: "Printed", detail: undefined });
     });
 
-    it("files a citation created from the report as activity, naming no one", () => {
-        expect(new AuditDescriptionService().describe({ ...base, kind: "report-created", page: "person-a" })).toEqual({ category: "activity", title: "Created a report" });
+    it("files a report created from the report as activity, naming its form and no one", () => {
+        expect(new AuditDescriptionService().describe({ ...base, kind: "report-created", page: "person-a", reportForm: { name: "S438 Citation", version: "1.0" } })).toEqual({ category: "activity", title: "Created a S438 Citation" });
     });
 
     /** The History panel leaves these out, but a host's own log of them still reads. */

@@ -125,11 +125,12 @@ describe("the report viewer's own options", () => {
     });
 });
 
-describe("create citation", () => {
+describe("create report", () => {
     const candidate: IPrefillCandidate = { formPageId: "page-1", pageId: "person-a", title: "Person 1: DANA WHITFIELD" };
+    const keeps: Pick<IReportViewerDataManager<any>, "childForms" | "createReport"> = { childForms: [{ identity: { name: "Demo Citation", version: "1.0" } }], createReport: async () => undefined };
 
-    /** Whether "Create report" is offered over the form, to the role, by a host that can or cannot create one. */
-    function isOffered(form: FormModel<any>, role: ReportRole = "author", canCreate = true): boolean {
+    /** Whether "Create report" is offered over the form, to the role, by a host with what is given of a form to write on and a way to keep it. */
+    function isOffered(form: FormModel<any>, role: ReportRole = "author", host: Partial<IReportViewerDataManager<any>> = keeps): boolean {
         const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
         const services = createServices(registration => {
             registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
@@ -141,22 +142,24 @@ describe("create citation", () => {
         const controllers = new ControllerManager();
         controllers.setRole(role);
         controllers.loadForm(form);
-        const dataManager: IReportViewerDataManager<any> = { read: async () => undefined, ...(canCreate ? { createReport: async () => ({ id: "citation-1", identity: { name: "Demo Citation", version: "1.0" } }) } : {}) };
+        const dataManager: IReportViewerDataManager<any> = { read: async () => undefined, ...host };
 
         return service.isOptionShown("create-report", service.getOptionContext(controllers, dataManager));
     }
 
-    it("is offered on a crash report with someone to cite, by a host that can create the citation", () => {
+    it("is offered on a crash report with someone to write it for, by a host with a form to write it on that can keep it", () => {
         expect(isOffered(fakeCrashForm({ getPrefillCandidates: () => [candidate] }))).toBe(true);
     });
 
-    /** The citation is a report of its own, so the crash's status does not hold it back. */
+    /** The new report is one of its own, so the crash's status does not hold it back. */
     it("is offered whatever the crash report's status", () => {
         expect(isOffered(fakeCrashForm({ getPrefillCandidates: () => [candidate], status: "inReview" }))).toBe(true);
     });
 
-    it("is not offered by a host that cannot create the citation", () => {
-        expect(isOffered(fakeCrashForm({ getPrefillCandidates: () => [candidate] }), "author", false)).toBe(false);
+    it("is not offered by a host that cannot keep the report, or offers no form to write it on", () => {
+        expect(isOffered(fakeCrashForm({ getPrefillCandidates: () => [candidate] }), "author", { childForms: keeps.childForms })).toBe(false);
+        expect(isOffered(fakeCrashForm({ getPrefillCandidates: () => [candidate] }), "author", { createReport: keeps.createReport })).toBe(false);
+        expect(isOffered(fakeCrashForm({ getPrefillCandidates: () => [candidate] }), "author", { ...keeps, childForms: [] })).toBe(false);
     });
 
     it("is not offered on a crash form that names no one to cite", () => {

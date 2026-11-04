@@ -42,6 +42,11 @@ export class PublicContactOrWarningFormModel extends WarningForm<IPublicContactO
         return this.getRecordPageCollection().getFirstPage<RecordPageModel>().getAgencySection().getWarningNumber().getValue() || undefined;
     }
 
+    /** What the warning's number is called. */
+    public getReportNumberTerm(): string {
+        return "warning number";
+    }
+
     public setIssuedDate(): this {
         return this;
     }

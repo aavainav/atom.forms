@@ -140,7 +140,8 @@ immutable model.
 - `setTimeOfCrash` stamps military `HHmm` (`formatMilitaryTime`) but leaves it editable, matching the time rule.
 - `setCrashNumber` **returns the form unchanged** — the SCDPS Crash Report Number is the host's to deal:
   `headerCrashReportNumber` is `numberedBy: "host"`, so a new report asks for it through the data manager's
-  `assignNumber`, once, for the collision page. `getReportNumber()` answers it, which the status bar shows.
+  `assignNumber`, once, for the collision page. `getReportNumber()` answers it, which the status bar shows, and
+  `getReportNumberTerm()` calls it a "crash report number".
 - `setVersion` stamps Ver **1**, as every new report starts. A saved record brings its own; the host raises it once the
   report has been exported to the state, so the form never counts saves (a save advances the revision, drafts too,
   and any Ver but 1 reads as an amendment to the rules). How a version past 1 comes about is still to be settled.
@@ -200,7 +201,8 @@ birth, sex, state, and the licence's number, state and class), and, **for a driv
 (make, model, plate, plate state, VIN, year) and owner; a pedestrian's unit is themselves, so they get neither. Race and
 licence class are text boxes here, so they travel as a code (`{ value, description: "" }`) for the citation to look up.
 The incident is the collision as written: date, time, city, county, coordinates, and the location as the On Route's name
-**AT** the Base Intersection's. The S438 is named as its citation form in the sandbox's table.
+**AT** the Base Intersection's. The S438 is named in the sandbox's table as the one form a person on it can have a
+report started on (`childForms`); the SC 432 warning joins it once it takes a prefill.
 
 ## `getCrashData()` vs `ITR310Data`
 

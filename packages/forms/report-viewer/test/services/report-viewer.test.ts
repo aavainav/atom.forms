@@ -2,14 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
-import { withChanges, IActor, IFormController, IFormMapper, ILayoutController, INavigationController, IOptionValue, IReportData, IReportPrefill, IReportReference, IWorkflowEntry, IWorkflowStamp, CitationForm, ControllerManager, FindOption, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
+import { withChanges, IActor, IFormController, IFormMapper, ILayoutController, INavigationController, IOptionValue, IReportData, IReportPrefill, IReportReference, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { ValueListService } from "@forms/value-lists";
 import { WorkflowService } from "@forms/workflow";
 
-import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ISessionSnapshot, ISessionSnapshotStore, IWriteResult, ReportNotKeptError, ReportViewerService, WriteError } from "../../src/services/report-viewer";
+import { IChildForm, IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ISessionSnapshot, ISessionSnapshotStore, IWriteResult, ReportNotKeptError, ReportViewerService, WriteError } from "../../src/services/report-viewer";
+import { createChildFormCatalog, numberedCitation, plainWarning, NumberedCitationForm } from "../fixtures/child-forms";
 import { cryptoKey } from "../fixtures/crypto-key";
-import { fakeForm } from "../fixtures/fake-form";
+import { fakeCrashForm, fakeForm } from "../fixtures/fake-form";
 import { issueSaying } from "../fixtures/validation-issues";
 import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
@@ -39,30 +40,11 @@ class FakeFormModel extends FormModel<IReportData> {
     public readonly version: string = "1.0";
 }
 
-/** A citation with no pages, which takes the link back from a prefill and looks its violator's sex up in its own list. */
-class FakeCitationFormModel extends CitationForm<IReportData> {
-    public readonly name: string = "Fake Citation";
-    public readonly sex?: IOptionValue;
-    public readonly version: string = "1.0";
-
-    public async applyPrefill(prefill: IReportPrefill, findOption: FindOption): Promise<this> {
-        const sex = prefill.person.sex && await findOption("fake:sex", prefill.person.sex);
-        return withChanges(this.setSource(prefill.source), { sex });
-    }
-
-    public setDateOfViolation(): this { return this; }
-    public setIssuedDate(): this { return this; }
-    public setIssuedTime(): this { return this; }
-    public setTicketNumber(): this { return this; }
-    public setTimeOfViolation(): this { return this; }
-}
-
 class FakeSchema extends Schema {
 }
 
 // registered once, since Entity.set validates by reference identity
 new FormDefinition("fake-form", FakeFormModel, {});
-new FormDefinition("fake-citation-form", FakeCitationFormModel, {});
 
 /** Builds a "Fake"@"1.0" catalog item whose `load` resolves FakeFormModel/FakeSchema without touching real files. */
 function fakeCatalogItem(): IFormCatalogItem {
@@ -72,17 +54,6 @@ function fakeCatalogItem(): IFormCatalogItem {
         type: "none",
         version: "1.0",
         load: async () => ({ ctor: FakeFormModel, schema: FakeSchema, component: () => null })
-    };
-}
-
-/** Builds a "Fake Citation"@"1.0" catalog item whose `load` resolves FakeCitationFormModel. */
-function fakeCitationCatalogItem(): IFormCatalogItem {
-    return {
-        name: "Fake Citation",
-        description: "",
-        type: "citation",
-        version: "1.0",
-        load: async () => ({ ctor: FakeCitationFormModel, schema: FakeSchema, component: () => null })
     };
 }
 
@@ -117,6 +88,123 @@ describe("ReportViewerService", () => {
 
     beforeEach(() => {
         FakeFormModel.mapper = undefined;
+    });
+
+    describe("createReport", () => {
+        const source: IReportReference = { id: "crash-1", identity: { name: "Demo Crash Report", version: "2026-10" }, pageId: "person-a", reportNumber: "DCR-0001" };
+        const citation: IChildForm = { identity: numberedCitation };
+
+        /** Dana, her sex as the crash wrote it. */
+        function prefill(sex?: IOptionValue): IReportPrefill {
+            return { incident: {}, person: { firstName: "DANA", ...(sex ? { sex } : {}) }, source };
+        }
+
+        /** A saved crash naming Dana, in a real controller manager. */
+        function crash(given: IReportPrefill = prefill()): ControllerManager {
+            const controllers = new ControllerManager();
+            controllers.loadForm(fakeCrashForm({ revision: 1, getPrefill: pageId => pageId === "person-a" ? given : undefined }));
+
+            return controllers;
+        }
+
+        /** A host that deals T-41 and keeps whatever it is handed. */
+        function host(members: Partial<IReportViewerDataManager<any>> = {}): IReportViewerDataManager<any> {
+            return { assignNumber: vi.fn(async () => "T-41"), createReport: vi.fn(async () => undefined), read: async () => undefined, releaseNumber: vi.fn(async () => undefined), ...members };
+        }
+
+        /** The service over the child forms, with a real value list service holding the citation's sex list. */
+        function service(): ReportViewerService {
+            const valueLists = new ValueListService();
+            valueLists.registerList({ id: "fake:sex", load: async () => [{ value: "1", description: "Female" }, { value: "2", description: "Male" }] });
+
+            return new ReportViewerService(createChildFormCatalog(), valueLists, new WorkflowService());
+        }
+
+        /** Creates Dana's citation, answering her sex as the citation found it. */
+        async function sexFound(sex: IOptionValue): Promise<IOptionValue | undefined> {
+            const report = await service().createReport(crash(prefill(sex)), citation, "person-a", host());
+            return report instanceof NumberedCitationForm ? report.sex : undefined;
+        }
+
+        it("starts it where the host starts one, with the person's answers over it", async () => {
+            const read = vi.fn(async () => ({ data: { ...record("Numbered Citation"), source: { id: "template", identity: numberedCitation } } }));
+            const report = await service().createReport(crash(), { ...citation, read }, "person-a", host());
+
+            expect(read).toHaveBeenCalled();
+            expect(report.source).toEqual(source);
+        });
+
+        it("finds a coded answer by its name first, since forms' lists don't share codes", async () => {
+            expect(await sexFound({ value: "F", description: "FEMALE" })).toEqual({ value: "1", description: "Female" });
+        });
+
+        it("finds a coded answer by its code when its name isn't held", async () => {
+            expect(await sexFound({ value: "2", description: "Hombre" })).toEqual({ value: "2", description: "Male" });
+        });
+
+        it("leaves a coded answer the list doesn't hold blank", async () => {
+            expect(await sexFound({ value: "X", description: "Unknown" })).toBeUndefined();
+        });
+
+        it("numbers it from the host, naming the form and the page", async () => {
+            const manager = host();
+            const report = await service().createReport(crash(), citation, "person-a", manager);
+
+            expect(manager.assignNumber).toHaveBeenCalledWith(numberedCitation, { page: "charge", pageOrdinal: 0 });
+            expect(report.getReportNumber()).toBe("T-41");
+        });
+
+        /** Kept as saved, so it opens on the number it was given rather than being dealt another. */
+        it("hands the host the report as saved, with how this one links to it", async () => {
+            const manager = host();
+            const report = await service().createReport(crash(), citation, "person-a", manager);
+
+            expect(manager.createReport).toHaveBeenCalledWith(
+                expect.objectContaining({ id: report.id, name: "Numbered Citation", revision: 1, source }),
+                { identity: numberedCitation, id: report.id, pageId: "person-a", reportNumber: "T-41" }
+            );
+        });
+
+        it("links this report to it and records it", async () => {
+            const controllers = crash();
+            const recordReportCreated = vi.spyOn(controllers.getController<IAuditController>(IAuditController), "recordReportCreated");
+            const report = await service().createReport(controllers, citation, "person-a", host());
+
+            expect(controllers.getFormController().form.linkedReports).toEqual([{ identity: numberedCitation, id: report.id, pageId: "person-a", reportNumber: "T-41" }]);
+            expect(recordReportCreated).toHaveBeenCalledWith("person-a", numberedCitation);
+        });
+
+        it("starts a form that deals no numbers without one", async () => {
+            const manager = host();
+            const report = await service().createReport(crash(), { identity: plainWarning }, "person-a", manager);
+
+            expect(manager.createReport).toHaveBeenCalled();
+            expect(report.getReportNumber()).toBeUndefined();
+        });
+
+        it("refuses one the host couldn't number, keeping nothing", async () => {
+            const controllers = crash();
+            const manager = host({ assignNumber: vi.fn(async () => { throw new Error("No numbers left."); }) });
+
+            await expect(service().createReport(controllers, citation, "person-a", manager)).rejects.toThrow("A number could not be assigned to the report.");
+            expect(manager.createReport).not.toHaveBeenCalled();
+            expect(controllers.getFormController().form.linkedReports).toEqual([]);
+        });
+
+        it("hands the number back quietly when the host refuses the report, linking and recording nothing", async () => {
+            const controllers = crash();
+            const recordReportCreated = vi.spyOn(controllers.getController<IAuditController>(IAuditController), "recordReportCreated");
+            const manager = host({ createReport: vi.fn(async () => { throw new Error("The citation service is down."); }) });
+
+            await expect(service().createReport(controllers, citation, "person-a", manager)).rejects.toThrow("The citation service is down.");
+            expect(manager.releaseNumber).toHaveBeenCalledWith(numberedCitation, "T-41", { page: "charge", pageOrdinal: 0 });
+            expect(controllers.getFormController().form.linkedReports).toEqual([]);
+            expect(recordReportCreated).not.toHaveBeenCalled();
+        });
+
+        it("refuses a person the report doesn't hold", async () => {
+            await expect(service().createReport(crash(), citation, "person-z", host())).rejects.toThrow("The report could not be created.");
+        });
     });
 
     describe("loadForm", () => {
@@ -289,49 +377,6 @@ describe("ReportViewerService", () => {
                 const initialForm = await createService(catalogItem).loadForm({ name: "Fake" }, { read: async () => ({ data: record("Fake") }) });
 
                 expect(initialForm.form.linkedReports).toEqual([]);
-            });
-        });
-
-        describe("a citation started from a crash's person", () => {
-            const source: IReportReference = { id: "crash-1", identity: { name: "Demo Crash Report", version: "2026-10" }, pageId: "person-a", reportNumber: "DCR-0001" };
-
-            /** Dana, her sex as the crash wrote it. */
-            function prefill(sex: IOptionValue): IReportPrefill {
-                return { incident: {}, person: { firstName: "DANA", sex }, source };
-            }
-
-            /** Loads the fake citation from the record and prefill given, over a real value list service holding its sex list. */
-            async function load(sex: IOptionValue, revision?: number): Promise<FakeCitationFormModel | undefined> {
-                const valueLists = new ValueListService();
-                valueLists.registerList({ id: "fake:sex", load: async () => [{ value: "1", description: "Female" }, { value: "2", description: "Male" }] });
-
-                const data: IReportData = { ...record("Fake Citation"), id: "citation-1", type: "citation", ...(revision ? { revision } : {}) };
-                const { form } = await createService(fakeCitationCatalogItem(), valueLists).loadForm({ name: "Fake Citation" }, { read: async () => ({ data, citationPrefill: prefill(sex) }) });
-
-                return form instanceof FakeCitationFormModel ? form : undefined;
-            }
-
-            it("starts a new citation from the prefill, with the link back", async () => {
-                expect((await load({ value: "F", description: "FEMALE" }))?.source).toEqual(source);
-            });
-
-            it("finds a coded answer by its name first, since forms' lists don't share codes", async () => {
-                expect((await load({ value: "F", description: "FEMALE" }))?.sex).toEqual({ value: "1", description: "Female" });
-            });
-
-            it("finds a coded answer by its code when its name isn't held", async () => {
-                expect((await load({ value: "2", description: "Hombre" }))?.sex).toEqual({ value: "2", description: "Male" });
-            });
-
-            it("leaves a coded answer the list doesn't hold blank", async () => {
-                expect((await load({ value: "X", description: "Unknown" }))?.sex).toBeUndefined();
-            });
-
-            it("leaves a saved citation as it was saved", async () => {
-                const form = await load({ value: "F", description: "FEMALE" }, 1);
-
-                expect(form?.source).toBeUndefined();
-                expect(form?.sex).toBeUndefined();
             });
         });
 

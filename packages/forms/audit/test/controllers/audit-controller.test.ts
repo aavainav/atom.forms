@@ -812,16 +812,16 @@ describe("AuditController", () => {
         });
     });
 
-    describe("citations", () => {
+    describe("reports created from it", () => {
         /** By the person page's lasting id, never who they are. */
-        it("records a citation created for a person, naming their page", () => {
+        it("records a report created for a person, naming their page and the form it is on", () => {
             const { audit, manager, records } = watch({ name: "Dana" });
             edit(manager, { name: "Riley" });
 
-            audit.recordReportCreated("person-a");
+            audit.recordReportCreated("person-a", { name: "Demo Citation", version: "1.0" });
 
             expect(kinds(records)).toEqual(["form-opened", "fields-edited", "report-created"]);
-            expect(records[2]).toMatchObject({ kind: "report-created", page: "person-a" });
+            expect(records[2]).toMatchObject({ kind: "report-created", page: "person-a", reportForm: { name: "Demo Citation", version: "1.0" } });
         });
     });
 

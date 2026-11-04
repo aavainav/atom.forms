@@ -1,5 +1,5 @@
 import { IEvent, IEventListener, EventEmitter } from "@common/event-emitter";
-import { createController, IControllerChangedEventArgs, IFormController, IPrintController, ISnapshotController, ActivityEventArgs, Controller, FormModel, RegisterController } from "@forms/core";
+import { createController, IControllerChangedEventArgs, IFormController, IFormIdentity, IPrintController, ISnapshotController, ActivityEventArgs, Controller, FormModel, RegisterController } from "@forms/core";
 
 import { IAuditFormIdentity, IPresetSkip, AuditRecord, AuditRecordDetail, AuditRecordDetailKind, SessionDiscardReason } from "../models/audit-record";
 import { getChangedPaths } from "../utils/changed-paths";
@@ -51,8 +51,8 @@ export interface IAuditController extends ISnapshotController<"audit"> {
     recordPresetSaved(preset: string, fields: ReadonlyArray<string>): void;
     /** Records each field a preset left alone, and why, one record for each. */
     recordPresetSkipped(preset: string, skipped: ReadonlyArray<IPresetSkip>): void;
-    /** Records that another report was created for a person on the report, by their page's lasting id. */
-    recordReportCreated(page: string): void;
+    /** Records that another report was created for a person on the report, by their page's lasting id, on the form named. */
+    recordReportCreated(page: string, reportForm: Required<IFormIdentity>): void;
     /** Records that the form was saved. */
     recordSaved(): void;
     /** Records that saving the form failed. */
@@ -183,9 +183,9 @@ export class AuditController extends Controller<IAuditControllerState> implement
         }
     }
 
-    public recordReportCreated(page: string): void {
+    public recordReportCreated(page: string, reportForm: Required<IFormIdentity>): void {
         this.flush();
-        this.raise({ kind: "report-created", page });
+        this.raise({ kind: "report-created", page, reportForm });
     }
 
     public recordSaved(): void {

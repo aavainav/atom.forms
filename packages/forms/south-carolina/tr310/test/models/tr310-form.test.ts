@@ -270,6 +270,10 @@ describe("TR310FormModel", () => {
             expect(form.getReportNumber()).toBeUndefined();
             expect(numbered.getReportNumber()).toBe("2026-0004-001947");
         });
+
+        it("calls it a crash report number", async () => {
+            expect((await createForm()).getReportNumberTerm()).toBe("crash report number");
+        });
     });
 
     describe("FR-10 numbers", () => {

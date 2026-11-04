@@ -9,6 +9,7 @@ import { S438CitationFormBootstrapper } from "@forms/s438";
 import { TR310CrashFormBootstrapper } from "@forms/tr310";
 
 import { bootstrapper as AuditDemoBootstrapper } from "./demos/audit";
+import { bootstrapper as ChildReportsDemoBootstrapper } from "./demos/child-reports";
 import { bootstrapper as DropzoneDemoBootstrapper } from "./demos/dropzone";
 import { bootstrapper as EventsDemoBootstrapper } from "./demos/events";
 import { bootstrapper as FormModeDemoBootstrapper } from "./demos/form-mode";
@@ -28,6 +29,7 @@ await WorkbenchBootstrapper.start({
     // kept alphabetical
     bootstrappers: [
         AuditDemoBootstrapper,
+        ChildReportsDemoBootstrapper,
         DemoCitationFormBootstrapper,
         DemoCrashFormBootstrapper,
         DropzoneDemoBootstrapper,

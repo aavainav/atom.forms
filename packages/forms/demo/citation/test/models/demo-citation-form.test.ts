@@ -56,6 +56,10 @@ describe("DemoCitationFormModel", () => {
         expect((await form.mapper.populate(form, { data: { chargeCitationNumber: "DC-0042" } })).getReportNumber()).toBe("DC-0042");
     });
 
+    it("calls its report number a citation number", async () => {
+        expect((await createForm()).getReportNumberTerm()).toBe("citation number");
+    });
+
     it("titles each section, which heads its step in the wizard layout", () => {
         const schema = FormModel.getSchema<DemoCitationFormSchema>(DemoCitationFormModel);
         const sections = [schema.violatorSection, schema.vehicleSection, schema.chargeSection, schema.officerSection, schema.courtSection];

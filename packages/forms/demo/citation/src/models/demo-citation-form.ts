@@ -89,6 +89,11 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
         return String(value) || undefined;
     }
 
+    /** What the citation's number is called, as its "Citation #" box names it. */
+    public getReportNumberTerm(): string {
+        return "citation number";
+    }
+
     /** Retrieves the single notice page of the form. */
     public getNoticePage(): NoticePageModel {
         return this.getNoticePageCollection().getFirstPage<NoticePageModel>();

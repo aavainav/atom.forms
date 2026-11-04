@@ -96,8 +96,8 @@ export class ReportViewerModule implements IModule {
             group: "entry",
             Component: lazy(() => import("./components/options").then(module => ({ default: module.CreateReportOption }))),
             rules: { formTypes: ["crash"], roles: ["author"] },
-            // a form that says who another report can be written for, and a host that can create one
-            canShow: ({ dataManager, form }) => !!dataManager?.createReport && form.getPrefillCandidates().length > 0
+            // a form that says who another report can be written for, and a host with a form to write it on that can keep it
+            canShow: ({ dataManager, form }) => !!dataManager?.createReport && !!dataManager.childForms?.length && form.getPrefillCandidates().length > 0
         });
 
         options.registerOption({

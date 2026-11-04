@@ -190,6 +190,11 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
         return String(value) || undefined;
     }
 
+    /** What the citation's number is called, as its footers name it. */
+    public getReportNumberTerm(): string {
+        return "ticket number";
+    }
+
     /** Returns a form with today's date stamped as the date of violation on whichever copy it is on, and that box closed to editing. */
     public setDateOfViolation(): this {
         const date = formatUsDate(new Date());

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { IAuditController } from "@forms/audit";
+import { useService } from "@common/react";
 import {
     useActivePageId,
     useControllerManager,
@@ -17,18 +17,18 @@ import {
     FormModel
 } from "@forms/core";
 
-import { IReportViewerDataManager } from "../../services";
+import { IModalService, INotificationService, IReportViewerDataManager, IReportViewerService } from "../../services";
 
 interface ICreateReportContentsProps {
-    /** Where the citation is created. */
+    /** Where the forms a report can be started on come from, and where the new report is kept. */
     readonly dataManager: IReportViewerDataManager<any>;
     /** Closes the panel the contents are in. */
     readonly onClose: () => void;
-    /** Reports the host's refusal through the report viewer's notifications. */
+    /** Reports a failure through the report viewer's notifications. */
     readonly onError: (message: string) => void;
 }
 
-/** One line of what the citation will start with. */
+/** One line of what the new report will start with. */
 interface IPrefillRow {
     readonly label: string;
     readonly value?: string;
@@ -62,7 +62,7 @@ function personRows(person?: IReportPrefillPerson): Array<IPrefillRow> {
     ];
 }
 
-/** What the citation will start with, grouped as the panel shows it. */
+/** What the new report will start with, grouped as the panel shows it. */
 function groupsOf(prefill: IReportPrefill): ReadonlyArray<IPrefillGroup> {
     const { incident, owner, vehicle } = prefill;
 
@@ -87,42 +87,66 @@ function groupsOf(prefill: IReportPrefill): ReadonlyArray<IPrefillGroup> {
     ];
 }
 
-/** What a report written for one of this report's people would start with, to review before the host creates it. Whoever mounts it supplies the off-canvas around it. */
+/** What a report written for one of this report's people would start with, to review before it is created; the viewer builds and numbers it, and the host keeps it. Whoever mounts it supplies the off-canvas around it. */
 export function CreateReportContents({ dataManager, onClose, onError }: ICreateReportContentsProps): React.JSX.Element {
     const controllers = useControllerManager();
 
+    const modalService = useService<IModalService>(IModalService);
+    const notificationService = useService<INotificationService>(INotificationService);
+    const reportViewerService = useService<IReportViewerService>(IReportViewerService);
+
     const form = useForm<FormModel<any>>(controllers.getFormController());
     const candidates = form.getPrefillCandidates();
+    const childForms = dataManager.childForms ?? [];
 
     // starts on the person whose page is showing, else the first
     const activePageId = useActivePageId(controllers.getController<INavigationController>(INavigationController));
     const [chosen, setChosen] = useState<string | undefined>(() => (candidates.find(candidate => candidate.formPageId === activePageId) ?? candidates[0])?.pageId);
+    const [chosenForm, setChosenForm] = useState<number>(0);
     const [isCreating, setIsCreating] = useState<boolean>(false);
 
     // a person removed while the panel is open falls back to the first
     const person = candidates.find(candidate => candidate.pageId === chosen) ?? candidates[0];
     const prefill = person && form.getPrefill(person.pageId);
+    const child = childForms[chosenForm] ?? childForms[0];
 
-    // a report never saved has no id that lasts, so the citation would have nothing to link to
-    const blocker = form.getIsNew() ? "Save the report first, so the citation can link to it." : undefined;
+    // the name as the person was written, else how the panel lists them
+    const name = (prefill && join([prefill.person.firstName, prefill.person.lastName])) ?? person?.title;
+
+    // a report never saved has no id that lasts, so the new report would have nothing to link to
+    const blocker = form.getIsNew() ? "Save the report first, so the new report can link to it." : undefined;
 
     const create = async (): Promise<void> => {
-        if (!prefill || !person || blocker || !dataManager.createReport) {
+        if (!person || !child) {
             return;
         }
 
         setIsCreating(true);
 
         try {
-            const citation = await dataManager.createReport(prefill);
-            // shown straight away; the host hands it back on the next read
-            controllers.getFormController().update({ update: current => current.setLinkedReports([...current.linkedReports, citation]) });
-            controllers.getController<IAuditController>(IAuditController).recordReportCreated(person.pageId);
+            const report = await reportViewerService.createReport(controllers, child, person.pageId, dataManager);
+            const number = report.getReportNumber();
+
+            notificationService.showNotification({ type: "success", message: `A ${report.name} for ${name} was created${number ? ` with ${report.getReportNumberTerm()} #${number}` : ""}.` });
             onClose();
         } catch (error) {
-            onError(error instanceof Error ? error.message : "The citation could not be created.");
+            onError(error instanceof Error ? error.message : "The report could not be created.");
             setIsCreating(false);
         }
+    };
+
+    const confirm = (): void => {
+        if (!prefill || !child || blocker) {
+            return;
+        }
+
+        modalService.showConfirmModal({
+            title: "Create report",
+            message: `Create a ${child.identity.name} for ${name}?`,
+            confirmText: "Create report",
+            onCancel: async () => {},
+            onConfirm: create
+        });
     };
 
     return (
@@ -130,6 +154,17 @@ export function CreateReportContents({ dataManager, onClose, onError }: ICreateR
             <FOffCanvas.Header borderVisibility="visible" onClose={onClose}><h5>Create report</h5></FOffCanvas.Header>
             <FOffCanvas.Body>
                 <FListGroup>
+                    {childForms.length > 1 && (
+                        <>
+                            <FListGroupHeading>Report</FListGroupHeading>
+                            {childForms.map((entry, index) => (
+                                <FListGroupItem key={`${entry.identity.name}@${entry.identity.version}`} id={`create-report-form-${index}`} active={entry === child} onClick={() => setChosenForm(index)}>
+                                    {entry.identity.name}
+                                </FListGroupItem>
+                            ))}
+                        </>
+                    )}
+
                     <FListGroupHeading>Who for</FListGroupHeading>
                     {candidates.map(candidate => (
                         <FListGroupItem key={candidate.pageId} id={`create-report-person-${candidate.pageId}`} active={candidate.pageId === person?.pageId} onClick={() => setChosen(candidate.pageId)}>
@@ -152,7 +187,7 @@ export function CreateReportContents({ dataManager, onClose, onError }: ICreateR
             </FOffCanvas.Body>
             <FOffCanvas.Footer borderVisibility="visible" contentAlignment="center" contentJustify="between">
                 <span id="create-report-hint" className="small text-muted">{blocker}</span>
-                <FButton id="create-report-confirm-button" variant="primary" type="button" disabled={!prefill || !!blocker || isCreating} text={isCreating ? "Creating..." : "Create report"} onClick={create} />
+                <FButton id="create-report-confirm-button" variant="primary" type="button" disabled={!prefill || !child || !!blocker || isCreating} text={isCreating ? "Creating..." : "Create report"} onClick={confirm} />
             </FOffCanvas.Footer>
         </>
     );

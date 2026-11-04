@@ -26,6 +26,7 @@ import {
     FormModel,
     FormStatus,
     FormType,
+    PageDefinition,
     ReadOnlyFields,
     ReportRole,
     RuleIssueCollection,
@@ -54,8 +55,19 @@ export type SnapshotMatch = "expired" | "other" | "same" | "stale";
 export const IReportViewerService = createService<IReportViewerService>("forms-report-viewer-service");
 export const IReportViewerOptionRegistrationService = createService<IReportViewerOptionRegistrationService>("forms-report-viewer-option-registration-service");
 
+/** A form the host lets a report start another on, for one of its people, such as a citation or a warning for a crash's driver. */
+export interface IChildForm {
+    /** The form the new report is written on. */
+    readonly identity: Required<IFormIdentity>;
+
+    /** What a new report on it starts from before the person's answers go over it, such as the agency's default template; without it, it starts as the form makes itself. */
+    read?(): Promise<IPopulateData<IReportData> | undefined>;
+}
+
 /** The host's side of a record: where it is read from and written back to, one per record. */
 export interface IReportViewerDataManager<TData extends object = IReportData> {
+    /** The forms a report can be started on for one of this report's people. Without any, "Create report" is not offered. */
+    readonly childForms?: ReadonlyArray<IChildForm>;
     /** Where the user's preferences are kept. Without it they start empty and last as long as the report is open. */
     readonly preferences?: IUserPreferencesStore;
     /** Where the report is kept as the user left it, to resume after a crash or a closed tab. Without it nothing is kept. */
@@ -63,8 +75,8 @@ export interface IReportViewerDataManager<TData extends object = IReportData> {
 
     /** The next number from the sequence the host keeps for the form, for a box it numbers, such as a charge's ticket number: a new report's first page, and each page the user adds. Never one dealt before, even one never saved. A number dealt to a report that is never saved (closed, refreshed untouched, or lost to a crash) isn't released; one that never appears in a saved report is the host's to void. Rejects when none can be had, leaving the box blank for a retry. Without it those boxes stay empty. */
     assignNumber?(identity: Required<IFormIdentity>, page: IPagePosition): Promise<string>;
-    /** Opens a new report started from the prefill, as the host opens any report, and answers with the report it created, its `pageId` the person's page from `prefill.source`, and adds it to this report's saved record (`linkedReports`), since a report closed to editing cannot save it; rejects with what went wrong. Without it "Create report" is not offered. */
-    createReport?(prefill: IReportPrefill): Promise<IReportReference>;
+    /** Keeps a report the viewer built and numbered for one of this report's people, as a draft to open later, and adds `link` to this report's record (`linkedReports`), since a report closed to editing can't save it. Rejects with what went wrong. Without it "Create report" is not offered. */
+    createReport?(report: IReportData, link: IReportReference): Promise<void>;
     /** Deletes a preset the user saved. Without it a personal preset cannot be deleted. */
     deletePreset?(id: string): Promise<void>;
     /** Reads the host's record in the form's own contract: `"open"` on first load, `"new"` (from `template`, if picked) for a blank form. */
@@ -130,8 +142,6 @@ export interface ISessionSnapshotStore {
 export interface IReadDataResult<TData extends object = IReportData> extends IPopulateData<TData> {
     /** The audit history of the report, for the history to carry on from. Shown, never written back. */
     readonly audit?: ReadonlyArray<AuditRecord>;
-    /** What a new citation starts with, from a crash's person; applied as it loads, and only to a citation never saved. */
-    readonly citationPrefill?: IReportPrefill;
     /** The review comments made on the report. */
     readonly comments?: ReadonlyArray<IReviewComment>;
 }
@@ -249,6 +259,8 @@ export interface IReportViewerService {
     canReview: (form: FormModel<any>, dataManager?: IReportViewerDataManager<any>) => boolean;
     /** Whether the form can be saved -- true once it carries a mapper and the data manager can write, by `write` or `writeBundle`. */
     canSaveForm: (form: FormModel<any>, dataManager?: IReportViewerDataManager<any>) => boolean;
+    /** Starts a report on the child form for the person, numbered by the host, hands it to the host and links this report to it. Rejects, handing back any numbers it was dealt, when a number couldn't be had or the host refused it. */
+    createReport: (controllers: IControllerManager, child: IChildForm, pageId: string, dataManager: IReportViewerDataManager<any>) => Promise<FormModel<any>>;
     /** Extracts the form's published data, unpersisted -- what `save` sends to the data manager. */
     extractData: (form: FormModel<any>) => IReportData;
     /** How a loaded form arrived, for the audit to say of it: loaded when it was saved before, or started when it never was, from the template and as the variant the user picked if they did. A new form is started even when the host gave it defaults to start from. */
@@ -377,6 +389,38 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         return !!form.mapper && (!!dataManager?.write || !!dataManager?.writeBundle);
     }
 
+    async createReport(controllers: IControllerManager, child: IChildForm, pageId: string, dataManager: IReportViewerDataManager<any>): Promise<FormModel<any>> {
+        const formController = controllers.getFormController();
+        const prefill = formController.form.getPrefill(pageId);
+
+        if (!prefill || !dataManager.createReport) {
+            throw new Error("The report could not be created.");
+        }
+
+        const report = await this.buildReport(child, prefill, dataManager);
+        const link: IReportReference = { identity: child.identity, id: report.id!, pageId, reportNumber: report.getReportNumber() };
+
+        try {
+            // a box still waiting means the host couldn't number it: a citation's ticket, a warning's number
+            if (report.getUnassignedNumbers().length > 0) {
+                throw new Error("A number could not be assigned to the report.");
+            }
+
+            // kept as saved, so it opens on the numbers it was given rather than being dealt new ones
+            await dataManager.createReport(this.extractData(report.incrementRevision()), link);
+        }
+        catch (error) {
+            await this.releaseNumbers(report, child.identity, dataManager);
+            throw error instanceof Error ? error : new Error("The report could not be created.");
+        }
+
+        // shown straight away; the host hands it back on the next read
+        formController.update({ update: current => current.setLinkedReports([...current.linkedReports, link]) });
+        controllers.getController<IAuditController>(IAuditController).recordReportCreated(pageId, child.identity);
+
+        return report;
+    }
+
     extractData(form: FormModel<any>): IReportData {
         return form.extractData();
     }
@@ -464,11 +508,6 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
 
             // restores the record's status and history, and the lock its status carries
             form = this.workflowService.restoreWorkflow(form, result.status, result.workflow);
-        }
-
-        // a report started from another's person; over the template, so the other report's answers win
-        if (result?.citationPrefill && form.getIsNew()) {
-            form = await form.applyPrefill(result.citationPrefill, (listId, option, parentValue) => this.findOption(listId, option, parentValue));
         }
 
         // never saved: any numbers it came with (a template, a fixture) aren't its own
@@ -601,6 +640,23 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         });
     }
 
+    /** A new report on the child form: where the host starts one, the person's answers over it, then the host's numbers. */
+    private async buildReport(child: IChildForm, prefill: IReportPrefill, dataManager: IReportViewerDataManager<any>): Promise<FormModel<any>> {
+        const catalogItem = await this.formCatalogService.get(child.identity);
+        const start = await child.read?.();
+        let report = await new catalogItem.ctor().initialize();
+
+        if (start) {
+            report = await report.populate(start);
+        }
+
+        // over the template, so this report's answers win; a template's numbers aren't its own
+        report = (await report.applyPrefill(prefill, (listId, option, parentValue) => this.findOption(listId, option, parentValue))).clearAssignedNumbers();
+
+        const assignNumber = dataManager.assignNumber;
+        return assignNumber ? report.assignNumbers(page => assignNumber.call(dataManager, child.identity, page)) : report;
+    }
+
     /** Writes the form to the host, telling the audit when it could not; once it is kept, the report as the user left it is cleared. */
     /** Finds another form's coded answer in one of this form's lists: by its name, since forms' lists don't share codes, then by its code. */
     private async findOption(listId: string, option: IOptionValue, parentValue?: string): Promise<IOptionValue | undefined> {
@@ -640,6 +696,21 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
             return store && text ? await openJson<ISessionSnapshot>(text, await store.getKey()) : undefined;
         } catch {
             return "unreadable";
+        }
+    }
+
+    /** Hands back the numbers a report that was never kept was dealt; quietly, since the officer has nothing to do about it. */
+    private async releaseNumbers(report: FormModel<any>, identity: Required<IFormIdentity>, dataManager: IReportViewerDataManager<any>): Promise<void> {
+        const ordinals = new Map<string, number>();
+
+        for (const page of report.getPages()) {
+            const name = page.getDefinition<PageDefinition>().name;
+            const pageOrdinal = ordinals.get(name) ?? 0;
+            ordinals.set(name, pageOrdinal + 1);
+
+            for (const number of page.getAssignedNumbers()) {
+                await dataManager.releaseNumber?.(identity, number, { page: name, pageOrdinal }).catch(() => undefined);
+            }
         }
     }
 

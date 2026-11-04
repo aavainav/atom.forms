@@ -1,11 +1,16 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { mount as mountElement, settle } from "@common/testing";
-import { IAuditController } from "@forms/audit";
-import { ControllerManager, ControllerManagerContext, CrashForm, INavigationController, IPrefillCandidate, IReportPrefill, IReportReference } from "@forms/core";
+import { createServices, mount as mountElement, settle } from "@common/testing";
+import { ServicesContext } from "@common/react";
+import { ControllerManager, ControllerManagerContext, CrashForm, INavigationController, IPrefillCandidate, IReportPrefill } from "@forms/core";
+import { ValueListService } from "@forms/value-lists";
+import { WorkflowService } from "@forms/workflow";
 
 import { CreateReportContents } from "../../src/components/panel/create-report-contents";
-import { IReportViewerDataManager } from "../../src/services";
+import { IModalService, ModalService } from "../../src/services/modal";
+import { INotificationService, NotificationService } from "../../src/services/notification";
+import { IChildForm, IReportViewerDataManager, IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
+import { createChildFormCatalog, numberedCitation, plainWarning } from "../fixtures/child-forms";
 import { fakeCrashForm } from "../fixtures/fake-form";
 
 const candidates: ReadonlyArray<IPrefillCandidate> = [
@@ -15,10 +20,7 @@ const candidates: ReadonlyArray<IPrefillCandidate> = [
 
 const source = { identity: { name: "Demo Crash", version: "2026-10" }, id: "crash-1", reportNumber: "DCR-0001" };
 
-/** The citation the host created for Dana. */
-const citation: IReportReference = { id: "citation-1", identity: { name: "Demo Citation", version: "1.0" }, pageId: "person-a" };
-
-/** What each person's citation would start with: Dana drove a Ford; Riley gave only a name. */
+/** What each person's report would start with: Dana drove a Ford; Riley gave only a name. */
 const prefills: Readonly<Record<string, IReportPrefill>> = {
     "person-a": {
         source: { ...source, pageId: "person-a" },
@@ -33,38 +35,67 @@ const prefills: Readonly<Record<string, IReportPrefill>> = {
     }
 };
 
+const citation: IChildForm = { identity: numberedCitation };
+const warning: IChildForm = { identity: plainWarning };
+
+interface IMountOptions {
+    /** The forms the host offers; the numbered citation alone unless given. */
+    readonly childForms?: ReadonlyArray<IChildForm>;
+    readonly form?: CrashForm<any>;
+    /** Laid over a host that deals T-41 and keeps whatever it is handed. */
+    readonly host?: Partial<IReportViewerDataManager<any>>;
+    /** The page showing as the panel opens. */
+    readonly showing?: string;
+}
+
 /** A saved crash report with two people, unless told it was never saved. */
 function crash(revision = 1): CrashForm<any> {
     return fakeCrashForm({ revision, getPrefillCandidates: () => candidates, getPrefill: pageId => prefills[pageId] });
 }
 
-/** The panel over the crash in a real controller manager, with the page given showing. */
-function mount(form: CrashForm<any> = crash(), createReport: IReportViewerDataManager<any>["createReport"] = vi.fn(async () => citation), showing?: string) {
+/** The panel over the crash in a real controller manager, against the real report viewer, modal and notification services. */
+function mount({ childForms = [citation], form = crash(), host, showing }: IMountOptions = {}) {
     const controllers = new ControllerManager();
     controllers.loadForm(form);
     controllers.getController<INavigationController>(INavigationController).setActivePage(showing);
 
+    const modalService = new ModalService();
+    const notificationService = new NotificationService();
+    const showConfirmModal = vi.spyOn(modalService, "showConfirmModal");
+    const showNotification = vi.spyOn(notificationService, "showNotification");
+    const services = createServices(registration => {
+        registration.registerInstance(IModalService, modalService);
+        registration.registerInstance(INotificationService, notificationService);
+        registration.registerInstance(IReportViewerService, new ReportViewerService(createChildFormCatalog(), new ValueListService(), new WorkflowService()));
+    });
+
     const onClose = vi.fn();
     const onError = vi.fn();
-    const dataManager: IReportViewerDataManager<any> = { read: async () => undefined, createReport };
-    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(CreateReportContents, { dataManager, onClose, onError })));
+    const dataManager: IReportViewerDataManager<any> = { assignNumber: vi.fn(async () => "T-41"), childForms, createReport: vi.fn(async () => undefined), read: async () => undefined, ...host };
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(CreateReportContents, { dataManager, onClose, onError }))));
 
     /** A row's value, by its label. */
     const row = (label: string): string | undefined => Array.from(container.querySelectorAll(".f-list-group-detail"))
         .find(candidate => candidate.querySelector(".f-list-group-detail__label")?.textContent === label)
         ?.querySelector(".f-list-group-detail__value")?.textContent ?? undefined;
     const create = () => container.querySelector<HTMLButtonElement>("#create-report-confirm-button")!;
+    /** Clicks Create report and confirms in the modal it asks with. */
+    const createAndConfirm = async (): Promise<void> => {
+        act(() => create().click());
+        await act(async () => showConfirmModal.mock.calls[0][0].onConfirm());
+        await settle();
+    };
 
-    return { container, controllers, create, onClose, onError, row };
+    return { container, controllers, create, createAndConfirm, dataManager, onClose, onError, row, showConfirmModal, showNotification };
 }
 
 describe("CreateReportContents", () => {
     it("starts on the person whose page is showing, else the first", () => {
-        expect(mount(crash(), undefined, "page-2").row("Name")).toBe("RILEY OKAFOR");
+        expect(mount({ showing: "page-2" }).row("Name")).toBe("RILEY OKAFOR");
         expect(mount().row("Name")).toBe("DANA WHITFIELD");
     });
 
-    it("shows what the citation would start with, a coded answer by its name", () => {
+    it("shows what the report would start with, a coded answer by its name", () => {
         const { row } = mount();
 
         expect(row("Address")).toBe("SOUTH CAROLINA");
@@ -83,53 +114,84 @@ describe("CreateReportContents", () => {
     });
 
     it("says when a group has nothing to carry over", () => {
-        const { container } = mount(crash(), undefined, "page-2");
+        const { container } = mount({ showing: "page-2" });
 
         expect(container.textContent).toContain("Nothing to carry over.");
     });
 
-    /** A report never saved has no id that lasts, so the citation would have nothing to link to. */
-    it("holds the citation back until the report is saved, and says why", () => {
-        const { container, create } = mount(crash(0));
+    /** A report never saved has no id that lasts, so the new report would have nothing to link to. */
+    it("holds the report back until this one is saved, and says why", () => {
+        const { container, create } = mount({ form: crash(0) });
 
         expect(create().disabled).toBe(true);
-        expect(container.querySelector("#create-report-hint")!.textContent).toBe("Save the report first, so the citation can link to it.");
+        expect(container.querySelector("#create-report-hint")!.textContent).toBe("Save the report first, so the new report can link to it.");
     });
 
-    it("hands the host the chosen person's prefill, records it, and closes", async () => {
-        const createReport = vi.fn(async () => citation);
-        const { controllers, create, onClose } = mount(crash(), createReport);
-        const recordReportCreated = vi.spyOn(controllers.getController<IAuditController>(IAuditController), "recordReportCreated");
+    describe("the form it is written on", () => {
+        it("offers no choice when the host has one", () => {
+            expect(mount().container.querySelector("#create-report-form-0")).toBeNull();
+        });
 
-        await act(async () => create().click());
-        await settle();
+        it("offers each the host has, the first chosen, when it has more", () => {
+            const { container } = mount({ childForms: [citation, warning] });
 
-        expect(createReport).toHaveBeenCalledWith(prefills["person-a"]);
-        expect(recordReportCreated).toHaveBeenCalledWith("person-a");
+            expect(container.querySelector("#create-report-form-0")!.textContent).toBe("Numbered Citation");
+            expect(container.querySelector("#create-report-form-0")!.classList).toContain("active");
+            expect(container.querySelector("#create-report-form-1")!.textContent).toBe("Plain Warning");
+        });
+
+        it("creates the one picked", async () => {
+            const { container, createAndConfirm, dataManager } = mount({ childForms: [citation, warning] });
+
+            act(() => container.querySelector<HTMLElement>("#create-report-form-1")!.click());
+            await createAndConfirm();
+
+            expect(dataManager.createReport).toHaveBeenCalledWith(expect.objectContaining({ name: "Plain Warning" }), expect.objectContaining({ identity: plainWarning }));
+        });
+    });
+
+    it("asks before creating, naming the form and the person", () => {
+        const { create, dataManager, showConfirmModal } = mount();
+
+        act(() => create().click());
+
+        expect(showConfirmModal.mock.calls[0][0]).toMatchObject({ confirmText: "Create report", message: "Create a Numbered Citation for DANA WHITFIELD?", title: "Create report" });
+        expect(dataManager.createReport).not.toHaveBeenCalled();
+    });
+
+    it("once confirmed, creates it, says so with its number, and closes", async () => {
+        const { createAndConfirm, dataManager, onClose, showNotification } = mount();
+
+        await createAndConfirm();
+
+        expect(dataManager.createReport).toHaveBeenCalled();
+        expect(showNotification).toHaveBeenCalledWith({ type: "success", message: "A Numbered Citation for DANA WHITFIELD was created with ticket number #T-41." });
         expect(onClose).toHaveBeenCalled();
     });
 
-    it("links the crash to the citation the host created, beside any it had", async () => {
-        const earlier: IReportReference = { id: "citation-0", identity: { name: "Demo Citation", version: "1.0" }, pageId: "person-b" };
-        const { controllers, create } = mount(fakeCrashForm({ revision: 1, linkedReports: [earlier], getPrefillCandidates: () => candidates, getPrefill: pageId => prefills[pageId] }));
+    it("says so without a number for a form that deals none", async () => {
+        const { createAndConfirm, showNotification } = mount({ childForms: [warning] });
 
-        await act(async () => create().click());
-        await settle();
+        await createAndConfirm();
 
-        expect(controllers.getFormController().form.linkedReports).toEqual([earlier, citation]);
+        expect(showNotification).toHaveBeenCalledWith({ type: "success", message: "A Plain Warning for DANA WHITFIELD was created." });
     });
 
-    it("shows the host's refusal and stays open, recording nothing", async () => {
-        const { controllers, create, onClose, onError } = mount(crash(), vi.fn(async () => { throw new Error("The citation service is down."); }));
-        const recordReportCreated = vi.spyOn(controllers.getController<IAuditController>(IAuditController), "recordReportCreated");
+    it("shows the host's refusal and stays open", async () => {
+        const { create, createAndConfirm, onClose, onError } = mount({ host: { createReport: vi.fn(async () => { throw new Error("The citation service is down."); }) } });
 
-        await act(async () => create().click());
-        await settle();
+        await createAndConfirm();
 
         expect(onError).toHaveBeenCalledWith("The citation service is down.");
-        expect(recordReportCreated).not.toHaveBeenCalled();
-        expect(controllers.getFormController().form.linkedReports).toEqual([]);
         expect(onClose).not.toHaveBeenCalled();
         expect(create().disabled).toBe(false);
+    });
+
+    it("says when no number could be had", async () => {
+        const { createAndConfirm, onError } = mount({ host: { assignNumber: vi.fn(async () => { throw new Error("No numbers left."); }) } });
+
+        await createAndConfirm();
+
+        expect(onError).toHaveBeenCalledWith("A number could not be assigned to the report.");
     });
 });

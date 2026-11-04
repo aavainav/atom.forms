@@ -15,6 +15,11 @@ const demoRoutes: ReadonlyArray<{ readonly description: string; readonly path: s
         title: "Audit"
     },
     {
+        description: "Save the demo crash, then create a citation for one of its people: the citation the viewer builds and the link back, as the host is handed them, listed beside it.",
+        path: "/demo/child-reports",
+        title: "Child Reports"
+    },
+    {
         description: "Drag mock person, vehicle and violation records onto the S438 citation's dropzones, or apply them with a button.",
         path: "/demo/dropzone",
         title: "Dropzone"

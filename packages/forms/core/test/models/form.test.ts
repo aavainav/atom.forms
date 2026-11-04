@@ -490,6 +490,13 @@ describe("FormModel", () => {
         });
     });
 
+    describe("its report number", () => {
+        it("has none, called a report number, until a form says otherwise", () => {
+            expect(form.getReportNumber()).toBeUndefined();
+            expect(form.getReportNumberTerm()).toBe("report number");
+        });
+    });
+
     describe("the reports written from it", () => {
         const citation: IReportReference = { identity: { name: "Demo Citation", version: "1.0" }, id: "citation-1", pageId: "person-1" };
         const warning: IReportReference = { identity: { name: "Demo Warning", version: "1.0" }, id: "warning-1", pageId: "person-2" };

@@ -90,7 +90,7 @@ reloads.
 ```ts
 interface IReportViewerDataManager<TData extends object = IReportData> {
     assignNumber?(identity, page): Promise<string>;                         // the next number for a box the host numbers
-    createReport?(prefill: IReportPrefill): Promise<IReportReference>;   // opens a report for one of this report's people, answering with it
+    createReport?(report: IReportData, link: IReportReference): Promise<void>;   // keeps a report built for one of this report's people, and the link to it
     read(reason: ReadReason, template?: string): Promise<IReadDataResult<TData> | undefined>;   // one object in
     readTemplates?(): Promise<ReadonlyArray<IReportTemplate>>;               // what a new report can start from
     releaseNumber?(identity, number, page): Promise<void>;                  // a number whose page the user removed
@@ -98,13 +98,13 @@ interface IReportViewerDataManager<TData extends object = IReportData> {
     writeAudit?(records: ReadonlyArray<AuditRecord>): Promise<void>;         // the audit records not yet handed over
     writeBundle?(bundle: IReportBundle): Promise<IWriteResult | void>;       // everything, on Save, in place of write
     writeComments?(comments: ReadonlyArray<IReviewComment>): Promise<void>;  // all the comments, on every change
+    readonly childForms?: ReadonlyArray<IChildForm>;                        // { identity, read?() }: the forms a report can be started on for one of its people
     readonly preferences?: IUserPreferencesStore;                           // { read(), write(preferences) }: the user's own settings
     readonly snapshots?: ISessionSnapshotStore;                             // { maxAge, read(), write(text), clear(), getKey() }: the report as the user left it, encrypted
 }
 
 interface IReadDataResult<TData extends object = IReportData> extends IPopulateData<TData> {
     readonly audit?: ReadonlyArray<AuditRecord>;        // the report's audit history, shown and carried on from
-    readonly citationPrefill?: IReportPrefill;        // what a new report started from another's person starts with
     readonly comments?: ReadonlyArray<IReviewComment>;  // the review comments made on it    // and, from IPopulateData: data, readOnlyFields?, status?, workflow?
 }
 
@@ -163,23 +163,29 @@ type WriteError =                                       // each carries the mess
   `loadForm` calls `IWorkflowService.restoreWorkflow(form, result.status, result.workflow)` right after populating,
   so the lock the status carries (an issued citation's, a submitted crash report's) is applied again on load, and a
   status a form cannot have rejects the load. Without them the form keeps the status it was built with, `draft`.
-- **A report hands another written for one of its people to the host through `createReport(prefill)`** -- today a
-  crash's citations. The "Create report" option opens the `create-report` panel (`CreateReportContents`): the report's
-  people (`FormModel.getPrefillCandidates`), starting on the one whose page is showing, and what the chosen one's report
-  would start with (`getPrefill`), read-only and grouped as Person, Vehicle, Owner and Incident. Its Create report
-  button hands the host the `IReportPrefill` -- what is on screen, saved or not since -- and the host opens the new
-  report however it opens any report. It is held back, and says why, until the report has been saved once, since only a
-  saved report's id lasts. Taken, the host answers with the report it created (an `IReportReference`, its `pageId` the
-  person's page from `prefill.source`), which is added to `linkedReports` straight away, the audit records
-  `report-created` with the person page's lasting id, and the panel closes; refused, the host's reason is shown and the
-  panel stays.
-- **The new report's own viewer starts it from the prefill.** The host opens it as a new report under the id it
-  answered with, and hands the prefill back with it in `read()` as `citationPrefill`. `loadForm` applies it to any form
-  never saved -- `FormModel.applyPrefill(prefill, findOption)` -- after the template is populated and
-  before the numbers are dealt, so the crash's answers win over the template's and the citation still gets its number.
-  `findOption` is the service's own over `IValueListService`: an answer is looked up by its name (`findByDescription`),
-  since forms' lists don't share codes, then by its code (`findByValueOrDescription`), and left blank when the list
-  holds neither. A saved citation is never prefilled again.
+- **A report starts another for one of its people itself, and hands it to the host finished** -- today a crash's
+  citations. The host names the forms it may be written on (`childForms`, each an `IChildForm`: its identity and an
+  optional `read()` answering where a new one starts, such as its default template), and keeps it (`createReport`).
+  The "Create report" option opens the `create-report` panel (`CreateReportContents`): a pick of form when the host
+  offers more than one, the report's people (`FormModel.getPrefillCandidates`), starting on the one whose page is
+  showing, and what the chosen one's report would start with (`getPrefill`), read-only and grouped as Person, Vehicle,
+  Owner and Incident. It is held back, and says why, until the report has been saved once, since only a saved report's
+  id lasts. Create report asks first ("Create a S438 Citation for DANA WHITFIELD?"), then
+  `IReportViewerService.createReport` builds the new report out of sight and the officer stays on this one.
+- **`createReport` builds, numbers and hands over the new report.** It resolves the child form from the catalog,
+  populates where the host starts one, applies the person's answers over it -- `FormModel.applyPrefill(prefill,
+  findOption)`, so this report's answers win over the template's -- clears any numbers the template carried, and asks
+  `assignNumber` for the child form's own. `findOption` is the service's own over `IValueListService`: an answer is
+  looked up by its name (`findByDescription`), since forms' lists don't share codes, then by its code
+  (`findByValueOrDescription`), and left blank when the list holds neither. The host is handed the report as saved
+  (revision 1, so it opens on the numbers it was given) and the `IReportReference` this report names it by, its
+  `reportNumber` the child's `getReportNumber()`; the host adds that link to this report's record too, since a report
+  closed to editing can't save it. Taken, the link goes into `linkedReports` straight away, the audit records
+  `report-created` with the person page's lasting id and the child form, and the panel says "A S438 Citation for DANA
+  WHITFIELD was created with ticket number #…" -- the form's name, and what its number is called
+  (`FormModel.getReportNumberTerm()`), left out for a form with none. A box still waiting for its number ("A number
+  could not be assigned to the report.") or the host's refusal leaves nothing kept: any number dealt is handed back
+  through `releaseNumber`, quietly, and the panel stays with the reason shown.
 - **A report carries the reports written from it in its data**, as `linkedReports` (any form: a crash's citations
   today, a citation's warnings later), the way it carries its `source`: `FormModel.extractData` writes them, only once
   there is one, and `populate` takes them back. The host adds each one to the saved record as it creates the report,
@@ -523,7 +529,7 @@ changes.
 | `validate` | draft | |
 | `review` | crash; author, reviewer | `canReview`, and then a reviewer always (to make the first comment) and an author only once there is a comment to read |
 | `violations` | citation; draft | `!!form.violationListId` |
-| `create-report` | crash; author | a data manager with `createReport`, and a form naming someone another report can be written for (`getPrefillCandidates()`); any status, since the new report is one of its own |
+| `create-report` | crash; author | a data manager with `createReport` and at least one of `childForms`, and a form naming someone another report can be written for (`getPrefillCandidates()`); any status, since the new report is one of its own |
 | `presets` | author; draft | an `"editable"` form, and a data manager with `readPresets` |
 | `new-form` | author | |
 | `report-data` | `enabled: false` | `!!form.mapper` |

@@ -217,6 +217,11 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
         return text(this.getCollisionPage().getHeaderSection().getCrashReportNumber()) || undefined;
     }
 
+    /** What the report's number is called, as SCDPS names it. */
+    public getReportNumberTerm(): string {
+        return "crash report number";
+    }
+
     /** Retrieves the collection of unit pages for the form. */
     public getUnitPageCollection(): PageCollection {
         return this.get<PageCollection>(this.unitPage);

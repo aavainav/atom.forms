@@ -10,8 +10,8 @@ the whole form (`setMode("viewable")`), unlike S438's citation workflow which on
 
 **The warning's number is the host's, kept but not drawn.** The printed form has no box for one, so the agency
 section's `agencyWarningNumber` (published as `warningNumber`) is a hidden field with `numberedBy: "host"`: dealt by the
-data manager's `assignNumber` as a new warning starts, and what `getReportNumber()` answers. `setTicketNumber()` is a
-no-op.
+data manager's `assignNumber` as a new warning starts, and what `getReportNumber()` answers; `getReportNumberTerm()`
+calls it a "warning number". `setTicketNumber()` is a no-op.
 
 The **middle-sized** form package: one page, fixed (no repeating pages), a synchronous mapper, but with option
 fields and its own value lists. Reach for this one as the template for a single-page form with code lists.

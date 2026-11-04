@@ -140,14 +140,14 @@ store the history and the comments in `sessionStorage` beside the record, so a r
 what is done to it is added to them. A host that can keep comments makes the review option appear on an editable form,
 which is how the officer reads and resolves a reviewer's comment. The other demos leave it off.
 
-**Create report opens the citation in the same tab.** A crash's entry in the table names its `citationForm`, and the
-manager offers `createReport` only when the route page hands it `navigate` (the demo pages don't). It deals the
-citation an id, keeps the prefill beside the citation form under `:prefills`, adds the link to the crash's saved record
-(`linkedReports`), and goes to the citation's route with `?record=new&from=<id>` once the panel is done. That read
-answers the default template under the citation's id, with `citationPrefill`; New Form from there drops `from`, so a
-blank citation is blank. Rough edges, left as the sandbox is: it holds one saved record per form, so a second citation saved
-replaces the first while the crash lists both; the citation's number never reaches the crash's link, which reads "not
-numbered yet"; and a refresh with `from` still in the url starts the citation over, as any `?record=new` refresh does.
+**Create report keeps the citation and stays on the crash.** A crash's entry in the table names its `childForms` (the
+demo crash the demo citation, TR-310 the S438), and the manager offers each with a `read()` answering that form's
+default template. The viewer builds and numbers the citation itself, through the same `assignNumber`, and hands it to
+`createReport`, which keeps it as the citation form's saved record and adds the link to the crash's saved record
+(`linkedReports`); opening the citation's route then shows it, numbered. The sandbox holds one saved record per form, so
+each citation created replaces the one before while the crash lists them all -- it is only a demo.
+[demos/child-reports/](src/demos/child-reports/) (`/demo/child-reports`) shows the demo crash with what `createReport`
+was handed, the link and the citation's data, listed beside it.
 
 **"Load test data" is a real reload.** It clears what was saved for the form, then sets `?record=held` and a `load`
 nonce; the route page keys the viewer on the nonce so it mounts again and reads the record the way it always does. It

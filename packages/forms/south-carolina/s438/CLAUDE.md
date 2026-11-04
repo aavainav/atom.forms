@@ -132,7 +132,8 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
   an issued record is loaded. Georgia and Oklahoma keep the family's whole-form lock.
 - `setTicketNumber` returns the form unchanged -- the host deals each violation's ticket number as its page is added.
 - `getReportNumber` is the first violation's ticket number on whichever copy the citation is on, once the host has
-  dealt one; the status bar, Report details and a crash's link to the citation show it.
+  dealt one; the status bar, Report details and a crash's link to the citation show it. `getReportNumberTerm` calls it
+  a "ticket number", as a crash's "A S438 Citation for ... was created with ticket number #..." says.
 - **Coded boxes, on both copies**: every state (the violator's, the license's, the plate's, the owner's and the court's)
   and the vehicle make draw from the national lists, showing the code; the violation county from `sc-s438:county`,
   showing the name; the license class, hair and eyes from `sc-s438:license-class`, `sc-s438:hair-color` and

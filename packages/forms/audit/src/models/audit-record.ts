@@ -1,4 +1,4 @@
-import { IActor, IControllerActivityMap, IFormActivityMap, FormMode, FormStatus, PrintLayout, ReportRole } from "@forms/core";
+import { IActor, IControllerActivityMap, IFormActivityMap, IFormIdentity, FormMode, FormStatus, PrintLayout, ReportRole } from "@forms/core";
 
 /** An activity that came with a change to the form gets the paths the change touched, which only the audit can work out. */
 type WithChangedFields<TMap> = { readonly [K in keyof TMap]: TMap[K] & { readonly fields: ReadonlyArray<string> } };
@@ -54,8 +54,8 @@ export interface IAuditRecordMap extends IControllerActivityMap, WithChangedFiel
     "print-ended": Record<never, never>;
     /** The form went into its print layout. `pageNames` is undefined when every page prints. */
     "print-started": { readonly layout: PrintLayout; readonly pageNames?: ReadonlyArray<string> };
-    /** Another report was created for one of this report's people, such as a citation for a crash's driver. `page` is the lasting id of their page, never who they are. */
-    "report-created": { readonly page: string };
+    /** Another report was created for one of this report's people, such as a citation for a crash's driver. `page` is the lasting id of their page, never who they are; `reportForm` the form the new report is on. */
+    "report-created": { readonly page: string; readonly reportForm: Required<IFormIdentity> };
     /** Report data was copied to the clipboard. `tab` is the id of the tab copied, such as `data` or `all`. */
     "report-data-copied": { readonly tab: string };
     /** Report data was shown. `tab` is the id of the tab that came into view, such as `data` or `audit`. */

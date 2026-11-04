@@ -204,6 +204,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     getRuleCollection(): RuleCollection;
     /** The number the report is known by -- a citation's number, a crash report's -- for the viewer to show; undefined for a form without one, or before one is given. */
     getReportNumber(): string | undefined;
+    /** What the report's number is called, such as "ticket number", for the viewer to name it in a sentence; "report number" unless the form says otherwise. */
+    getReportNumberTerm(): string;
     /** The labels of the boxes still waiting for the host's number, on every page, each once; empty when none are. */
     getUnassignedNumbers(): Array<string>;
     /** Writes on each box what it asks for: its own hint, then its rules' that apply now. Comes back as itself unless a page is new or a conditional rule's condition moved, so most edits only look at the page ids. Called after `initialize`, `addRuleCollection`, `populate`, and every form controller update. */
@@ -588,6 +590,10 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
 
     public getReportNumber(): string | undefined {
         return undefined;
+    }
+
+    public getReportNumberTerm(): string {
+        return "report number";
     }
 
     public getRuleCollection(): RuleCollection {

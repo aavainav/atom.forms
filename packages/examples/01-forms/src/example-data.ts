@@ -1,6 +1,6 @@
 import { SetURLSearchParams } from "react-router";
 import { importKey } from "@common/crypto";
-import { userPreferenceSchema, IFormIdentity, IReportData, IReportPrefill, IReportReference, IUserPreferences, FormType, ReadOnlyFields } from "@forms/core";
+import { userPreferenceSchema, IFormIdentity, IReportData, IReportReference, IUserPreferences, FormType, ReadOnlyFields } from "@forms/core";
 import { IDemoCitationData } from "@forms/demo-citation";
 import { IDemoCrash202610Data } from "@forms/demo-crash";
 import { IGAUTCData } from "@forms/ga-utc";
@@ -10,7 +10,6 @@ import { IS438Data } from "@forms/s438";
 import { ITR310Data } from "@forms/tr310";
 
 import { getCitationReport, getCrashReport, getDraftCitationReport, getWarningReport, IHeldReport } from "./example-held-reports";
-import { getFormRoutePath } from "./form-routes";
 import { mockCitations } from "./mock-citation-data";
 import { mockDemoCitationRecords } from "./mock-demo-citation-data";
 import { mockDemoCrashRecords } from "./mock-demo-crash-data";
@@ -45,18 +44,12 @@ interface IExampleForm<TData extends object> {
     readonly numberFormats?: Readonly<Record<string, NumberFormat>>;
     /** Tells the report this form holds for `?record=held`, as of the given time: its own id, where it stands, and the history and comments the people who worked on it left. */
     readonly held?: (now: number) => IHeldReport;
-    /** The citation form a person on this crash report is cited on; a form without one is not offered "Create report". */
-    readonly citationForm?: Required<IFormIdentity>;
-}
-
-/** A citation the host created from a crash, held until it is opened, by the citation's id. */
-interface IStartedCitation {
-    readonly id: string;
-    readonly prefill: IReportPrefill;
+    /** The forms a person on this report can have another report started on; a form without any is not offered "Create report". */
+    readonly childForms?: ReadonlyArray<Required<IFormIdentity>>;
 }
 
 /** What the host keeps beside a record, apart from the record itself. */
-type Kept = "audit" | "comments" | "prefills";
+type Kept = "audit" | "comments";
 
 /** Declares one form's fixtures, pinning the contract its records and defaults are typed against. */
 function defineForm<TData extends object>(form: IExampleForm<TData>): IExampleForm<any> {
@@ -81,8 +74,8 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
         templates: [
             { id: "standard", title: "Crash report", description: "A blank demo crash report, investigated by the demo officer.", isDefault: true, data: { officerName: "Sgt. Rivera", officerBadgeNumber: "4471" } }
         ],
-        // a person on it is cited on the demo citation
-        citationForm: { name: "Demo Citation", version: "1.0" }
+        // a person on it can be cited on the demo citation
+        childForms: [{ name: "Demo Citation", version: "1.0" }]
     }),
     defineForm<IGAUTCData>({
         identity: { name: "GA Uniform Traffic Citation", version: "1.0" },
@@ -180,8 +173,8 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
             { id: "mv-and-pedestrian-collision", title: "Motor vehicle and pedestrian", description: "A collision between a vehicle and a pedestrian, with a page for each.", presets: ["mv-and-pedestrian"] }
         ],
         held: getCrashReport,
-        // a person on it is cited on the S438
-        citationForm: { name: "S438 Citation", version: "1.0" }
+        // a person on it can be cited on the S438
+        childForms: [{ name: "S438 Citation", version: "1.0" }]
     }),
     defineForm<IS438Data>({
         identity: { name: "S438 Citation", version: "1.0" },
@@ -228,15 +221,15 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
     })
 ];
 
-/** Builds the data manager for one form from fixtures and sessionStorage, with `?record=`, `?template=` and `&reset=1` picking what it reads; `navigate` opens another report, without which a crash report offers no "Create report". */
-export function createExampleDataManager(identity: IFormIdentity, searchParams: URLSearchParams, setSearchParams: SetURLSearchParams, keepsHistory = false, navigate?: (path: string) => void): IReportViewerDataManager | undefined {
-    const form = forms.find(entry => entry.identity.name === identity.name && entry.identity.version === identity.version);
+/** Builds the data manager for one form from fixtures and sessionStorage, with `?record=`, `?template=` and `&reset=1` picking what it reads. */
+export function createExampleDataManager(identity: IFormIdentity, searchParams: URLSearchParams, setSearchParams: SetURLSearchParams, keepsHistory = false): IReportViewerDataManager | undefined {
+    const form = findForm(identity);
 
     if (!form) {
         return undefined;
     }
 
-    const { citationForm, templates } = form;
+    const { childForms, templates } = form;
 
     return {
         preferences: {
@@ -271,9 +264,6 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
                         stamped.delete("template");
                     }
 
-                    // a blank one, not the citation a crash started
-                    stamped.delete("from");
-
                     if (stamped.toString() !== searchParams.toString()) {
                         setSearchParams(stamped, { replace: true });
                     }
@@ -286,13 +276,7 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
                 }
 
                 // a new record starts from the asked or default template, never a stale saved record
-                const begun = resolveTemplate(form, template ?? templates?.find(entry => entry.isDefault)?.id);
-                // a citation the host started from a crash: its own id, and what the crash handed it
-                const started = reason === "open" ? getKept<IStartedCitation>(form.identity, "prefills").find(entry => entry.id === searchParams.get("from")) : undefined;
-
-                return started
-                    ? { ...begun, citationPrefill: started.prefill, data: { ...(begun?.data ?? stamp(form, {})), id: started.id } }
-                    : begun;
+                return resolveTemplate(form, template ?? templates?.find(entry => entry.isDefault)?.id);
             }
 
             const saved = getSavedData(form.identity);
@@ -332,22 +316,18 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
         },
         // deals the next number from the sequence kept for the form, for each box it numbers: a new report's first charge, and each one added
         assignNumber: async (identity, page) => nextNumber(identity, page.page, form.numberFormats?.[page.page]),
-        // the prefill is kept beside the citation until it opens, and the link goes into the crash's own record
-        ...(citationForm && navigate ? {
-            createReport: async (prefill: IReportPrefill): Promise<IReportReference> => {
-                const citation: IReportReference = { id: crypto.randomUUID(), identity: citationForm, pageId: prefill.source.pageId };
-                const crash = getSavedData(form.identity);
+        ...(childForms ? {
+            // each starts from its own default template, as a new report on it would
+            childForms: childForms.map(child => ({ identity: child, read: async () => readChildStart(child) })),
+            // kept as the child form's saved record, replacing any before it; the link goes into this report's record too
+            createReport: async (report: IReportData, link: IReportReference): Promise<void> => {
+                sessionStorage.setItem(getStorageKey(report), JSON.stringify(report));
 
-                setKept(citationForm, "prefills", [...getKept<IStartedCitation>(citationForm, "prefills"), { id: citation.id, prefill }]);
-
-                // into the record as well as the open form, so a crash closed to editing keeps it too
-                if (crash?.id === prefill.source.id) {
-                    sessionStorage.setItem(getStorageKey(form.identity), JSON.stringify({ ...crash, linkedReports: [...(crash.linkedReports ?? []), citation] }));
+                // into the record as well as the open form, so a report closed to editing keeps it too
+                const saved = getSavedData(form.identity);
+                if (saved && saved.id === report.source?.id) {
+                    sessionStorage.setItem(getStorageKey(form.identity), JSON.stringify({ ...saved, linkedReports: [...(saved.linkedReports ?? []), link] }));
                 }
-                // once the panel has finished with the crash, which is saved by now
-                setTimeout(() => navigate(`${getFormRoutePath(citationForm.name)}?record=new&from=${citation.id}`));
-
-                return citation;
             }
         } : {}),
         // a real host voids or returns it as its rules say; the sandbox only says so
@@ -378,7 +358,6 @@ export function clearExampleData(identity: IFormIdentity): void {
     sessionStorage.removeItem(getStorageKey(identity));
     sessionStorage.removeItem(getStorageKey(identity, "audit"));
     sessionStorage.removeItem(getStorageKey(identity, "comments"));
-    sessionStorage.removeItem(getStorageKey(identity, "prefills"));
     sessionStorage.removeItem(getSnapshotKey(identity));
 }
 
@@ -418,6 +397,11 @@ let sandboxKey: Promise<CryptoKey> | undefined;
 function getSandboxKey(): Promise<CryptoKey> {
     sandboxKey ??= importKey(sandboxKeyBytes);
     return sandboxKey;
+}
+
+/** The fixtures for the given form, or nothing for a form this host doesn't serve. */
+function findForm(identity: IFormIdentity): IExampleForm<any> | undefined {
+    return forms.find(entry => entry.identity.name === identity.name && entry.identity.version === identity.version);
 }
 
 /** Returns what was kept beside the record for the given form, or nothing when nothing has been. */
@@ -488,6 +472,12 @@ function nextNumber(identity: IFormIdentity, page?: string, format?: NumberForma
     sessionStorage.setItem(key, String(next));
 
     return (format ?? formatTicketNumber)(next);
+}
+
+/** What a new report on the given form starts from, when another report starts one: its default template, or nothing when it has none. */
+function readChildStart(identity: IFormIdentity): IReadDataResult | undefined {
+    const child = findForm(identity);
+    return child && resolveTemplate(child, child.templates?.find(entry => entry.isDefault)?.id);
 }
 
 /** Puts together what a new report starts with: the presets the template names, in order, and then its own data on top. Nothing without a template, so the form starts as it makes itself. */

@@ -18,4 +18,8 @@ describe("the SC 432 warning number", () => {
     it("is undefined until the host deals one", async () => {
         expect((await createForm()).getReportNumber()).toBeUndefined();
     });
+
+    it("is called a warning number", async () => {
+        expect((await createForm()).getReportNumberTerm()).toBe("warning number");
+    });
 });
