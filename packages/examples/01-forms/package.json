@@ -16,6 +16,7 @@
         "@forms/core": "1.0.0",
         "@forms/demo-citation": "1.0.0",
         "@forms/demo-crash": "1.0.0",
+        "@forms/demo-warning": "1.0.0",
         "@forms/ga-utc": "1.0.0",
         "@forms/ok-parking": "1.0.0",
         "@forms/ok-traffic": "1.0.0",

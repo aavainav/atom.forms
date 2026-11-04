@@ -4,7 +4,9 @@ import { HeaderSection } from "../../../src/components/collision-page/header-sec
 import { collisionPage, expectEveryBoxWritesItsField, mountSection } from "../../fixtures/section";
 
 describe("HeaderSection", () => {
-    it("draws a box for each of its fields, each writing to its own field", async () => {
-        await expectEveryBoxWritesItsField(await mountSection(collisionPage, page => page.headerSection, HeaderSection));
+    it("draws the report number closed, since the host deals it", async () => {
+        const mounted = await mountSection(collisionPage, page => page.headerSection, HeaderSection);
+
+        await expectEveryBoxWritesItsField(mounted, { closed: [mounted.section().reportNumber] });
     });
 });

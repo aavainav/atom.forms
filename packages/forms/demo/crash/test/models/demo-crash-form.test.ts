@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { crashWorkflow, ControllerManager, FormModel, IActor, RuleIssueCollection } from "@forms/core";
+import { crashWorkflow, ControllerManager, FormModel, IActor, IPagePosition, RuleIssueCollection } from "@forms/core";
 import { WorkflowService } from "@forms/workflow";
 
 import { DemoCrashMapper } from "../../src/mapping/demo-crash-mapper";
@@ -49,11 +49,26 @@ describe("DemoCrashFormModel", () => {
         expect(collision.getTime().getIsEnabled()).toBe(true);
     });
 
-    it("answers the header's report number as its report number, once the state has assigned it", async () => {
+    it("answers the header's report number as its report number, once the host has dealt it", async () => {
         const form = await createForm();
 
         expect(form.getReportNumber()).toBeUndefined();
         expect((await form.mapper.populate(form, { data: { headerReportNumber: "DCR-2026-0042" } })).getReportNumber()).toBe("DCR-2026-0042");
+    });
+
+    it("asks the host for a new report's report number", async () => {
+        const asked: Array<IPagePosition> = [];
+        const form = await (await createForm()).assignNumbers(async page => {
+            asked.push(page);
+            return "2600001";
+        });
+
+        expect(asked).toEqual([{ page: "collision-page", pageOrdinal: 0 }]);
+        expect(form.getReportNumber()).toBe("2600001");
+    });
+
+    it("calls it a crash report number", async () => {
+        expect((await createForm()).getReportNumberTerm()).toBe("crash report number");
     });
 
     describe("ensurePageCount", () => {

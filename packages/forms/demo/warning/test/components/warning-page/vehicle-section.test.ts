@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { ValueListId } from "@forms/value-lists";
+
+import { VehicleSection } from "../../../src/components/warning-page/vehicle-section";
+import { expectEveryBoxWritesItsField, mountSection, warningPage } from "../../fixtures/section";
+import { standInDescription } from "../../fixtures/service";
+
+const mount = () => mountSection(warningPage, page => page.vehicleSection, VehicleSection);
+
+describe("VehicleSection", () => {
+    it("draws a box for each of its fields, each writing to its own field", async () => {
+        const mounted = await mount();
+        const section = mounted.section();
+
+        await expectEveryBoxWritesItsField(mounted, {
+            lists: [
+                [section.make, ValueListId.vehicleMake],
+                [section.model, ValueListId.vehicleModel],
+                [section.plateState, ValueListId.state]
+            ]
+        });
+    });
+
+    it("keeps the model shut, saying why, until a make is picked", async () => {
+        const mounted = await mount();
+        const { make, model } = mounted.section();
+
+        expect(mounted.box(model)).toHaveProperty("disabled", true);
+        expect(mounted.box(model)!.textContent).toBe("Select a make first");
+
+        await mounted.enter(make);
+
+        expect(mounted.box(model)).toHaveProperty("disabled", false);
+    });
+
+    it("clears the model when the make is changed", async () => {
+        const mounted = await mount();
+        const { make, model } = mounted.section();
+
+        await mounted.enter(make);
+        await mounted.enter(model);
+        await mounted.enter(make, "2");
+
+        expect(mounted.value(make)).toEqual({ value: "2", description: standInDescription(ValueListId.vehicleMake, 2) });
+        expect(mounted.value(model)).toEqual({ value: "", description: "" });
+    });
+});

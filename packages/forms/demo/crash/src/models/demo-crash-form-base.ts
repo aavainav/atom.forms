@@ -227,12 +227,17 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
         return this.replacePages(this.personPage, persons).replacePages(this.unitPage, numberedUnits);
     }
 
-    /** The report number in the collision page's header, once the state has assigned it. */
+    /** The report number in the collision page's header, once the host has dealt it. */
     public getReportNumber(): string | undefined {
         return this.text(this.getCollisionPage().getHeaderSection().getReportNumber()) || undefined;
     }
 
-    /** Returns the form unchanged, since the state assigns the report number. */
+    /** What the report's number is called. */
+    public getReportNumberTerm(): string {
+        return "crash report number";
+    }
+
+    /** Returns the form unchanged, since the host deals the report number. */
     public setCrashNumber(): this {
         return this;
     }

@@ -3,6 +3,7 @@ import { importKey } from "@common/crypto";
 import { userPreferenceSchema, IFormIdentity, IReportData, IReportReference, IUserPreferences, FormType, ReadOnlyFields } from "@forms/core";
 import { IDemoCitationData } from "@forms/demo-citation";
 import { IDemoCrash202610Data } from "@forms/demo-crash";
+import { IDemoWarningData } from "@forms/demo-warning";
 import { IGAUTCData } from "@forms/ga-utc";
 import { IPublicContactOrWarningData } from "@forms/public-contact-or-warning";
 import { AuditRecord, IReadDataResult, IReportPreset, IReportTemplate, IReportViewerDataManager, IReviewComment } from "@forms/report-viewer";
@@ -13,6 +14,7 @@ import { getCitationReport, getCrashReport, getDraftCitationReport, getWarningRe
 import { mockCitations } from "./mock-citation-data";
 import { mockDemoCitationRecords } from "./mock-demo-citation-data";
 import { mockDemoCrashRecords } from "./mock-demo-crash-data";
+import { mockDemoWarningRecords } from "./mock-demo-warning-data";
 import { mockGAUTCRecords } from "./mock-ga-utc-data";
 import { mockPublicContactOrWarningRecords } from "./mock-public-contact-or-warning-data";
 import { mockTR310Records } from "./mock-tr310-data";
@@ -71,11 +73,27 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
         identity: { name: "Demo Crash Report", version: "2026-10" },
         type: "crash",
         records: mockDemoCrashRecords,
+        numberFormats: {
+            // numbered like SCDPS's: the year's last two digits and five more, 2600001
+            "collision-page": sequence => `${String(new Date().getFullYear()).slice(-2)}${String(sequence).padStart(5, "0")}`
+        },
         templates: [
             { id: "standard", title: "Crash report", description: "A blank demo crash report, investigated by the demo officer.", isDefault: true, data: { officerName: "Sgt. Rivera", officerBadgeNumber: "4471" } }
         ],
         // a person on it can be cited on the demo citation
         childForms: [{ name: "Demo Citation", version: "1.0" }]
+    }),
+    defineForm<IDemoWarningData>({
+        identity: { name: "Demo Warning", version: "1.0" },
+        type: "warning",
+        records: mockDemoWarningRecords,
+        numberFormats: {
+            // a W, the year's last two digits and five more: W2600001
+            "warning-page": sequence => `W${String(new Date().getFullYear()).slice(-2)}${String(sequence).padStart(5, "0")}`
+        },
+        templates: [
+            { id: "standard", title: "Warning", description: "A blank demo warning, issued by the demo officer.", isDefault: true, data: { officerName: "Sgt. Rivera", officerBadgeNumber: "4471" } }
+        ]
     }),
     defineForm<IGAUTCData>({
         identity: { name: "GA Uniform Traffic Citation", version: "1.0" },

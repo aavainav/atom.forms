@@ -19,6 +19,7 @@ task recipes; open that one rather than reading the package's source to orient.
 | [workbench/](workbench/) | `@forms/workbench` | Standalone app host: react root, router creation, the root and not-found routes, bootstrapper. Knows nothing about forms. |
 | [demo/citation/](demo/citation/) | `@forms/demo-citation` | A small citation carrying every citation feature once -- where new citation functionality is tried first. |
 | [demo/crash/](demo/crash/) | `@forms/demo-crash` | A small crash report carrying every crash feature once -- where new crash functionality is tried first. |
+| [demo/warning/](demo/warning/) | `@forms/demo-warning` | A small warning carrying every warning feature once -- where new warning functionality is tried first. |
 | [south-carolina/s438/](south-carolina/s438/) | `@forms/s438` | SC S438 UTT citation form. |
 | [south-carolina/public-contact-or-warning/](south-carolina/public-contact-or-warning/) | `@forms/public-contact-or-warning` | SC Form 432 public contact / warning. |
 | [south-carolina/tr310/](south-carolina/tr310/) | `@forms/tr310` | SC TR-310 traffic collision report. The largest form. |
@@ -138,8 +139,8 @@ in one is a change in all three in the same places.
 
 ## Trying new functionality on the demos first
 
-A feature more than one form will use is built on the matching demo form first -- [demo/citation](demo/citation/) or
-[demo/crash](demo/crash/) -- reviewed and tested there, and only then brought to the state forms, in a step of its own.
+A feature more than one form will use is built on the matching demo form first -- [demo/citation](demo/citation/),
+[demo/crash](demo/crash/) or [demo/warning](demo/warning/) -- reviewed and tested there, and only then brought to the state forms, in a step of its own.
 The demos carry every feature of their family once, so most changes have something to land on; keep them current
 with core as features are added. Each is an ordinary form package and follows everything below.
 

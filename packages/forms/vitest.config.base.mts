@@ -14,6 +14,7 @@ const packageSources: Readonly<Record<string, string>> = {
     "@forms/core": "core/src/index.ts",
     "@forms/demo-citation": "demo/citation/src/index.ts",
     "@forms/demo-crash": "demo/crash/src/index.ts",
+    "@forms/demo-warning": "demo/warning/src/index.ts",
     "@forms/ga-utc": "georgia/utc/src/index.ts",
     "@forms/ok-parking": "oklahoma/parking/src/index.ts",
     "@forms/ok-traffic": "oklahoma/traffic/src/index.ts",

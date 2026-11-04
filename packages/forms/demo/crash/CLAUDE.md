@@ -10,6 +10,7 @@ It is deliberately small, but it carries every feature a crash family has once:
 | --- | --- |
 | Person and unit pages paired by a page link (hidden ids) | `personUnitLink` in the schema; `personHeaderUnitId` → `unitHeaderUnitId`, stamped as a unit page initializes; `linkFirstPerson` on start |
 | Paired pages woven in the tab strip and print, added and removed together | `components/demo-crash-form.tsx` (core's `FPageCollection` does the weaving) |
+| A report number dealt by the host and closed | `headerReportNumber` (`numberedBy: "host"`) in the collision header; the sandbox's `assignNumber` deals one for a new report, written like TR-310's (`2600001`). `getReportNumber()` answers it and `getReportNumberTerm()` calls it a "crash report number" |
 | Auto-numbered Person # and Unit #, passengers numbered as persons | `numberedBy: "form"` field specs; `DemoCrashFormModel.numberPages` |
 | A section collection (passenger rows) with per-row rules | `passengersSection` (3 rows), rules gated on `SectionFilledCondition` |
 | Dictation names: a repeated label told apart by section, and a row reached by its number | `dictationName` "person" and "passenger": "person first name", "passenger 2 first name" (or "passenger two") |

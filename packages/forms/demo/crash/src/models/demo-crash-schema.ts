@@ -140,7 +140,7 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
 
     readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.collisionPage, HeaderSectionModel, { title: "Report" });
     readonly headerFields = defineFields(this.headerSection, {
-        headerReportNumber: { label: "Report #", ctor: StringFieldModel, dictationNames: ["report"] }
+        headerReportNumber: { label: "Report #", ctor: StringFieldModel, dictationNames: ["report"], numberedBy: "host" }
     });
 
     readonly collisionSection: SectionDefinition<CollisionSectionModel> = DefinitionFactory.section<CollisionSectionModel>("collision-section", this.collisionPage, CollisionSectionModel, { title: "Collision" });

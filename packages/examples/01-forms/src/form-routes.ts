@@ -12,6 +12,7 @@ export interface IFormRoute {
 export const formRoutes: ReadonlyArray<IFormRoute> = [
     { identity: { name: "Demo Citation", version: "1.0" }, path: "demo-forms/citation" },
     { identity: { name: "Demo Crash Report", version: "2026-10" }, path: "demo-forms/crash" },
+    { identity: { name: "Demo Warning", version: "1.0" }, path: "demo-forms/warning" },
     { identity: { name: "SC Form 432 - Public Contact / Warning", version: "1.0" }, path: "sc/432" },
     { identity: { name: "S438 Citation", version: "1.0" }, path: "sc/s438" },
     { identity: { name: "SC TR-310 - Traffic Collision Report", version: "1.0" }, path: "sc/tr310" }

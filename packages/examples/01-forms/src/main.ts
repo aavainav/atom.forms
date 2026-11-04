@@ -1,6 +1,7 @@
 import { WorkbenchBootstrapper } from "@forms/workbench";
 import { DemoCitationFormBootstrapper } from "@forms/demo-citation";
 import { DemoCrashFormBootstrapper } from "@forms/demo-crash";
+import { DemoWarningFormBootstrapper } from "@forms/demo-warning";
 import { GAUTCFormBootstrapper } from "@forms/ga-utc";
 import { OKParkingFormBootstrapper } from "@forms/ok-parking";
 import { OKTrafficFormBootstrapper } from "@forms/ok-traffic";
@@ -32,6 +33,7 @@ await WorkbenchBootstrapper.start({
         ChildReportsDemoBootstrapper,
         DemoCitationFormBootstrapper,
         DemoCrashFormBootstrapper,
+        DemoWarningFormBootstrapper,
         DropzoneDemoBootstrapper,
         EventsDemoBootstrapper,
         FormModeDemoBootstrapper,
