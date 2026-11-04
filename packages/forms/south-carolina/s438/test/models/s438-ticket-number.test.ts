@@ -46,3 +46,23 @@ describe("the S438 ticket number", () => {
         expect(ticketNumbers(controllers.getFormController<S438FormModel>().form)).toEqual(["T1", "T9"]);
     });
 });
+
+describe("the S438 report number", () => {
+    it("is the first violation's ticket number on a court citation", async () => {
+        const form = await createForm();
+        const numbered = await (await form.ensurePageCount(form.frontPage, 2)).assignNumbers(dealer());
+
+        expect(numbered.getReportNumber()).toBe("T1");
+    });
+
+    it("is the first violation's ticket number on a trial citation", async () => {
+        const form = await createTrialForm();
+        const numbered = await (await form.ensurePageCount(form.trialPage, 2)).assignNumbers(dealer());
+
+        expect(numbered.getReportNumber()).toBe("T1");
+    });
+
+    it("is undefined until the host deals one", async () => {
+        expect((await createForm()).getReportNumber()).toBeUndefined();
+    });
+});

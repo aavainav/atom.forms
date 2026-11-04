@@ -37,6 +37,11 @@ export class PublicContactOrWarningFormModel extends WarningForm<IPublicContactO
         return this.get<PageCollection>(this.recordPage);
     }
 
+    /** The warning's number, which the report is known by; once the host has dealt one. */
+    public getReportNumber(): string | undefined {
+        return this.getRecordPageCollection().getFirstPage<RecordPageModel>().getAgencySection().getWarningNumber().getValue() || undefined;
+    }
+
     public setIssuedDate(): this {
         return this;
     }
@@ -45,7 +50,7 @@ export class PublicContactOrWarningFormModel extends WarningForm<IPublicContactO
         return this;
     }
 
-    /** Returns the form unchanged; Form 432 carries no ticket number of its own. */
+    /** Returns the form unchanged; the host deals the warning's number as the report is started. */
     public setTicketNumber(): this {
         return this;
     }

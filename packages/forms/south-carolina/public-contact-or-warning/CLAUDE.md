@@ -6,8 +6,12 @@ crash). Form factory version string `"v2025"`.
 
 The record completed when a stop results in no citation and no arrest, per SC Code 56-5-6560(A). It carries the base
 `warningWorkflow` unmodified (id `"warning"`): the one `issue` transition stamps the issued date and time and closes
-the whole form (`setMode("viewable")`), unlike S438's citation workflow which only closes what it charges. It has no
-ticket number of its own, so `setTicketNumber()` is a no-op.
+the whole form (`setMode("viewable")`), unlike S438's citation workflow which only closes what it charges.
+
+**The warning's number is the host's, kept but not drawn.** The printed form has no box for one, so the agency
+section's `agencyWarningNumber` (published as `warningNumber`) is a hidden field with `numberedBy: "host"`: dealt by the
+data manager's `assignNumber` as a new warning starts, and what `getReportNumber()` answers. `setTicketNumber()` is a
+no-op.
 
 The **middle-sized** form package: one page, fixed (no repeating pages), a synchronous mapper, but with option
 fields and its own value lists. Reach for this one as the template for a single-page form with code lists.

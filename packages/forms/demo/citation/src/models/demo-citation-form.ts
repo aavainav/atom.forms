@@ -85,8 +85,8 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
 
     /** The first charge's citation number, which the report is known by; once the host has dealt one. Each further charge has its own. */
     public getReportNumber(): string | undefined {
-        const value = this.getCitationPages()[0]?.getChargeSection().getCitationNumber().getValue();
-        return (Array.isArray(value) ? value[0] : value) || undefined;
+        const value = this.getCitationPageCollection().getFirstPage<CitationPageModel>().getChargeSection().getCitationNumber().getValue();
+        return String(value) || undefined;
     }
 
     /** Retrieves the single notice page of the form. */

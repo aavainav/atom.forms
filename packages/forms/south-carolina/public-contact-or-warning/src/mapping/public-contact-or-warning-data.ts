@@ -146,4 +146,6 @@ export interface IPublicContactOrWarningData {
     readonly vehicleState?: IOptionValue;
     /** The model year of the vehicle; required. An unanswered year is null. */
     readonly vehicleYear?: number | null;
+    /** The warning's number, dealt by the host; not printed, since the form has no box for it. */
+    readonly warningNumber?: string;
 }

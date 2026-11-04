@@ -79,7 +79,8 @@ const data: Required<IPublicContactOrWarningData> = {
     vehicleMake: { value: "FORD", description: "Ford" },
     vehicleModel: { value: "F15", description: "F-150" },
     vehicleState: { value: "SC", description: "South Carolina" },
-    vehicleYear: 2019
+    vehicleYear: 2019,
+    warningNumber: "WARNING-NUMBER"
 };
 
 describe("PublicContactOrWarningMapper", () => {

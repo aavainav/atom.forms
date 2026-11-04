@@ -55,13 +55,15 @@ export class PublicContactOrWarningMapper extends FormMapper<PublicContactOrWarn
         this.read(data, "agencyCity", section.getCity());
         this.read(data, "agencyCounty", section.getCounty());
         this.read(data, "agencyName", section.getAgencyName());
+        this.read(data, "warningNumber", section.getWarningNumber());
     }
 
     private populateAgency(section: AgencySectionModel, data: IPublicContactOrWarningData, readOnlyFields?: ReadOnlyFields<IPublicContactOrWarningData>): AgencySectionModel {
         let updated = this.write(section, section.city, data, "agencyCity", readOnlyFields);
         updated = this.write(updated, section.county, data, "agencyCounty", readOnlyFields);
+        updated = this.write(updated, section.agencyName, data, "agencyName", readOnlyFields);
 
-        return this.write(updated, section.agencyName, data, "agencyName", readOnlyFields);
+        return this.write(updated, section.warningNumber, data, "warningNumber", readOnlyFields);
     }
 
     private extractPerson(section: PersonSectionModel, data: FormValues<IPublicContactOrWarningData>): void {

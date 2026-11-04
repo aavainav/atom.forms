@@ -5,6 +5,7 @@ import {
     DefinitionFactory,
     FieldDefinition,
     FormDefinition,
+    HiddenFieldModel,
     NumberFieldModel,
     OptionFieldModel,
     PageDefinition,
@@ -34,6 +35,7 @@ export interface IPublicContactOrWarningFormSchema extends ISchema {
         readonly agencyName: FieldDefinition<StringFieldModel>;
         readonly agencyCity: FieldDefinition<StringFieldModel>;
         readonly agencyCounty: FieldDefinition<OptionFieldModel>;
+        readonly agencyWarningNumber: FieldDefinition<HiddenFieldModel>;
     };
 
     readonly personSection: SectionDefinition<PersonSectionModel>;
@@ -150,7 +152,9 @@ export class PublicContactOrWarningFormSchema extends Schema implements IPublicC
     readonly agencyFields = defineFields(this.agencySection, {
         agencyName: { label: "Agency Name", ctor: StringFieldModel },
         agencyCity: { label: "City", ctor: StringFieldModel },
-        agencyCounty: { label: "County Of", ctor: OptionFieldModel, dictationNames: ["agency county"] }
+        agencyCounty: { label: "County Of", ctor: OptionFieldModel, dictationNames: ["agency county"] },
+        // the printed form has no box for it, so the host's number is kept but not drawn
+        agencyWarningNumber: { label: "Warning Number", ctor: HiddenFieldModel, numberedBy: "host" }
     });
 
     readonly personSection: SectionDefinition<PersonSectionModel> = DefinitionFactory.section<PersonSectionModel>("person-section", this.recordPage, PersonSectionModel, { title: "Person" });

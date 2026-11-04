@@ -180,6 +180,16 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
         return this.get<PageCollection>(this.noticePage);
     }
 
+    /** The first violation's ticket number on whichever copy it is on, which the report is known by; once the host has dealt one. Each further violation has its own. */
+    public getReportNumber(): string | undefined {
+        const footer = this.getCitationType() === "trial"
+            ? this.getTrialPageCollection().getFirstPage<TrialPageModel>().getFooterSection()
+            : this.getFrontPageCollection().getFirstPage<FrontPageModel>().getFooterSection();
+        const value = footer.getTicketNumber().getValue();
+
+        return String(value) || undefined;
+    }
+
     /** Returns a form with today's date stamped as the date of violation on whichever copy it is on, and that box closed to editing. */
     public setDateOfViolation(): this {
         const date = formatUsDate(new Date());
