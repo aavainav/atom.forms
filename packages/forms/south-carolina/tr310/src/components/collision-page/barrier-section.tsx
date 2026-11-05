@@ -23,7 +23,7 @@ export const BarrierSection = memo(function BarrierSection({ binding }: IBarrier
             <FFormStackPanel direction="horizontal">
                 <FBorder borderEdges={["top", "left"]} width={400}>
                     <FLabel textAlignment="center"><span className="fw-bold">Barrier Type</span></FLabel>
-                    <FFormStackPanel direction="horizontal">
+                    <FFormStackPanel direction="horizontal" height={86}>
                         <FSelectField
                             field={section.getType()}
                             format="valueOnly"
@@ -53,7 +53,7 @@ export const BarrierSection = memo(function BarrierSection({ binding }: IBarrier
                 </FBorder>
                 <FBorder borderEdges={["top", "left", "right"]} width={572}>
                     <FLabel textAlignment="center"><span className="fw-bold">Type of Intersection</span></FLabel>
-                    <FFormStackPanel direction="horizontal">
+                    <FFormStackPanel direction="horizontal" height={86}>
                         <FSelectField
                             field={section.getIntersectionType()}
                             format="valueOnly"

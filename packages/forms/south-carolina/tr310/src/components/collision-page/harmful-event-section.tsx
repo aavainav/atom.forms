@@ -21,7 +21,7 @@ export const HarmfulEventSection = memo(function HarmfulEventSection({ binding }
     return (
         <FSection>
             <FFormStackPanel direction="horizontal">
-                <FBorder borderEdges={["top", "left"]}>
+                <FBorder borderEdges={["top", "left"]} width={600}>
                     <FLabel textAlignment="center"><span className="fw-bold">First Harmful Event</span></FLabel>
                     <FFormStackPanel direction="horizontal">
                         <FSelectField

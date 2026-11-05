@@ -29,16 +29,16 @@ export const WitnessSection = memo(function WitnessSection({ binding }: IWitness
                 return (
                     <FFormStackPanel key={index} height={44} direction="horizontal">
                         <FTextField field={section.get<StringFieldModel>(section.type)} width={40} maxlength={1} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.type, value)} />
-                        <FTextField field={section.get<StringFieldModel>(section.firstName)} width={100} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.firstName, value)} />
-                        <FTextField field={section.get<StringFieldModel>(section.middleInitial)} width={36} maxlength={1} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.middleInitial, value)} />
-                        <FTextField field={section.get<StringFieldModel>(section.lastName)} width={100} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.lastName, value)} />
-                        <FTextField field={section.get<StringFieldModel>(section.address)} width={130} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.address, value)} />
-                        <FTextField field={section.get<StringFieldModel>(section.city)} width={100} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.city, value)} />
-                        <FSelectField field={state} borderEdges={["top", "left"]} format="valueOnly" load={loadStateOptions} showLabel={false} width={60} onChange={(value) => row.setValue(section.state, value)} />
-                        <FTextField field={section.get<StringFieldModel>(section.zipCode)} width={70} maxlength={10} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.zipCode, value)} />
-                        <FTextField field={section.get<StringFieldModel>(section.telephone)} width={100} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.telephone, value)} />
-                        <FTextField field={section.get<StringFieldModel>(section.propertyDamageAmount)} width={90} showLabel={false} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.propertyDamageAmount, value)} />
-                        <FTextField field={section.get<StringFieldModel>(section.propertyDamageDescription)} width={130} showLabel={false} borderEdges={["top", "left", "right"]} onChange={(value) => row.setValue(section.propertyDamageDescription, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.firstName)} width={100} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.firstName, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.middleInitial)} width={36} maxlength={1} borderEdges={["top"]} onChange={(value) => row.setValue(section.middleInitial, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.lastName)} width={100} borderEdges={["top"]} onChange={(value) => row.setValue(section.lastName, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.address)} width={130} borderEdges={["top"]} onChange={(value) => row.setValue(section.address, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.city)} width={100} borderEdges={["top"]} onChange={(value) => row.setValue(section.city, value)} />
+                        <FSelectField field={state} borderEdges={["top"]} format="valueOnly" load={loadStateOptions} width={60} onChange={(value) => row.setValue(section.state, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.zipCode)} width={70} maxlength={10} borderEdges={["top"]} onChange={(value) => row.setValue(section.zipCode, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.telephone)} width={100} borderEdges={["top"]} onChange={(value) => row.setValue(section.telephone, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.propertyDamageAmount)} width={90} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.propertyDamageAmount, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.propertyDamageDescription)} width={146} borderEdges={["top", "right"]} onChange={(value) => row.setValue(section.propertyDamageDescription, value)} />
                     </FFormStackPanel>
                 );
             })}

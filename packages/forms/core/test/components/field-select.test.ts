@@ -437,6 +437,30 @@ describe("FFieldSelect", () => {
             expect(onChange).toHaveBeenCalledWith([charlie]);
         });
 
+        it("clears its selection from the None row at the top, and closes the menu", async () => {
+            const onChange = vi.fn();
+            const select = mount({ onChange, value: bravo });
+            await open(select);
+
+            const clear = select.menu().querySelector<HTMLElement>(".f-field-select__options > :first-child")!;
+            expect(clear.textContent).toBe("None");
+
+            act(() => clear.click());
+
+            expect(onChange).toHaveBeenCalledWith({ value: "", description: "" });
+            expect(select.findMenu()).toBeNull();
+        });
+
+        it("offers no None row while nothing is chosen, or when it takes several", async () => {
+            const empty = mount();
+            await open(empty);
+            expect(empty.menu().querySelector(".f-field-select__clear")).toBeNull();
+
+            const several = mount({ multiple: true, value: [alpha] });
+            await open(several);
+            expect(several.menu().querySelector(".f-field-select__clear")).toBeNull();
+        });
+
         it("can be chosen from with nobody listening", async () => {
             const select = mount();
             await open(select);
@@ -475,6 +499,16 @@ describe("FFieldSelect", () => {
 
             type(searchBox(select), "c");
             expect(select.optionTexts()).toEqual(["C - Charlie"]);
+        });
+
+        it("hides the None row while a search narrows the list", async () => {
+            const select = mount({ options: longOptions, searchable: true, value: bravo });
+            await open(select);
+            expect(select.menu().querySelector(".f-field-select__clear")).not.toBeNull();
+
+            type(searchBox(select), "brav");
+
+            expect(select.menu().querySelector(".f-field-select__clear")).toBeNull();
         });
 
         it("says so when nothing matches", async () => {

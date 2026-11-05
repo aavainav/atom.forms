@@ -41,9 +41,12 @@ describe("WitnessSection", () => {
         expect(container.querySelectorAll(".f-form-stackpanel.flex-row")).toHaveLength(3);
     });
 
-    it("renders none of the three data rows with their own label", async () => {
+    /** Every box but W/P is labelled, as the paper form prints them. */
+    it("labels every box in each row but the W/P box", async () => {
         const { container } = await mount();
+        const labels = Array.from(container.querySelectorAll("label"), label => label.textContent?.trim());
 
-        expect(container.querySelectorAll("label")).toHaveLength(0);
+        expect(labels).toHaveLength(30);
+        expect(labels.slice(0, 10)).toEqual(["First Name", "MI", "Last Name", "Address", "City", "State", "Zip Code", "Telephone", "Prop. Dmg. Amount", "Prop. Dmg. Description"]);
     });
 });

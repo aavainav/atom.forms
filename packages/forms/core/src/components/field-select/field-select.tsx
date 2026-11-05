@@ -28,6 +28,9 @@ const defaultMaxVisibleItems = 50;
 /** The most options a list shows without a search box; a longer one offers to search. */
 const searchThreshold = 20;
 
+/** No selection: an option field always holds a pair, so clearing it holds one with neither half filled in. */
+const emptySelection: IOptionValue = { value: "", description: "" };
+
 /** Space kept between the menu and the window's edge, in pixels. */
 const menuEdgeGap = 8;
 
@@ -351,6 +354,9 @@ export default function FFieldSelect({
         () => (value ? (Array.isArray(value) ? value : [value]) : []).filter(hasSelection),
         [value]);
 
+    // a single box with something chosen offers to clear it, though not while searching or before its list is in
+    const canClear = !multiple && selectedOptions.length > 0 && searchTerm === "" && !isLoading && !loadFailed;
+
     const title = selectedOptions.length === 0
         ? (disabled && !showPlaceholderWhenDisabled ? "" : placeholder)
         : selectedOptions.length === 1
@@ -373,7 +379,7 @@ export default function FFieldSelect({
     // a clear match is chosen; anything else opens the list searched for what was said, for the officer to pick
     useDictation(rootRef, takesDictation, async text => {
         if (text === undefined) {
-            onChange?.(multiple ? [] : { value: "", description: "" });
+            onChange?.(multiple ? [] : emptySelection);
             return true;
         }
 
@@ -437,6 +443,15 @@ export default function FFieldSelect({
                 </div>
             )}
             <div className="f-field-select__options">
+                {canClear && (
+                    <a
+                        href="#"
+                        className="f-field-select__clear dropdown-item text-muted fst-italic"
+                        onClick={(event) => { event.preventDefault(); onChange?.(emptySelection); closeMenu(); }}
+                    >
+                        None
+                    </a>
+                )}
                 {isLoading ? (
                     <small className="text-muted fst-italic px-2">Loading...</small>
                 ) : loadFailed ? (

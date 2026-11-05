@@ -29,9 +29,9 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
     return (
         <FSection>
             <FFormStackPanel direction="horizontal">
-                <FBorder borderEdges={["top", "left"]}>
+                <FBorder borderEdges={["top", "left"]} width={175}>
                     <FLabel textAlignment="center"><span className="fw-bold">Work Zone Related</span></FLabel>
-                    <FFormStackPanel direction="horizontal">
+                    <FFormStackPanel direction="horizontal" height={125}>
                         <FSelectField
                             field={related}
                             format="valueOnly"
@@ -54,9 +54,9 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                         </FGrid>
                     </FFormStackPanel>
                 </FBorder>
-                <FBorder borderEdges={["top", "left"]}>
+                <FBorder borderEdges={["top", "left"]} width={200}>
                     <FLabel textAlignment="center"><span className="fw-bold">Crash in Work Zone</span></FLabel>
-                    <FFormStackPanel direction="horizontal">
+                    <FFormStackPanel direction="horizontal" height={125}>
                         <FSelectField
                             field={section.getCrashLocation()}
                             disabled={isNotWorkZoneRelated}
@@ -84,9 +84,9 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                         </FGrid>
                     </FFormStackPanel>
                 </FBorder>
-                <FBorder borderEdges={["top", "left"]}>
+                <FBorder borderEdges={["top", "left"]} width={225}>
                     <FLabel textAlignment="center"><span className="fw-bold">Type of Work Zone</span></FLabel>
-                    <FFormStackPanel direction="horizontal">
+                    <FFormStackPanel direction="horizontal" height={125}>
                         <FSelectField
                             field={section.getType()}
                             disabled={isNotWorkZoneRelated}
@@ -115,9 +115,9 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                         </FGrid>
                     </FFormStackPanel>
                 </FBorder>
-                <FBorder borderEdges={["top", "left"]}>
+                <FBorder borderEdges={["top", "left"]} width={165}>
                     <FLabel textAlignment="center"><span className="fw-bold">Worker Present</span></FLabel>
-                    <FFormStackPanel direction="horizontal">
+                    <FFormStackPanel direction="horizontal" height={125}>
                         <FSelectField
                             field={section.getWorkerPresent()}
                             disabled={isNotWorkZoneRelated}
@@ -142,9 +142,9 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                         </FGrid>
                     </FFormStackPanel>
                 </FBorder>
-                <FBorder borderEdges={["top", "left", "right"]}>
+                <FBorder borderEdges={["top", "left", "right"]} width={207}>
                     <FLabel textAlignment="center"><span className="fw-bold">Law Enforcement in Work Zone</span></FLabel>
-                    <FFormStackPanel direction="horizontal">
+                    <FFormStackPanel direction="horizontal" height={125}>
                         <FSelectField
                             field={section.getLawEnforcement()}
                             disabled={isNotWorkZoneRelated}

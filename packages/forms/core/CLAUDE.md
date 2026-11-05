@@ -779,7 +779,9 @@ room and holds it to that room (`getMenuRoom` in `menu-room.ts`, never under 8re
 and an X, with no popper and no focus in the search, which would raise the keyboard over the list. Escape and the X
 close it and hand focus back to the box; crossing the breakpoint closes it. A `searchable` select offers its search box
 only once the list holds more than 20 options (`searchThreshold`), or when dictation opened it searched for what was
-said; a shorter list is read at a glance. `FSelectField` is `searchable` by default. jsdom has no `matchMedia`, so
+said; a shorter list is read at a glance. `FSelectField` is `searchable` by default. A single select with something
+chosen heads its list with a muted "None" row (`f-field-select__clear`, not counted as an option) that clears it to
+`emptySelection`, the same empty pair dictation's clear writes; it hides while a search narrows the list. jsdom has no `matchMedia`, so
 `@common/testing`'s setup answers every query unmatched, and a phone test stubs `fakeMediaQueryList(query, true)`.
 
 ## Recipes
