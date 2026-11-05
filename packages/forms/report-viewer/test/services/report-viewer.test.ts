@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
-import { withChanges, IActor, IFormController, IFormMapper, ILayoutController, INavigationController, IOptionValue, IReportData, IReportPrefill, IReportReference, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
+import { withChanges, IActor, IFormController, IFormMapper, ILayoutController, INavigationController, IOptionValue, IReportData, IReportPrefill, IReportPrefillViolation, IReportReference, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { ValueListService } from "@forms/value-lists";
 import { ViolationService } from "@forms/violations";
@@ -113,12 +113,24 @@ describe("ReportViewerService", () => {
             return { assignNumber: vi.fn(async () => "T-41"), createReport: vi.fn(async () => undefined), read: async () => undefined, releaseNumber: vi.fn(async () => undefined), ...members };
         }
 
-        /** The service over the child forms, with a real value list service holding the citation's sex list. */
+        /** The service over the child forms, with real value list and violation services holding the citation's sex and violation lists. */
         function service(): ReportViewerService {
             const valueLists = new ValueListService();
             valueLists.registerList({ id: "fake:sex", load: async () => [{ value: "1", description: "Female" }, { value: "2", description: "Male" }] });
 
-            return new ReportViewerService(createChildFormCatalog(), valueLists, new ViolationService(), new WorkflowService());
+            const violations = new ViolationService();
+            violations.registerList({ id: "fake:violation", load: async () => [
+                { id: "speeding", code: "FV-1", description: "Speeding", fine: 150, points: 2 },
+                { id: "no-insurance", code: "FV-2", description: "Driving without insurance", requiresCourtAppearance: true, statute: "56-10-0520" }
+            ] });
+
+            return new ReportViewerService(createChildFormCatalog(), valueLists, violations, new WorkflowService());
+        }
+
+        /** Creates Dana's citation from the charges the crash wrote, answering them as the citation found them. */
+        async function chargesFound(violations: ReadonlyArray<IReportPrefillViolation>): Promise<ReadonlyArray<IReportPrefillViolation | undefined> | undefined> {
+            const report = await service().createReport(crash({ ...prefill(), violations }), citation, "person-a", host());
+            return report instanceof NumberedCitationForm ? report.charges : undefined;
         }
 
         /** Creates Dana's citation, answering her sex as the citation found it. */
@@ -145,6 +157,18 @@ describe("ReportViewerService", () => {
 
         it("leaves a coded answer the list doesn't hold blank", async () => {
             expect(await sexFound({ value: "X", description: "Unknown" })).toBeUndefined();
+        });
+
+        /** The crash knows only the statute and what it called the charge; the rest is the citation list's. */
+        it("finds a charge in the citation's violation list by its statute, answering with the list's own entry", async () => {
+            expect(await chargesFound([{ description: "NO INSURANCE", statute: "56-10-520" }, { statute: "fv-1" }])).toEqual([
+                { description: "Driving without insurance", fine: undefined, points: undefined, requiresCourtAppearance: true, statute: "56-10-0520" },
+                { description: "Speeding", fine: 150, points: 2, requiresCourtAppearance: undefined, statute: "FV-1" }
+            ]);
+        });
+
+        it("leaves a charge blank when the list doesn't hold its statute, or the crash gave none", async () => {
+            expect(await chargesFound([{ statute: "99-99-999" }, { description: "Speeding" }])).toEqual([undefined, undefined]);
         });
 
         it("numbers it from the host, naming the form and the page", async () => {

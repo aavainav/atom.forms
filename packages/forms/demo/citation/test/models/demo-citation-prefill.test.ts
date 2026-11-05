@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { IReportPrefill, IReportReference, FindOption } from "@forms/core";
+import { IReportPrefill, IReportPrefillViolation, IReportReference, FindOption, FindViolation } from "@forms/core";
+import { ViolationService } from "@forms/violations";
 
+import { CitationPageModel } from "../../src/models/citation-page/citation-page";
 import { DemoCitationFormModel } from "../../src/models/demo-citation-form";
+import { demoCitationViolationLists } from "../../src/violations";
 import { createForm } from "../fixtures/form";
 import { createValueLists } from "../fixtures/service";
 
@@ -32,10 +35,26 @@ const findOption: FindOption = async (listId, option, parentValue) =>
     (option.description ? await valueLists.findByDescription(listId, option.description, parentValue) : undefined)
     ?? (option.value ? await valueLists.findByValueOrDescription(listId, option.value, parentValue) : undefined);
 
+/** Looks a charge up as the report viewer does: in the citation's own violation list, answering with the list's entry. */
+const violations = new ViolationService();
+demoCitationViolationLists.forEach(definition => violations.registerList(definition));
+const findViolation: FindViolation = async (listId, violation) => {
+    const found = violation.statute ? await violations.findMatch(listId, violation.statute, violation.description) : undefined;
+    return found && { description: found.description, fine: found.fine, points: found.points, requiresCourtAppearance: found.requiresCourtAppearance, statute: found.statute ?? found.code };
+};
+
+/** Charges as the demo crash hands them over: in capitals, as its boxes keep them. */
+const speeding: IReportPrefillViolation = { description: "SPEEDING", statute: "DC 1-101" };
+const redLight: IReportPrefillViolation = { description: "RUNNING A RED LIGHT", statute: "DC 1-121" };
+const unheld: IReportPrefillViolation = { description: "RECKLESS DRIVING", statute: "DC 9-999" };
+
 /** A new demo citation with the prefill applied. */
 async function apply(given: IReportPrefill = prefill, form?: DemoCitationFormModel): Promise<DemoCitationFormModel> {
-    return (form ?? await createForm()).applyPrefill(given, findOption);
+    return (form ?? await createForm()).applyPrefill(given, findOption, findViolation);
 }
+
+/** Each page's statute, as its box holds it. */
+const statutes = (pages: ReadonlyArray<CitationPageModel>) => pages.map(page => page.getChargeSection().getStatute().getValue());
 
 describe("DemoCitationFormModel.applyPrefill", () => {
     it("fills the violator from the person, as the crash wrote them", async () => {
@@ -105,5 +124,51 @@ describe("DemoCitationFormModel.applyPrefill", () => {
 
         expect(second.getViolatorSection().getLastName().getValue()).toBe("WHITFIELD");
         expect(second.getVehicleSection().getMake().getValue()).toMatchObject({ value: "TOYT" });
+    });
+
+    describe("the crash's charges", () => {
+        /** As a charge picked from the list is: the list's own statute, description and fine, none of them hand-editable. */
+        it("writes a charge the citation's list holds onto the first page, as the list words it, locked", async () => {
+            const charge = (await apply({ ...prefill, violations: [speeding] })).getCitationPages()[0].getChargeSection();
+            const boxes = [charge.getStatute(), charge.getDescription(), charge.getFine()];
+
+            expect(boxes.map(box => box.getValue())).toEqual(["DC 1-101", "SPEEDING", 150]);
+            expect(boxes.map(box => box.getIsEnabled())).toEqual([false, false, false]);
+        });
+
+        /** One stop gives one date, time and place. */
+        it("gives each further charge a page of its own, with the crash's date, time and place, the date closed", async () => {
+            const pages = (await apply({ ...prefill, violations: [speeding, redLight] })).getCitationPages();
+            const second = pages[1].getChargeSection();
+
+            expect(statutes(pages)).toEqual(["DC 1-101", "DC 1-121"]);
+            expect([second.getViolationDate().getValue(), second.getViolationTime().getValue(), second.getLocation().getValue()]).toEqual(["2026-10-14", "1532", "MAIN ST AT GERVAIS ST"]);
+            expect([second.getStatute(), second.getDescription(), second.getFine(), second.getViolationDate()].map(box => box.getIsEnabled())).toEqual([false, false, false, false]);
+        });
+
+        /** Guessing could put the wrong charge on a citation, so the officer picks it. */
+        it("leaves a charge the citation's list doesn't hold blank, adding no page for it", async () => {
+            const pages = (await apply({ ...prefill, violations: [unheld] })).getCitationPages();
+
+            expect(pages).toHaveLength(1);
+            expect(pages[0].getChargeSection().getStatute().getIsEmpty()).toBe(true);
+            expect(pages[0].getChargeSection().getStatute().getIsEnabled()).toBe(true);
+        });
+
+        it("skips a charge the list doesn't hold, the rest filling the pages in the crash's order", async () => {
+            expect(statutes((await apply({ ...prefill, violations: [speeding, unheld, redLight] })).getCitationPages())).toEqual(["DC 1-101", "DC 1-121"]);
+        });
+
+        it("opens every charge's date when the crash's can't be read", async () => {
+            const pages = (await apply({ ...prefill, incident: { ...prefill.incident, date: "Oct 14" }, violations: [speeding, redLight] })).getCitationPages();
+
+            expect(pages.map(page => page.getChargeSection().getViolationDate().getIsEnabled())).toEqual([true, true]);
+        });
+
+        it("leaves the first page's charge blank and open when the crash wrote none", async () => {
+            const charge = (await apply()).getCitationPages()[0].getChargeSection();
+
+            expect([charge.getStatute().getIsEmpty(), charge.getStatute().getIsEnabled()]).toEqual([true, true]);
+        });
     });
 });

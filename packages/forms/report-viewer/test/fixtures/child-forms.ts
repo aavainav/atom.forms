@@ -6,9 +6,11 @@ import {
     IOptionValue,
     IReportData,
     IReportPrefill,
+    IReportPrefillViolation,
     CitationForm,
     DefinitionFactory,
     FindOption,
+    FindViolation,
     PageCollection,
     PageModel,
     Schema,
@@ -17,15 +19,18 @@ import {
     WarningForm
 } from "@forms/core";
 
-/** A citation a crash's person can be cited on: one charge page, its ticket number dealt by the host, which looks the person's sex up in its own list. */
+/** A citation a crash's person can be cited on: one charge page, its ticket number dealt by the host, which looks the person's sex and charges up in its own lists. */
 export class NumberedCitationForm extends CitationForm<IReportData> {
+    public readonly charges?: ReadonlyArray<IReportPrefillViolation | undefined>;
     public readonly name: string = "Numbered Citation";
     public readonly sex?: IOptionValue;
     public readonly version: string = "1.0";
 
-    public async applyPrefill(prefill: IReportPrefill, findOption: FindOption): Promise<this> {
+    public async applyPrefill(prefill: IReportPrefill, findOption: FindOption, findViolation: FindViolation): Promise<this> {
         const sex = prefill.person.sex && await findOption("fake:sex", prefill.person.sex);
-        return withChanges(this.setSource(prefill.source), { sex });
+        const charges = await Promise.all((prefill.violations ?? []).map(violation => findViolation("fake:violation", violation)));
+
+        return withChanges(this.setSource(prefill.source), { charges, sex });
     }
 
     public getReportNumber(): string | undefined {

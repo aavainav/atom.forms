@@ -1,8 +1,8 @@
-import { citationWorkflow, formatIsoDate, formatMilitaryTime, militaryTimePattern, parseFormDate, IForm, IOptionValue, IReportPrefill, IWorkflow, CitationForm, FieldDefinition, FindOption, PageCollection, PageDefinition, StringFieldModel } from "@forms/core";
+import { citationWorkflow, formatIsoDate, formatMilitaryTime, militaryTimePattern, parseFormDate, IForm, IOptionValue, IReportPrefill, IReportPrefillViolation, IWorkflow, CitationForm, FieldDefinition, FindOption, FindViolation, PageCollection, PageDefinition, StringFieldModel } from "@forms/core";
 import { ValueListId } from "@forms/value-lists";
 
 import { CATALOG_IDENTITY } from "../module";
-import { DemoCitationMapper, IDemoCitationData } from "../mapping";
+import { DemoCitationMapper, IDemoCitationChargeData, IDemoCitationData } from "../mapping";
 import { demoCitationValueLists, DemoCitationValueListId } from "../value-lists";
 import { DemoCitationViolationListId } from "../violations";
 import { DemoCitationFormSchema } from "./demo-citation-schema";
@@ -33,18 +33,26 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
     public readonly citationPage: PageDefinition<CitationPageModel> = this.schema.citationPage;
     public readonly noticePage: PageDefinition<NoticePageModel> = this.schema.noticePage;
 
-    /** Returns the citation started from what a crash handed it: the person as the violator, their vehicle, and the crash's date, time and place as the first charge's. A coded answer is looked up in the citation's own lists and left blank when they don't hold it. */
-    public async applyPrefill(prefill: IReportPrefill, findOption: FindOption): Promise<this> {
+    /** Returns the citation started from what a crash handed it: the person as the violator, their vehicle, and each charge the citation's list holds, a page each, with the crash's date, time and place. A coded answer or charge the citation's lists don't hold is left blank. */
+    public async applyPrefill(prefill: IReportPrefill, findOption: FindOption, findViolation: FindViolation): Promise<this> {
         const { incident, person, vehicle } = prefill;
         const date = this.readDate(incident.date);
         // the model is found under its make, since a model's name is unique only within one
         const make = await this.findCode(findOption, ValueListId.vehicleMake, vehicle?.make);
+        const [first, ...rest] = await this.findCharges(findViolation, prefill.violations);
 
-        const data: IDemoCitationData = {
+        // one stop gives one date, time and place, so every charge takes the crash's
+        const occurred: IDemoCitationChargeData = {
             chargeLocation: incident.location,
             chargeViolationDate: date,
             // a time the citation can't read is left blank rather than keeping today's
-            chargeViolationTime: incident.time && militaryTimePattern.test(incident.time) ? incident.time : "",
+            chargeViolationTime: incident.time && militaryTimePattern.test(incident.time) ? incident.time : ""
+        };
+
+        const data: IDemoCitationData = {
+            ...this.toCharge(first),
+            ...occurred,
+            additionalCharges: rest.map(charge => ({ ...this.toCharge(charge), ...occurred })),
             vehicleMake: make,
             vehicleModel: make && await this.findCode(findOption, ValueListId.vehicleModel, vehicle?.model, make.value),
             vehiclePlate: vehicle?.plate,
@@ -61,7 +69,8 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
         };
 
         // the link back travels in the data, as a saved citation's does
-        const populated = await this.populate({ data: { ...data, name: this.name, source: prefill.source, status: this.status, type: this.type, version: this.version } });
+        const populated = (await this.populate({ data: { ...data, name: this.name, source: prefill.source, status: this.status, type: this.type, version: this.version } }))
+            .lockCharges(first ? rest.length + 1 : 0, !date);
 
         // the crash's date stays closed, as the stamp was; one the citation can't read is cleared and opened for the officer
         return date ? populated : populated.setChargeValue(this.schema.chargeFields.chargeViolationDate, "", true);
@@ -129,9 +138,39 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
         return this.setChargeValue(this.schema.chargeFields.chargeViolationTime, formatMilitaryTime(new Date()), true);
     }
 
+    /** Looks each of the crash's charges up in the citation's violation list, in order; one the list doesn't hold, or can't tell, is left for the officer to pick. */
+    private async findCharges(findViolation: FindViolation, violations: ReadonlyArray<IReportPrefillViolation> = []): Promise<Array<IReportPrefillViolation>> {
+        const found = await Promise.all(violations.map(violation => findViolation(this.violationListId, violation)));
+        return found.filter((violation): violation is IReportPrefillViolation => violation !== undefined);
+    }
+
     /** Finds a coded answer in one of the citation's lists; nothing for one not given or not held. */
     private async findCode(findOption: FindOption, listId: string, option?: IOptionValue, parentValue?: string): Promise<IOptionValue | undefined> {
         return option && (option.value || option.description) ? findOption(listId, option, parentValue) : undefined;
+    }
+
+    /** Returns the form with the first `count` pages' charges locked, as a charge picked from the list is; a page after the first takes the first's date, open only when the crash's couldn't be read. */
+    private lockCharges(count: number, isDateOpen: boolean): this {
+        return this.mapPages<CitationPageModel>(this.citationPage, (page, index) => {
+            if (index >= count) {
+                return page;
+            }
+
+            const section = page.getChargeSection();
+            let locked = section
+                .set(section.statute, section.getStatute().setIsEnabled(false))
+                .set(section.description, section.getDescription().setIsEnabled(false));
+
+            if (!locked.getFine().getIsEmpty()) {
+                locked = locked.set(locked.fine, locked.getFine().setIsEnabled(false));
+            }
+
+            if (index > 0) {
+                locked = locked.set(locked.violationDate, locked.getViolationDate().setIsEnabled(isDateOpen));
+            }
+
+            return page.set(page.chargeSection, locked);
+        });
     }
 
     /** A date as the citation holds it, `YYYY-MM-DD`, read from either order a form writes; nothing for one it can't read. */
@@ -150,5 +189,10 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
         const field = section.get<StringFieldModel>(definition).setValue(value).setIsEnabled(isEnabled);
 
         return this.set(this.citationPage, collection.replace(0, page.set(page.chargeSection, section.set(definition, field))));
+    }
+
+    /** A charge as the citation's list words it; nothing for none. */
+    private toCharge(violation?: IReportPrefillViolation): IDemoCitationChargeData {
+        return violation ? { chargeDescription: violation.description, chargeFine: violation.fine, chargeStatute: violation.statute } : {};
     }
 }
