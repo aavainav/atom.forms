@@ -46,10 +46,13 @@ describe("PassengerRows", () => {
         expect(sections.flatMap(row => parts(row).map(field => document.getElementById(field.id!) !== null))).not.toContain(false);
     });
 
-    it("renders none of the four data rows with their own label", async () => {
+    /** Every box is labelled, as the paper form prints them. */
+    it("labels every box in each of the four rows", async () => {
         const { container } = await mount();
+        const labels = Array.from(container.querySelectorAll("label"), label => label.textContent?.trim());
 
-        expect(container.querySelectorAll("label")).toHaveLength(0);
+        expect(labels).toHaveLength(80);
+        expect(labels.slice(0, 20)).toEqual(["Person #", "Unit #", "First Name", "MI", "Last Name", "Address", "City", "State", "Zip Code", "DOB", "INJ", "Sex", "Race", "SL", "EJECT", "TRANS", "ABD", "SE", "RD", "HI"]);
     });
 
     /** The form numbers every passenger, in their person's unit. */

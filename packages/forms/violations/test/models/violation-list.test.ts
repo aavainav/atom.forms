@@ -49,6 +49,50 @@ describe("ViolationList", () => {
         });
     });
 
+    describe("findMatch", () => {
+        /** As the S438 list files a statute that covers several charges, each under the statute as its code. */
+        const offenses = list([
+            { id: "first", code: "02-17-0030", description: "Failure to file; 1st offense", statute: "02-17-0030" },
+            { id: "second", code: "02-17-0030", description: "Failure to file; 2nd offense", statute: "02-17-0030" },
+            { id: "speeding", code: "56-05-1520(G)(1)", description: "Speeding; 10 mph or less over", statute: "56-05-1520(G)(1)" }
+        ]);
+
+        /** A crash writes a statute as the officer types it, not as the citation's list pads it. */
+        it("finds a statute however its parts are padded, cased or separated", () => {
+            expect(offenses.findMatch("56-5-1520(g)(1)")?.id).toBe("speeding");
+            expect(offenses.findMatch("56 05 1520 G 1")?.id).toBe("speeding");
+        });
+
+        it("finds a violation by its code when the list gives no statute", () => {
+            expect(list().findMatch("loc-1")?.id).toBe("sidewalk-parking");
+        });
+
+        /** The statute alone names the charge, and the citation prints the list's own description. */
+        it("takes the only violation with the statute whatever description the report wrote", () => {
+            expect(list().findMatch("56-5-2930", "DUI")?.id).toBe("dui");
+            expect(list().findMatch("56-5-2930")?.id).toBe("dui");
+        });
+
+        it("tells a statute's charges apart by description, ignoring case and spacing", () => {
+            expect(offenses.findMatch("2-17-30", "  failure to FILE; 2nd offense ")?.id).toBe("second");
+        });
+
+        /** Guessing among them could put the wrong charge on a citation. */
+        it("answers undefined when several violations share the statute and none is described", () => {
+            expect(offenses.findMatch("02-17-0030")).toBeUndefined();
+            expect(offenses.findMatch("02-17-0030", "Failure to file")).toBeUndefined();
+        });
+
+        /** A description alone is no ground for a charge. */
+        it("answers undefined for a statute the list does not hold, even when a description matches", () => {
+            expect(list().findMatch("99-9-9999", "Speeding")).toBeUndefined();
+        });
+
+        it("answers undefined for a blank statute rather than matching something", () => {
+            expect(list().findMatch("", "Speeding")).toBeUndefined();
+        });
+    });
+
     describe("getCategories", () => {
         it("answers the distinct categories in alphabetical order", () => {
             expect(list().getCategories()).toEqual(["Impaired", "Licence", "Speed"]);

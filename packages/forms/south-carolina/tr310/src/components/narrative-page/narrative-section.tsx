@@ -15,7 +15,7 @@ export const NarrativeSection = memo(function NarrativeSection({ binding }: INar
     return (
         <FSection>
             <FFormStackPanel direction="vertical">
-                <FTextField field={section.getText()} height={240} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.text, value)} />
+                <FTextField field={section.getText()} height={340} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.text, value)} />
                 <FTextField field={section.getAmendedOrCorrectedNotes()} height={90} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.amendedOrCorrectedNotes, value)} />
             </FFormStackPanel>
         </FSection>

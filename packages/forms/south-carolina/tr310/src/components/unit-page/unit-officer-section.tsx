@@ -15,31 +15,31 @@ export const UnitOfficerSection = memo(function UnitOfficerSection({ binding }: 
     return (
         <FSection>
             <FFormStackPanel height={44} direction="horizontal">
-                <FBorder background="gray" borderEdges={["top", "left"]} width={100}>
+                <FBorder background="gray" borderEdges={["top", "left", "bottom"]} width={100}>
                     <FFormStackPanel direction="vertical">
                         <FLabel fontWeight="bold" textAlignment="center">INVESTIGATING</FLabel>
                         <FLabel fontWeight="bold" textAlignment="center">OFFICER</FLabel>
                     </FFormStackPanel>
                 </FBorder>
-                <FTextField field={section.getOfficerName()} width={280} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.officerName, value)} />
-                <FBorder background="gray" borderEdges={["top", "left"]} width={40}>
+                <FTextField field={section.getOfficerName()} width={240} borderEdges={["top", "left", "bottom"]} onChange={(value) => binding.setValue(section.officerName, value)} />
+                <FBorder background="gray" borderEdges={["top", "left", "bottom"]} width={40}>
                     <FLabel fontWeight="bold" textAlignment="center">RANK</FLabel>
                 </FBorder>
-                <FTextField field={section.getRank()} width={90} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.rank, value)} />
-                <FBorder background="gray" borderEdges={["top", "left"]} width={40}>
+                <FTextField field={section.getRank()} width={90} borderEdges={["top", "left", "bottom"]} onChange={(value) => binding.setValue(section.rank, value)} />
+                <FBorder background="gray" borderEdges={["top", "left", "bottom"]} width={40}>
                     <FFormStackPanel direction="vertical">
                         <FLabel fontWeight="bold" textAlignment="center">CJA</FLabel>
                         <FLabel fontWeight="bold" textAlignment="center">#</FLabel>
                     </FFormStackPanel>
                 </FBorder>
-                <FTextField field={section.getCjaNumber()} width={110} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.cjaNumber, value)} />
+                <FTextField field={section.getCjaNumber()} width={110} borderEdges={["top", "left", "bottom"]} onChange={(value) => binding.setValue(section.cjaNumber, value)} />
                 <FBorder background="gray" borderEdges={["top", "left", "bottom"]} width={100}>
                     <FFormStackPanel direction="vertical">
                         <FLabel fontWeight="bold" textAlignment="center">INTERNAL</FLabel>
                         <FLabel fontWeight="bold" textAlignment="center">AGENCY</FLabel>
                     </FFormStackPanel>
                 </FBorder>
-                <FTextField field={section.getInternalAgency()} width={300} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.internalAgency, value)} />
+                <FTextField field={section.getInternalAgency()} width={252} onChange={(value) => binding.setValue(section.internalAgency, value)} />
             </FFormStackPanel>
         </FSection>
     );

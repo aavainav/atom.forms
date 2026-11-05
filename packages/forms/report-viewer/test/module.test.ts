@@ -5,6 +5,7 @@ import { IDictationController, IPrefillCandidate, ISpeechRecognizer, ControllerM
 import { AuditDescriptionService, IAuditDescriptionService, IAuditRecordBase } from "@forms/audit";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { ValueListService } from "@forms/value-lists";
+import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportViewerModule } from "../src/module";
@@ -31,7 +32,7 @@ interface IShownOptions {
 
 /** The ids of the report viewer's own options shown to the given role, over an editable form with a violation list and a mapper. */
 function shown({ comments = [], mode = "editable", optionRules, recognizer, role = "author", status = "draft", type = "crash" }: IShownOptions = {}): Array<string> {
-    const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
+    const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
     const services = createServices(registration => {
         registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
         registration.registerInstance(IReportViewerOptionRegistrationService, service);
@@ -51,7 +52,7 @@ function shown({ comments = [], mode = "editable", optionRules, recognizer, role
 
 describe("the report viewer's own options", () => {
     it("files each option under its toolbar group", () => {
-        const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
+        const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
         const registerOption = vi.spyOn(service, "registerOption");
         const services = createServices(registration => {
             registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
@@ -131,7 +132,7 @@ describe("create report", () => {
 
     /** Whether "Create report" is offered over the form, to the role, by a host with what is given of a form to write on and a way to keep it. */
     function isOffered(form: FormModel<any>, role: ReportRole = "author", host: Partial<IReportViewerDataManager<any>> = keeps): boolean {
-        const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
+        const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
         const services = createServices(registration => {
             registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
             registration.registerInstance(IReportViewerOptionRegistrationService, service);
@@ -175,7 +176,7 @@ describe("create report", () => {
 describe("the descriptions the viewer adds", () => {
     it("describes the kinds the packages beneath it add, which the audit cannot see", () => {
         const descriptions = new AuditDescriptionService();
-        const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
+        const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
         const services = createServices(registration => {
             registration.registerInstance(IAuditDescriptionService, descriptions);
             registration.registerInstance(IReportViewerOptionRegistrationService, service);

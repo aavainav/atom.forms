@@ -454,11 +454,11 @@ describe("FFieldSelect", () => {
         it("offers no None row while nothing is chosen, or when it takes several", async () => {
             const empty = mount();
             await open(empty);
-            expect(empty.menu().querySelector(".f-field-select__clear")).toBeNull();
+            expect(empty.menu().querySelector(".f-field-select__dropdown-item--clear")).toBeNull();
 
             const several = mount({ multiple: true, value: [alpha] });
             await open(several);
-            expect(several.menu().querySelector(".f-field-select__clear")).toBeNull();
+            expect(several.menu().querySelector(".f-field-select__dropdown-item--clear")).toBeNull();
         });
 
         it("can be chosen from with nobody listening", async () => {
@@ -504,11 +504,11 @@ describe("FFieldSelect", () => {
         it("hides the None row while a search narrows the list", async () => {
             const select = mount({ options: longOptions, searchable: true, value: bravo });
             await open(select);
-            expect(select.menu().querySelector(".f-field-select__clear")).not.toBeNull();
+            expect(select.menu().querySelector(".f-field-select__dropdown-item--clear")).not.toBeNull();
 
             type(searchBox(select), "brav");
 
-            expect(select.menu().querySelector(".f-field-select__clear")).toBeNull();
+            expect(select.menu().querySelector(".f-field-select__dropdown-item--clear")).toBeNull();
         });
 
         it("says so when nothing matches", async () => {

@@ -6,6 +6,11 @@ function normalize(value: string): string {
     return value.trim().toLowerCase();
 }
 
+/** A statute or code normalized for comparing, so "56-5-1520" and "56-05-1520" read alike: lower case, split on anything but letters and digits, a number by its value. */
+function normalizeStatute(value: string): string {
+    return value.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).map(part => /^\d+$/.test(part) ? String(Number(part)) : part).join("-");
+}
+
 /** Holds a loaded violation list and the indexes built over it. */
 export class ViolationList {
     private byCode?: Map<string, IViolation>;
@@ -45,6 +50,25 @@ export class ViolationList {
         }
 
         return code ? this.byCode.get(code) : undefined;
+    }
+
+    /** Finds the violation another report's charge means: the one row with its statute or code, told apart by description when the statute covers several; none when nothing matches or it isn't clear which. */
+    public findMatch(statute: string, description?: string): IViolation | undefined {
+        const key = normalizeStatute(statute);
+        if (!key) {
+            return undefined;
+        }
+
+        const candidates = this.violations.filter(violation => normalizeStatute(violation.code) === key || (!!violation.statute && normalizeStatute(violation.statute) === key));
+
+        if (candidates.length === 1) {
+            return candidates[0];
+        }
+
+        const named = description ? normalize(description) : "";
+        const described = named ? candidates.filter(violation => normalize(violation.description) === named) : [];
+
+        return described.length === 1 ? described[0] : undefined;
     }
 
     /** Gets every violation in the list. */

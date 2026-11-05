@@ -30,7 +30,7 @@ export const ViolationsSection = memo(function ViolationsSection({ binding }: IV
             {rows.map((row, index) => (
                 <FFormStackPanel key={index} height={44} direction="horizontal">
                     <FTextField field={section.get<StringFieldModel>(row.statuteNumber)} width={220} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(row.statuteNumber, value)} />
-                    <FTextField field={section.get<StringFieldModel>(row.charge)} width={420} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(row.charge, value)} />
+                    <FTextField field={section.get<StringFieldModel>(row.charge)} width={552} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(row.charge, value)} />
                     <FTextField field={section.get<StringFieldModel>(row.ticketNumber)} width={200} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(row.ticketNumber, value)} />
                 </FFormStackPanel>
             ))}

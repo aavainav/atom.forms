@@ -93,7 +93,7 @@ export type { IImportablePerson } from "./models/import/importable-person";
 export type { IImportableVehicle } from "./models/import/importable-vehicle";
 export type { IImportableViolation } from "./models/import/importable-violation";
 
-export type { IPrefillCandidate, IReportPrefill, IReportPrefillIncident, IReportPrefillPerson, IReportPrefillVehicle, IReportReference, FindOption } from "./mapping/data/report-prefill";
+export type { IPrefillCandidate, IReportPrefill, IReportPrefillIncident, IReportPrefillPerson, IReportPrefillVehicle, IReportPrefillViolation, IReportReference, FindOption, FindViolation } from "./mapping/data/report-prefill";
 export type { ICrash } from "./mapping/data/crash";
 export type { IReportData } from "./mapping/data/report-data";
 export type { IFormMapper, IPopulateData, FormValues, ReadOnlyFields } from "./mapping/form-mapper";

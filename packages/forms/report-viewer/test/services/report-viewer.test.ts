@@ -5,6 +5,7 @@ import { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
 import { withChanges, IActor, IFormController, IFormMapper, ILayoutController, INavigationController, IOptionValue, IReportData, IReportPrefill, IReportReference, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { ValueListService } from "@forms/value-lists";
+import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
 import { IChildForm, IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ISessionSnapshot, ISessionSnapshotStore, IWriteResult, ReportNotKeptError, ReportViewerService, WriteError } from "../../src/services/report-viewer";
@@ -80,7 +81,7 @@ function createService(catalogItem: IFormCatalogItem, valueListService: ValueLis
         getLatestVersions: async () => new Map([[catalogItem.name, catalogItem]])
     };
 
-    return new ReportViewerService(formCatalogService, valueListService, new WorkflowService());
+    return new ReportViewerService(formCatalogService, valueListService, new ViolationService(), new WorkflowService());
 }
 
 describe("ReportViewerService", () => {
@@ -117,7 +118,7 @@ describe("ReportViewerService", () => {
             const valueLists = new ValueListService();
             valueLists.registerList({ id: "fake:sex", load: async () => [{ value: "1", description: "Female" }, { value: "2", description: "Male" }] });
 
-            return new ReportViewerService(createChildFormCatalog(), valueLists, new WorkflowService());
+            return new ReportViewerService(createChildFormCatalog(), valueLists, new ViolationService(), new WorkflowService());
         }
 
         /** Creates Dana's citation, answering her sex as the citation found it. */

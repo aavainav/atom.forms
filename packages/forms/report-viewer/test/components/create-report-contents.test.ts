@@ -4,6 +4,7 @@ import { createServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext, CrashForm, INavigationController, IPrefillCandidate, IReportPrefill } from "@forms/core";
 import { ValueListService } from "@forms/value-lists";
+import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
 import { CreateReportContents } from "../../src/components/panel/create-report-contents";
@@ -66,7 +67,7 @@ function mount({ childForms = [citation], form = crash(), host, showing }: IMoun
     const services = createServices(registration => {
         registration.registerInstance(IModalService, modalService);
         registration.registerInstance(INotificationService, notificationService);
-        registration.registerInstance(IReportViewerService, new ReportViewerService(createChildFormCatalog(), new ValueListService(), new WorkflowService()));
+        registration.registerInstance(IReportViewerService, new ReportViewerService(createChildFormCatalog(), new ValueListService(), new ViolationService(), new WorkflowService()));
     });
 
     const onClose = vi.fn();

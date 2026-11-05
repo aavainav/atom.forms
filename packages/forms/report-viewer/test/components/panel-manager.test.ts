@@ -68,8 +68,9 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
     const reviewService = new ReviewService();
     const validationService = new ValidationService();
     const violationSelector = new ViolationSelectorService();
+    const violationService = new ViolationService();
     const readPresets = vi.fn(async () => []);
-    const reportViewerService = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
+    const reportViewerService = new ReportViewerService(new FormCatalogService(), new ValueListService(), violationService, new WorkflowService());
     const services = createServices(registration => {
         registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
         registration.registerInstance(IModalService, new ModalService());
@@ -80,7 +81,7 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
         registration.registerInstance(IReviewService, reviewService);
         registration.registerInstance(IValidationService, validationService);
         registration.registerInstance(IViolationSelectorService, violationSelector);
-        registration.registerInstance(IViolationService, new ViolationService());
+        registration.registerInstance(IViolationService, violationService);
     });
     // the options register before configure awaits the host, so they are in place without waiting on it
     void new ReportViewerModule().configure(fakeConfigurator({ services }));

@@ -6,6 +6,7 @@ import { IAuditController } from "@forms/audit";
 import { FormCatalogService } from "@forms/catalog";
 import { IModalOptions, IWorkflowStamp, ControllerManager, ControllerManagerContext } from "@forms/core";
 import { ValueListService } from "@forms/value-lists";
+import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportDataOption } from "../../src/components/options/report-data-option";
@@ -29,7 +30,7 @@ function mount(held: IReportBundle = bundle) {
     const form = fakeForm();
     controllers.loadForm(form);
 
-    const reportViewerService = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
+    const reportViewerService = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
     // the bundle is gathered by the service, and tested there; the dialog shows whatever it gathers
     const getBundle = vi.spyOn(reportViewerService, "getBundle").mockReturnValue(held);
     const modalService = new ModalService();

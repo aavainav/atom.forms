@@ -4,6 +4,7 @@ import { createServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
 import { ValueListService } from "@forms/value-lists";
+import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportViewer } from "../../src/components/report-viewer";
@@ -19,7 +20,7 @@ const dataManager: IReportViewerDataManager = { read: async () => undefined };
 
 /** Mounts the report viewer over the real service, its load answering a fake form or as it is told, and gives back what it was asked to load. */
 async function mount(template?: string, load: () => Promise<IInitialForm> = async () => ({ catalogItem: fakeCatalogItem(), form: fakeForm(), reason: "open", Component: () => null })) {
-    const reportViewerService = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
+    const reportViewerService = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
     const loadForm = vi.spyOn(reportViewerService, "loadForm").mockImplementation(load);
     const services = createServices(registration => registration.registerInstance(IReportViewerService, reportViewerService));
 

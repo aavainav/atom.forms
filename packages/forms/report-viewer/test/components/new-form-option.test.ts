@@ -7,6 +7,7 @@ import { FormCatalogService } from "@forms/catalog";
 import { IFormMapper, IFormVariant, ControllerManager, ControllerManagerContext, FormModel } from "@forms/core";
 import { IReviewComment } from "@forms/review";
 import { ValueListService } from "@forms/value-lists";
+import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
 import { NewFormOption } from "../../src/components/options/new-form-option";
@@ -54,7 +55,7 @@ function mount(options: IMountOptions = {}) {
     controllers.loadForm(formAt("form-1", isDirty, 0, variants));
 
     const loaded = initialForm(formAt("form-2", false), [previousAudit], [previousComment]);
-    const reportViewerService = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
+    const reportViewerService = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
     // loading resolves a form the catalog holds and saving writes through the host, both tested with the service
     const loadForm = vi.spyOn(reportViewerService, "loadForm").mockResolvedValue(loaded);
     const save = vi.spyOn(reportViewerService, "save").mockResolvedValue(undefined);

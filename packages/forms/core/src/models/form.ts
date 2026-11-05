@@ -25,7 +25,7 @@ import { RuleIssueCollection } from "../validation/rule-issue-collection";
 import { IWorkflow, IWorkflowEntry } from "./workflow";
 
 import { IFormMapper, IPopulateData, ReadOnlyFields } from "../mapping/form-mapper";
-import { IPrefillCandidate, IReportPrefill, IReportReference, FindOption } from "../mapping/data/report-prefill";
+import { IPrefillCandidate, IReportPrefill, IReportReference, FindOption, FindViolation } from "../mapping/data/report-prefill";
 import { IReportData } from "../mapping/data/report-data";
 import { mergeReadOnlyFields } from "../mapping/merge-read-only-fields";
 import { withChanges } from "../utils/clone";
@@ -156,8 +156,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     addPage(page: PageModel, pageDefinition: PageDefinition): this;
     /** Adds a rule collection used to validate the form. */
     addRuleCollection(ruleCollection: RuleCollection): this;
-    /** Returns the report started from what another handed it for one of its people, linked back to it; its coded answers are looked up with `findOption`. */
-    applyPrefill(prefill: IReportPrefill, findOption: FindOption): Promise<this>;
+    /** Returns the report started from what another handed it for one of its people, linked back to it; its coded answers are looked up with `findOption`, its charges with `findViolation`. */
+    applyPrefill(prefill: IReportPrefill, findOption: FindOption, findViolation: FindViolation): Promise<this>;
     /** Returns the form with a number asked for every blank box the host numbers, page by page, as a new report needs; the first the host can't give ends it, keeping those it gave. */
     assignNumbers(assign: AssignNumber): Promise<this>;
     /** Returns a new form whose reference for `getIsDirty()` is its own data, or the data of the form given -- what a save wrote, so anything typed while it was under way still reads dirty. */
@@ -328,7 +328,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     /** Only the link back, until a form says how another report's person fills it. */
-    public async applyPrefill(prefill: IReportPrefill, _findOption: FindOption): Promise<this> {
+    public async applyPrefill(prefill: IReportPrefill, _findOption: FindOption, _findViolation: FindViolation): Promise<this> {
         return this.setSource(prefill.source);
     }
 

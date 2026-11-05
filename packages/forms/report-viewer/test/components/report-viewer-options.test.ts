@@ -6,6 +6,7 @@ import { FormCatalogService } from "@forms/catalog";
 import { IPrintController, ControllerManager, ControllerManagerContext, FormMode, FormModel } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { ValueListService } from "@forms/value-lists";
+import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportViewerOptions } from "../../src/components/report-viewer-options";
@@ -20,7 +21,7 @@ function formIn(mode: FormMode = "editable"): FormModel<any> {
 
 /** The real service, holding the given options as the module registers them; with no rules or canShow, each is offered. */
 function serviceOffering(options: ReadonlyArray<IReportViewerOption>): ReportViewerService {
-    const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new WorkflowService());
+    const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
     options.forEach(option => service.registerOption(option));
 
     return service;

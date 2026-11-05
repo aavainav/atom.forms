@@ -26,7 +26,7 @@ export const DiagramSection = memo(function DiagramSection({ binding, controller
                         controller={controller}
                         emptyText="No diagram. Click to draw."
                         field={section.getContent()}
-                        height={320}
+                        height={420}
                         kind="diagram"
                         showLabel={false}
                         onChange={content => binding.setValue(section.content, content, { kind: "external-edited", vendor: content.vendor })} />

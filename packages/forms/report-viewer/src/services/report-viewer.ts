@@ -19,6 +19,7 @@ import {
     IPopulateData,
     IReportData,
     IReportPrefill,
+    IReportPrefillViolation,
     IReportReference,
     IUserPreferences,
     ControllerSnapshots,
@@ -34,6 +35,7 @@ import {
 } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { IValueListService } from "@forms/value-lists";
+import { IViolationService } from "@forms/violations";
 import { IWorkflowService } from "@forms/workflow";
 import { createService, Singleton } from "@shrub/core";
 
@@ -374,6 +376,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
     constructor(
         @IFormCatalogService private readonly formCatalogService: IFormCatalogService,
         @IValueListService private readonly valueListService: IValueListService,
+        @IViolationService private readonly violationService: IViolationService,
         @IWorkflowService private readonly workflowService: IWorkflowService) {
     }
 
@@ -651,7 +654,10 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         }
 
         // over the template, so this report's answers win; a template's numbers aren't its own
-        report = (await report.applyPrefill(prefill, (listId, option, parentValue) => this.findOption(listId, option, parentValue))).clearAssignedNumbers();
+        report = (await report.applyPrefill(
+            prefill,
+            (listId, option, parentValue) => this.findOption(listId, option, parentValue),
+            (listId, violation) => this.findViolation(listId, violation))).clearAssignedNumbers();
 
         const assignNumber = dataManager.assignNumber;
         return assignNumber ? report.assignNumbers(page => assignNumber.call(dataManager, child.identity, page)) : report;
@@ -662,6 +668,19 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
     private async findOption(listId: string, option: IOptionValue, parentValue?: string): Promise<IOptionValue | undefined> {
         return (option.description ? await this.valueListService.findByDescription(listId, option.description, parentValue) : undefined)
             ?? (option.value ? await this.valueListService.findByValueOrDescription(listId, option.value, parentValue) : undefined);
+    }
+
+    /** Finds another report's charge in one of this form's violation lists, answering with the list's own fine, points and court appearance; none without a statute. */
+    private async findViolation(listId: string, violation: IReportPrefillViolation): Promise<IReportPrefillViolation | undefined> {
+        const found = violation.statute ? await this.violationService.findMatch(listId, violation.statute, violation.description) : undefined;
+
+        return found && {
+            description: found.description,
+            fine: found.fine,
+            points: found.points,
+            requiresCourtAppearance: found.requiresCourtAppearance,
+            statute: found.statute ?? found.code
+        };
     }
 
     private async persist(form: FormModel<any>, controllers: IControllerManager, dataManager?: IReportViewerDataManager<any>): Promise<void> {

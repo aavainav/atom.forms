@@ -13,6 +13,8 @@ export interface IViolationService {
 
     /** Finds the violation carrying the given code in the identified list. */
     findByCode(listId: string, code: string): Promise<IViolation | undefined>;
+    /** Finds the violation another report's charge means in the identified list: the one row with its statute or code, told apart by description when the statute covers several; undefined when nothing matches or it isn't clear which. */
+    findMatch(listId: string, statute: string, description?: string): Promise<IViolation | undefined>;
     /** Gets the binding declaring how the identified form takes a violation, or undefined when the form declared none. */
     getBinding(identity: IFormIdentity): IViolationBinding | undefined;
     /** Gets the distinct categories the identified list files its violations under, alphabetically; empty for a list that carries none. */
@@ -43,6 +45,10 @@ export class ViolationService implements IViolationService, IViolationRegistrati
 
     public async findByCode(listId: string, code: string): Promise<IViolation | undefined> {
         return (await this.getList(this.getDefinition(listId))).findByCode(code);
+    }
+
+    public async findMatch(listId: string, statute: string, description?: string): Promise<IViolation | undefined> {
+        return (await this.getList(this.getDefinition(listId))).findMatch(statute, description);
     }
 
     public getBinding(identity: IFormIdentity): IViolationBinding | undefined {

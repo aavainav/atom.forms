@@ -26,6 +26,9 @@ export interface IPrefillCandidate {
 /** Finds an option in one of a form's lists from another form's coded answer: by its name first, since forms' lists don't share codes, then by its code. */
 export type FindOption = (listId: string, option: IOptionValue, parentValue?: string) => Promise<IOptionValue | undefined>;
 
+/** Finds another report's charge in one of a form's violation lists, answering with the list's own entry; none when nothing matches or it isn't clear which. */
+export type FindViolation = (listId: string, violation: IReportPrefillViolation) => Promise<IReportPrefillViolation | undefined>;
+
 /** A person as one report hands them to another. A coded answer travels as its code and its name; the rest as the report wrote it. */
 export interface IReportPrefillPerson {
     readonly address?: string;
@@ -64,6 +67,15 @@ export interface IReportPrefillIncident {
     readonly time?: string;
 }
 
+/** A charge as one report hands it to another: the statute and description it wrote, and once looked up in the other's list, that list's fine, points and court appearance. */
+export interface IReportPrefillViolation {
+    readonly description?: string;
+    readonly fine?: number;
+    readonly points?: number;
+    readonly requiresCourtAppearance?: boolean;
+    readonly statute?: string;
+}
+
 /** What a report hands another written for one of its people, and which report and person it came from. */
 export interface IReportPrefill {
     readonly incident: IReportPrefillIncident;
@@ -73,4 +85,6 @@ export interface IReportPrefill {
     readonly source: IReportReference;
     /** The person's unit's vehicle; none for a pedestrian. */
     readonly vehicle?: IReportPrefillVehicle;
+    /** The charges the report wrote against the person, in its order; none for a passenger. */
+    readonly violations?: ReadonlyArray<IReportPrefillViolation>;
 }

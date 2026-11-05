@@ -446,7 +446,7 @@ export default function FFieldSelect({
                 {canClear && (
                     <a
                         href="#"
-                        className="f-field-select__clear dropdown-item text-muted fst-italic"
+                        className="f-field-select__dropdown-item f-field-select__dropdown-item--clear dropdown-item text-muted"
                         onClick={(event) => { event.preventDefault(); onChange?.(emptySelection); closeMenu(); }}
                     >
                         None

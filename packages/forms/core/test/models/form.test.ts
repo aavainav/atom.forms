@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { IReportReference, FindOption } from "../../src/mapping/data/report-prefill";
+import { IReportReference, FindOption, FindViolation } from "../../src/mapping/data/report-prefill";
 import { IFormMapper } from "../../src/mapping/form-mapper";
 import { FieldModel, TValueType } from "../../src/models/field";
 import { PageCollection } from "../../src/models/page-collection";
@@ -474,12 +474,14 @@ describe("FormModel", () => {
 
         it("only takes the link back from a prefill, until a form says how another report's person fills it", async () => {
             const findOption = vi.fn<FindOption>(async () => undefined);
+            const findViolation = vi.fn<FindViolation>(async () => undefined);
 
-            const applied = await form.applyPrefill({ incident: {}, person: { lastName: "Whitfield", state: { value: "SC", description: "" } }, source: crash }, findOption);
+            const applied = await form.applyPrefill({ incident: {}, person: { lastName: "Whitfield", state: { value: "SC", description: "" } }, source: crash, violations: [{ statute: "56-5-1520" }] }, findOption, findViolation);
 
             expect(applied.source).toEqual(crash);
             expect(applied.extractData()).toEqual({ ...form.extractData(), source: crash });
             expect(findOption).not.toHaveBeenCalled();
+            expect(findViolation).not.toHaveBeenCalled();
         });
     });
 
