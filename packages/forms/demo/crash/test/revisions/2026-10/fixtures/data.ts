@@ -9,7 +9,8 @@ export const unit: Required<IDemoCrashUnitData> = {
     vehicleModel: baseUnit.vehicleModel,
     vehiclePlate: baseUnit.vehiclePlate,
     vehiclePlateType: { value: "PC", description: "PASSENGER CAR" },
-    vehicleYear: baseUnit.vehicleYear
+    vehicleYear: baseUnit.vehicleYear,
+    violations: baseUnit.violations
 };
 
 /** The whole Rev. 10/2026 report, a value in every field. */

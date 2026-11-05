@@ -2,9 +2,12 @@ import { FieldMapper, FormValues } from "@forms/core";
 
 import { UnitPageModel } from "../../models/unit-page/unit-page";
 import { IDemoCrashUnitData } from "../demo-crash-data";
+import { ViolationsMapper } from "./violations-mapper";
 
-/** Maps a unit page, its vehicle included, to and from its unit record. */
+/** Maps a unit page, its vehicle and violation rows included, to and from its unit record. */
 export class UnitPageMapper extends FieldMapper {
+    private readonly violations: ViolationsMapper = new ViolationsMapper();
+
     public extract(page: UnitPageModel): IDemoCrashUnitData {
         const header = page.getUnitHeaderSection();
         const vehicle = page.getVehicleSection();
@@ -17,6 +20,7 @@ export class UnitPageMapper extends FieldMapper {
         this.read(data, "vehiclePlate", vehicle.getPlate());
         this.read(data, "vehiclePlateState", vehicle.getPlateState());
         this.read(data, "vehicleYear", vehicle.getYear());
+        data.violations = this.violations.extract(page.getViolationsSection());
 
         return data;
     }
@@ -33,6 +37,9 @@ export class UnitPageMapper extends FieldMapper {
         updatedVehicle = this.write(updatedVehicle, vehicle.plateState, data, "vehiclePlateState");
         updatedVehicle = this.write(updatedVehicle, vehicle.year, data, "vehicleYear");
 
-        return page.set(page.unitHeaderSection, updatedHeader).set(page.vehicleSection, updatedVehicle);
+        return page
+            .set(page.unitHeaderSection, updatedHeader)
+            .set(page.vehicleSection, updatedVehicle)
+            .set(page.violationsSection, this.violations.populate(page.getViolationsSection(), data.violations));
     }
 }

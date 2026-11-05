@@ -22,6 +22,6 @@ describe("UnitPage", () => {
     it("marks each section for the wizard layout, its headings shown only on paper", async () => {
         const { container, page } = await mountPage(unitPage, UnitPage);
 
-        expectSectionsMarked(container, page, []);
+        expectSectionsMarked(container, page, ["VIOLATIONS"]);
     });
 });

@@ -44,6 +44,18 @@ describe("DemoCrashFormModel's citation prefill", () => {
         expect(prefill?.incident).toEqual({ city: "COLUMBIA", date: "2026-01-31", location: "MAIN ST AT 1ST AVE", time: "1342" });
     });
 
+    /** The demo's people are all drivers, so their unit's charges are theirs. */
+    it("carries the charges on the person's unit, its filled rows in order", async () => {
+        expect((await savedReport()).getPrefill("person-a")?.violations).toEqual([{ description: "SPEEDING", statute: "DC 1-101" }]);
+    });
+
+    it("carries no charges for a person whose unit has none written", async () => {
+        const form = await new DemoCrashFormModel({ id: "crash-1", revision: 1 }).initialize();
+        const personId = form.getPersonPages()[0].getPersonHeaderSection().getPersonId().getValue();
+
+        expect(form.getPrefill(personId)?.violations).toEqual([]);
+    });
+
     it("names the report and the person it came from", async () => {
         const form = await savedReport();
 

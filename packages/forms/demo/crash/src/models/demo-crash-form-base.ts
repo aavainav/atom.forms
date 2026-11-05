@@ -8,6 +8,7 @@ import {
     IPrefillCandidate,
     IReportPrefill,
     IReportPrefillVehicle,
+    IReportPrefillViolation,
     IWorkflow,
     CrashForm,
     FieldDefinition,
@@ -29,6 +30,7 @@ import { CollisionPageModel } from "./collision-page/collision-page";
 import { NarrativePageModel } from "./narrative-page/narrative-page";
 import { PersonPageModel } from "./person-page/person-page";
 import { UnitPageModel } from "./unit-page/unit-page";
+import { ViolationsSectionModel } from "./unit-page/violations-section";
 
 export interface IDemoCrashForm extends IForm {
 }
@@ -166,6 +168,7 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
                 zipCode: this.text(person.getZipCode())
             },
             vehicle: unit instanceof UnitPageModel ? this.getPrefillVehicle(unit) : undefined,
+            violations: unit instanceof UnitPageModel ? this.getPrefillViolations(unit) : undefined,
             incident: {
                 city: this.text(collision.getCity()),
                 date: this.text(collision.getDate()),
@@ -274,6 +277,13 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
         const title = `Person ${this.text(page.getPersonHeaderSection().getPersonNumber())}`;
 
         return name ? `${title}: ${name}` : title;
+    }
+
+    /** The person's unit's filled violation rows, in order; the demo's people are all drivers, so a unit's charges are its person's. */
+    private getPrefillViolations(unit: UnitPageModel): Array<IReportPrefillViolation> {
+        return unit.getViolationsSection().getSections<ViolationsSectionModel>()
+            .filter(row => row.getIsFilled())
+            .map(row => ({ description: this.text(row.getCharge()), statute: this.text(row.getStatute()) }));
     }
 
     /** Returns a form whose first person is linked to its first unit, as a new report opens with one of each. */

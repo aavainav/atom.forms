@@ -4,7 +4,8 @@ import {
     IDemoCrashNarrativeData,
     IDemoCrashPassengerData,
     IDemoCrashPersonData,
-    IDemoCrashUnitData
+    IDemoCrashUnitData,
+    IDemoCrashViolationData
 } from "../../src/mapping/demo-crash-data";
 
 /** An empty passenger row, as a person page reports each row it holds. */
@@ -43,6 +44,12 @@ export const person: Required<IDemoCrashPersonData> = {
     personZipCode: "29201"
 };
 
+/** An empty violation row, as a unit page reports each row it holds. */
+export const emptyViolation: Required<IDemoCrashViolationData> = { charge: "", statute: "" };
+
+/** A charge in the first row, written as the demo citation's list words it. */
+export const violation: Required<IDemoCrashViolationData> = { charge: "SPEEDING", statute: "DC 1-101" };
+
 export const unit: Required<IDemoCrashUnitData> = {
     unitHeaderUnitId: "unit-a",
     unitHeaderUnitNumber: "1",
@@ -50,7 +57,8 @@ export const unit: Required<IDemoCrashUnitData> = {
     vehicleModel: { value: "F150", description: "F-150" },
     vehiclePlate: "ABC 123",
     vehiclePlateState: { value: "SC", description: "SOUTH CAROLINA" },
-    vehicleYear: 2019
+    vehicleYear: 2019,
+    violations: [violation, emptyViolation]
 };
 
 export const collision: Required<IDemoCrashCollisionData> = {

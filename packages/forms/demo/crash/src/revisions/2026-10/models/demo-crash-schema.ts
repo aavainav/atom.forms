@@ -34,6 +34,7 @@ import { PersonPageModel } from "../../../models/person-page/person-page";
 import { PersonSectionModel } from "../../../models/person-page/person-section";
 import { UnitHeaderSectionModel } from "../../../models/unit-page/unit-header-section";
 import { UnitPageModel } from "../../../models/unit-page/unit-page";
+import { ViolationsSectionModel } from "../../../models/unit-page/violations-section";
 import { VehicleSectionModel } from "./unit-page/vehicle-section";
 
 /** Rev. 10/2026's schema: the base's, with its own vehicle section. */
@@ -131,6 +132,13 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
         vehicleModel: { label: "Model", ctor: OptionFieldModel },
         vehiclePlate: { label: "Plate #", ctor: StringFieldModel, dictationNames: ["plate", "tag"] },
         vehiclePlateType: { label: "Plate Type", ctor: OptionFieldModel }
+    });
+
+    // the charges written against the unit's driver, a row each
+    readonly violationsSection: SectionCollectionDefinition<ViolationsSectionModel> = DefinitionFactory.sectionCollection<ViolationsSectionModel>("violations-section", this.unitPage, ViolationsSectionModel, 2, { dictationName: "violation", itemTitle: "Violation", title: "Violations" });
+    readonly violationsFields = defineFields(this.violationsSection, {
+        statute: { label: "Statute", ctor: StringFieldModel },
+        charge: { label: "Charge", ctor: StringFieldModel }
     });
 
     readonly narrativePage: PageDefinition<NarrativePageModel> = DefinitionFactory.page<NarrativePageModel>("narrative-page", this.formDefinition, NarrativePageModel);

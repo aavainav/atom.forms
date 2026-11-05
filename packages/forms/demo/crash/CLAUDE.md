@@ -13,13 +13,14 @@ It is deliberately small, but it carries every feature a crash family has once:
 | A report number dealt by the host and closed | `headerReportNumber` (`numberedBy: "host"`) in the collision header; the sandbox's `assignNumber` deals one for a new report, written like TR-310's (`2600001`). `getReportNumber()` answers it and `getReportNumberTerm()` calls it a "crash report number" |
 | Auto-numbered Person # and Unit #, passengers numbered as persons | `numberedBy: "form"` field specs; `DemoCrashFormModel.numberPages` |
 | A section collection (passenger rows) with per-row rules | `passengersSection` (3 rows), rules gated on `SectionFilledCondition` |
+| Charges against a unit's driver, a statute and charge per row | `violationsSection` on the unit page (2 rows, both editions); `ViolationsMapper` maps the rows for every edition's `UnitPageMapper` |
 | Dictation names: a repeated label told apart by section, and a row reached by its number | `dictationName` "person" and "passenger": "person first name", "passenger 2 first name" (or "passenger two") |
 | Link rules, and a rule reading across pages | `LinkedPageRule.linked/unique`; date of birth vs the collision date |
 | Date and time of the crash stamped on start (`CrashForm`) | `setDateOfCrash` (closed) / `setTimeOfCrash` (open) |
 | An external field (a diagram drawn in a third-party editor) | `narrative-page/diagram-section` |
 | Person and vehicle drop zones, own and national value lists | `models/*/dropzones/`, `value-lists.ts` |
 | A print copy, `crashWorkflow`, and the common `getCrashData` export | `module.ts`, `DemoCrashFormModel` |
-| A citation started from a person: who can be cited, and what the citation starts with | `getPrefillCandidates` / `getPrefill` on `DemoCrashFormBase`, each person page named by its lasting `personHeaderPersonId` (stamped as the page initializes); each edition's `getPrefillVehicle` gives its vehicle (Rev. 10/2026 has no plate state to give). The sandbox offers the demo citation and the demo warning as its child forms, and `/demo/child-reports` shows what is created |
+| A citation started from a person: who can be cited, and what the citation starts with | `getPrefillCandidates` / `getPrefill` on `DemoCrashFormBase`, each person page named by its lasting `personHeaderPersonId` (stamped as the page initializes); each edition's `getPrefillVehicle` gives its vehicle (Rev. 10/2026 has no plate state to give), and `getPrefillViolations` the unit's filled violation rows, since every person page is its unit's driver. The sandbox offers the demo citation and the demo warning as its child forms, and `/demo/child-reports` shows what is created |
 
 Layout: the crash page is 1024px wide and about 974px inside; each row has one box that fills the rest and every row
 is `height={44}`.

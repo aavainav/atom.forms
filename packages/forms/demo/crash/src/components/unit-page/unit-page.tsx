@@ -7,13 +7,14 @@ import { UnitPageModel } from "../../models/unit-page/unit-page";
 import { IDemoCrashService } from "../../services";
 import { UnitHeaderSection } from "./unit-header-section";
 import { VehicleSection } from "./vehicle-section";
+import { ViolationsSection } from "./violations-section";
 
 interface IUnitPageProps {
     /** Binds this page instance to the form controller. */
     readonly binding: IPageBinding<UnitPageModel>;
 }
 
-/** One unit page: the vehicle, which can be dropped from a lookup. */
+/** One unit page: the vehicle, which can be dropped from a lookup, and the charges against its driver. */
 export default function UnitPage({ binding }: IUnitPageProps): React.JSX.Element {
     const controllers = useControllerManager();
 
@@ -33,6 +34,7 @@ export default function UnitPage({ binding }: IUnitPageProps): React.JSX.Element
             >
                 <VehicleSection binding={binding.getSection(page.vehicleSection)} />
             </FDropzone>
+            <ViolationsSection binding={binding.getSectionCollection(page.violationsSection)} />
         </>
     );
 }

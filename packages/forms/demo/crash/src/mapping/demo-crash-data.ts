@@ -48,6 +48,14 @@ export interface IDemoCrashPersonData {
     readonly personZipCode?: string;
 }
 
+/** One violation row on a unit page. */
+export interface IDemoCrashViolationData {
+    /** "Charge", as the officer wrote it. */
+    readonly charge?: string;
+    /** "Statute". */
+    readonly statute?: string;
+}
+
 /** One unit page. */
 export interface IDemoCrashUnitData {
     /** The unit page's own id, which its person's `personHeaderUnitId` holds. */
@@ -64,6 +72,8 @@ export interface IDemoCrashUnitData {
     readonly vehiclePlateState?: IOptionValue;
     /** "Year", from the vehicle section. */
     readonly vehicleYear?: number | null;
+    /** The charges written against the unit's driver, a row each. */
+    readonly violations?: ReadonlyArray<IDemoCrashViolationData>;
 }
 
 /** The collision page's values, which sit flat on the report. */

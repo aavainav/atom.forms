@@ -37,7 +37,7 @@ export const mockDemoCrashRecords: Record<string, IDemoCrash202610Data> = {
             }
         ],
         units: [
-            { unitHeaderUnitId: "demo-unit-1", vehicleYear: 2019, vehiclePlate: "ABC 123", vehiclePlateType: { value: "PC", description: "PASSENGER CAR" } },
+            { unitHeaderUnitId: "demo-unit-1", vehicleYear: 2019, vehiclePlate: "ABC 123", vehiclePlateType: { value: "PC", description: "PASSENGER CAR" }, violations: [{ statute: "DC 1-101", charge: "Speeding" }] },
             { unitHeaderUnitId: "demo-unit-2", vehicleYear: 2016, vehiclePlate: "XYZ 789", vehiclePlateType: { value: "TK", description: "TRUCK" } }
         ]
     },

@@ -35,6 +35,7 @@ import { PersonSectionModel } from "./person-page/person-section";
 import { UnitHeaderSectionModel } from "./unit-page/unit-header-section";
 import { UnitPageModel } from "./unit-page/unit-page";
 import { VehicleSectionModel } from "./unit-page/vehicle-section";
+import { ViolationsSectionModel } from "./unit-page/violations-section";
 
 export interface IDemoCrashFormSchema extends ISchema {
     readonly collisionPage: PageDefinition<CollisionPageModel>;
@@ -112,6 +113,12 @@ export interface IDemoCrashFormSchema extends ISchema {
         readonly vehicleModel: FieldDefinition<OptionFieldModel>;
         readonly vehiclePlate: FieldDefinition<StringFieldModel>;
         readonly vehiclePlateState: FieldDefinition<OptionFieldModel>;
+    };
+
+    readonly violationsSection: SectionCollectionDefinition<ViolationsSectionModel>;
+    readonly violationsFields: {
+        readonly statute: FieldDefinition<StringFieldModel>;
+        readonly charge: FieldDefinition<StringFieldModel>;
     };
 
     readonly narrativePage: PageDefinition<NarrativePageModel>;
@@ -215,6 +222,13 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
         vehicleModel: { label: "Model", ctor: OptionFieldModel },
         vehiclePlate: { label: "Plate #", ctor: StringFieldModel, dictationNames: ["plate", "tag"] },
         vehiclePlateState: { label: "Plate State", ctor: OptionFieldModel }
+    });
+
+    // the charges written against the unit's driver, a row each
+    readonly violationsSection: SectionCollectionDefinition<ViolationsSectionModel> = DefinitionFactory.sectionCollection<ViolationsSectionModel>("violations-section", this.unitPage, ViolationsSectionModel, 2, { dictationName: "violation", itemTitle: "Violation", title: "Violations" });
+    readonly violationsFields = defineFields(this.violationsSection, {
+        statute: { label: "Statute", ctor: StringFieldModel },
+        charge: { label: "Charge", ctor: StringFieldModel }
     });
 
     readonly narrativePage: PageDefinition<NarrativePageModel> = DefinitionFactory.page<NarrativePageModel>("narrative-page", this.formDefinition, NarrativePageModel);

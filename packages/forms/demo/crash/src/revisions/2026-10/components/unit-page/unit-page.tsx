@@ -3,6 +3,7 @@ import { useService } from "@common/react";
 import { useControllerManager, IDragAndDropController, IPageBinding, FDropzone } from "@forms/core";
 
 import { UnitHeaderSection } from "../../../../components/unit-page/unit-header-section";
+import { ViolationsSection } from "../../../../components/unit-page/violations-section";
 import { UnitPageVehicleDropzone } from "../../../../models/unit-page/dropzones/unit-page-vehicle-dropzone";
 import { UnitPageModel } from "../../../../models/unit-page/unit-page";
 import { IDemoCrashService } from "../../../../services";
@@ -14,7 +15,7 @@ interface IUnitPageProps {
     readonly binding: IPageBinding<UnitPageModel>;
 }
 
-/** One unit page on Rev. 10/2026: the base's, drawing the edition's own vehicle. */
+/** One unit page on Rev. 10/2026: the base's, drawing the edition's own vehicle, then the base's charges. */
 export default function UnitPage({ binding }: IUnitPageProps): React.JSX.Element {
     const controllers = useControllerManager();
 
@@ -36,6 +37,7 @@ export default function UnitPage({ binding }: IUnitPageProps): React.JSX.Element
             >
                 <VehicleSection binding={binding.getSection(vehicleSection)} />
             </FDropzone>
+            <ViolationsSection binding={binding.getSectionCollection(page.violationsSection)} />
         </>
     );
 }

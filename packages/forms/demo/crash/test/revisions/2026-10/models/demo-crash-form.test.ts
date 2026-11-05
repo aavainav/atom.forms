@@ -69,6 +69,13 @@ describe("its citation prefill", () => {
             year: 2019
         });
     });
+
+    /** The edition keeps the base's violation rows, so its people's charges go to a citation as the base's do. */
+    it("carries the charges on the person's unit", async () => {
+        const report = await new DemoCrashFormModel({ id: "crash-1", revision: 1 }).initialize().then(form => form.populate({ data: { ...form.extractData(), ...data } }));
+
+        expect(report.getPrefill("person-a")?.violations).toEqual([{ description: "SPEEDING", statute: "DC 1-101" }]);
+    });
 });
 
 describe("its names for dictation", () => {

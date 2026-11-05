@@ -25,6 +25,6 @@ describe("UnitPage, Rev. 10/2026", () => {
     it("marks each section for the wizard layout, the edition's vehicle included", async () => {
         const { container, page } = await mountPage(unitPage, UnitPage, createForm);
 
-        expectSectionsMarked(container, page, []);
+        expectSectionsMarked(container, page, ["VIOLATIONS"]);
     });
 });
