@@ -5,7 +5,7 @@ import { FieldModel, TValueType } from "../../models/field";
 import { StringFieldModel } from "../../models/string-field";
 import { IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
 
-import { FControlBackground, FControlBorderEdges, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
+import { FControlBackground, FControlBorderEdges, FControlBorderVisibility, FControlLabelFontSize, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
 import { IInputMask, FFieldInput, FInputFontSize, FInputTextAlignment, FInputType } from "../field-input";
 import { createMaskFormatter, getMaskSymbols } from "../field-input/mask-formatter";
 
@@ -30,6 +30,8 @@ interface IFTextFieldProps {
     readonly inputPadding?: FPaddingSize | IFPadding;
     /** The label printed above the box; defaults to the field's own label. */
     readonly label?: string;
+    /** The size of the label's font, largest (1) to smallest (6); defaults to 6. */
+    readonly labelFontSize?: FControlLabelFontSize;
     /** How heavy the label is drawn; defaults to normal. */
     readonly labelFontWeight?: FControlLabelFontWeight;
     /** The layout its label shows in, for a box whose paper form labels it some other way, such as a cell beside it; defaults to both. */
@@ -55,11 +57,11 @@ interface IFTextFieldProps {
 }
 
 /** A write-in text box bound directly to a field model -- its label, enabled state, error state and value are all read straight off it. */
-export default function FTextField({ field, background, border, borderEdges, disabled, fontSize, height, inputMargin, inputPadding, label, labelFontWeight, labelLayout, labelTextColor, margin, mask, maxlength, showLabel = true, textAlignment, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
+export default function FTextField({ field, background, border, borderEdges, disabled, fontSize, height, inputMargin, inputPadding, label, labelFontSize, labelFontWeight, labelLayout, labelTextColor, margin, mask, maxlength, showLabel = true, textAlignment, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
     const formatter = useMemo(() => mask && createMaskFormatter(mask), [mask]);
 
     return (
-        <FFieldControl background={background} border={border} width={width} height={height} margin={margin} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontWeight={labelFontWeight} labelLayout={labelLayout} labelTextColor={labelTextColor} borderEdges={borderEdges}>
+        <FFieldControl background={background} border={border} width={width} height={height} margin={margin} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelLayout={labelLayout} labelTextColor={labelTextColor} borderEdges={borderEdges}>
             <FFieldInput
                 id={field.id}
                 type={type}

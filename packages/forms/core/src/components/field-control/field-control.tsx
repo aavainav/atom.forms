@@ -15,6 +15,8 @@ export type FControlBorderEdge = "all" | "top" | "right" | "bottom" | "left";
 export type FControlBorderEdges = FControlBorderEdge | FControlBorderEdge[];
 export type FControlBorderStyle = "form" | "wizard";
 export type FControlBorderVisibility = "visible" | "hidden";
+/** The label's font sizes, largest (1) to smallest (6). */
+export type FControlLabelFontSize = "1" | "2" | "3" | "4" | "5" | "6";
 export type FControlLabelFontWeight = "normal" | "bold";
 export type FControlLabelTextCase = "uppercase" | "capitalize" | "none";
 // the form's palette; the names are the theme's $texts
@@ -41,6 +43,8 @@ interface IFFieldControlProps {
     readonly label?: string;
     /** ID of the input the label is associated with, used as the label's htmlFor. */
     readonly labelFor?: string;
+    /** The size of the label's font, largest (1) to smallest (6); defaults to 6. */
+    readonly labelFontSize?: FControlLabelFontSize;
     /** Font weight of the label text; defaults to normal. */
     readonly labelFontWeight?: FControlLabelFontWeight;
     /** The layout its label shows in, for a box whose paper form labels it some other way, such as a cell beside it; defaults to both. */
@@ -85,6 +89,7 @@ export default function FFieldControl({
     issue,
     label,
     labelFor,
+    labelFontSize,
     labelFontWeight = "normal",
     labelLayout,
     labelMargin,
@@ -137,6 +142,7 @@ export default function FFieldControl({
     const labelElement = label && (
         <label htmlFor={labelFor} style={labelStyle} className={buildClasses(
             "f-field-control__label", "form-label", "position-absolute",
+            labelFontSize ? `f-field-control__label--size-${labelFontSize}` : "",
             labelFontWeight === "bold" ? "fw-bold" : "",
             labelTextCase === "uppercase" ? "text-uppercase" : "",
             labelTextCase === "capitalize" ? "text-capitalize" : "",

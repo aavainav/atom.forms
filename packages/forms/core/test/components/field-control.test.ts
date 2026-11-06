@@ -75,6 +75,11 @@ describe("FFieldControl", () => {
             expect(render({ label: "Name", labelTextCase: "capitalize" })).toContain("text-capitalize");
         });
 
+        it("keeps its own font size, unless given one", () => {
+            expect(render({ label: "Name" })).not.toContain("f-field-control__label--size-");
+            expect(render({ label: "Name", labelFontSize: "4" })).toContain("f-field-control__label--size-4");
+        });
+
         /** A box on a black band takes white. */
         it("is drawn in the colour it is given, and the page's otherwise", () => {
             expect(render({ label: "Name", labelTextColor: "white" })).toContain("f-field-control__label--white");

@@ -46,6 +46,11 @@ describe("FTextField", () => {
         expect(markup).toContain("f-field-control__label--white");
     });
 
+    it("draws its label in the size it is given", () => {
+        expect(render({ labelFontSize: "5" })).toContain("f-field-control__label--size-5");
+        expect(render()).not.toContain("f-field-control__label--size-");
+    });
+
     it("fills its box with the colour it is given", () => {
         expect(render({ background: "white" })).toContain("f-field-control--white");
     });
