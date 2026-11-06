@@ -17,6 +17,13 @@
     .f-field-checkbox__label {
         font-size: variables.$font-size-6;
     }
+
+    // the label's sizes; after its own size, so a size given wins
+    @each $size, $value in variables.$font-sizes {
+        .f-field-checkbox__label--size-#{$size} {
+            font-size: $value;
+        }
+    }
 }
 
 // a colour given on the label

@@ -42,6 +42,14 @@ describe("FSelectField", () => {
         expect(markup).toContain("f-field-control__label--white");
     });
 
+    it("draws its label and its value in the sizes they are given", () => {
+        const markup = render({ fontSize: "4", labelFontSize: "5" });
+
+        expect(markup).toContain("f-field-select__value--size-4");
+        expect(markup).toContain("f-field-control__label--size-5");
+        expect(render()).not.toContain("--size-");
+    });
+
     it("reflects the field's enabled and error state", () => {
         const markup = render({ field: field.setIsEnabled(false).setIssue({ message: "Required", severity: RuleIssueSeverity.error }) });
 

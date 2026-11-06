@@ -42,6 +42,14 @@ describe("FTextAreaField", () => {
         expect(markup).toContain("f-field-control__label--white");
     });
 
+    it("draws its label and its text in the sizes they are given", () => {
+        const markup = render({ fontSize: "4", labelFontSize: "5" });
+
+        expect(markup).toContain("f-field-textarea--size-4");
+        expect(markup).toContain("f-field-control__label--size-5");
+        expect(render()).not.toContain("--size-");
+    });
+
     /** A narrative is drawn under the form's own heading, so its label is hidden; the text area is still named. */
     it("names the text area for assistive technology when its label is hidden", () => {
         const markup = render({ showLabel: false });

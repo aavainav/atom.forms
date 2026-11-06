@@ -149,6 +149,13 @@ describe("FFieldSelect", () => {
             expect(value(mount({ textAlignment: "center" })).classList.contains("text-center")).toBe(true);
         });
 
+        it("keeps its value's own font size, unless given one", () => {
+            const value = (select: ReturnType<typeof mount>) => select.container.querySelector(".f-field-select__value")!;
+
+            expect(value(mount()).className).not.toContain("f-field-select__value--size-");
+            expect(value(mount({ fontSize: "4" })).classList.contains("f-field-select__value--size-4")).toBe(true);
+        });
+
         it("marks its value as the placeholder while nothing is chosen", () => {
             const value = (select: ReturnType<typeof mount>) => select.container.querySelector(".f-field-select__value")!;
 

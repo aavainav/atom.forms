@@ -54,9 +54,9 @@ export type { FBadgeVariant } from "./components/badge";
 export type { FBannerVariant } from "./components/banner";
 export type { FBorderBackground, FBorderEdge, FBorderEdges, FBorderTextAlignment, FBorderVisibility } from "./components/border";
 export type { FButtonSize, FButtonStyle, FButtonType, FButtonVariant } from "./components/button";
-export type { FCheckboxLabelFontWeight, FCheckboxLabelPlacement, FCheckboxLabelTextColor, FCheckboxType } from "./components/field-checkbox";
+export type { FCheckboxLabelFontSize, FCheckboxLabelFontWeight, FCheckboxLabelPlacement, FCheckboxLabelTextColor, FCheckboxType } from "./components/field-checkbox";
 export type { FControlBackground, FControlBorderEdge, FControlBorderEdges, FControlBorderStyle, FControlBorderVisibility, FControlLabelFontSize, FControlLabelFontWeight, FControlLabelTextCase, FControlLabelTextColor } from "./components/field-control";
-export type { FSelectFormat, FSelectTextAlignment } from "./components/field-select";
+export type { FSelectFontSize, FSelectFormat, FSelectTextAlignment } from "./components/field-select";
 export type { FIconSize } from "./components/icon";
 export type { FTimelineEntryVariant } from "./components/timeline";
 export type { FToolbarGroupAlignment } from "./components/toolbar";
@@ -81,7 +81,7 @@ export type {
     TimeFormat
 } from "./components/field-input";
 export type { IFModal, IModalAction, IModalCloseAction, IModalOptions, IModalResult, FModalSize } from "./components/modal";
-export type { FTextAreaFontWeight } from "./components/field-textarea";
+export type { FTextAreaFontSize, FTextAreaFontWeight } from "./components/field-textarea";
 export type { FFormHeaderBorderVisibility } from "./components/form-header";
 export type { FStackPanelContentAlignment, FStackPanelContentJustify, FStackPanelDirection } from "./components/form-stackpanel";
 

@@ -3,13 +3,15 @@ import React from "react";
 import { BooleanFieldModel } from "../../models/boolean-field";
 import { IFMargin, FMarginSize } from "../../utils/spacing";
 
-import { FCheckboxLabelFontWeight, FCheckboxLabelPlacement, FCheckboxLabelTextColor, FCheckboxType, FFieldCheckbox } from "../field-checkbox";
+import { FCheckboxLabelFontSize, FCheckboxLabelFontWeight, FCheckboxLabelPlacement, FCheckboxLabelTextColor, FCheckboxType, FFieldCheckbox } from "../field-checkbox";
 
 interface IFCheckboxFieldProps {
     /** The boolean field the box holds. */
     readonly field: BooleanFieldModel;
     /** The label printed beside the box; defaults to the field's own label. */
     readonly label?: string;
+    /** The size of the label's font, largest (1) to smallest (6); defaults to 6. */
+    readonly labelFontSize?: FCheckboxLabelFontSize;
     /** How heavy the label is drawn; defaults to normal. */
     readonly labelFontWeight?: FCheckboxLabelFontWeight;
     /** Which side of the box its label sits on; defaults to end. */
@@ -25,11 +27,12 @@ interface IFCheckboxFieldProps {
 }
 
 /** A tick box bound directly to a field model -- its label, enabled state, error state and value are all read straight off it. */
-export default function FCheckboxField({ field, label, labelFontWeight, labelPlacement, labelTextColor, margin, type, onChange }: IFCheckboxFieldProps): React.JSX.Element {
+export default function FCheckboxField({ field, label, labelFontSize, labelFontWeight, labelPlacement, labelTextColor, margin, type, onChange }: IFCheckboxFieldProps): React.JSX.Element {
     return (
         <FFieldCheckbox
             id={field.id}
             label={label ?? field.label}
+            labelFontSize={labelFontSize}
             labelFontWeight={labelFontWeight}
             labelPlacement={labelPlacement}
             labelTextColor={labelTextColor}

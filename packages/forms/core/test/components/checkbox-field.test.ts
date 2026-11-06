@@ -30,6 +30,11 @@ describe("FCheckboxField", () => {
         expect(markup).toContain("f-field-checkbox--label-start");
     });
 
+    it("draws its label in the size it is given", () => {
+        expect(render({ labelFontSize: "5" })).toContain("f-field-checkbox__label--size-5");
+        expect(render()).not.toContain("f-field-checkbox__label--size-");
+    });
+
     it("shows whether the field is ticked", () => {
         expect(render({ field: field.setValue(true) })).toContain("checked=\"\"");
         expect(render()).not.toContain("checked=\"\"");

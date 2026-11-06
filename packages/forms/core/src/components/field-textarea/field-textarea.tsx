@@ -6,12 +6,16 @@ import { getIsInvalid, getIssueClass } from "../../utils/issue-class";
 import { getMarginStyle, IFMargin, FMarginSize } from "../../utils/spacing";
 import { RuleIssueSeverity } from "../../validation/rule-issue";
 
+/** The text's font sizes, largest (1) to smallest (6). */
+export type FTextAreaFontSize = "1" | "2" | "3" | "4" | "5" | "6";
 /** How heavy the text area's text is drawn. */
 export type FTextAreaFontWeight = "normal" | "bold";
 
 interface IFFieldTextAreaProps {
     /** Whether the text area is disabled. */
     readonly disabled?: boolean;
+    /** The size of the text's font; defaults to the text area's own size. */
+    readonly fontSize?: FTextAreaFontSize;
     /** How heavy the text is drawn; defaults to bold. */
     readonly fontWeight?: FTextAreaFontWeight;
     /** The id attribute applied to the text area. */
@@ -36,7 +40,7 @@ interface IFFieldTextAreaProps {
 }
 
 /** A multi-line text input. */
-export default function FFieldTextArea({ disabled = false, fontWeight = "bold", id, issueSeverity, label, margin, maxlength, placeholder, rows = 3, value, onChange }: IFFieldTextAreaProps): React.JSX.Element {
+export default function FFieldTextArea({ disabled = false, fontSize, fontWeight = "bold", id, issueSeverity, label, margin, maxlength, placeholder, rows = 3, value, onChange }: IFFieldTextAreaProps): React.JSX.Element {
     const textAreaRef = useRef<HTMLTextAreaElement>(null);
     const takesDictation = !disabled && !!id;
 
@@ -65,7 +69,7 @@ export default function FFieldTextArea({ disabled = false, fontWeight = "bold", 
             aria-invalid={getIsInvalid(issueSeverity) || undefined}
             aria-label={label}
             style={getMarginStyle(undefined, margin)}
-            className={buildClasses("f-field-textarea", "form-control", fontWeight === "bold" ? "fw-bold" : "fw-normal", getIssueClass(issueSeverity))}
+            className={buildClasses("f-field-textarea", "form-control", fontSize ? `f-field-textarea--size-${fontSize}` : "", fontWeight === "bold" ? "fw-bold" : "fw-normal", getIssueClass(issueSeverity))}
             disabled={disabled}
             maxLength={maxlength}
             placeholder={disabled ? undefined : placeholder}

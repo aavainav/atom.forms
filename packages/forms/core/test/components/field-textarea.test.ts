@@ -58,6 +58,11 @@ describe("FFieldTextArea", () => {
         expect(render({ fontWeight: "normal" })).not.toContain("fw-bold");
     });
 
+    it("keeps its own font size, unless given one", () => {
+        expect(render()).not.toContain("f-field-textarea--size-");
+        expect(render({ fontSize: "5" })).toContain("f-field-textarea--size-5");
+    });
+
     it("limits how much can be typed, and takes a margin", () => {
         const markup = render({ margin: { bottom: 8 }, maxlength: 200 });
 

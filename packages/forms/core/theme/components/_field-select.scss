@@ -34,6 +34,13 @@
         min-width: 0;
     }
 
+    // the chosen value's sizes; the menu keeps its own
+    @each $size, $value in variables.$font-sizes {
+        .f-field-select__value--size-#{$size} {
+            font-size: $value;
+        }
+    }
+
     // centred along the bottom edge, so it never takes the value's room; left out while disabled
     .f-field-select__caret {
         bottom: 1px;

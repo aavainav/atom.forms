@@ -6,17 +6,8 @@
     font-size: variables.$font-size-6;
 }
 
-// the label's sizes, largest (1) to smallest (6); after its own size, so a size given wins
-$label-sizes: (
-    "1": variables.$font-size-1,
-    "2": variables.$font-size-2,
-    "3": variables.$font-size-3,
-    "4": variables.$font-size-4,
-    "5": variables.$font-size-5,
-    "6": variables.$font-size-6
-);
-
-@each $size, $value in $label-sizes {
+// the label's sizes; after its own size, so a size given wins
+@each $size, $value in variables.$font-sizes {
     .f-field-control__label--size-#{$size} {
         font-size: $value;
     }

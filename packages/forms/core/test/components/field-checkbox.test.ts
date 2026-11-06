@@ -110,6 +110,11 @@ describe("FFieldCheckbox", () => {
             expect(render({ label: "Agree" })).not.toContain("fw-bold");
         });
 
+        it("keeps its own font size, unless given one", () => {
+            expect(render({ label: "Agree" })).not.toContain("f-field-checkbox__label--size-");
+            expect(render({ label: "Agree", labelFontSize: "4" })).toContain("f-field-checkbox__label--size-4");
+        });
+
         /** A box on a black band takes white. */
         it("is drawn in the colour it is given, and the page's otherwise", () => {
             expect(render({ label: "Agree", labelTextColor: "white" })).toContain("f-field-checkbox__label--white");

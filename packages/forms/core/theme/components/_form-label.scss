@@ -1,16 +1,7 @@
 @use "../variables" as v;
 
-// FLabel's sizes, largest (1) to smallest (6); its own classes, so nothing of bootstrap's has to be beaten
-$sizes: (
-    "1": v.$font-size-1,
-    "2": v.$font-size-2,
-    "3": v.$font-size-3,
-    "4": v.$font-size-4,
-    "5": v.$font-size-5,
-    "6": v.$font-size-6
-);
-
-@each $size, $value in $sizes {
+// FLabel's sizes; its own classes, so nothing of bootstrap's has to be beaten
+@each $size, $value in v.$font-sizes {
     .f-label--size-#{$size} {
         font-size: $value;
     }

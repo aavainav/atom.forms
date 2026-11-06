@@ -6,6 +6,13 @@
     font-weight: normal;
 }
 
+// the text's sizes; with form-control, to win over bootstrap's own size
+@each $size, $value in variables.$font-sizes {
+    .f-field-textarea.form-control.f-field-textarea--size-#{$size} {
+        font-size: $value;
+    }
+}
+
 // its own, as an input's is, where bootstrap's focus ring would not take the night colour
 .f-field-textarea.form-control:is(:focus, :active) {
     @include m.glow(focus, $important: true);

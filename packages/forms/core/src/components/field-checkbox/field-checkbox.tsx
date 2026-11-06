@@ -7,6 +7,8 @@ import { getIsInvalid, getIssueClass } from "../../utils/issue-class";
 import { getMarginStyle, getPaddingStyle, IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
 import { RuleIssueSeverity } from "../../validation/rule-issue";
 
+/** The label's font sizes, largest (1) to smallest (6). */
+export type FCheckboxLabelFontSize = "1" | "2" | "3" | "4" | "5" | "6";
 export type FCheckboxLabelFontWeight = "normal" | "bold";
 export type FCheckboxLabelPlacement = "start" | "end" | "top" | "bottom";
 export type FCheckboxLabelTextCase = "uppercase" | "capitalize" | "none";
@@ -35,6 +37,8 @@ interface IFFieldCheckboxProps {
     readonly issueSeverity?: RuleIssueSeverity;
     /** Text shown next to the input; ignored when `children` is given instead. */
     readonly label?: string;
+    /** The size of the label's font, largest (1) to smallest (6); defaults to 6. */
+    readonly labelFontSize?: FCheckboxLabelFontSize;
     /** How heavy the label is drawn; defaults to normal. */
     readonly labelFontWeight?: FCheckboxLabelFontWeight;
     /** The margin applied to the label. A bare size applies to all four sides. */
@@ -70,6 +74,7 @@ export default function FFieldCheckbox({
     issue,
     issueSeverity,
     label,
+    labelFontSize,
     labelFontWeight = "normal",
     labelMargin,
     labelPadding,
@@ -124,6 +129,7 @@ export default function FFieldCheckbox({
         <label htmlFor={id} style={labelStyle} className={buildClasses(
             "f-field-checkbox__label",
             "form-check-label",
+            labelFontSize ? `f-field-checkbox__label--size-${labelFontSize}` : "",
             labelFontWeight === "bold" ? "fw-bold" : "",
             labelTextCase === "uppercase" ? "text-uppercase" : "",
             labelTextColor ? `f-field-checkbox__label--${labelTextColor}` : ""

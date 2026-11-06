@@ -17,6 +17,8 @@ import { IFieldInputComponent, FFieldInput } from "../field-input";
 import { getMenuRoom } from "./menu-room";
 
 /** Specifies how a selected value/description option is displayed: just the value, the value and description concatenated, or just the description. */
+/** The chosen value's font sizes, largest (1) to smallest (6). */
+export type FSelectFontSize = "1" | "2" | "3" | "4" | "5" | "6";
 export type FSelectFormat = "valueOnly" | "valueAndDescription" | "descriptionOnly";
 export type FSelectTextAlignment = "start" | "center" | "end";
 
@@ -126,6 +128,8 @@ function matchOption(options: ReadonlyArray<IOptionValue>, spoken: string): IOpt
 interface IFFieldSelectProps {
     /** Disables the toggle button, preventing the menu from being opened; defaults to false. */
     readonly disabled?: boolean;
+    /** The size of the chosen value's font; defaults to the box's own size. The menu keeps its own. */
+    readonly fontSize?: FSelectFontSize;
     /** Controls how the selected option's text is displayed; defaults to `"valueAndDescription"`. The dropdown menu always shows the value and description. */
     readonly format?: FSelectFormat;
     /** The `id` attribute applied to the toggle button. */
@@ -164,6 +168,7 @@ interface IFFieldSelectProps {
 /** A field control for selecting one or more value/description options, bound directly to a field model's value via `value`/`onChange`. */
 export default function FFieldSelect({
     disabled = false,
+    fontSize,
     format = "valueAndDescription",
     id,
     issueSeverity,
@@ -497,7 +502,7 @@ export default function FFieldSelect({
                     variant="none"
                     onClick={toggleMenu}
                 >
-                    <span className={buildClasses("f-field-select__value", `text-${textAlignment}`, selectedOptions.length === 0 ? "text-muted f-field-select__placeholder" : "fw-bold")} style={valueStyle}>{title}</span>
+                    <span className={buildClasses("f-field-select__value", `text-${textAlignment}`, fontSize ? `f-field-select__value--size-${fontSize}` : "", selectedOptions.length === 0 ? "text-muted f-field-select__placeholder" : "fw-bold")} style={valueStyle}>{title}</span>
                     {!disabled && <i className="f-field-select__caret bi-caret-down-fill" />}
                 </FButton>
             </div>

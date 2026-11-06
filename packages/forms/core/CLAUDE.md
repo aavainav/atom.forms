@@ -585,9 +585,11 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
   `inputPadding`, which style the control inside the box rather than the box itself. `FTextField` capitalises as it is typed
   when its field keeps capitals (see *Text in capitals* below), through `FFieldInput`'s `textCase`, so the cursor stays put. Every one takes
   `labelFontWeight` and `labelTextColor` (from the form's palette; a box on a black band takes white), passed to the
-  label; `FTextField` also takes `labelFontSize` and `fontSize` (the value's), both `1` (largest) to `6`, each
-  leaving its own size when not given. A label larger than 6 overlaps the value unless `inputPadding` gives it room
-  on top. `FCheckboxField` also takes `labelPlacement` (`start`, `end` -- the default -- `top` or `bottom`), for a label
+  label. Every one takes `labelFontSize`, and those with a value to show (text, number, select, text area) take
+  `fontSize` for it, both `1` (largest) to `6`, each leaving its own size when not given; a select's menu keeps its
+  own. Every control declares its own size type, but the theme draws them all from one `$font-sizes` map in
+  `_variables.scss`. A label larger than 6 overlaps the value unless `inputPadding` gives it room on top.
+  `FCheckboxField` also takes `labelPlacement` (`start`, `end` -- the default -- `top` or `bottom`), for a label
   printed before or above its box. Both take
   `disabled`, which closes the box on top of the field's own enabled state; `FSelectField` takes
   `placeholder`, `showPlaceholderWhenDisabled` and `searchable` (true by default). Every form package used to hand-roll this pairing, or keep a near-duplicate `TextBox`/`NumberBox`/

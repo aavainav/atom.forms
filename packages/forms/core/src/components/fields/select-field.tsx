@@ -4,8 +4,8 @@ import { IOptionValue } from "../../models/field";
 import { OptionFieldModel } from "../../models/option-field";
 import { IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
 
-import { FControlBorderEdges, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
-import { FFieldSelect, FSelectFormat, FSelectTextAlignment } from "../field-select";
+import { FControlBorderEdges, FControlBorderVisibility, FControlLabelFontSize, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
+import { FFieldSelect, FSelectFontSize, FSelectFormat, FSelectTextAlignment } from "../field-select";
 
 interface IFSelectFieldProps {
     /** The option field the box holds. */
@@ -18,6 +18,8 @@ interface IFSelectFieldProps {
     readonly borderEdges?: FControlBorderEdges;
     /** Closes the box on top of whatever the field itself says, for a box another answer on the form has made moot. */
     readonly disabled?: boolean;
+    /** The size of the chosen value's font, largest (1) to smallest (6); defaults to the box's own size. The menu keeps its own. */
+    readonly fontSize?: FSelectFontSize;
     /** How the chosen option is shown; defaults to its description. */
     readonly format?: FSelectFormat;
     /** Exact height in pixels. */
@@ -28,6 +30,8 @@ interface IFSelectFieldProps {
     readonly inputPadding?: FPaddingSize | IFPadding;
     /** The label printed above the box; defaults to the field's own label. */
     readonly label?: string;
+    /** The size of the label's font, largest (1) to smallest (6); defaults to 6. */
+    readonly labelFontSize?: FControlLabelFontSize;
     /** How heavy the label is drawn; defaults to normal. */
     readonly labelFontWeight?: FControlLabelFontWeight;
     /** The colour of the label, from the form's palette; defaults to the page's text colour. A box on a black band takes white. */
@@ -59,11 +63,13 @@ export default function FSelectField({
     border,
     borderEdges,
     disabled,
+    fontSize,
     format = "descriptionOnly",
     height,
     inputMargin,
     inputPadding,
     label,
+    labelFontSize,
     labelFontWeight,
     labelTextColor,
     margin,
@@ -77,10 +83,11 @@ export default function FSelectField({
     onChange
 }: IFSelectFieldProps): React.JSX.Element {
     return (
-        <FFieldControl border={border} width={width} height={height} margin={margin} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} borderEdges={borderEdges}>
+        <FFieldControl border={border} width={width} height={height} margin={margin} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} borderEdges={borderEdges}>
             <FFieldSelect
                 id={field.id}
                 disabled={disabled || !field.getIsEnabled()}
+                fontSize={fontSize}
                 format={format}
                 issueSeverity={field.getIssueSeverity()}
                 margin={inputMargin}
