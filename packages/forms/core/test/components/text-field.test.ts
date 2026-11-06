@@ -68,6 +68,11 @@ describe("FTextField", () => {
         expect(markup).toContain("padding-inline-start:0");
     });
 
+    it("draws its value in the size it is given", () => {
+        expect(render({ fontSize: "4" })).toContain("f-field-input--size-4");
+        expect(render()).not.toContain("f-field-input--size-");
+    });
+
     it("sits its value where it is told to", () => {
         expect(render()).toContain("text-start");
         expect(render({ textAlignment: "center" })).toContain("text-center");

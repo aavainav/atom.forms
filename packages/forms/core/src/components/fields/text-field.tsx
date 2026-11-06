@@ -6,7 +6,7 @@ import { StringFieldModel } from "../../models/string-field";
 import { IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spacing";
 
 import { FControlBackground, FControlBorderEdges, FControlBorderVisibility, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
-import { IInputMask, FFieldInput, FInputTextAlignment, FInputType } from "../field-input";
+import { IInputMask, FFieldInput, FInputFontSize, FInputTextAlignment, FInputType } from "../field-input";
 import { createMaskFormatter, getMaskSymbols } from "../field-input/mask-formatter";
 
 interface IFTextFieldProps {
@@ -20,6 +20,8 @@ interface IFTextFieldProps {
     readonly borderEdges?: FControlBorderEdges;
     /** Closes the box on top of whatever the field itself says, for a box another answer on the form has made moot. */
     readonly disabled?: boolean;
+    /** The size of the value's font, largest (1) to smallest (6); defaults to the input's own size. */
+    readonly fontSize?: FInputFontSize;
     /** Exact height in pixels. */
     readonly height?: number;
     /** The margin around the input inside the box. A bare size applies to all four sides. */
@@ -53,7 +55,7 @@ interface IFTextFieldProps {
 }
 
 /** A write-in text box bound directly to a field model -- its label, enabled state, error state and value are all read straight off it. */
-export default function FTextField({ field, background, border, borderEdges, disabled, height, inputMargin, inputPadding, label, labelFontWeight, labelLayout, labelTextColor, margin, mask, maxlength, showLabel = true, textAlignment, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
+export default function FTextField({ field, background, border, borderEdges, disabled, fontSize, height, inputMargin, inputPadding, label, labelFontWeight, labelLayout, labelTextColor, margin, mask, maxlength, showLabel = true, textAlignment, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
     const formatter = useMemo(() => mask && createMaskFormatter(mask), [mask]);
 
     return (
@@ -62,6 +64,7 @@ export default function FTextField({ field, background, border, borderEdges, dis
                 id={field.id}
                 type={type}
                 disabled={disabled || !field.getIsEnabled()}
+                fontSize={fontSize}
                 issueSeverity={field.getIssueSeverity()}
                 margin={inputMargin}
                 formatter={formatter}

@@ -8,6 +8,7 @@ export type {
     IValueConverter,
     FIconColor,
     FInputAutocomplete,
+    FInputFontSize,
     FInputFontWeight,
     FInputTextAlignment,
     FInputTextCase,

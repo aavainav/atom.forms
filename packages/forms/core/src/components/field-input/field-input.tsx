@@ -15,6 +15,8 @@ type CancelAsync = () => void;
 
 export type FIconColor = "primary" | "secondary" | "success" | "info" | "warning" | "danger" | "light" | "dark";
 export type FInputAutocomplete = "off" | "on";
+/** The value's font sizes, largest (1) to smallest (6). */
+export type FInputFontSize = "1" | "2" | "3" | "4" | "5" | "6";
 export type FInputFontWeight = "normal" | "bold";
 export type FInputTextAlignment = "start" | "center" | "end";
 export type FInputTextCase = "uppercase" | "none";
@@ -144,6 +146,8 @@ interface IFFieldInputProps {
     readonly enableClear?: boolean;
     /** A filterable target that is filtered using the current input value as the user types. */
     readonly filterFor?: IFieldInputFilterTarget<any>;
+    /** The size of the value's font; defaults to the input's own size. */
+    readonly fontSize?: FInputFontSize;
     /** The font weight applied to the input text; defaults to "bold". */
     readonly fontWeight?: FInputFontWeight;
     /** Formats the input value as the user types and again, non-partially, on blur. */
@@ -215,6 +219,7 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
     disabled = false,
     enableClear = false,
     filterFor,
+    fontSize,
     fontWeight = "bold",
     formatter,
     icon,
@@ -471,6 +476,7 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
             style={inputStyle}
             className={buildClasses(
                 "f-field-input", "form-control", "border-0", "bg-transparent", "rounded-0", `text-${textAlignment}`,
+                fontSize ? `f-field-input--size-${fontSize}` : "",
                 fontWeight === "bold" ? "fw-bold" : "",
                 fontWeight === "normal" ? "fw-normal" : "",
                 getIssueClass(issueSeverity),

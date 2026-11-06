@@ -132,6 +132,11 @@ describe("FFieldInput", () => {
             expect(mount({ className: "extra" }).input().classList.contains("extra")).toBe(true);
         });
 
+        it("keeps its own font size, unless given one", () => {
+            expect(mount().input().className).not.toContain("f-field-input--size-");
+            expect(mount({ fontSize: "3" }).input().classList.contains("f-field-input--size-3")).toBe(true);
+        });
+
         it("sits its value at the start by default, and where it is told to", () => {
             expect(mount().input().classList.contains("text-start")).toBe(true);
             expect(mount({ textAlignment: "center" }).input().classList.contains("text-center")).toBe(true);
