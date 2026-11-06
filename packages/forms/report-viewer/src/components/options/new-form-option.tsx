@@ -44,7 +44,7 @@ export const NewFormOption = ({ catalogItem, dataManager, title, tooltipPlacemen
 
         return new Promise(resolve => {
             modalService.showModal({
-                title: "Start a new form",
+                title: "Start a new report",
                 content: TemplatePicker,
                 contentProps: {
                     baseTemplate: selected,
@@ -75,7 +75,7 @@ export const NewFormOption = ({ catalogItem, dataManager, title, tooltipPlacemen
             notificationService.clearNotifications();
         }
         catch (error) {
-            notificationService.showNotification({ type: "danger", message: error instanceof Error ? error.message : "The new form could not be started." });
+            notificationService.showNotification({ type: "danger", message: error instanceof Error ? error.message : "The new report could not be started." });
         }
     };
 
@@ -97,8 +97,8 @@ export const NewFormOption = ({ catalogItem, dataManager, title, tooltipPlacemen
 
         if (!reportViewerService.canSaveForm(form, dataManager)) {
             modalService.showConfirmModal({
-                title: "Start a new form?",
-                message: "Any unsaved changes on this form will be lost.",
+                title: "Start a new report?",
+                message: "Any unsaved changes on this report will be lost.",
                 confirmText: "Start new",
                 onCancel: async () => {},
                 onConfirm: start
@@ -108,8 +108,8 @@ export const NewFormOption = ({ catalogItem, dataManager, title, tooltipPlacemen
         }
 
         modalService.showSaveChangesModal({
-            title: "Start a new form?",
-            message: "You have unsaved changes. You can save them, discard them and start a new form, or cancel to keep editing.",
+            title: "Start a new report?",
+            message: "You have unsaved changes. You can save them, discard them and start a new report, or cancel to keep editing.",
             onCancel: async () => {},
             onDiscard: start,
             onSave: async () => {

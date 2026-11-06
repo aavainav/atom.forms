@@ -46,7 +46,7 @@ interface IExampleForm<TData extends object> {
     readonly numberFormats?: Readonly<Record<string, NumberFormat>>;
     /** Tells the report this form holds for `?record=held`, as of the given time: its own id, where it stands, and the history and comments the people who worked on it left. */
     readonly held?: (now: number) => IHeldReport;
-    /** The forms a person on this report can have another report started on; a form without any is not offered "Create report". */
+    /** The forms a person on this report can have another report started on; a form without any is not offered "Start a report for a person". */
     readonly childForms?: ReadonlyArray<Required<IFormIdentity>>;
 }
 

@@ -166,11 +166,12 @@ type WriteError =                                       // each carries the mess
 - **A report starts another for one of its people itself, and hands it to the host finished** -- today a crash's
   citations. The host names the forms it may be written on (`childForms`, each an `IChildForm`: its identity and an
   optional `read()` answering where a new one starts, such as its default template), and keeps it (`createReport`).
-  The "Create report" option opens the `create-report` panel (`CreateReportContents`): a pick of form when the host
+  The "Start a report for a person" option (a person icon) opens the `create-report` panel (`CreateReportContents`,
+  titled "Report for a person"): a pick of form when the host
   offers more than one, the report's people (`FormModel.getPrefillCandidates`), starting on the one whose page is
   showing, and what the chosen one's report would start with (`getPrefill`), read-only and grouped as Person, Vehicle,
   Owner and Incident. It is held back, and says why, until the report has been saved once, since only a saved report's
-  id lasts. Create report asks first ("Create a S438 Citation for DANA WHITFIELD?"), then
+  id lasts. Create asks first ("Create a S438 Citation for DANA WHITFIELD?"), then
   `IReportViewerService.createReport` builds the new report out of sight and the officer stays on this one.
 - **`createReport` builds, numbers and hands over the new report.** It resolves the child form from the catalog,
   populates where the host starts one, applies the person's answers over it -- `FormModel.applyPrefill(prefill,
@@ -376,7 +377,7 @@ kept **as the user left it**, to resume after a crash or a closed tab. `useSessi
   while the form is unsaved, and a status changes only with a save.
 - **The audit** records `session-restored` (with the fields it changed) and `session-discarded` (`declined`, `expired` or `stale`).
 - The data manager is read through a ref, so a host rebuilding it on every render is not offered the snapshot twice.
-  "Start a new form" writes over the record's snapshot in the same store; the unsaved-changes guard has asked by then.
+  "Start a new report" writes over the record's snapshot in the same store; the unsaved-changes guard has asked by then.
 - **A deliberate discard is the host's to say.** Its own unsaved-changes prompt is the only place a user chooses to
   throw changes away, so a host calls the handle's `discardChanges()` on that answer: the writer stops first, so a
   write already due cannot put the snapshot back, then the store is cleared, and nothing more of the report is kept
@@ -529,9 +530,9 @@ changes.
 | `validate` | draft | |
 | `review` | crash; author, reviewer | `canReview`, and then a reviewer always (to make the first comment) and an author only once there is a comment to read |
 | `violations` | citation; draft | `!!form.violationListId` |
-| `create-report` | crash; author | a data manager with `createReport` and at least one of `childForms`, and a form naming someone another report can be written for (`getPrefillCandidates()`); any status, since the new report is one of its own |
 | `presets` | author; draft | an `"editable"` form, and a data manager with `readPresets` |
 | `new-form` | author | |
+| `create-report` | crash; author | a data manager with `createReport` and at least one of `childForms`, and a form naming someone another report can be written for (`getPrefillCandidates()`); any status, since the new report is one of its own. In the `report` group, registered right after `new-form` so the two ways to start a report sit together |
 | `report-data` | `enabled: false` | `!!form.mapper` |
 | `print` | | |
 | `layout` | citation, warning (crash reports have no wizard yet) | not while `"reviewable"`, since review is always on paper; flips the layout controller between paper and the wizard, starting from the host's `settings.layout` and not remembered |

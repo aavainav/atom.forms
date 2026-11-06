@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { IOptionValue, IReportPrefill, IReportReference, FindOption } from "@forms/core";
+import { IOptionValue, IReportPrefill, IReportPrefillViolation, IReportReference, FindOption, FindViolation } from "@forms/core";
+import { ViolationService } from "@forms/violations";
 
 import { FrontPageModel } from "../../src/models/front-page/front-page";
 import { S438FormModel } from "../../src/models/s438-form";
 import { TrialPageModel } from "../../src/models/trial-page/trial-page";
+import { s438ViolationLists } from "../../src/violations";
 import { createForm, createTrialForm } from "../fixtures/form";
 import { createValueLists } from "../fixtures/service";
 
@@ -39,9 +41,22 @@ const findOption: FindOption = async (listId, option, parentValue) =>
     (option.description ? await valueLists.findByDescription(listId, option.description, parentValue) : undefined)
     ?? (option.value ? await valueLists.findByValueOrDescription(listId, option.value, parentValue) : undefined);
 
+/** Looks a charge up as the report viewer does: in the ticket's own violation list, answering with the list's entry. */
+const violations = new ViolationService();
+s438ViolationLists.forEach(definition => violations.registerList(definition));
+const findViolation: FindViolation = async (listId, violation) => {
+    const found = violation.statute ? await violations.findMatch(listId, violation.statute, violation.description) : undefined;
+    return found && { description: found.description, fine: found.fine, points: found.points, requiresCourtAppearance: found.requiresCourtAppearance, statute: found.statute ?? found.code };
+};
+
+/** Charges as the TR-310 hands them over: the statute as the officer typed it, unpadded, and the charge in their own words. */
+const following: IReportPrefillViolation = { description: "Following too closely", statute: "56-5-1930" };
+/** A statute the list files several offenses under, told apart only by the charge as the list words it. */
+const dui = (description: string): IReportPrefillViolation => ({ description, statute: "56-5-2930(A)" });
+
 /** A new court citation, or the citation given, with the prefill applied. */
 async function apply(given: IReportPrefill = prefill, form?: S438FormModel): Promise<S438FormModel> {
-    return (form ?? await createForm()).applyPrefill(given, findOption);
+    return (form ?? await createForm()).applyPrefill(given, findOption, findViolation);
 }
 
 /** The court copy's date of violation box. */
@@ -137,5 +152,62 @@ describe("S438FormModel.applyPrefill", () => {
 
     it("links back to the crash and person it came from", async () => {
         expect((await apply()).source).toEqual(source);
+    });
+
+    describe("the crash's charges", () => {
+        /** As a charge picked from the list is: the list's own section number, description, points and court appearance, none hand-editable. */
+        it("writes a charge the ticket's list holds as the list words it, locked", async () => {
+            const form = await apply({ ...prefill, violations: [following] });
+            const charge = form.getFrontPageCollection().getFirstPage<FrontPageModel>().getViolationSection();
+            const boxes = [charge.getSectionNumber(), charge.getDescription(), charge.getScPoints(), charge.getCourtAppearanceRequiredYes(), charge.getCourtAppearanceRequiredNo()];
+
+            expect(form.extractData()).toMatchObject({
+                violationCourtAppearanceRequiredNo: false,
+                violationCourtAppearanceRequiredYes: false,
+                violationDescription: "FOLLOWING VEHICLE TOO CLOSELY",
+                violationScPoints: 4,
+                violationSectionNumber: "56-05-1930"
+            });
+            expect(boxes.map(box => box.getIsEnabled())).toEqual([false, false, false, false, false]);
+        });
+
+        /** Guessing among a statute's offenses could put the wrong one on the ticket, so the officer picks it. */
+        it("fills a statute the list files several offenses under only when the charge is worded as one of them", async () => {
+            const worded = (await apply({ ...prefill, violations: [dui("Driving under the influence; .16 or more; 2nd offense")] })).extractData();
+            const unworded = (await apply({ ...prefill, violations: [dui("DUI 2nd")] })).extractData();
+
+            expect(worded.violationDescription).toBe("DRIVING UNDER THE INFLUENCE; .16 OR MORE; 2ND OFFENSE");
+            expect([unworded.violationSectionNumber, unworded.violationDescription]).toEqual(["", ""]);
+        });
+
+        /** Each charge on an S438 carries its own date and time. */
+        it("gives each further charge a front page of its own, with the crash's date and time", async () => {
+            const pages = (await apply({ ...prefill, violations: [following, dui("Driving under the influence; .16 or more; 2nd offense")] })).getFrontPageCollection().getPages<FrontPageModel>();
+            const second = pages[1].getViolationSection();
+
+            expect(pages).toHaveLength(2);
+            expect([second.getSectionNumber(), second.getDateOfViolation(), second.getTimeOfViolation()].map(box => box.getValue())).toEqual(["56-05-2930(A)", "10/14/2026", "1532"]);
+            expect(second.getSectionNumber().getIsEnabled()).toBe(false);
+        });
+
+        it("skips a charge the ticket's list doesn't hold, adding no page for it", async () => {
+            const form = await apply({ ...prefill, violations: [{ description: "RECKLESS", statute: "99-99-9999" }, following] });
+
+            expect(form.getFrontPageCollection().pages).toHaveLength(1);
+            expect(form.extractData().violationSectionNumber).toBe("56-05-1930");
+        });
+
+        it("leaves the charge open for the officer when the crash wrote none", async () => {
+            const charge = (await apply()).getFrontPageCollection().getFirstPage<FrontPageModel>().getViolationSection();
+
+            expect([charge.getSectionNumber().getIsEmpty(), charge.getSectionNumber().getIsEnabled()]).toEqual([true, true]);
+        });
+
+        it("writes the charges onto the trial copy of a trial citation", async () => {
+            const form = await apply({ ...prefill, violations: [following] }, await createTrialForm());
+
+            expect(form.extractData()).toMatchObject({ trialViolationDescription: "FOLLOWING VEHICLE TOO CLOSELY", trialViolationScPoints: 4, trialViolationSectionNumber: "56-05-1930" });
+            expect(form.getTrialPageCollection().getFirstPage<TrialPageModel>().getViolationSection().getSectionNumber().getIsEnabled()).toBe(false);
+        });
     });
 });

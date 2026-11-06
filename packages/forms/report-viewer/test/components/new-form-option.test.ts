@@ -73,7 +73,7 @@ function mount(options: IMountOptions = {}) {
         registration.registerInstance(IReportViewerService, reportViewerService);
     });
     const dataManager: IReportViewerDataManager<any> = { read: async () => undefined, ...(canSave ? { write: async () => undefined } : {}), ...(readTemplates ? { readTemplates } : {}) };
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(NewFormOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), dataManager, onError: vi.fn(), showModal: vi.fn(), title: "Start a new form" }))));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(NewFormOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), dataManager, onError: vi.fn(), showModal: vi.fn(), title: "Start a new report" }))));
 
     const click = async (): Promise<void> => { await act(async () => { container.querySelector<HTMLElement>("#new-form-button")!.click(); }); };
 
@@ -250,7 +250,7 @@ describe("NewFormOption", () => {
             await click();
 
             expect(showModal).toHaveBeenCalledTimes(1);
-            expect(picker().title).toBe("Start a new form");
+            expect(picker().title).toBe("Start a new report");
             expect(loadForm).not.toHaveBeenCalled();
         });
 

@@ -141,9 +141,9 @@ export function CreateReportContents({ dataManager, onClose, onError }: ICreateR
         }
 
         modalService.showConfirmModal({
-            title: "Create report",
+            title: "Report for a person",
             message: `Create a ${child.identity.name} for ${name}?`,
-            confirmText: "Create report",
+            confirmText: "Create",
             onCancel: async () => {},
             onConfirm: create
         });
@@ -151,12 +151,12 @@ export function CreateReportContents({ dataManager, onClose, onError }: ICreateR
 
     return (
         <>
-            <FOffCanvas.Header borderVisibility="visible" onClose={onClose}><h5>Create report</h5></FOffCanvas.Header>
+            <FOffCanvas.Header borderVisibility="visible" onClose={onClose}><h5>Report for a person</h5></FOffCanvas.Header>
             <FOffCanvas.Body>
                 <FListGroup>
                     {childForms.length > 1 && (
                         <>
-                            <FListGroupHeading>Report</FListGroupHeading>
+                            <FListGroupHeading>Form</FListGroupHeading>
                             {childForms.map((entry, index) => (
                                 <FListGroupItem key={`${entry.identity.name}@${entry.identity.version}`} id={`create-report-form-${index}`} active={entry === child} onClick={() => setChosenForm(index)}>
                                     {entry.identity.name}
@@ -187,7 +187,7 @@ export function CreateReportContents({ dataManager, onClose, onError }: ICreateR
             </FOffCanvas.Body>
             <FOffCanvas.Footer borderVisibility="visible" contentAlignment="center" contentJustify="between">
                 <span id="create-report-hint" className="small text-muted">{blocker}</span>
-                <FButton id="create-report-confirm-button" variant="primary" type="button" disabled={!prefill || !child || !!blocker || isCreating} text={isCreating ? "Creating..." : "Create report"} onClick={confirm} />
+                <FButton id="create-report-confirm-button" className="ms-2" variant="primary" type="button" disabled={!prefill || !child || !!blocker || isCreating} text={isCreating ? "Creating..." : "Create"} onClick={confirm} />
             </FOffCanvas.Footer>
         </>
     );

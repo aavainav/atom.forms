@@ -140,7 +140,7 @@ store the history and the comments in `sessionStorage` beside the record, so a r
 what is done to it is added to them. A host that can keep comments makes the review option appear on an editable form,
 which is how the officer reads and resolves a reviewer's comment. The other demos leave it off.
 
-**Create report keeps the citation and stays on the crash.** A crash's entry in the table names its `childForms` (the
+**Start a report for a person keeps the citation and stays on the crash.** A crash's entry in the table names its `childForms` (the
 demo crash the demo citation, TR-310 the S438), and the manager offers each with a `read()` answering that form's
 default template. The viewer builds and numbers the citation itself, through the same `assignNumber`, and hands it to
 `createReport`, which keeps it as the citation form's saved record and adds the link to the crash's saved record

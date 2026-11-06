@@ -68,7 +68,7 @@ export interface IChildForm {
 
 /** The host's side of a record: where it is read from and written back to, one per record. */
 export interface IReportViewerDataManager<TData extends object = IReportData> {
-    /** The forms a report can be started on for one of this report's people. Without any, "Create report" is not offered. */
+    /** The forms a report can be started on for one of this report's people. Without any, "Start a report for a person" is not offered. */
     readonly childForms?: ReadonlyArray<IChildForm>;
     /** Where the user's preferences are kept. Without it they start empty and last as long as the report is open. */
     readonly preferences?: IUserPreferencesStore;
@@ -77,7 +77,7 @@ export interface IReportViewerDataManager<TData extends object = IReportData> {
 
     /** The next number from the sequence the host keeps for the form, for a box it numbers, such as a charge's ticket number: a new report's first page, and each page the user adds. Never one dealt before, even one never saved. A number dealt to a report that is never saved (closed, refreshed untouched, or lost to a crash) isn't released; one that never appears in a saved report is the host's to void. Rejects when none can be had, leaving the box blank for a retry. Without it those boxes stay empty. */
     assignNumber?(identity: Required<IFormIdentity>, page: IPagePosition): Promise<string>;
-    /** Keeps a report the viewer built and numbered for one of this report's people, as a draft to open later, and adds `link` to this report's record (`linkedReports`), since a report closed to editing can't save it. Rejects with what went wrong. Without it "Create report" is not offered. */
+    /** Keeps a report the viewer built and numbered for one of this report's people, as a draft to open later, and adds `link` to this report's record (`linkedReports`), since a report closed to editing can't save it. Rejects with what went wrong. Without it "Start a report for a person" is not offered. */
     createReport?(report: IReportData, link: IReportReference): Promise<void>;
     /** Deletes a preset the user saved. Without it a personal preset cannot be deleted. */
     deletePreset?(id: string): Promise<void>;

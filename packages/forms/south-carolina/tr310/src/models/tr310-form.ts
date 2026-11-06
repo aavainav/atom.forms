@@ -10,6 +10,7 @@ import {
     IReportPrefill,
     IReportPrefillPerson,
     IReportPrefillVehicle,
+    IReportPrefillViolation,
     IWorkflow,
     CrashForm,
     FieldDefinition,
@@ -159,7 +160,7 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
         return this.getPersonPageCollection().getPages<PersonPageModel>();
     }
 
-    /** The person, their licence, their unit's vehicle and owner when they drove it, and the collision. */
+    /** The person, their licence, their unit's vehicle and owner when they drove it, their unit's charges, and the collision. */
     public getPrefill(pageId: string): IReportPrefill | undefined {
         const page = this.getPersonPages().find(candidate => candidate.getPersonHeaderSection().getPersonId().getValue() === pageId);
 
@@ -194,6 +195,8 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
                 zipCode: text(person.getZipCode())
             },
             ...(driven ? { owner: this.getPrefillOwner(driven), vehicle: this.getPrefillVehicle(driven) } : {}),
+            // a person page is the unit's driver or a non-motorist who is the unit, so its charges are theirs; passengers are rows, never offered
+            violations: unit instanceof UnitPageModel ? this.getPrefillViolations(unit) : undefined,
             incident: {
                 city: text(collision.getCityOrTown()),
                 county: collision.getCounty().getValue(),
@@ -316,7 +319,7 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
         return this.set(this.collisionPage, collection.replace(0, page.set(page.headerSection, this.setText(header, header.version, "1"))));
     }
 
-    /** How the Create report panel names a person: their number, and their name once they have one. */
+    /** How the Report for a person panel names a person: their number, and their name once they have one. */
     private describePerson(page: PersonPageModel): string {
         const person = page.getPersonSection();
         const name = [text(person.getFirstName()), text(person.getLastName())].filter(Boolean).join(" ");
@@ -352,6 +355,16 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
             vin: text(vehicle.getIdentificationNumber()),
             year: count(vehicle.getYear())
         };
+    }
+
+    /** The unit's violation rows with anything written, in order. */
+    private getPrefillViolations(unit: UnitPageModel): Array<IReportPrefillViolation> {
+        const section = unit.getViolationsSection();
+
+        return [
+            { description: text(section.getOneCharge()), statute: text(section.getOneStatuteNumber()) },
+            { description: text(section.getTwoCharge()), statute: text(section.getTwoStatuteNumber()) }
+        ].filter(violation => violation.description || violation.statute);
     }
 
     /** Builds the common contract's unit from a unit page, taking the driver from the person page recording that unit. */

@@ -193,16 +193,18 @@ person's unit, pedestrians included, and any unit linked to no one. The person, 
 the collision header's crash report number, copied there (`numberedBy: "form"`, closed), so the host deals one number
 per report rather than one per page.
 
-## Create report — who can be cited or warned, and what the report starts with
+## Start a report for a person — who can be cited or warned, and what the report starts with
 
 `getPrefillCandidates()` offers every person page, named "Person 3: DANA WHITFIELD" (or "Person 3" before a name), by
 its lasting `personHeaderPersonId`. `getPrefill(pageId)` hands the S438 or SC 432 the person (names, address, date of
 birth, sex, state, and the licence's number, state and class), and, **for a driver only**, their linked unit's vehicle
-(make, model, plate, plate state, VIN, year) and owner; a pedestrian's unit is themselves, so they get neither. Race and
+(make, model, plate, plate state, VIN, year) and owner; a pedestrian's unit is themselves, so they get neither. Every
+person page also gets its unit's violation rows with anything written (statute and charge), since a person page is the
+unit's driver or a non-motorist who is the unit; passengers are rows and are never offered. Race and
 licence class are text boxes here, so they travel as a code (`{ value, description: "" }`) for the child form to look up.
 The incident is the collision as written: date, time, city, county, coordinates, and the location as the On Route's name
 **AT** the Base Intersection's. The sandbox names the S438 and the SC 432 warning as the forms a person on it can have a
-report started on (`childForms`), so Create report offers a choice between them.
+report started on (`childForms`), so Start a report for a person offers a choice between them.
 
 ## `getCrashData()` vs `ITR310Data`
 

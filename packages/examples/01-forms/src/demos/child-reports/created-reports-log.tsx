@@ -27,7 +27,7 @@ export default function CreatedReportsLog({ created, onClear }: ICreatedReportsL
                 </h6>
                 <FButton size="small" variant="outline-secondary" text="Clear" disabled={!created.length} onClick={onClear} />
             </div>
-            <p className="text-muted small">Save the crash, then use Create report for a person to see what the host is handed.</p>
+            <p className="text-muted small">Save the crash, then use Start a report for a person to see what the host is handed.</p>
             <div style={{ maxHeight: "calc(100vh - 9rem)", overflowY: "auto" }}>
                 {created.length === 0 && <div className="text-muted small">Nothing created yet.</div>}
                 <FListGroup>

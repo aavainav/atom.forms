@@ -35,7 +35,7 @@ const suggestions: ReadonlyArray<string> = [
     "Drag a person below onto the violator: drag start and end, then a drop",
     "Add a violation, or apply a preset: their activity and audit records",
     "Save: the data manager's write calls",
-    "Start a new form from a template: read, templates, and a modal",
+    "Start a new report from a template: read, templates, and a modal",
     "Validate: the issues shown, and a notification",
     "Toggle night mode, open the review or presets panel, add a comment",
     "Switch to another browser tab and back: the controllers' closed and opened"

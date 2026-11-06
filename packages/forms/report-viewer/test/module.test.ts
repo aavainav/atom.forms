@@ -51,7 +51,7 @@ function shown({ comments = [], mode = "editable", optionRules, recognizer, role
 }
 
 describe("the report viewer's own options", () => {
-    it("files each option under its toolbar group", () => {
+    it("files each option under its toolbar group, a report for a person right after a new report", () => {
         const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
         const registerOption = vi.spyOn(service, "registerOption");
         const services = createServices(registration => {
@@ -64,7 +64,7 @@ describe("the report viewer's own options", () => {
 
         expect(Object.fromEntries(registered.map(option => [option.id, option.group]))).toEqual({
             audit: "report",
-            "create-report": "entry",
+            "create-report": "report",
             "day-night-mode": "display",
             details: "report",
             dictation: "entry",
@@ -77,6 +77,10 @@ describe("the report viewer's own options", () => {
             validate: "checks",
             violations: "entry"
         });
+
+        // the toolbar keeps a group in the order its options were registered
+        const ids = registered.map(option => option.id);
+        expect(ids.indexOf("create-report")).toBe(ids.indexOf("new-form") + 1);
     });
 
     it("offers an author the draft's tools and a new form, leaving review until there is a comment", () => {
@@ -130,7 +134,7 @@ describe("create report", () => {
     const candidate: IPrefillCandidate = { formPageId: "page-1", pageId: "person-a", title: "Person 1: DANA WHITFIELD" };
     const keeps: Pick<IReportViewerDataManager<any>, "childForms" | "createReport"> = { childForms: [{ identity: { name: "Demo Citation", version: "1.0" } }], createReport: async () => undefined };
 
-    /** Whether "Create report" is offered over the form, to the role, by a host with what is given of a form to write on and a way to keep it. */
+    /** Whether "Start a report for a person" is offered over the form, to the role, by a host with what is given of a form to write on and a way to keep it. */
     function isOffered(form: FormModel<any>, role: ReportRole = "author", host: Partial<IReportViewerDataManager<any>> = keeps): boolean {
         const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
         const services = createServices(registration => {

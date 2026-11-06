@@ -120,7 +120,11 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
   are rewritten `mm/dd/yyyy`, coordinates rounded to the boxes' 5 decimals, ZIP codes cut to 5 digits. The owner is left
   off when it is the violator by name, since the owner boxes are for an owner who is not. The crash's date replaces the
   stamp and stays closed; one it can't read is cleared and opened (`clearDateOfViolation`), and an unreadable time is
-  cleared. The citation has no model box, so the vehicle's model is not carried.
+  cleared. The citation has no model box, so the vehicle's model is not carried. Each of the crash's charges is looked up
+  with `findViolation` in the ticket's violation list (the statute decides; offenses sharing a statute need the list's
+  exact wording) and written as the list words it, section number, description, points and court appearance locked as a
+  pick is (`lockCharges`): the first flat, the rest a page each with the crash's date and time. One the list doesn't hold
+  is left for the officer.
 - **The workflow is South Carolina's own.** `S438FormModel.workflow` is `citationWorkflow.with({ id: "sc-citation", locks })`:
   the transitions are the citation family's (one, `issue`), and only the lock differs. In SC an officer may correct an
   issued citation until the court takes it, so issuing closes just what the citation *charges* -- the violation section,

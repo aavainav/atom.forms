@@ -11,7 +11,7 @@ export const CreateReportOption = ({ title, tooltipPlacement }: IReportViewerOpt
     return (
         <FTooltip title={title} placement={tooltipPlacement}>
             <FButton id="create-report-button" variant="light" type="button" onClick={() => panel.toggle("create-report")}>
-                <FIcon icon="file-earmark-medical" />
+                <FIcon icon="person-plus" />
             </FButton>
         </FTooltip>
     );

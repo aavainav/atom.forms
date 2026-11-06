@@ -91,16 +91,6 @@ export class ReportViewerModule implements IModule {
         });
 
         options.registerOption({
-            id: "create-report",
-            title: "Create report",
-            group: "entry",
-            Component: lazy(() => import("./components/options").then(module => ({ default: module.CreateReportOption }))),
-            rules: { formTypes: ["crash"], roles: ["author"] },
-            // a form that says who another report can be written for, and a host with a form to write it on that can keep it
-            canShow: ({ dataManager, form }) => !!dataManager?.createReport && !!dataManager.childForms?.length && form.getPrefillCandidates().length > 0
-        });
-
-        options.registerOption({
             id: "presets",
             title: "Apply a preset",
             group: "entry",
@@ -122,10 +112,21 @@ export class ReportViewerModule implements IModule {
 
         options.registerOption({
             id: "new-form",
-            title: "Start a new form",
+            title: "Start a new report",
             group: "report",
             Component: lazy(() => import("./components/options").then(module => ({ default: module.NewFormOption }))),
             rules: { roles: ["author"] }
+        });
+
+        // registered right after the new report, so the two ways to start a report sit together
+        options.registerOption({
+            id: "create-report",
+            title: "Start a report for a person",
+            group: "report",
+            Component: lazy(() => import("./components/options").then(module => ({ default: module.CreateReportOption }))),
+            rules: { formTypes: ["crash"], roles: ["author"] },
+            // a form that says who another report can be written for, and a host with a form to write it on that can keep it
+            canShow: ({ dataManager, form }) => !!dataManager?.createReport && !!dataManager.childForms?.length && form.getPrefillCandidates().length > 0
         });
 
         options.registerOption({

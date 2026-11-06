@@ -55,9 +55,14 @@ const data: ITR310Data = {
             vehicleModel: { value: "CAM", description: "CAMRY" },
             vehiclePlateNumber: "ABC123",
             vehicleState: southCarolina,
-            vehicleYear: 2019
+            vehicleYear: 2019,
+            violationOneCharge: "FOLLOWING TOO CLOSELY",
+            violationOneStatuteNumber: "56-5-1930",
+            violationTwoCharge: "DUI",
+            violationTwoStatuteNumber: "56-5-2930(A)"
         },
-        { unitHeaderUnitId: "unit-2" }
+        // the second row only, so an empty first row is shown left out
+        { unitHeaderUnitId: "unit-2", violationTwoCharge: "PEDESTRIAN IN ROADWAY", violationTwoStatuteNumber: "56-5-3150" }
     ]
 };
 
@@ -118,6 +123,25 @@ describe("TR310FormModel's citation prefill", () => {
         expect(prefill?.person.firstName).toBe("RILEY");
         expect(prefill?.vehicle).toBeUndefined();
         expect(prefill?.owner).toBeUndefined();
+    });
+
+    it("carries the charges on a driver's unit, in the rows' order", async () => {
+        expect((await savedReport()).getPrefill("person-a")?.violations).toEqual([
+            { description: "FOLLOWING TOO CLOSELY", statute: "56-5-1930" },
+            { description: "DUI", statute: "56-5-2930(A)" }
+        ]);
+    });
+
+    /** A non-motorist's unit is themselves, so its charges are theirs; an empty row is left out. */
+    it("carries the charges on a non-motorist's own unit, leaving out an empty row", async () => {
+        expect((await savedReport()).getPrefill("person-b")?.violations).toEqual([{ description: "PEDESTRIAN IN ROADWAY", statute: "56-5-3150" }]);
+    });
+
+    it("carries no charges for a person whose unit has none written", async () => {
+        const form = await new TR310FormModel({ id: "crash-1", revision: 1 }).initialize();
+        const personId = form.getPersonPages()[0].getPersonHeaderSection().getPersonId().getValue();
+
+        expect(form.getPrefill(personId)?.violations).toEqual([]);
     });
 
     it("carries the collision as the report wrote it, the road at its base intersection", async () => {

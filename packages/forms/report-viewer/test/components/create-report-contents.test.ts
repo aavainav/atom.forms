@@ -80,7 +80,7 @@ function mount({ childForms = [citation], form = crash(), host, showing }: IMoun
         .find(candidate => candidate.querySelector(".f-list-group-detail__label")?.textContent === label)
         ?.querySelector(".f-list-group-detail__value")?.textContent ?? undefined;
     const create = () => container.querySelector<HTMLButtonElement>("#create-report-confirm-button")!;
-    /** Clicks Create report and confirms in the modal it asks with. */
+    /** Clicks Create and confirms in the modal it asks with. */
     const createAndConfirm = async (): Promise<void> => {
         act(() => create().click());
         await act(async () => showConfirmModal.mock.calls[0][0].onConfirm());
@@ -156,7 +156,7 @@ describe("CreateReportContents", () => {
 
         act(() => create().click());
 
-        expect(showConfirmModal.mock.calls[0][0]).toMatchObject({ confirmText: "Create report", message: "Create a Numbered Citation for DANA WHITFIELD?", title: "Create report" });
+        expect(showConfirmModal.mock.calls[0][0]).toMatchObject({ confirmText: "Create", message: "Create a Numbered Citation for DANA WHITFIELD?", title: "Report for a person" });
         expect(dataManager.createReport).not.toHaveBeenCalled();
     });
 

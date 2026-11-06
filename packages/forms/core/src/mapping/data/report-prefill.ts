@@ -13,7 +13,7 @@ export interface IReportReference {
     readonly reportNumber?: string;
 }
 
-/** A person another report can be written for, as the "Create report" panel lists them. */
+/** A person another report can be written for, as the "Report for a person" panel lists them. */
 export interface IPrefillCandidate {
     /** The page's id in the form as it stands, as the navigation names it; unlike `pageId`, it changes when the report is opened again. */
     readonly formPageId: string;

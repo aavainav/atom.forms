@@ -9,7 +9,7 @@ import { createExampleDataManager } from "../../example-data";
 
 const identity = { name: "Demo Crash Report", version: "2026-10" };
 
-/** Demonstrates Create report: save the crash, create a citation for one of its people, and see what the host is handed. */
+/** Demonstrates Start a report for a person: save the crash, create a citation for one of its people, and see what the host is handed. */
 export default function ChildReportsDemoPage(): React.JSX.Element {
     const [searchParams, setSearchParams] = useSearchParams();
     const [created, setCreated] = useState<ReadonlyArray<ICreatedReport>>([]);

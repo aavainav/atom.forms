@@ -1,7 +1,7 @@
-import { citationWorkflow, formatMilitaryTime, formatUsDate, militaryTimePattern, parseFormDate, IForm, IFormVariant, IOptionValue, IReportPrefill, IReportPrefillPerson, IWorkflow, CitationForm, FieldDefinition, FindOption, PageCollection, PageDefinition, PageModel, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
+import { citationWorkflow, formatMilitaryTime, formatUsDate, militaryTimePattern, parseFormDate, IForm, IFormVariant, IOptionValue, IReportPrefill, IReportPrefillPerson, IReportPrefillViolation, IWorkflow, BooleanFieldModel, CitationForm, FieldDefinition, FieldModel, FindOption, FindViolation, NumberFieldModel, PageCollection, PageDefinition, PageModel, SectionDefinition, SectionModel, StringFieldModel, TValueType } from "@forms/core";
 import { ValueListId } from "@forms/value-lists";
 import { CATALOG_IDENTITY } from "../module";
-import { IS438Data, S438CitationType, S438Mapper } from "../mapping";
+import { IS438Data, IS438TrialViolationData, IS438ViolationData, S438CitationType, S438Mapper } from "../mapping";
 import { S438ValueListId } from "../value-lists";
 import { S438ViolationListId } from "../violations";
 import { S438FormSchema } from "./s438-form-schema";
@@ -22,9 +22,20 @@ export interface IS438FormModel extends IS438Form {
     readonly noticePage: PageDefinition<NoticePageModel>;
 }
 
+/** The boxes a charge picked from the list fills, which the front and trial copies' violation sections both carry. */
+interface IS438ChargeFields {
+    readonly courtAppearanceRequiredNo: FieldDefinition<BooleanFieldModel>;
+    readonly courtAppearanceRequiredYes: FieldDefinition<BooleanFieldModel>;
+    readonly description: FieldDefinition<StringFieldModel>;
+    readonly scPoints: FieldDefinition<NumberFieldModel>;
+    readonly sectionNumber: FieldDefinition<StringFieldModel>;
+}
+
 /** What a crash's person gives a ticket, read into the ticket's own terms, before it is written onto the copy the citation is on. */
 interface IS438PrefillValues {
     readonly address?: string;
+    /** The crash's charges the ticket's list holds, as the list words them, in order. */
+    readonly charges: ReadonlyArray<IReportPrefillViolation>;
     readonly city?: string;
     readonly county?: IOptionValue;
     /** Undefined when the crash's can't be read, which leaves the stamp to be cleared. */
@@ -92,12 +103,14 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
         return (await form.applyVariant(form.getDefaultVariant()!.id)).addRuleCollection(this.schema.ruleCollection);
     }
 
-    /** Returns the citation started from what a crash handed it, on the copy it is on: the person as the violator, their licence, vehicle and owner, and the crash's place, date and time as the first charge's. A coded answer is looked up in the ticket's own lists and left blank when they don't hold it. */
-    public async applyPrefill(prefill: IReportPrefill, findOption: FindOption): Promise<this> {
+    /** Returns the citation started from what a crash handed it, on the copy it is on: the person as the violator, their licence, vehicle and owner, each charge the ticket's list holds, a page each and locked, and the crash's place, date and time. A coded answer or charge the ticket's lists don't hold is left blank. */
+    public async applyPrefill(prefill: IReportPrefill, findOption: FindOption, findViolation: FindViolation): Promise<this> {
         const { incident, owner, person, vehicle } = prefill;
         const date = this.readDate(incident.date);
         const values: IS438PrefillValues = {
             address: person.address,
+            // a charge the ticket's list doesn't hold, or can't tell, is left for the officer to pick
+            charges: await this.findCharges(findViolation, prefill.violations),
             city: person.city,
             county: await this.findCode(findOption, S438ValueListId.county, incident.county),
             date,
@@ -128,7 +141,8 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
 
         const data = this.getCitationType() === "trial" ? this.toTrialData(values) : this.toCourtData(values);
         // the link back travels in the data, as a saved citation's does
-        const populated = await this.populate({ data: { ...data, name: this.name, source: prefill.source, status: this.status, type: this.type, version: this.version } });
+        const populated = (await this.populate({ data: { ...data, name: this.name, source: prefill.source, status: this.status, type: this.type, version: this.version } }))
+            .lockCharges(values.charges.length);
 
         // the crash's date stays closed, as the stamp was; one the ticket can't read is cleared and opened for the officer
         return date ? populated : populated.clearDateOfViolation();
@@ -235,6 +249,12 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
             : this.setFirstPageValue(this.frontPage, this.schema.violationSection, this.schema.violationFields.violationDateOfViolation, "", true);
     }
 
+    /** Looks each of the crash's charges up in the ticket's violation list, in order; one the list doesn't hold, or can't tell, is left for the officer to pick. */
+    private async findCharges(findViolation: FindViolation, violations: ReadonlyArray<IReportPrefillViolation> = []): Promise<Array<IReportPrefillViolation>> {
+        const found = await Promise.all(violations.map(violation => findViolation(this.violationListId, violation)));
+        return found.filter((violation): violation is IReportPrefillViolation => violation !== undefined);
+    }
+
     /** Finds a coded answer in one of the ticket's lists; nothing for one not given or not held. */
     private async findCode(findOption: FindOption, listId: string, option?: IOptionValue): Promise<IOptionValue | undefined> {
         return option && (option.value || option.description) ? findOption(listId, option) : undefined;
@@ -244,6 +264,19 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
     private isSamePerson(one: IReportPrefillPerson, other: IReportPrefillPerson): boolean {
         const name = (person: IReportPrefillPerson): string => [person.firstName, person.lastName].map(part => part?.trim().toLowerCase() ?? "").join(" ");
         return name(one) === name(other);
+    }
+
+    /** Returns the charge with the boxes the list fills locked: section number, description, points and court appearance. */
+    private lockCharge<TSection extends SectionModel & IS438ChargeFields>(section: TSection): TSection {
+        return [section.sectionNumber, section.description, section.scPoints, section.courtAppearanceRequiredYes, section.courtAppearanceRequiredNo]
+            .reduce<TSection>((locked, definition) => locked.set(definition, locked.get<FieldModel<TValueType>>(definition).setIsEnabled(false)), section);
+    }
+
+    /** Returns the form with its first `count` charges locked on whichever copy it is on, as a charge picked from the list is. */
+    private lockCharges(count: number): this {
+        return this.getCitationType() === "trial"
+            ? this.mapPages<TrialPageModel>(this.trialPage, (page, index) => index < count ? page.set(page.violationSection, this.lockCharge(page.getViolationSection())) : page)
+            : this.mapPages<FrontPageModel>(this.frontPage, (page, index) => index < count ? page.set(page.violationSection, this.lockCharge(page.getViolationSection())) : page);
     }
 
     /** A coordinate as the ticket's boxes hold it, two degrees and exactly five decimals; nothing for one it can't read. */
@@ -285,11 +318,27 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
         return this.set(pageDefinition, collection.replace(0, page.set(sectionDefinition, section.set(definition, field))));
     }
 
-    /** The prefill as a court citation's data, on the front page's fields. */
+    /** A charge as a court citation writes it, with the crash's date and time, which each charge carries; only the date and time for none. */
+    private toCourtCharge(values: IS438PrefillValues, charge?: IReportPrefillViolation): IS438ViolationData {
+        return {
+            violationCourtAppearanceRequiredNo: charge && charge.requiresCourtAppearance === false,
+            violationCourtAppearanceRequiredYes: charge && charge.requiresCourtAppearance === true,
+            violationDateOfViolation: values.date,
+            violationDescription: charge?.description,
+            violationScPoints: charge && (charge.points ?? null),
+            violationSectionNumber: charge?.statute,
+            violationTimeOfViolation: values.time
+        };
+    }
+
+    /** The prefill as a court citation's data, on the front page's fields: the first charge flat, the rest a front page each. */
     private toCourtData(values: IS438PrefillValues): IS438Data {
         const { owner } = values;
+        const [first, ...rest] = values.charges;
 
         return {
+            ...this.toCourtCharge(values, first),
+            additionalViolations: rest.map(charge => this.toCourtCharge(values, charge)),
             ownerCity: owner?.city,
             ownerFirstName: owner?.firstName,
             ownerLastName: owner?.lastName,
@@ -301,13 +350,11 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
             vehicleLicenseState: values.plateState,
             vehicleMake: values.make,
             vehicleYear: values.year,
-            violationDateOfViolation: values.date,
             violationLocation: values.location,
             violationLocationCity: values.locationCity,
             violationLocationCounty: values.county,
             violationLocationLatitude: values.latitude,
             violationLocationLongitude: values.longitude,
-            violationTimeOfViolation: values.time,
             violatorCity: values.city,
             violatorDateOfBirth: values.dateOfBirth,
             violatorDriverLicenseClass: values.licenseClass,
@@ -324,11 +371,27 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
         };
     }
 
-    /** The prefill as a trial citation's data, on the trial page's own fields. */
+    /** A charge as a trial citation writes it, as `toCourtCharge` does for a court one. */
+    private toTrialCharge(values: IS438PrefillValues, charge?: IReportPrefillViolation): IS438TrialViolationData {
+        return {
+            trialViolationCourtAppearanceRequiredNo: charge && charge.requiresCourtAppearance === false,
+            trialViolationCourtAppearanceRequiredYes: charge && charge.requiresCourtAppearance === true,
+            trialViolationDateOfViolation: values.date,
+            trialViolationDescription: charge?.description,
+            trialViolationScPoints: charge && (charge.points ?? null),
+            trialViolationSectionNumber: charge?.statute,
+            trialViolationTimeOfViolation: values.time
+        };
+    }
+
+    /** The prefill as a trial citation's data, on the trial page's own fields: the first charge flat, the rest a trial page each. */
     private toTrialData(values: IS438PrefillValues): IS438Data {
         const { owner } = values;
+        const [first, ...rest] = values.charges;
 
         return {
+            ...this.toTrialCharge(values, first),
+            additionalTrialViolations: rest.map(charge => this.toTrialCharge(values, charge)),
             trialOwnerCity: owner?.city,
             trialOwnerFirstName: owner?.firstName,
             trialOwnerLastName: owner?.lastName,
@@ -340,13 +403,11 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
             trialVehicleLicenseState: values.plateState,
             trialVehicleMake: values.make,
             trialVehicleYear: values.year,
-            trialViolationDateOfViolation: values.date,
             trialViolationLocation: values.location,
             trialViolationLocationCity: values.locationCity,
             trialViolationLocationCounty: values.county,
             trialViolationLocationLatitude: values.latitude,
             trialViolationLocationLongitude: values.longitude,
-            trialViolationTimeOfViolation: values.time,
             trialViolatorCity: values.city,
             trialViolatorDateOfBirth: values.dateOfBirth,
             trialViolatorDriverLicenseClass: values.licenseClass,
