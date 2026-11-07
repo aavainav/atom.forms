@@ -71,7 +71,7 @@ audit **uses it only for that form**: a form that arrives some other way, or a s
 gets a plain `form-opened`. Because the record is raised as the form opens, it is raised once for each opening -- no
 matter how many times React sets an effect up.
 
-Two paths open a form in the report viewer, and both set the arrival first: `ReportViewerForm` on mount, and
+Two paths open a form in the report viewer, and both set the arrival first: `ReportViewerWorkbench` on mount, and
 `NewFormOption`, through `IReportViewerService.openForm`, which swaps a new form into the same manager (`form-closed` for the old one, then `form-started` with
 `reason: "new"`). A page restored from the browser's cache reads nothing, so it is `form-restored`, not a load. A
 failed load has no form, so it records nothing.

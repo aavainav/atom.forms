@@ -89,7 +89,7 @@ warning, and it doesn't apply to the buttons the select and external field are).
 
 ## Controllers — where mutable state lives
 
-`ControllerManager` is created by the React layer (`ReportViewerForm`), one per form. It caches controllers by key
+`ControllerManager` is created by the React layer (`ReportViewerWorkbench`), one per form. It caches controllers by key
 and re-broadcasts each one's `onChanged` through `onControllerChanged` -- and then announces every created controller
 that **depends** on it, each once (a controller reached two ways, or a cycle, is announced once). It also holds **who is using the report** as
 `user` (an `IActor`, set with `setUser`), which the controllers that attribute what happens -- `@forms/audit` and
@@ -193,14 +193,14 @@ Nothing in core reads an activity. `@forms/audit` records each one as it comes, 
     for its value once more before it unmounts it.
   - **Always compute from the argument** the update callback hands you, never from a section/page captured during
     render — a captured one may already be stale.
-  - `addPage`/`removePage` (removal goes through the `ConfirmPageDelete` policy set by `ReportViewerForm`, which is
+  - `addPage`/`removePage` (removal goes through the `ConfirmPageDelete` policy set by `ReportViewerWorkbench`, which is
     handed the pages going with it). A page in a paired link brings its partner: adding either creates both, the
     pointing page given the other's id, and removing either removes both -- one update, and one `page-added` or
     `page-removed`, for each page.
     `addPage` copies the page definition's **shared** sections from the first page onto the new one, field by
     field — not by carrying the section across, since every field's uuid is the DOM id of the input rendered for
     it and pages print together.
-- **`DragAndDropController`** relays `onDragStart`/`onDragEnd` between `FDraggableItem` and `FDropzone`, and holds the host's `ConfirmDropReplace` policy (`setConfirmReplace`), asked by `confirmReplace` before a drop replaces a record; with none set, a drop replaces without asking. `ReportViewerForm` sets it to a confirm modal, as it does `setConfirmDeletePage`.
+- **`DragAndDropController`** relays `onDragStart`/`onDragEnd` between `FDraggableItem` and `FDropzone`, and holds the host's `ConfirmDropReplace` policy (`setConfirmReplace`), asked by `confirmReplace` before a drop replaces a record; with none set, a drop replaces without asking. `ReportViewerWorkbench` sets it to a confirm modal, as it does `setConfirmDeletePage`.
 - **`ExternalEditorController`** holds the host's `OpenExternalEditor` and the editors behind it (`IExternalEditorInfo`: `kind`, `title`, `vendor`), set with `setOpener`. `canEdit(kind, vendor?)` says whether one can open -- for existing content only the vendor that made it, since a vendor's `source` reopens nowhere else -- and `edit(request)` asks the host, answering `undefined` when nothing can open or the user backed out. Core never sees what is behind the opener; the report viewer installs one. A section writes what comes back with `setValue(field, content, { kind: "external-edited", vendor })` -- `setValue` takes an optional `reason`, as `update` does.
 - **`LayoutController`** holds the layout (`FormLayout`: `"paper"` or `"wizard"`, which the report viewer sets and keeps
   paper for review) and, for the wizard, the step showing and the entry open. `getSteps()` follows the tabs' order

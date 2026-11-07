@@ -2,7 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useService } from "@common/react";
 import { ControllerManager, FAsyncLoader, FormMode, FormStatus, IControllerManager, getStatusWatermark } from "@forms/core";
-import { IInitialForm, IReportViewerService, ReportViewerForm } from "@forms/report-viewer";
+import { IInitialForm, IReportViewerService, ReportViewerWorkbench } from "@forms/report-viewer";
 
 import { createExampleDataManager } from "../../example-data";
 
@@ -60,7 +60,7 @@ function FormModeDemoForm({ controllers, initialForm, mode, status }: IFormModeD
     // memoized so the status is stamped once, not on every render
     const form = useMemo(() => ({ ...initialForm, form: initialForm.form.setStatus(status) }), [initialForm, status]);
 
-    return <ReportViewerForm controllers={controllers} initialForm={form} mode={mode} role="author" showOptions />;
+    return <ReportViewerWorkbench controllers={controllers} initialForm={form} mode={mode} role="author" showOptions />;
 }
 
 /** Demonstrates how a form's mode changes what's on screen: the watermark each status stamps, fields disabling, and empty selects losing their placeholder -- everything a printed copy would show too. */

@@ -40,7 +40,7 @@ import { IPanelController } from "../controllers";
 import { useAuditWriter, useSessionSnapshots } from "../hooks";
 import { IDictationService, IExternalEditorService, IInitialForm, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../services";
 
-/** What a host can reach through a ref on `ReportViewer`/`ReportViewerForm`; every member but `discardChanges` and `save` is a pure read. */
+/** What a host can reach through a ref on `ReportViewer`/`ReportViewerWorkbench`; every member but `discardChanges` and `save` is a pure read. */
 export interface IReportViewerComponent {
     /** Gets whether the form can currently be saved, which it can once it carries a mapper and the data manager can write. */
     canSave(): boolean;
@@ -61,7 +61,7 @@ export interface IReportViewerComponent {
     readonly onPreferencesChanged: IEvent<IUserPreferences>;
 }
 
-interface IReportViewerFormProps {
+interface IReportViewerWorkbenchProps {
     /** The controllers to use for the form; when omitted a set is created and owned here. Supply this when something rendered outside the form, such as a panel of draggable items, needs the same controllers. */
     readonly controllers?: IControllerManager;
     /** Where the form's data goes when it is saved. Without one the save option is not offered. */
@@ -85,7 +85,7 @@ interface IReportViewerFormProps {
 }
 
 /** Renders a loaded form with the controllers provided above it. */
-const ReportViewerContents = forwardRef<IReportViewerComponent, Omit<IReportViewerFormProps, "controllers">>(function ReportViewerContents({ initialForm, dataManager, layout, mode, optionRules, role, showOptions, showStatusBar, user }, ref) {
+const ReportViewerContents = forwardRef<IReportViewerComponent, Omit<IReportViewerWorkbenchProps, "controllers">>(function ReportViewerContents({ initialForm, dataManager, layout, mode, optionRules, role, showOptions, showStatusBar, user }, ref) {
     const formControllers = useControllerManager();
 
     const dictationService = useService<IDictationService>(IDictationService);
@@ -114,7 +114,7 @@ const ReportViewerContents = forwardRef<IReportViewerComponent, Omit<IReportView
     const isReviewOffered = useControllers<boolean>(reportViewerService.getOptionDependencies(),
         current => reportViewerService.isOptionShown("review", reportViewerService.getOptionContext(current, dataManager), optionRules));
 
-    const preferencesChanged = useMemo(() => new EventEmitter<IUserPreferences>("report-viewer-form:preferences-changed"), []);
+    const preferencesChanged = useMemo(() => new EventEmitter<IUserPreferences>("report-viewer-workbench:preferences-changed"), []);
 
     // the host's history goes in before paint and before any writer subscribes, once per form
     useLayoutEffect(() => {
@@ -353,7 +353,7 @@ const ReportViewerContents = forwardRef<IReportViewerComponent, Omit<IReportView
 });
 
 /** Renders a loaded form, owning the controllers that drive it unless the host shares its own, and provides them to everything below. */
-export const ReportViewerForm = forwardRef<IReportViewerComponent, IReportViewerFormProps>(function ReportViewerForm({ controllers, initialForm, ...props }, ref) {
+export const ReportViewerWorkbench = forwardRef<IReportViewerComponent, IReportViewerWorkbenchProps>(function ReportViewerWorkbench({ controllers, initialForm, ...props }, ref) {
     // a new set for each form, unless the host shares its own
     const ownedControllers = useMemo(() => controllers ? undefined : new ControllerManager(), [controllers, initialForm]);
 

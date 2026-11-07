@@ -8,13 +8,13 @@ import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportViewer } from "../../src/components/report-viewer";
-import { IReportViewerComponent } from "../../src/components/report-viewer-form";
+import { IReportViewerComponent } from "../../src/components/report-viewer-workbench";
 import { IInitialForm, IReportViewerDataManager, IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
 
-/** What the test reads off the props the form is handed. */
-interface IFormProps {
+/** What the test reads off the props the workbench is handed. */
+interface IWorkbenchProps {
     readonly ref?: Ref<IReportViewerComponent>;
 }
 
@@ -25,9 +25,9 @@ interface IMountOptions {
     readonly template?: string;
 }
 
-// the form it renders once loaded is the report viewer form's own business, and is tested there; only what it's handed is read here
-const { reportViewerForm } = vi.hoisted(() => ({ reportViewerForm: vi.fn((_props: IFormProps) => null) }));
-vi.mock("../../src/components/report-viewer-form", () => ({ ReportViewerForm: reportViewerForm }));
+// what the workbench does once loaded is its own business, and is tested there; only what it's handed is read here
+const { reportViewerWorkbench } = vi.hoisted(() => ({ reportViewerWorkbench: vi.fn((_props: IWorkbenchProps) => null) }));
+vi.mock("../../src/components/report-viewer-workbench", () => ({ ReportViewerWorkbench: reportViewerWorkbench }));
 
 const identity = { name: "Fake Form", version: "1.0" };
 const dataManager: IReportViewerDataManager = { read: async () => undefined };
@@ -64,7 +64,7 @@ describe("ReportViewer", () => {
 
         await mount({ ref });
 
-        expect(reportViewerForm.mock.lastCall![0].ref).toBe(ref);
+        expect(reportViewerWorkbench.mock.lastCall![0].ref).toBe(ref);
     });
 
     describe("a report that can't be opened", () => {

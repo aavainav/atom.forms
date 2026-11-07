@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { useService } from "@common/react";
 import { IDragAndDropController, ControllerManager, ControllerManagerContext, FApplyButton, FAsyncLoader, FDraggableItem, IDraggableItem, IImportablePerson, IImportableVehicle, IImportableViolation } from "@forms/core";
-import { IInitialForm, IReportViewerService, ReportViewerForm } from "@forms/report-viewer";
+import { IInitialForm, IReportViewerService, ReportViewerWorkbench } from "@forms/report-viewer";
 
 import { dropzoneDemoItems } from "./dropzone-demo-data";
 import { createExampleDataManager } from "../../example-data";
@@ -52,7 +52,7 @@ export default function DropzoneDemoPage(): React.JSX.Element {
                 <div className="flex-grow-1">
                     <FAsyncLoader<IInitialForm> op={() => reportViewerService.loadForm(catalogIdentity, dataManager)}>
                         {(initialForm) => (
-                            <ReportViewerForm
+                            <ReportViewerWorkbench
                                 controllers={controllers}
                                 initialForm={initialForm}
                                 dataManager={dataManager}

@@ -2,7 +2,7 @@ import React from "react";
 import { useService } from "@common/react";
 import { IActor, IFormIdentity, IReportData, FAsyncLoader, FBanner, FButton, FLoadingIndicator, FormLayout, FormMode, ReportRole } from "@forms/core";
 
-import { IReportViewerComponent, ReportViewerForm } from "./report-viewer-form";
+import { IReportViewerComponent, ReportViewerWorkbench } from "./report-viewer-workbench";
 import { IInitialForm, IReportViewerDataManager, IReportViewerService, ReportViewerOptionRuleOverrides } from "../services";
 
 import "@forms/core/theme/_main.scss";
@@ -57,7 +57,7 @@ export function ReportViewer<TData extends object = IReportData>({ dataManager, 
                     </FBanner>
                 )}>
                 {initialForm => (
-                    <ReportViewerForm
+                    <ReportViewerWorkbench
                         ref={ref}
                         initialForm={initialForm}
                         dataManager={dataManager}

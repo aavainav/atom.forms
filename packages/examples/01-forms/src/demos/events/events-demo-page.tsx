@@ -15,7 +15,7 @@ import {
     IThemeService,
     IValidationService,
     IActor,
-    ReportViewerForm
+    ReportViewerWorkbench
 } from "@forms/report-viewer";
 
 import EventLog, { EventSource, ILoggedEvent } from "./event-log";
@@ -135,7 +135,7 @@ export default function EventsDemoPage(): React.JSX.Element {
             <div className="flex-grow-1" style={{ minWidth: 0 }}>
                 <FAsyncLoader<IInitialForm> op={() => reportViewerService.loadForm(identity, dataManager)}>
                     {(initialForm) => (
-                        <ReportViewerForm
+                        <ReportViewerWorkbench
                             ref={setComponent}
                             controllers={controllers}
                             initialForm={initialForm}

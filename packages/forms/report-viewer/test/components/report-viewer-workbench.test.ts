@@ -10,7 +10,7 @@ import { IViolationSelectorService, ViolationSelectorService, ViolationService }
 import { ValueListService } from "@forms/value-lists";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
-import { IReportViewerComponent, ReportViewerForm } from "../../src/components/report-viewer-form";
+import { IReportViewerComponent, ReportViewerWorkbench } from "../../src/components/report-viewer-workbench";
 import { IPanelController } from "../../src/controllers/panel-controller";
 import { ReportViewerModule } from "../../src/module";
 import { ExternalEditorService, IExternalEditor, IExternalEditorService } from "../../src/services/external-editor";
@@ -137,7 +137,7 @@ function mount(options: IMountOptions = {}) {
     });
 
     const viewer = (form: IInitialForm) => {
-        const tree = createElement(ServicesContext.Provider, { value: services }, createElement(ReportViewerForm, {
+        const tree = createElement(ServicesContext.Provider, { value: services }, createElement(ReportViewerWorkbench, {
             ref,
             controllers,
             dataManager: options.dataManager && dataManagerWith(options.dataManager),
@@ -174,7 +174,7 @@ function ask(question: () => Promise<boolean>): Promise<boolean> {
     return answer!;
 }
 
-describe("ReportViewerForm", () => {
+describe("ReportViewerWorkbench", () => {
     it("renders the form it was given", () => {
         expect(mount().container.querySelector("#fake-form")).not.toBeNull();
     });

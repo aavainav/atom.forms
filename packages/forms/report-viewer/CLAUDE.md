@@ -36,13 +36,13 @@ Five props, nothing else:
 | `template` | Optional. The id of one of the host's templates: the report starts **new** from it in place of opening one, so `read` is called with `"new"` and the id, and the audit says `form-started` with the template rather than `form-loaded`. It is how a host's own launcher starts a report from a template. |
 
 There is deliberately **no `controllers` prop**. A host needing shared controllers or a mutation of the loaded model
-takes the advanced path instead: `IReportViewerService.loadForm(identity, dataManager)` then `<ReportViewerForm />`,
+takes the advanced path instead: `IReportViewerService.loadForm(identity, dataManager)` then `<ReportViewerWorkbench />`,
 which is exactly what `ReportViewer` itself does. The sandbox's dropzone and events demos sit on that path.
 
 **The viewer fills the room the host gives it.** Placed in a flex column with a set height -- the sandbox's
 `AppLayout` is `d-flex flex-column min-vh-100`, and a host with a header of its own does the same around both -- it
 takes what is left: the toolbar at its top, the status bar at its bottom and the form the rest, so a short form does not
-scroll. Anywhere else it takes only the height it needs. It is `ReportViewerForm`'s own `f-report-viewer` wrapper that
+scroll. Anywhere else it takes only the height it needs. It is `ReportViewerWorkbench`'s own `f-report-viewer` wrapper that
 fills (`ReportViewer`'s `#report-viewer` grows to pass the room through), so the advanced path fills the same way.
 
 `ReportViewer` keys its inner `FAsyncLoader` on `` `${identity.name}@${identity.version}` ``. That key is
@@ -61,14 +61,14 @@ reloads.
 | --- | --- |
 | [src/module.ts](src/module.ts) | `ReportViewerModule`. Registers the services, then the built-in options in `configure` (see *The options bar*). |
 | [src/services/report-viewer.ts](src/services/report-viewer.ts) | The heart: `IReportViewerDataManager`/`IReadDataResult`, `IInitialForm`, `IReportViewerService`, `IReportViewerOption(Props)`, `IReportViewerPanelProps`, and **the built-in option table**. |
-| [src/services/external-editor.ts](src/services/external-editor.ts) + [components/external-editor/](src/components/external-editor/) | `IExternalEditorService`: the host's third-party editors (`IExternalEditor`, `registerEditor`) and `open`, which `ReportViewerForm` installs as core's `OpenExternalEditor`. `EditorPicker` is the body of the "Draw with" modal and `ExternalEditorSurface` the element a vendor mounts into. See *External editors* below. |
+| [src/services/external-editor.ts](src/services/external-editor.ts) + [components/external-editor/](src/components/external-editor/) | `IExternalEditorService`: the host's third-party editors (`IExternalEditor`, `registerEditor`) and `open`, which `ReportViewerWorkbench` installs as core's `OpenExternalEditor`. `EditorPicker` is the body of the "Draw with" modal and `ExternalEditorSurface` the element a vendor mounts into. See *External editors* below. |
 | [src/services/modal.ts](src/services/modal.ts) | `IModalService`: `showModal`, `showConfirmModal`, `showSaveChangesModal`. Max 3 concurrent. Re-exports core's modal types, `IModalOptions` included. |
 | [src/services/notification.ts](src/services/notification.ts) | `INotificationService.showNotification` and `clearNotifications` — events only; the UI listens. A notification may name a `duration` (ms; `0` keeps it up until closed), otherwise its type's default applies. |
 | [src/services/theme.ts](src/services/theme.ts) | `IThemeService`: `theme`, `setTheme`, `toggleTheme`, `onThemeChanged`. Holds the current theme rather than only raising an event, since the option button renders a different icon per theme. |
 | [src/services/review.ts](src/services/review.ts) | `IReviewService.togglePanel` — event only, same shape as validation; `PanelManager` listens. |
 | [src/services/validation.ts](src/services/validation.ts) | `IValidationService`: `showIssues` (event only, same shape as notification; `PanelManager` listens) and `validate(controllers)`, which runs the rules, shows what they found, marks the failing fields on the form and answers with the `RuleIssueCollection`. The Validate button and the workflow option both go through it. |
 | [src/components/report-viewer.tsx](src/components/report-viewer.tsx) | `ReportViewer` and `IReportViewerSettings`. Also the one `import "@forms/core/theme/_main.scss"` in the graph. |
-| [src/components/report-viewer-form.tsx](src/components/report-viewer-form.tsx) | Owns the `ControllerManager`, wires `useFormController`, applies the form's mode, sets the delete-page confirmation, builds the `onError` the plugin components report through, calls `useAuditRecorder`, and renders `WorkflowActions` above the form, all inside the `f-report-viewer` column that fills the room the host gives it. |
+| [src/components/report-viewer-workbench.tsx](src/components/report-viewer-workbench.tsx) | Owns the `ControllerManager`, wires `useFormController`, applies the form's mode, sets the delete-page confirmation, builds the `onError` the plugin components report through, calls `useAuditRecorder`, and renders `WorkflowActions` above the form, all inside the `f-report-viewer` column that fills the room the host gives it. |
 | [src/components/report-viewer-options.tsx](src/components/report-viewer-options.tsx) + [options/](src/components/options/) | The floating bottom-left column: it renders whatever `getOptions` answers with, stacked vertically, under a suspense boundary, and draws again only when the options showing change, selecting them with `useControllers` over `getOptionDependencies()` -- the form, and whatever each option's `dependencies` names (a `canShow` can turn on more than the form). `options/` holds this package's own. |
 | [src/components/workflow/workflow-actions.tsx](src/components/workflow/workflow-actions.tsx) | `WorkflowActions` — **not** an options-bar entry; see *Workflow* below. |
 | [src/components/options/report-data-option.tsx](src/components/options/report-data-option.tsx) + [report-data-dialog.tsx](src/components/options/report-data-dialog.tsx) | The `#report-data-button`, and the modal showing the bundle on tabs -- Report data, Audit history, Comments, Workflow (the record's `workflow` stamp, only when the form has one), and All data (the whole bundle, as `writeBundle` receives it) -- as formatted JSON, with a Copy action that copies the tab showing. Opening the dialog, moving to a tab and copying one are each recorded by the audit (`report-data-viewed`, `report-data-copied`), naming the tab and never its contents; a copy the browser refuses is not. The dialog is the **body** only — the chrome belongs to `IModalService`. |
@@ -132,7 +132,7 @@ type WriteError =                                       // each carries the mess
   is reported through the viewer's notifications, and the handle's `onPreferencesChanged` still raises each change.
 - **Numbers the host deals come through `assignNumber`, never through `read`.** A box marked `numberedBy: "host"` (a
   charge's ticket number) is numbered for a **new** report by `loadForm`, after populating, and for each page the user
-  adds, by the form controller, through the policy `ReportViewerForm` installs. A number the host can't give leaves its
+  adds, by the form controller, through the policy `ReportViewerWorkbench` installs. A number the host can't give leaves its
   box blank: the report still opens, and the page is still added, with the officer told "A number could not be assigned
   to the new page." A number dealt to a report that is never saved -- closed, refreshed untouched, lost to a crash -- is
   not released; one that never shows up in a saved report is the host's to void. A preset adding pages has them numbered the same way, once it is applied. While any such box is
@@ -240,7 +240,7 @@ type WriteError =                                       // each carries the mess
    report is numbered unless that snapshot may be resumed, in which case its numbers wait for the answer (see *Session
    snapshots*).
 5. → `IInitialForm { audit?, catalogItem, comments?, form, reason, snapshot?, template?, variant?, Component }`: the audit
-   history and the comments the read returned ride along, and `ReportViewerForm` loads them onto the controllers.
+   history and the comments the read returned ride along, and `ReportViewerWorkbench` loads them onto the controllers.
    `getArrival(initialForm)` turns it into the `FormArrival` the audit reports: **loaded** for a report saved before (it
    has a revision), with the counts of what came with the record, or **started** for one never saved -- naming the
    reason, and the template and the variant when there was one, and only then. A new form is started even when the
@@ -303,7 +303,7 @@ services.get<IExternalEditorService>(IExternalEditorService).registerEditor({
 - **All vendor code is the host's adapter.** `mount` draws the editor into the element it is given and answers with a
   session: `save()` exports `IExternalContent` (`image` -- a data URL or a URL the host serves -- the vendor's own
   `source`, and its `vendor`), `dispose()` tears it down. `IExternalContent` is re-exported from this package.
-- **`ReportViewerForm` installs the opener** on the external editor controller, with the registered editors, as it
+- **`ReportViewerWorkbench` installs the opener** on the external editor controller, with the registered editors, as it
   does the delete and drop confirmations, and clears it on unmount. With none registered, an external field shows its
   picture only.
 - **`open` picks the editor**: a drawing reopens in the vendor that made it, since its `source` opens nowhere else;
@@ -320,7 +320,7 @@ services.get<IExternalEditorService>(IExternalEditorService).registerEditor({
 
 A host with `dataManager.snapshots` (`ISessionSnapshotStore`: `maxAge`, `read`, `write`, `clear` and `getKey`, one per record) gets the report
 kept **as the user left it**, to resume after a crash or a closed tab. `useSessionSnapshots`, called by
-`ReportViewerForm`, does all of it:
+`ReportViewerWorkbench`, does all of it:
 
 - **What is kept** (`ISessionSnapshot`): the unsaved data as `write` would receive it (so the record's id and revision
   travel with it), the variant, the field with focus as an `IFieldLocation`, and what each controller keeps
@@ -539,7 +539,7 @@ changes.
 | `day-night-mode` | | |
 
 **A host overrides the rules per option** with `optionRules` (`ReportViewerOptionRuleOverrides`, on
-`IReportViewerSettings` and `ReportViewerForm`): each key it gives replaces the option's own, and the rest are
+`IReportViewerSettings` and `ReportViewerWorkbench`): each key it gives replaces the option's own, and the rest are
 kept, so `{ "report-data": { enabled: true } }` turns the data view on and `{ presets: { roles: ["author", "reviewer"] } }`
 widens presets while keeping them draft-only. `canShow` cannot be overridden.
 
@@ -548,7 +548,7 @@ asked without rendering any of it**. `isOptionShown(id, context, overrides?)` as
 registered is not shown. `PanelManager` uses it, so **a panel is offered exactly where its option is**; validation has
 no option and opens only when Validate finds something.
 
-The role is the host's: `ReportViewer`'s required `role` prop goes to `ReportViewerForm`, which calls
+The role is the host's: `ReportViewer`'s required `role` prop goes to `ReportViewerWorkbench`, which calls
 `controllers.setRole` before the form loads. `ControllerManager.role` defaults to `"viewer"` for a manager no host
 has told.
 
@@ -574,7 +574,7 @@ knowable without loading and constructing it.
 
 ## Workflow, and the action bar above the form
 
-**Not an options-bar entry.** `ReportViewerForm` renders `WorkflowActions` unconditionally, right before
+**Not an options-bar entry.** `ReportViewerWorkbench` renders `WorkflowActions` unconditionally, right before
 `initialForm.Component`, regardless of `showOptions`. It used to be two separate options-bar entries --
 `WorkflowOption` and `SaveOption`, floating icons alongside Print and the day/night toggle -- but both are primary
 "do something to this report" actions rather than utilities, and hiding them behind `showOptions={false}` meant a
@@ -591,7 +591,7 @@ there and the orchestration -- including Save's -- stays here.
   `IAvailableTransition` it is given, disabled and tooltipped off a blocker computed from `openComments` and `user`
   (both plain props -- core can reach neither a review controller nor a service). A click just calls
   `onSelect(transition, user)`; it validates, confirms, saves and applies nothing itself.
-- **`WorkflowActions`** (here, `src/components/workflow/`) is what `ReportViewerForm` actually renders. It reads
+- **`WorkflowActions`** (here, `src/components/workflow/`) is what `ReportViewerWorkbench` actually renders. It reads
   the live form (`useForm(formController)`) and the review controller's open-comment count, and renders
   `<FFormHeader title={form.name} subtitle={FormModel.describeStatus(form.status)}>` around a Save button (own markup, gated on
   `reportViewerService.canSaveForm(form, dataManager)`, independent of `form.workflow`) and
@@ -683,12 +683,12 @@ the form is, which is what lets each option be a plain button raising an event o
 
 ## Review
 
-`ReportViewerForm` mounts `ReviewManager` when `reportViewerService.canReview(form, dataManager)` -- a `"reviewable"`
+`ReportViewerWorkbench` mounts `ReviewManager` when `reportViewerService.canReview(form, dataManager)` -- a `"reviewable"`
 form always, an `"editable"` one only when the host can keep comments for the officer to resolve, a `"viewable"` one
 never. The `review` option asks the same, after its rules (crash reports; authors and reviewers) and, for an author,
 only once there is a comment to read.
 
-**`ReportViewerForm` does the setting up, before anything below subscribes:** during render it hands the user
+**`ReportViewerWorkbench` does the setting up, before anything below subscribes:** during render it hands the user
 (`settings.user`) and the role to the manager, and how the form arrived (`getArrival`) -- **before the form is loaded**, since the
 audit records `form-loaded` or `form-started` as the load creates it and reads both then. It also has
 `IReportViewerService.restoreHistory` load what the host held -- `initialForm.audit` into the audit controller,
@@ -697,7 +697,7 @@ steps after it), and `initialForm.comments` into the review controller, a field 
 now and one on a field a step dropped left as made -- once for each form it is given, in a **layout effect**. A report
 that was migrated also tells the officer, once, in an `info` notification listing the `changes`. That is
 not during render, because a mounted component subscribed to the comments (the workflow actions count the open ones)
-would be updated while `ReportViewerForm` renders, which React warns about whenever a viewer is handed a different form.
+would be updated while `ReportViewerWorkbench` renders, which React warns about whenever a viewer is handed a different form.
 It is not in an ordinary effect either: the manager's writer subscribes in an effect that runs *before* the parent's,
 so loading there would be written straight back, and a layout effect runs before every such effect. Without a user, or
 once the report is out of review, a `"reviewable"` form shows its comments but cannot add any.
@@ -737,7 +737,7 @@ the app's runtime, but a reload starts light again.
 
 ## Auditing
 
-`ReportViewerForm` calls `useAuditRecorder` from `@forms/audit`, which forwards what the form's audit controller
+`ReportViewerWorkbench` calls `useAuditRecorder` from `@forms/audit`, which forwards what the form's audit controller
 records to `IAuditService`, and `useAuditWriter` hands the same records to the data manager's `writeAudit`. Both
 attach to the controller manager and let go when the viewer really goes, which `useFormController` tells it, so the
 `form-closed` the audit raises then is still forwarded and written. A page put away (`pagehide`) closes the manager
@@ -767,12 +767,12 @@ is a component; mount it wherever the host's router puts it.
 
 ## Gotchas
 
-- `IReportViewerOptionProps.user` is `settings.user`, threaded `ReportViewerForm` → `ReportViewerOptions` → each option,
+- `IReportViewerOptionProps.user` is `settings.user`, threaded `ReportViewerWorkbench` → `ReportViewerOptions` → each option,
   though no built-in option reads it today. `WorkflowActions` -- not an option -- is handed `user` the same way, since
   it is what acts in the user's name now.
-- `ReportViewerForm` creates its own `ControllerManager` unless one is passed in. **Pass one in** when something
+- `ReportViewerWorkbench` creates its own `ControllerManager` unless one is passed in. **Pass one in** when something
   outside the form (a panel of draggable items) needs the same controllers.
-- `ReportViewerForm` **provides the manager** through core's `ControllerManagerContext`: it is split into the outer
+- `ReportViewerWorkbench` **provides the manager** through core's `ControllerManagerContext`: it is split into the outer
   component, which resolves the manager (passed in or owned) and provides it, and `ReportViewerContents`, which reads
   it with `useControllerManager()` like everything below. So no component, panel or option takes `controllers` as a
   prop: `IReportViewerPanelProps` and `IReportViewerOptionProps` carry none, and a form's root component takes no props.

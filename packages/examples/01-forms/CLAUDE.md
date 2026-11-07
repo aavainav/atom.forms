@@ -352,7 +352,7 @@ soon as the role changed.
 
 ## The other two demos take the advanced path
 
-Both call `IReportViewerService.loadForm` and render `<ReportViewerForm />` directly rather than `<ReportViewer />`,
+Both call `IReportViewerService.loadForm` and render `<ReportViewerWorkbench />` directly rather than `<ReportViewer />`,
 because each needs something the three props deliberately don't expose:
 
 - [form-mode-demo-page.tsx](src/demos/form-mode/form-mode-demo-page.tsx) mutates the loaded model (`setStatus`)
