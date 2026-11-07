@@ -1,8 +1,8 @@
 import { lazy } from "react";
 import { IDictationService, IExternalEditorService, IReportViewerOptionRegistrationService, ReportViewerModule } from "@forms/report-viewer";
-import { IModuleBootstrapper, IWorkbenchConfiguration, WorkbenchModule } from "@forms/workbench";
 import { IModule, IModuleConfigurator } from "@shrub/core";
 
+import { IAppConfiguration, IModuleBootstrapper, AppModule } from "../app";
 import { formRoutes } from "../form-routes";
 import { hasExampleHeldReport } from "../example-data";
 import { createSketchPad } from "./sketch-pad-editor";
@@ -11,13 +11,13 @@ import { createWebSpeechRecognizer } from "./web-speech-recognizer";
 /** Registers one route per catalog form, all rendered by the same component. */
 export class FormsModule implements IModule {
     readonly name = "forms-routes";
-    readonly dependencies = [ReportViewerModule, WorkbenchModule];
+    readonly dependencies = [ReportViewerModule, AppModule];
 
     async configure({ config, services }: IModuleConfigurator): Promise<void> {
-        const workbench = config.get<IWorkbenchConfiguration>(IWorkbenchConfiguration);
+        const app = config.get<IAppConfiguration>(IAppConfiguration);
 
         for (const { path } of formRoutes) {
-            workbench.registerRoute({
+            app.registerRoute({
                 path,
                 lazy: () => import("./form-route-page").then(module => ({ Component: module.default }))
             });

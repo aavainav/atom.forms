@@ -3,7 +3,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
 import { mount } from "@common/testing";
 
-import AppLayout from "../../src/components/app-layout";
+import AppLayout from "../../../src/app/components/app-layout";
 
 /** Mounts the layout as the root route, with a host's route beneath it, at the path given. */
 function mountAt(path: string): HTMLElement {

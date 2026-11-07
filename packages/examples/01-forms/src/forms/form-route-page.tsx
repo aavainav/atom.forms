@@ -3,10 +3,10 @@ import { useBlocker, useLocation, useSearchParams, BlockerFunction, Location, Na
 import { useService } from "@common/react";
 import { IModalService, INotificationService, IReportViewerComponent, ReportViewer } from "@forms/report-viewer";
 
+import { NotFound } from "../app";
 import { fry } from "../example-actors";
 import { createExampleDataManager } from "../example-data";
 import { findFormRouteByPath } from "../form-routes";
-import { NotFound } from "@forms/workbench";
 
 /** The "Load test data" load a location shows, which keys the viewer. */
 function getLoad(location: Location): string | null {

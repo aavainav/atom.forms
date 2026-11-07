@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount } from "@common/testing";
 
-import NotFound from "../../src/components/not-found";
+import NotFound from "../../../src/app/components/not-found";
 
 describe("NotFound", () => {
     it("says no form was found, and links back to the home page", () => {

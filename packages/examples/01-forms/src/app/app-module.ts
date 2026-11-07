@@ -11,22 +11,22 @@ import AppLoading from "./components/app-loading";
 /** The id of the app's root route. A host registers its own routes as children of this one. */
 export const appRouteId = "app";
 
-export const IWorkbenchConfiguration = createConfig<IWorkbenchConfiguration>();
-export interface IWorkbenchConfiguration {
+export const IAppConfiguration = createConfig<IAppConfiguration>();
+export interface IAppConfiguration {
     /** Registers a route as a child of the app's root route, which is what every route in the app is. */
     registerRoute: (route: RouteObject) => void;
 }
 
-/** Hosts a forms app standalone: the React root, the router, and the root and catch-all routes. */
-export class WorkbenchModule implements IModule {
-    readonly name = "forms-workbench";
+/** The sandbox's shell: the React root, the router, and the root and catch-all routes. */
+export class AppModule implements IModule {
+    readonly name = "app";
     readonly dependencies = [
         ReactModule,
         ReactRouterModule
     ];
 
     initialize(init: IModuleInitializer): void {
-        init.config(IWorkbenchConfiguration).register(({ services }: IModuleConfigurator) => ({
+        init.config(IAppConfiguration).register(({ services }: IModuleConfigurator) => ({
             registerRoute: route => services.get<IReactRouterService>(IReactRouterService).addChildRoute(appRouteId, route)
         }));
     }

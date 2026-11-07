@@ -146,7 +146,7 @@ The manager closes when the viewer really goes, or on `pagehide`; core's `useFor
 (see `retain`, `release`, `close`, `reopen` and `attach` in [`@forms/core`](../core/)). The controller subscribes to
 `onClosed` in `start()`, so the close is raised while the recorder and the writer are still attached, and they let go
 only when the viewer really goes. That is why they attach to the manager rather than tear down with their component:
-React's development `StrictMode` (which `@forms/workbench` uses) sets an effect up, tears it down and sets it up again
+React's development `StrictMode` (which the sandbox uses) sets an effect up, tears it down and sets it up again
 at once, and a close raised from a teardown would log a fake `form-closed` after every opening. The manager waits
 a microtask before it takes a release for the end, and `attach` ignores a key it already holds, so the remount changes
 nothing. `useAuditWriter` in `@forms/report-viewer` is attached the same way, and needs no particular order among the

@@ -14,7 +14,8 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | Path | Contents |
 | --- | --- |
 | [index.html](index.html) | The vite entry document. Its `<script src>` must match the entry file's name. |
-| [src/main.ts](src/main.ts) | The app's startup: one `WorkbenchBootstrapper.start` call listing every bootstrapper. **The file every new form is registered in.** |
+| [src/main.ts](src/main.ts) | The app's startup: one `AppBootstrapper.start` call listing every form handle and every page's bootstrapper. **The file every new form is registered in.** |
+| [src/app/](src/app/) | The app shell: `AppModule` (the React root, the router, the `"app"` root and `*` not-found routes, `IAppConfiguration.registerRoute`), `AppBootstrapper`, and the `AppLayout`/`AppLoading`/`NotFound` components. See *The app shell* below. |
 | [src/form-routes.ts](src/form-routes.ts) | `formRoutes` — identity → path for every catalog form this app routes to. Read twice: to register the routes, and by the home page to build its menu. `disabledForms` marks a form deliberately left out, with why. |
 | [src/forms/](src/forms/) | `FormsModule` registers one route per `formRoutes` entry, all pointing at `form-route-page.tsx` — **the one route component every catalog form is rendered by.** |
 | [src/example-data.ts](src/example-data.ts) | The host data boundary: `createExampleDataManager(identity, searchParams, setSearchParams, keepsHistory, navigate?)`, the fixture-per-identity table, and the sessionStorage round trip -- the record, the audit and comments, presets, the user's preferences and the encrypted session snapshot. A plain function, not a module or a service. |
@@ -33,6 +34,7 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | [src/demos/snapshots/](src/demos/snapshots/) | `/demo/snapshots` — session snapshots on the S438 the host holds: the store's state and calls beside the form, and a control for each case. See *The snapshots demo* below. |
 | [src/demos/review/](src/demos/review/) | `/demo/review` — a reviewer comments on the public contact/warning form and an officer resolves the comments, both working from the same comments and audit history, held in memory the way a host's database would hold them. |
 | [vite.config.ts](vite.config.ts) | Port 3002, react plugin, and the Sass deprecation categories silenced for Bootstrap 5.3. |
+| [vitest.config.ts](vitest.config.ts) · [test/](test/) | The forms packages' shared vitest config (`defineFormsConfig`), and the app shell's tests, laid out as `src/` is. `yarn test` and `yarn test-types` here. |
 
 ## Routes
 
@@ -41,10 +43,10 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | `/` | `HomePage` — the index route | [src/home/home-module.ts](src/home/home-module.ts) |
 | `/ga/utc` · `/ok/parking` · `/ok/traffic` · `/sc/432` · `/sc/s438` · `/sc/tr310` | **one** `FormRoutePage`, resolving its identity from the matched path | [src/forms/forms-module.ts](src/forms/forms-module.ts) |
 | `/demo/audit` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/host-failures` · `/demo/migration` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/snapshots` · `/demo/workflow` | the demo pages | [src/demos/](src/demos/) |
-| `*` | `NotFound` | `@forms/workbench` |
+| `*` | `NotFound` | [src/app/app-module.ts](src/app/app-module.ts) |
 
-Every route is a **child** of the workbench's `"app"` root route, registered through
-`IWorkbenchConfiguration.registerRoute` — the same generic call for a form route, the home page and a demo.
+Every route is a **child** of the app's `"app"` root route, registered through
+`IAppConfiguration.registerRoute` — the same generic call for a form route, the home page and a demo.
 
 **Six form loaders became one route component.** A form package registers nothing but its catalog item now, so
 there is no such thing as a form-specific loader: the report viewer takes an identity and a data manager as props
@@ -71,6 +73,28 @@ The user is **Fry, the officer**, as an `author`, so the workflow buttons, the a
   has interacted with the page; the snapshot is kept, since the page is not told the answer. In Firefox a page with
   a `beforeunload` handler is not kept in the back/forward cache, so `form-restored` does not happen on the form
   routes there.
+
+## The app shell (`src/app/`)
+
+`AppModule.configure` does five things in a fixed order:
+
+1. Register the root layout route (`id: "app"`, `path: "/"`) and the `*` not-found route. This has to happen
+   **before** `next()`, or a module configuring after this one would have nothing to register a child route against.
+2. `await next()` — lets every registered module register its own routes.
+3. `routerService.createRouter()` — react-router requires a non-empty route array at creation, so the router cannot
+   be created before routes exist and patched afterwards.
+4. Compose `<StrictMode><ServicesContext.Provider><RouterProvider/></ServicesContext.Provider></StrictMode>`. The
+   router must be **inside** the services provider so services are available to route components too.
+5. `IReactConfiguration.render(app)`.
+
+`@common/react-router`'s `createRouter()` **throws on an empty route map**, so something has to register the root;
+the shell creates the router, so it does. `registerRoute` wraps `IReactRouterService.addChildRoute("app", route)`.
+`AppLoading` is the root route's `HydrateFallback`, imported from its own file rather than the lazily loaded
+`components` barrel, since it has to be there before that loads.
+
+`AppBootstrapper.start({ bootstrappers, forms, settings })` loads `AppModule` first, then each form handle's module,
+then whatever each bootstrapper returns (one may return `undefined` to opt out), through
+`ModuleLoader.useModules(...).useSettings(...)`. `settings` keys are module names.
 
 ## The home page
 
@@ -340,7 +364,7 @@ That is the intended escape hatch, and it is exactly what `ReportViewer` does in
 
 ## Gotchas
 
-- **`/` is this package's to claim.** `@forms/workbench` registers the `"app"` root at `/` but nothing as its index.
+- **`/` is the home page's to claim.** `AppModule` registers the `"app"` root at `/` but nothing as its index.
   `addChildRoute` only appends, so there is no displacing a route that is already there.
 - **`/ok/parking` and `/ok/traffic` have no fixtures**, so they render empty and offer no Save. Add an entry to the
   `forms` table in [src/example-data.ts](src/example-data.ts) when those forms get fixtures.
@@ -354,8 +378,8 @@ That is the intended escape hatch, and it is exactly what `ReportViewer` does in
 
 **Add a form to the sandbox** — two or three steps, all in this package:
 
-1. import its bootstrapper in [src/main.ts](src/main.ts) and add it to the `bootstrappers` array (kept alphabetical
-   — order doesn't otherwise matter);
+1. import its handle in [src/main.ts](src/main.ts) and add it to the `forms` array (kept alphabetical — order
+   doesn't otherwise matter);
 2. add its identity and path to `formRoutes` in [src/form-routes.ts](src/form-routes.ts). That both registers the
    route and makes the home page list it as reachable; no new component is needed;
 3. optionally add a fixture module and an entry in the `forms` table in [src/example-data.ts](src/example-data.ts)

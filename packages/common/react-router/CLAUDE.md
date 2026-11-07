@@ -26,8 +26,8 @@ Module dependencies: none. Package dependencies: `@shrub/core`, `react-router` (
 - `createRouter()` throws if no routes have been added — react-router itself requires a non-empty route array at
   construction, so there is no way to build one now and patch it later. It builds from
   `Array.from(routes.values())`, in insertion order, and stores the result on `.router`.
-- **Nothing here decides when to call `createRouter()`.** [`@forms/workbench`](../../forms/workbench/)'s
-  `WorkbenchModule` is the one caller today: it registers its own root (`"app"`) and not-found routes, `await
+- **Nothing here decides when to call `createRouter()`.** The sandbox's
+  [`AppModule`](../../examples/01-forms/src/app/app-module.ts) is the one caller today: it registers its own root (`"app"`) and not-found routes, `await
   next()`s so every other module can `addRoute`/`addChildRoute` first, and only then calls `createRouter()`. Calling
   it before every module has had its turn means whatever registers after is silently too late — there is nothing
   registered as an index route here either, since react-router's default-path behaviour is a decision left to

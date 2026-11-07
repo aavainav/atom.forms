@@ -132,6 +132,7 @@ export default function HostFailuresDemoPage(): React.JSX.Element {
                         await manager.write!(data);
                         logCall("write", held.join(", "), "kept");
                         mark(held, "saved");
+                        return undefined;
                 }
             }
         };

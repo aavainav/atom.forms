@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { mount as mountElement } from "@common/testing";
 
-import AppLoading from "../../src/components/app-loading";
+import AppLoading from "../../../src/app/components/app-loading";
 
 function mount(): HTMLElement {
     const { container } = mountElement(createElement(AppLoading));

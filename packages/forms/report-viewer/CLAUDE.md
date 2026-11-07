@@ -11,7 +11,7 @@ Module dependencies: `AuditModule`, `FormCatalogModule`, `ValueListsModule`, `Vi
 It depends on every package whose capability it offers rather than letting them register into it. That direction is
 the point: a form package, a violation list and a print copy all exist without a viewer, while a viewer is not much
 without them. **Nothing anywhere depends on this package except a host** — no form package, no plugin package, not
-even the workbench.
+even the sandbox's app shell.
 
 ```
                 report-viewer          ← what a host app renders
@@ -39,7 +39,7 @@ There is deliberately **no `controllers` prop**. A host needing shared controlle
 takes the advanced path instead: `IReportViewerService.loadForm(identity, dataManager)` then `<ReportViewerForm />`,
 which is exactly what `ReportViewer` itself does. The sandbox's dropzone and events demos sit on that path.
 
-**The viewer fills the room the host gives it.** Placed in a flex column with a set height -- the workbench's
+**The viewer fills the room the host gives it.** Placed in a flex column with a set height -- the sandbox's
 `AppLayout` is `d-flex flex-column min-vh-100`, and a host with a header of its own does the same around both -- it
 takes what is left: the toolbar at its top, the status bar at its bottom and the form the rest, so a short form does not
 scroll. Anywhere else it takes only the height it needs. It is `ReportViewerForm`'s own `f-report-viewer` wrapper that
@@ -762,7 +762,7 @@ new that saves must go through them, or do the same.
 ## Routing — there is none
 
 This package registers no routes, owns no navigation service, and does not depend on react-router at all. A route is
-the host's, and the root layout plus the `*` not-found live in [`@forms/workbench`](../workbench/). `ReportViewer`
+the host's, and the root layout plus the `*` not-found live in the sandbox's [`src/app/`](../../examples/01-forms/src/app/). `ReportViewer`
 is a component; mount it wherever the host's router puts it.
 
 ## Gotchas

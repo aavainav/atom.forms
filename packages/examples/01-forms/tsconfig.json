@@ -9,7 +9,12 @@
         "moduleResolution": "bundler",
         "moduleDetection": "force",
         "noEmit": true,
-        "jsx": "react-jsx"
+        "jsx": "react-jsx",
+
+        "strict": true,
+        "noFallthroughCasesInSwitch": true,
+        "noImplicitReturns": true,
+        "noUnusedLocals": true
     },
     "include": ["src"]
 }

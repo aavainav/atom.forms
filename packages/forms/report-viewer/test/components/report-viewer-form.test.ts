@@ -360,7 +360,7 @@ describe("ReportViewerForm", () => {
             expect(writeAudit.mock.calls.flatMap(call => call[0].map(record => record.kind))).toEqual(["form-started", "form-closed", "form-restored", "saved"]);
         });
 
-        /** The workbench renders under StrictMode, where the viewer is set up, cleaned up and set up again at once. */
+        /** The sandbox renders under StrictMode, where the viewer is set up, cleaned up and set up again at once. */
         it("hands the host no close for the remount React's StrictMode does in development, and each record once", async () => {
             const writeAudit = vi.fn(async (_records: ReadonlyArray<AuditRecord>) => undefined);
             const { audit } = mount({ dataManager: { writeAudit }, isStrict: true });

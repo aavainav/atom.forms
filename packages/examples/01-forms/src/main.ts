@@ -1,4 +1,3 @@
-import { WorkbenchBootstrapper } from "@forms/workbench";
 import { DemoCitation } from "@forms/demo-citation";
 import { DemoCrash } from "@forms/demo-crash";
 import { DemoWarning } from "@forms/demo-warning";
@@ -9,6 +8,7 @@ import { PublicContactOrWarning } from "@forms/public-contact-or-warning";
 import { S438Citation } from "@forms/s438";
 import { TR310Crash } from "@forms/tr310";
 
+import { AppBootstrapper } from "./app";
 import { bootstrapper as AuditDemoBootstrapper } from "./demos/audit";
 import { bootstrapper as ChildReportsDemoBootstrapper } from "./demos/child-reports";
 import { bootstrapper as DropzoneDemoBootstrapper } from "./demos/dropzone";
@@ -26,7 +26,7 @@ import { bootstrapper as FormsBootstrapper } from "./forms";
 import { bootstrapper as HomeBootstrapper } from "./home";
 
 // Entry point and startup for the forms react app. Better place to do this?
-await WorkbenchBootstrapper.start({
+await AppBootstrapper.start({
     // kept alphabetical
     bootstrappers: [
         AuditDemoBootstrapper,

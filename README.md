@@ -58,20 +58,19 @@ A yarn-workspaces monorepo of 19 packages, with lerna as the task runner. Nothin
 | [`@forms/violations`](packages/forms/violations/) | The registry of violations a citation is written for, plus the selector that puts them on a form. |
 | [`@forms/printing`](packages/forms/printing/) | The copies a form publishes, the print dialog and the `@page` rules. No PDF library — a print stylesheet and `window.print()`. |
 | [`@forms/audit`](packages/forms/audit/) | Records what happens to a form (opened, edited, validated, printed, saved) as typed records a host subscribes to. Field paths and identity only, never v[...]
-| [`@forms/workbench`](packages/forms/workbench/) | Standalone app host: React root, router, bootstrapper. |
 | `packages/forms/<state>/<form>/` | One package per form. Six of them. |
 | `packages/common/*` | `@common/event-emitter`, `@common/react`, `@common/react-router`, `@common/zod`. |
-| [`packages/examples/01-forms`](packages/examples/01-forms/) | The sandbox app. Mock data, demo pages, and the `main.ts` that bootstraps every module. |
+| [`packages/examples/01-forms`](packages/examples/01-forms/) | The sandbox app. Its app shell (React root, router, bootstrapper), mock data, demo pages, and the `main.ts` that bootstraps every module. |
 
 Dependencies point one way and nothing points back up:
 
 ```
-core  ←  catalog  ←  report-viewer  ←  workbench
-  ↑         ↑             ↑    ↑  ↑      ↑
-  │         │             │  printing    │
-  │         │             │  violations  │
-  │         │             │  audit       │
-  └─────────┴─────value-lists──┴──┴──────┴───── form packages
+core  ←  catalog  ←  report-viewer
+  ↑         ↑             ↑    ↑  ↑
+  │         │             │  printing
+  │         │             │  violations
+  │         │             │  audit
+  └─────────┴─────value-lists──┴──┴───── form packages
 ```
 
 `printing` and `violations` sit above the report viewer and below the forms. Neither is imported by the report
