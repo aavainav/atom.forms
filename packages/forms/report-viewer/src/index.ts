@@ -2,6 +2,13 @@ export * from "./module";
 export * from "./services";
 export * from "./controllers";
 export * from "./components";
+export * from "./setup";
+
+// so a host can set the viewer up, and its own options reach the viewer's services, without depending on the packages beneath
+export { useService } from "@common/react";
+export type { IFormPackage } from "@forms/catalog";
+export type { ISpeechRecognizer } from "@forms/core";
+export type { IPrintingOptions } from "@forms/printing";
 
 // so a host can subscribe, and put records into words, without depending on @forms/audit
 export { IAuditDescriptionService, IAuditService } from "@forms/audit";

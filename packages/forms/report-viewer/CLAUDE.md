@@ -55,11 +55,36 @@ mounted with the form, `ReportViewer` hands the loader an `error` slot: a danger
 opened." with the error's own message (or "Something went wrong while it was loading."), and **Try again**, which
 reloads.
 
+## Setting up (`setupReportViewer`)
+
+A host sets the viewer up once, before it renders one, and never touches shrub's modules or settings:
+
+```ts
+const setup = await setupReportViewer({
+    forms: [S438Citation, TR310Crash],   // each form package's IFormPackage handle
+    editors: [easyStreetDraw],           // optional: IExternalEditor
+    options: [myOption],                 // optional: the host's own IReportViewerOption, after the built-ins
+    printing: { paper: "letter" },       // optional: IPrintingOptions, the defaults a copy names none of its own
+    recognizer                           // optional: ISpeechRecognizer; dictation is offered only with one
+});
+```
+
+1. Each form's `load()` is awaited first, since `ModuleLoader.load` takes module constructors, not lazy imports.
+2. `ModuleLoader.load({ modules: [ReportViewerModule, ...forms], settings: { printing } })` loads everything; the
+   built-in options register while it does.
+3. The host's options, editors and recognizer are registered. One that fails (a repeated option id) disposes what was
+   loaded and rejects.
+
+It answers with `services` (what a viewer is rendered with), `get(service)` for code outside a viewer (the audit, the
+theme) and `dispose()`. `printing` is a startup default, not one of the form settings a viewer is given after login.
+`ReportViewer` does not take the setup yet: until it does, the sandbox still loads through its own app shell.
+
 ## Files
 
 | Path | Contents |
 | --- | --- |
 | [src/module.ts](src/module.ts) | `ReportViewerModule`. Registers the services, then the built-in options in `configure` (see *The options bar*). |
+| [src/setup.ts](src/setup.ts) | `setupReportViewer`, `IReportViewerSetupOptions`, `IReportViewerSetup`: how a host loads the viewer and its forms without knowing shrub. See *Setting up* below. |
 | [src/services/report-viewer.ts](src/services/report-viewer.ts) | The heart: `IReportViewerDataManager`/`IReadDataResult`, `IInitialForm`, `IReportViewerService`, `IReportViewerOption(Props)`, `IReportViewerPanelProps`, and **the built-in option table**. |
 | [src/services/external-editor.ts](src/services/external-editor.ts) + [components/external-editor/](src/components/external-editor/) | `IExternalEditorService`: the host's third-party editors (`IExternalEditor`, `registerEditor`) and `open`, which `ReportViewerWorkbench` installs as core's `OpenExternalEditor`. `EditorPicker` is the body of the "Draw with" modal and `ExternalEditorSurface` the element a vendor mounts into. See *External editors* below. |
 | [src/services/modal.ts](src/services/modal.ts) | `IModalService`: `showModal`, `showConfirmModal`, `showSaveChangesModal`. Max 3 concurrent. Re-exports core's modal types, `IModalOptions` included. |
