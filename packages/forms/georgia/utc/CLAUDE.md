@@ -45,7 +45,7 @@ one block of boxes: Section I becomes violator + vehicle + status, and Section I
 | [src/mapping/utc-mapper.ts](src/mapping/utc-mapper.ts) | `populate` is **asynchronous**, since a further violation adds a page: it adds them with `ensurePageCount`, writes the shared sections onto the first page and spreads them onto the rest (`spreadSharedSections`). One `extract`/`populate` pair per section, adjacent. |
 | [src/services/utc.ts](src/services/utc.ts) | `IGAUTCService` — 2 `apply*Dropzone`, 5 `get*Options`, `resolveVehicleDropzone`. |
 | [src/value-lists.ts](src/value-lists.ts) | `GAUTCValueListId` + `gaUtcValueLists`. Both lists are inline; there is no `data/` and no `yarn generate`. |
-| [src/module.ts](src/module.ts) · [bootstrapper.ts](src/bootstrapper.ts) · [options.ts](src/options.ts) | Wiring: `module.ts` registers the catalog item, its `load` building the schema. `options.ts` is currently empty. |
+| [src/module.ts](src/module.ts) · [form-package.ts](src/form-package.ts) · [options.ts](src/options.ts) | Wiring: `module.ts` registers the catalog item, its `load` building the schema. `options.ts` is currently empty. |
 
 ## The exclusive group pattern — read this before touching a checkbox
 

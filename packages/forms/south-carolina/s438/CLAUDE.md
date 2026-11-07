@@ -52,7 +52,7 @@ trial page. Both violation dropzones lock the boxes they fill, as a chosen viola
 | Path | Contents |
 | --- | --- |
 | [src/module.ts](src/module.ts) | `S438CitationModule` and its exported `CATALOG_IDENTITY`. `configure` registers the catalog item with a `load()` that dynamically imports the model, schema, components and violations, registers the mapper and violations, and constructs `new S438FormSchema()` -- none of it runs until a host actually opens this form. |
-| [src/bootstrapper.ts](src/bootstrapper.ts) · [src/options.ts](src/options.ts) · [src/index.ts](src/index.ts) | Wiring. `options.ts` is currently empty. |
+| [src/form-package.ts](src/form-package.ts) · [src/options.ts](src/options.ts) · [src/index.ts](src/index.ts) | Wiring. `options.ts` is currently empty. |
 | [src/models/s438-form-schema.ts](src/models/s438-form-schema.ts) | **The one file to read first.** The whole definition tree plus an inline `ruleCollection`. |
 | [src/models/s438-form.ts](src/models/s438-form.ts) | `S438FormModel extends CitationForm`. `variants`, `getCitationType`/`setCitationType`. |
 | [src/models/front-page/](src/models/front-page/) | `front-page.ts` + one file per section + `dropzones/`. |

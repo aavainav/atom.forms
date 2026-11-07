@@ -1,13 +1,13 @@
 import { WorkbenchBootstrapper } from "@forms/workbench";
-import { DemoCitationFormBootstrapper } from "@forms/demo-citation";
-import { DemoCrashFormBootstrapper } from "@forms/demo-crash";
-import { DemoWarningFormBootstrapper } from "@forms/demo-warning";
-import { GAUTCFormBootstrapper } from "@forms/ga-utc";
-import { OKParkingFormBootstrapper } from "@forms/ok-parking";
-import { OKTrafficFormBootstrapper } from "@forms/ok-traffic";
-import { PublicContactOrWarningFormBootstrapper } from "@forms/public-contact-or-warning";
-import { S438CitationFormBootstrapper } from "@forms/s438";
-import { TR310CrashFormBootstrapper } from "@forms/tr310";
+import { DemoCitation } from "@forms/demo-citation";
+import { DemoCrash } from "@forms/demo-crash";
+import { DemoWarning } from "@forms/demo-warning";
+import { GAUTC } from "@forms/ga-utc";
+import { OKParking } from "@forms/ok-parking";
+import { OKTraffic } from "@forms/ok-traffic";
+import { PublicContactOrWarning } from "@forms/public-contact-or-warning";
+import { S438Citation } from "@forms/s438";
+import { TR310Crash } from "@forms/tr310";
 
 import { bootstrapper as AuditDemoBootstrapper } from "./demos/audit";
 import { bootstrapper as ChildReportsDemoBootstrapper } from "./demos/child-reports";
@@ -31,28 +31,31 @@ await WorkbenchBootstrapper.start({
     bootstrappers: [
         AuditDemoBootstrapper,
         ChildReportsDemoBootstrapper,
-        DemoCitationFormBootstrapper,
-        DemoCrashFormBootstrapper,
-        DemoWarningFormBootstrapper,
         DropzoneDemoBootstrapper,
         EventsDemoBootstrapper,
         FormModeDemoBootstrapper,
         FormsBootstrapper,
-        GAUTCFormBootstrapper,
         HomeBootstrapper,
         HostFailuresDemoBootstrapper,
         LayoutDemoBootstrapper,
         MigrationDemoBootstrapper,
-        OKParkingFormBootstrapper,
-        OKTrafficFormBootstrapper,
         PreferencesDemoBootstrapper,
         PresetsDemoBootstrapper,
-        PublicContactOrWarningFormBootstrapper,
         ReviewDemoBootstrapper,
-        S438CitationFormBootstrapper,
         SnapshotsDemoBootstrapper,
-        TR310CrashFormBootstrapper,
         WorkflowDemoBootstrapper,
+    ],
+    // kept alphabetical
+    forms: [
+        DemoCitation,
+        DemoCrash,
+        DemoWarning,
+        GAUTC,
+        OKParking,
+        OKTraffic,
+        PublicContactOrWarning,
+        S438Citation,
+        TR310Crash,
     ],
     settings: {}
 });

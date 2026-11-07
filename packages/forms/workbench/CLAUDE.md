@@ -50,20 +50,22 @@ host. `addChildRoute` only appends, so a route already registered cannot be disp
 
 ```ts
 await WorkbenchBootstrapper.start({
-    bootstrappers: [TR310CrashFormBootstrapper, S438CitationFormBootstrapper, /* … */],
+    bootstrappers: [FormsBootstrapper, HomeBootstrapper, /* the host's own pages and demos */],
+    forms: [S438Citation, TR310Crash, /* … */],
     settings: {}
 });
 ```
 
-`start` puts `WorkbenchModule` first, then appends whatever each bootstrapper returns, and loads them all through
-`ModuleLoader.useModules(...).useSettings(...)`. A bootstrapper may return `undefined` to opt out.
+`start` puts `WorkbenchModule` first, then each form's module, then whatever each bootstrapper returns, and loads
+them all through `ModuleLoader.useModules(...).useSettings(...)`. A bootstrapper may return `undefined` to opt out.
 
-A form package's bootstrapper is a two-level function returning a lazy module import, which is how each form lands
-in its own chunk:
+A form package exports an `IFormPackage` handle (from [`@forms/catalog`](../catalog/CLAUDE.md)) whose `load` is a
+lazy module import, which is how each form lands in its own chunk:
 
 ```ts
-export const bootstrapper: IModuleBootstrapper = () => () =>
-    import(/* webpackChunkName: "my-form" */ "./module").then(module => module.MyFormModule);
+export const MyForm: IFormPackage = {
+    load: () => import(/* webpackChunkName: "my-form" */ "./module").then(module => module.MyFormModule)
+};
 ```
 
 `settings` keys are module names (`"tr310-crash-form"`, …) and their values bind to that module's options via
@@ -72,8 +74,8 @@ export const bootstrapper: IModuleBootstrapper = () => () =>
 
 ## Recipes
 
-**Add a form to the standalone app**: export its bootstrapper from the form package's `index.ts`, add it to the
-`bootstrappers` array in [packages/examples/01-forms/src/main.ts](../../examples/01-forms/src/main.ts), and give it
+**Add a form to the standalone app**: export its handle from the form package's `index.ts`, add it to the
+`forms` array in [packages/examples/01-forms/src/main.ts](../../examples/01-forms/src/main.ts), and give it
 a route (see that package's `src/forms/`). Run with `yarn dev-forms` from the repo root.
 
 **Host a form in an existing app instead**: don't use this package — depend on `@forms/report-viewer` directly and

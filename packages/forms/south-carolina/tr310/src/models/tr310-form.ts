@@ -175,7 +175,10 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
         const coordinates = collisionPage.getCoordinatesSection();
         const unit = this.getLinkedPages(this.schema.personUnitLink, page).find(linked => linked instanceof UnitPageModel);
         // only a driver was in the unit's vehicle; a pedestrian's unit is themselves
-        const driven = page.getPersonHeaderSection().getPersonType().getValue().value === driver && unit instanceof UnitPageModel ? unit : undefined;
+        const driven = page
+            .getPersonHeaderSection()
+            .getPersonType()
+            .getValue().value === driver && unit instanceof UnitPageModel ? unit : undefined;
 
         return {
             source: { identity: { name: this.name, version: this.version }, id: this.id, pageId, reportNumber: this.getReportNumber() },

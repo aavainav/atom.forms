@@ -79,7 +79,7 @@ in one is a change in all three in the same places.
    (`useControllerState<IFormController, string | undefined>(IFormController, formController => formController.form.id)`). Every form
    package is converted.
 4. **Mapping** (`src/mapping/`) — the form's own data contract (`I<Form>Data`) and its hand-written `FormMapper`.
-5. **Wiring** (`src/module.ts`, `src/services/`, `src/value-lists.ts`, `src/bootstrapper.ts`).
+5. **Wiring** (`src/module.ts`, `src/services/`, `src/value-lists.ts`, `src/form-package.ts`).
 
 ## Conventions that hold everywhere
 
@@ -152,15 +152,15 @@ wizard and the sandbox; tick through it per form. The outline:
 1. New package under `packages/forms/<jurisdiction>/<form>/` (copy [s438](south-carolina/s438/) for a
    fixed-page form, [tr310](south-carolina/tr310/) for one with repeating pages,
    [ga-utc](georgia/utc/) for one whose answers are printed rows of checkboxes rather than coded boxes).
-2. `package.json` deps: `@forms/catalog`, `@forms/core`, `@forms/workbench` (for the `IModuleBootstrapper` type
-   only), plus `@forms/value-lists` if it has option fields and `@forms/violations`/`@forms/printing` if it
+2. `package.json` deps: `@forms/catalog`, `@forms/core`, plus `@forms/value-lists` if it has option fields and `@forms/violations`/`@forms/printing` if it
    contributes to either. **Never `@forms/report-viewer`** — that points the wrong way and fails `tsc -b` as a
    cycle. `tsconfig.json` extends `../../tsconfig.base.json`.
 3. Schema → form model and its `CATALOG_IDENTITY` → page/section models → section components → data contract →
    mapper → rules. A page the officer adds more of (a charge page, a person or unit) is declared `{ isRepeating: true }`,
    or it offers no Add Page; give it `maxPages` if the form caps it.
-4. `services/`, `options.ts`, `module.ts` (the catalog item, whose `load` builds the schema), `bootstrapper.ts`, `index.ts`.
-5. Register the bootstrapper in `packages/examples/01-forms/src/main.ts`. The sandbox home page lists every catalog
+4. `services/`, `options.ts`, `module.ts` (the catalog item, whose `load` builds the schema), `form-package.ts`
+   (the form's `IFormPackage` handle, e.g. `S438Citation`), `index.ts`.
+5. Add the handle to `forms` in `packages/examples/01-forms/src/main.ts`. The sandbox home page lists every catalog
    form automatically; add the form's route to the `formRoutes` table in `src/form-routes.ts` so it is registered
    and lists as reachable rather than routeless.
 

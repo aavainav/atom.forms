@@ -22,7 +22,7 @@ package's `CLAUDE.md`.
 - [ ] Folder `packages/forms/<jurisdiction>/<form>/` (the workspace glob `packages/forms/*/**` picks it up; run `yarn install`).
 - [ ] `package.json`: `@forms/<form>`, `private`, `type: module`, `main`/`module`/`typings` on `dist`, scripts `build`,
       `build-ts`, `clean`, `test`, `test-types`, `test-watch` (and `generate` with value lists). Dependencies:
-      `@forms/catalog`, `@forms/core`, `@forms/workbench`, plus `@forms/value-lists`, `@forms/violations`,
+      `@forms/catalog`, `@forms/core`, plus `@forms/value-lists`, `@forms/violations`,
       `@forms/printing` as used; `@forms/workflow` and `@common/testing` for tests. **Never `@forms/report-viewer`.**
 - [ ] `tsconfig.json` (extends `../../tsconfig.base.json`, `rootDir: src`, `include: ["src", "types"]`), `test/tsconfig.json`,
       one-line `vitest.config.ts`, `types/vite-env.d.ts`.
@@ -35,7 +35,8 @@ package's `CLAUDE.md`.
 - [ ] `module.ts`: registers the catalog item (`type`, `load` importing form, schema, components, value lists,
       violations), registers value lists, violations (`registerList`, `registerViolations`) and print profiles
       (`registerProfiles`) as the form has them; registers the form's service.
-- [ ] `options.ts`, `bootstrapper.ts`, `index.ts` (exports the bootstrapper, the data contract type, the value list ids).
+- [ ] `options.ts`, `form-package.ts` (the `IFormPackage` handle, with `test/form-package.test.ts`), `index.ts` (exports
+      the handle, the data contract type, the value list ids).
 
 ## 3. Schema (`src/models/<form>-form-schema.ts`)
 
@@ -108,7 +109,7 @@ package's `CLAUDE.md`.
 ## 10. Sandbox (`packages/examples/01-forms`)
 
 - [ ] Dependency in its `package.json`.
-- [ ] Bootstrapper registered in `src/main.ts` (alphabetical).
+- [ ] Handle added to `forms` in `src/main.ts` (alphabetical).
 - [ ] Route in `src/form-routes.ts`.
 - [ ] Fixtures in `src/example-data.ts` through `defineForm<IFormData>`: `records` (a `mock-<form>-data.ts` with at
       least `new`, `full`), and as the form needs `presets`, `templates`, `assign` (numbers the host deals, locked) and `held`.

@@ -2,13 +2,14 @@
 
 The registry of forms available for data-driven rendering, keyed by **name + version**. It resolves an identity to
 the code needed to construct and render one form; everything about what that form *does* — its mapper, which value
-lists it draws on, which violation list it charges from — lives on the form model itself, not here. Four source
-files; the whole package is one service and one shrub module.
+lists it draws on, which violation list it charges from — lives on the form model itself, not here. Five source
+files; the whole package is one service, one shrub module, and the handle a form package exports.
 
 ## Files
 
 | Path | Contents |
 | --- | --- |
+| [src/form-package.ts](src/form-package.ts) | `IFormPackage` (`load` fetches the form's module): what each form package exports (`S438Citation`, `TR310Crash`, ...), so a host ships a form without knowing its module. |
 | [src/module.ts](src/module.ts) | `FormCatalogModule` + `IFormCatalogConfiguration` (`registerCatalogItem` — the only registration seam). Registers `FormCatalogService` under both service interfaces via one `SingletonServiceFactory`. |
 | [src/services/form-catalog.ts](src/services/form-catalog.ts) | `IFormCatalogItem` (cheap, registered), `ILoadedFormCatalogItem` (what `load()` resolves to), `IResolvedFormCatalogItem` (the intersection), `IFormCatalogService` (read), `IFormCatalogRegistrationService` (write), and the `FormCatalogService` implementing both. |
 | [src/services/index.ts](src/services/index.ts) · [src/index.ts](src/index.ts) | Barrels. |

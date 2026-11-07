@@ -1,4 +1,4 @@
-import React, { forwardRef } from "react";
+import React from "react";
 import { useService } from "@common/react";
 import { IActor, IFormIdentity, IReportData, FAsyncLoader, FBanner, FButton, FLoadingIndicator, FormLayout, FormMode, ReportRole } from "@forms/core";
 
@@ -30,6 +30,8 @@ export interface IReportViewerProps<TData extends object = IReportData> {
     readonly role: ReportRole;
     /** Where the form's data is read from and written back to; without one the form is blank and unsaveable. */
     readonly dataManager?: IReportViewerDataManager<TData>;
+    /** Reaches the report shown: save, discard, whether it has changes. */
+    readonly ref?: React.Ref<IReportViewerComponent>;
     /** How the form is rendered. */
     readonly settings?: IReportViewerSettings;
     /** Starts a new report from this template of the host's, in place of opening one. */
@@ -37,7 +39,7 @@ export interface IReportViewerProps<TData extends object = IReportData> {
 }
 
 /** Renders a report: resolves, builds and populates the named form, then mounts it with its options and panels. */
-function ReportViewerInner<TData extends object = IReportData>({ identity, dataManager, role, settings, template }: IReportViewerProps<TData>, ref: React.ForwardedRef<IReportViewerComponent>): React.JSX.Element {
+export function ReportViewer<TData extends object = IReportData>({ dataManager, identity, ref, role, settings, template }: IReportViewerProps<TData>): React.JSX.Element {
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
 
     return (
@@ -72,8 +74,3 @@ function ReportViewerInner<TData extends object = IReportData>({ identity, dataM
         </div>
     );
 }
-
-// cast back to generic, since forwardRef erases the type parameter
-export const ReportViewer = forwardRef(ReportViewerInner) as <TData extends object = IReportData>(
-    props: IReportViewerProps<TData> & { ref?: React.Ref<IReportViewerComponent> }
-) => React.JSX.Element;
