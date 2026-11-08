@@ -37,6 +37,7 @@ from. Carrying values would mean changing `getChangedPaths` and the record types
 | `print-started` / `print-ended` | The form enters and leaves its print layout; `print-ended` is **diagnostic** | Print controller's `state` |
 | `saved` / `save-failed` | A save finishes | **Pushed** by the caller; see below |
 | `session-restored` | A session the host kept was resumed over the report: `{ takenAt, fields }`, when it was kept and the paths it changed | An `update()` naming `session-restored` (declared by the report viewer), its fields from the diff |
+| `setting-skipped` | **Diagnostic.** The form left out one of the host's settings: `{ key, reason }` (`ISkippedFormSetting` from core), `unknown` when it has no such setting, `invalid` when the value is the wrong kind. **One record for each**, straight after the form's opening record | **Pushed** by the report viewer as the report opens, through `recordSettingsSkipped(skipped)` |
 | `session-discarded` | A session the host kept was discarded: `{ takenAt, reason }` (`SessionDiscardReason`), `declined` by the user, `expired` past the host's `maxAge`, or `stale` because the record moved on | **Pushed** by the report viewer, through `recordSessionDiscarded(takenAt, reason)` |
 | `report-data-viewed` / `report-data-copied` | The report data dialog opens or moves to another tab, or a tab of it is copied: `{ tab }`, the id of the tab (`data`, `audit`, `comments`, `workflow` or `all`), never what it holds. A copy the browser refuses is not recorded | **Pushed** by the report viewer's report data option, through `recordDataViewed(tab)` / `recordDataCopied(tab)` |
 | `preset-applied` | A preset was applied to the report: `{ preset, fields }`, the preset's id and the paths it changed, never what they hold. It is a form activity like `violations-added`, so `fields` is worked out from the diff -- a preset that changed nothing raises nothing. Declared by `@forms/report-viewer` | Same as `dropped` |
@@ -49,7 +50,7 @@ from. Carrying values would mean changing `getChangedPaths` and the record types
 Every record is `{ at, by?, form: { id, name, revision, version }, id, isDiagnostic, kind, role, … }` (`AuditRecord`). `id` is a uuid stamped
 when the record is raised, so a host handed one twice can tell. **`isDiagnostic`** marks a record kept for
 troubleshooting a session -- where the officer was, how the report was laid out -- rather than read as the report's
-history: `layout-changed`, `page-focused`, `print-ended` and `step-focused`, listed once in the controller's
+history: `layout-changed`, `page-focused`, `print-ended`, `setting-skipped` and `step-focused`, listed once in the controller's
 `diagnosticKinds`. The History panel leaves them out; a host can keep them for a shorter time or leave them out of an
 export. They still have descriptions, so a host's own log of them reads. `by` is the `IActor` the manager was told is using
 the report (`manager.setUser`), and is absent when the host did not say. `role` is how they stand to the report

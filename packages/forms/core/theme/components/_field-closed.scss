@@ -1,0 +1,16 @@
+// a box the officer can't change, shaded while the report is edited: a locked page's shared sections, a number the
+// host deals, a box the host or a rule closed. a viewable report is closed throughout, so it keeps its paper look
+.f-form--editable {
+    .f-field-input.form-control:disabled,
+    .f-field-select__toggle:disabled,
+    .f-field-textarea.form-control:disabled {
+        background-color: var(--f-field-closed-bg);
+    }
+
+    // the wizard clears every box's fill with !important, so its closed ones say so as firmly
+    .f-wizard .f-field-input.form-control:disabled,
+    .f-wizard .f-field-select__toggle:disabled,
+    .f-wizard .f-field-textarea:disabled {
+        background-color: var(--f-field-closed-bg) !important;
+    }
+}

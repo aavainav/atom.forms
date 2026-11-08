@@ -27,6 +27,8 @@ export interface IPage extends IEntity<Definition> {
 
     /** The dropzones registered on this page, keyed by the dropzone type that produced them. */
     readonly dropzones: ReadonlyMap<DropzoneConstructor, Dropzone>;
+    /** Whether the page's shared sections are locked, as an additional page's are on a form that locks those; the form controller keeps it. */
+    readonly isLocked: boolean;
 }
 
 /** Which page: its definition's name and where it sits among that definition's pages, counting from zero. */
@@ -63,6 +65,8 @@ export interface IPageModel extends IPage {
     getUnassignedNumbers(): Array<string>;
     /** Returns a new page with the given dropzone registered under its own type. */
     setDropzone<TDropzone extends Dropzone>(dropzone: TDropzone): this;
+    /** Returns the page locked or not; the same page when it already is. */
+    setIsLocked(isLocked: boolean): this;
     /** Returns a new page with the given name. */
     setName(name: string): this;
 }
@@ -73,6 +77,7 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
     public readonly description?: string;
 
     public readonly dropzones: ReadonlyMap<DropzoneConstructor, Dropzone> = new Map<DropzoneConstructor, Dropzone>();
+    public readonly isLocked: boolean = false;
 
     public async initialize(): Promise<this> {
         // Initialization logic if needed
@@ -142,6 +147,10 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
     public setDropzone<TDropzone extends Dropzone>(dropzone: TDropzone): this {
         const dropzones = new Map(this.dropzones).set(dropzone.constructor as DropzoneConstructor, dropzone);
         return withChanges(this, { dropzones });
+    }
+
+    public setIsLocked(isLocked: boolean): this {
+        return isLocked === this.isLocked ? this : withChanges(this, { isLocked });
     }
 
     public setName(name: string): this {

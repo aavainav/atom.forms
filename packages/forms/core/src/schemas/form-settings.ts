@@ -9,7 +9,7 @@ export const formSettingsSchema = z.object({}) satisfies z.ZodType<IFormSettings
 
 /** Checks a citation's settings. */
 export const citationFormSettingsSchema = formSettingsSchema.extend({
-    locksAdditionalPages: z.boolean()
+    lockAdditionalPages: z.boolean()
 }) satisfies z.ZodType<ICitationFormSettings>;
 
 /** Checks a crash report's settings. */

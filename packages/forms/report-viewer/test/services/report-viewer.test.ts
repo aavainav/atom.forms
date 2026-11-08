@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
-import { withChanges, IActor, IFormController, IFormMapper, ILayoutController, INavigationController, IOptionValue, IReportData, IReportPrefill, IReportPrefillViolation, IReportReference, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
+import { withChanges, IActor, IForm, IFormController, IFormMapper, IFormSettingsOverrides, ILayoutController, INavigationController, IOptionValue, IReportData, IReportPrefill, IReportPrefillViolation, IReportReference, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { ValueListService } from "@forms/value-lists";
 import { ViolationService } from "@forms/violations";
@@ -230,9 +230,68 @@ describe("ReportViewerService", () => {
         it("refuses a person the report doesn't hold", async () => {
             await expect(service().createReport(crash(), citation, "person-z", host())).rejects.toThrow("The report could not be created.");
         });
+
+        it("starts it on the host's settings for its own form", async () => {
+            const readFormSettings = vi.fn(async (_form: IForm) => ({ lockAdditionalPages: false }));
+            const report = await service().createReport(crash(), citation, "person-a", host({ readFormSettings }));
+
+            expect(readFormSettings).toHaveBeenCalledWith(expect.objectContaining({ name: "Numbered Citation", type: "citation" }));
+            expect(report.settings).toEqual({ lockAdditionalPages: false });
+        });
     });
 
     describe("loadForm", () => {
+        describe("the host's settings", () => {
+            /** The service over the child forms, which are a citation and a warning with settings of their own. */
+            function settingsService(): ReportViewerService {
+                return new ReportViewerService(createChildFormCatalog(), new ValueListService(), new ViolationService(), new WorkflowService());
+            }
+
+            function hostWith(readFormSettings?: (form: IForm) => Promise<IFormSettingsOverrides>): IReportViewerDataManager<any> {
+                return { read: async () => undefined, ...(readFormSettings ? { readFormSettings } : {}) };
+            }
+
+            it("lays them over the form's defaults, asking for the form being built", async () => {
+                const readFormSettings = vi.fn(async (_form: IForm) => ({ lockAdditionalPages: false }));
+                const loaded = await settingsService().loadForm({ name: "Numbered Citation" }, hostWith(readFormSettings), "new");
+
+                expect(readFormSettings).toHaveBeenCalledWith(expect.objectContaining({ name: "Numbered Citation", type: "citation" }));
+                expect(loaded.form.settings).toEqual({ lockAdditionalPages: false });
+                expect(loaded.skippedSettings).toEqual([]);
+            });
+
+            it("keeps the form's defaults for a host that gives none", async () => {
+                const loaded = await settingsService().loadForm({ name: "Numbered Citation" }, hostWith(), "new");
+
+                expect(loaded.form.settings).toEqual({ lockAdditionalPages: true });
+                expect(loaded.skippedSettings).toEqual([]);
+            });
+
+            it("hands on what the form left out, for the audit", async () => {
+                const loaded = await settingsService().loadForm({ name: "Plain Warning" }, hostWith(async () => ({ lockAdditionalPages: false })), "new");
+
+                expect(loaded.form.settings).toEqual({});
+                expect(loaded.skippedSettings).toEqual([{ key: "lockAdditionalPages", reason: "unknown" }]);
+            });
+
+            /** So building the form, its record and its lock all go by them. */
+            it("puts them in place before the form is built", async () => {
+                const initialize = vi.spyOn(FormModel.prototype, "initialize");
+
+                await settingsService().loadForm({ name: "Numbered Citation" }, hostWith(async () => ({ lockAdditionalPages: false })), "new");
+
+                expect(initialize.mock.contexts[0]).toMatchObject({ settings: { lockAdditionalPages: false } });
+                initialize.mockRestore();
+            });
+
+            /** A report never opens on settings the agency didn't choose. */
+            it("fails the load when the host can't give them", async () => {
+                const failing = hostWith(async () => { throw new Error("The settings service is down."); });
+
+                await expect(settingsService().loadForm({ name: "Numbered Citation" }, failing, "new")).rejects.toThrow("The settings service is down.");
+            });
+        });
+
         describe("the numbers the host gives", () => {
             /** The fake form has no pages, so the form's own `assignNumbers` stands in for one with a box the host numbers. */
             function numbering(assignNumber: IReportViewerDataManager<any>["assignNumber"]) {
@@ -637,6 +696,16 @@ describe("ReportViewerService", () => {
                 const { session } = controllers.getController<IAuditController>(IAuditController);
                 expect(session.map(record => record.kind)).toEqual(["form-opened", "form-closed", "form-started"]);
                 expect(session.at(-1)).toMatchObject({ kind: "form-started", reason: "new" });
+            });
+
+            it("records the settings the new form left out, after it starts", async () => {
+                const { controllers, loaded, service } = await open();
+
+                service.openForm(controllers, { ...loaded, skippedSettings: [{ key: "madeUp", reason: "unknown" }] });
+
+                const { session } = controllers.getController<IAuditController>(IAuditController);
+                expect(session.map(record => record.kind)).toEqual(["form-opened", "form-closed", "form-started", "setting-skipped"]);
+                expect(session.at(-1)).toMatchObject({ isDiagnostic: true, key: "madeUp", reason: "unknown" });
             });
 
             it("names the template it was started from", async () => {

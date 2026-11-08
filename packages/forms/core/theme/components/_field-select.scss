@@ -23,8 +23,8 @@
         width: 100%;
     }
 
-    // the toggle takes the page's colour, where bootstrap would give it its own body colour
-    .f-field-select__toggle:not(:disabled) {
+    // the toggle takes the page's colour, open or closed, where bootstrap would give it its own body colour, or grey
+    .f-field-select__toggle {
         background-color: transparent;
     }
 

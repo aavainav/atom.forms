@@ -35,7 +35,10 @@ it does not fill in the charge convicted of.
 ticket, so a stop producing three charges produces three pages, and the violator, vehicle, owner, court, location and
 officer boxes read the same on all of them — a write to any of those fans out to every page. Only the violation section
 and the footer's ticket number differ. The violation *location* is shared: one stop happens in one place. Both pages are
-titled "Violation", which names the wizard's list of them ("Violation 1"), since two sections differ per page.
+titled "Violation", which names the wizard's list of them ("Violation 1"), since two sections differ per page. As a
+`CitationForm` it locks its additional pages (core's `lockAdditionalPages` setting, on unless the host turns it off):
+on paper, page 2 and later draw the violator, vehicle, owner, court, location and officer boxes closed, and their
+dropzones, so the stop is edited on the first page; each page's violation and footer stay open.
 
 **Each violation is a ticket with its own number, dealt by the host.** Both footers' ticket number boxes are
 `numberedBy: "host"` and drawn closed, so core asks the data manager's `assignNumber` for one per page -- on a new

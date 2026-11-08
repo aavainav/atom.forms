@@ -37,7 +37,7 @@ export const citationWorkflow: IWorkflow = defineWorkflow({
 
 /** Base class for a citation form; its setters return a new form. */
 export abstract class CitationForm<TData extends object> extends FormModel<TData> implements ICitationForm {
-    public readonly settings: ICitationFormSettings = { locksAdditionalPages: true };
+    public readonly settings: ICitationFormSettings = { lockAdditionalPages: true };
     readonly type: FormType = "citation";
 
     protected readonly settingsSchema = citationFormSettingsSchema;
@@ -50,6 +50,10 @@ export abstract class CitationForm<TData extends object> extends FormModel<TData
             .setDateOfViolation()
             .setTimeOfViolation()
             .setTicketNumber();
+    }
+
+    public locksAdditionalPages(): boolean {
+        return this.settings.lockAdditionalPages;
     }
 
     abstract setDateOfViolation(): this;

@@ -12,13 +12,18 @@ import { createForm } from "../../fixtures/form";
 import { getFieldIds } from "../../fixtures/section";
 import { createS438CitationService } from "../../fixtures/service";
 
-/** Renders the front page of a real court citation, bound through a real form controller. */
-async function mountPage(): Promise<FrontPageModel> {
+/** Renders a front page of a real court citation, the first unless told another, bound through a real form controller. */
+async function mountPage(index = 0): Promise<FrontPageModel> {
     const controllers = new ControllerManager();
     controllers.loadForm(await createForm());
 
     const controller = controllers.getFormController<S438FormModel>();
-    const page = controller.form.getFrontPageCollection().getFirstPage<FrontPageModel>();
+
+    for (let added = 0; added < index; added++) {
+        await controller.addPage(controller.form.frontPage);
+    }
+
+    const page = controller.form.getFrontPageCollection().getPages<FrontPageModel>()[index];
     const binding = controller.getPageBinding(controller.form.frontPage, page.id!);
     const services = createServices(registration => registration.registerInstance(IS438CitationService, createS438CitationService()));
 
@@ -54,5 +59,19 @@ describe("FrontPage", () => {
 
         expect(ids.filter(id => !notDrawn.includes(id) && !document.getElementById(id))).toEqual([]);
         expect(notDrawn.filter(id => document.getElementById(id))).toEqual([]);
+    });
+
+    /** The stop's details are edited on the first page; each page keeps its own charge. */
+    it("closes the stop's details on an additional page, leaving its own charge open", async () => {
+        const page = await mountPage(1);
+
+        expect(document.getElementById(page.getViolatorSection().getFirstName().id!)).toHaveProperty("disabled", true);
+        expect(document.getElementById(page.getViolationSection().getDescription().id!)).toHaveProperty("disabled", false);
+    });
+
+    it("leaves the stop's details open on the first page", async () => {
+        const page = await mountPage();
+
+        expect(document.getElementById(page.getViolatorSection().getFirstName().id!)).toHaveProperty("disabled", false);
     });
 });

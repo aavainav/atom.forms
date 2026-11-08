@@ -475,7 +475,7 @@ const FFieldInput = forwardRef<IFieldInputComponent, IFFieldInputProps>(function
             value={displayValue}
             style={inputStyle}
             className={buildClasses(
-                "f-field-input", "form-control", "border-0", "bg-transparent", "rounded-0", `text-${textAlignment}`,
+                "f-field-input", "form-control", "border-0", "rounded-0", `text-${textAlignment}`,
                 fontSize ? `f-field-input--size-${fontSize}` : "",
                 fontWeight === "bold" ? "fw-bold" : "",
                 fontWeight === "normal" ? "fw-normal" : "",

@@ -121,6 +121,7 @@ interface IReportViewerDataManager<TData extends object = IReportData> {
     assignNumber?(identity, page): Promise<string>;                         // the next number for a box the host numbers
     createReport?(report: IReportData, link: IReportReference): Promise<void>;   // keeps a report built for one of this report's people, and the link to it
     read(reason: ReadReason, template?: string): Promise<IReadDataResult<TData> | undefined>;   // one object in
+    readFormSettings?(form: IForm): Promise<IFormSettingsOverrides>;        // the agency's and state's settings for the form, merged by the host
     readTemplates?(): Promise<ReadonlyArray<IReportTemplate>>;               // what a new report can start from
     releaseNumber?(identity, number, page): Promise<void>;                  // a number whose page the user removed
     write?(data: IReportData): Promise<IWriteResult | void>;                 // the record, on Save; errors for one not kept
@@ -153,6 +154,16 @@ type WriteError =                                       // each carries the mess
   first clears those numbers (`clearAssignedNumbers(numbers)`) and asks for fresh ones (`fillNumbers`), so the officer
   sees the new number before trying again; the banner takes over if none comes. A host checks a number is unused when
   it keeps the report, and says so this way -- the viewer never asks whether a number is fresh.
+
+- **Form settings are the host's overrides of the form's defaults** (core's *Form settings*). `readFormSettings(form)`
+  is asked as each report is built -- `loadForm` (opened, or started new) and `createReport` (a report for a person) --
+  and the answer goes on with `form.applySettings` **before `initialize()`**, so building the form, its record and its
+  workflow lock all go by them. The host merges its state's and agency's settings itself; the viewer takes one set per
+  form, and the form's `type` and `name` say which. A rejection fails the load, as `read`'s does, so a report never
+  opens on settings the agency didn't choose. What the form leaves out travels as `IInitialForm.skippedSettings` and is
+  recorded as diagnostic `setting-skipped` audit records after the opening one: by the workbench for the first form
+  (once per `initialForm`, StrictMode or not) and by `openForm` for a new one. A report built for a person drops its
+  list, since every open applies the settings again. Settings are never saved with the report.
 
 - **The host stores everything; the viewer stores nothing in the browser.** Records, comments, audit, presets and the
   user's preferences all go through the data manager. `preferences` is one object with both methods, so a host has

@@ -37,4 +37,14 @@ describe("CitationForm", () => {
             expect(form.stamped).not.toContain("issued time");
         });
     });
+
+    describe("locksAdditionalPages", () => {
+        it("locks them by default", () => {
+            expect(new StampingCitationForm().locksAdditionalPages()).toBe(true);
+        });
+
+        it("follows the host's settings", () => {
+            expect(new StampingCitationForm().applySettings({ lockAdditionalPages: false }).form.locksAdditionalPages()).toBe(false);
+        });
+    });
 });

@@ -348,17 +348,33 @@ form controller. So a mapper writes the shared sections onto the first page and 
 field ids. A mapper adds its pages with `ensurePageCount(pageDefinition, count)` and rewrites them with
 `mapPages(pageDefinition, map)`, which replaces only the pages that changed.
 
+**A citation locks its additional pages.** `form.locksAdditionalPages()` is false on `FormModel` and answers
+`settings.lockAdditionalPages` on a `CitationForm` (on unless the host turns it off). Where it holds, a shared section
+is edited on the first page only:
+
+- **The form controller keeps `PageModel.isLocked`**, on `load` and after every `update` (`markLockedPages`): every
+  page after the first of its set is locked, the first never. So adding a page, a mapper's pages, and the first page
+  going all come out right, and an edit that moves no page replaces none.
+- **A locked page draws its shared sections closed.** `SharedSectionBinding` answers a copy with every field disabled,
+  kept until the section changes so `useSection` gets the same one back, and `PageBinding.isSectionLocked` is true for
+  a shared section there, which closes its dropzones. The page's own sections stay open, and writes still fan out.
+- **Nothing is closed in the model, and nothing is saved.** The boxes in the report stay open -- a box closed for
+  another reason (a workflow lock, `readOnlyFields`) is never confused with one closed here -- and `isLocked` is
+  worked out again whenever a report loads. The wizard already edits shared sections on the first page.
+
 ## Form settings
 
 How a form behaves where agencies differ. Each form type has its own settings interface extending `IFormSettings`
-(empty today), so the type says which forms a setting is for: `ICitationFormSettings` holds `locksAdditionalPages`,
+(empty today), so the type says which forms a setting is for: `ICitationFormSettings` holds `lockAdditionalPages`,
 and `ICrashFormSettings` and `IWarningFormSettings` are empty. Each base class narrows `FormModel.settings` to its
-type with its defaults (`CitationForm` starts `locksAdditionalPages: true`) and `settingsSchema` to its schema.
+type with its defaults (`CitationForm` starts `lockAdditionalPages: true`) and `settingsSchema` to its schema.
 
 The host overrides them: `form.applySettings(overrides)` lays an `IFormSettingsOverrides` over the defaults and
 returns `{ form, skipped }`. An entry left `undefined` is ignored; one the form has no setting for is skipped as
 `"unknown"`, and one whose value fails the schema as `"invalid"`, keeping the default. Nothing throws. **How a
 state's and an agency's settings combine is the host's**: core knows neither, and takes one set of overrides per form.
+The report viewer asks for them through its data manager's `readFormSettings(form)` and applies them before
+`initialize()`.
 
 A schema is written `satisfies z.ZodType<I...>` rather than annotated, which would hide the `shape` each override is
 checked against key by key. A new setting goes on its type's interface, its schema and its base class's defaults.
@@ -694,6 +710,14 @@ the screen is set to. (A page printed straight from the browser, without the vie
 `focus` (blue by day, a soft teal at night, unlike the warning's amber), `invalid` and `warning`, each a `--f-glow-*`
 token in `_theme.scss`. Focus passes `$important: true`, so the ring of the field being typed in wins over its issue's.
 Input, select, textarea and external field each keep their own selectors and call it.
+
+**A closed box is shaded while the report is edited** ([theme/components/_field-closed.scss](theme/components/_field-closed.scss)):
+an input, select or textarea that is `:disabled` -- a locked page's shared sections, a number the host deals, a box the
+host or a rule closed -- takes `--f-field-closed-bg`, a grey lighter than the palette's `gray` (a faint lift at night).
+`FForm` marks the mode as `f-form--editable`, read with `useControllerState`, and the shade applies only under it: a
+viewable or reviewable report is closed throughout and keeps its paper look, and a print is viewable. Every box is
+otherwise transparent, open or closed, from the theme rather than `bg-transparent` (whose `!important` would win); the
+wizard's closed boxes say it with `!important`, as its own fill does. A checkbox keeps Bootstrap's dimming.
 
 **Two of Bootstrap's own colours are given a night value**, since the theme's would glare or vanish on the dark page:
 `btn-light`, every quiet button from the options bar to Add Page, takes a

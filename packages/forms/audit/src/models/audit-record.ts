@@ -1,4 +1,4 @@
-import { IActor, IControllerActivityMap, IFormActivityMap, IFormIdentity, FormMode, FormStatus, PrintLayout, ReportRole } from "@forms/core";
+import { IActor, IControllerActivityMap, IFormActivityMap, IFormIdentity, ISkippedFormSetting, FormMode, FormStatus, PrintLayout, ReportRole } from "@forms/core";
 
 /** An activity that came with a change to the form gets the paths the change touched, which only the audit can work out. */
 type WithChangedFields<TMap> = { readonly [K in keyof TMap]: TMap[K] & { readonly fields: ReadonlyArray<string> } };
@@ -66,6 +66,8 @@ export interface IAuditRecordMap extends IControllerActivityMap, WithChangedFiel
     "saved": Record<never, never>;
     /** A session the host kept was discarded, and why. `takenAt` is when it was kept. */
     "session-discarded": { readonly reason: SessionDiscardReason; readonly takenAt: number };
+    /** The form left out one of the host's settings: `unknown` when it has no such setting, `invalid` when the value is the wrong kind. */
+    "setting-skipped": ISkippedFormSetting;
     /** The form's status changed while it was open. */
     "status-changed": { readonly from: FormStatus; readonly to: FormStatus };
     /** The form made a transition of its workflow. `transition` is the id it is made by, and `note` is what was kept with it. */

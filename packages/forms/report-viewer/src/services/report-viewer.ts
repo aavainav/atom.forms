@@ -7,9 +7,12 @@ import {
     IController,
     IControllerManager,
     IControllerToken,
+    IAppliedFormSettings,
     IFieldLocation,
+    IForm,
     IFormController,
     IFormIdentity,
+    IFormSettingsOverrides,
     IMigrationController,
     IMigrationResult,
     IModalOptions,
@@ -21,6 +24,7 @@ import {
     IReportPrefill,
     IReportPrefillViolation,
     IReportReference,
+    ISkippedFormSetting,
     IUserPreferences,
     ControllerSnapshots,
     FormArrival,
@@ -83,6 +87,8 @@ export interface IReportViewerDataManager<TData extends object = IReportData> {
     deletePreset?(id: string): Promise<void>;
     /** Reads the host's record in the form's own contract: `"open"` on first load, `"new"` (from `template`, if picked) for a blank form. */
     read(reason: ReadReason, template?: string): Promise<IReadDataResult<TData> | undefined>;
+    /** The form's settings for the user's agency and state, laid over the form's defaults as each report is built: opened, started new, or started for a person. A rejection fails the load, as `read`'s does. Without it the form keeps its defaults. */
+    readFormSettings?(form: IForm): Promise<IFormSettingsOverrides>;
     /** Lists the presets a user can apply to the report they are writing, data and all. Without it the presets option is not offered. */
     readPresets?(): Promise<ReadonlyArray<IReportPreset<TData>>>;
     /** Lists the templates a new report can start from. Without it, only the form's own default is offered. */
@@ -244,6 +250,8 @@ export interface IInitialForm {
     readonly migration?: IMigrationResult;
     /** Why the host was asked: `open` for a first load, `new` for starting a new form. */
     readonly reason: ReadReason;
+    /** The host's settings the form left out, for the audit to record as it opens. */
+    readonly skippedSettings: ReadonlyArray<ISkippedFormSetting>;
     /** The report as the user left it, if the host kept one, read as the form loaded; "unreadable" when it couldn't be opened. */
     readonly snapshot?: ISessionSnapshot | "unreadable";
     /** The template a new form was started from, if the user picked one. */
@@ -281,7 +289,7 @@ export interface IReportViewerService {
     isOptionShown: (id: string, context: IReportViewerOptionContext, overrides?: ReportViewerOptionRuleOverrides) => boolean;
     /** Resolves, builds and populates the identified form, shaped as `variant` before the data goes in. */
     loadForm: <TData extends object>(identity: IFormIdentity, dataManager?: IReportViewerDataManager<TData>, reason?: ReadReason, template?: string, variant?: string) => Promise<IInitialForm>;
-    /** Swaps a loaded form into the controllers, with how it arrived and the history the host held for it. */
+    /** Swaps a loaded form into the controllers, with how it arrived, the history the host held for it and the settings it left out. */
     openForm: (controllers: IControllerManager, initialForm: IInitialForm) => void;
     /** Loads the audit history and comments the host held into the controllers, replacing any held before. */
     restoreHistory: (controllers: IControllerManager, initialForm: IInitialForm) => void;
@@ -496,7 +504,9 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         const result = await dataManager?.read(reason, template);
         const record = result?.data as IReportData | undefined;
         const catalogItem = await this.resolveEdition(identity, record, result?.status);
-        let form = await new catalogItem.ctor({ id: record?.id, revision: record?.revision }).initialize();
+        // before it is built, so everything after reads the host's settings
+        const configured = await this.applySettings(new catalogItem.ctor({ id: record?.id, revision: record?.revision }), dataManager);
+        let form = await configured.form.initialize();
         let migration: IMigrationResult | undefined;
 
         // the variant shapes the blank before the host's data goes in, so a record naming its own shape still wins
@@ -529,7 +539,7 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
             form = await form.assignNumbers(page => assignNumber.call(dataManager, formIdentity, page));
         }
 
-        return { audit: result?.audit, catalogItem, comments: result?.comments, form: form.clean(), migration, reason, snapshot, template, variant, Component: catalogItem.component };
+        return { audit: result?.audit, catalogItem, comments: result?.comments, form: form.clean(), migration, reason, skippedSettings: configured.skipped, snapshot, template, variant, Component: catalogItem.component };
     }
 
     openForm(controllers: IControllerManager, initialForm: IInitialForm): void {
@@ -539,6 +549,8 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         controllers.setArrival(this.getArrival(initialForm));
         controllers.getFormController().setForm(initialForm.form);
         this.restoreHistory(controllers, initialForm);
+        // after the form's arrival, which the audit records as it goes in
+        controllers.getController<IAuditController>(IAuditController).recordSettingsSkipped(initialForm.skippedSettings);
     }
 
     registerOption(option: IReportViewerOption): void {
@@ -647,7 +659,9 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
     private async buildReport(child: IChildForm, prefill: IReportPrefill, dataManager: IReportViewerDataManager<any>): Promise<FormModel<any>> {
         const catalogItem = await this.formCatalogService.get(child.identity);
         const start = await child.read?.();
-        let report = await new catalogItem.ctor().initialize();
+        // what it skips is recorded when it is opened, since every open applies the settings again
+        const configured = await this.applySettings(new catalogItem.ctor(), dataManager);
+        let report = await configured.form.initialize();
 
         if (start) {
             report = await report.populate(start);
@@ -661,6 +675,11 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
 
         const assignNumber = dataManager.assignNumber;
         return assignNumber ? report.assignNumbers(page => assignNumber.call(dataManager, child.identity, page)) : report;
+    }
+
+    /** Lays the host's settings over the form's defaults; a form whose host gives none keeps them. */
+    private async applySettings<TForm extends FormModel<any>>(form: TForm, dataManager?: IReportViewerDataManager<any>): Promise<IAppliedFormSettings<TForm>> {
+        return form.applySettings(await dataManager?.readFormSettings?.(form) ?? {});
     }
 
     /** Writes the form to the host, telling the audit when it could not; once it is kept, the report as the user left it is cleared. */

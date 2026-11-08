@@ -23,6 +23,24 @@ describe("PageModel", () => {
         expect((await createTestForm()).getPages()[0].getSummary()).toBeUndefined();
     });
 
+    describe("setIsLocked", () => {
+        it("answers the same page when it already is as asked", async () => {
+            const page = (await createTestForm()).getPages()[0];
+
+            expect(page.isLocked).toBe(false);
+            expect(page.setIsLocked(false)).toBe(page);
+        });
+
+        it("answers a locked copy, leaving the page it was called on as it was", async () => {
+            const page = (await createTestForm()).getPages()[0];
+            const locked = page.setIsLocked(true);
+
+            expect(locked.isLocked).toBe(true);
+            expect(page.isLocked).toBe(false);
+            expect(locked.setIsLocked(true)).toBe(locked);
+        });
+    });
+
     describe("assignNumbers", () => {
         it("asks the host for a number for each empty box it numbers, saying which page and where", async () => {
             const dealer = createDealer();

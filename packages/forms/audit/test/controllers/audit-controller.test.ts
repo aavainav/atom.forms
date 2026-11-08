@@ -883,6 +883,27 @@ describe("AuditController", () => {
         });
     });
 
+    describe("the host's settings", () => {
+        it("records each setting the form left out as a record of its own, kept for troubleshooting", () => {
+            const { audit, records } = watch();
+
+            audit.recordSettingsSkipped([{ key: "lockAdditionalPages", reason: "unknown" }, { key: "madeUp", reason: "invalid" }]);
+
+            expect(records.slice(1)).toMatchObject([
+                { isDiagnostic: true, key: "lockAdditionalPages", kind: "setting-skipped", reason: "unknown" },
+                { isDiagnostic: true, key: "madeUp", kind: "setting-skipped", reason: "invalid" }
+            ]);
+        });
+
+        it("records nothing when the form took every setting", () => {
+            const { audit, records } = watch();
+
+            audit.recordSettingsSkipped([]);
+
+            expect(kinds(records)).toEqual(["form-opened"]);
+        });
+    });
+
     describe("dispose", () => {
         it("records edits still pending when the manager is disposed", () => {
             const { manager, records } = watch({ name: "Dana" });

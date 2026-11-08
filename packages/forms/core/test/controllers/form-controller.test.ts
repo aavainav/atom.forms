@@ -18,6 +18,7 @@ import {
     violatorSection
 } from "../fixtures/citation-form";
 import { createLinkedForm, personFields, personPage, unitFields, unitPage } from "../fixtures/linked-form";
+import { createLockingForm, lockingPage, ownChargeFields, ownChargeSection, stopFields, stopSection, LockingCitationForm } from "../fixtures/locking-form";
 import { chargePage, createDealer, createNumberedForm, getTicketNumbers, numberedChargeFields, numberedChargeSection } from "../fixtures/numbered-form";
 import { createRowsForm, rowFields, rowsDefinition, rowsPage, TestRowsForm } from "../fixtures/rows-form";
 import { HiddenFieldModel } from "../../src/models/hidden-field";
@@ -154,6 +155,90 @@ describe("FormController", () => {
 
             expect(readAll<StringFieldModel>(chargeSection, chargeFields.offenseDescription).map(field => field.getValue()))
                 .toEqual(["SPEEDING", ""]);
+        });
+    });
+
+    describe("a citation that locks its additional pages", () => {
+        /** A real citation loaded with a second page. */
+        async function locking(form?: LockingCitationForm): Promise<IFormController<LockingCitationForm>> {
+            const locked = new ControllerManager().loadForm(form ?? await createLockingForm());
+            await locked.addPage(lockingPage);
+            return locked;
+        }
+
+        const pageBinding = (form: IFormController<LockingCitationForm>, index: number) => form.getPageBinding(lockingPage, form.form.getPages()[index].id!);
+        const firstName = (form: IFormController<LockingCitationForm>, index: number) => pageBinding(form, index).getSection(stopSection).get().get<StringFieldModel>(stopFields.firstName);
+        const isLocked = (form: IFormController<LockingCitationForm>) => form.form.getPages().map(page => page.isLocked);
+
+        it("locks each page after the first, and not the first", async () => {
+            expect(isLocked(await locking())).toEqual([false, true]);
+        });
+
+        it("locks the additional pages of a form loaded with them", async () => {
+            const form = await createLockingForm();
+            const loaded = new ControllerManager().loadForm(form.addPage(await lockingPage.createPage().initialize(), lockingPage));
+
+            expect(isLocked(loaded)).toEqual([false, true]);
+        });
+
+        it("draws a locked page's shared section closed, and says it is locked", async () => {
+            const form = await locking();
+
+            expect(firstName(form, 1).getIsEnabled()).toBe(false);
+            expect(pageBinding(form, 1).isSectionLocked(stopSection)).toBe(true);
+        });
+
+        it("leaves the first page open, and a locked page's own sections", async () => {
+            const form = await locking();
+
+            expect(firstName(form, 0).getIsEnabled()).toBe(true);
+            expect(pageBinding(form, 0).isSectionLocked(stopSection)).toBe(false);
+            expect(pageBinding(form, 1).getSection(ownChargeSection).get().get<StringFieldModel>(ownChargeFields.offense).getIsEnabled()).toBe(true);
+            expect(pageBinding(form, 1).isSectionLocked(ownChargeSection)).toBe(false);
+        });
+
+        it("shows the first page's values on a locked page", async () => {
+            const form = await locking();
+            pageBinding(form, 0).getSection(stopSection).setValue(stopFields.firstName, "Dana");
+
+            expect(firstName(form, 1).getValue()).toBe("DANA");
+        });
+
+        /** React reads the section until the form changes, so it must get the same one back. */
+        it("answers the same closed section until the form changes", async () => {
+            const section = pageBinding(await locking(), 1).getSection(stopSection);
+
+            expect(section.get()).toBe(section.get());
+            expect(section.find()).toBe(section.get());
+        });
+
+        it("keeps the boxes open in the report itself", async () => {
+            const form = await locking();
+
+            expect(form.form.getPages().map(page => page.get<SectionModel>(stopSection).get<StringFieldModel>(stopFields.firstName).getIsEnabled())).toEqual([true, true]);
+        });
+
+        it("unlocks the page that becomes first when the first is removed", async () => {
+            const form = await locking();
+            const second = form.form.getPages()[1].id!;
+            // the first page of a set stays, so it goes the way a mapper's rewrite would take it
+            form.update({ update: current => current.removePage(0, lockingPage) });
+
+            expect(isLocked(form)).toEqual([false]);
+            expect(form.getPageBinding(lockingPage, second).getSection(stopSection).get().get<StringFieldModel>(stopFields.firstName).getIsEnabled()).toBe(true);
+        });
+
+        it("locks nothing where the host turns it off", async () => {
+            const form = await locking((await createLockingForm()).applySettings({ lockAdditionalPages: false }).form);
+
+            expect(isLocked(form)).toEqual([false, false]);
+            expect(firstName(form, 1).getIsEnabled()).toBe(true);
+        });
+
+        it("locks nothing on a form that isn't a citation", async () => {
+            await controller.addPage(citationPage);
+
+            expect(controller.form.getPages().map(page => page.isLocked)).toEqual([false, false]);
         });
     });
 

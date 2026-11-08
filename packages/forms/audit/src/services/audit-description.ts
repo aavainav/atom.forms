@@ -57,6 +57,7 @@ export class AuditDescriptionService implements IAuditDescriptionService {
         this.register("layout-changed", ({ to }) => ({ category: "activity", title: to === "wizard" ? "Switched to the wizard" : "Switched to the paper form" }));
         this.register("page-focused", ({ page, pageOrdinal }) => ({ category: "activity", title: "Turned to a page", detail: this.describePage(page, pageOrdinal) }));
         this.register("print-ended", () => ({ category: "activity", title: "Left the print" }));
+        this.register("setting-skipped", ({ key, reason }) => ({ category: "activity", title: "Skipped a form setting", detail: `${key}, ${reason}` }));
         this.register("step-focused", ({ entry, entryStep, step }) => ({ category: "activity", title: "Went to a step", detail: entry ? `${step}: ${entry}, ${entryStep ?? ""}` : step }));
     }
 

@@ -1,5 +1,5 @@
 import { IEvent, IEventListener, EventEmitter } from "@common/event-emitter";
-import { createController, IControllerChangedEventArgs, IFormController, IFormIdentity, IPrintController, ISnapshotController, ActivityEventArgs, Controller, FormModel, RegisterController } from "@forms/core";
+import { createController, IControllerChangedEventArgs, IFormController, IFormIdentity, IPrintController, ISkippedFormSetting, ISnapshotController, ActivityEventArgs, Controller, FormModel, RegisterController } from "@forms/core";
 
 import { IAuditFormIdentity, IPresetSkip, AuditRecord, AuditRecordDetail, AuditRecordDetailKind, SessionDiscardReason } from "../models/audit-record";
 import { getChangedPaths } from "../utils/changed-paths";
@@ -18,7 +18,7 @@ export const editQuietPeriod = 1500;
 export const maxPendingRecords = 100;
 
 /** The kinds kept for troubleshooting a session rather than read as the report's history. */
-const diagnosticKinds: ReadonlySet<AuditRecordDetailKind> = new Set(["layout-changed", "page-focused", "print-ended", "step-focused"]);
+const diagnosticKinds: ReadonlySet<AuditRecordDetailKind> = new Set(["layout-changed", "page-focused", "print-ended", "setting-skipped", "step-focused"]);
 
 /** The form being watched, as last seen. */
 interface IWatchedForm {
@@ -59,6 +59,8 @@ export interface IAuditController extends ISnapshotController<"audit"> {
     recordSaveFailed(): void;
     /** Records that a session the host kept was discarded: declined by the user, expired, or out of date. */
     recordSessionDiscarded(takenAt: number, reason: SessionDiscardReason): void;
+    /** Records each of the host's settings the form left out, one record for each. */
+    recordSettingsSkipped(skipped: ReadonlyArray<ISkippedFormSetting>): void;
 }
 
 /** Names the audit controller; its key matches its snapshot's, "audit". */
@@ -200,6 +202,12 @@ export class AuditController extends Controller<IAuditControllerState> implement
 
     public recordSessionDiscarded(takenAt: number, reason: SessionDiscardReason): void {
         this.raise({ kind: "session-discarded", reason, takenAt });
+    }
+
+    public recordSettingsSkipped(skipped: ReadonlyArray<ISkippedFormSetting>): void {
+        for (const { key, reason } of skipped) {
+            this.raise({ kind: "setting-skipped", key, reason });
+        }
     }
 
     /** Follows a swapped form itself, and the next report's history is handed to load as it opens. */

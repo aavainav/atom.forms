@@ -35,7 +35,7 @@ const identity = { name: "Fake Form", version: "1.0" };
 const dataManager: IReportViewerDataManager = { read: async () => undefined };
 
 /** Mounts the report viewer over the real service, its load answering a fake form or as it is told, and gives back what it was asked to load. */
-async function mount({ load = async () => ({ catalogItem: fakeCatalogItem(), form: fakeForm(), reason: "open", Component: () => null }), ref, template }: IMountOptions = {}) {
+async function mount({ load = async () => ({ catalogItem: fakeCatalogItem(), form: fakeForm(), reason: "open", skippedSettings: [], Component: () => null }), ref, template }: IMountOptions = {}) {
     const reportViewerService = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
     const loadForm = vi.spyOn(reportViewerService, "loadForm").mockImplementation(load);
     const setup = fakeSetup(createServices(registration => registration.registerInstance(IReportViewerService, reportViewerService)));

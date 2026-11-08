@@ -224,6 +224,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     isPageSetLocked(pageDefinition: PageDefinition): boolean;
     /** Whether the section is locked, so that its fields, and anything that would write to them, are closed. */
     isSectionLocked(sectionDefinition: SectionDefinition): boolean;
+    /** Whether an additional page's shared sections are locked, edited on the first page instead; its own sections stay open. */
+    locksAdditionalPages(): boolean;
     /** Returns a form in which no page of the definition can be added or removed. Its fields are not closed; lock a section for that. */
     lockPageSet(pageDefinition: PageDefinition): this;
     /** Returns a form in which the section's fields are closed on every page, including a page added later, and stay closed. */
@@ -675,6 +677,10 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
 
     public isSectionLocked(sectionDefinition: SectionDefinition): boolean {
         return this.lockedSections.has(sectionDefinition.id);
+    }
+
+    public locksAdditionalPages(): boolean {
+        return false;
     }
 
     public lockPageSet(pageDefinition: PageDefinition): this {

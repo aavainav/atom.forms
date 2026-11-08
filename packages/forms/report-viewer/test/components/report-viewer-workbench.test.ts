@@ -4,7 +4,7 @@ import { createServices, fake, fakeConfigurator, mount as mountElement, settle, 
 import { useService } from "@common/react";
 import { IAuditController, IAuditDescriptionService, IAuditService, AuditDescriptionService, AuditRecord, AuditService } from "@forms/audit";
 import { FormCatalogService } from "@forms/catalog";
-import { IActor, IDictationController, IDragAndDropController, IExternalEditorController, ILayoutController, IMigrationResult, ISpeechRecognizer, IUserPreferences, ControllerManager, FormLayout, FormController, FormMode, FormModel, FormStatus, FormType, PageDefinition, PageModel, ReportRole } from "@forms/core";
+import { IActor, IDictationController, IDragAndDropController, IExternalEditorController, ILayoutController, IMigrationResult, ISkippedFormSetting, ISpeechRecognizer, IUserPreferences, ControllerManager, FormLayout, FormController, FormMode, FormModel, FormStatus, FormType, PageDefinition, PageModel, ReportRole } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { IViolationSelectorService, ViolationSelectorService, ViolationService } from "@forms/violations";
 import { ValueListService } from "@forms/value-lists";
@@ -72,6 +72,8 @@ interface IMountOptions {
     readonly option?: IReportViewerOption;
     readonly showOptions?: boolean;
     readonly showStatusBar?: boolean;
+    /** The host's settings the form left out as it loaded. */
+    readonly skippedSettings?: ReadonlyArray<ISkippedFormSetting>;
     /** Where the report stands, which is what a reviewer's comments depend on: draft when omitted. */
     readonly status?: FormStatus;
     /** What the host registered to hear the officer with, if anything. */
@@ -135,6 +137,7 @@ function mount(options: IMountOptions = {}) {
         form: viewerForm("editable", options.status, options.violationListId, options.isSaved ? 1 : undefined, options.type),
         migration: options.migration,
         reason: "open",
+        skippedSettings: options.skippedSettings ?? [],
         Component: () => createElement("div", { id: "fake-form" })
     });
 
@@ -297,6 +300,21 @@ describe("ReportViewerWorkbench", () => {
             const { audit } = mount();
 
             expect(audit.session[0]).toMatchObject({ kind: "form-started", reason: "open" });
+        });
+
+        it("records each of the host's settings the form left out, for troubleshooting, after it says how the form arrived", () => {
+            const { audit } = mount({ skippedSettings: [{ key: "lockAdditionalPages", reason: "unknown" }, { key: "madeUp", reason: "unknown" }] });
+
+            expect(audit.session.map(record => record.kind)).toEqual(["form-started", "setting-skipped", "setting-skipped"]);
+            expect(audit.session[1]).toMatchObject({ isDiagnostic: true, key: "lockAdditionalPages", reason: "unknown" });
+            expect(audit.session[2]).toMatchObject({ key: "madeUp" });
+        });
+
+        /** StrictMode sets every effect up twice in development, as the sandbox runs it. */
+        it("records the settings it left out once, even when its effects are set up twice", () => {
+            const { audit } = mount({ isStrict: true, skippedSettings: [{ key: "lockAdditionalPages", reason: "invalid" }] });
+
+            expect(audit.session.filter(record => record.kind === "setting-skipped")).toHaveLength(1);
         });
 
         it("loads what a different form brings when it is handed one", () => {

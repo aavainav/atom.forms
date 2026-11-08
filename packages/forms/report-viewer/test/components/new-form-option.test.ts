@@ -34,7 +34,7 @@ const previousComment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. O
 
 /** What the service answers once it has loaded the given form. */
 function initialForm(form: FormModel<any>, audit: ReadonlyArray<AuditRecord> = [], comments: ReadonlyArray<IReviewComment> = []): IInitialForm {
-    return { audit, catalogItem: fakeCatalogItem(), comments, form, reason: "new", Component: () => null };
+    return { audit, catalogItem: fakeCatalogItem(), comments, form, reason: "new", skippedSettings: [], Component: () => null };
 }
 
 const speeding: IReportTemplate = { id: "speeding", title: "Speeding, 15 over" };

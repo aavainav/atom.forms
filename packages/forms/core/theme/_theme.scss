@@ -55,6 +55,8 @@ $texts: (
     --f-line-focus: #{v.$primary};
     --f-line-invalid: #{v.$danger};
     --f-line-warning: #{v.$warning};
+    // a box the officer can't change, while the report is edited; lighter than the palette's gray, which the paper fills boxes with
+    --f-field-closed-bg: #f1f3f5;
 
     @each $name, $pair in $backgrounds {
         --f-bg-#{$name}: #{list.nth($pair, 1)};
@@ -81,6 +83,7 @@ $texts: (
     --f-glow-warning: #{color.change(v.$warning, $alpha: 0.5)};
     // the focus line in the night glow's teal, at full strength
     --f-line-focus: rgb(95, 211, 196);
+    --f-field-closed-bg: rgba(255, 255, 255, 0.08);
 
     @each $name, $pair in $backgrounds {
         --f-bg-#{$name}: #{list.nth($pair, 2)};

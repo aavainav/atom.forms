@@ -5,7 +5,7 @@ import { IFormActivityEventArgs, FormActivity } from "./controller-activity";
 import { RegisterController } from "./controller-registry";
 
 import { FieldModel, TValueType } from "../models/field";
-import { FieldDefinition } from "../models/field-definition";
+import { AnyFieldDefinition, FieldDefinition } from "../models/field-definition";
 import { IFieldLocator, FieldLocator } from "../models/field-locator";
 import { FormMode, FormModel, PageChangeBlocker } from "../models/form";
 import { HiddenFieldModel } from "../models/hidden-field";
@@ -115,7 +115,7 @@ export interface IPageBinding<TPage extends PageModel = PageModel> {
     getSection<TSection extends SectionModel>(sectionDefinition: SectionDefinition<TSection>): ISectionBinding<TSection>;
     /** Gets the binding for one of the page's section collections. */
     getSectionCollection<TSection extends SectionModel>(sectionDefinition: SectionCollectionDefinition<TSection>): ISectionCollectionBinding<TSection>;
-    /** Whether the form has locked the section, closing its fields and anything that would write to them. */
+    /** Whether the section is locked, closing its fields and anything that would write to them: by the form, or as a shared section on a locked page. */
     isSectionLocked(sectionDefinition: SectionDefinition): boolean;
     /** Applies a change computed from the page's current state. */
     update(options: IPageUpdateOptions<TPage>): void;
@@ -188,8 +188,17 @@ class SectionBinding<TSection extends SectionModel> implements ISectionBinding<T
     }
 }
 
+/** A shared section closed for a locked page, and the section it was closed from. */
+interface IClosedSection<TSection extends SectionModel> {
+    readonly from: TSection;
+    readonly section: TSection;
+}
+
 /** Binds a section that holds the same values on every instance of its page, so a write lands on all of them. */
 class SharedSectionBinding<TSection extends SectionModel> implements ISectionBinding<TSection> {
+    // kept, so a read answers the same section until the form changes
+    private closed?: IClosedSection<TSection>;
+
     constructor(
         private readonly controller: IFormController,
         private readonly page: IPageBinding<PageModel>,
@@ -201,12 +210,13 @@ class SharedSectionBinding<TSection extends SectionModel> implements ISectionBin
     }
 
     public find(): TSection | undefined {
-        return this.page.find()?.get<TSection>(this.sectionDefinition);
+        const page = this.page.find();
+        return page && this.present(page);
     }
 
     public get(): TSection {
         // every instance holds the same values, so this page's copy is as good as any and needs no lookup
-        return this.page.get().get<TSection>(this.sectionDefinition);
+        return this.present(this.page.get());
     }
 
     public setValue(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, value: TValueType, reason?: FormActivity): void {
@@ -228,6 +238,23 @@ class SharedSectionBinding<TSection extends SectionModel> implements ISectionBin
             },
             reason
         });
+    }
+
+    /** The section as the page shows it: closed on a locked page, edited on the first page instead. */
+    private present(page: PageModel): TSection {
+        const section = page.get<TSection>(this.sectionDefinition);
+
+        if (!page.isLocked) {
+            return section;
+        }
+
+        if (this.closed?.from !== section) {
+            const fields = this.sectionDefinition.children.filter((child): child is AnyFieldDefinition => child instanceof FieldDefinition);
+            const closed = fields.reduce<TSection>((current, definition) => current.set(definition, current.get<FieldModel<TValueType>>(definition).setIsEnabled(false)), section);
+            this.closed = { from: section, section: closed };
+        }
+
+        return this.closed.section;
     }
 }
 
@@ -352,7 +379,7 @@ class PageBinding<TPage extends PageModel> implements IPageBinding<TPage> {
     }
 
     public isSectionLocked(sectionDefinition: SectionDefinition): boolean {
-        return this.controller.form.isSectionLocked(sectionDefinition);
+        return this.controller.form.isSectionLocked(sectionDefinition) || (sectionDefinition.isShared && !!this.find()?.isLocked);
     }
 
     public update({ reason, update }: IPageUpdateOptions<TPage>): void {
@@ -460,7 +487,7 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
     /** Seeds the controller with its form, announced through `onChanged`; later calls are no-ops, so use `setForm` to replace it. */
     public load(form: TForm): void {
         if (!this.current.form) {
-            this.setState({ form });
+            this.setState({ form: this.markLockedPages(form) });
         }
     }
 
@@ -533,8 +560,8 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
 
     public update({ reason, update }: IFormUpdateOptions<TForm>): void {
         const current = this.form;
-        // numbered and hinted after every change, since an answer can move the numbers after it, and a condition's hints
-        const form = update(current).numberPages().hintFields();
+        // numbered, hinted and locked after every change: an answer can move the numbers after it and a condition's hints, and a page added or removed which pages are additional
+        const form = this.markLockedPages(update(current).numberPages().hintFields());
 
         // the models are immutable, so an update that changed nothing returns the same instance and need not be published
         if (form === current) {
@@ -592,6 +619,17 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
     /** Where a page of the definition would sit if added now. */
     private getNextPosition(pageDefinition: PageDefinition): IPagePosition {
         return { page: pageDefinition.name, pageOrdinal: this.form.get<PageCollection>(pageDefinition).pages.length };
+    }
+
+    /** Returns the form with each set's pages after the first locked, where the form locks additional pages; the same form when none changed. */
+    private markLockedPages(form: TForm): TForm {
+        // its settings are fixed once the report is built, so a form that doesn't lock never has a page to unlock
+        if (!form.locksAdditionalPages()) {
+            return form;
+        }
+
+        return form.getChildDefinitions().reduce<TForm>((marked, pageDefinition) =>
+            marked.mapPages<PageModel>(pageDefinition, (page, index) => page.setIsLocked(index > 0)), form);
     }
 
     /** Asks the host for the numbers a new page takes, as the next of its definition's pages; the page as it is without a policy. */

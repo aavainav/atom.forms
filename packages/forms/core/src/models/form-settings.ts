@@ -4,7 +4,7 @@ export interface IFormSettings {}
 /** A citation's settings. */
 export interface ICitationFormSettings extends IFormSettings {
     /** Whether an additional page's shared sections are drawn locked, to be edited on the first page. */
-    readonly locksAdditionalPages: boolean;
+    readonly lockAdditionalPages: boolean;
 }
 
 /** A crash report's settings. */

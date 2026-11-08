@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, Ref } from "react";
 import { useService, ServicesContext } from "@common/react";
 import { EventEmitter, IEvent } from "@common/event-emitter";
-import { useAuditRecorder } from "@forms/audit";
+import { useAuditRecorder, IAuditController } from "@forms/audit";
 import {
     emptyPreferences,
     useControllerManager,
@@ -121,9 +121,17 @@ function ReportViewerContents({ dataManager, initialForm, layout, mode, optionRu
 
     const preferencesChanged = useMemo(() => new EventEmitter<IUserPreferences>("report-viewer-workbench:preferences-changed"), []);
 
+    // the settings the form left out are recorded once for each report it is handed, as the migration is told
+    const toldOfSettings = useRef<IInitialForm>(undefined);
+
     // the host's history goes in before paint and before any writer subscribes, once per form
     useLayoutEffect(() => {
         reportViewerService.restoreHistory(formControllers, initialForm);
+
+        if (toldOfSettings.current !== initialForm) {
+            toldOfSettings.current = initialForm;
+            formControllers.getController<IAuditController>(IAuditController).recordSettingsSkipped(initialForm.skippedSettings);
+        }
     }, [formControllers, initialForm, reportViewerService]);
 
     // a report brought up to the current form says so, and what changed, once for each report it is handed

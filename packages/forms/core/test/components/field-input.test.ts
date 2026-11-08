@@ -120,6 +120,12 @@ describe("FFieldInput", () => {
             expect(mount({ valid: true }).input().classList.contains("is-valid")).toBe(true);
         });
 
+        /** The theme fills it, so a closed box can be shaded while the report is edited; a utility's !important would win. */
+        it("leaves its fill to the theme, open or closed", () => {
+            expect(mount().input().classList.contains("bg-transparent")).toBe(false);
+            expect(mount({ disabled: true }).input().classList.contains("bg-transparent")).toBe(false);
+        });
+
         it("announces an error as invalid, and a warning or no issue not", () => {
             expect(mount({ issueSeverity: RuleIssueSeverity.error }).input().getAttribute("aria-invalid")).toBe("true");
             expect(mount({ issueSeverity: RuleIssueSeverity.warning }).input().hasAttribute("aria-invalid")).toBe(false);

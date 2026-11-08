@@ -1,6 +1,12 @@
 @use "../mixins" as m;
 @use "../variables" as v;
 
+// the page shows through, open or closed; bootstrap would fill a closed one grey
+.f-field-input.form-control,
+.f-field-input.form-control:disabled {
+    background-color: transparent;
+}
+
 // the value's sizes; with form-control, to win over bootstrap's own size
 @each $size, $value in v.$font-sizes {
     .f-field-input.form-control.f-field-input--size-#{$size} {

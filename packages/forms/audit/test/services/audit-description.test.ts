@@ -99,6 +99,7 @@ describe("AuditDescriptionService", () => {
         expect(service.describe({ ...base, kind: "layout-changed", from: "wizard", to: "paper" })?.title).toBe("Switched to the paper form");
         expect(service.describe({ ...base, kind: "page-focused", page: "frontPage", pageOrdinal: 0 })).toEqual({ category: "activity", title: "Turned to a page", detail: "Front page 1" });
         expect(service.describe({ ...base, kind: "print-ended" })).toEqual({ category: "activity", title: "Left the print" });
+        expect(service.describe({ ...base, isDiagnostic: true, key: "lockAdditionalPages", kind: "setting-skipped", reason: "invalid" })).toEqual({ category: "activity", title: "Skipped a form setting", detail: "lockAdditionalPages, invalid" });
         expect(service.describe({ ...base, kind: "step-focused", step: "Vehicle" })).toEqual({ category: "activity", title: "Went to a step", detail: "Vehicle" });
         expect(service.describe({ ...base, kind: "step-focused", entry: "Violation 2", entryStep: "Charge", step: "Violation" })?.detail).toBe("Violation: Violation 2, Charge");
     });

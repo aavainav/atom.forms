@@ -75,7 +75,7 @@ function mount(snapshots?: ISessionSnapshotStore, { isStrict = false, match = "s
     const form = fakeForm({ getIsDirty: () => isDirty });
     const controllers = new ControllerManager();
     controllers.loadForm(form);
-    const initialForm: IInitialForm = { catalogItem: fakeCatalogItem(), form, reason: "open", snapshot, Component: () => null };
+    const initialForm: IInitialForm = { catalogItem: fakeCatalogItem(), form, reason: "open", skippedSettings: [], snapshot, Component: () => null };
 
     const modals: Array<IModalOptions> = [];
     const modalService = new ModalService();
