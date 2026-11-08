@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import { FormMode, ReportRole } from "@forms/core";
 import { AuditRecord, IActor, IReportViewerDataManager, IReviewComment, ReportViewer } from "@forms/report-viewer";
 
+import { setup } from "../../report-viewer-setup";
 import { createExampleDataManager } from "../../example-data";
 
 /** The catalog form the demo reviews. */
@@ -129,6 +130,7 @@ export default function ReviewDemoPage(): React.JSX.Element {
             {/* keyed on the role because the mode is applied as the form loads; the comments and the history survive the reload in the host's store */}
             <ReportViewer
                 key={role}
+                setup={setup}
                 identity={catalogIdentity}
                 dataManager={dataManager}
                 role={roles[role].role}

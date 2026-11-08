@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import { FormMode, ReportRole } from "@forms/core";
 import { IActor, ReportViewer } from "@forms/report-viewer";
 
+import { setup } from "../../report-viewer-setup";
 import AuditLog from "./audit-log";
 import { createExampleDataManager } from "../../example-data";
 
@@ -72,6 +73,7 @@ export default function AuditDemoPage(): React.JSX.Element {
                     {/* keyed so a change of form or role opens the report again, as a host would: the mode and the user are applied as it loads */}
                     <ReportViewer
                         key={`${formKey}:${role}`}
+                        setup={setup}
                         identity={demoForm.identity}
                         dataManager={dataManager}
                         role={roles[role].role}

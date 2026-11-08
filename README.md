@@ -60,7 +60,7 @@ A yarn-workspaces monorepo of 19 packages, with lerna as the task runner. Nothin
 | [`@forms/audit`](packages/forms/audit/) | Records what happens to a form (opened, edited, validated, printed, saved) as typed records a host subscribes to. Field paths and identity only, never v[...]
 | `packages/forms/<state>/<form>/` | One package per form. Six of them. |
 | `packages/common/*` | `@common/event-emitter`, `@common/react`, `@common/react-router`, `@common/zod`. |
-| [`packages/examples/01-forms`](packages/examples/01-forms/) | The sandbox app. Its app shell (React root, router, bootstrapper), mock data, demo pages, and the `main.ts` that bootstraps every module. |
+| [`packages/examples/01-forms`](packages/examples/01-forms/) | The sandbox app, a plain React host: the `setupReportViewer` call naming every form, its routes, mock data and demo pages. |
 
 Dependencies point one way and nothing points back up:
 

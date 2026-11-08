@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import { useBlocker, useLocation, useSearchParams, BlockerFunction, Location, NavigationType } from "react-router";
-import { useService } from "@common/react";
 import { IModalService, INotificationService, IReportViewerComponent, ReportViewer } from "@forms/report-viewer";
 
+import { setup } from "../report-viewer-setup";
 import { NotFound } from "../app";
 import { fry } from "../example-actors";
 import { createExampleDataManager } from "../example-data";
@@ -23,8 +23,8 @@ const isLeaving: BlockerFunction = ({ currentLocation, historyAction, nextLocati
 export default function FormRoutePage(): React.JSX.Element {
     const { pathname } = useLocation();
     const [searchParams, setSearchParams] = useSearchParams();
-    const modalService = useService<IModalService>(IModalService);
-    const notificationService = useService<INotificationService>(INotificationService);
+    const modalService = setup.get<IModalService>(IModalService);
+    const notificationService = setup.get<INotificationService>(INotificationService);
 
     const route = findFormRouteByPath(pathname);
 
@@ -95,8 +95,9 @@ export default function FormRoutePage(): React.JSX.Element {
     }
 
     // keyed on "Load test data"'s load, so nothing else in the query string remounts it
-    return <ReportViewer 
+    return <ReportViewer
                 key={searchParams.get("load") ?? undefined} 
+                setup={setup}
                 ref={reportViewerRef} 
                 identity={route.identity} 
                 dataManager={dataManager} 

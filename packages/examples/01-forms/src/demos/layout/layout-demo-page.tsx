@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import { FormLayout } from "@forms/core";
 import { IActor, ReportViewer } from "@forms/report-viewer";
 
+import { setup } from "../../report-viewer-setup";
 import { createExampleDataManager } from "../../example-data";
 
 const identity = { name: "Demo Citation", version: "1.0" };
@@ -47,6 +48,7 @@ export default function LayoutDemoPage(): React.JSX.Element {
                 <div className="text-muted">{layoutDescriptions[layout]}</div>
             </div>
             <ReportViewer
+                setup={setup}
                 identity={identity}
                 dataManager={dataManager}
                 role="author"

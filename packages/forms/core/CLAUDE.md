@@ -43,6 +43,7 @@ FormModel      ── PageCollection ── PageModel ── SectionModel ──
 | [src/models/entity.ts](src/models/entity.ts) | `Entity` base and the definition registry. |
 | [src/models/actor.ts](src/models/actor.ts) | `IActor`: who did something to a report, as the host identifies them -- an `id` and a `name`, and optionally a `badgeId`, a `rank` and an `agency`. It is a **snapshot**, copied onto what the user does rather than looked up later, so a change of rank afterwards does not rewrite a report. Roles are deliberately not part of it: one person can stand differently to different reports, so the role is held beside the actor (see `report-role.ts`). Audit records, review comments and workflow history carry one. |
 | [src/models/form.ts](src/models/form.ts) | `FormModel`. `initialize()`, `addPage`/`removePage`, `ensurePageCount`/`mapPages`/`spreadSharedSections` (a mapper's page tools, see *Shared sections*), `populate` (answers the form's own class: its mapper rebuilds the form it is handed), `getFirstField`, `getFields`, `getPages`, `getPagesFor`, `setMode`, `setStatus`, `validate`, and the workflow data/primitives: `workflow`, `history`, `lockSection`, `lockPageSet`, `isSectionLocked`, `isPageSetLocked`. `clean(reference?)` sets what `getIsDirty()` compares against: the form's own data, or that of the form given -- a save passes what it wrote, so anything typed during the write still reads dirty. `variants` (`IFormVariant`, [form-variant.ts](src/models/form-variant.ts)) are the blank forms a form that comes in more than one shape can start as, empty by default. A form with variants flags **exactly one** `isDefault` -- what it starts as, what a record naming no variant opens as, and what a preset naming none is for -- and `getDefaultVariant()` throws otherwise (undefined for a form with none). `getVariant()` is the id of the variant the form is in (undefined by default); `applyVariant(id)` reshapes it and throws by default. `migrations` (`IFormMigration`, [form-migration.ts](src/models/form-migration.ts)) are the steps bringing a report from an earlier edition up to this one, empty on a first edition; `migrate(data)` runs them, and the `MigrationController` holds what ran. `FormStatus` is a plain closed union; `knownStatuses` is its runtime witness, exported for `@forms/workflow` to validate a loaded status against. Interpreting `workflow` (`getTransitions`/`canTransition`/`transition`/`restoreWorkflow`) is [`@forms/workflow`](../workflow/CLAUDE.md) now, not a method here. |
+| [src/models/form-settings.ts](src/models/form-settings.ts) · [src/schemas/form-settings.ts](src/schemas/form-settings.ts) | `IFormSettings` and each type's own (`ICitationFormSettings`, ...), `IFormSettingsOverrides`, `ISkippedFormSetting`, `IAppliedFormSettings`, and a zod schema per type. See *Form settings*. |
 | [src/models/report-role.ts](src/models/report-role.ts) | `ReportRole` (`"author" | "reviewer" | "viewer"`): how someone stands to a report -- its author writes it, a reviewer comments on it and moves it along, a viewer only reads it. `describeRole` words one for display ("Author"). |
 | [src/models/workflow.ts](src/models/workflow.ts) | `IWorkflow`, `defineWorkflow`, and the types around them: `IWorkflowTransition`, `ITransitionOptions` (which requires the `role` the move is made in), `IWorkflowEntry` (one line of history, with the `role` it was made in), `IWorkflowStamp` (a record's history), `WorkflowGuard`, `WorkflowStep`. See Workflow below. |
 | [src/models/page.ts](src/models/page.ts) · [page-collection.ts](src/models/page-collection.ts) · [section.ts](src/models/section.ts) | `PageModel` (also holds dropzones), the immutable `PageCollection`, `SectionModel`. |
@@ -346,6 +347,21 @@ form controller. So a mapper writes the shared sections onto the first page and 
 (`copySharedSections`, the same copy the form controller gives a page the officer adds), each page keeping its own
 field ids. A mapper adds its pages with `ensurePageCount(pageDefinition, count)` and rewrites them with
 `mapPages(pageDefinition, map)`, which replaces only the pages that changed.
+
+## Form settings
+
+How a form behaves where agencies differ. Each form type has its own settings interface extending `IFormSettings`
+(empty today), so the type says which forms a setting is for: `ICitationFormSettings` holds `locksAdditionalPages`,
+and `ICrashFormSettings` and `IWarningFormSettings` are empty. Each base class narrows `FormModel.settings` to its
+type with its defaults (`CitationForm` starts `locksAdditionalPages: true`) and `settingsSchema` to its schema.
+
+The host overrides them: `form.applySettings(overrides)` lays an `IFormSettingsOverrides` over the defaults and
+returns `{ form, skipped }`. An entry left `undefined` is ignored; one the form has no setting for is skipped as
+`"unknown"`, and one whose value fails the schema as `"invalid"`, keeping the default. Nothing throws. **How a
+state's and an agency's settings combine is the host's**: core knows neither, and takes one set of overrides per form.
+
+A schema is written `satisfies z.ZodType<I...>` rather than annotated, which would hide the `shape` each override is
+checked against key by key. A new setting goes on its type's interface, its schema and its base class's defaults.
 
 ## Workflow -- the model half; [`@forms/workflow`](../workflow/CLAUDE.md) is the other half
 

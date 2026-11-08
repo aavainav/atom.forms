@@ -1,5 +1,8 @@
 import { IForm, FormModel, FormType } from "./form";
+import { IWarningFormSettings } from "./form-settings";
 import { defineWorkflow, IWorkflow } from "./workflow";
+
+import { warningFormSettingsSchema } from "../schemas/form-settings";
 
 /** Defines the warning form. */
 export interface IWarningForm extends IForm {
@@ -30,7 +33,10 @@ export const warningWorkflow: IWorkflow = defineWorkflow({
 
 /** Base class for a warning form; its setters return a new form. */
 export abstract class WarningForm<TData extends object> extends FormModel<TData> implements IWarningForm {
+    public readonly settings: IWarningFormSettings = {};
     readonly type: FormType = "warning";
+
+    protected readonly settingsSchema = warningFormSettingsSchema;
 
     public async initialize(): Promise<this> {
         const form = await super.initialize();

@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { IEventListener } from "@common/event-emitter";
-import { useService } from "@common/react";
 import { IAuditController, IAuditService } from "@forms/audit";
 import { IDragAndDropController, ControllerManager, FAsyncLoader, FDraggableItem } from "@forms/core";
 import {
@@ -18,6 +17,7 @@ import {
     ReportViewerWorkbench
 } from "@forms/report-viewer";
 
+import { setup } from "../../report-viewer-setup";
 import EventLog, { EventSource, ILoggedEvent } from "./event-log";
 import { logDataManager } from "./log-data-manager";
 import { dropzoneDemoItems } from "../dropzone/dropzone-demo-data";
@@ -43,14 +43,14 @@ const suggestions: ReadonlyArray<string> = [
 
 /** Demonstrates every hook and event the report viewer offers a host, logging each; the page owns the controllers to hear theirs. */
 export default function EventsDemoPage(): React.JSX.Element {
-    const reportViewerService = useService<IReportViewerService>(IReportViewerService);
-    const auditService = useService<IAuditService>(IAuditService);
-    const modalService = useService<IModalService>(IModalService);
-    const notificationService = useService<INotificationService>(INotificationService);
-    const presetSelectorService = useService<IPresetSelectorService>(IPresetSelectorService);
-    const reviewService = useService<IReviewService>(IReviewService);
-    const themeService = useService<IThemeService>(IThemeService);
-    const validationService = useService<IValidationService>(IValidationService);
+    const reportViewerService = setup.get<IReportViewerService>(IReportViewerService);
+    const auditService = setup.get<IAuditService>(IAuditService);
+    const modalService = setup.get<IModalService>(IModalService);
+    const notificationService = setup.get<INotificationService>(INotificationService);
+    const presetSelectorService = setup.get<IPresetSelectorService>(IPresetSelectorService);
+    const reviewService = setup.get<IReviewService>(IReviewService);
+    const themeService = setup.get<IThemeService>(IThemeService);
+    const validationService = setup.get<IValidationService>(IValidationService);
 
     const [searchParams, setSearchParams] = useSearchParams();
     const [component, setComponent] = useState<IReportViewerComponent | null>(null);
@@ -136,6 +136,7 @@ export default function EventsDemoPage(): React.JSX.Element {
                 <FAsyncLoader<IInitialForm> op={() => reportViewerService.loadForm(identity, dataManager)}>
                     {(initialForm) => (
                         <ReportViewerWorkbench
+                            setup={setup}
                             ref={setComponent}
                             controllers={controllers}
                             initialForm={initialForm}

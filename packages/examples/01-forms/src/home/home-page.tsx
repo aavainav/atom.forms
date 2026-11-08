@@ -1,9 +1,9 @@
 import React from "react";
 import { useNavigate } from "react-router";
-import { useService } from "@common/react";
 import { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
 import { FAsyncLoader, FIcon, FListGroup, FListGroupItem } from "@forms/core";
 
+import { setup } from "../report-viewer-setup";
 import { createExampleDataManager } from "../example-data";
 import { getFormDisabledReason, getFormRoutePath } from "../form-routes";
 
@@ -151,7 +151,7 @@ function HomeLink({ className, description, disabledReason, isTemplate, path, ti
 
 /** The sandbox front door: every form registered with the catalog, and the demos, as links into their routes. */
 export default function HomePage(): React.JSX.Element {
-    const formCatalogService = useService<IFormCatalogService>(IFormCatalogService);
+    const formCatalogService = setup.get<IFormCatalogService>(IFormCatalogService);
 
     return (
         <div className="container py-4" style={{ maxWidth: 900 }}>

@@ -1,8 +1,8 @@
 # `01-forms` — the forms sandbox
 
 The standalone app the forms stack is developed against. It is a **host**, not a library, and it supplies the three
-things the stack leaves to whoever embeds it: a list of bootstrappers to load, a **route** per form, and an
-`IReportViewerDataManager` per record. It adds a home page and two demo routes of its own.
+things the stack leaves to whoever embeds it: one `setupReportViewer` call naming the forms it ships, a **route** per
+form, and an `IReportViewerDataManager` per record. It knows nothing of shrub, as a host shouldn't. It adds a home page and two demo routes of its own.
 
 Nothing depends on this package. It is the top of the graph, so anything here can be changed freely.
 
@@ -14,13 +14,14 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | Path | Contents |
 | --- | --- |
 | [index.html](index.html) | The vite entry document. Its `<script src>` must match the entry file's name. |
-| [src/main.ts](src/main.ts) | The app's startup: one `AppBootstrapper.start` call listing every form handle and every page's bootstrapper. **The file every new form is registered in.** |
-| [src/app/](src/app/) | The app shell: `AppModule` (the React root, the router, the `"app"` root and `*` not-found routes, `IAppConfiguration.registerRoute`), `AppBootstrapper`, and the `AppLayout`/`AppLoading`/`NotFound` components. See *The app shell* below. |
+| [src/main.ts](src/main.ts) | The app's startup: the React root, `StrictMode` and the router built from `routes`. |
+| [src/report-viewer-setup.ts](src/report-viewer-setup.ts) | `setup`: the one `setupReportViewer` call, naming every form handle, the host's "Load test data" option, the sketch pad editors and the speech recognizer. **The file every new form is registered in.** Every page that renders a viewer, or reads a service, imports it. |
+| [src/app/](src/app/) | The app shell: `routes` (every route, in [routes.ts](src/app/routes.ts)) and the `AppLayout`/`AppLoading`/`NotFound` components. See *The app shell* below. |
 | [src/form-routes.ts](src/form-routes.ts) | `formRoutes` — identity → path for every catalog form this app routes to. Read twice: to register the routes, and by the home page to build its menu. `disabledForms` marks a form deliberately left out, with why. |
-| [src/forms/](src/forms/) | `FormsModule` registers one route per `formRoutes` entry, all pointing at `form-route-page.tsx` — **the one route component every catalog form is rendered by.** |
+| [src/forms/](src/forms/) | `form-route-page.tsx`, which every `formRoutes` entry routes to — **the one route component every catalog form is rendered by** — and the host's own pieces `report-viewer-setup.ts` registers: the "Load test data" option, the sketch pad editor and the web speech recognizer. |
 | [src/example-data.ts](src/example-data.ts) | The host data boundary: `createExampleDataManager(identity, searchParams, setSearchParams, keepsHistory, navigate?)`, the fixture-per-identity table, and the sessionStorage round trip -- the record, the audit and comments, presets, the user's preferences and the encrypted session snapshot. A plain function, not a module or a service. |
 | [src/example-held-reports.ts](src/example-held-reports.ts) · [example-actors.ts](src/example-actors.ts) | The report each form holds for `?record=held`: its own id, status, workflow history, audit history and comments, told for one person or another. And the Futurama actors (Fry the officer, Hermes the reviewer, Judge Whitey) the stories, the sandbox pages and the workflow demo share. |
-| [src/home/](src/home/) | The index route at `/`: `HomeModule` registers it, `home-page.tsx` renders it. |
+| [src/home/](src/home/) | The index route at `/`, rendered by `home-page.tsx`. |
 | [src/mock-citation-data.ts](src/mock-citation-data.ts) · [mock-ga-utc-data.ts](src/mock-ga-utc-data.ts) · [mock-public-contact-or-warning-data.ts](src/mock-public-contact-or-warning-data.ts) · [mock-tr310-data.ts](src/mock-tr310-data.ts) | The fixtures, each written in its own form's published data contract. Each exports a `Record<string, T>` keyed by scenario: `full` and `minimal`. |
 | [src/demos/audit/](src/demos/audit/) | `/demo/audit` — the S438 form beside a live log of what `@forms/audit` records as it is worked on. |
 | [src/demos/dropzone/](src/demos/dropzone/) | `/demo/dropzone` — puts mock person, vehicle and violation records onto the S438's dropzones, by dragging or with each record's apply button. |
@@ -40,13 +41,13 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 
 | Path | Rendered by | Registered in |
 | --- | --- | --- |
-| `/` | `HomePage` — the index route | [src/home/home-module.ts](src/home/home-module.ts) |
-| `/ga/utc` · `/ok/parking` · `/ok/traffic` · `/sc/432` · `/sc/s438` · `/sc/tr310` | **one** `FormRoutePage`, resolving its identity from the matched path | [src/forms/forms-module.ts](src/forms/forms-module.ts) |
-| `/demo/audit` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/host-failures` · `/demo/migration` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/snapshots` · `/demo/workflow` | the demo pages | [src/demos/](src/demos/) |
-| `*` | `NotFound` | [src/app/app-module.ts](src/app/app-module.ts) |
+| `/` | `HomePage` — the index route | [src/app/routes.ts](src/app/routes.ts) |
+| `/ga/utc` · `/ok/parking` · `/ok/traffic` · `/sc/432` · `/sc/s438` · `/sc/tr310` | **one** `FormRoutePage`, resolving its identity from the matched path | [src/app/routes.ts](src/app/routes.ts), one per `formRoutes` entry |
+| `/demo/audit` · `/demo/child-reports` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/host-failures` · `/demo/layout` · `/demo/migration` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/snapshots` · `/demo/workflow` | the demo pages | [src/app/routes.ts](src/app/routes.ts) |
+| `*` | `NotFound` | [src/app/routes.ts](src/app/routes.ts) |
 
-Every route is a **child** of the app's `"app"` root route, registered through
-`IAppConfiguration.registerRoute` — the same generic call for a form route, the home page and a demo.
+Every page route is a **child** of the root layout route at `/`, each loading its page lazily from its folder's
+barrel; the `*` catch-all sits beside the root.
 
 **Six form loaders became one route component.** A form package registers nothing but its catalog item now, so
 there is no such thing as a form-specific loader: the report viewer takes an identity and a data manager as props
@@ -54,7 +55,7 @@ and does the resolving, building and populating itself. All `FormRoutePage` does
 `formRoutes` and render:
 
 ```tsx
-<ReportViewer key={searchParams.get("load") ?? undefined} ref={reportViewerRef} identity={route.identity} dataManager={dataManager} role="author" settings={{ showOptions: true, user: fry }} template={searchParams.get("template") ?? undefined} />
+<ReportViewer key={searchParams.get("load") ?? undefined} setup={setup} ref={reportViewerRef} identity={route.identity} dataManager={dataManager} role="author" settings={{ showOptions: true, user: fry }} template={searchParams.get("template") ?? undefined} />
 ```
 
 The user is **Fry, the officer**, as an `author`, so the workflow buttons, the author's options and the audit's `by` are live on every form page. The
@@ -76,32 +77,24 @@ The user is **Fry, the officer**, as an `author`, so the workflow buttons, the a
 
 ## The app shell (`src/app/`)
 
-`AppModule.configure` does five things in a fixed order:
+The sandbox is a plain React app, set up the way a host would set one up:
 
-1. Register the root layout route (`id: "app"`, `path: "/"`) and the `*` not-found route. This has to happen
-   **before** `next()`, or a module configuring after this one would have nothing to register a child route against.
-2. `await next()` — lets every registered module register its own routes.
-3. `routerService.createRouter()` — react-router requires a non-empty route array at creation, so the router cannot
-   be created before routes exist and patched afterwards.
-4. Compose `<StrictMode><ServicesContext.Provider><RouterProvider/></ServicesContext.Provider></StrictMode>`. The
-   router must be **inside** the services provider so services are available to route components too.
-5. `IReactConfiguration.render(app)`.
-
-`@common/react-router`'s `createRouter()` **throws on an empty route map**, so something has to register the root;
-the shell creates the router, so it does. `registerRoute` wraps `IReactRouterService.addChildRoute("app", route)`.
-`AppLoading` is the root route's `HydrateFallback`, imported from its own file rather than the lazily loaded
-`components` barrel, since it has to be there before that loads.
-
-`AppBootstrapper.start({ bootstrappers, forms, settings })` loads `AppModule` first, then each form handle's module,
-then whatever each bootstrapper returns (one may return `undefined` to opt out), through
-`ModuleLoader.useModules(...).useSettings(...)`. `settings` keys are module names.
+- [src/main.ts](src/main.ts) creates the root and renders `<StrictMode><RouterProvider router={createBrowserRouter(routes)} /></StrictMode>`.
+  No provider sits above the router: a viewer provides its own services, from its `setup`.
+- [src/app/routes.ts](src/app/routes.ts) lists every route by hand. `AppLoading` is the root route's
+  `HydrateFallback`, imported from its own file rather than the lazily loaded `components` barrel, since it has to be
+  there before that loads.
+- [src/report-viewer-setup.ts](src/report-viewer-setup.ts) exports `setup`, awaited at its top level. The first page
+  to need it loads it, so the forms' modules load behind the root's spinner. A page hands it to each `ReportViewer` as
+  `setup={setup}`, and reads a service outside a viewer with `setup.get(...)` (the home page's catalog, the audit
+  log, the form page's leave prompt).
 
 ## The home page
 
 `/` lists every catalog form and demo as a link into its route. It reads `IFormCatalogService.getLatestVersions()`
 for the title, description and version and joins each against [src/form-routes.ts](src/form-routes.ts). A catalog
-form with no entry there is still listed, greyed out and marked "no route registered", so registering a form's
-bootstrapper without adding a route shows up as a visible gap rather than a silently missing row. A form left out
+form with no entry there is still listed, greyed out and marked "no route registered", so adding a form's
+handle without adding a route shows up as a visible gap rather than a silently missing row. A form left out
 on purpose -- one still under construction -- is listed in `disabledForms` there instead, which swaps that generic
 label for its own reason (e.g. "Under construction"), so a deliberate absence doesn't read as an accidental one.
 
@@ -352,7 +345,7 @@ soon as the role changed.
 
 ## The other two demos take the advanced path
 
-Both call `IReportViewerService.loadForm` and render `<ReportViewerWorkbench />` directly rather than `<ReportViewer />`,
+Both call `setup.get(IReportViewerService).loadForm` and render `<ReportViewerWorkbench setup={setup} />` directly rather than `<ReportViewer />`,
 because each needs something the three props deliberately don't expose:
 
 - [form-mode-demo-page.tsx](src/demos/form-mode/form-mode-demo-page.tsx) mutates the loaded model (`setStatus`)
@@ -364,8 +357,6 @@ That is the intended escape hatch, and it is exactly what `ReportViewer` does in
 
 ## Gotchas
 
-- **`/` is the home page's to claim.** `AppModule` registers the `"app"` root at `/` but nothing as its index.
-  `addChildRoute` only appends, so there is no displacing a route that is already there.
 - **`/ok/parking` and `/ok/traffic` have no fixtures**, so they render empty and offer no Save. Add an entry to the
   `forms` table in [src/example-data.ts](src/example-data.ts) when those forms get fixtures.
 - **The entry file is `src/main.ts`, not `.tsx`** — it contains no JSX. [index.html](index.html) names it explicitly,
@@ -378,15 +369,15 @@ That is the intended escape hatch, and it is exactly what `ReportViewer` does in
 
 **Add a form to the sandbox** — two or three steps, all in this package:
 
-1. import its handle in [src/main.ts](src/main.ts) and add it to the `forms` array (kept alphabetical — order
-   doesn't otherwise matter);
+1. import its handle in [src/report-viewer-setup.ts](src/report-viewer-setup.ts) and add it to the `forms` array
+   (kept alphabetical — order doesn't otherwise matter);
 2. add its identity and path to `formRoutes` in [src/form-routes.ts](src/form-routes.ts). That both registers the
    route and makes the home page list it as reachable; no new component is needed;
 3. optionally add a fixture module and an entry in the `forms` table in [src/example-data.ts](src/example-data.ts)
    so the form loads with data and can be saved.
 
-**Add a demo route**: copy [src/demos/form-mode/](src/demos/form-mode/) — module, page, barrel — change the path, and
-register the bootstrapper in [src/main.ts](src/main.ts).
+**Add a demo route**: copy [src/demos/form-mode/](src/demos/form-mode/) — page and barrel — and add its path to the
+root's children in [src/app/routes.ts](src/app/routes.ts) (kept alphabetical).
 
 **Add a fixture scenario**: add a key alongside `full`/`minimal` in the form's mock data module and reach it with
 `?record=<key>`. An unknown key falls back to `full`.

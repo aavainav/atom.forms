@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import { IReportData, IReportReference } from "@forms/core";
 import { IReportViewerDataManager, ReportViewer } from "@forms/report-viewer";
 
+import { setup } from "../../report-viewer-setup";
 import CreatedReportsLog, { ICreatedReport } from "./created-reports-log";
 import { fry } from "../../example-actors";
 import { createExampleDataManager } from "../../example-data";
@@ -32,6 +33,7 @@ export default function ChildReportsDemoPage(): React.JSX.Element {
         <div className="d-flex align-items-start" style={{ gap: "1rem" }}>
             <div className="flex-grow-1" style={{ minWidth: 0 }}>
                 <ReportViewer
+                    setup={setup}
                     identity={identity}
                     dataManager={dataManager}
                     role="author"

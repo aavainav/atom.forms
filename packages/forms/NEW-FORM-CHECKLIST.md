@@ -109,7 +109,7 @@ package's `CLAUDE.md`.
 ## 10. Sandbox (`packages/examples/01-forms`)
 
 - [ ] Dependency in its `package.json`.
-- [ ] Handle added to `forms` in `src/main.ts` (alphabetical).
+- [ ] Handle added to `forms` in `src/report-viewer-setup.ts` (alphabetical).
 - [ ] Route in `src/form-routes.ts`.
 - [ ] Fixtures in `src/example-data.ts` through `defineForm<IFormData>`: `records` (a `mock-<form>-data.ts` with at
       least `new`, `full`), and as the form needs `presets`, `templates`, `assign` (numbers the host deals, locked) and `held`.

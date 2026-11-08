@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { useService } from "@common/react";
 import { ControllerManager, FAsyncLoader, FormMode, FormStatus, IControllerManager, getStatusWatermark } from "@forms/core";
 import { IInitialForm, IReportViewerService, ReportViewerWorkbench } from "@forms/report-viewer";
 
+import { setup } from "../../report-viewer-setup";
 import { createExampleDataManager } from "../../example-data";
 
 /** The catalog form the demo stamps. The public contact/warning form is a single page, so the watermark is in view without paging, and its make/model dropdowns show the placeholder rule too. */
@@ -60,12 +60,12 @@ function FormModeDemoForm({ controllers, initialForm, mode, status }: IFormModeD
     // memoized so the status is stamped once, not on every render
     const form = useMemo(() => ({ ...initialForm, form: initialForm.form.setStatus(status) }), [initialForm, status]);
 
-    return <ReportViewerWorkbench controllers={controllers} initialForm={form} mode={mode} role="author" showOptions />;
+    return <ReportViewerWorkbench setup={setup} controllers={controllers} initialForm={form} mode={mode} role="author" showOptions />;
 }
 
 /** Demonstrates how a form's mode changes what's on screen: the watermark each status stamps, fields disabling, and empty selects losing their placeholder -- everything a printed copy would show too. */
 export default function FormModeDemoPage(): React.JSX.Element {
-    const reportViewerService = useService<IReportViewerService>(IReportViewerService);
+    const reportViewerService = setup.get<IReportViewerService>(IReportViewerService);
 
     const [searchParams, setSearchParams] = useSearchParams();
 

@@ -1,9 +1,9 @@
 import React, { useMemo } from "react";
 import { useSearchParams } from "react-router";
-import { useService } from "@common/react";
 import { IDragAndDropController, ControllerManager, ControllerManagerContext, FApplyButton, FAsyncLoader, FDraggableItem, IDraggableItem, IImportablePerson, IImportableVehicle, IImportableViolation } from "@forms/core";
 import { IInitialForm, IReportViewerService, ReportViewerWorkbench } from "@forms/report-viewer";
 
+import { setup } from "../../report-viewer-setup";
 import { dropzoneDemoItems } from "./dropzone-demo-data";
 import { createExampleDataManager } from "../../example-data";
 
@@ -26,7 +26,7 @@ function describeItem(item: IDraggableItem<IImportablePerson | IImportableVehicl
 
 /** Demonstrates dropping mock records onto the S438's dropzones, by drag or apply button; the page owns the controllers to share them. */
 export default function DropzoneDemoPage(): React.JSX.Element {
-    const reportViewerService = useService<IReportViewerService>(IReportViewerService);
+    const reportViewerService = setup.get<IReportViewerService>(IReportViewerService);
     const [searchParams, setSearchParams] = useSearchParams();
 
     // the draggable items are rendered outside the form, so the page owns the controllers, provides them to its apply buttons, and hands the same set to the form
@@ -53,6 +53,7 @@ export default function DropzoneDemoPage(): React.JSX.Element {
                     <FAsyncLoader<IInitialForm> op={() => reportViewerService.loadForm(catalogIdentity, dataManager)}>
                         {(initialForm) => (
                             <ReportViewerWorkbench
+                                setup={setup}
                                 controllers={controllers}
                                 initialForm={initialForm}
                                 dataManager={dataManager}

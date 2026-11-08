@@ -1,7 +1,7 @@
 import { act, createElement, createRef, StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createServices, fake, fakeConfigurator, mount as mountElement, settle, unmountAll } from "@common/testing";
-import { ServicesContext } from "@common/react";
+import { useService } from "@common/react";
 import { IAuditController, IAuditDescriptionService, IAuditService, AuditDescriptionService, AuditRecord, AuditService } from "@forms/audit";
 import { FormCatalogService } from "@forms/catalog";
 import { IActor, IDictationController, IDragAndDropController, IExternalEditorController, ILayoutController, IMigrationResult, ISpeechRecognizer, IUserPreferences, ControllerManager, FormLayout, FormController, FormMode, FormModel, FormStatus, FormType, PageDefinition, PageModel, ReportRole } from "@forms/core";
@@ -27,6 +27,7 @@ import { dataManagerWith } from "../fixtures/data-manager";
 import { PlateNumberMigration } from "../fixtures/edition-forms";
 import { fakeForm } from "../fixtures/fake-form";
 import { fakeRecognizer } from "../fixtures/fake-recognizer";
+import { fakeSetup } from "../fixtures/setup";
 
 const rivera: IActor = { agency: "Riverside Police Department", badgeId: "4471", id: "4471", name: "Sgt. Rivera", rank: "Sergeant" };
 const loadedRecord: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", isDiagnostic: false, kind: "saved", role: "author" };
@@ -118,6 +119,7 @@ function mount(options: IMountOptions = {}) {
         registration.registerInstance(IViolationSelectorService, new ViolationSelectorService());
         registration.registerInstance(IWorkflowService, new WorkflowService());
     });
+    const setup = fakeSetup(services);
 
     if (options.hasBuiltInOptions) {
         // the options register before configure awaits the host, so they are in place without waiting on it
@@ -137,7 +139,8 @@ function mount(options: IMountOptions = {}) {
     });
 
     const viewer = (form: IInitialForm) => {
-        const tree = createElement(ServicesContext.Provider, { value: services }, createElement(ReportViewerWorkbench, {
+        // nothing above it provides the services: the workbench gives its own, from the setup
+        const tree = createElement(ReportViewerWorkbench, {
             ref,
             controllers,
             dataManager: options.dataManager && dataManagerWith(options.dataManager),
@@ -145,10 +148,11 @@ function mount(options: IMountOptions = {}) {
             layout: options.layout,
             mode,
             role: options.role ?? "author",
+            setup,
             showOptions: options.showOptions,
             showStatusBar: options.showStatusBar,
             user: options.user
-        }));
+        });
 
         // React only sets effects up twice for a StrictMode that is the outermost element
         return options.isStrict ? createElement(StrictMode, undefined, tree) : tree;
@@ -450,6 +454,18 @@ describe("ReportViewerWorkbench", () => {
 
         it("is not rendered unless it is asked for", () => {
             expect(mount({ option: probe([]), user: rivera }).container.querySelector("#probe")).toBeNull();
+        });
+
+        /** `useService` throws outside a provider, so the option draws only if the workbench gave one. */
+        it("gives a host's option the viewer's services, with no provider above it", () => {
+            const option: IReportViewerOption = {
+                Component: () => { useService<INotificationService>(INotificationService); return createElement("span", { id: "host-option" }); },
+                group: "report",
+                id: "host-option",
+                title: "Host option"
+            };
+
+            expect(mount({ option, showOptions: true }).container.querySelector("#host-option")).not.toBeNull();
         });
     });
 

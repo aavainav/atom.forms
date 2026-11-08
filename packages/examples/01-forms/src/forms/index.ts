@@ -1,1 +1,1 @@
-export { bootstrapper, FormsModule } from "./forms-module";
+export { default as FormRoutePage } from "./form-route-page";

@@ -55,8 +55,8 @@ That is a deliberate split. A form package knows its own code on the day it is w
 host's storage; a host knows the record and nothing about the form's field tree; and a form's own behavior is the
 form's to declare on itself once it exists, not a second place for the catalog to track and keep in sync.
 
-A route is likewise **not** on a catalog item: routing is the host's (the sandbox registers its routes through
-its app shell's generic `registerRoute`, in [`src/app/`](../../examples/01-forms/src/app/)). Nothing
+A route is likewise **not** on a catalog item: routing is the host's (the sandbox lists its routes in
+[`src/app/routes.ts`](../../examples/01-forms/src/app/routes.ts)). Nothing
 here records which route belongs to which form; a host that wants "every form and where it lives" keeps that
 mapping itself (see the sandbox's `src/form-routes.ts`).
 

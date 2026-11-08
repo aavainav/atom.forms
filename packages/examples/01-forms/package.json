@@ -15,8 +15,6 @@
     "dependencies": {
         "@common/crypto": "1.0.0",
         "@common/event-emitter": "1.0.0",
-        "@common/react": "1.0.0",
-        "@common/react-router": "1.0.0",
         "@forms/catalog": "1.0.0",
         "@forms/core": "1.0.0",
         "@forms/demo-citation": "1.0.0",
@@ -30,7 +28,6 @@
         "@forms/s438": "1.0.0",
         "@forms/tr310": "1.0.0",
         "@popperjs/core": "^2.11.8",
-        "@shrub/core": "0.5.91",
         "bootstrap": "5.3.8",
         "react-router": "8.1.0",
         "sass-embedded": "1.100.0"

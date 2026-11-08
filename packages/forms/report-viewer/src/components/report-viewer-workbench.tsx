@@ -1,5 +1,5 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef } from "react";
-import { useService } from "@common/react";
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, Ref } from "react";
+import { useService, ServicesContext } from "@common/react";
 import { EventEmitter, IEvent } from "@common/event-emitter";
 import { useAuditRecorder } from "@forms/audit";
 import {
@@ -38,6 +38,7 @@ import { StatusBar } from "./status-bar";
 import { WorkflowActions } from "./workflow";
 import { IPanelController } from "../controllers";
 import { useAuditWriter, useSessionSnapshots } from "../hooks";
+import { IReportViewerSetup } from "../setup";
 import { IDictationService, IExternalEditorService, IInitialForm, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../services";
 
 /** What a host can reach through a ref on `ReportViewer`/`ReportViewerWorkbench`; every member but `discardChanges` and `save` is a pure read. */
@@ -74,8 +75,12 @@ interface IReportViewerWorkbenchProps {
     readonly mode: FormMode;
     /** The host's changes to the report viewer's own rules for its options, by option id -- e.g. { "report-data": { enabled: true } }. */
     readonly optionRules?: ReportViewerOptionRuleOverrides;
+    /** Reaches the report shown: save, discard, whether it has changes. */
+    readonly ref?: Ref<IReportViewerComponent>;
     /** How the user stands to the report: what they are offered, and what their records say they acted as. */
     readonly role: ReportRole;
+    /** The report viewer as `setupReportViewer` set it up, whose services everything inside is given. */
+    readonly setup: IReportViewerSetup;
     /** Whether the options bar is rendered beneath the form. */
     readonly showOptions?: boolean;
     /** Whether the status bar runs along the bottom of the viewer; on unless turned off. */
@@ -85,7 +90,7 @@ interface IReportViewerWorkbenchProps {
 }
 
 /** Renders a loaded form with the controllers provided above it. */
-const ReportViewerContents = forwardRef<IReportViewerComponent, Omit<IReportViewerWorkbenchProps, "controllers">>(function ReportViewerContents({ initialForm, dataManager, layout, mode, optionRules, role, showOptions, showStatusBar, user }, ref) {
+function ReportViewerContents({ dataManager, initialForm, layout, mode, optionRules, ref, role, showOptions, showStatusBar, user }: Omit<IReportViewerWorkbenchProps, "controllers" | "setup">): React.JSX.Element {
     const formControllers = useControllerManager();
 
     const dictationService = useService<IDictationService>(IDictationService);
@@ -350,16 +355,19 @@ const ReportViewerContents = forwardRef<IReportViewerComponent, Omit<IReportView
             )}
         </div>
     );
-});
+}
 
-/** Renders a loaded form, owning the controllers that drive it unless the host shares its own, and provides them to everything below. */
-export const ReportViewerWorkbench = forwardRef<IReportViewerComponent, IReportViewerWorkbenchProps>(function ReportViewerWorkbench({ controllers, initialForm, ...props }, ref) {
+/** Renders a loaded form, owning the controllers that drive it unless the host shares its own, and provides them and the viewer's services to everything below. */
+export function ReportViewerWorkbench({ controllers, initialForm, setup, ...props }: IReportViewerWorkbenchProps): React.JSX.Element {
     // a new set for each form, unless the host shares its own
     const ownedControllers = useMemo(() => controllers ? undefined : new ControllerManager(), [controllers, initialForm]);
 
     return (
-        <ControllerManagerContext.Provider value={controllers ?? ownedControllers!}>
-            <ReportViewerContents ref={ref} initialForm={initialForm} {...props} />
-        </ControllerManagerContext.Provider>
+        // what's inside reaches the viewer's services: its options, panels and modals, and the host's own options
+        <ServicesContext.Provider value={setup.services}>
+            <ControllerManagerContext.Provider value={controllers ?? ownedControllers!}>
+                <ReportViewerContents initialForm={initialForm} {...props} />
+            </ControllerManagerContext.Provider>
+        </ServicesContext.Provider>
     );
-});
+}

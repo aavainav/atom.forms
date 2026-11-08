@@ -1,7 +1,9 @@
 import { IForm, FormModel, FormType } from "./form";
+import { ICrashFormSettings } from "./form-settings";
 import { defineWorkflow, IWorkflow } from "./workflow";
 
 import { ICrash } from "../mapping/data/crash";
+import { crashFormSettingsSchema } from "../schemas/form-settings";
 
 /** Defines the crash form. */
 export interface ICrashForm extends IForm {
@@ -33,7 +35,10 @@ export const crashWorkflow: IWorkflow = defineWorkflow({
 
 /** Base class for a crash form; its setters return a new form. */
 export abstract class CrashForm<TData extends object> extends FormModel<TData> implements ICrashForm {
+    public readonly settings: ICrashFormSettings = {};
     readonly type: FormType = "crash";
+
+    protected readonly settingsSchema = crashFormSettingsSchema;
 
     abstract getCrashData(): ICrash;
     abstract setCrashNumber(): this;

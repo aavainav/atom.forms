@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { IActor, IReportViewerComponent, ReportViewer } from "@forms/report-viewer";
 
+import { setup } from "../../report-viewer-setup";
 import PreferencesLog from "./preferences-log";
 import { createExampleDataManager } from "../../example-data";
 
@@ -19,6 +20,7 @@ export default function PreferencesDemoPage(): React.JSX.Element {
         <div className="d-flex align-items-start" style={{ gap: "1rem" }}>
             <div className="flex-grow-1" style={{ minWidth: 0 }}>
                 <ReportViewer
+                    setup={setup}
                     ref={setComponent}
                     identity={identity}
                     dataManager={dataManager}

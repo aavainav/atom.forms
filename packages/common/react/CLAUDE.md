@@ -33,12 +33,14 @@ Module dependencies: none. Package dependencies: `@shrub/core`.
 is before `next()` resolves and well before the real DOM commit in step 3 — the error fires on "already queued," not
 literally "already rendered," despite its message.
 
-**This package never renders `ServicesContext.Provider` itself.** The sandbox's
-[`AppModule`](../../examples/01-forms/src/app/app-module.ts) is the only code that does, wrapping its `<RouterProvider>` in one during its own
-`configure()`. Every component that calls `useService`/`useServices` — which is most of `@forms/report-viewer`,
-`@forms/audit`, `@forms/printing` and `@forms/violations` — assumes it is mounted under that provider. A host that
-renders `<ReportViewer />` must supply its own `<ServicesContext.Provider value={services}>` around
-it, or every `useService` call inside throws `"useService must be used within a ServicesProvider"`.
+**This package never renders `ServicesContext.Provider` itself.**
+[`@forms/report-viewer`](../../forms/report-viewer/CLAUDE.md)'s `ReportViewerWorkbench` is the only code that does,
+from the `setup` prop `setupReportViewer` built. Every component that calls `useService`/`useServices` — which is most
+of `@forms/report-viewer`, `@forms/audit`, `@forms/printing` and `@forms/violations` — is rendered inside it, so a
+host supplies no provider. Outside a provider every `useService` call throws `"useService must be used within a
+ServicesProvider"`; a component's test mounts it inside `<ServicesContext.Provider value={services}>`.
+
+`ReactModule` and `IReactConfiguration` have no caller in the repo now: the sandbox renders its own root.
 
 ## Tests
 

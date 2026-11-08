@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import { FButton } from "@forms/core";
 import { IReportViewerComponent, IReportViewerDataManager, AuditRecord, ReportViewer } from "@forms/report-viewer";
 
+import { setup } from "../../report-viewer-setup";
 import SnapshotStorePanel, { IStoreCall } from "./snapshot-store-panel";
 import AuditLog from "../audit/audit-log";
 import { fry } from "../../example-actors";
@@ -156,6 +157,7 @@ export default function SnapshotsDemoPage(): React.JSX.Element {
                             // keyed so that reopening reads the report, and the snapshot, as a host opening it does
                             <ReportViewer
                                 key={session}
+                                setup={setup}
                                 ref={viewerRef}
                                 identity={identity}
                                 dataManager={dataManager}

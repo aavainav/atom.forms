@@ -1,7 +1,6 @@
 import { act, createElement, createRef, Ref } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement, settle } from "@common/testing";
-import { ServicesContext } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
 import { ValueListService } from "@forms/value-lists";
 import { ViolationService } from "@forms/violations";
@@ -10,12 +9,15 @@ import { WorkflowService } from "@forms/workflow";
 import { ReportViewer } from "../../src/components/report-viewer";
 import { IReportViewerComponent } from "../../src/components/report-viewer-workbench";
 import { IInitialForm, IReportViewerDataManager, IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
+import { IReportViewerSetup } from "../../src/setup";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
+import { fakeSetup } from "../fixtures/setup";
 
 /** What the test reads off the props the workbench is handed. */
 interface IWorkbenchProps {
     readonly ref?: Ref<IReportViewerComponent>;
+    readonly setup: IReportViewerSetup;
 }
 
 /** What a test mounts the viewer with. */
@@ -36,12 +38,12 @@ const dataManager: IReportViewerDataManager = { read: async () => undefined };
 async function mount({ load = async () => ({ catalogItem: fakeCatalogItem(), form: fakeForm(), reason: "open", Component: () => null }), ref, template }: IMountOptions = {}) {
     const reportViewerService = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
     const loadForm = vi.spyOn(reportViewerService, "loadForm").mockImplementation(load);
-    const services = createServices(registration => registration.registerInstance(IReportViewerService, reportViewerService));
+    const setup = fakeSetup(createServices(registration => registration.registerInstance(IReportViewerService, reportViewerService)));
 
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ReportViewer, { dataManager, identity, ref, role: "author", template })));
+    const { container } = mountElement(createElement(ReportViewer, { dataManager, identity, ref, role: "author", setup, template }));
     await settle();
 
-    return { container, loadForm };
+    return { container, loadForm, setup };
 }
 
 describe("ReportViewer", () => {
@@ -65,6 +67,12 @@ describe("ReportViewer", () => {
         await mount({ ref });
 
         expect(reportViewerWorkbench.mock.lastCall![0].ref).toBe(ref);
+    });
+
+    it("hands its setup to the workbench, which gives its services to everything inside", async () => {
+        const { setup } = await mount();
+
+        expect(reportViewerWorkbench.mock.lastCall![0].setup).toBe(setup);
     });
 
     describe("a report that can't be opened", () => {

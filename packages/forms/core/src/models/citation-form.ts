@@ -1,5 +1,8 @@
 import { IForm, FormModel, FormType } from "./form";
+import { ICitationFormSettings } from "./form-settings";
 import { defineWorkflow, IWorkflow } from "./workflow";
+
+import { citationFormSettingsSchema } from "../schemas/form-settings";
 
 /** Defines the citation form. */
 export interface ICitationForm extends IForm {
@@ -34,7 +37,10 @@ export const citationWorkflow: IWorkflow = defineWorkflow({
 
 /** Base class for a citation form; its setters return a new form. */
 export abstract class CitationForm<TData extends object> extends FormModel<TData> implements ICitationForm {
+    public readonly settings: ICitationFormSettings = { locksAdditionalPages: true };
     readonly type: FormType = "citation";
+
+    protected readonly settingsSchema = citationFormSettingsSchema;
 
     /** Starts the form stamped with the date and time of violation, and with the ticket number where the form issues its own. */
     public async initialize(): Promise<this> {

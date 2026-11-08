@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useService } from "@common/react";
 import { describeRole, FButton, FCode, FListGroup, FListGroupItem } from "@forms/core";
 import { AuditCategory, AuditRecord, AuditTone, IAuditDescriptionService, IAuditService } from "@forms/report-viewer";
+
+import { setup } from "../../report-viewer-setup";
 
 /** How many records the log keeps; the oldest fall off. */
 const maxLoggedRecords = 200;
@@ -37,8 +38,8 @@ interface IAuditLogProps {
 
 /** Lists the records the audit service hands out, newest first, in the words the History panel uses. */
 export default function AuditLog({ description = "Records name the fields touched, never what they held.", kinds, title = "Audit log" }: IAuditLogProps = {}): React.JSX.Element {
-    const auditService = useService<IAuditService>(IAuditService);
-    const descriptionService = useService<IAuditDescriptionService>(IAuditDescriptionService);
+    const auditService = setup.get<IAuditService>(IAuditService);
+    const descriptionService = setup.get<IAuditDescriptionService>(IAuditDescriptionService);
     const [records, setRecords] = useState<ReadonlyArray<ILoggedRecord>>([]);
     const nextId = useRef(0);
 

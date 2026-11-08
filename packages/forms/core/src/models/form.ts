@@ -1,9 +1,12 @@
+import { z } from "zod";
+
 import { Definition } from "./definition";
 import { Entity, EntityConstructor, IEntity, IEntityCreateOptions } from "./entity";
 import { IField, FieldModel, TValueType } from "./field";
 import { AnyFieldDefinition, FieldDefinition } from "./field-definition";
 import { IFieldPlacement } from "./field-locator";
 import { IFormMigration, IMigrationResult } from "./form-migration";
+import { IAppliedFormSettings, IFormSettings, IFormSettingsOverrides, ISkippedFormSetting } from "./form-settings";
 import { IFormVariant } from "./form-variant";
 import { HiddenFieldModel } from "./hidden-field";
 import { AssignNumber } from "./numbering";
@@ -28,6 +31,7 @@ import { IFormMapper, IPopulateData, ReadOnlyFields } from "../mapping/form-mapp
 import { IPrefillCandidate, IReportPrefill, IReportReference, FindOption, FindViolation } from "../mapping/data/report-prefill";
 import { IReportData } from "../mapping/data/report-data";
 import { mergeReadOnlyFields } from "../mapping/merge-read-only-fields";
+import { formSettingsSchema } from "../schemas/form-settings";
 import { withChanges } from "../utils/clone";
 
 /** How a form renders: "editable" allows edits and the add/delete/import affordances; "viewable" is a locked snapshot, styled like a printed record; "reviewable" is viewable that a reviewer can also comment on. */
@@ -127,6 +131,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     readonly pageLinks: ReadonlyArray<IPageLink>;
     /** Which of the contract's fields the host closed when it populated the form, so that a change made later can leave them alone. */
     readonly readOnlyFields?: ReadOnlyFields<TData>;
+    /** How the form behaves: its type's defaults, with the host's overrides laid over them by `applySettings`. */
+    readonly settings: IFormSettings;
     /** The report this one was written from, such as the crash a citation came out of; undefined for a report started on its own. */
     readonly source?: IReportReference;
     /** The status of the form. This will also determine if a watermark is needed to be displayed. */
@@ -158,6 +164,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     addRuleCollection(ruleCollection: RuleCollection): this;
     /** Returns the report started from what another handed it for one of its people, linked back to it; its coded answers are looked up with `findOption`, its charges with `findViolation`. */
     applyPrefill(prefill: IReportPrefill, findOption: FindOption, findViolation: FindViolation): Promise<this>;
+    /** Returns the form with the host's overrides laid over its default settings, and the overrides it skipped: those it has no such setting for, or whose value is the wrong kind. */
+    applySettings(overrides: IFormSettingsOverrides): IAppliedFormSettings<this>;
     /** Returns the form with a number asked for every blank box the host numbers, page by page, as a new report needs; the first the host can't give ends it, keeping those it gave. */
     assignNumbers(assign: AssignNumber): Promise<this>;
     /** Returns a new form whose reference for `getIsDirty()` is its own data, or the data of the form given -- what a save wrote, so anything typed while it was under way still reads dirty. */
@@ -257,6 +265,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     public readonly name: string;
     public readonly pageLinks: ReadonlyArray<IPageLink> = [];
     public readonly readOnlyFields?: ReadOnlyFields<TData>;
+    public readonly settings: IFormSettings = {};
     public readonly source?: IReportReference;
     public readonly status: FormStatus = "draft";
     public readonly type: FormType;
@@ -267,6 +276,9 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     public readonly workflow?: IWorkflow;
 
     public readonly ruleCollection: RuleCollection = new RuleCollection([]);
+
+    /** Checks a host's overrides; each form type narrows it to its own settings. */
+    protected readonly settingsSchema: z.ZodObject = formSettingsSchema;
 
     private dirtyCheck?: IDirtyCheck;
     private readonly hintedPages: ReadonlySet<string> = new Set<string>();
@@ -330,6 +342,31 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     /** Only the link back, until a form says how another report's person fills it. */
     public async applyPrefill(prefill: IReportPrefill, _findOption: FindOption, _findViolation: FindViolation): Promise<this> {
         return this.setSource(prefill.source);
+    }
+
+    public applySettings(overrides: IFormSettingsOverrides): IAppliedFormSettings<this> {
+        const skipped: Array<ISkippedFormSetting> = [];
+        let accepted: IFormSettingsOverrides = {};
+
+        // a key the host made up still arrives, and is skipped as unknown
+        for (const key of Object.keys(overrides) as Array<keyof IFormSettingsOverrides>) {
+            const schema = this.settingsSchema.shape[key];
+            const value = overrides[key];
+
+            if (value === undefined) {
+                continue;
+            }
+
+            if (!schema) {
+                skipped.push({ key, reason: "unknown" });
+            } else if (!schema.safeParse(value).success) {
+                skipped.push({ key, reason: "invalid" });
+            } else {
+                accepted = { ...accepted, [key]: value };
+            }
+        }
+
+        return { form: withChanges(this, { settings: { ...this.settings, ...accepted } }), skipped };
     }
 
     public async assignNumbers(assign: AssignNumber): Promise<this> {

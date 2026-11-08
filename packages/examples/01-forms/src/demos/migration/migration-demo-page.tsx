@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useService } from "@common/react";
 import { FButton, IReportData } from "@forms/core";
 import { IAuditService, IReportBundle, IReportViewerComponent, IReportViewerDataManager, IReviewComment, ReportViewer } from "@forms/report-viewer";
 
+import { setup } from "../../report-viewer-setup";
 import AuditLog from "../audit/audit-log";
 import { createScenarios, IHeldReport, IScenario, MigrationScenario } from "./migration-demo-data";
 import MigrationPanel from "./migration-panel";
@@ -19,7 +19,7 @@ const officer = { agency: "Planet Express", badgeId: "2999", id: "fry", name: "P
 
 /** Demonstrates a report saved on an earlier edition of its form being opened on the latest: brought forward while it is in progress, kept as filed once finished. */
 export default function MigrationDemoPage(): React.JSX.Element {
-    const auditService = useService<IAuditService>(IAuditService);
+    const auditService = setup.get<IAuditService>(IAuditService);
     const viewerRef = useRef<IReportViewerComponent>(null);
 
     const [scenario, setScenario] = useState<MigrationScenario>("inProgress");
@@ -84,6 +84,7 @@ export default function MigrationDemoPage(): React.JSX.Element {
                     {/* keyed so a change of scenario, or a reset, opens the report again from what the host holds */}
                     <ReportViewer
                         key={`${scenario}:${resets}`}
+                        setup={setup}
                         ref={viewerRef}
                         identity={catalogIdentity}
                         dataManager={dataManager}

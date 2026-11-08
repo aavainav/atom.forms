@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { describeRole, IWorkflowEntry, FormMode, FormModel, FormStatus, ReportRole } from "@forms/core";
 import { AuditRecord, IActor, IReportViewerDataManager, IReviewComment, ReportViewer } from "@forms/report-viewer";
 
+import { setup } from "../../report-viewer-setup";
 import { fry, hermes, whitey } from "../../example-actors";
 import { clearExampleData, createExampleDataManager } from "../../example-data";
 
@@ -218,6 +219,7 @@ export default function WorkflowDemoPage(): React.JSX.Element {
             {/* keyed so that the report is read again as it now stands: the mode and the user are applied as it loads */}
             <ReportViewer
                 key={`${formKey}:${role}:${session}`}
+                setup={setup}
                 identity={demoForm.identity}
                 dataManager={dataManager}
                 role={roles[role].role}

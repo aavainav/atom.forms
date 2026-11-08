@@ -1,9 +1,9 @@
 import React from "react";
-import { useService } from "@common/react";
 import { IActor, IFormIdentity, IReportData, FAsyncLoader, FBanner, FButton, FLoadingIndicator, FormLayout, FormMode, ReportRole } from "@forms/core";
 
 import { IReportViewerComponent, ReportViewerWorkbench } from "./report-viewer-workbench";
 import { IInitialForm, IReportViewerDataManager, IReportViewerService, ReportViewerOptionRuleOverrides } from "../services";
+import { IReportViewerSetup } from "../setup";
 
 import "@forms/core/theme/_main.scss";
 
@@ -28,6 +28,8 @@ export interface IReportViewerProps<TData extends object = IReportData> {
     readonly identity: IFormIdentity;
     /** How the user stands to the report, which decides their options and is stamped on their records. */
     readonly role: ReportRole;
+    /** The report viewer as `setupReportViewer` set it up: what the report is loaded with, and what everything inside is given. */
+    readonly setup: IReportViewerSetup;
     /** Where the form's data is read from and written back to; without one the form is blank and unsaveable. */
     readonly dataManager?: IReportViewerDataManager<TData>;
     /** Reaches the report shown: save, discard, whether it has changes. */
@@ -39,8 +41,8 @@ export interface IReportViewerProps<TData extends object = IReportData> {
 }
 
 /** Renders a report: resolves, builds and populates the named form, then mounts it with its options and panels. */
-export function ReportViewer<TData extends object = IReportData>({ dataManager, identity, ref, role, settings, template }: IReportViewerProps<TData>): React.JSX.Element {
-    const reportViewerService = useService<IReportViewerService>(IReportViewerService);
+export function ReportViewer<TData extends object = IReportData>({ dataManager, identity, ref, role, settings, setup, template }: IReportViewerProps<TData>): React.JSX.Element {
+    const reportViewerService = setup.get<IReportViewerService>(IReportViewerService);
 
     return (
         // grows too, so the room the host gives reaches the viewer inside
@@ -59,6 +61,7 @@ export function ReportViewer<TData extends object = IReportData>({ dataManager, 
                 {initialForm => (
                     <ReportViewerWorkbench
                         ref={ref}
+                        setup={setup}
                         initialForm={initialForm}
                         dataManager={dataManager}
                         mode={settings?.mode ?? "editable"}

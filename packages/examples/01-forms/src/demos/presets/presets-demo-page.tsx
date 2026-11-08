@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { AuditRecord, IReportPreset, IReportViewerDataManager, ReportViewer } from "@forms/report-viewer";
 
+import { setup } from "../../report-viewer-setup";
 import { fry } from "../../example-actors";
 import { clearExampleData, clearExamplePresets, createExampleDataManager } from "../../example-data";
 import AuditLog from "../audit/audit-log";
@@ -162,6 +163,7 @@ export default function PresetsDemoPage(): React.JSX.Element {
                     {/* keyed so that the report opens again as it does when a host opens it: its record is read as it loads */}
                     <ReportViewer
                         key={`${formKey}:${start}:${session}`}
+                        setup={setup}
                         identity={demoForm.identity}
                         dataManager={dataManager}
                         role="author"

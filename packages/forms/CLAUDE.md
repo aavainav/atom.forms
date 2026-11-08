@@ -159,7 +159,7 @@ wizard and the sandbox; tick through it per form. The outline:
    or it offers no Add Page; give it `maxPages` if the form caps it.
 4. `services/`, `options.ts`, `module.ts` (the catalog item, whose `load` builds the schema), `form-package.ts`
    (the form's `IFormPackage` handle, e.g. `S438Citation`), `index.ts`.
-5. Add the handle to `forms` in `packages/examples/01-forms/src/main.ts`. The sandbox home page lists every catalog
+5. Add the handle to `forms` in `packages/examples/01-forms/src/report-viewer-setup.ts`. The sandbox home page lists every catalog
    form automatically; add the form's route to the `formRoutes` table in `src/form-routes.ts` so it is registered
    and lists as reachable rather than routeless.
 

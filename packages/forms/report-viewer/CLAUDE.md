@@ -22,13 +22,14 @@ even the sandbox's app shell.
 ## The whole API
 
 ```tsx
-<ReportViewer identity={{ name: "S438 Citation", version: "1.0" }} dataManager={…} role="author" settings={{ showOptions: true }} />
+<ReportViewer setup={setup} identity={{ name: "S438 Citation", version: "1.0" }} dataManager={…} role="author" settings={{ showOptions: true }} />
 ```
 
-Five props, nothing else:
+Six props, nothing else:
 
 | Prop | |
 | --- | --- |
+| `setup` | **Required.** The `IReportViewerSetup` that `setupReportViewer` answered with (see *Setting up*). The report is loaded through it, and everything inside the viewer is given its services. |
 | `identity` | `IFormIdentity`. The catalog resolves it, answering with the latest version when none is named. |
 | `dataManager` | `IReportViewerDataManager` — where the record is read from and written back to. Optional: without one the form renders blank and unsaveable. |
 | `role` | **Required.** `ReportRole` (`"author" | "reviewer" | "viewer"`): how the user stands to the report. It decides which options are offered, and every audit record and workflow entry carries it. A top-level prop rather than a setting, because `settings` is optional and the host must always say. |
@@ -36,7 +37,8 @@ Five props, nothing else:
 | `template` | Optional. The id of one of the host's templates: the report starts **new** from it in place of opening one, so `read` is called with `"new"` and the id, and the audit says `form-started` with the template rather than `form-loaded`. It is how a host's own launcher starts a report from a template. |
 
 There is deliberately **no `controllers` prop**. A host needing shared controllers or a mutation of the loaded model
-takes the advanced path instead: `IReportViewerService.loadForm(identity, dataManager)` then `<ReportViewerWorkbench />`,
+takes the advanced path instead: `setup.get(IReportViewerService).loadForm(identity, dataManager)` then
+`<ReportViewerWorkbench setup={setup} />`,
 which is exactly what `ReportViewer` itself does. The sandbox's dropzone and events demos sit on that path.
 
 **The viewer fills the room the host gives it.** Placed in a flex column with a set height -- the sandbox's
@@ -77,7 +79,9 @@ const setup = await setupReportViewer({
 
 It answers with `services` (what a viewer is rendered with), `get(service)` for code outside a viewer (the audit, the
 theme) and `dispose()`. `printing` is a startup default, not one of the form settings a viewer is given after login.
-`ReportViewer` does not take the setup yet: until it does, the sandbox still loads through its own app shell.
+`ReportViewer` and `ReportViewerWorkbench` take it as their required `setup` prop. The workbench provides its services
+(`ServicesContext`) to everything it renders -- its options, panels and modals, and a host's own option calling
+`useService` -- so a host renders no provider of its own, and code above a viewer reads services with `setup.get`.
 
 ## Files
 
@@ -797,8 +801,9 @@ is a component; mount it wherever the host's router puts it.
   it is what acts in the user's name now.
 - `ReportViewerWorkbench` creates its own `ControllerManager` unless one is passed in. **Pass one in** when something
   outside the form (a panel of draggable items) needs the same controllers.
-- `ReportViewerWorkbench` **provides the manager** through core's `ControllerManagerContext`: it is split into the outer
-  component, which resolves the manager (passed in or owned) and provides it, and `ReportViewerContents`, which reads
+- `ReportViewerWorkbench` **provides the manager** through core's `ControllerManagerContext`, and the setup's services
+  through `ServicesContext`: it is split into the outer component, which provides both (the manager passed in or
+  owned), and `ReportViewerContents`, which reads
   it with `useControllerManager()` like everything below. So no component, panel or option takes `controllers` as a
   prop: `IReportViewerPanelProps` and `IReportViewerOptionProps` carry none, and a form's root component takes no props.
   Services and `canShow` (`IReportViewerOptionContext`) still take the manager, since they are not components. Only
