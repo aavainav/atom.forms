@@ -163,7 +163,8 @@ type WriteError =                                       // each carries the mess
   opens on settings the agency didn't choose. What the form leaves out travels as `IInitialForm.skippedSettings` and is
   recorded as diagnostic `setting-skipped` audit records after the opening one: by the workbench for the first form
   (once per `initialForm`, StrictMode or not) and by `openForm` for a new one. A report built for a person drops its
-  list, since every open applies the settings again. Settings are never saved with the report.
+  list, since every open applies the settings again. Settings are never saved with the report. The sandbox's
+  `/demo/form-settings` is the worked example: a host answering from a switch per setting, as JSON.
 
 - **The host stores everything; the viewer stores nothing in the browser.** Records, comments, audit, presets and the
   user's preferences all go through the data manager. `preferences` is one object with both methods, so a host has

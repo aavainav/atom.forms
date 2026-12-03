@@ -55,8 +55,9 @@ $texts: (
     --f-line-focus: #{v.$primary};
     --f-line-invalid: #{v.$danger};
     --f-line-warning: #{v.$warning};
-    // a box the officer can't change, while the report is edited; lighter than the palette's gray, which the paper fills boxes with
-    --f-field-closed-bg: #f1f3f5;
+    // a box the officer can't change, while the report is edited; see-through, so a dropzone's tint or a band's fill
+    // still shows behind it -- on white it reads as a grey lighter than the palette's
+    --f-field-closed-bg: rgba(0, 0, 0, 0.05);
 
     @each $name, $pair in $backgrounds {
         --f-bg-#{$name}: #{list.nth($pair, 1)};

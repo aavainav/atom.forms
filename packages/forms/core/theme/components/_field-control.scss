@@ -4,6 +4,8 @@
 .f-field-control__label {
     color: var(--f-page-text);
     font-size: variables.$font-size-6;
+    // over its own box, which a positioned one (a select's) would otherwise draw on top of, closed fill and all
+    z-index: 1;
 }
 
 // the label's sizes; after its own size, so a size given wins

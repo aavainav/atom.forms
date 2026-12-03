@@ -20,6 +20,7 @@ export const routes: RouteObject[] = [
             { path: "demo/dropzone", lazy: () => import("../demos/dropzone").then(module => ({ Component: module.DropzoneDemoPage })) },
             { path: "demo/events", lazy: () => import("../demos/events").then(module => ({ Component: module.EventsDemoPage })) },
             { path: "demo/form-mode", lazy: () => import("../demos/form-mode").then(module => ({ Component: module.FormModeDemoPage })) },
+            { path: "demo/form-settings", lazy: () => import("../demos/form-settings").then(module => ({ Component: module.FormSettingsDemoPage })) },
             { path: "demo/host-failures", lazy: () => import("../demos/host-failures").then(module => ({ Component: module.HostFailuresDemoPage })) },
             { path: "demo/layout", lazy: () => import("../demos/layout").then(module => ({ Component: module.LayoutDemoPage })) },
             { path: "demo/migration", lazy: () => import("../demos/migration").then(module => ({ Component: module.MigrationDemoPage })) },

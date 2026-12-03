@@ -713,11 +713,14 @@ Input, select, textarea and external field each keep their own selectors and cal
 
 **A closed box is shaded while the report is edited** ([theme/components/_field-closed.scss](theme/components/_field-closed.scss)):
 an input, select or textarea that is `:disabled` -- a locked page's shared sections, a number the host deals, a box the
-host or a rule closed -- takes `--f-field-closed-bg`, a grey lighter than the palette's `gray` (a faint lift at night).
+host or a rule closed -- takes `--f-field-closed-bg`, a see-through shade (a darkening by day, a faint lift at night),
+so a dropzone's tint or a band's fill still shows behind a closed box rather than being painted over.
 `FForm` marks the mode as `f-form--editable`, read with `useControllerState`, and the shade applies only under it: a
 viewable or reviewable report is closed throughout and keeps its paper look, and a print is viewable. Every box is
 otherwise transparent, open or closed, from the theme rather than `bg-transparent` (whose `!important` would win); the
-wizard's closed boxes say it with `!important`, as its own fill does. A checkbox keeps Bootstrap's dimming.
+wizard's closed boxes say it with `!important`, as its own fill does. A checkbox keeps Bootstrap's dimming. A closed
+select reads as plainly as a closed text box: its toggle is a `.btn`, so `opacity: 1` undoes Bootstrap's fade, and every
+box's label carries `z-index: 1`, since the select's toggle is positioned and would draw over it.
 
 **Two of Bootstrap's own colours are given a night value**, since the theme's would glare or vanish on the dark page:
 `btn-light`, every quiet button from the options bar to Add Page, takes a

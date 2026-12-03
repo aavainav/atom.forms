@@ -35,6 +35,11 @@ const demoRoutes: ReadonlyArray<{ readonly description: string; readonly path: s
         title: "Form Mode"
     },
     {
+        description: "Play the agency: a switch for each setting the demo forms have, laid over each form's defaults as the report opens, with every time the viewer asks the host.",
+        path: "/demo/form-settings",
+        title: "Form Settings"
+    },
+    {
         description: "The demo citation with a host you can make fail: a report it can't read, numbers it runs out of or finds in use, saves it refuses, background writes that don't land, presets it can't keep -- and what the officer is told of each, with every call beside it.",
         path: "/demo/host-failures",
         title: "Host Failures"

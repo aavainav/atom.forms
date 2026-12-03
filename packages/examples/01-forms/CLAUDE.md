@@ -27,6 +27,7 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | [src/demos/dropzone/](src/demos/dropzone/) | `/demo/dropzone` — puts mock person, vehicle and violation records onto the S438's dropzones, by dragging or with each record's apply button. |
 | [src/demos/events/](src/demos/events/) | `/demo/events` — every hook and event the report viewer offers a host, logged as each is raised: the data manager's calls (`log-data-manager.ts`), the handle's `onPreferencesChanged`, the controllers' events, and the services'. Turns on the report-data option. |
 | [src/demos/form-mode/](src/demos/form-mode/) | `/demo/form-mode` — how a form's `FormMode` changes what's on screen: fields disabling, placeholders disappearing, and the watermark each `FormStatus` stamps. |
+| [src/demos/form-settings/](src/demos/form-settings/) | `/demo/form-settings` — the host's `readFormSettings`, playing the agency: a switch for each on/off setting a demo form has, laid over its defaults as the report opens, with every time the viewer asked. See *The form settings demo* below. |
 | [src/demos/host-failures/](src/demos/host-failures/) | `/demo/host-failures` — the demo citation with a host the page can make fail, in every way the viewer handles: opening, numbers, saving, background writes and presets. See *The host failures demo* below. |
 | [src/demos/migration/](src/demos/migration/) | `/demo/migration` — demo crash reports saved on Rev. 07/2024 opened on Rev. 10/2026: one in progress, brought forward with a notice; one approved, kept on its own edition; one already current. The page keeps its own store (the sandbox's example data holds 2026-10 records), and a panel shows the record as held beside what the viewer opened, and where each comment went. |
 | [src/demos/preferences/](src/demos/preferences/) | `/demo/preferences` — `onPreferencesChanged`: star a violation in the S438's selector and the new preferences appear in the log beside it. |
@@ -43,7 +44,7 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | --- | --- | --- |
 | `/` | `HomePage` — the index route | [src/app/routes.ts](src/app/routes.ts) |
 | `/ga/utc` · `/ok/parking` · `/ok/traffic` · `/sc/432` · `/sc/s438` · `/sc/tr310` | **one** `FormRoutePage`, resolving its identity from the matched path | [src/app/routes.ts](src/app/routes.ts), one per `formRoutes` entry |
-| `/demo/audit` · `/demo/child-reports` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/host-failures` · `/demo/layout` · `/demo/migration` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/snapshots` · `/demo/workflow` | the demo pages | [src/app/routes.ts](src/app/routes.ts) |
+| `/demo/audit` · `/demo/child-reports` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/form-settings` · `/demo/host-failures` · `/demo/layout` · `/demo/migration` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/snapshots` · `/demo/workflow` | the demo pages | [src/app/routes.ts](src/app/routes.ts) |
 | `*` | `NotFound` | [src/app/routes.ts](src/app/routes.ts) |
 
 Every page route is a **child** of the root layout route at `/`, each loading its page lazily from its folder's
@@ -297,6 +298,21 @@ shows what the store holds -- empty, or a snapshot with its age and how long unt
 - **Sign out** unmounts the viewer, then clears the store in an effect, so a write already due cannot land after the
   clear; signing back in offers nothing.
 - **Start over** clears the record, the snapshot and the log.
+
+## The form settings demo plays the agency
+
+[form-settings-demo-page.tsx](src/demos/form-settings/form-settings-demo-page.tsx) opens one of the three demo forms on
+its `full` record (the citation's has two violations, so its second page shows the lock) and answers the data
+manager's `readFormSettings` from the switches in [form-settings-panel.tsx](src/demos/form-settings/form-settings-panel.tsx).
+
+- **The switches come from the form**, not a list kept here: the page resolves the form from the catalog and reads
+  `settings` off a new instance, a switch for each on/off default. A setting a form gains shows up with nothing to
+  change; the crash and warning have none yet, and say so. Only booleans become switches.
+- **The host sends only what the agency changed**, `{}` when nothing is, as JSON parsed back (a real host reads it from
+  its server, untyped), so the form checks it rather than the type. A switch back at its default drops out of it.
+- **A change opens the report again**, keyed on the form and the changes, since a report takes its settings as it
+  opens. Each time the host is asked is listed: the form, its type and the answer.
+- **Start over** forgets the saved report, so the `full` record opens again.
 
 ## The host failures demo plays out every way a host can fail
 

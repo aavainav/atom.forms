@@ -28,6 +28,11 @@
         background-color: transparent;
     }
 
+    // a closed select reads as plainly as a closed text box; it is a .btn, which bootstrap would fade
+    .f-field-select__toggle:disabled {
+        opacity: 1;
+    }
+
     // the value fills the box; its text-* class says where it sits across it
     .f-field-select__value {
         flex: 1;
