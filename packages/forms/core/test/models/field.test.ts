@@ -24,6 +24,12 @@ describe("StringFieldModel", () => {
         expect(new StringFieldModel(spec).setValue("Dana").setDefaultValue().getValue()).toBe("");
     });
 
+    it("reads as typed, a list joined with commas, and as nothing when blank", () => {
+        expect(new StringFieldModel(spec).setValue("Dana").describeValue()).toBe("Dana");
+        expect(new StringFieldModel(spec).setValue(["Dana", "Lee"]).describeValue()).toBe("Dana, Lee");
+        expect(new StringFieldModel(spec).describeValue()).toBeUndefined();
+    });
+
     it("keeps what it is set to as given, unless kept in capitals", () => {
         expect(new StringFieldModel(spec).setValue("Dana").getValue()).toBe("Dana");
         expect(new StringFieldModel({ ...spec, textCase: "uppercase" }).setValue("Dana").getValue()).toBe("DANA");
@@ -58,6 +64,13 @@ describe("NumberFieldModel", () => {
     it("resets to null", () => {
         expect(new NumberFieldModel(spec).setValue(5).setDefaultValue().getValue()).toBeNull();
     });
+
+    it("reads as its number, a real zero included, and as nothing when blank", () => {
+        expect(new NumberFieldModel(spec).setValue(5).describeValue()).toBe("5");
+        expect(new NumberFieldModel(spec).setValue(0).describeValue()).toBe("0");
+        expect(new NumberFieldModel(spec).setValue([1, 2]).describeValue()).toBe("1, 2");
+        expect(new NumberFieldModel(spec).describeValue()).toBeUndefined();
+    });
 });
 
 describe("BooleanFieldModel", () => {
@@ -70,6 +83,12 @@ describe("BooleanFieldModel", () => {
 
     it("resets to false", () => {
         expect(new BooleanFieldModel(spec).setValue(true).setDefaultValue().getValue()).toBe(false);
+    });
+
+    it("reads Yes when ticked, Yes or No for each of a row, and as nothing when not ticked", () => {
+        expect(new BooleanFieldModel(spec).setValue(true).describeValue()).toBe("Yes");
+        expect(new BooleanFieldModel(spec).setValue([true, false]).describeValue()).toBe("Yes, No");
+        expect(new BooleanFieldModel(spec).describeValue()).toBeUndefined();
     });
 });
 
@@ -89,6 +108,12 @@ describe("OptionFieldModel", () => {
         expect(new OptionFieldModel(spec).setValue({ value: "A", description: "Alpha" }).setDefaultValue().getValue())
             .toEqual({ value: "", description: "" });
     });
+
+    it("reads as its description, its code without one, and as nothing when blank", () => {
+        expect(new OptionFieldModel(spec).setValue({ value: "A", description: "Alpha" }).describeValue()).toBe("Alpha");
+        expect(new OptionFieldModel(spec).setValue({ value: "A", description: "" }).describeValue()).toBe("A");
+        expect(new OptionFieldModel(spec).describeValue()).toBeUndefined();
+    });
 });
 
 describe("ExternalFieldModel", () => {
@@ -107,6 +132,11 @@ describe("ExternalFieldModel", () => {
 
     it("resets to nothing", () => {
         expect(new ExternalFieldModel(spec).setValue(drawing).setDefaultValue().getValue()).toBeNull();
+    });
+
+    it("reads as Drawing once it holds a picture, and as nothing before", () => {
+        expect(new ExternalFieldModel(spec).setValue(drawing).describeValue()).toBe("Drawing");
+        expect(new ExternalFieldModel(spec).describeValue()).toBeUndefined();
     });
 });
 

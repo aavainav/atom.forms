@@ -12,6 +12,11 @@ export interface IOptionField extends IField {
 export class OptionFieldModel extends FieldModel<IOptionValue> implements IOptionField {
     public readonly value: IOptionValue = defaultValue;
 
+    /** An option reads as its description, or its code when it has none. */
+    public describeValue(): string | undefined {
+        return this.getIsEmpty() ? undefined : (this.value.description || this.value.value);
+    }
+
     /** An option field always holds a value/description pair, so emptiness is decided when both value and description are empty. */
     public getIsEmpty(): boolean {
         return !this.value?.value && !this.value?.description;

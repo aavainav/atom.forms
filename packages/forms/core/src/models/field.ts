@@ -61,6 +61,8 @@ export interface IFieldModel<TValue extends TValueType> extends IField {
     readonly isEnabled?: boolean;
     readonly issue?: IFieldIssue;
 
+    /** Returns the value as the officer reads it; undefined when empty. */
+    describeValue(): string | undefined;
     /** Returns what the box asks for; none before the form has hinted it. */
     getHints(): ReadonlyArray<string>;
     /** Returns whether the field's value is empty. */
@@ -102,6 +104,15 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
         this.label = field.label;
 
         this.value = <TValue>field.value;
+    }
+
+    public describeValue(): string | undefined {
+        if (this.getIsEmpty()) {
+            return undefined;
+        }
+
+        const value = this.getValue();
+        return Array.isArray(value) ? value.join(", ") : String(value);
     }
 
     public getHints(): ReadonlyArray<string> {

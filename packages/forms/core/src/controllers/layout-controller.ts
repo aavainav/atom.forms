@@ -13,7 +13,6 @@ import { SectionModel } from "../models/section";
 import { SectionCollection } from "../models/section-collection";
 import { SectionCollectionDefinition } from "../models/section-collection-definition";
 import { SectionDefinition } from "../models/section-definition";
-import { isExternalContent, isOptionValue } from "../utils/field-values";
 
 /** Names the layout controller. */
 export const ILayoutController = createController<ILayoutController>("layout");
@@ -257,7 +256,7 @@ export class LayoutController extends Controller<ILayoutControllerState> impleme
                 : [{ prefix: "", row: page.get<SectionModel>(section) }];
 
             return rows.flatMap(({ prefix, row }) => fields.flatMap(definition => {
-                const value = this.describeValue(row.get<FieldModel<TValueType>>(definition));
+                const value = row.get<FieldModel<TValueType>>(definition).describeValue();
                 return value === undefined ? [] : [{ label: `${prefix}${definition.label}`, value }];
             }));
         });
@@ -399,18 +398,6 @@ export class LayoutController extends Controller<ILayoutControllerState> impleme
             step: step?.title ?? "",
             ...(entry && instance ? { entry: entry.title, entryStep: entry.steps[instance.stepIndex]?.title } : {})
         };
-    }
-
-    /** What a filled box shows: an option's description, Yes for a ticked box, "Drawing" for a picture, the text as typed; undefined when empty. */
-    private describeValue(field: FieldModel<TValueType>): string | undefined {
-        if (field.getIsEmpty()) {
-            return undefined;
-        }
-
-        const value = field.getValue();
-        const describe = (item: unknown): string => isOptionValue(item) ? (item.description || item.value) : isExternalContent(item) ? "Drawing" : item === true ? "Yes" : String(item);
-
-        return Array.isArray(value) ? value.map(describe).join(", ") : describe(value);
     }
 
     /** The paired link the definition is an end of, if any. */

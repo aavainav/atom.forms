@@ -11,6 +11,15 @@ export interface IBooleanField extends IField {
 export class BooleanFieldModel extends FieldModel<BooleanValueType> implements IBooleanField {
     public readonly value: BooleanValueType = false;
 
+    /** A ticked box reads Yes; a row of boxes, Yes or No each. */
+    public describeValue(): string | undefined {
+        if (this.getIsEmpty()) {
+            return undefined;
+        }
+
+        return Array.isArray(this.value) ? this.value.map(item => item ? "Yes" : "No").join(", ") : "Yes";
+    }
+
     public setDefaultValue(): this {
         return this.setValue(false);
     }
