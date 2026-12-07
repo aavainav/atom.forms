@@ -15,10 +15,12 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | --- | --- |
 | [index.html](index.html) | The vite entry document. Its `<script src>` must match the entry file's name. |
 | [src/main.ts](src/main.ts) | The app's startup: the React root, `StrictMode` and the router built from `routes`. |
-| [src/report-viewer-setup.ts](src/report-viewer-setup.ts) | `setup`: the one `setupReportViewer` call, naming every form handle, the host's "Load test data" option, the sketch pad editors and the speech recognizer. **The file every new form is registered in.** Every page that renders a viewer, or reads a service, imports it. |
+| [src/report-viewer-setup.ts](src/report-viewer-setup.ts) | `setup`: the one `setupReportViewer` call, naming every form handle, the host's assistant (see *The assistant* below), the "Load test data" option, the sketch pad editors and the speech recognizer. **The file every new form is registered in.** Every page that renders a viewer, or reads a service, imports it. |
 | [src/app/](src/app/) | The app shell: `routes` (every route, in [routes.ts](src/app/routes.ts)) and the `AppLayout`/`AppLoading`/`NotFound` components. See *The app shell* below. |
 | [src/form-routes.ts](src/form-routes.ts) | `formRoutes` — identity → path for every catalog form this app routes to. Read twice: to register the routes, and by the home page to build its menu. `disabledForms` marks a form deliberately left out, with why. |
-| [src/forms/](src/forms/) | `form-route-page.tsx`, which every `formRoutes` entry routes to — **the one route component every catalog form is rendered by** — and the host's own pieces `report-viewer-setup.ts` registers: the "Load test data" option, the sketch pad editor and the web speech recognizer. |
+| [src/forms/](src/forms/) | `form-route-page.tsx`, which every `formRoutes` entry routes to — **the one route component every catalog form is rendered by** — and the host's own pieces `report-viewer-setup.ts` registers: the fake and Claude report assistants, the "Load test data" option, the sketch pad editor and the web speech recognizer. |
+| [server/cross-check-plugin.ts](server/cross-check-plugin.ts) | `crossCheckPlugin()`: a vite plugin serving `POST /api/cross-check` on the dev server, which asks Claude to read a report's transcript with `@anthropic-ai/sdk`. The SDK and the credentials live only here. Dev server only; a build has no endpoint. Not type-checked by `tsc -b`, like `vite.config.ts`. |
+| [.env.development](.env.development) · [src/vite-env.d.ts](src/vite-env.d.ts) | `VITE_SANDBOX_ASSISTANT`, `fake` by default, and its type. Overridden in a `.env.development.local`, which git ignores. |
 | [src/example-data.ts](src/example-data.ts) | The host data boundary: `createExampleDataManager(identity, searchParams, setSearchParams, keepsHistory, navigate?)`, the fixture-per-identity table, and the sessionStorage round trip -- the record, the audit and comments, presets, the user's preferences and the encrypted session snapshot. A plain function, not a module or a service. |
 | [src/example-held-reports.ts](src/example-held-reports.ts) · [example-actors.ts](src/example-actors.ts) | The report each form holds for `?record=held`: its own id, status, workflow history, audit history and comments, told for one person or another. And the Futurama actors (Fry the officer, Hermes the reviewer, Judge Whitey) the stories, the sandbox pages and the workflow demo share. |
 | [src/home/](src/home/) | The index route at `/`, rendered by `home-page.tsx`. |
@@ -35,7 +37,7 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | [src/demos/workflow/](src/demos/workflow/) | `/demo/workflow` — a crash report (TR-310) moved from draft to approved by an officer and then a reviewer, and a citation (S438) from draft to issued. See *The workflow demo* below. |
 | [src/demos/snapshots/](src/demos/snapshots/) | `/demo/snapshots` — session snapshots on the S438 the host holds: the store's state and calls beside the form, and a control for each case. See *The snapshots demo* below. |
 | [src/demos/review/](src/demos/review/) | `/demo/review` — a reviewer comments on the public contact/warning form and an officer resolves the comments, both working from the same comments and audit history, held in memory the way a host's database would hold them. |
-| [vite.config.ts](vite.config.ts) | Port 3002, react plugin, and the Sass deprecation categories silenced for Bootstrap 5.3. |
+| [vite.config.ts](vite.config.ts) | Port 3002, the react and cross-check plugins, and the Sass deprecation categories silenced for Bootstrap 5.3. |
 | [vitest.config.ts](vitest.config.ts) · [test/](test/) | The forms packages' shared vitest config (`defineFormsConfig`), and the app shell's tests, laid out as `src/` is. `yarn test` and `yarn test-types` here. |
 
 ## Routes
@@ -253,6 +255,27 @@ officer's own for the form (`clearExamplePresets`), which Start over deliberatel
 the page wraps `writePreset` and `deletePreset` to bump a counter that has it read the presets again, the way the
 workflow demo wraps `write`. A "new report" start ignores whatever was saved for the form, as `?record=new` does
 anywhere; the other two read it back, which is why Start over clears it first.
+
+## The assistant is a fake unless asked for Claude
+
+The report viewer has the host's assistant read a crash report when a reviewer opens it in review, and adds what it
+finds as suggestions. The sandbox is the host, so it supplies one of two:
+
+- **The fake** (default): [fake-report-assistant.ts](src/forms/fake-report-assistant.ts) waits 1.5s, then makes up three
+  suggestions from the report's own boxes -- one on a box, one on two boxes in different places, one on the report as a
+  whole. No model, no account, no cost; it shows the flow, not whether a model's suggestions are any good.
+- **Claude**: [claude-report-assistant.ts](src/forms/claude-report-assistant.ts) posts the transcript to the dev
+  server's `/api/cross-check`, where [the plugin](server/cross-check-plugin.ts) calls `claude-opus-5-5` (adaptive
+  thinking, streamed to `finalMessage()`, the answer held to a JSON schema). A refusal, a cut-off answer or an SDK error
+  is logged in the vite terminal and answered with a 502, which the viewer shows as "couldn't read the report".
+
+To use Claude, put `VITE_SANDBOX_ASSISTANT=claude` in `.env.development.local`, sign in with `ant auth login` (or set
+`ANTHROPIC_API_KEY` in the terminal that starts the dev server), and restart it. API calls are billed to a Claude
+Console organization, never a claude.ai plan. **Never put a key in an env file**: vite only hands `VITE_` variables to
+the page and doesn't put the others in the dev server's environment, so the SDK wouldn't see it anyway. A build is
+production mode, which never reads `.env.development`, so it always runs the fake.
+
+Try it on `/demo/workflow` with TR-310: submit as the officer, then open as the reviewer.
 
 ## The audit demo takes the short path
 
