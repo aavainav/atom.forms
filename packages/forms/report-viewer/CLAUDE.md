@@ -67,14 +67,15 @@ const setup = await setupReportViewer({
     editors: [easyStreetDraw],           // optional: IExternalEditor
     options: [myOption],                 // optional: the host's own IReportViewerOption, after the built-ins
     printing: { paper: "letter" },       // optional: IPrintingOptions, the defaults a copy names none of its own
-    recognizer                           // optional: ISpeechRecognizer; dictation is offered only with one
+    recognizer,                          // optional: ISpeechRecognizer; dictation is offered only with one
+    assistant                            // optional: IReportAssistant; a supervisor gets suggestions only with one
 });
 ```
 
 1. Each form's `load()` is awaited first, since `ModuleLoader.load` takes module constructors, not lazy imports.
 2. `ModuleLoader.load({ modules: [ReportViewerModule, ...forms], settings: { printing } })` loads everything; the
    built-in options register while it does.
-3. The host's options, editors and recognizer are registered. One that fails (a repeated option id) disposes what was
+3. The host's options, editors, recognizer and assistant are registered. One that fails (a repeated option id) disposes what was
    loaded and rejects.
 
 It answers with `services` (what a viewer is rendered with), `get(service)` for code outside a viewer (the audit, the
@@ -95,7 +96,8 @@ theme) and `dispose()`. `printing` is a startup default, not one of the form set
 | [src/services/notification.ts](src/services/notification.ts) | `INotificationService.showNotification` and `clearNotifications` — events only; the UI listens. A notification may name a `duration` (ms; `0` keeps it up until closed), otherwise its type's default applies. |
 | [src/services/theme.ts](src/services/theme.ts) | `IThemeService`: `theme`, `setTheme`, `toggleTheme`, `onThemeChanged`. Holds the current theme rather than only raising an event, since the option button renders a different icon per theme. |
 | [src/services/review.ts](src/services/review.ts) | `IReviewService.togglePanel` — event only, same shape as validation; `PanelManager` listens. |
-| [src/services/validation.ts](src/services/validation.ts) | `IValidationService`: `showIssues` (event only, same shape as notification; `PanelManager` listens) and `validate(controllers)`, which runs the rules, shows what they found, marks the failing fields on the form and answers with the `RuleIssueCollection`. The Validate button and the workflow option both go through it. |
+| [src/services/validation.ts](src/services/validation.ts) | `IValidationService`: `showIssues` (event only, same shape as notification; `PanelManager` listens), `validate(controllers)`, which runs the rules, shows what they found, marks the failing fields on the form and answers with the `RuleIssueCollection`, and `describePlace(form, section, pageOrdinal?, sectionOrdinal?)`, the words for where a section sits ("Unit 2 · Vehicle", "Person 1 · Passengers, Row 2"), which the validation panel's headings and the assistant's transcript share. The Validate button and the workflow option both go through it. |
+| [src/services/assistant.ts](src/services/assistant.ts) · [controllers/assistant-controller.ts](src/controllers/assistant-controller.ts) · [components/review/assistant-notice.tsx](src/components/review/assistant-notice.tsx) | The host's assistant, which reads a submitted crash report for the supervisor: `IReportAssistant`, the transcript it is sent, `IAssistantService` and `assistantActor`; `AssistantController` (`IAssistantController`), where the reading stands; and `AssistantNotice`, which says so at the top of the review panel. See *The assistant* below. |
 | [src/components/report-viewer.tsx](src/components/report-viewer.tsx) | `ReportViewer` and `IReportViewerSettings`. Also the one `import "@forms/core/theme/_main.scss"` in the graph. |
 | [src/components/report-viewer-workbench.tsx](src/components/report-viewer-workbench.tsx) | Owns the `ControllerManager`, wires `useFormController`, applies the form's mode, sets the delete-page confirmation, builds the `onError` the plugin components report through, calls `useAuditRecorder`, and renders `WorkflowActions` above the form, all inside the `f-report-viewer` column that fills the room the host gives it. |
 | [src/components/report-viewer-options.tsx](src/components/report-viewer-options.tsx) + [options/](src/components/options/) | The floating bottom-left column: it renders whatever `getOptions` answers with, stacked vertically, under a suspense boundary, and draws again only when the options showing change, selecting them with `useControllers` over `getOptionDependencies()` -- the form, and whatever each option's `dependencies` names (a `canShow` can turn on more than the form). `options/` holds this package's own. |
@@ -108,7 +110,7 @@ theme) and `dispose()`. `printing` is a startup default, not one of the form set
 | [src/components/panel/presets-contents.tsx](src/components/panel/presets-contents.tsx) + [preset-list.tsx](src/components/panel/preset-list.tsx) · [preset-preview.tsx](src/components/panel/preset-preview.tsx) · [preset-save-form.tsx](src/components/panel/preset-save-form.tsx) | `PresetsContents`, what the presets panel shows (its header, body and footers), and its three parts: the searchable list, the preview of what applying the chosen preset would do, and the step a preset is saved from -- a controlled form whose state the panel holds, so that Save can sit in the panel's footer. See *Presets* below. |
 | [src/services/preset.ts](src/services/preset.ts) · [preset-selector.ts](src/services/preset-selector.ts) | `IPresetService` -- the logic the presets panel is built on: `plan` (what applying a preset comes to), `getSavableGroups` / `getPageLists` / `toPresetData` (what a preset could be saved from, and building one from what was ticked), and the two rules they share, `isAnswered` and `humanize` -- and `IPresetSelectorService`, the event that opens the panel. Two services, two files: one is stateless logic and the other holds a listener. |
 | [src/components/options/new-form-option.tsx](src/components/options/new-form-option.tsx) + [template-picker.tsx](src/components/options/template-picker.tsx) | The `#new-form-button`. A host that offers templates (`readTemplates`) has the user pick one first, in a modal: `TemplatePicker` is the **body** only, listing the form's own default as "Blank" (unless the host flags a default of its own, which replaces it) and then the host's templates, under their `group` headings. Only one thing to start from means no question asked, and cancelling the picker leaves the form as it is, without asking about its unsaved changes. See *Templates* below. |
-| [src/components/review/manager.tsx](src/components/review/manager.tsx) · [options/review-option.tsx](src/components/options/review-option.tsx) | `ReviewManager` mounts `@forms/review`'s markers (`ReviewLayer`) and writes the comments back through the data manager; `ReviewOption` is the button that toggles the review panel, which the panel manager holds. See *Review* below. |
+| [src/components/review/manager.tsx](src/components/review/manager.tsx) · [options/review-option.tsx](src/components/options/review-option.tsx) | `ReviewManager` mounts `@forms/review`'s markers (`ReviewLayer`), writes the comments back through the data manager, and has the assistant read a submitted report; `ReviewOption` is the button that toggles the review panel, which the panel manager holds. See *Review* and *The assistant* below. |
 | [src/controllers/panel-controller.ts](src/controllers/panel-controller.ts) | `PanelController` (`IPanelController`, its token): which of the report viewer's panels is open for the form -- `show`, `toggle`, `close` -- kept in a session snapshot (all but validation). The panels are named by `SidePanel`. A new report closes the validation panel, whose issues were the last report's check; any other stays open and follows the new report. |
 | [src/controllers/save-controller.ts](src/controllers/save-controller.ts) | `SaveController` (`ISaveController`, its token): runs the report's writes one at a time (`run(write: WriteReport)`, a second caller sharing the write under way) and says `isSaving` meanwhile, which the Save button reads. `save` and `transition` write through it. |
 | [src/hooks/use-session-snapshots.ts](src/hooks/use-session-snapshots.ts) | `useSessionSnapshots`: offers to resume a snapshot the host kept, then seals and keeps the report while it is unsaved. See *Session snapshots* below. |
@@ -687,7 +689,8 @@ is that a bundle-only host's bundle does not hold this transition's audit record
 `saved` today -- though `data.workflow.history` has the transition in it.
 
 A guard the transition names is checked in the button before it can be clicked: `hasOpenComments` disables it, with a
-tooltip saying to add a comment, until the review controller counts one open; `noOpenComments` (crash's `submit`, once
+tooltip saying to add a comment, until the review controller counts one open (a reviewer's -- the assistant's
+suggestions never count); `noOpenComments` (crash's `submit`, once
 rejected, and its `approve`) disables it until every comment is resolved. Both follow the count through `useReviewComments`. Without a
 `user` every button is disabled, and says why, the way commenting is. The tooltip
 sits on a wrapper because a disabled button raises no mouse events, and is keyed on its reason, since bootstrap reads a
@@ -758,8 +761,47 @@ The manager, beside the other managers at the viewer's root:
   root and not inside a report.
 
 The review panel is the panel manager's, like every other: `ReviewOption` raises `IReviewService.togglePanel`, the
-panel manager toggles `review` on the `PanelController`, and it shows `ReviewContents`. The button badges itself with
-how many comments are open (an `FBadge`, gone at zero), following the count through `useReviewComments`.
+panel manager toggles `review` on the `PanelController`, and it shows `ReviewContents`, with `AssistantNotice` as its
+`notice`. The button badges itself with how many comments are open (an `FBadge`, gone at zero), following the count
+through `useReviewComments`; for a reviewer the assistant's open suggestions are counted in too, since nothing else on
+the button says they arrived. The details panel's "N open of M" counts reviewers' comments only.
+
+## The assistant
+
+A host that passes `assistant` (an `IReportAssistant`) to `setupReportViewer` has a submitted crash report read for the
+supervisor reviewing it, and what it finds added as **suggestions**: review comments with `source: "assistant"`
+(`@forms/review`'s `suggest`). It is the supervisor's tool on purpose -- officers write in the field without reliable
+internet, and a supervisor is connected -- so nothing of it reaches the officer. The library never holds an SDK or a
+key: `crossCheck` is the host's, calling a model on its own server.
+
+- **What is sent is a transcript, never the record.** `IAssistantService.transcribe(form)` writes the report out box by
+  box in form order as the officer reads it (`IReportTranscript`: each field's label, its place from `describePlace`,
+  and its value from core's `FieldModel.describeValue()`, `""` when blank), keyed `f1`, `f2`, ... A hidden field is
+  left out, and a shared section is written once. The key-to-field map (`ITranscribedReport.fieldIds`) stays here.
+- **When:** `ReviewManager` calls `crossCheck(controllers)` in an effect, so as the supervisor opens the report.
+  `canCrossCheck(form)` is an assistant, a crash report, `"reviewable"` and `"inReview"`. It reads **once per saved
+  revision**: not while a reading is under way or done in this session (which also keeps `StrictMode`'s second effect
+  from sending it twice), and not when the audit history holds a `cross-check-run` for this revision -- so a second
+  supervisor, or the same one coming back, doesn't pay for another. A host without `writeAudit` keeps no history, and
+  the report is read again on each open. The workbench loads the history in a layout effect, which runs before
+  `ReviewManager`'s.
+- **What comes back** is `ICrossCheckFinding`s: a message and the keys of the boxes it is about, the main one first. Each
+  becomes an `ISuggestion` on the first key the transcript knows (`review.locateField`), or on the report when it names
+  none; a made-up key is ignored. They are added in one `suggest`, by `assistantActor` ("Report assistant"), which
+  replaces the last reading's open suggestions. A report approved or rejected while it was read takes none, and the
+  reading starts over.
+- **`AssistantController`** holds where it stands (`CrossCheckStatus`: `idle`, `checking`, `done`, `failed`) and how many
+  suggestions it made, and reports `cross-check-run` (`{ suggestionCount }`, never what they say) as it finishes, which
+  the module describes as "The assistant read the report" under `review`. Its `by` is the supervisor, in whose session
+  it ran. It resets for the next report.
+- **`AssistantNotice`** says "The assistant is reading the report..." meanwhile, "The assistant couldn't read the report."
+  with **Try again** (`#assistant-retry`) when it failed, and "The assistant found nothing to suggest." when it found
+  none; once there are suggestions it says nothing, since they are listed beneath it.
+- **Suggestions hold nothing up.** They are not in the review controller's `openCount`, which is what `transition` and
+  the workflow buttons are told, so Approve needs no suggestion dismissed and Reject still needs a comment of the
+  supervisor's own -- the officer always gets a person's instruction. Only a reviewer sees them.
+- **Whether they are kept is the host's.** They go out with the comments (`writeComments`, the bundle), so the comment
+  store holds model-written text, dismissed ones included; an agency's records policy decides whether that is welcome.
 
 ## Day/night mode
 

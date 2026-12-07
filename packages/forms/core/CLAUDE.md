@@ -72,6 +72,11 @@ FormModel      ── PageCollection ── PageModel ── SectionModel ──
 `FieldModelFor` maps each contract value type to the model that holds it, so a contract's `IExternalContent` key is
 written from an `ExternalFieldModel`; a string from a `StringFieldModel` or a `HiddenFieldModel` (a page's id).
 
+**`describeValue()`** words a field's value as the officer reads it, `undefined` when it is empty: the value as text (a
+list joined with commas) by default, an option's description (or its code without one), "Yes" for a tick ("Yes"/"No"
+per item of a list), "Drawing" for a picture. The wizard's review cards and the report viewer's assistant transcript
+both read it.
+
 **Text in capitals.** A text field keeps its value in capitals, however it arrives -- typed, dictated, loaded by a mapper,
 a preset, a drop, the form's own stamp -- as the coded lists are written and these records are kept. A field spec's
 `textCase` (`FieldTextCase`) says so, `"uppercase"` by default; free text such as a narrative or notes gives `"none"`.
@@ -645,7 +650,9 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
   is left as typed for the rules to flag. It also sets `maxlength` to the shape's length and `inputMode`, the keypad a
   touch screen offers, through `FFieldInput`'s own `inputMode` prop. Only the shape is checked: whether `13/45/2026`
   is a real date is the rules'.
-- Review: `FComment` (author, time, text, and its children as its actions) and `FCommentMarker` (a button in a
+- Review: `FComment` (author, time, text, and its children as its actions; an optional `icon` before the author, and
+  `resolvedLabel` for what a resolved one is marked, "Resolved" by default -- the assistant's suggestions use a stars
+  icon and "Dismissed") and `FCommentMarker` (a button in a
   control's corner: a count, or an invitation to add the first comment). Presentational only -- `@forms/review` owns
   what they show. A marker sits in the corner of a control, so the control has to be positioned; `_comment.scss`
   does that for any `[data-field-id]` holding one. An empty marker is hidden until its control is hovered or focused,

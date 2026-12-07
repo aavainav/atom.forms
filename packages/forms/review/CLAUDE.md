@@ -1,8 +1,9 @@
 # `@forms/review`
 
-Holds a reviewer's comments on a report: on the whole form, a page, a section or a field. Owns the comment types, the
-controller that holds them and works out where in a form a control or a comment belongs, and the components that show
-them. Depends on `@forms/core`.
+Holds a reviewer's comments on a report: on the whole form, a page, a section or a field. Alongside them, the host's
+assistant's **suggestions**, which are comments too, marked by their `source`, and shown to the reviewer only. Owns the
+comment types, the controller that holds them and works out where in a form a control or a comment belongs, and the
+components that show them. Depends on `@forms/core`.
 
 Module dependencies: none.
 
@@ -19,7 +20,7 @@ contract and never in a field's value.
 | Path | Contents |
 | --- | --- |
 | [src/controllers/review-controller.ts](src/controllers/review-controller.ts) | **The heart.** `IReviewController` (its token as well as its interface), `ReviewController`. It keeps the comments in a session snapshot (`IControllerSnapshotMap["review"]`) and puts them back with `restore`. |
-| [src/models/review-comment.ts](src/models/review-comment.ts) | `ReviewTarget`, `IReviewComment`, and `getTargetKey`, which names a target so equal ones match. |
+| [src/models/review-comment.ts](src/models/review-comment.ts) | `ReviewTarget`, `IReviewComment` (with its required `source`, a `CommentSource`: `"reviewer"` or `"assistant"`), `ISuggestion` (a suggestion before it is added: `target` and `text`), and `getTargetKey`, which names a target so equal ones match. |
 | [src/hooks/use-review-comments.ts](src/hooks/use-review-comments.ts) | `useReviewComments(controller)`: the comments, as a `useSyncExternalStore` snapshot. |
 | [src/hooks/use-can-comment.ts](src/hooks/use-can-comment.ts) | `useCanComment()`: whether a comment can be added, as a `useSyncExternalStore` snapshot over the form, so a change of status redraws what offers one. Not exported. |
 | [src/components/review-layer.tsx](src/components/review-layer.tsx) | `ReviewLayer`: a `FCommentMarker` portaled into the control of each field on the page showing. |
@@ -52,8 +53,21 @@ be a `useSyncExternalStore` snapshot. `getComments(target)` builds a new array o
   it was.
 - **The host owns persistence.** It hands comments over with `load` and writes them back on `onChanged`.
 - **`add` fails loudly** unless the form is `"reviewable"` **and in review** (`status === "inReview"`), a user has been
-  set on the manager (`manager.setUser`), and there is some text. The controller stamps the id, the time and the author
-  itself, and the author is the user as an `IActor`, so a comment keeps who made it by id and not only by name.
+  set on the manager (`manager.setUser`), and there is some text. The controller stamps the id, the time, the author and
+  `source: "reviewer"` itself, and the author is the user as an `IActor`, so a comment keeps who made it by id and not only by name.
+- **The assistant's suggestions go in with `suggest(author, suggestions)`**, which the report viewer calls once the
+  host's assistant has read a submitted report. Each becomes a comment with `source: "assistant"` and the author it is
+  given (the report viewer's `assistantActor`), open. It **replaces the open suggestions** and keeps the dismissed ones
+  and every reviewer's comment, so a report read again after a resubmission doesn't pile up the last round's. It
+  throws unless the form is reviewable and in review, but needs no user, and it **reports nothing for the audit**: a
+  `comment-added` would carry the reviewer's name on what the assistant wrote. Dismissing one is `setResolved`, as
+  resolving a comment is, and is reported as one, under the reviewer who did it.
+- **Suggestions are the reviewer's notes, and nothing else counts them.** `canSeeSuggestions` is `manager.role ===
+  "reviewer"`; `getComments` (and so `getFieldComments`, the markers and the thread) leaves them out for anyone else,
+  so an officer whose report was rejected reads only what the supervisor wrote. `openCount` counts **only reviewers'**
+  open comments -- it is what the workflow guards are told, so suggestions never hold up Approve or Reject -- and
+  `openSuggestionCount` counts the suggestions. `comments` stays the whole list, suggestions included, since it is what
+  the host keeps (`writeComments`, the snapshot, the bundle) whoever has the report open.
   `canComment` is the same test without the text, so a reviewable form with no user named, or one no longer in review,
   shows its comments but offers no way to add one.
 - **The status changes while the reviewer is looking**, since approving or rejecting moves the report out of review, so
@@ -90,6 +104,13 @@ navigation and print controllers) through it.
 - **The panel is the whole-report view.** `ReviewContents` lists every comment, open first and each group in the order
   made; the location above a comment navigates to it and closes the panel, the same way a validation entry does. It
   is where a reviewer comments on the report as a whole, since a form-level target has no control to carry a marker.
+  For a reviewer, the assistant's suggestions follow under their own "Suggestions (n)" heading, open first. It takes an
+  optional `notice`, shown at the top of its body, for the host to say something about the comments -- the report
+  viewer's says how the assistant's reading stands.
+- **A suggestion is drawn as one.** `ResolvableComment` gives it a stars icon before the author, marks it "Dismissed"
+  rather than "Resolved", and offers Dismiss and Restore in place of Resolve and Reopen (`FComment`'s `icon` and
+  `resolvedLabel`). The thread shows a field's suggestions beside its comments, so a reviewer who agrees with one writes
+  their own comment right under it.
 
 ## Gotchas
 
@@ -115,7 +136,8 @@ navigation and print controllers) through it.
 
 `yarn test` runs under `jsdom`, since the controller extends core's `Controller` and so loads the barrel. The
 controller tests use a real `ControllerManager` with a **fake form** carrying only `mode`, `getPages`, `getPagesFor`
-and `getFieldPlacements` (built in [test/fixtures/review-form.ts](test/fixtures/review-form.ts), with placements
+and `getFieldPlacements` (built in [test/fixtures/review-form.ts](test/fixtures/review-form.ts) -- reviewable, in review,
+a user set and the role `"reviewer"` unless a test says otherwise -- with placements
 whose definitions carry only names and titles), so the shared-section and section-collection rules are tested through
 `locateField` and `getNavigationTarget` -- no real form tree is needed, because the walk over one lives in core, where it is tested against the shared fixtures.
 
