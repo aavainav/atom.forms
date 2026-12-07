@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager, ControllerManagerContext } from "@forms/core";
+import { ControllerManager, ControllerManagerContext, ReportRole } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 
 import { ReviewOption } from "../../src/components/options/review-option";
@@ -10,10 +10,12 @@ import { IReviewService, ReviewService } from "../../src/services/review";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
 
-const held: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "held-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
+const held: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "held-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
+const suggested: IReviewComment = { ...held, author: { id: "assistant", name: "Report assistant" }, id: "suggested-1", source: "assistant", text: "No narrative." };
 
-function mount() {
+function mount(role: ReportRole = "author") {
     const controllers = new ControllerManager();
+    controllers.setRole(role);
     controllers.loadForm(fakeForm({ mode: "reviewable" }));
 
     const reviewService = new ReviewService();
@@ -69,5 +71,23 @@ describe("ReviewOption", () => {
 
         act(() => review.setResolved("held-2", true));
         expect(badge(container)).toBeNull();
+    });
+
+    it("counts the assistant's open suggestions for a reviewer", () => {
+        const { container, review } = mount("reviewer");
+
+        act(() => review.load([held, suggested]));
+        expect(badge(container)!.textContent).toBe("2 open");
+
+        act(() => review.setResolved("suggested-1", true));
+        expect(badge(container)!.textContent).toBe("1 open");
+    });
+
+    it("leaves the assistant's suggestions out of the count for the author", () => {
+        const { container, review } = mount("author");
+
+        act(() => review.load([held, suggested]));
+
+        expect(badge(container)!.textContent).toBe("1 open");
     });
 });

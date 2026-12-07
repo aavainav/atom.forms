@@ -57,6 +57,18 @@ describe("FComment", () => {
         expect(markup).toContain("Resolved");
     });
 
+    it("marks a resolved comment with the label it is given", () => {
+        const markup = renderToStaticMarkup(createElement(FComment, { at, author: "Report assistant", isResolved: true, resolvedLabel: "Dismissed", text: "Wrong date." }));
+
+        expect(markup).toContain('<span class="f-comment__status">Dismissed</span>');
+        expect(markup).not.toContain("Resolved");
+    });
+
+    it("shows an icon before the author when given one", () => {
+        expect(renderToStaticMarkup(createElement(FComment, { at, author: "Report assistant", icon: "stars", text: "Wrong date." }))).toContain("bi-stars");
+        expect(renderToStaticMarkup(createElement(FComment, { at, author: "Sgt. Rivera", text: "Wrong date." }))).not.toContain("bi-");
+    });
+
     it("shows what can be done with the comment as its actions", () => {
         const markup = renderToStaticMarkup(createElement(FComment, { at, author: "Sgt. Rivera", text: "Wrong date." }, createElement("button", undefined, "Resolve")));
 

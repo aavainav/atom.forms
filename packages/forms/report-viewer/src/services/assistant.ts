@@ -1,7 +1,15 @@
 import { createService, Singleton } from "@shrub/core";
-import { IFieldPlacement, IFormIdentity, IRuleIssue, FieldModel, FormModel, HiddenFieldModel, PageModel, RuleIssueSeverity, SectionCollection, SectionCollectionDefinition, SectionModel, TValueType } from "@forms/core";
+import { IAuditController } from "@forms/audit";
+import { IActor, IControllerManager, IFieldPlacement, IFormIdentity, FieldModel, FormModel, HiddenFieldModel, PageModel, SectionCollection, SectionCollectionDefinition, SectionModel, TValueType } from "@forms/core";
+import { IReviewController, ISuggestion } from "@forms/review";
+
+import { IAssistantController } from "../controllers/assistant-controller";
+import { IValidationService } from "./validation";
 
 export const IAssistantService = createService<IAssistantService>("report-viewer-assistant-service");
+
+/** Who the assistant's suggestions are by. */
+export const assistantActor: IActor = { id: "assistant", name: "Report assistant" };
 
 /** A box on the report as the assistant reads it. */
 export interface ITranscriptField {
@@ -23,48 +31,18 @@ export interface IReportTranscript {
     readonly identity: Required<IFormIdentity>;
 }
 
-/** A rule issue in the transcript's terms. */
-export interface ITranscriptIssue {
-    /** The key of the box it is on. */
-    readonly fieldKey: string;
-    /** Names the issue in this request, for its help to point back at. */
-    readonly key: string;
-    /** What the rule says, as the validation panel shows it. */
-    readonly message: string;
-    /** Whether it stops the report moving on, or only warns. */
-    readonly severity: "error" | "warning";
-}
-
-/** Something the rules can't catch, for the officer to look at; never blocks anything. */
+/** Something the rules can't catch, for the supervisor to look at; never holds anything up. */
 export interface ICrossCheckFinding {
-    /** The keys of the boxes it is about; none for the report as a whole. */
+    /** The keys of the boxes it is about, the main one first; none for the report as a whole. */
     readonly fieldKeys: ReadonlyArray<string>;
     /** What looks wrong, and why, in a sentence or two. */
     readonly message: string;
 }
 
-/** One rule issue explained. */
-export interface IIssueHelp {
-    /** What the rule wants, in plain words, for this report. */
-    readonly explanation: string;
-    /** The key of the issue it explains. */
-    readonly issueKey: string;
-    /** A value that would satisfy it, when the report makes one clear. */
-    readonly suggestion?: string;
-}
-
-/** What a cross-check answers. */
-export interface ICrossCheckResult {
-    /** What the rules can't catch, for the "Worth a look" group. */
-    readonly findings: ReadonlyArray<ICrossCheckFinding>;
-    /** An explanation for each rule issue it could help with. */
-    readonly help: ReadonlyArray<IIssueHelp>;
-}
-
 /** The host's assistant, which calls a model on the host's server. */
 export interface IReportAssistant {
-    /** Reads the report with the issues its rules found: explains each one, and notes what the rules can't catch. Rejects when it can't. */
-    crossCheck(transcript: IReportTranscript, issues: ReadonlyArray<ITranscriptIssue>): Promise<ICrossCheckResult>;
+    /** Reads a submitted report for what its rules can't catch, for the supervisor reviewing it. Rejects when it can't. */
+    crossCheck(transcript: IReportTranscript): Promise<ReadonlyArray<ICrossCheckFinding>>;
 }
 
 /** A transcript, and the field each of its keys names, which stays with the viewer. */
@@ -75,23 +53,71 @@ export interface ITranscribedReport {
     readonly transcript: IReportTranscript;
 }
 
-/** Defines a service for putting a report in the terms the host's assistant reads. */
+/** Defines a service for having the host's assistant read a report under review. */
 export interface IAssistantService {
-    /** Puts rule issues in the transcript's terms, keyed by position ("i1" is the first); one on a box the transcript leaves out is left out. */
-    toTranscriptIssues(issues: ReadonlyArray<IRuleIssue>, transcribed: ITranscribedReport): Array<ITranscriptIssue>;
+    /** The host's assistant; none when it gave none. */
+    readonly assistant?: IReportAssistant;
+
+    /** Whether the report can be read: the host gave an assistant, and it is a crash report being reviewed. */
+    canCrossCheck(form: FormModel<any>): boolean;
+    /** Has the assistant read the report and adds what it finds as suggestions, once per submission; nothing for a report it can't read. */
+    crossCheck(controllers: IControllerManager): Promise<void>;
+    /** Registers the host's assistant; a host calls it as it starts. */
+    registerAssistant(assistant: IReportAssistant): void;
     /** Writes the report out as the officer reads it, box by box in form order. */
     transcribe(form: FormModel<any>): ITranscribedReport;
 }
 
 @Singleton
 export class AssistantService implements IAssistantService {
-    toTranscriptIssues(issues: ReadonlyArray<IRuleIssue>, transcribed: ITranscribedReport): Array<ITranscriptIssue> {
-        const keys = new Map<string, string>([...transcribed.fieldIds].map(([key, fieldId]) => [fieldId, key] as const));
+    private _assistant?: IReportAssistant;
 
-        return issues.flatMap((issue, index) => {
-            const fieldKey = issue.field.id === undefined ? undefined : keys.get(issue.field.id);
-            return fieldKey ? [{ fieldKey, key: `i${index + 1}`, message: issue.message, severity: issue.severity === RuleIssueSeverity.error ? "error" : "warning" } as const] : [];
-        });
+    constructor(@IValidationService private readonly validationService: IValidationService) {
+    }
+
+    get assistant(): IReportAssistant | undefined {
+        return this._assistant;
+    }
+
+    canCrossCheck(form: FormModel<any>): boolean {
+        return !!this._assistant && form.type === "crash" && form.mode === "reviewable" && form.status === "inReview";
+    }
+
+    async crossCheck(controllers: IControllerManager): Promise<void> {
+        const assistant = this._assistant;
+        const check = controllers.getController<IAssistantController>(IAssistantController);
+        const form = controllers.getFormController().form;
+
+        // "checking" also keeps StrictMode's second effect from sending it twice
+        if (!assistant || !this.canCrossCheck(form) || check.status === "checking" || check.status === "done" || this.wasChecked(controllers, form)) {
+            return;
+        }
+
+        const transcribed = this.transcribe(form);
+        check.begin();
+
+        try {
+            const findings = await assistant.crossCheck(transcribed.transcript);
+            const review = controllers.getController<IReviewController>(IReviewController);
+
+            // approved or rejected while it read: a report out of review takes no suggestions
+            if (!this.canCrossCheck(controllers.getFormController().form)) {
+                check.reset();
+                return;
+            }
+
+            const suggestions = findings.map<ISuggestion>(finding => this.toSuggestion(review, finding, transcribed));
+
+            review.suggest(assistantActor, suggestions);
+            check.complete(suggestions.length);
+        }
+        catch {
+            check.fail();
+        }
+    }
+
+    registerAssistant(assistant: IReportAssistant): void {
+        this._assistant = assistant;
     }
 
     transcribe(form: FormModel<any>): ITranscribedReport {
@@ -101,28 +127,21 @@ export class AssistantService implements IAssistantService {
 
         for (const [fieldId, placement] of form.getFieldPlacements()) {
             const page = pages.get(placement.pageId);
+            const section = placement.definition.getSectionDefinition();
 
             // a page's own ids aren't the officer's, and a shared section reads the same on every page
-            if (!page || placement.definition.valueType === HiddenFieldModel || (placement.definition.getSectionDefinition().isShared && placement.pageOrdinal > 0)) {
+            if (!page || placement.definition.valueType === HiddenFieldModel || (section.isShared && placement.pageOrdinal > 0)) {
                 continue;
             }
 
             const key = `f${fields.length + 1}`;
-            fields.push({ key, label: placement.definition.label, location: this.describeLocation(form, placement), value: this.getField(page, placement).describeValue() ?? "" });
+            const location = this.validationService.describePlace(form, section, placement.pageOrdinal, section instanceof SectionCollectionDefinition ? placement.sectionOrdinal : undefined);
+
+            fields.push({ key, label: placement.definition.label, location, value: this.getField(page, placement).describeValue() ?? "" });
             fieldIds.set(key, fieldId);
         }
 
         return { fieldIds, transcript: { fields, identity: { name: form.name, version: form.version } } };
-    }
-
-    /** Where a box sits, worded as the validation panel heads it: "Unit 2 · Vehicle", "Person 1 · Passengers, Row 2". */
-    private describeLocation(form: FormModel<any>, placement: IFieldPlacement): string {
-        const section = placement.definition.getSectionDefinition();
-        const page = section.getPageDefinition();
-        const pageTitle = form.getPagesFor(page).length > 1 && !section.isShared ? `${page.title} ${placement.pageOrdinal + 1}` : page.title;
-        const sectionTitle = section instanceof SectionCollectionDefinition ? `${section.title}, Row ${placement.sectionOrdinal + 1}` : section.title;
-
-        return `${pageTitle} · ${sectionTitle}`;
     }
 
     /** The box a placement names, in its row when its section repeats. */
@@ -131,5 +150,19 @@ export class AssistantService implements IAssistantService {
         const section = value instanceof SectionCollection ? value.getSections<SectionModel>()[placement.sectionOrdinal] : value;
 
         return section.get<FieldModel<TValueType>>(placement.definition);
+    }
+
+    /** Puts a finding on the first of its boxes the transcript knows, or on the report when it names none; keys it made up are ignored. */
+    private toSuggestion(review: IReviewController, finding: ICrossCheckFinding, transcribed: ITranscribedReport): ISuggestion {
+        const fieldId = finding.fieldKeys.map(key => transcribed.fieldIds.get(key)).find(id => id !== undefined);
+        const target = fieldId === undefined ? undefined : review.locateField(fieldId);
+
+        return { target: target ?? { level: "form" }, text: finding.message };
+    }
+
+    /** Whether this revision was read already, in this session or another: the audit history says so. */
+    private wasChecked(controllers: IControllerManager, form: FormModel<any>): boolean {
+        return controllers.getController<IAuditController>(IAuditController).history
+            .some(record => record.kind === "cross-check-run" && record.form.revision === (form.revision ?? 0));
     }
 }

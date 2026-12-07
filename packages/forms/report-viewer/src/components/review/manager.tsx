@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from "react";
 import { useService } from "@common/react";
-import { useControllerManager } from "@forms/core";
+import { useControllerManager, useControllerState, IFormController } from "@forms/core";
 import { IReviewController, ReviewLayer } from "@forms/review";
 
-import { IModalService, IReportViewerDataManager } from "../../services";
+import { IAssistantService, IModalService, IReportViewerDataManager } from "../../services";
 
 interface IReviewManagerProps {
     /** Where the comments are written back to. Without one, or one with no `writeComments`, they last only as long as the form is on screen. */
@@ -13,13 +13,20 @@ interface IReviewManagerProps {
     onError: (message: string) => void;
 }
 
-/** Mounts the review markers and writes the comments back through the host after every change. */
+/** Mounts the review markers, writes the comments back through the host after every change, and has the assistant read a submitted report. */
 export default function ReviewManager({ dataManager, onError }: IReviewManagerProps): React.JSX.Element {
     const controllers = useControllerManager();
 
+    const assistantService = useService<IAssistantService>(IAssistantService);
     const modalService = useService<IModalService>(IModalService);
 
     const review = controllers.getController<IReviewController>(IReviewController);
+    const formId = useControllerState<IFormController, string | undefined>(IFormController, formController => formController.form.id);
+
+    // the assistant reads a submitted report as the supervisor opens it; the service decides whether it can, or already did
+    useEffect(() => {
+        void assistantService.crossCheck(controllers);
+    }, [assistantService, controllers, formId]);
 
     // read through a ref, so a data manager the host rebuilds on every render does not restart the writer
     const dataManagerRef = useRef(dataManager);

@@ -162,6 +162,7 @@ export class ReportViewerModule implements IModule {
         descriptions.register("comment-added", ({ target }) => ({ category: "review", title: "Commented", detail: target }));
         descriptions.register("comment-resolved", ({ target }) => ({ category: "review", title: "Resolved a comment", detail: target }));
         descriptions.register("comment-reopened", ({ target }) => ({ category: "review", title: "Reopened a comment", detail: target }));
+        descriptions.register("cross-check-run", ({ suggestionCount }) => ({ category: "review", title: "The assistant read the report", detail: suggestionCount === 1 ? "1 suggestion" : `${suggestionCount} suggestions` }));
         descriptions.register("preset-applied", ({ fields, preset }) => ({ category: "changes", title: `Applied preset ${preset}`, fields }));
         descriptions.register("session-restored", ({ fields }) => ({ category: "changes", title: "Restored unsaved work", fields }));
         descriptions.register("violations-added", ({ codes, fields }) => ({ category: "changes", title: codes.length === 1 ? "Added a violation" : `Added ${codes.length} violations`, detail: codes.join(", "), fields }));

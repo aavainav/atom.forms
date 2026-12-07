@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IControllerManager, ControllerActivity } from "@forms/core";
 
 import { IReviewComment } from "../../src/models/review-comment";
-import { firstName, lastName, osei, person, personPage, placement, report, review, rivera, vehicle } from "../fixtures/review-form";
+import { assistant, firstName, lastName, osei, person, personPage, placement, report, review, rivera, vehicle } from "../fixtures/review-form";
 
 const now = 1_700_000_000_000;
 
@@ -64,13 +64,74 @@ describe("ReviewController", () => {
         });
     });
 
+    describe("canSeeSuggestions", () => {
+        it.each([
+            ["reviewer", true],
+            ["author", false],
+            ["viewer", false]
+        ] as const)("is decided by how the user stands to the report: %s is %s", (role, expected) => {
+            expect(review({ role }).controller.canSeeSuggestions).toBe(expected);
+        });
+    });
+
+    describe("suggest", () => {
+        it("adds each suggestion by the author it is given, open, in one change", () => {
+            const { controller, getChanges } = review();
+
+            controller.suggest(assistant, [{ target: firstName, text: "The date reads after the crash." }, { target: report, text: "No narrative." }]);
+
+            expect(controller.comments).toMatchObject([
+                { at: now, author: assistant, isResolved: false, source: "assistant", target: firstName, text: "The date reads after the crash." },
+                { at: now, author: assistant, isResolved: false, source: "assistant", target: report, text: "No narrative." }
+            ]);
+            expect(getChanges()).toBe(1);
+        });
+
+        it("replaces the open suggestions, keeping the dismissed ones and the reviewers' comments", () => {
+            const { controller } = review();
+            const comment = controller.add(firstName, "Wrong date.");
+            controller.suggest(assistant, [{ target: firstName, text: "Dismissed." }, { target: lastName, text: "Still open." }]);
+            const dismissed = controller.comments[1];
+            controller.setResolved(dismissed.id, true);
+
+            controller.suggest(assistant, [{ target: report, text: "Second reading." }]);
+
+            expect(controller.comments.map(each => each.text)).toEqual([comment.text, "Dismissed.", "Second reading."]);
+        });
+
+        it("needs no user, since the suggestions are the author's it is given", () => {
+            const { controller } = review({ user: null });
+
+            controller.suggest(assistant, [{ target: report, text: "No narrative." }]);
+
+            expect(controller.comments).toHaveLength(1);
+        });
+
+        it("refuses while the form is not in review", () => {
+            expect(() => review({ status: "approved" }).controller.suggest(assistant, []))
+                .toThrowError("Suggestions can only be added while the form is reviewable and in review.");
+        });
+    });
+
+    describe("open counts", () => {
+        it("counts only the reviewers' open comments as open, and the assistant's apart", () => {
+            const { controller } = review();
+            controller.add(firstName, "Wrong date.");
+            controller.suggest(assistant, [{ target: firstName, text: "One." }, { target: lastName, text: "Two." }]);
+            controller.setResolved(controller.comments[2].id, true);
+
+            expect(controller.openCount).toBe(1);
+            expect(controller.openSuggestionCount).toBe(1);
+        });
+    });
+
     describe("add", () => {
         it("stamps a comment with its author, the time and an id, and appends it", () => {
             const { controller, getChanges } = review();
 
             const comment = controller.add(firstName, "  Wrong date.  ");
 
-            expect(comment).toMatchObject({ at: now, author: rivera, isResolved: false, target: firstName, text: "Wrong date." });
+            expect(comment).toMatchObject({ at: now, author: rivera, isResolved: false, source: "reviewer", target: firstName, text: "Wrong date." });
             expect(comment.id).toBeTruthy();
             expect(controller.comments).toEqual([comment]);
             expect(getChanges()).toBe(1);
@@ -127,6 +188,25 @@ describe("ReviewController", () => {
             expect(controller.getFieldComments("row-1")).toEqual([onRowOne]);
             expect(controller.getFieldComments("row-2")).toEqual([]);
         });
+
+        it("gets the assistant's suggestions for a reviewer, beside the comments", () => {
+            const { controller } = review();
+            const comment = controller.add(firstName, "Wrong date.");
+            controller.suggest(assistant, [{ target: firstName, text: "The date reads after the crash." }]);
+
+            expect(controller.getComments(firstName).map(each => each.text)).toEqual([comment.text, "The date reads after the crash."]);
+        });
+
+        it("leaves the assistant's suggestions out for anyone else reading the report", () => {
+            const { controller, controllers } = review();
+            const comment = controller.add(firstName, "Wrong date.");
+            controller.suggest(assistant, [{ target: firstName, text: "The date reads after the crash." }]);
+
+            controllers.setRole("author");
+
+            expect(controller.getComments(firstName)).toEqual([comment]);
+            expect(controller.getFieldComments("field-1")).toEqual([comment]);
+        });
     });
 
     describe("setResolved", () => {
@@ -155,7 +235,7 @@ describe("ReviewController", () => {
 
         it("lets the officer resolve a comment while the form is editable", () => {
             const { controller } = review({ mode: "editable" });
-            controller.load([{ at: 1, author: osei, id: "held-1", isResolved: false, target: firstName, text: "Wrong date." }]);
+            controller.load([{ at: 1, author: osei, id: "held-1", isResolved: false, source: "reviewer", target: firstName, text: "Wrong date." }]);
 
             controller.setResolved("held-1", true);
 
@@ -164,7 +244,7 @@ describe("ReviewController", () => {
 
         it("refuses while the form is viewable", () => {
             const { controller } = review({ mode: "viewable" });
-            controller.load([{ at: 1, author: osei, id: "held-1", isResolved: false, target: firstName, text: "Wrong date." }]);
+            controller.load([{ at: 1, author: osei, id: "held-1", isResolved: false, source: "reviewer", target: firstName, text: "Wrong date." }]);
 
             expect(() => controller.setResolved("held-1", true)).toThrowError("Comments cannot be resolved or reopened while the form is viewable.");
             expect(controller.openCount).toBe(1);
@@ -225,11 +305,20 @@ describe("ReviewController", () => {
             expect(reported).toEqual([]);
         });
 
+        it("reports nothing for the assistant's suggestions, which the user didn't write", () => {
+            const { controller, controllers } = review();
+            const reported = collect(controllers);
+
+            controller.suggest(assistant, [{ target: firstName, text: "The date reads after the crash." }]);
+
+            expect(reported).toEqual([]);
+        });
+
         it("reports nothing when the host loads its comments", () => {
             const { controller, controllers } = review();
             const reported = collect(controllers);
 
-            controller.load([{ at: 1, author: osei, id: "held-1", isResolved: false, target: firstName, text: "Wrong date." }]);
+            controller.load([{ at: 1, author: osei, id: "held-1", isResolved: false, source: "reviewer", target: firstName, text: "Wrong date." }]);
 
             expect(reported).toEqual([]);
         });
@@ -312,7 +401,7 @@ describe("ReviewController", () => {
     describe("load", () => {
         it("replaces the comments with the host's, and raises a change", () => {
             const { controller, getChanges } = review();
-            const held: IReviewComment = { at: 1, author: osei, id: "held-1", isResolved: true, target: report, text: "Approved once fixed." };
+            const held: IReviewComment = { at: 1, author: osei, id: "held-1", isResolved: true, source: "reviewer", target: report, text: "Approved once fixed." };
 
             controller.add(firstName, "Wrong date.");
             controller.load([held]);
@@ -324,7 +413,7 @@ describe("ReviewController", () => {
 
         it("raises nothing when handed the comments it already holds", () => {
             const { controller, getChanges } = review();
-            const held: ReadonlyArray<IReviewComment> = [{ at: 1, author: osei, id: "held-1", isResolved: true, target: report, text: "Approved once fixed." }];
+            const held: ReadonlyArray<IReviewComment> = [{ at: 1, author: osei, id: "held-1", isResolved: true, source: "reviewer", target: report, text: "Approved once fixed." }];
 
             controller.load(held);
             controller.load(held);
@@ -347,7 +436,7 @@ describe("ReviewController", () => {
 
         it("puts the comments it kept back in place of those loaded, and raises a change", () => {
             const { controller, getChanges } = review();
-            const kept: IReviewComment = { at: 1, author: osei, id: "kept-1", isResolved: false, target: report, text: "Needs a narrative." };
+            const kept: IReviewComment = { at: 1, author: osei, id: "kept-1", isResolved: false, source: "reviewer", target: report, text: "Needs a narrative." };
 
             controller.restore([kept]);
 

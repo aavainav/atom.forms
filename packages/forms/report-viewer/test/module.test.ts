@@ -13,7 +13,7 @@ import { IReportViewerDataManager, IReportViewerOptionRegistrationService, IRepo
 import { fakeCrashForm, fakeForm } from "./fixtures/fake-form";
 import { fakeRecognizer } from "./fixtures/fake-recognizer";
 
-const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
+const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
 
 /** A host that keeps comments and has presets. */
 const host: IReportViewerDataManager<any> = { read: async () => undefined, readPresets: async () => [], writeComments: async () => undefined };
@@ -192,6 +192,8 @@ describe("the descriptions the viewer adds", () => {
         expect(descriptions.describe({ ...base, kind: "comment-added", commentId: "c-1", target: "Plate Number" })).toEqual({ category: "review", title: "Commented", detail: "Plate Number" });
         expect(descriptions.describe({ ...base, kind: "comment-resolved", commentId: "c-1", target: "Plate Number" })?.title).toBe("Resolved a comment");
         expect(descriptions.describe({ ...base, kind: "comment-reopened", commentId: "c-1", target: "Plate Number" })?.title).toBe("Reopened a comment");
+        expect(descriptions.describe({ ...base, kind: "cross-check-run", suggestionCount: 1 })).toEqual({ category: "review", title: "The assistant read the report", detail: "1 suggestion" });
+        expect(descriptions.describe({ ...base, kind: "cross-check-run", suggestionCount: 3 })?.detail).toBe("3 suggestions");
         expect(descriptions.describe({ ...base, kind: "preset-applied", fields: ["courtName"], preset: "speeding" })).toEqual({ category: "changes", title: "Applied preset speeding", fields: ["courtName"] });
         expect(descriptions.describe({ ...base, kind: "session-restored", fields: ["plate"], takenAt: 1 })?.title).toBe("Restored unsaved work");
         expect(descriptions.describe({ ...base, kind: "violations-added", codes: ["56-5-1520", "56-5-2920"], fields: [] })).toMatchObject({ title: "Added 2 violations", detail: "56-5-1520, 56-5-2920" });

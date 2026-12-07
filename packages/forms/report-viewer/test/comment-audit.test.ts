@@ -33,7 +33,7 @@ describe("comments in the audit", () => {
     it("does not record the comments a host loads", async () => {
         const { audit, review } = await mount();
 
-        review.load([{ at: 1, author: reviewer, id: "held-1", isResolved: false, target: { level: "form" }, text: "Held." }]);
+        review.load([{ at: 1, author: reviewer, id: "held-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Held." }]);
 
         expect(audit.session.map(record => record.kind)).toEqual(["form-opened"]);
     });

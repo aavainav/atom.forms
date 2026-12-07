@@ -13,6 +13,7 @@ import { IWorkflowService, WorkflowService } from "@forms/workflow";
 import { IReportViewerComponent, ReportViewerWorkbench } from "../../src/components/report-viewer-workbench";
 import { IPanelController } from "../../src/controllers/panel-controller";
 import { ReportViewerModule } from "../../src/module";
+import { AssistantService, IAssistantService } from "../../src/services/assistant";
 import { ExternalEditorService, IExternalEditor, IExternalEditorService } from "../../src/services/external-editor";
 import { IModalService, ModalService } from "../../src/services/modal";
 import { INotificationService, NotificationService } from "../../src/services/notification";
@@ -31,7 +32,7 @@ import { fakeSetup } from "../fixtures/setup";
 
 const rivera: IActor = { agency: "Riverside Police Department", badgeId: "4471", id: "4471", name: "Sgt. Rivera", rank: "Sergeant" };
 const loadedRecord: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", isDiagnostic: false, kind: "saved", role: "author" };
-const heldComment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "held-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
+const heldComment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "held-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
 
 /** The form the viewer shows: the viewer, the controllers and the audit read only its identity, its mode and what extracting it gives. */
 function viewerForm(mode: FormMode = "editable", status: FormStatus = "draft", violationListId?: string, revision?: number, type: FormType = "crash"): FormModel<any> {
@@ -106,7 +107,9 @@ function mount(options: IMountOptions = {}) {
         dictationService.registerRecognizer(options.recognizer);
     }
 
+    const validationService = new ValidationService();
     const services = createServices(registration => {
+        registration.registerInstance(IAssistantService, new AssistantService(validationService));
         registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
         registration.registerInstance(IAuditService, new AuditService());
         registration.registerInstance(IDictationService, dictationService);
@@ -117,7 +120,7 @@ function mount(options: IMountOptions = {}) {
         registration.registerInstance(IReportViewerOptionRegistrationService, reportViewerService);
         registration.registerInstance(IReportViewerService, reportViewerService);
         registration.registerInstance(IReviewService, reviewService);
-        registration.registerInstance(IValidationService, new ValidationService());
+        registration.registerInstance(IValidationService, validationService);
         registration.registerInstance(IViolationSelectorService, new ViolationSelectorService());
         registration.registerInstance(IWorkflowService, new WorkflowService());
     });

@@ -1,9 +1,11 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { mount as mountElement } from "@common/testing";
+import { createServices, mount as mountElement } from "@common/testing";
+import { ServicesContext } from "@common/react";
 import { IRuleIssue, ControllerManagerContext, RuleIssueSeverity } from "@forms/core";
 
 import { ValidationContents } from "../../src/components/validation/validation-contents";
+import { IValidationService, ValidationService } from "../../src/services/validation";
 import { controllersFor, issue, IFakePage } from "../fixtures/validation-issues";
 
 const record: IFakePage = { ids: ["record-1"], title: "Record Page" };
@@ -15,7 +17,8 @@ const routeType = issue({ field: { id: "f3", label: "RT. Type", name: "route-typ
 const unusual = issue({ field: { id: "f4", label: "RT. # / Name", name: "route-number" }, message: "Route number looks unusual", page: record, pageId: "record-1", section: "Route Section", severity: RuleIssueSeverity.warning });
 
 function mount(issues: ReadonlyArray<IRuleIssue>, pages: ReadonlyArray<IFakePage> = [record], onClose = vi.fn()) {
-    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllersFor(pages) }, createElement(ValidationContents, { issues, onClose })));
+    const services = createServices(registration => registration.registerInstance(IValidationService, new ValidationService()));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllersFor(pages) }, createElement(ValidationContents, { issues, onClose }))));
 
     return container;
 }

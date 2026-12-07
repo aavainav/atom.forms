@@ -13,6 +13,7 @@ import { WorkflowService } from "@forms/workflow";
 import PanelManager from "../../src/components/panel/manager";
 import { IPanelController } from "../../src/controllers/panel-controller";
 import { ReportViewerModule } from "../../src/module";
+import { AssistantService, IAssistantService } from "../../src/services/assistant";
 import { IModalService, ModalService } from "../../src/services/modal";
 import { IPresetService, PresetService } from "../../src/services/preset";
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
@@ -25,7 +26,7 @@ import { issue, IFakePage } from "../fixtures/validation-issues";
 import { fakeForm } from "../fixtures/fake-form";
 
 const record: IFakePage = { ids: ["record-1"], title: "Record Page" };
-const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
+const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
 const firstName = issue({ field: { id: "f1", label: "First Name", name: "first-name" }, message: "First Name is required", page: record, pageId: "record-1", section: "Person Section" });
 
 interface IFakeFormOptions {
@@ -72,6 +73,7 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
     const readPresets = vi.fn(async () => []);
     const reportViewerService = new ReportViewerService(new FormCatalogService(), new ValueListService(), violationService, new WorkflowService());
     const services = createServices(registration => {
+        registration.registerInstance(IAssistantService, new AssistantService(validationService));
         registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
         registration.registerInstance(IModalService, new ModalService());
         registration.registerInstance(IPresetSelectorService, presetSelector);

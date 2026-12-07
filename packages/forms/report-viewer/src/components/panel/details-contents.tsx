@@ -28,7 +28,8 @@ export function DetailsContents({ onClose, onShowHistory }: IDetailsContentsProp
     const issueCount = useControllerState<IRulesController, number>(IRulesController, rules => rules.issueCollection.getIssues().length);
 
     const review = controllers.getController<IReviewController>(IReviewController);
-    const comments = useReviewComments(review);
+    // the assistant's suggestions are a reviewer's notes, not comments on the report
+    const reviewerComments = useReviewComments(review).filter(comment => comment.source === "reviewer");
     const migration = controllers.getController<IMigrationController>(IMigrationController);
 
     // the reports linked to this one: the one it was written from, and those written from it, with who each is for
@@ -94,7 +95,7 @@ export function DetailsContents({ onClose, onShowHistory }: IDetailsContentsProp
 
                     <FListGroupHeading>Checks</FListGroupHeading>
                     <FListGroupDetail label="Issues">{checkedAt === undefined ? "Not checked" : `${issueCount} (last checked ${formatWhen(checkedAt)})`}</FListGroupDetail>
-                    {comments.length > 0 && <FListGroupDetail label="Comments">{review.openCount} open of {comments.length}</FListGroupDetail>}
+                    {reviewerComments.length > 0 && <FListGroupDetail label="Comments">{review.openCount} open of {reviewerComments.length}</FListGroupDetail>}
                 </FListGroup>
             </FOffCanvas.Body>
         </>

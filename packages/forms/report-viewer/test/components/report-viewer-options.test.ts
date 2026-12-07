@@ -104,7 +104,7 @@ describe("ReportViewerOptions", () => {
     });
 
     it("draws itself again when a controller an option depends on changes, so an option waiting on one shows once it has", () => {
-        const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
+        const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
         const { container, controllers } = mount([{ ...fakeOption("review"), dependencies: [IReviewController], canShow: ({ controllers }) => controllers.getController<IReviewController>(IReviewController).comments.length > 0 }]);
 
         expect(container.querySelector("[data-testid='review']")).toBeNull();

@@ -7,7 +7,10 @@ export type ReviewTarget =
     | { readonly level: "page"; readonly page: string; readonly pageOrdinal: number }
     | { readonly level: "section"; readonly page: string; readonly pageOrdinal: number; readonly section: string; readonly sectionOrdinal: number };
 
-/** A reviewer's comment on a report. */
+/** Who wrote a comment: a person reviewing the report, or the host's assistant. */
+export type CommentSource = "assistant" | "reviewer";
+
+/** A reviewer's comment on a report, or the assistant's suggestion. */
 export interface IReviewComment {
     /** When it was made, in milliseconds since the epoch. */
     readonly at: number;
@@ -15,8 +18,18 @@ export interface IReviewComment {
     readonly author: IActor;
     /** Identifies it, for resolving it and for telling it apart from the others. */
     readonly id: string;
-    /** Whether it has been dealt with. */
+    /** Whether it has been dealt with: resolved, or for a suggestion, dismissed. */
     readonly isResolved: boolean;
+    /** Who wrote it: a reviewer, or the assistant, whose comments are suggestions for the reviewer and hold nothing up. */
+    readonly source: CommentSource;
+    /** What it is about. */
+    readonly target: ReviewTarget;
+    /** What it says. */
+    readonly text: string;
+}
+
+/** A suggestion the assistant makes, before it is added. */
+export interface ISuggestion {
     /** What it is about. */
     readonly target: ReviewTarget;
     /** What it says. */

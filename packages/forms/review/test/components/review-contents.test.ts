@@ -1,4 +1,4 @@
-import { act, createElement } from "react";
+import { act, createElement, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount } from "@common/testing";
 import { INavigationController, ControllerManagerContext } from "@forms/core";
@@ -6,19 +6,20 @@ import { INavigationController, ControllerManagerContext } from "@forms/core";
 import { ReviewContents } from "../../src/components/review-contents";
 import { ReviewThread } from "../../src/components/review-thread";
 import { IReviewComment } from "../../src/models/review-comment";
-import { firstName, osei, report, review, IReviewOptions } from "../fixtures/review-form";
+import { assistant, firstName, osei, report, review, IReviewOptions } from "../fixtures/review-form";
 import { click, findButton } from "../fixtures/mount";
 
-const held: IReviewComment = { at: 1_700_000_000_000, author: osei, id: "held-1", isResolved: false, target: firstName, text: "Wrong date." };
+const held: IReviewComment = { at: 1_700_000_000_000, author: osei, id: "held-1", isResolved: false, source: "reviewer", target: firstName, text: "Wrong date." };
+const suggested: IReviewComment = { ...held, author: assistant, id: "suggested-1", source: "assistant", text: "The date reads after the crash." };
 
 /** Mounts the contents, as the panel does when it opens, with the comments already held. */
-function panel(options: IReviewOptions = {}, comments: ReadonlyArray<IReviewComment> = []) {
+function panel(options: IReviewOptions = {}, comments: ReadonlyArray<IReviewComment> = [], notice?: ReactNode) {
     const reviewed = review(options);
     const onClose = vi.fn();
     const showModal = vi.fn();
     reviewed.controller.load(comments);
 
-    return { ...reviewed, container: mount(createElement(ControllerManagerContext.Provider, { value: reviewed.controllers }, createElement(ReviewContents, { onClose, showModal }))).container, onClose, showModal };
+    return { ...reviewed, container: mount(createElement(ControllerManagerContext.Provider, { value: reviewed.controllers }, createElement(ReviewContents, { notice, onClose, showModal }))).container, onClose, showModal };
 }
 
 describe("ReviewContents", () => {
@@ -64,6 +65,29 @@ describe("ReviewContents", () => {
 
         expect(controllers.getController<INavigationController>(INavigationController).target).toEqual({ fieldId: "field-1", pageId: "page-1" });
         expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("lists the assistant's suggestions for a reviewer under their own heading, after the comments", () => {
+        const { container } = panel({}, [suggested, held]);
+        const text = container.textContent!;
+
+        expect(text).toContain("Suggestions (1)");
+        expect(text.indexOf("Wrong date.")).toBeLessThan(text.indexOf("Suggestions (1)"));
+        expect(text.indexOf("Suggestions (1)")).toBeLessThan(text.indexOf("The date reads after the crash."));
+    });
+
+    it("leaves the assistant's suggestions out for anyone else reading the report", () => {
+        const { container } = panel({ mode: "editable", role: "author", status: "rejected" }, [suggested, held]);
+
+        expect(container.textContent).not.toContain("Suggestions");
+        expect(container.textContent).not.toContain("The date reads after the crash.");
+        expect(container.textContent).toContain("Wrong date.");
+    });
+
+    it("shows the notice it is given at the top of the panel", () => {
+        const { container } = panel({}, [], createElement("p", { className: "notice" }, "The assistant is reading the report..."));
+
+        expect(container.querySelector(".notice")!.textContent).toBe("The assistant is reading the report...");
     });
 
     it("offers nowhere to go for a comment on the whole report", () => {

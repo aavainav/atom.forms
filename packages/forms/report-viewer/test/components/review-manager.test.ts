@@ -6,17 +6,22 @@ import { ControllerManager, ControllerManagerContext, FormMode } from "@forms/co
 import { IReviewComment, IReviewController, ReviewTarget } from "@forms/review";
 
 import ReviewManager from "../../src/components/review/manager";
+import { AssistantService, IAssistantService, IReportAssistant } from "../../src/services/assistant";
 import { IReportViewerDataManager } from "../../src/services/report-viewer";
 import { IModalService, ModalService } from "../../src/services/modal";
 import { IReviewService, ReviewService } from "../../src/services/review";
+import { ValidationService } from "../../src/services/validation";
 import { dataManagerWith } from "../fixtures/data-manager";
+import { fakeAssistant } from "../fixtures/fake-assistant";
 import { fakeForm } from "../fixtures/fake-form";
 
 const rivera = { id: "4471", name: "Sgt. Rivera" };
 const report: ReviewTarget = { level: "form" };
-const held: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "held-1", isResolved: false, target: report, text: "Needs a narrative." };
+const held: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "held-1", isResolved: false, source: "reviewer", target: report, text: "Needs a narrative." };
 
 interface IMountOptions {
+    /** The host's assistant; none when omitted. */
+    readonly assistant?: IReportAssistant;
     /** Comments the report viewer form has already loaded onto the controller when the manager mounts. */
     readonly comments?: ReadonlyArray<IReviewComment>;
     readonly dataManager?: Partial<IReportViewerDataManager<any>>;
@@ -27,7 +32,7 @@ interface IMountOptions {
 function mount(options: IMountOptions = {}) {
     const { mode = "reviewable" } = options;
     const controllers = new ControllerManager();
-    controllers.loadForm(fakeForm({ mode, status: "inReview", getFieldPlacements: () => new Map(), getPages: () => [], getPagesFor: () => [] }));
+    controllers.loadForm(fakeForm({ mode, status: "inReview", type: "crash", getFieldPlacements: () => new Map(), getPages: () => [], getPagesFor: () => [] }));
 
     // the report viewer form holds the user and the comments on the controller before this mounts
     controllers.setUser(rivera);
@@ -35,8 +40,15 @@ function mount(options: IMountOptions = {}) {
     review.load(options.comments ?? []);
 
     const reviewService = new ReviewService();
+    const assistantService = new AssistantService(new ValidationService());
     const onError = vi.fn();
+
+    if (options.assistant) {
+        assistantService.registerAssistant(options.assistant);
+    }
+
     const services = createServices(registration => {
+        registration.registerInstance(IAssistantService, assistantService);
         registration.registerInstance(IModalService, new ModalService());
         registration.registerInstance(IReviewService, reviewService);
     });
@@ -131,6 +143,27 @@ describe("ReviewManager", () => {
             review.add(report, "Wrong date.");
 
             expect(writeComments).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("the assistant", () => {
+        it("reads a submitted report as the supervisor opens it, and its suggestions are written back with the comments", async () => {
+            const writeComments = vi.fn(async () => undefined);
+            const { assistant, crossCheck } = fakeAssistant([{ fieldKeys: [], message: "No narrative." }]);
+
+            const { review } = mount({ assistant, comments: [held], dataManager: { writeComments } });
+            await act(async () => undefined);
+
+            expect(crossCheck).toHaveBeenCalledTimes(1);
+            expect(review.comments).toMatchObject([held, { source: "assistant", text: "No narrative." }]);
+            expect(writeComments).toHaveBeenLastCalledWith(review.comments);
+        });
+
+        it("reads nothing where the host gave no assistant", async () => {
+            const { review } = mount({ comments: [held] });
+            await act(async () => undefined);
+
+            expect(review.comments).toEqual([held]);
         });
     });
 

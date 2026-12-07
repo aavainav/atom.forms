@@ -22,14 +22,14 @@ const reviewer = { agency: "Central Bureaucracy", badgeId: "36", id: "bureaucrat
 
 /** A comment the reviewer left on the first unit's vehicle. */
 function onVehicle(id: string, field: string, text: string): IReviewComment {
-    return { at: Date.UTC(2026, 8, 1), author: reviewer, id, isResolved: false, target: { field, level: "field", page: "unit-page", pageOrdinal: 0, section: "vehicle-section", sectionOrdinal: 0 }, text };
+    return { at: Date.UTC(2026, 8, 1), author: reviewer, id, isResolved: false, source: "reviewer", target: { field, level: "field", page: "unit-page", pageOrdinal: 0, section: "vehicle-section", sectionOrdinal: 0 }, text };
 }
 
 /** On Plate #, which both editions have, on Plate State, which Rev. 10/2026 dropped, and on the vehicle as a whole. */
 const comments: ReadonlyArray<IReviewComment> = [
     onVehicle("on-plate", "vehicle-plate", "Check the plate against the tag."),
     onVehicle("on-plate-state", "vehicle-plate-state", "Plate state does not match the registration."),
-    { at: Date.UTC(2026, 8, 1), author: reviewer, id: "on-vehicle", isResolved: false, target: { level: "section", page: "unit-page", pageOrdinal: 0, section: "vehicle-section", sectionOrdinal: 0 }, text: "Add the vehicle's colour to the narrative." }
+    { at: Date.UTC(2026, 8, 1), author: reviewer, id: "on-vehicle", isResolved: false, source: "reviewer", target: { level: "section", page: "unit-page", pageOrdinal: 0, section: "vehicle-section", sectionOrdinal: 0 }, text: "Add the vehicle's colour to the narrative." }
 ];
 
 /** The parts of the report both editions share. */

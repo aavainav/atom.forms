@@ -6,10 +6,11 @@ import { INavigationController, IPrintController, ControllerManagerContext } fro
 import { ReviewLayer } from "../../src/components/review-layer";
 import { ReviewThread } from "../../src/components/review-thread";
 import { IReviewComment } from "../../src/models/review-comment";
-import { firstName, osei, placement, review, IReviewOptions } from "../fixtures/review-form";
+import { assistant, firstName, osei, placement, review, IReviewOptions } from "../fixtures/review-form";
 import { click } from "../fixtures/mount";
 
-const held: IReviewComment = { at: 1_700_000_000_000, author: osei, id: "held-1", isResolved: false, target: firstName, text: "Wrong date." };
+const held: IReviewComment = { at: 1_700_000_000_000, author: osei, id: "held-1", isResolved: false, source: "reviewer", target: firstName, text: "Wrong date." };
+const suggested: IReviewComment = { ...held, author: assistant, id: "suggested-1", source: "assistant", text: "The date reads after the crash." };
 
 /** Puts a control for each field id in the document, as the page collection does for the fields on the page showing. */
 function drawControls(...fieldIds: string[]): void {
@@ -103,6 +104,22 @@ describe("ReviewLayer", () => {
 
         expect(marker.classList.contains("f-comment-marker--open")).toBe(false);
         expect(marker.getAttribute("aria-label")).toBe("2 comments, all resolved");
+    });
+
+    it("counts the assistant's suggestions on a field for a reviewer", () => {
+        drawControls("field-1");
+
+        layer({}, [held, suggested]);
+
+        expect(control("field-1").querySelector(".f-comment-marker")!.textContent).toBe("2");
+    });
+
+    it("leaves the assistant's suggestions out of a field's count for its author", () => {
+        drawControls("field-1");
+
+        layer({ mode: "editable", role: "author", status: "rejected" }, [held, suggested]);
+
+        expect(control("field-1").querySelector(".f-comment-marker")!.textContent).toBe("1");
     });
 
     it("marks only the fields that have comments when nobody can add one", () => {

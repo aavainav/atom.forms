@@ -1,5 +1,5 @@
 import { fake } from "@common/testing";
-import { IActor, IFieldPlacement, ControllerManager, FieldDefinition, FieldModel, FormMode, FormModel, FormStatus, PageDefinition, PageModel, SectionCollectionDefinition, SectionDefinition, TValueType } from "@forms/core";
+import { IActor, IFieldPlacement, ControllerManager, FieldDefinition, FieldModel, FormMode, FormModel, FormStatus, PageDefinition, PageModel, ReportRole, SectionCollectionDefinition, SectionDefinition, TValueType } from "@forms/core";
 
 import { IReviewController } from "../../src/controllers/review-controller";
 import { ReviewTarget } from "../../src/models/review-comment";
@@ -44,6 +44,7 @@ export const report: ReviewTarget = { level: "form" };
 
 export const rivera: IActor = { agency: "Riverside Police Department", badgeId: "4471", id: "4471", name: "Sgt. Rivera", rank: "Sergeant" };
 export const osei: IActor = { agency: "Riverside Police Department", badgeId: "0912", id: "9", name: "Lt. Osei", rank: "Lieutenant" };
+export const assistant: IActor = { id: "assistant", name: "Report assistant" };
 
 export interface IReviewOptions {
     readonly mode?: FormMode;
@@ -51,6 +52,8 @@ export interface IReviewOptions {
     readonly pageCount?: number;
     /** The form's placements, when the ones every test shares will not do. */
     readonly placements?: ReadonlyMap<string, IFieldPlacement>;
+    /** How the user stands to the report. A reviewer when omitted, as the form is reviewable and in review. */
+    readonly role?: ReportRole;
     /** Where the report stands. In review when omitted, which is the only status a reviewer can comment in. */
     readonly status?: FormStatus;
     /** Who is commenting; null for nobody. Sgt. Rivera when omitted. */
@@ -59,7 +62,7 @@ export interface IReviewOptions {
 
 /** Loads a fake form into a manager and gets its review controller, counting the changes it raises. */
 export function review(options: IReviewOptions = {}) {
-    const { mode = "reviewable", pageCount = 1, status = "inReview", user = rivera } = options;
+    const { mode = "reviewable", pageCount = 1, role = "reviewer", status = "inReview", user = rivera } = options;
     const form = fake(FormModel<any>, {
         id: "form-1",
         mode,
@@ -74,6 +77,7 @@ export function review(options: IReviewOptions = {}) {
     });
 
     const manager = new ControllerManager();
+    manager.setRole(role);
 
     if (user) {
         manager.setUser(user);

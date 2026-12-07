@@ -1,6 +1,6 @@
-import { createController, IFieldLocator, IFieldPlacement, IFieldTarget, INavigationTarget, ISnapshotController, Controller, FormModel, RegisterController } from "@forms/core";
+import { createController, IActor, IFieldLocator, IFieldPlacement, IFieldTarget, INavigationTarget, ISnapshotController, Controller, FormModel, RegisterController } from "@forms/core";
 
-import { IReviewComment, ReviewTarget, getTargetKey } from "../models/review-comment";
+import { IReviewComment, ISuggestion, ReviewTarget, getTargetKey } from "../models/review-comment";
 
 declare module "@forms/core" {
     interface IControllerActivityMap {
@@ -24,16 +24,20 @@ export interface IReviewController extends ISnapshotController<"review"> {
     readonly canComment: boolean;
     /** Whether comments can be resolved and reopened, which they can in any mode but viewable: the officer whose report is reviewed deals with them too. */
     readonly canResolve: boolean;
-    /** Every comment, in the order it was made. The same array until one changes, so a subscriber can take it as its snapshot. */
+    /** Whether the user is shown the assistant's suggestions: a reviewer is; the author, and anyone else reading the report, are not. */
+    readonly canSeeSuggestions: boolean;
+    /** Every comment and suggestion, in the order made; what the host keeps. The same array until one changes, so a subscriber can take it as its snapshot. */
     readonly comments: ReadonlyArray<IReviewComment>;
-    /** How many comments have not been resolved. */
+    /** How many of the reviewers' comments are open; suggestions don't count, so they never hold up a move. */
     readonly openCount: number;
+    /** How many of the assistant's suggestions have not been dismissed. */
+    readonly openSuggestionCount: number;
 
     /** Adds a comment from the user, throwing unless the form is reviewable and in review, a user has been set and there is some text. */
     add(target: ReviewTarget, text: string): IReviewComment;
     /** Describes where a target is in the words the form uses, outermost first -- "Vehicle > Details > Make" -- for showing beside a comment. */
     describeTarget(target: ReviewTarget): string;
-    /** Gets the comments made on exactly this target, not those beneath it. */
+    /** Gets what was made on exactly this target, not beneath it; suggestions only for a user who can see them. */
     getComments(target: ReviewTarget): Array<IReviewComment>;
     /** Gets the comments made on the field a control draws, from the field's id. */
     getFieldComments(fieldId: string): Array<IReviewComment>;
@@ -45,6 +49,8 @@ export interface IReviewController extends ISnapshotController<"review"> {
     locateField(fieldId: string): ReviewTarget | undefined;
     /** Sets whether a comment has been dealt with, throwing while the form is viewable. */
     setResolved(id: string, isResolved: boolean): void;
+    /** Replaces the assistant's open suggestions with these, keeping the dismissed ones; throws unless the form is reviewable and in review. */
+    suggest(author: IActor, suggestions: ReadonlyArray<ISuggestion>): void;
 }
 
 /** Names the review controller; its key matches its snapshot's, "review". */
@@ -81,12 +87,20 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
         return this.form.mode !== "viewable";
     }
 
+    get canSeeSuggestions(): boolean {
+        return this.manager.role === "reviewer";
+    }
+
     get comments(): ReadonlyArray<IReviewComment> {
         return this.current.comments;
     }
 
     get openCount(): number {
-        return this.comments.filter(comment => !comment.isResolved).length;
+        return this.comments.filter(comment => comment.source === "reviewer" && !comment.isResolved).length;
+    }
+
+    get openSuggestionCount(): number {
+        return this.comments.filter(comment => comment.source === "assistant" && !comment.isResolved).length;
     }
 
     private get form(): FormModel<any> {
@@ -116,7 +130,7 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
             throw new Error("A comment needs some text.");
         }
 
-        const comment: IReviewComment = { at: Date.now(), author: user, id: crypto.randomUUID(), isResolved: false, target, text: text.trim() };
+        const comment: IReviewComment = { at: Date.now(), author: user, id: crypto.randomUUID(), isResolved: false, source: "reviewer", target, text: text.trim() };
 
         this.replace([...this.comments, comment]);
         this.emitActivity({ kind: "comment-added", commentId: comment.id, target: this.describeTarget(target) });
@@ -158,7 +172,7 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
     public getComments(target: ReviewTarget): Array<IReviewComment> {
         const key = getTargetKey(target);
 
-        return this.comments.filter(comment => getTargetKey(comment.target) === key);
+        return this.comments.filter(comment => getTargetKey(comment.target) === key && (comment.source === "reviewer" || this.canSeeSuggestions));
     }
 
     public getFieldComments(fieldId: string): Array<IReviewComment> {
@@ -207,6 +221,18 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
 
     public snapshot(): ReadonlyArray<IReviewComment> | undefined {
         return this.comments.length > 0 ? this.comments : undefined;
+    }
+
+    public suggest(author: IActor, suggestions: ReadonlyArray<ISuggestion>): void {
+        if (!this.isInReview) {
+            throw new Error("Suggestions can only be added while the form is reviewable and in review.");
+        }
+
+        const kept = this.comments.filter(comment => comment.source === "reviewer" || comment.isResolved);
+        const added = suggestions.map<IReviewComment>(({ target, text }) => ({ at: Date.now(), author, id: crypto.randomUUID(), isResolved: false, source: "assistant", target, text }));
+
+        // no comment-added: the audit would put the reviewer's name on what the assistant wrote
+        this.replace([...kept, ...added]);
     }
 
     private find(target: ReviewTarget): IFieldTarget | undefined {

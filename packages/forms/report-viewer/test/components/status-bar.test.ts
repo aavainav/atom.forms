@@ -9,7 +9,7 @@ import StatusBar from "../../src/components/status-bar/status-bar";
 import { fakeForm } from "../fixtures/fake-form";
 import { fakeRecognizer } from "../fixtures/fake-recognizer";
 
-const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
+const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
 
 interface IMountOptions {
     readonly form?: FormModel<any>;

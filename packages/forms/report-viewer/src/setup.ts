@@ -4,10 +4,12 @@ import { IPrintingOptions } from "@forms/printing";
 import { IService, IServiceCollection, ModuleLoader } from "@shrub/core";
 
 import { ReportViewerModule } from "./module";
-import { IDictationService, IExternalEditor, IExternalEditorService, IReportViewerOption, IReportViewerOptionRegistrationService } from "./services";
+import { IAssistantService, IDictationService, IExternalEditor, IExternalEditorService, IReportAssistant, IReportViewerOption, IReportViewerOptionRegistrationService } from "./services";
 
 /** What a host sets the report viewer up with, once, before it renders one. */
 export interface IReportViewerSetupOptions {
+    /** The host's assistant, which reads a submitted crash report for the supervisor reviewing it; without one, nothing is suggested. */
+    readonly assistant?: IReportAssistant;
     /** The host's third-party editors, such as a crash diagram vendor's. */
     readonly editors?: ReadonlyArray<IExternalEditor>;
     /** The forms the host ships. */
@@ -32,7 +34,7 @@ export interface IReportViewerSetup {
 }
 
 /** Loads the report viewer with the host's forms, then registers what the host gives it. */
-export async function setupReportViewer({ editors = [], forms, options = [], printing, recognizer }: IReportViewerSetupOptions): Promise<IReportViewerSetup> {
+export async function setupReportViewer({ assistant, editors = [], forms, options = [], printing, recognizer }: IReportViewerSetupOptions): Promise<IReportViewerSetup> {
     // the loader takes constructors, so each form's code is fetched first
     const formModules = await Promise.all(forms.map(form => form.load()));
     const modules = await ModuleLoader.load({ modules: [ReportViewerModule, ...formModules], settings: { printing: { ...printing } } });
@@ -48,6 +50,10 @@ export async function setupReportViewer({ editors = [], forms, options = [], pri
 
         if (recognizer) {
             services.get<IDictationService>(IDictationService).registerRecognizer(recognizer);
+        }
+
+        if (assistant) {
+            services.get<IAssistantService>(IAssistantService).registerAssistant(assistant);
         }
     }
     catch (error) {

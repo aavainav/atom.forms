@@ -5,7 +5,8 @@ import { IPrintingOptions } from "@forms/printing";
 import { IModule, IOptionsService } from "@shrub/core";
 
 import { setupReportViewer, IReportViewerSetup } from "../src/setup";
-import { IDictationService, IExternalEditor, IExternalEditorService, IReportViewerOption, IReportViewerService } from "../src/services";
+import { IAssistantService, IDictationService, IExternalEditor, IExternalEditorService, IReportViewerOption, IReportViewerService } from "../src/services";
+import { fakeAssistant } from "./fixtures/fake-assistant";
 import { fakeForm } from "./fixtures/fake-form";
 import { fakeRecognizer } from "./fixtures/fake-recognizer";
 
@@ -84,6 +85,13 @@ describe("setupReportViewer", () => {
 
         expect((await setupReportViewer({ forms: [form], recognizer })).get<IDictationService>(IDictationService).recognizer).toBe(recognizer);
         expect((await setupReportViewer({ forms: [form] })).get<IDictationService>(IDictationService).recognizer).toBeUndefined();
+    });
+
+    it("registers the assistant the host gives, and none when it gives none", async () => {
+        const { assistant } = fakeAssistant();
+
+        expect((await setupReportViewer({ assistant, forms: [form] })).get<IAssistantService>(IAssistantService).assistant).toBe(assistant);
+        expect((await setupReportViewer({ forms: [form] })).get<IAssistantService>(IAssistantService).assistant).toBeUndefined();
     });
 
     it("hands the printing defaults to printing", async () => {

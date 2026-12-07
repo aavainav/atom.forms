@@ -6,4 +6,4 @@ export { IReviewController, ReviewController } from "./controllers";
 export { useReviewComments } from "./hooks";
 
 export { getTargetKey } from "./models";
-export type { IReviewComment, ReviewTarget } from "./models";
+export type { IReviewComment, ISuggestion, CommentSource, ReviewTarget } from "./models";

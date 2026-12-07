@@ -10,7 +10,7 @@ import { PlateNumberMigration } from "../fixtures/edition-forms";
 import { fakeCrashForm, fakeForm } from "../fixtures/fake-form";
 import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
-const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
+const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
 
 /** The details over a form in a real controller manager, started as a new report so the audit records it. */
 function mount(form: FormModel<any> = fakeForm(), onShowHistory?: () => void) {
@@ -176,6 +176,17 @@ describe("DetailsContents", () => {
 
             act(() => controllers.getController<IReviewController>(IReviewController).load([comment]));
 
+            expect(row("Comments")).toBe("1 open of 1");
+        });
+
+        it("leaves the assistant's suggestions out of the comments", () => {
+            const { controllers, row } = mount();
+            const suggested: IReviewComment = { ...comment, author: { id: "assistant", name: "Report assistant" }, id: "s-1", source: "assistant" };
+
+            act(() => controllers.getController<IReviewController>(IReviewController).load([suggested]));
+            expect(row("Comments")).toBeUndefined();
+
+            act(() => controllers.getController<IReviewController>(IReviewController).load([comment, suggested]));
             expect(row("Comments")).toBe("1 open of 1");
         });
     });

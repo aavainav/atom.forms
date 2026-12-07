@@ -20,7 +20,7 @@ import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
 const officer: IActor = { id: "officer-1", name: "Officer One" };
 
-const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
+const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
 
 function issueOf(severity: RuleIssueSeverity): RuleIssueCollection {
     return new RuleIssueCollection([issueSaying("Bad.", severity)]);

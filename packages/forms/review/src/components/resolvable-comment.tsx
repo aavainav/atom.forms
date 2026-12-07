@@ -14,14 +14,15 @@ export const ResolvableComment = ({ comment }: IResolvableCommentProps): React.J
     const controllers = useControllerManager();
 
     const review = controllers.getController<IReviewController>(IReviewController);
+    const isSuggestion = comment.source === "assistant";
 
     return (
-        <FComment at={comment.at} author={comment.author.name} isResolved={comment.isResolved} text={comment.text}>
+        <FComment at={comment.at} author={comment.author.name} icon={isSuggestion ? "stars" : undefined} isResolved={comment.isResolved} resolvedLabel={isSuggestion ? "Dismissed" : undefined} text={comment.text}>
             {review.canResolve && (
                 <FButton
                     variant="outline-secondary"
                     size="small"
-                    text={comment.isResolved ? "Reopen" : "Resolve"}
+                    text={isSuggestion ? (comment.isResolved ? "Restore" : "Dismiss") : (comment.isResolved ? "Reopen" : "Resolve")}
                     onClick={() => review.setResolved(comment.id, !comment.isResolved)}
                 />
             )}

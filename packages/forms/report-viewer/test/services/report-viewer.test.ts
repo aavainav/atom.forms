@@ -484,7 +484,7 @@ describe("ReportViewerService", () => {
 
         it("hands the audit history and the comments the data manager read along with the form", async () => {
             const audit: ReadonlyArray<AuditRecord> = [{ at: 1, form: { id: "form-0", name: "Fake", revision: 0, version: "1.0" }, id: "a-1", isDiagnostic: false, kind: "saved", role: "author" }];
-            const comments: ReadonlyArray<IReviewComment> = [{ at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." }];
+            const comments: ReadonlyArray<IReviewComment> = [{ at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." }];
             const service = createService(catalogItem);
 
             const initialForm = await service.loadForm({ name: "Fake" }, { read: async () => ({ audit, comments, data: record("Fake") }) });
@@ -567,7 +567,7 @@ describe("ReportViewerService", () => {
             { at: 1, form: { id: "form-0", name: "Fake", revision: 0, version: "1.0" }, id: "a-1", isDiagnostic: false, kind: "saved", role: "author" },
             { at: 2, form: { id: "form-0", name: "Fake", revision: 0, version: "1.0" }, id: "a-2", isDiagnostic: false, kind: "saved", role: "author" }
         ];
-        const comments: ReadonlyArray<IReviewComment> = [{ at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." }];
+        const comments: ReadonlyArray<IReviewComment> = [{ at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." }];
         const entry: IWorkflowEntry = { at: 5, by: { id: "officer-1", name: "Officer One" }, from: "draft", role: "author", to: "inReview", transition: "submit" };
 
         /** What the report viewer loads for a form the host had no record for; a test says what else it arrived with. */
@@ -651,7 +651,7 @@ describe("ReportViewerService", () => {
 
     describe("opening a form", () => {
         const held: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake", revision: 0, version: "1.0" }, id: "old-1", isDiagnostic: false, kind: "saved", role: "author" };
-        const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Left over." };
+        const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Left over." };
 
         /** A report in the controllers, as the viewer holds one, and a new one, as loaded, to put in its place. */
         async function open(template?: string) {
@@ -776,7 +776,7 @@ describe("ReportViewerService", () => {
 
     describe("keeping a report", () => {
         const officer: IActor = { id: "officer-1", name: "Officer One" };
-        const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
+        const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
         const held: AuditRecord = { at: 1, form: { id: "form-1", name: "Fake", revision: 0, version: "1.0" }, id: "old-1", isDiagnostic: false, kind: "saved", role: "author" };
         const noIssues = new RuleIssueCollection();
         let name: string;
@@ -1251,7 +1251,7 @@ describe("ReportViewerService", () => {
         it("gathers the form's data, the audit history and the comments into one object", () => {
             const service = createService(catalogItem);
             const controllers = fakeControllers();
-            const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
+            const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
             controllers.getController<IReviewController>(IReviewController).load([comment]);
 
             const bundle = service.getBundle(new FakeFormModel(), controllers);
@@ -1502,7 +1502,7 @@ describe("session snapshots", () => {
     describe("takeSnapshot", () => {
         it("takes the data, the variant and what the controllers keep, by name rather than id", async () => {
             const { controllers, service } = await open();
-            const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
+            const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
             controllers.getController<IReviewController>(IReviewController).load([comment]);
             controllers.getController<INavigationController>(INavigationController).setActivePage("page-id", { page: "citation", pageOrdinal: 1 });
 
@@ -1536,7 +1536,7 @@ describe("session snapshots", () => {
 
         it("hands the controllers back what they kept", async () => {
             const { controllers, service } = await open();
-            const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, target: { level: "form" }, text: "Needs a narrative." };
+            const comment: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
 
             await service.resumeSnapshot(controllers, { controllers: { review: [comment] }, data: record("Fake"), takenAt: 5, version: 1 });
 

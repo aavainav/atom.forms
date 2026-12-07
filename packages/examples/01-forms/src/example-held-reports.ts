@@ -101,7 +101,7 @@ export function getCrashReport(now: number): IHeldReport {
 
     return {
         audit: story.records,
-        comments: [{ at: commented.at, author: hermes, id: "held-tr310-comment-1", isResolved: false, target: { level: "form" }, text: "The narrative does not say who was driving unit 1." }],
+        comments: [{ at: commented.at, author: hermes, id: "held-tr310-comment-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "The narrative does not say who was driving unit 1." }],
         id: report.id,
         revision: story.revision,
         status: "rejected",

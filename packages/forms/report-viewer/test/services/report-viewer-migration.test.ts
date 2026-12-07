@@ -15,7 +15,7 @@ const onVehicle = (field: string): IFieldLocation => ({ field, page: "unit-page"
 
 /** A comment the reviewer left on the target. */
 function comment(id: string, target: IReviewComment["target"]): IReviewComment {
-    return { at: 1, author: { id: "reviewer-1", name: "Sgt. Rivera" }, id, isResolved: false, target, text: "Check this." };
+    return { at: 1, author: { id: "reviewer-1", name: "Sgt. Rivera" }, id, isResolved: false, source: "reviewer", target, text: "Check this." };
 }
 
 const onPlate = comment("on-plate", { ...onVehicle("plate"), level: "field" });

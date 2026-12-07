@@ -3,6 +3,7 @@ import {
     ControllerManager,
     DefinitionFactory,
     FormModel,
+    FormType,
     HiddenFieldModel,
     NumberFieldModel,
     OptionFieldModel,
@@ -13,7 +14,9 @@ import {
 } from "@forms/core";
 
 /** A small crash-like form: a repeating unit page with a shared section, its own section with a hidden id, and a collection of rows. Built once at module scope. */
-export class TranscriptTestForm extends FormModel<any> { }
+export class TranscriptTestForm extends FormModel<any> {
+    readonly type: FormType = "crash";
+}
 export class TranscriptUnitPage extends PageModel { }
 export class TranscriptCrashSection extends SectionModel { }
 export class TranscriptVehicleSection extends SectionModel { }
@@ -49,6 +52,17 @@ export async function transcriptControllers(units: number = 1): Promise<Controll
     for (let added = 1; added < units; added++) {
         await controllers.getFormController().addPage(unitPage);
     }
+
+    return controllers;
+}
+
+/** Real controllers holding the form as a supervisor opens it: submitted, and reviewable. */
+export async function reviewingControllers(): Promise<ControllerManager> {
+    const controllers = await transcriptControllers();
+    const formController = controllers.getFormController();
+
+    controllers.setRole("reviewer");
+    formController.setForm(formController.form.setMode("reviewable").setStatus("inReview"));
 
     return controllers;
 }

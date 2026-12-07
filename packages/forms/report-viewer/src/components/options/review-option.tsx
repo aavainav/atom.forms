@@ -16,11 +16,14 @@ export const ReviewOption = ({ title, tooltipPlacement }: IReportViewerOptionPro
     // the badge carries how many comments are still open, so it redraws as they are added and resolved
     useReviewComments(review);
 
+    // a reviewer is shown the assistant's suggestions as well, which hold nothing up and so aren't in openCount
+    const open = controllers.role === "reviewer" ? review.openCount + review.openSuggestionCount : review.openCount;
+
     return (
         <FTooltip title={title} placement={tooltipPlacement}>
             <FButton id="review-button" variant="light" type="button" onClick={() => reviewService.togglePanel()}>
                 <FIcon icon="chat-left-text" />
-                {review.openCount > 0 && <FBadge variant="danger" pill overlay label="open">{review.openCount}</FBadge>}
+                {open > 0 && <FBadge variant="danger" pill overlay label="open">{open}</FBadge>}
             </FButton>
         </FTooltip>
     );

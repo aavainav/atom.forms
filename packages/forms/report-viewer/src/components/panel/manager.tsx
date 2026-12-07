@@ -8,6 +8,7 @@ import { IViolationSelectorService } from "@forms/violations";
 
 import { ValidationContents } from "../validation";
 import { DictationContents } from "../dictation";
+import { AssistantNotice } from "../review/assistant-notice";
 import { CreateReportContents } from "./create-report-contents";
 import { DetailsContents } from "./details-contents";
 import { IPanelController, SidePanel } from "../../controllers";
@@ -102,7 +103,7 @@ export default function PanelManager({ catalogItem, dataManager, onError, option
             case "presets":
                 return dataManager && <PresetsContents dataManager={dataManager} onClose={close} onError={onError} />;
             case "review":
-                return <ReviewContents showModal={options => modalService.showModal(options)} onClose={close} />;
+                return <ReviewContents notice={<AssistantNotice />} showModal={options => modalService.showModal(options)} onClose={close} />;
             case "validation":
                 return <ValidationContents issues={issues} onClose={close} />;
             case "violations":

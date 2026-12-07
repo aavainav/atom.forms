@@ -8,7 +8,7 @@ import { IReviewComment } from "../../src/models/review-comment";
 import { firstName, lastName, osei, review, IReviewOptions } from "../fixtures/review-form";
 import { click, findButton, type } from "../fixtures/mount";
 
-const held: IReviewComment = { at: 1_700_000_000_000, author: osei, id: "held-1", isResolved: false, target: firstName, text: "Wrong date." };
+const held: IReviewComment = { at: 1_700_000_000_000, author: osei, id: "held-1", isResolved: false, source: "reviewer", target: firstName, text: "Wrong date." };
 
 /** Mounts the thread on the first name field, with the comments already held; they are loaded rather than added, which an editable form refuses. */
 function thread(options: IReviewOptions = {}, comments: ReadonlyArray<IReviewComment> = []) {
