@@ -15,6 +15,7 @@ export const routes: RouteObject[] = [
             { index: true, lazy: () => import("../home").then(module => ({ Component: module.HomePage })) },
             ...formRoutes.map(({ path }) => ({ path, lazy: () => import("../forms").then(module => ({ Component: module.FormRoutePage })) })),
             // kept alphabetical
+            { path: "demo/assistant", lazy: () => import("../demos/assistant").then(module => ({ Component: module.AssistantDemoPage })) },
             { path: "demo/audit", lazy: () => import("../demos/audit").then(module => ({ Component: module.AuditDemoPage })) },
             { path: "demo/child-reports", lazy: () => import("../demos/child-reports").then(module => ({ Component: module.ChildReportsDemoPage })) },
             { path: "demo/dropzone", lazy: () => import("../demos/dropzone").then(module => ({ Component: module.DropzoneDemoPage })) },

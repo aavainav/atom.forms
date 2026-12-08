@@ -18,13 +18,14 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | [src/report-viewer-setup.ts](src/report-viewer-setup.ts) | `setup`: the one `setupReportViewer` call, naming every form handle, the host's assistant (see *The assistant* below), the "Load test data" option, the sketch pad editors and the speech recognizer. **The file every new form is registered in.** Every page that renders a viewer, or reads a service, imports it. |
 | [src/app/](src/app/) | The app shell: `routes` (every route, in [routes.ts](src/app/routes.ts)) and the `AppLayout`/`AppLoading`/`NotFound` components. See *The app shell* below. |
 | [src/form-routes.ts](src/form-routes.ts) | `formRoutes` — identity → path for every catalog form this app routes to. Read twice: to register the routes, and by the home page to build its menu. `disabledForms` marks a form deliberately left out, with why. |
-| [src/forms/](src/forms/) | `form-route-page.tsx`, which every `formRoutes` entry routes to — **the one route component every catalog form is rendered by** — and the host's own pieces `report-viewer-setup.ts` registers: the fake and Claude report assistants, the "Load test data" option, the sketch pad editor and the web speech recognizer. |
+| [src/forms/](src/forms/) | `form-route-page.tsx`, which every `formRoutes` entry routes to — **the one route component every catalog form is rendered by** — and the host's own pieces `report-viewer-setup.ts` registers: the sandbox's report assistant (`SandboxReportAssistant`, switching between the fake and Claude), the "Load test data" option, the sketch pad editor and the web speech recognizer. |
 | [server/cross-check-plugin.ts](server/cross-check-plugin.ts) | `crossCheckPlugin()`: a vite plugin serving `POST /api/cross-check` on the dev server, which asks Claude to read a report's transcript with `@anthropic-ai/sdk`. The SDK and the credentials live only here. Dev server only; a build has no endpoint. Not type-checked by `tsc -b`, like `vite.config.ts`. |
 | [.env.development](.env.development) · [src/vite-env.d.ts](src/vite-env.d.ts) | `VITE_SANDBOX_ASSISTANT`, `fake` by default, and its type. Overridden in a `.env.development.local`, which git ignores. |
 | [src/example-data.ts](src/example-data.ts) | The host data boundary: `createExampleDataManager(identity, searchParams, setSearchParams, keepsHistory, navigate?)`, the fixture-per-identity table, and the sessionStorage round trip -- the record, the audit and comments, presets, the user's preferences and the encrypted session snapshot. A plain function, not a module or a service. |
 | [src/example-held-reports.ts](src/example-held-reports.ts) · [example-actors.ts](src/example-actors.ts) | The report each form holds for `?record=held`: its own id, status, workflow history, audit history and comments, told for one person or another. And the Futurama actors (Fry the officer, Hermes the reviewer, Judge Whitey) the stories, the sandbox pages and the workflow demo share. |
 | [src/home/](src/home/) | The index route at `/`, rendered by `home-page.tsx`. |
 | [src/mock-citation-data.ts](src/mock-citation-data.ts) · [mock-ga-utc-data.ts](src/mock-ga-utc-data.ts) · [mock-public-contact-or-warning-data.ts](src/mock-public-contact-or-warning-data.ts) · [mock-tr310-data.ts](src/mock-tr310-data.ts) | The fixtures, each written in its own form's published data contract. Each exports a `Record<string, T>` keyed by scenario: `full` and `minimal`. |
+| [src/demos/assistant/](src/demos/assistant/) | `/demo/assistant` — the demo crash, submitted and opened by Hermes the reviewer, beside each time the assistant read it: what it suggested and what the host sent it. See *The assistant is a fake unless asked for Claude* below. |
 | [src/demos/audit/](src/demos/audit/) | `/demo/audit` — the S438 form beside a live log of what `@forms/audit` records as it is worked on. |
 | [src/demos/dropzone/](src/demos/dropzone/) | `/demo/dropzone` — puts mock person, vehicle and violation records onto the S438's dropzones, by dragging or with each record's apply button. |
 | [src/demos/events/](src/demos/events/) | `/demo/events` — every hook and event the report viewer offers a host, logged as each is raised: the data manager's calls (`log-data-manager.ts`), the handle's `onPreferencesChanged`, the controllers' events, and the services'. Turns on the report-data option. |
@@ -46,7 +47,7 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | --- | --- | --- |
 | `/` | `HomePage` — the index route | [src/app/routes.ts](src/app/routes.ts) |
 | `/ga/utc` · `/ok/parking` · `/ok/traffic` · `/sc/432` · `/sc/s438` · `/sc/tr310` | **one** `FormRoutePage`, resolving its identity from the matched path | [src/app/routes.ts](src/app/routes.ts), one per `formRoutes` entry |
-| `/demo/audit` · `/demo/child-reports` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/form-settings` · `/demo/host-failures` · `/demo/layout` · `/demo/migration` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/snapshots` · `/demo/workflow` | the demo pages | [src/app/routes.ts](src/app/routes.ts) |
+| `/demo/assistant` · `/demo/audit` · `/demo/child-reports` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/form-settings` · `/demo/host-failures` · `/demo/layout` · `/demo/migration` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/snapshots` · `/demo/workflow` | the demo pages | [src/app/routes.ts](src/app/routes.ts) |
 | `*` | `NotFound` | [src/app/routes.ts](src/app/routes.ts) |
 
 Every page route is a **child** of the root layout route at `/`, each loading its page lazily from its folder's
@@ -259,7 +260,10 @@ anywhere; the other two read it back, which is why Start over clears it first.
 ## The assistant is a fake unless asked for Claude
 
 The report viewer has the host's assistant read a crash report when a reviewer opens it in review, and adds what it
-finds as suggestions. The sandbox is the host, so it supplies one of two:
+finds as suggestions. The sandbox is the host, and registers one `assistant` (exported from
+[report-viewer-setup.ts](src/report-viewer-setup.ts)): a [`SandboxReportAssistant`](src/forms/sandbox-report-assistant.ts),
+which hands each reading to one of two, switchable while the app runs (`use(kind)`), and raises `onReading` as each is
+sent and as it ends, with the transcript and what came back:
 
 - **The fake** (default): [fake-report-assistant.ts](src/forms/fake-report-assistant.ts) waits 1.5s, then makes up three
   suggestions from the report's own boxes -- one on a box, one on two boxes in different places, one on the report as a
@@ -275,7 +279,16 @@ Console organization, never a claude.ai plan. **Never put a key in an env file**
 the page and doesn't put the others in the dev server's environment, so the SDK wouldn't see it anyway. A build is
 production mode, which never reads `.env.development`, so it always runs the fake.
 
-Try it on `/demo/workflow` with TR-310: submit as the officer, then open as the reviewer.
+**`/demo/assistant` is where to watch it.** [The page](src/demos/assistant/assistant-demo-page.tsx) opens the demo
+crash in review as Hermes, so it is read as it opens, and [the log](src/demos/assistant/assistant-reading-log.tsx) beside
+it lists each reading: its suggestions with the boxes they name in words, the filled boxes it was sent, and the
+transcript as JSON. Its select switches the assistant and opens the report again, since a revision is read only once;
+**Start over** opens it again with the audit history and comments forgotten. The page puts back the assistant it found
+as it closes, so the env file still decides everywhere else. Its data manager has no `write`, so approving or
+rejecting moves the report in memory only and leaves the demo crash's own route alone; it reads a record saved for the
+demo crash over the `full` fixture, as the example manager always does.
+
+It works on `/demo/workflow` with TR-310 too: submit as the officer, then open as the reviewer.
 
 ## The audit demo takes the short path
 

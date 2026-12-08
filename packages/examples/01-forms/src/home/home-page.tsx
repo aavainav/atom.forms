@@ -10,6 +10,11 @@ import { getFormDisabledReason, getFormRoutePath } from "../form-routes";
 /** The sandbox demos. These are not catalog forms, so unlike the forms they carry their own title and description. */
 const demoRoutes: ReadonlyArray<{ readonly description: string; readonly path: string; readonly title: string }> = [
     {
+        description: "The demo crash, submitted and opened by the reviewer, beside what the host's assistant was sent and what it suggested: the fake, or Claude.",
+        path: "/demo/assistant",
+        title: "Assistant"
+    },
+    {
         description: "What the audit records as a form is edited, validated, printed and saved, listed live beside it.",
         path: "/demo/audit",
         title: "Audit"

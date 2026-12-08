@@ -11,15 +11,16 @@ import { S438Citation } from "@forms/s438";
 import { TR310Crash } from "@forms/tr310";
 
 import { hasExampleHeldReport } from "./example-data";
-import { createClaudeReportAssistant } from "./forms/claude-report-assistant";
-import { createFakeReportAssistant } from "./forms/fake-report-assistant";
+import { SandboxReportAssistant } from "./forms/sandbox-report-assistant";
 import { createSketchPad } from "./forms/sketch-pad-editor";
 import { createWebSpeechRecognizer } from "./forms/web-speech-recognizer";
 
+/** The host's assistant: the fake, unless .env.development.local asks for Claude (which needs Console credits). The assistant demo switches it while open. */
+export const assistant = new SandboxReportAssistant(import.meta.env.VITE_SANDBOX_ASSISTANT === "claude" ? "claude" : "fake");
+
 /** The report viewer, set up once for the whole sandbox: every form it ships, and the host's own assistant, option, editors and recognizer. */
 export const setup = await setupReportViewer({
-    // the fake, unless .env.development.local asks for Claude (which needs Console credits)
-    assistant: import.meta.env.VITE_SANDBOX_ASSISTANT === "claude" ? createClaudeReportAssistant() : createFakeReportAssistant(),
+    assistant,
     // stand-ins for Easy Street Draw and Crash Designer; two, so a new drawing asks which
     editors: [createSketchPad("sandbox-pencil", "Sketch pad (pencil)", "#212529"), createSketchPad("sandbox-marker", "Sketch pad (marker)", "#0d6efd")],
     // kept alphabetical
