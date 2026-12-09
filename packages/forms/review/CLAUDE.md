@@ -24,7 +24,7 @@ contract and never in a field's value.
 | [src/hooks/use-review-comments.ts](src/hooks/use-review-comments.ts) | `useReviewComments(controller)`: the comments, as a `useSyncExternalStore` snapshot. |
 | [src/hooks/use-can-comment.ts](src/hooks/use-can-comment.ts) | `useCanComment()`: whether a comment can be added, as a `useSyncExternalStore` snapshot over the form, so a change of status redraws what offers one. Not exported. |
 | [src/components/review-layer.tsx](src/components/review-layer.tsx) | `ReviewLayer`: a `FCommentMarker` portaled into the control of each field on the page showing. |
-| [src/components/review-thread.tsx](src/components/review-thread.tsx) · [thread-modal.ts](src/components/thread-modal.ts) | `ReviewThread`, the body of the modal for one target, and `getThreadModal(controllers, target)`, which builds the `IModalOptions` to open it. |
+| [src/components/review-thread.tsx](src/components/review-thread.tsx) · [thread-modal.ts](src/components/thread-modal.ts) | `ReviewThread`, the body of the modal for one target, and `getThreadModal(controllers, target, canAdd?)`, which builds the `IModalOptions` to open it; `canAdd` false hides the add box, for a locked box. |
 | [src/components/review-contents.tsx](src/components/review-contents.tsx) · [review-entry.tsx](src/components/review-entry.tsx) | `ReviewContents`, what the review panel shows (every comment, as an off-canvas header and body for the host's panel to hold), and its `ReviewEntry`. |
 
 ## How it works
@@ -55,6 +55,11 @@ be a `useSyncExternalStore` snapshot. `getComments(target)` builds a new array o
 - **`add` fails loudly** unless the form is `"reviewable"` **and in review** (`status === "inReview"`), a user has been
   set on the manager (`manager.setUser`), and there is some text. The controller stamps the id, the time, the author and
   `source: "reviewer"` itself, and the author is the user as an `IActor`, so a comment keeps who made it by id and not only by name.
+- **A locked box takes no comment.** A box locked in itself -- a host's read-only field, a stamp, a picked charge --
+  can't be changed by the officer, so there is nothing to ask of it. `canCommentOnField(fieldId)` is `canComment` and
+  the field not locked (`getIsLocked()`, read through the form controller's `locator.getField`; the mode closes every
+  field in review, which doesn't count), and `add` throws for a field target that is locked. A section or page holding
+  one still takes comments, and the assistant's suggestions still land on one.
 - **The assistant's suggestions go in with `suggest(author, suggestions)`**, which the report viewer calls once the
   host's assistant has read a submitted report. Each becomes a comment with `source: "assistant"` and the author it is
   given (the report viewer's `assistantActor`), open. It **replaces the open suggestions** and keeps the dismissed ones
@@ -95,7 +100,9 @@ navigation and print controllers) through it.
   `getFieldControl`. Only the active page's controls are in the document, so it reads `useActivePageId` -- core's
   `FPageCollection` reports it after each commit -- and draws nothing until there is one. It also draws nothing while
   the form is printing, so markers can never reach paper. An officer reading a report sees a marker only where a
-  comment is; a reviewer sees one on every field, an invitation until it holds a comment.
+  comment is; a reviewer sees one on every field, an invitation until it holds a comment -- or, on a locked box, a lock
+  on hover that opens nothing ("Locked: this box can't be changed"). A locked box with comments keeps its count, and its
+  thread opens with `canAdd: false`.
 - **The modal is opened by the host.** Like the print option, nothing here renders a modal: `ReviewLayer` and
   `ReviewContents` take a `showModal(options)` and call it with `getThreadModal(controllers, target)`, so the modal
   lands at the host's root rather than inside the report. The thread inside it (`ReviewThread`) subscribes to the
@@ -117,6 +124,9 @@ navigation and print controllers) through it.
 - **Ordinals drift.** A comment on a repeating page is matched by position. If the officer adds or removes pages
   between review rounds, a comment can end up on a different page. Fixing that properly means persisting each page's
   identity in the record, which is every repeating-page mapper's business -- not this package's.
+- **Only a lock in the model stops a comment.** A box closed by its section component's `disabled` prop (a model box
+  waiting on its make), or a shared box on a citation's later page (closed by the binding, not the model), is still
+  commentable -- the latter on the shared thread, at page ordinal 0.
 - **A rename orphans comments.** Renaming a page, section or field definition means its old comments no longer resolve.
 - **The controller registers when its module loads.** `src/index.ts` exports it so importing the package is enough;
   giving this package `"sideEffects": false` would silently break that.
@@ -135,7 +145,8 @@ navigation and print controllers) through it.
 ## Tests
 
 `yarn test` runs under `jsdom`, since the controller extends core's `Controller` and so loads the barrel. The
-controller tests use a real `ControllerManager` with a **fake form** carrying only `mode`, `getPages`, `getPagesFor`
+controller tests use a real `ControllerManager` with a **fake form** carrying only `mode`, `getPages` (one page, whose
+`getFields` answers a real field per placement, locked where `lockedFields` says), `getPagesFor`
 and `getFieldPlacements` (built in [test/fixtures/review-form.ts](test/fixtures/review-form.ts) -- reviewable, in review,
 a user set and the role `"reviewer"` unless a test says otherwise -- with placements
 whose definitions carry only names and titles), so the shared-section and section-collection rules are tested through

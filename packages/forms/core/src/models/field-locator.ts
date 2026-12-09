@@ -37,6 +37,8 @@ export interface IFieldLocator {
 
     /** Finds the field at a location; nothing when the form no longer has it. */
     find(location: IFieldLocation): IFieldTarget | undefined;
+    /** Gets the field with the given id as the form holds it now; nothing for an id the form does not hold. */
+    getField(fieldId: string): FieldModel<TValueType> | undefined;
     /** The ids of the fields on a page instance, in form order. */
     getFieldIds(pageId: string): Array<string>;
     /** Locates a field by its id; nothing for an id the form does not hold. */
@@ -80,6 +82,14 @@ export class FieldLocator implements IFieldLocator {
         }
 
         return undefined;
+    }
+
+    public getField(fieldId: string): FieldModel<TValueType> | undefined {
+        const placement = this.placements.get(fieldId);
+        const page = placement && this.getForm().getPages().find(held => held.id === placement.pageId);
+
+        // a section collection's fields come in its order, so the field is the one at its section's ordinal
+        return page?.getFields<FieldModel<TValueType>>(placement!.definition)[placement!.sectionOrdinal];
     }
 
     public getFieldIds(pageId: string): Array<string> {

@@ -4,7 +4,9 @@ import { FieldModel, TValueType } from "../../src/models/field";
 import { FieldLocator } from "../../src/models/field-locator";
 import { PageCollection } from "../../src/models/page-collection";
 import { SectionModel } from "../../src/models/section";
-import { addCitationPage, chargeFields, chargeSection, citationPage, createTestForm, TestCitationForm } from "../fixtures/citation-form";
+import { StringFieldModel } from "../../src/models/string-field";
+import { addCitationPage, chargeFields, chargeSection, citationPage, createTestForm, setFieldValue, TestCitationForm } from "../fixtures/citation-form";
+import { createRowsForm, getRow, rowFields } from "../fixtures/rows-form";
 
 const secondDescription = { field: "offense-description", page: "citation", pageOrdinal: 1, section: "charge", sectionOrdinal: 0 };
 
@@ -47,6 +49,27 @@ describe("FieldLocator", () => {
         form = await createTestForm();
 
         expect(locator.find(secondDescription)).toBeUndefined();
+    });
+
+    it("gets a field as the form holds it now, from the right page", () => {
+        form = setFieldValue(form, chargeSection, chargeFields.offenseDescription, "Speeding", 1);
+
+        const field = locator.getField(offenseDescriptionId(1));
+
+        expect(field?.id).toBe(offenseDescriptionId(1));
+        expect(field?.getValue()).toBe("SPEEDING");
+    });
+
+    it("gets nothing for an id the form does not hold", () => {
+        expect(locator.getField("missing")).toBeUndefined();
+    });
+
+    it("gets a section collection's field from its own row", async () => {
+        const rows = await createRowsForm();
+        const ids = [0, 1, 2].map(index => getRow(rows, index).get<StringFieldModel>(rowFields.name).id!);
+        const rowLocator = new FieldLocator(() => rows);
+
+        expect(ids.map(id => rowLocator.getField(id)?.id)).toEqual(ids);
     });
 
     it("lists the fields on one page only", () => {

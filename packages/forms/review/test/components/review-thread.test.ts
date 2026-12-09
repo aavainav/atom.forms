@@ -11,11 +11,11 @@ import { click, findButton, type } from "../fixtures/mount";
 const held: IReviewComment = { at: 1_700_000_000_000, author: osei, id: "held-1", isResolved: false, source: "reviewer", target: firstName, text: "Wrong date." };
 
 /** Mounts the thread on the first name field, with the comments already held; they are loaded rather than added, which an editable form refuses. */
-function thread(options: IReviewOptions = {}, comments: ReadonlyArray<IReviewComment> = []) {
+function thread(options: IReviewOptions = {}, comments: ReadonlyArray<IReviewComment> = [], canAdd?: boolean) {
     const reviewed = review(options);
     reviewed.controller.load(comments);
 
-    return { ...reviewed, container: mount(createElement(ControllerManagerContext.Provider, { value: reviewed.controllers }, createElement(ReviewThread, { target: firstName }))).container };
+    return { ...reviewed, container: mount(createElement(ControllerManagerContext.Provider, { value: reviewed.controllers }, createElement(ReviewThread, { canAdd, target: firstName }))).container };
 }
 
 describe("ReviewThread", () => {
@@ -52,6 +52,18 @@ describe("ReviewThread", () => {
             type(container.querySelector("textarea"), "   ");
 
             expect(findButton(container, "Comment")!.disabled).toBe(true);
+        });
+
+        it("offers no way to add a comment on a locked box, while still showing and resolving its comments", () => {
+            const { container, controller } = thread({}, [held], false);
+
+            expect(container.querySelector("textarea")).toBeNull();
+            expect(findButton(container, "Comment")).toBeUndefined();
+            expect(container.textContent).toContain("Wrong date.");
+
+            click(findButton(container, "Resolve"));
+
+            expect(controller.openCount).toBe(0);
         });
     });
 

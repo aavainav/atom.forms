@@ -46,6 +46,13 @@
     opacity: 1;
 }
 
+// a locked box says so on hover, quieter than an invitation
+.f-comment-marker--locked {
+    background: var(--bs-secondary-bg);
+    color: var(--bs-secondary-color);
+    cursor: default;
+}
+
 .f-comment-list {
     position: relative;
 }

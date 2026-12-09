@@ -132,7 +132,7 @@ describe("FormMapper", () => {
                 { data: { firstName: "Dana", fineAmount: 250 }, readOnlyFields: { firstName: true } });
 
             expect(getFieldValue(populated, violatorSection, violatorFields.firstName).getValue()).toBe("DANA");
-            expect(getFieldValue(populated, violatorSection, violatorFields.firstName).isEnabled).toBe(false);
+            expect(getFieldValue(populated, violatorSection, violatorFields.firstName).getIsEnabled()).toBe(false);
         });
 
         it("leaves a field editable when its key is not marked", () => {
@@ -140,13 +140,13 @@ describe("FormMapper", () => {
                 form,
                 { data: { firstName: "Dana", fineAmount: 250 }, readOnlyFields: { firstName: true } });
 
-            expect(getFieldValue(populated, chargeSection, chargeFields.fineAmount).isEnabled).toBe(true);
+            expect(getFieldValue(populated, chargeSection, chargeFields.fineAmount).getIsEnabled()).toBe(true);
         });
 
         it("locks nothing when no readOnlyFields are given", () => {
             const populated = mapper.populate(form, { data: { firstName: "Dana" } });
 
-            expect(getFieldValue(populated, violatorSection, violatorFields.firstName).isEnabled).toBe(true);
+            expect(getFieldValue(populated, violatorSection, violatorFields.firstName).getIsEnabled()).toBe(true);
         });
     });
 

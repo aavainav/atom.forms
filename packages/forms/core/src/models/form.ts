@@ -242,7 +242,7 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     removePage(index: number, pageDefinition: PageDefinition): this;
     /** Returns a form holding the reports given in place of those it held. */
     setLinkedReports(linkedReports: ReadonlyArray<IReportReference>): this;
-    /** Sets the mode; anything but "editable" disables every field, and "editable" re-enables nothing. */
+    /** Sets the mode; anything but "editable" closes every field for the mode, and "editable" reopens what the mode closed, leaving each field's own lock. */
     setMode(mode: FormMode): this;
     /** Returns the form naming the report it was written from. */
     setSource(source: IReportReference): this;
@@ -430,7 +430,8 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
                 .reduce((target, fieldDefinition) => {
                     const field = from.get<FieldModel<TValueType>>(fieldDefinition);
 
-                    return target.set(fieldDefinition, target.get<FieldModel<TValueType>>(fieldDefinition).setValue(field.getValue()).setIsEnabled(field.getIsEnabled()));
+                    // the lock is copied and the mode is not, since the mode is the form's
+                    return target.set(fieldDefinition, target.get<FieldModel<TValueType>>(fieldDefinition).setValue(field.getValue()).setIsEnabled(!field.getIsLocked()));
                 }, result.get<SectionModel>(sectionDefinition));
 
             return result.set(sectionDefinition, section);
@@ -760,7 +761,12 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     public setMode(mode: FormMode): this {
-        const form = mode === "editable" ? this : this.mapFields(field => field.setIsEnabled(false));
+        if (mode === this.mode) {
+            return this;
+        }
+
+        // the mode is a reason of its own, so a field's lock outlasts it
+        const form = this.mapFields(field => field.setDisabled("mode", mode !== "editable"));
         return withChanges(form, { mode });
     }
 

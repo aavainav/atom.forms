@@ -14,6 +14,7 @@ import {
     citationPage,
     createTestForm,
     TestCitationForm,
+    TestCitationPage,
     violatorFields,
     violatorSection
 } from "../fixtures/citation-form";
@@ -370,17 +371,32 @@ describe("FormController", () => {
         });
 
         /** Characterization: a new page on a read-only form gets its shared sections disabled and its own enabled. */
-        it("carries the read-only state onto a new page's shared sections but not its own", async () => {
-            controller.setForm(controller.form.setMode("viewable"));
+        it("carries a shared field's own lock onto a new page, and only that field's", async () => {
+            controller.setForm(controller.form.mapPages<TestCitationPage>(citationPage, page => {
+                const section = page.get<SectionModel>(violatorSection);
+                return page.set(violatorSection, section.set(violatorFields.firstName, section.get<StringFieldModel>(violatorFields.firstName).setIsEnabled(false)));
+            }));
 
             await controller.addPage(citationPage);
 
             const added = controller.form.getPages()[1];
 
             expect(added.get<SectionModel>(violatorSection)
-                .get<StringFieldModel>(violatorFields.firstName).getIsEnabled()).toBe(false);
+                .get<StringFieldModel>(violatorFields.firstName).getIsLocked()).toBe(true);
+            expect(added.get<SectionModel>(violatorSection)
+                .get<StringFieldModel>(violatorFields.dateOfBirth).getIsEnabled()).toBe(true);
             expect(added.get<SectionModel>(chargeSection)
                 .get<StringFieldModel>(chargeFields.offenseDescription).getIsEnabled()).toBe(true);
+        });
+
+        /** The mode is the form's, so a page added under it arrives open; adding is closed outside editable anyway. */
+        it("does not carry the mode onto a new page", async () => {
+            controller.setForm(controller.form.setMode("viewable"));
+
+            await controller.addPage(citationPage);
+
+            expect(controller.form.getPages()[1].get<SectionModel>(violatorSection)
+                .get<StringFieldModel>(violatorFields.firstName).getIsEnabled()).toBe(true);
         });
     });
 

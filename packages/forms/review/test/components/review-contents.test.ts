@@ -114,7 +114,7 @@ describe("ReviewContents", () => {
         expect(showModal).toHaveBeenCalledWith(expect.objectContaining({
             title: "Report",
             content: ReviewThread,
-            contentProps: { controllers, target: report }
+            contentProps: { canAdd: true, controllers, target: report }
         }));
     });
 

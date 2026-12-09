@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IReportReference, FindOption, FindViolation } from "../../src/mapping/data/report-prefill";
 import { IFormMapper } from "../../src/mapping/form-mapper";
-import { FieldModel, TValueType } from "../../src/models/field";
+import { FieldDisabledReason, FieldModel, TValueType } from "../../src/models/field";
 import { PageCollection } from "../../src/models/page-collection";
 import { DefinitionFactory, defineFields } from "../../src/models/definition-factory";
 import { FormModel } from "../../src/models/form";
@@ -57,6 +57,14 @@ describe("FormModel", () => {
             .map(page => page.get<SectionModel>(chargeSection).get<StringFieldModel>(fieldDefinition));
     }
 
+    /** The first citation page with its violator's first name closed: by a lock, as the host sets one, unless told the mode. */
+    function closeFirstName(target: TestCitationForm, reason: FieldDisabledReason = "locked"): TestCitationForm {
+        return target.mapPages<TestCitationPage>(citationPage, (page, index) => {
+            const section = page.get<SectionModel>(violatorSection);
+            return index === 0 ? page.set(violatorSection, section.set(violatorFields.firstName, section.get<StringFieldModel>(violatorFields.firstName).setDisabled(reason, true))) : page;
+        });
+    }
+
     describe("initialize", () => {
         it("creates a page for each page definition", () => {
             expect(form.getPages()).toHaveLength(1);
@@ -91,14 +99,6 @@ describe("FormModel", () => {
 
     /** What a mapper builds pages with, since a page it creates goes through no form controller. */
     describe("a mapper's page tools", () => {
-        /** The first citation page with its violator's first name closed, as a lock the host set leaves it. */
-        function closeFirstName(target: TestCitationForm): TestCitationForm {
-            return target.mapPages<TestCitationPage>(citationPage, (page, index) => {
-                const section = page.get<SectionModel>(violatorSection);
-                return index === 0 ? page.set(violatorSection, section.set(violatorFields.firstName, section.get<StringFieldModel>(violatorFields.firstName).setIsEnabled(false))) : page;
-            });
-        }
-
         it("adds pages until the set holds the count, leaving a set already holding it as it is", async () => {
             const three = await form.ensurePageCount(citationPage, 3);
 
@@ -133,7 +133,14 @@ describe("FormModel", () => {
         it("carries a closed shared box across closed", async () => {
             const spread = closeFirstName(await addCitationPage(form)).spreadSharedSections(citationPage);
 
-            expect(getFieldValue(spread, violatorSection, violatorFields.firstName, 1).getIsEnabled()).toBe(false);
+            expect(getFieldValue(spread, violatorSection, violatorFields.firstName, 1).getIsLocked()).toBe(true);
+        });
+
+        /** The mode is the form's, so a copy carries only the box's own lock. */
+        it("leaves a box closed only for the mode open on the other pages", async () => {
+            const spread = closeFirstName(await addCitationPage(form), "mode").spreadSharedSections(citationPage);
+
+            expect(getFieldValue(spread, violatorSection, violatorFields.firstName, 1).getIsEnabled()).toBe(true);
         });
     });
 
@@ -411,13 +418,29 @@ describe("FormModel", () => {
             expect(locked.mode).toBe(mode);
         });
 
-        it.each(["reviewable", "viewable"] as const)("stamps editable over %s without re-enabling fields disabled for another reason", (mode) => {
-            const locked = form.setMode(mode);
-
-            const editable = locked.setMode("editable");
+        it.each(["reviewable", "viewable"] as const)("reopens what %s closed on going back to editable", (mode) => {
+            const editable = form.setMode(mode).setMode("editable");
 
             expect(editable.mode).toBe("editable");
-            expect(getFieldValue(editable, violatorSection, violatorFields.firstName).getIsEnabled()).toBe(false);
+            expect(getFieldValue(editable, violatorSection, violatorFields.firstName).getIsEnabled()).toBe(true);
+        });
+
+        /** A field's own lock is a reason of its own, so a reviewer can still tell it from the mode. */
+        it.each(["reviewable", "viewable"] as const)("keeps a field's own lock through %s and back", (mode) => {
+            const closed = closeFirstName(form).setMode(mode);
+            const reopened = closed.setMode("editable");
+
+            expect(getFieldValue(closed, violatorSection, violatorFields.firstName).getIsLocked()).toBe(true);
+            expect(getFieldValue(closed, violatorSection, violatorFields.dateOfBirth).getIsLocked()).toBe(false);
+            expect(getFieldValue(reopened, violatorSection, violatorFields.firstName).getIsEnabled()).toBe(false);
+            expect(getFieldValue(reopened, violatorSection, violatorFields.dateOfBirth).getIsEnabled()).toBe(true);
+        });
+
+        it("hands back the same form for the mode it is already in", () => {
+            const reviewable = form.setMode("reviewable");
+
+            expect(form.setMode("editable")).toBe(form);
+            expect(reviewable.setMode("reviewable")).toBe(reviewable);
         });
     });
 

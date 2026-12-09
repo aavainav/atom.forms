@@ -35,6 +35,25 @@ describe("FCommentMarker", () => {
     it("is a button that does not submit a form it happens to sit in", () => {
         expect(renderToStaticMarkup(createElement(FCommentMarker, { count: 1, label: "1 comment", onClick: noop }))).toContain('type="button"');
     });
+
+    /** Nothing can be added on a locked box, so the lock says why rather than inviting a click. */
+    it("shows a lock on a locked box with no comments, and is no button", () => {
+        const markup = renderToStaticMarkup(createElement(FCommentMarker, { count: 0, isLocked: true, label: "Locked", onClick: noop }));
+
+        expect(markup).toContain("bi-lock");
+        expect(markup).toContain("f-comment-marker--locked");
+        expect(markup).toContain("f-comment-marker--empty");
+        expect(markup).toContain('title="Locked"');
+        expect(markup).not.toContain("<button");
+    });
+
+    it("still counts the comments on a locked box", () => {
+        const markup = renderToStaticMarkup(createElement(FCommentMarker, { count: 2, isLocked: true, label: "2 comments", onClick: noop }));
+
+        expect(markup).toContain("<button");
+        expect(markup).toContain(">2<");
+        expect(markup).not.toContain("f-comment-marker--locked");
+    });
 });
 
 describe("FComment", () => {

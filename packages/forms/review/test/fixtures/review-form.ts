@@ -1,5 +1,5 @@
 import { fake } from "@common/testing";
-import { IActor, IFieldPlacement, ControllerManager, FieldDefinition, FieldModel, FormMode, FormModel, FormStatus, PageDefinition, PageModel, ReportRole, SectionCollectionDefinition, SectionDefinition, TValueType } from "@forms/core";
+import { IActor, IFieldPlacement, ControllerManager, FieldDefinition, FieldModel, FormMode, FormModel, FormStatus, PageDefinition, PageModel, ReportRole, SectionCollectionDefinition, SectionDefinition, StringFieldModel, TValueType } from "@forms/core";
 
 import { IReviewController } from "../../src/controllers/review-controller";
 import { ReviewTarget } from "../../src/models/review-comment";
@@ -47,6 +47,8 @@ export const osei: IActor = { agency: "Riverside Police Department", badgeId: "0
 export const assistant: IActor = { id: "assistant", name: "Report assistant" };
 
 export interface IReviewOptions {
+    /** The ids of the fields locked in themselves, as the host or a rule would lock them. None when omitted. */
+    readonly lockedFields?: ReadonlyArray<string>;
     readonly mode?: FormMode;
     /** How many pages the form holds of the one page definition. */
     readonly pageCount?: number;
@@ -60,15 +62,37 @@ export interface IReviewOptions {
     readonly user?: IActor | null;
 }
 
+/** A page holding a real field for each placement on it, locked where the options say, so the locator can hand fields out. */
+function fakePage(formPlacements: ReadonlyMap<string, IFieldPlacement>, lockedFields: ReadonlyArray<string>): PageModel {
+    const fields = new Map([...formPlacements].map(([fieldId, { definition }]) => [fieldId, new StringFieldModel({ label: definition.label, name: definition.name, value: "" }).setIsEnabled(!lockedFields.includes(fieldId))]));
+
+    return fake(PageModel, {
+        id: "page-1",
+        getFields<TField>(definition: FieldDefinition<FieldModel<TValueType>>): Array<TField> {
+            const held: Array<TField> = [];
+
+            for (const [fieldId, placed] of formPlacements) {
+                if (placed.definition === definition && placed.pageId === "page-1") {
+                    held[placed.sectionOrdinal] = <TField>fields.get(fieldId);
+                }
+            }
+
+            return held;
+        }
+    });
+}
+
 /** Loads a fake form into a manager and gets its review controller, counting the changes it raises. */
 export function review(options: IReviewOptions = {}) {
-    const { mode = "reviewable", pageCount = 1, role = "reviewer", status = "inReview", user = rivera } = options;
+    const { lockedFields = [], mode = "reviewable", pageCount = 1, role = "reviewer", status = "inReview", user = rivera } = options;
+    const formPlacements = options.placements ?? placements;
+    const page = fakePage(formPlacements, lockedFields);
     const form = fake(FormModel<any>, {
         id: "form-1",
         mode,
         status,
-        getFieldPlacements: () => new Map(options.placements ?? placements),
-        getPages: () => [fake(PageModel, { id: "page-1" })],
+        getFieldPlacements: () => new Map(formPlacements),
+        getPages: () => [page],
         getPagesFor: () => Array.from({ length: pageCount }, (_, index) => fake(PageModel, { id: `page-${index + 1}` })),
         // a fake holds no hints, so hinting leaves it as it is
         hintFields(this: FormModel<any>) {

@@ -33,8 +33,10 @@ export interface IReviewController extends ISnapshotController<"review"> {
     /** How many of the assistant's suggestions have not been dismissed. */
     readonly openSuggestionCount: number;
 
-    /** Adds a comment from the user, throwing unless the form is reviewable and in review, a user has been set and there is some text. */
+    /** Adds a comment from the user, throwing unless the form is reviewable and in review, a user has been set, a field target is not locked, and there is some text. */
     add(target: ReviewTarget, text: string): IReviewComment;
+    /** Whether a comment can be added on a field: as canComment, and the field is not locked in itself. */
+    canCommentOnField(fieldId: string): boolean;
     /** Describes where a target is in the words the form uses, outermost first -- "Vehicle > Details > Make" -- for showing beside a comment. */
     describeTarget(target: ReviewTarget): string;
     /** Gets what was made on exactly this target, not beneath it; suggestions only for a user who can see them. */
@@ -126,6 +128,10 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
             throw new Error("A user must be set before comments can be added.");
         }
 
+        if (this.isLocked(target)) {
+            throw new Error("A comment can't be added on a locked field.");
+        }
+
         if (!text.trim()) {
             throw new Error("A comment needs some text.");
         }
@@ -136,6 +142,10 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
         this.emitActivity({ kind: "comment-added", commentId: comment.id, target: this.describeTarget(target) });
 
         return comment;
+    }
+
+    public canCommentOnField(fieldId: string): boolean {
+        return this.canComment && !this.locator.getField(fieldId)?.getIsLocked();
     }
 
     public describeTarget(target: ReviewTarget): string {
@@ -250,6 +260,12 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
         }
 
         return undefined;
+    }
+
+    /** Whether a target is a field locked in itself; a page, a section or the form never is. */
+    private isLocked(target: ReviewTarget): boolean {
+        const found = target.level === "field" ? this.find(target) : undefined;
+        return !!found && !!this.locator.getField(found.fieldId)?.getIsLocked();
     }
 
     private replace(comments: ReadonlyArray<IReviewComment>): void {

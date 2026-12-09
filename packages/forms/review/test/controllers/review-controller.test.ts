@@ -54,6 +54,29 @@ describe("ReviewController", () => {
         });
     });
 
+    describe("canCommentOnField", () => {
+        it("is false on a field locked in itself, and follows canComment on the rest", () => {
+            const { controller } = review({ lockedFields: ["field-1"] });
+
+            expect(controller.canCommentOnField("field-1")).toBe(false);
+            expect(controller.canCommentOnField("field-2")).toBe(true);
+        });
+
+        it("is false on every field while nobody can comment", () => {
+            expect(review({ mode: "editable" }).controller.canCommentOnField("field-2")).toBe(false);
+        });
+
+        /** Every field is closed while the form is reviewable, so only a lock of the field's own counts. */
+        it("is not stopped by the mode closing every field", () => {
+            const { controller, controllers } = review();
+            const field = controllers.getFormController().locator.getField("field-2")!;
+
+            vi.spyOn(controllers.getFormController().locator, "getField").mockReturnValue(field.setDisabled("mode", true));
+
+            expect(controller.canCommentOnField("field-2")).toBe(true);
+        });
+    });
+
     describe("canResolve", () => {
         it.each([
             ["editable", true],
@@ -97,6 +120,15 @@ describe("ReviewController", () => {
             controller.suggest(assistant, [{ target: report, text: "Second reading." }]);
 
             expect(controller.comments.map(each => each.text)).toEqual([comment.text, "Dismissed.", "Second reading."]);
+        });
+
+        /** A locked box can still be wrong, so the assistant may point at it. */
+        it("lands on a locked field", () => {
+            const { controller } = review({ lockedFields: ["field-1"] });
+
+            controller.suggest(assistant, [{ target: firstName, text: "The date reads after the crash." }]);
+
+            expect(controller.getFieldComments("field-1")).toHaveLength(1);
         });
 
         it("needs no user, since the suggestions are the author's it is given", () => {
@@ -160,6 +192,20 @@ describe("ReviewController", () => {
 
         it("refuses a comment with no text", () => {
             expect(() => review().controller.add(firstName, "   ")).toThrowError("A comment needs some text.");
+        });
+
+        it("refuses a comment on a locked field", () => {
+            expect(() => review({ lockedFields: ["field-1"] }).controller.add(firstName, "Wrong date."))
+                .toThrowError("A comment can't be added on a locked field.");
+        });
+
+        it("takes a comment on the section or page holding a locked field", () => {
+            const { controller } = review({ lockedFields: ["field-1"] });
+
+            controller.add(person, "Check the person.");
+            controller.add(personPage, "Check the page.");
+
+            expect(controller.comments).toHaveLength(2);
         });
     });
 

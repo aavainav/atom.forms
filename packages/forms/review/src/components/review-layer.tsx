@@ -15,7 +15,7 @@ interface IFieldMarkerProps extends IReviewLayerProps {
     readonly fieldId: string;
 }
 
-/** Puts a marker in the corner of one field's control: how many comments it has, or -- for a reviewer -- an invitation to add one. */
+/** Puts a marker in the corner of one field's control: how many comments it has, or -- for a reviewer -- an invitation to add one, or a lock where none can be. */
 const FieldMarker = ({ fieldId, showModal }: IFieldMarkerProps): React.JSX.Element | null => {
     const controllers = useControllerManager();
 
@@ -23,6 +23,9 @@ const FieldMarker = ({ fieldId, showModal }: IFieldMarkerProps): React.JSX.Eleme
     const control = getFieldControl(fieldId);
     const target = review.locateField(fieldId);
     const comments = review.getFieldComments(fieldId);
+    const canAdd = review.canCommentOnField(fieldId);
+    // a reviewer who could comment, on a box nobody can change
+    const isLocked = review.canComment && !canAdd;
 
     // nothing to show, and nothing to add: an officer reading a report with no comment on this field has no use for a marker
     if (!control || !target || (comments.length === 0 && !review.canComment)) {
@@ -31,12 +34,12 @@ const FieldMarker = ({ fieldId, showModal }: IFieldMarkerProps): React.JSX.Eleme
 
     const hasOpen = comments.some(comment => !comment.isResolved);
     const label = comments.length === 0
-        ? "Add a comment"
+        ? (isLocked ? "Locked: this box can't be changed" : "Add a comment")
         : `${comments.length === 1 ? "1 comment" : `${comments.length} comments`}${hasOpen ? "" : ", all resolved"}`;
 
     // portaled into the control, so the marker is placed by the control's own box and follows it as the page scrolls
     return createPortal(
-        <FCommentMarker count={comments.length} hasOpen={hasOpen} label={label} onClick={() => showModal(getThreadModal(controllers, target))} />,
+        <FCommentMarker count={comments.length} hasOpen={hasOpen} isLocked={isLocked} label={label} onClick={() => showModal(getThreadModal(controllers, target, canAdd))} />,
         control
     );
 };

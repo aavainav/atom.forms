@@ -864,7 +864,7 @@ is a component; mount it wherever the host's router puts it.
   the hooks `ReportViewerContents` calls with it -- `useFormController`, `useAuditRecorder`, `useAuditWriter`,
   `useSessionSnapshots` -- still take it as an argument. A test mounts a component inside
   `createElement(ControllerManagerContext.Provider, { value: controllers }, ...)`.
-- Any mode but `"editable"` is applied by `form.setMode(mode)` (disables every field and stamps `mode` on the model).
+- Any mode but `"editable"` is applied by `form.setMode(mode)` (closes every field for the mode, keeping each field's own lock apart, and stamps `mode` on the model).
   Everything downstream — add/delete page, drop handlers, the watermark, placeholders — reads `form.mode` (or
   `binding.mode`) off the model itself rather than taking a separate prop; see [`@forms/core`](../core/CLAUDE.md)'s
   `FPageCollection`. It is a **per-instance** setting, not an app-wide one: an issued citation versus a draft is a

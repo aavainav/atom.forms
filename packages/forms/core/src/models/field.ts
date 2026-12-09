@@ -29,6 +29,9 @@ export type TValueType = string | number | boolean | string[] | number[] | boole
 /** Whether a text field keeps its value in capitals, or as given. */
 export type FieldTextCase = "uppercase" | "none";
 
+/** Why a field is closed: a lock of its own -- the host, a rule, a workflow, another answer -- or the form's mode. */
+export type FieldDisabledReason = "locked" | "mode";
+
 /** Describes the raw shape of a field, as provided to a `FieldModel` constructor. */
 export interface IField {
     /** The unique identifier of the field. */
@@ -42,10 +45,10 @@ export interface IField {
     /** The current value of the field. */
     readonly value: TValueType;
 
+    /** Why the field is closed, each reason once; none while it is open. */
+    readonly disabledReasons?: ReadonlyArray<FieldDisabledReason>;
     /** What the box asks for, said under it in the wizard: its own hint, then its rules' that apply now. */
     readonly hints?: ReadonlyArray<string>;
-    /** Whether the field is enabled for editing. */
-    readonly isEnabled?: boolean;
     /** The worst issue the last check found on the field -- an error before a warning -- or none. */
     readonly issue?: IFieldIssue;
 }
@@ -57,8 +60,8 @@ export interface IFieldModel<TValue extends TValueType> extends IField {
     readonly name: string;
     readonly value: TValueType;
 
+    readonly disabledReasons?: ReadonlyArray<FieldDisabledReason>;
     readonly hints?: ReadonlyArray<string>;
-    readonly isEnabled?: boolean;
     readonly issue?: IFieldIssue;
 
     /** Returns the value as the officer reads it; undefined when empty. */
@@ -67,8 +70,10 @@ export interface IFieldModel<TValue extends TValueType> extends IField {
     getHints(): ReadonlyArray<string>;
     /** Returns whether the field's value is empty. */
     getIsEmpty(): boolean;
-    /** Returns whether the field is enabled for editing. */
+    /** Returns whether the field is open for editing: nothing closes it, neither a lock of its own nor the form's mode. */
     getIsEnabled(): boolean;
+    /** Returns whether the field is locked in itself, rather than only closed by the form's mode. */
+    getIsLocked(): boolean;
     /** Returns the worst issue the last check found on the field, or none. */
     getIssue(): IFieldIssue | undefined;
     /** Returns the severity of the worst issue the last check found on the field, or none. */
@@ -77,9 +82,11 @@ export interface IFieldModel<TValue extends TValueType> extends IField {
     getValue(): TValue;
     /** Returns a new field with its value reset to the type's default. */
     setDefaultValue(): this;
+    /** Returns a new field closed or reopened for the reason given, keeping any other; the same field when nothing changes. */
+    setDisabled(reason: FieldDisabledReason, isDisabled: boolean): this;
     /** Returns a new field with the hints given. */
     setHints(hints: ReadonlyArray<string>): this;
-    /** Returns a new field with the given enabled state. */
+    /** Returns a new field locked or unlocked in itself; the form's mode is left as it was. */
     setIsEnabled(isEnabled: boolean): this;
     /** Returns a new field marked with the issue given, or cleared of any. */
     setIssue(issue: IFieldIssue | undefined): this;
@@ -95,8 +102,8 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
 
     public readonly value: TValue;
 
+    public readonly disabledReasons?: ReadonlyArray<FieldDisabledReason> = [];
     public readonly hints?: ReadonlyArray<string>;
-    public readonly isEnabled?: boolean = true;
     public readonly issue?: IFieldIssue;
 
     constructor(field: IField) {
@@ -124,7 +131,11 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
     }
 
     public getIsEnabled(): boolean {
-        return this.isEnabled!;
+        return this.disabledReasons!.length === 0;
+    }
+
+    public getIsLocked(): boolean {
+        return this.disabledReasons!.includes("locked");
     }
 
     public getIssue(): IFieldIssue | undefined {
@@ -141,12 +152,21 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
 
     abstract setDefaultValue(): this;
 
+    public setDisabled(reason: FieldDisabledReason, isDisabled: boolean): this {
+        if (this.disabledReasons!.includes(reason) === isDisabled) {
+            return this;
+        }
+
+        const disabledReasons = isDisabled ? [...this.disabledReasons!, reason] : this.disabledReasons!.filter(held => held !== reason);
+        return withChanges(this, { disabledReasons });
+    }
+
     public setHints(hints: ReadonlyArray<string>): this {
         return withChanges(this, { hints });
     }
 
     public setIsEnabled(isEnabled: boolean): this {
-        return withChanges(this, { isEnabled });
+        return this.setDisabled("locked", !isEnabled);
     }
 
     public setIssue(issue: IFieldIssue | undefined): this {

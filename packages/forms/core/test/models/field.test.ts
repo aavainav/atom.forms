@@ -172,6 +172,50 @@ describe("field state", () => {
     });
 });
 
+describe("disabled reasons", () => {
+    it("starts open, neither locked nor closed for the mode", () => {
+        const field = new StringFieldModel(spec);
+
+        expect(field.disabledReasons).toEqual([]);
+        expect(field.getIsLocked()).toBe(false);
+    });
+
+    it("is closed for either reason, and locked only for its own", () => {
+        const locked = new StringFieldModel(spec).setDisabled("locked", true);
+        const forMode = new StringFieldModel(spec).setDisabled("mode", true);
+
+        expect(locked.getIsEnabled()).toBe(false);
+        expect(locked.getIsLocked()).toBe(true);
+        expect(forMode.getIsEnabled()).toBe(false);
+        expect(forMode.getIsLocked()).toBe(false);
+    });
+
+    it("holds both reasons at once, and stays closed until both are gone", () => {
+        const both = new StringFieldModel(spec).setDisabled("locked", true).setDisabled("mode", true);
+
+        expect(both.disabledReasons).toEqual(["locked", "mode"]);
+        expect(both.setDisabled("mode", false).getIsEnabled()).toBe(false);
+        expect(both.setDisabled("mode", false).setDisabled("locked", false).getIsEnabled()).toBe(true);
+    });
+
+    it("hands back the same field when the reason is already as asked", () => {
+        const field = new StringFieldModel(spec);
+        const locked = field.setDisabled("locked", true);
+
+        expect(field.setDisabled("mode", false)).toBe(field);
+        expect(locked.setDisabled("locked", true)).toBe(locked);
+    });
+
+    /** Every lock a form, a host or a workflow sets goes through setIsEnabled, so it is the lock and never the mode. */
+    it("locks and unlocks through setIsEnabled, leaving the mode alone", () => {
+        const forMode = new StringFieldModel(spec).setDisabled("mode", true);
+
+        expect(forMode.setIsEnabled(false).disabledReasons).toEqual(["mode", "locked"]);
+        expect(forMode.setIsEnabled(false).setIsEnabled(true).disabledReasons).toEqual(["mode"]);
+        expect(forMode.setIsEnabled(true)).toBe(forMode);
+    });
+});
+
 describe("field model construction", () => {
     /** Characterization: a concrete field's `value` initializer overwrites the constructor's value, so seed with `setValue`. */
     it("discards the value it was constructed with, falling back to the type's default", () => {

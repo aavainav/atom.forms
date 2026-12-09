@@ -85,7 +85,13 @@ directly, as tests do, keeps its case unless given `textCase`. Hidden fields are
 they are; option boxes hold their list's code and description untouched. Anything that compares a text field against
 fixed text compares in capitals: the citations' `getAppliedViolations`, and the report viewer's preset plan.
 
-Every field also carries `issueSeverity`, `isEnabled`, and a uuid `id` used as the DOM id. `FormModel.validate`
+**Why a field is closed** is a list of reasons, `disabledReasons` (`FieldDisabledReason`): `"locked"`, a lock of its own
+-- the host's `readOnlyFields`, the form's stamps and picks, a workflow's locked section, a rule -- and `"mode"`, the
+form's mode closing every field. `setIsEnabled` locks and unlocks, `setDisabled(reason, isDisabled)` sets either one,
+`getIsEnabled()` is true only with no reason, and `getIsLocked()` asks for the field's own. A reviewer reads every field
+closed by the mode, so the review package asks `getIsLocked()` to know which boxes are locked in themselves.
+
+Every field also carries `issueSeverity` and a uuid `id` used as the DOM id. `FormModel.validate`
 marks each field with the worst issue on it (an error outranks a warning) or with none. The raw controls take it as
 `issueSeverity` (`FExternalField` reads it off its field) and `getIssueClass` (`utils/issue-class.ts`) turns it into `is-invalid` (red) or `is-warning`
 (amber). The select toggle has no border, so its glow is styled on `.f-field-select__toggle`. Bootstrap's validation
@@ -323,7 +329,8 @@ shows the page without focusing anything when it is left out.
 The form controller's `locator` ([models/field-locator.ts](src/models/field-locator.ts)) is the source of truth for
 where fields sit: `placements` (each field's `IFieldPlacement`, by id), `locate(fieldId)` to an `IFieldLocation` --
 page, section and field names and positions -- and `find(location)` back to an `IFieldTarget`, for whatever has to name
-a field across a reload; `getFieldIds(pageId)` lists a page's fields. The walk is cached until a page is added or
+a field across a reload; `getFieldIds(pageId)` lists a page's fields, and `getField(fieldId)` the field model itself, as
+the form holds it now. The walk is cached until a page is added or
 removed, since field ids survive edits. `@forms/review` still resolves comment targets with its own cache.
 
 ## Shared sections
@@ -653,7 +660,8 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
 - Review: `FComment` (author, time, text, and its children as its actions; an optional `icon` before the author, and
   `resolvedLabel` for what a resolved one is marked, "Resolved" by default -- the assistant's suggestions use a stars
   icon and "Dismissed") and `FCommentMarker` (a button in a
-  control's corner: a count, or an invitation to add the first comment). Presentational only -- `@forms/review` owns
+  control's corner: a count, or an invitation to add the first comment; with `isLocked` and no comments, a lock that is
+  no button, shown on hover as the invitation is, `f-comment-marker--locked`). Presentational only -- `@forms/review` owns
   what they show. A marker sits in the corner of a control, so the control has to be positioned; `_comment.scss`
   does that for any `[data-field-id]` holding one. An empty marker is hidden until its control is hovered or focused,
   but stays a real button, since a disabled input swallows the pointer and a reviewer on a locked form still has to
@@ -899,15 +907,16 @@ as `yarn test`.
   because `FieldDefinition.createNew` always passes `""` and real values arrive through `setValue`, which goes
   through `withChanges` and bypasses the constructor. Pinned by a characterization test in
   [test/models/field.test.ts](test/models/field.test.ts).
-- `setMode` only ever disables, so a status whose lock is `setMode("viewable")` cannot be reopened by setting the mode
-  back: a rejected report is edited again by *loading* it (the fresh form is editable, and its status is restored).
+- `setMode` closes and reopens only for the mode (`"mode"` among `disabledReasons`), so setting a form back to
+  `"editable"` reopens what the mode closed and leaves every field's own lock. A rejected report is still edited again by
+  *loading* it (the fresh form is editable, and its status is restored).
 - `form.addPage` / `removePage` throw for a locked page set, but are **not** held to `isRepeating`, `maxPages` or the
   first-page rule: `initialize`, a mapper and the form itself add freely, so a record over the limit still opens.
   What the officer does goes through `FormController.addPage` (rejects) and `removePage` (answers false), which ask the
   form's blockers; a caller adding on their behalf, such as a violations service, asks `getAddPageBlocker` first.
 - `WorkflowService.transition` does not save, validate or comment anything; it is a pure function of the form and
   what it is told. The ordering of validate, save the candidate, then apply belongs to the caller.
-- `FormController.addPage` copies `isEnabled` only for a page definition's **shared** sections, so after
-  `setMode("viewable")` (or `"reviewable"`) a newly added page arrives with its non-shared sections enabled.
+- `FormController.addPage` (and `spreadSharedSections`) copies a shared field's own lock, never the mode, so after
+  `setMode("viewable")` (or `"reviewable"`) a newly added page arrives with its fields open for the mode.
 - `CompositeRule.getPageDefinition()` answers with its *first* rule's page definition, so a group spanning two page
   definitions is only ever evaluated against the pages of the first.

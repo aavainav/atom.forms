@@ -173,8 +173,47 @@ describe("ReviewLayer", () => {
         expect(showModal).toHaveBeenCalledWith(expect.objectContaining({
             title: "Person > Person details > First name",
             content: ReviewThread,
-            contentProps: { controllers, target: firstName }
+            contentProps: { canAdd: true, controllers, target: firstName }
         }));
+    });
+
+    describe("a locked field", () => {
+        it("shows a reviewer a lock rather than an invitation, which opens nothing", () => {
+            drawControls("field-1", "field-2");
+
+            const { showModal } = layer({ lockedFields: ["field-1"] });
+            const lock = control("field-1").querySelector<HTMLElement>(".f-comment-marker")!;
+
+            expect(lock.classList.contains("f-comment-marker--locked")).toBe(true);
+            expect(lock.tagName).toBe("SPAN");
+            expect(lock.getAttribute("title")).toBe("Locked: this box can't be changed");
+            expect(control("field-2").querySelector(".f-comment-marker--locked")).toBeNull();
+
+            click(lock);
+
+            expect(showModal).not.toHaveBeenCalled();
+        });
+
+        it("keeps its count, and opens a thread that adds nothing", () => {
+            drawControls("field-1");
+
+            const { controllers, showModal } = layer({ lockedFields: ["field-1"] }, [held]);
+            const marker = control("field-1").querySelector<HTMLElement>(".f-comment-marker")!;
+
+            expect(marker.textContent).toBe("1");
+
+            click(marker);
+
+            expect(showModal).toHaveBeenCalledWith(expect.objectContaining({ contentProps: { canAdd: false, controllers, target: firstName } }));
+        });
+
+        it("shows no lock to someone who could not comment anyway", () => {
+            drawControls("field-1");
+
+            layer({ lockedFields: ["field-1"], mode: "editable" });
+
+            expect(markers()).toHaveLength(0);
+        });
     });
 
     it("draws nothing while the form is printing", () => {

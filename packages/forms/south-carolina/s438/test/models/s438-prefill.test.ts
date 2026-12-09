@@ -125,14 +125,14 @@ describe("S438FormModel.applyPrefill", () => {
     });
 
     it("keeps the crash's date closed, as the stamp was", async () => {
-        expect(courtDate(await apply()).isEnabled).toBe(false);
+        expect(courtDate(await apply()).getIsEnabled()).toBe(false);
     });
 
     it("clears and opens a date it can't read, and clears a time it can't read", async () => {
         const form = await apply({ ...prefill, incident: { ...prefill.incident, date: "14 October", time: "3:32 PM" } });
 
         expect(courtDate(form).getValue()).toBe("");
-        expect(courtDate(form).isEnabled).toBe(true);
+        expect(courtDate(form).getIsEnabled()).toBe(true);
         expect(form.extractData().violationTimeOfViolation).toBe("");
     });
 
@@ -147,7 +147,7 @@ describe("S438FormModel.applyPrefill", () => {
         const data = form.extractData();
 
         expect(data).toMatchObject({ trialViolatorFirstName: "DANA", trialVehicleMake: { value: "TOYT" }, trialViolationDateOfViolation: "10/14/2026", trialOwnerFirstName: "PAT" });
-        expect(form.getTrialPageCollection().getFirstPage<TrialPageModel>().getViolationSection().getDateOfViolation().isEnabled).toBe(false);
+        expect(form.getTrialPageCollection().getFirstPage<TrialPageModel>().getViolationSection().getDateOfViolation().getIsEnabled()).toBe(false);
     });
 
     it("links back to the crash and person it came from", async () => {

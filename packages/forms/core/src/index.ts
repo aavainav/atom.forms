@@ -117,7 +117,7 @@ export type { IFormVariant } from "./models/form-variant";
 export type { IPageLink } from "./models/page-link";
 export type { AssignNumber, ReleaseNumber } from "./models/numbering";
 export type { IEntity, IEntityCreateOptions, EntityConstructor } from "./models/entity";
-export type { IExternalContent, IFieldIssue, IFieldModel, IField, IOptionValue, FieldTextCase, TValueType } from "./models/field";
+export type { IExternalContent, IFieldIssue, IFieldModel, IField, IOptionValue, FieldDisabledReason, FieldTextCase, TValueType } from "./models/field";
 export type { IExternalField } from "./models/external-field";
 export type { IFieldLocation, IFieldLocator, IFieldPlacement, IFieldTarget } from "./models/field-locator";
 export type { IOptionField } from "./models/option-field";
