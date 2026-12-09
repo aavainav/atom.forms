@@ -18,7 +18,7 @@ export const AdditionalPassengersSection = memo(function AdditionalPassengersSec
             <FBorder background="black" borderEdges={["top", "left", "right"]}>
                 <FLabel fontSize="6" fontWeight="bold" textAlignment="center" textColor="white">ADDITIONAL PASSENGERS</FLabel>
             </FBorder>
-            <PassengerRows canTypeUnitNumber rows={rows} />
+            <PassengerRows rows={rows} />
         </FSection>
     );
 });

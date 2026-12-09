@@ -22,8 +22,6 @@ export default memo(function TrialFooterSection({ binding }: ITrialFooterSection
                 <FTextField
                     field={section.getTicketNumber()}
                     borderEdges={["top", "right", "bottom"]}
-                    // the host's number, which nobody may change
-                    disabled
                     width={294}
                     onChange={(value) => binding.setValue(section.ticketNumber, value)}
                 />

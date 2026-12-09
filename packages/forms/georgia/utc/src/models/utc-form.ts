@@ -135,5 +135,5 @@ function stampText<TSection extends SectionModel>(
     definition: FieldDefinition<StringFieldModel>,
     value: string,
     isEnabled: boolean): TSection {
-    return section.set(definition, section.get<StringFieldModel>(definition).setValue(value).setIsEnabled(isEnabled));
+    return section.set(definition, section.get<StringFieldModel>(definition).setValue(value).setDisabled("form", !isEnabled));
 }

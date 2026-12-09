@@ -85,11 +85,22 @@ directly, as tests do, keeps its case unless given `textCase`. Hidden fields are
 they are; option boxes hold their list's code and description untouched. Anything that compares a text field against
 fixed text compares in capitals: the citations' `getAppliedViolations`, and the report viewer's preset plan.
 
-**Why a field is closed** is a list of reasons, `disabledReasons` (`FieldDisabledReason`): `"locked"`, a lock of its own
--- the host's `readOnlyFields`, the form's stamps and picks, a workflow's locked section, a rule -- and `"mode"`, the
-form's mode closing every field. `setIsEnabled` locks and unlocks, `setDisabled(reason, isDisabled)` sets either one,
-`getIsEnabled()` is true only with no reason, and `getIsLocked()` asks for the field's own. A reviewer reads every field
-closed by the mode, so the review package asks `getIsLocked()` to know which boxes are locked in themselves.
+**Why a field is closed** is a list of reasons, `disabledReasons` (`FieldDisabledReason`), each set and cleared only by its
+own source through `setDisabled(reason, isDisabled)`, the one setter, so a source reopening a box can never undo another's:
+
+| Reason | Set by |
+| --- | --- |
+| `"answer"` | another answer on the form (SC 432's searches, until a search is ticked) |
+| `"form"` | the form itself: its stamps, a picked or dropped charge, and every `numberedBy` field, locked as `createNew` builds it |
+| `"host"` | the host's `readOnlyFields`, through `FormMapper.write` |
+| `"mode"` | `setMode`, closing every field while the form is not editable |
+| `"page"` | a citation's later page, on the copy `SharedSectionBinding` hands out (never in the model) |
+| `"workflow"` | a workflow's `lockSection`, and pages added after it |
+
+`getIsEnabled()` is true only with no reason. `getIsLocked()` is true for `"form"`, `"host"` and `"workflow"`: the box is
+locked in itself, where another answer, its page or the mode only close it. The review package asks it to know which
+boxes take no comment. Components only read the model, so a box closed for good is closed in the model, never with a
+component's `disabled`; that prop is left for a box closed by another answer, until those move into the model too.
 
 Every field also carries `issueSeverity` and a uuid `id` used as the DOM id. `FormModel.validate`
 marks each field with the worst issue on it (an error outranks a warning) or with none. The raw controls take it as
@@ -457,15 +468,15 @@ now -- a crash report's Person # and Unit #. It does nothing here; a form whose 
 TR-310 does), since each form counts differently. Core asks it after `initialize`, after `populate` (so numbers in a
 saved record or a preset never stick) and after every `FormController.update` (since an answer can move the numbers
 after it). An override must write only a number that changes and hand back the same instance otherwise, or every update
-would publish. The number boxes are closed in the components (`FTextField`'s `disabled`), so no section unlock can
-reopen them. A field the form numbers says so in its spec (`defineFields(section, { personNumber: { ..., numberedBy:
+would publish. The number boxes are locked in the model as they are built (`"form"`), so they read locked to review
+too, and no other source reopening a box can open them. A field the form numbers says so in its spec (`defineFields(section, { personNumber: { ..., numberedBy:
 "form" } })`), and what asks whether a section or row holds anyone leaves it out -- as it does a box the host numbers --
 `SectionModel.getIsFilled()`, and `SectionFilledCondition`, which needs no `except` for either. `clearAutoNumbered()` sets
 the form's own numbers back on an empty row, never a host's, and hands back the same section when there is nothing to
 clear, so an override can use it and still publish nothing.
 
 **Host numbers.** A box marked `numberedBy: "host"` takes a number the host deals once, such as each charge's ticket
-number on a citation, and is drawn closed, since nobody may change it. The form controller asks for it through an
+number on a citation, and is locked as it is built, since nobody may change it. The form controller asks for it through an
 `AssignNumber` policy (`setAssignNumber`, [models/numbering.ts](src/models/numbering.ts), given the page's `IPagePosition` from `page.ts`) as `addPage` creates the
 page, before adding it. **A number the host can't give never stops anything**: its box is left blank, nothing more is
 asked for in that go, and `addPage` adds the page and reports "A number could not be assigned to the new page." through
@@ -635,7 +646,8 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
   `_variables.scss`. A label larger than 6 overlaps the value unless `inputPadding` gives it room on top.
   `FCheckboxField` also takes `labelPlacement` (`start`, `end` -- the default -- `top` or `bottom`), for a label
   printed before or above its box. Both take
-  `disabled`, which closes the box on top of the field's own enabled state; `FSelectField` takes
+  `disabled`, which closes the box on top of the field's own enabled state -- for a box closed by another answer only,
+  since anything closed for good is closed in the model (see *Why a field is closed*); `FSelectField` takes
   `placeholder`, `showPlaceholderWhenDisabled` and `searchable` (true by default). Every form package used to hand-roll this pairing, or keep a near-duplicate `TextBox`/`NumberBox`/
   `SelectBox` trio in its own `fields.tsx` -- these three are that pairing, generalized. A form-specific name or
   default (TR-310's `CodeBox`, pinned to a 44px width and `valueOnly` format; ok-traffic's `YesNoBox`, pinned to its
@@ -908,7 +920,7 @@ as `yarn test`.
   through `withChanges` and bypasses the constructor. Pinned by a characterization test in
   [test/models/field.test.ts](test/models/field.test.ts).
 - `setMode` closes and reopens only for the mode (`"mode"` among `disabledReasons`), so setting a form back to
-  `"editable"` reopens what the mode closed and leaves every field's own lock. A rejected report is still edited again by
+  `"editable"` reopens what the mode closed and leaves every other reason. A rejected report is still edited again by
   *loading* it (the fresh form is editable, and its status is restored).
 - `form.addPage` / `removePage` throw for a locked page set, but are **not** held to `isRepeating`, `maxPages` or the
   first-page rule: `initialize`, a mapper and the form itself add freely, so a record over the limit still opens.
@@ -916,7 +928,8 @@ as `yarn test`.
   form's blockers; a caller adding on their behalf, such as a violations service, asks `getAddPageBlocker` first.
 - `WorkflowService.transition` does not save, validate or comment anything; it is a pure function of the form and
   what it is told. The ordering of validate, save the candidate, then apply belongs to the caller.
-- `FormController.addPage` (and `spreadSharedSections`) copies a shared field's own lock, never the mode, so after
-  `setMode("viewable")` (or `"reviewable"`) a newly added page arrives with its fields open for the mode.
+- `FormController.addPage` (and `spreadSharedSections`) copies a shared field's own reasons (`"answer"`, `"form"`,
+  `"host"`, `"workflow"`), never the mode or the page, so after `setMode("viewable")` (or `"reviewable"`) a newly added
+  page arrives with its fields open for the mode.
 - `CompositeRule.getPageDefinition()` answers with its *first* rule's page definition, so a group spanning two page
   definitions is only ever evaluated against the pages of the first.

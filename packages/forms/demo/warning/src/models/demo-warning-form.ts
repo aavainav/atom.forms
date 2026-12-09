@@ -61,7 +61,7 @@ export class DemoWarningFormModel extends WarningForm<IDemoWarningData> implemen
     public async initialize(): Promise<this> {
         const form = await super.initialize();
 
-        return form.addRuleCollection(this.schema.ruleCollection);
+        return form.lockIssued().addRuleCollection(this.schema.ruleCollection);
     }
 
     /** The warning's number, which the report is known by; once the host has dealt one. */
@@ -100,12 +100,24 @@ export class DemoWarningFormModel extends WarningForm<IDemoWarningData> implemen
         return this;
     }
 
+    /** Returns a form with the issued date and time locked, since Issue stamps them and nobody types them. */
+    private lockIssued(): this {
+        const collection = this.getWarningPageCollection();
+        const page = collection.getFirstPage<WarningPageModel>();
+        const section = page.getOfficerSection();
+        const locked = section
+            .set(section.issuedDate, section.getIssuedDate().setDisabled("form", true))
+            .set(section.issuedTime, section.getIssuedTime().setDisabled("form", true));
+
+        return this.set(this.warningPage, collection.replace(0, page.set(page.officerSection, locked)));
+    }
+
     /** Returns a form with the given officer field set and closed, threading the change back up through the page collection. */
     private setOfficerValue(definition: FieldDefinition<StringFieldModel>, value: string): this {
         const collection = this.getWarningPageCollection();
         const page = collection.getFirstPage<WarningPageModel>();
         const section = page.getOfficerSection();
-        const field = section.get<StringFieldModel>(definition).setValue(value).setIsEnabled(false);
+        const field = section.get<StringFieldModel>(definition).setValue(value).setDisabled("form", true);
 
         return this.set(this.warningPage, collection.replace(0, page.set(page.officerSection, section.set(definition, field))));
     }

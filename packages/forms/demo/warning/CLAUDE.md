@@ -10,7 +10,7 @@ It is deliberately small, but it carries every feature a warning family has once
 | --- | --- |
 | One fixed page, every section titled, so each is a wizard step | `warning-page`: header, person, vehicle, stop, reason, officer |
 | A warning number dealt by the host and closed | `headerWarningNumber` (`numberedBy: "host"`), drawn at the top by `HeaderSection`; the sandbox's `assignNumber` deals one for a new warning (`W2600001`). `getReportNumber()` answers it and `getReportNumberTerm()` calls it a "warning number" |
-| `warningWorkflow`: Issue stamps when, and closes the form | `setIssuedDate` / `setIssuedTime` stamp the officer section's Issued Date and Time, closed |
+| `warningWorkflow`: Issue stamps when, and closes the form | `setIssuedDate` / `setIssuedTime` stamp the officer section's Issued Date and Time, which `initialize` locks from the start (`"form"`), since nobody types them |
 | A "check at least one" group, and an Other that owes its text | `reason-section`; `RequiredSelectionRule` reported against Speeding, the Specify box opened by Other |
 | Person and vehicle drop zones | `models/warning-page/dropzones/`, applied by `DemoWarningService` after it resolves the state, make and model |
 | National and own value lists, a dependent make/model pair | `value-lists.ts` (sex), `ValueListId` for states, makes and models |

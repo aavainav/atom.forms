@@ -55,8 +55,8 @@ be a `useSyncExternalStore` snapshot. `getComments(target)` builds a new array o
 - **`add` fails loudly** unless the form is `"reviewable"` **and in review** (`status === "inReview"`), a user has been
   set on the manager (`manager.setUser`), and there is some text. The controller stamps the id, the time, the author and
   `source: "reviewer"` itself, and the author is the user as an `IActor`, so a comment keeps who made it by id and not only by name.
-- **A locked box takes no comment.** A box locked in itself -- a host's read-only field, a stamp, a picked charge --
-  can't be changed by the officer, so there is nothing to ask of it. `canCommentOnField(fieldId)` is `canComment` and
+- **A locked box takes no comment.** A box locked in itself -- a host's read-only field, a stamp, a picked charge, a
+  number the form or the host gives, a workflow's locked section -- can't be changed by the officer, so there is nothing to ask of it. `canCommentOnField(fieldId)` is `canComment` and
   the field not locked (`getIsLocked()`, read through the form controller's `locator.getField`; the mode closes every
   field in review, which doesn't count), and `add` throws for a field target that is locked. A section or page holding
   one still takes comments, and the assistant's suggestions still land on one.
@@ -124,9 +124,10 @@ navigation and print controllers) through it.
 - **Ordinals drift.** A comment on a repeating page is matched by position. If the officer adds or removes pages
   between review rounds, a comment can end up on a different page. Fixing that properly means persisting each page's
   identity in the record, which is every repeating-page mapper's business -- not this package's.
-- **Only a lock in the model stops a comment.** A box closed by its section component's `disabled` prop (a model box
-  waiting on its make), or a shared box on a citation's later page (closed by the binding, not the model), is still
-  commentable -- the latter on the shared thread, at page ordinal 0.
+- **Only a lock in the model stops a comment.** A box closed by another answer -- in the model (`"answer"`) or by its
+  section component's `disabled` prop (a model box waiting on its make) -- is still commentable, since it will take a
+  value once that answer changes; so is a shared box on a citation's later page (closed by the binding, not the model),
+  on the shared thread, at page ordinal 0.
 - **A rename orphans comments.** Renaming a page, section or field definition means its old comments no longer resolve.
 - **The controller registers when its module loads.** `src/index.ts` exports it so importing the package is enough;
   giving this package `"sideEffects": false` would silently break that.

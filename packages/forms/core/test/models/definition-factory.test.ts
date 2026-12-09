@@ -94,6 +94,12 @@ describe("defineFields", () => {
         expect(fields.make.numberedBy).toBeUndefined();
     });
 
+    /** A number the form or the host gives is never typed. */
+    it("builds a numbered field locked by the form, and any other open", () => {
+        expect(fields.unitNumber.createNew().disabledReasons).toEqual(["form"]);
+        expect(fields.make.createNew().getIsEnabled()).toBe(true);
+    });
+
     it("builds a field of the type its spec named", () => {
         expect(fields.modelYear.createNew()).toBeInstanceOf(NumberFieldModel);
         expect(fields.make.createNew()).toBeInstanceOf(StringFieldModel);

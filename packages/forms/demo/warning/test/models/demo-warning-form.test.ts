@@ -72,6 +72,14 @@ describe("DemoWarningFormModel", () => {
             expect((await createForm()).workflow).toBe(warningWorkflow);
         });
 
+        /** Issue stamps them, so they are locked before then too. */
+        it("starts with the date and time issued locked and blank", async () => {
+            const section = (await createForm()).getWarningPage().getOfficerSection();
+
+            expect([section.getIssuedDate().getIsLocked(), section.getIssuedTime().getIsLocked()]).toEqual([true, true]);
+            expect([section.getIssuedDate().getValue(), section.getIssuedTime().getValue()]).toEqual(["", ""]);
+        });
+
         /** The clock is pinned, so a run crossing midnight compares against the day the warning was issued. */
         it("stamps the date and time issued, closed, and closes the warning once it is issued", async () => {
             vi.useFakeTimers({ toFake: ["Date"] });

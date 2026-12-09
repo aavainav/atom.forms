@@ -18,7 +18,7 @@ export const UnitHeaderSection = memo(function UnitHeaderSection({ binding }: IU
                 <div className="w-100 d-flex align-items-center">
                     <FLabel fontSize="4"><span className="fw-bold">UNIT</span></FLabel>
                 </div>
-                <FTextField field={section.getUnitNumber()} disabled width={120} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.unitNumber, value)} />
+                <FTextField field={section.getUnitNumber()} width={120} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.unitNumber, value)} />
             </FFormStackPanel>
         </FSection>
     );

@@ -35,8 +35,8 @@ export const PassengersSection = memo(function PassengersSection({ binding }: IP
                         <FFormStackPanel height={44} direction="horizontal">
                             {/* numbered by the form, so nothing to fill in the wizard */}
                             <FShowIn layout="paper">
-                                <FTextField field={section.getPersonNumber()} disabled width={90} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.personNumber, value)} />
-                                <FTextField field={section.getUnitNumber()} disabled width={90} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.unitNumber, value)} />
+                                <FTextField field={section.getPersonNumber()} width={90} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.personNumber, value)} />
+                                <FTextField field={section.getUnitNumber()} width={90} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.unitNumber, value)} />
                             </FShowIn>
                             <div className="w-100"><FTextField height={44} field={section.getFirstName()} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.firstName, value)} /></div>
                             <div className="w-100"><FTextField height={44} field={section.getLastName()} borderEdges={["top", "left", ...bottom]} onChange={(value) => row.setValue(section.lastName, value)} /></div>

@@ -24,8 +24,6 @@ export const CitationHeader = memo(function CitationHeader({ binding }: ICitatio
                 <FTextField
                     field={section.getCitationNumber()}
                     borderEdges={["top", "left", "right"]}
-                    // the host's number, which nobody may change
-                    disabled
                     width={200}
                     onChange={(value) => binding.setValue(section.citationNumber, value)}
                 />

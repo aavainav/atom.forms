@@ -81,8 +81,8 @@ export class SearchesSectionModel extends SectionModel implements ISearchesSecti
         return dependents.reduce(
             (section, fieldDefinition) => section.set(fieldDefinition,
                 checked
-                    ? section.get<BooleanFieldModel>(fieldDefinition).setIsEnabled(true)
-                    : section.get<BooleanFieldModel>(fieldDefinition).setValue(false).setIsEnabled(false)),
+                    ? section.get<BooleanFieldModel>(fieldDefinition).setDisabled("answer", false)
+                    : section.get<BooleanFieldModel>(fieldDefinition).setValue(false).setDisabled("answer", true)),
             updated as this
         );
     }

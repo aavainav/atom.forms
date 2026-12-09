@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { Definition } from "./definition";
 import { Entity, EntityConstructor, IEntity, IEntityCreateOptions } from "./entity";
-import { IField, FieldModel, TValueType } from "./field";
+import { IField, FieldDisabledReason, FieldModel, TValueType } from "./field";
 import { AnyFieldDefinition, FieldDefinition } from "./field-definition";
 import { IFieldPlacement } from "./field-locator";
 import { IFormMigration, IMigrationResult } from "./form-migration";
@@ -47,6 +47,9 @@ type ChangePage = (page: PageModel, pageDefinition: PageDefinition) => PageModel
 
 /** Replaces a field, given its definition too. */
 type MapField = (field: FieldModel<TValueType>, definition: AnyFieldDefinition) => FieldModel<TValueType>;
+
+/** The reasons a shared field's copy on another page takes from the first page's; the mode and the page are the form's. */
+const copiedReasons: ReadonlyArray<FieldDisabledReason> = ["answer", "form", "host", "workflow"];
 
 /** Every status, as a record so that a status added to `FormStatus` will not compile until it is added here too. `@forms/workflow` checks a status a report is stored with against this when the report is loaded. */
 export const knownStatuses: Readonly<Record<FormStatus, true>> = { approved: true, canceled: true, draft: true, inProgress: true, inReview: true, issued: true, rejected: true, voided: true };
@@ -430,8 +433,9 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
                 .reduce((target, fieldDefinition) => {
                     const field = from.get<FieldModel<TValueType>>(fieldDefinition);
 
-                    // the lock is copied and the mode is not, since the mode is the form's
-                    return target.set(fieldDefinition, target.get<FieldModel<TValueType>>(fieldDefinition).setValue(field.getValue()).setIsEnabled(!field.getIsLocked()));
+                    const copy = target.get<FieldModel<TValueType>>(fieldDefinition).setValue(field.getValue());
+
+                    return target.set(fieldDefinition, copiedReasons.reduce((result, reason) => result.setDisabled(reason, field.disabledReasons!.includes(reason)), copy));
                 }, result.get<SectionModel>(sectionDefinition));
 
             return result.set(sectionDefinition, section);
@@ -689,7 +693,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     public lockSection(sectionDefinition: SectionDefinition | SectionCollectionDefinition): this {
-        const closed = this.mapSectionFields(sectionDefinition, field => field.setIsEnabled(false));
+        const closed = this.mapSectionFields(sectionDefinition, field => field.setDisabled("workflow", true));
 
         return withChanges(closed, { lockedSections: new Set([...this.lockedSections, sectionDefinition.id]) });
     }
@@ -890,7 +894,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
 
         for (const sectionDefinition of pageDefinition.children as Array<SectionDefinition | SectionCollectionDefinition>) {
             if (this.lockedSections.has(sectionDefinition.id)) {
-                locked = FormModel.mapPageSection(locked, sectionDefinition, field => field.setIsEnabled(false));
+                locked = FormModel.mapPageSection(locked, sectionDefinition, field => field.setDisabled("workflow", true));
             }
         }
 

@@ -112,7 +112,7 @@ export class OKTrafficFormModel extends CitationForm<IOKTrafficData> implements 
         const collection = this.getComplaintPageCollection();
         const page = collection.getFirstPage<ComplaintPageModel>();
         const section = page.get<TSection>(sectionDefinition);
-        const field = section.get<StringFieldModel>(definition).setValue(value).setIsEnabled(isEnabled);
+        const field = section.get<StringFieldModel>(definition).setValue(value).setDisabled("form", !isEnabled);
 
         return this.set(this.complaintPage, collection.replace(0, page.set(sectionDefinition, section.set(definition, field))));
     }

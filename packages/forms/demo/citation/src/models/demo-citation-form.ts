@@ -158,15 +158,15 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
 
             const section = page.getChargeSection();
             let locked = section
-                .set(section.statute, section.getStatute().setIsEnabled(false))
-                .set(section.description, section.getDescription().setIsEnabled(false));
+                .set(section.statute, section.getStatute().setDisabled("form", true))
+                .set(section.description, section.getDescription().setDisabled("form", true));
 
             if (!locked.getFine().getIsEmpty()) {
-                locked = locked.set(locked.fine, locked.getFine().setIsEnabled(false));
+                locked = locked.set(locked.fine, locked.getFine().setDisabled("form", true));
             }
 
             if (index > 0) {
-                locked = locked.set(locked.violationDate, locked.getViolationDate().setIsEnabled(isDateOpen));
+                locked = locked.set(locked.violationDate, locked.getViolationDate().setDisabled("form", !isDateOpen));
             }
 
             return page.set(page.chargeSection, locked);
@@ -186,7 +186,7 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
         const collection = this.getCitationPageCollection();
         const page = collection.getFirstPage<CitationPageModel>();
         const section = page.getChargeSection();
-        const field = section.get<StringFieldModel>(definition).setValue(value).setIsEnabled(isEnabled);
+        const field = section.get<StringFieldModel>(definition).setValue(value).setDisabled("form", !isEnabled);
 
         return this.set(this.citationPage, collection.replace(0, page.set(page.chargeSection, section.set(definition, field))));
     }

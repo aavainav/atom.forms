@@ -1,30 +1,41 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { EventEmitter } from "@common/event-emitter";
-import { ISectionBinding } from "@forms/core";
+import { ISectionBinding, SectionCollection, SectionCollectionDefinition, SectionModel } from "@forms/core";
 
-import { PassengerRows } from "../../src/components/passenger-rows";
+import { IPassengerRowFields, PassengerRows } from "../../src/components/passenger-rows";
+import { AdditionalPassengersSectionModel } from "../../src/models/narrative-page/additional-passengers-section";
 import { PassengersSectionModel } from "../../src/models/person-page/passengers-section";
 import { createForm } from "../fixtures/form";
 import { mountWithService } from "../fixtures/mount";
 
-/** Binds the four passenger rows of a real, freshly-built form's first person page. */
-async function mount(canTypeUnitNumber?: boolean) {
-    const form = await createForm();
-    const page = form.getPersonPages()[0];
-    const sections = page.getPassengersSection().getSections<PassengersSectionModel>();
-    const rows: Array<ISectionBinding<PassengersSectionModel>> = sections.map((section, index) => ({
+/** Draws a collection's four rows, each over a binding to its own row. */
+async function mountRows<TSection extends SectionModel & IPassengerRowFields>(collection: SectionCollection<TSection>, sectionDefinition: SectionCollectionDefinition<TSection>) {
+    const sections = collection.getSections<TSection>();
+    const rows: Array<ISectionBinding<TSection>> = sections.map((section, index) => ({
         onChanged: new EventEmitter<void>("fake-binding:changed").event,
-        sectionDefinition: page.passengersSection,
+        sectionDefinition,
         find: () => sections[index],
         get: () => sections[index],
         setValue: () => {},
         update: () => {}
     }));
 
-    const { container } = await mountWithService(createElement(PassengerRows, { canTypeUnitNumber, rows }));
+    const { container } = await mountWithService(createElement(PassengerRows<TSection>, { rows }));
 
     return { container, sections };
+}
+
+/** Binds the four passenger rows of a real, freshly-built form's first person page. */
+async function mount() {
+    const page = (await createForm()).getPersonPages()[0];
+    return mountRows<PassengersSectionModel>(page.getPassengersSection(), page.passengersSection);
+}
+
+/** Binds the narrative page's four additional passenger rows of a real, freshly-built form. */
+async function mountAdditional() {
+    const page = (await createForm()).getNarrativePage();
+    return mountRows<AdditionalPassengersSectionModel>(page.getAdditionalPassengersSection(), page.additionalPassengersSection);
 }
 
 /** The input rendered for a field, by its id. */
@@ -55,7 +66,7 @@ describe("PassengerRows", () => {
         expect(labels.slice(0, 20)).toEqual(["Person #", "Unit #", "First Name", "MI", "Last Name", "Address", "City", "State", "Zip Code", "DOB", "INJ", "Sex", "Race", "SL", "EJECT", "TRANS", "ABD", "SE", "RD", "HI"]);
     });
 
-    /** The form numbers every passenger, in their person's unit. */
+    /** The form numbers every passenger, in their person's unit, so both boxes are locked in the model. */
     it("closes each row's Person # and Unit # to typing", async () => {
         const { sections } = await mount();
 
@@ -63,9 +74,9 @@ describe("PassengerRows", () => {
         expect(sections.map(row => isClosed(row.getUnitNumber().id))).toEqual([true, true, true, true]);
     });
 
-    /** On the narrative page a row's unit can't be told from where it sits. */
-    it("leaves each row's Unit # open when the officer types it, its Person # still closed", async () => {
-        const { sections } = await mount(true);
+    /** On the narrative page a row's unit can't be told from where it sits, so its Unit # is not numbered. */
+    it("leaves an additional passenger's Unit # open, its Person # still closed", async () => {
+        const { sections } = await mountAdditional();
 
         expect(sections.map(row => isClosed(row.getUnitNumber().id))).toEqual([false, false, false, false]);
         expect(sections.map(row => isClosed(row.getPersonNumber().id))).toEqual([true, true, true, true]);

@@ -50,7 +50,7 @@ export interface IFieldDefinition extends IDefinition {
     getSectionDefinition(): FieldParentDefinition;
     /** Returns the page definition that this field's section belongs to. */
     getPageDefinition(): PageDefinition<PageModel>;
-    /** Creates a new field model instance from this definition. */
+    /** Creates a new field model instance from this definition, locked by the form when its number is given (`numberedBy`). */
     createNew(): FieldModel<TValueType>;
 }
 
@@ -94,6 +94,9 @@ export class FieldDefinition<TField extends FieldModel<TValueType>> extends Defi
 
     public createNew(): TField {
         const ctor = this.valueType as FieldModelConstructor<TField>;
-        return new ctor({ label: this.label, name: this.name, textCase: this.textCase, value: "" });
+        const field = new ctor({ label: this.label, name: this.name, textCase: this.textCase, value: "" });
+
+        // a number the form or the host gives is never typed, so its box is locked from the start
+        return this.numberedBy ? field.setDisabled("form", true) : field;
     }
 }

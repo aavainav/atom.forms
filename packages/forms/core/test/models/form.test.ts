@@ -57,8 +57,8 @@ describe("FormModel", () => {
             .map(page => page.get<SectionModel>(chargeSection).get<StringFieldModel>(fieldDefinition));
     }
 
-    /** The first citation page with its violator's first name closed: by a lock, as the host sets one, unless told the mode. */
-    function closeFirstName(target: TestCitationForm, reason: FieldDisabledReason = "locked"): TestCitationForm {
+    /** The first citation page with its violator's first name closed: by the host's lock, unless told another reason. */
+    function closeFirstName(target: TestCitationForm, reason: FieldDisabledReason = "host"): TestCitationForm {
         return target.mapPages<TestCitationPage>(citationPage, (page, index) => {
             const section = page.get<SectionModel>(violatorSection);
             return index === 0 ? page.set(violatorSection, section.set(violatorFields.firstName, section.get<StringFieldModel>(violatorFields.firstName).setDisabled(reason, true))) : page;
@@ -130,15 +130,15 @@ describe("FormModel", () => {
             expect(spread.getPages()[0]).toBe(two.getPages()[0]);
         });
 
-        it("carries a closed shared box across closed", async () => {
-            const spread = closeFirstName(await addCitationPage(form)).spreadSharedSections(citationPage);
+        it.each(["answer", "form", "host", "workflow"] as const)("carries a shared box closed for %s across, for the same reason", async (reason) => {
+            const spread = closeFirstName(await addCitationPage(form), reason).spreadSharedSections(citationPage);
 
-            expect(getFieldValue(spread, violatorSection, violatorFields.firstName, 1).getIsLocked()).toBe(true);
+            expect(getFieldValue(spread, violatorSection, violatorFields.firstName, 1).disabledReasons).toEqual([reason]);
         });
 
-        /** The mode is the form's, so a copy carries only the box's own lock. */
-        it("leaves a box closed only for the mode open on the other pages", async () => {
-            const spread = closeFirstName(await addCitationPage(form), "mode").spreadSharedSections(citationPage);
+        /** The mode and a locked page are the form's, so a copy carries only the box's own reasons. */
+        it.each(["mode", "page"] as const)("leaves a box closed only for %s open on the other pages", async (reason) => {
+            const spread = closeFirstName(await addCitationPage(form), reason).spreadSharedSections(citationPage);
 
             expect(getFieldValue(spread, violatorSection, violatorFields.firstName, 1).getIsEnabled()).toBe(true);
         });

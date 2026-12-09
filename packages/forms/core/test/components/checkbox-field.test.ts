@@ -46,7 +46,7 @@ describe("FCheckboxField", () => {
     });
 
     it("reflects the field's enabled and error state", () => {
-        const markup = render({ field: field.setIsEnabled(false).setIssue({ message: "Required", severity: RuleIssueSeverity.error }) });
+        const markup = render({ field: field.setDisabled("form", true).setIssue({ message: "Required", severity: RuleIssueSeverity.error }) });
 
         expect(markup).toContain("disabled=\"\"");
         expect(markup).toContain("is-invalid");
@@ -80,7 +80,7 @@ describe("FCheckboxField", () => {
     });
 
     it("says no hints while its field is closed", () => {
-        expect(render({ field: field.setHints(["Required"]).setIsEnabled(false) })).not.toContain("f-field-checkbox__hint");
+        expect(render({ field: field.setHints(["Required"]).setDisabled("form", true) })).not.toContain("f-field-checkbox__hint");
     });
 
     it("puts its margin around the box and its label", () => {

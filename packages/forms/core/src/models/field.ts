@@ -29,8 +29,11 @@ export type TValueType = string | number | boolean | string[] | number[] | boole
 /** Whether a text field keeps its value in capitals, or as given. */
 export type FieldTextCase = "uppercase" | "none";
 
-/** Why a field is closed: a lock of its own -- the host, a rule, a workflow, another answer -- or the form's mode. */
-export type FieldDisabledReason = "locked" | "mode";
+/** Why a field is closed, each set and cleared only by its own source: "answer" another answer on the form, "form" the form itself (its stamps, picks, drops and numbers), "host" the host's readOnlyFields, "mode" the form's mode, "page" a citation's later page, "workflow" a workflow's locked section. */
+export type FieldDisabledReason = "answer" | "form" | "host" | "mode" | "page" | "workflow";
+
+/** The reasons a box is locked in itself, so nobody may change it whatever else happens. */
+const lockingReasons: ReadonlyArray<FieldDisabledReason> = ["form", "host", "workflow"];
 
 /** Describes the raw shape of a field, as provided to a `FieldModel` constructor. */
 export interface IField {
@@ -70,9 +73,9 @@ export interface IFieldModel<TValue extends TValueType> extends IField {
     getHints(): ReadonlyArray<string>;
     /** Returns whether the field's value is empty. */
     getIsEmpty(): boolean;
-    /** Returns whether the field is open for editing: nothing closes it, neither a lock of its own nor the form's mode. */
+    /** Returns whether the field is open for editing: no reason closes it. */
     getIsEnabled(): boolean;
-    /** Returns whether the field is locked in itself, rather than only closed by the form's mode. */
+    /** Returns whether the field is locked in itself -- by the form, the host or a workflow -- rather than closed by another answer, its page or the form's mode. */
     getIsLocked(): boolean;
     /** Returns the worst issue the last check found on the field, or none. */
     getIssue(): IFieldIssue | undefined;
@@ -86,8 +89,6 @@ export interface IFieldModel<TValue extends TValueType> extends IField {
     setDisabled(reason: FieldDisabledReason, isDisabled: boolean): this;
     /** Returns a new field with the hints given. */
     setHints(hints: ReadonlyArray<string>): this;
-    /** Returns a new field locked or unlocked in itself; the form's mode is left as it was. */
-    setIsEnabled(isEnabled: boolean): this;
     /** Returns a new field marked with the issue given, or cleared of any. */
     setIssue(issue: IFieldIssue | undefined): this;
     /** Returns a new field with the given value. */
@@ -135,7 +136,7 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
     }
 
     public getIsLocked(): boolean {
-        return this.disabledReasons!.includes("locked");
+        return this.disabledReasons!.some(reason => lockingReasons.includes(reason));
     }
 
     public getIssue(): IFieldIssue | undefined {
@@ -163,10 +164,6 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
 
     public setHints(hints: ReadonlyArray<string>): this {
         return withChanges(this, { hints });
-    }
-
-    public setIsEnabled(isEnabled: boolean): this {
-        return this.setDisabled("locked", !isEnabled);
     }
 
     public setIssue(issue: IFieldIssue | undefined): this {

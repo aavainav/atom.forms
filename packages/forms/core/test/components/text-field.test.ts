@@ -89,7 +89,7 @@ describe("FTextField", () => {
     });
 
     it("reflects the field's enabled and error state", () => {
-        const markup = render({ field: field.setIsEnabled(false).setIssue({ message: "Required", severity: RuleIssueSeverity.error }) });
+        const markup = render({ field: field.setDisabled("form", true).setIssue({ message: "Required", severity: RuleIssueSeverity.error }) });
 
         expect(markup).toContain("disabled=\"\"");
         expect(markup).toContain("is-invalid");
@@ -166,7 +166,7 @@ describe("FTextField", () => {
     it("says no hints while the box is closed, by its field or by the caller", () => {
         const hinted = field.setHints(["Required"]);
 
-        expect(render({ field: hinted.setIsEnabled(false) })).not.toContain("f-field-control__hint");
+        expect(render({ field: hinted.setDisabled("form", true) })).not.toContain("f-field-control__hint");
         expect(render({ disabled: true, field: hinted })).not.toContain("f-field-control__hint");
     });
 

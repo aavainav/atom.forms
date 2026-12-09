@@ -146,7 +146,8 @@ immutable model.
   report has been exported to the state, so the form never counts saves (a save advances the revision, drafts too,
   and any Ver but 1 reads as an amendment to the rules). How a version past 1 comes about is still to be settled.
 
-The collision header's boxes for these, and its Page #, Of and # of Units, are drawn closed.
+The collision header's boxes for these, and its Page #, Of and # of Units, are locked in the model: a `numberedBy`
+field as core builds it, and Ver as `setVersion` stamps it.
 
 **Each unit's FR-10 # is the host's too** (`unitHeaderFr10Number`, `numberedBy: "host"`, closed): core asks for it
 whenever a unit page is created -- the first unit of a new report as it is numbered, and the unit of each pair added
@@ -179,8 +180,8 @@ closed. Each person page takes the next person number, then its filled passenger
 an answer outside the fields the form numbers), all in that page's unit: driver 1 in unit 1, their passengers 2, 3 and
 4, then the next person 5 in unit 2. A unit takes its pair's place, in person order, so the numbers rise along the woven tabs even for a
 record that lists its units out of step; a unit linked to no one comes after the pairs. The narrative page's additional
-passengers are numbered after everyone, and their Unit # stays the officer's to type (`PassengerRows`'
-`canTypeUnitNumber`), since their unit can't be told from where they sit. That typed Unit # is an answer, so a row
+passengers are numbered after everyone, and their Unit # stays the officer's to type (it is not `numberedBy`, so it is
+not locked), since their unit can't be told from where they sit. That typed Unit # is an answer, so a row
 holding only it is filled and numbered, and the numbering never blanks it. Every field the form numbers is flagged
 `numberedBy: "form"` in the schema -- both numbers on a person page's row and in the page headers, only the Person # on an
 additional passenger's -- and core's `getIsFilled` and `SectionFilledCondition` both leave flagged fields out, so the

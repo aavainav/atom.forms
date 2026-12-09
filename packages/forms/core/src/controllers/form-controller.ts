@@ -250,7 +250,7 @@ class SharedSectionBinding<TSection extends SectionModel> implements ISectionBin
 
         if (this.closed?.from !== section) {
             const fields = this.sectionDefinition.children.filter((child): child is AnyFieldDefinition => child instanceof FieldDefinition);
-            const closed = fields.reduce<TSection>((current, definition) => current.set(definition, current.get<FieldModel<TValueType>>(definition).setIsEnabled(false)), section);
+            const closed = fields.reduce<TSection>((current, definition) => current.set(definition, current.get<FieldModel<TValueType>>(definition).setDisabled("page", true)), section);
             this.closed = { from: section, section: closed };
         }
 

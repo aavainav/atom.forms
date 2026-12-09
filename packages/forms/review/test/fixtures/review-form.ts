@@ -64,7 +64,7 @@ export interface IReviewOptions {
 
 /** A page holding a real field for each placement on it, locked where the options say, so the locator can hand fields out. */
 function fakePage(formPlacements: ReadonlyMap<string, IFieldPlacement>, lockedFields: ReadonlyArray<string>): PageModel {
-    const fields = new Map([...formPlacements].map(([fieldId, { definition }]) => [fieldId, new StringFieldModel({ label: definition.label, name: definition.name, value: "" }).setIsEnabled(!lockedFields.includes(fieldId))]));
+    const fields = new Map([...formPlacements].map(([fieldId, { definition }]) => [fieldId, new StringFieldModel({ label: definition.label, name: definition.name, value: "" }).setDisabled("host", lockedFields.includes(fieldId))]));
 
     return fake(PageModel, {
         id: "page-1",

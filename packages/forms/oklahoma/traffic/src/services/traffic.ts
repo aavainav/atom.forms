@@ -209,5 +209,5 @@ export class OKTrafficService implements IOKTrafficService {
 
 /** Returns the field disabled, which is how a box filled in from the violation list is marked as not hand-editable. */
 function lock<TField extends FieldModel<TValueType>>(field: TField): TField {
-    return field.setIsEnabled(false);
+    return field.setDisabled("form", true);
 }

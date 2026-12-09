@@ -103,7 +103,7 @@ export class DemoCitationService implements IDemoCitationService {
                 let updated = section
                     .set(section.statute, lock(section.getStatute().setValue(violation.statute ?? violation.code)))
                     .set(section.description, lock(section.getDescription().setValue(violation.description)))
-                    .set(section.violationDate, section.getViolationDate().setValue(date).setIsEnabled(false))
+                    .set(section.violationDate, section.getViolationDate().setValue(date).setDisabled("form", true))
                     .set(section.violationTime, section.getViolationTime().setValue(time))
                     .set(section.location, section.getLocation().setValue(location));
 
@@ -194,5 +194,5 @@ export class DemoCitationService implements IDemoCitationService {
 
 /** Returns the field disabled, which is how a box filled in from the violation list is marked as not hand-editable. */
 function lock<TField extends FieldModel<TValueType>>(field: TField): TField {
-    return field.setIsEnabled(false);
+    return field.setDisabled("form", true);
 }

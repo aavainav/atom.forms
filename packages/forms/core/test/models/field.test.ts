@@ -38,7 +38,7 @@ describe("StringFieldModel", () => {
 
     /** A copy is made on every change, so the setting has to travel with it. */
     it("stays in capitals through later changes", () => {
-        const field = new StringFieldModel({ ...spec, textCase: "uppercase" }).setIsEnabled(false).setValue("Dana");
+        const field = new StringFieldModel({ ...spec, textCase: "uppercase" }).setDisabled("form", true).setValue("Dana");
 
         expect(field.getValue()).toBe("DANA");
     });
@@ -159,7 +159,7 @@ describe("field state", () => {
         const field = new StringFieldModel(spec);
 
         expect(field.setIssue({ message: "Required", severity: RuleIssueSeverity.error })).not.toBe(field);
-        expect(field.setIsEnabled(false)).not.toBe(field);
+        expect(field.setDisabled("form", true)).not.toBe(field);
         expect(field.setValue("Dana")).not.toBe(field);
 
         expect(field.getIssueSeverity()).toBeUndefined();
@@ -180,39 +180,43 @@ describe("disabled reasons", () => {
         expect(field.getIsLocked()).toBe(false);
     });
 
-    it("is closed for either reason, and locked only for its own", () => {
-        const locked = new StringFieldModel(spec).setDisabled("locked", true);
-        const forMode = new StringFieldModel(spec).setDisabled("mode", true);
+    /** The form, the host and a workflow lock a box in itself; another answer, a page and the mode only close it. */
+    it.each([
+        ["answer", false],
+        ["form", true],
+        ["host", true],
+        ["mode", false],
+        ["page", false],
+        ["workflow", true]
+    ] as const)("is closed for %s, locked: %s", (reason, isLocked) => {
+        const closed = new StringFieldModel(spec).setDisabled(reason, true);
 
-        expect(locked.getIsEnabled()).toBe(false);
-        expect(locked.getIsLocked()).toBe(true);
-        expect(forMode.getIsEnabled()).toBe(false);
-        expect(forMode.getIsLocked()).toBe(false);
+        expect(closed.getIsEnabled()).toBe(false);
+        expect(closed.getIsLocked()).toBe(isLocked);
     });
 
-    it("holds both reasons at once, and stays closed until both are gone", () => {
-        const both = new StringFieldModel(spec).setDisabled("locked", true).setDisabled("mode", true);
+    it("holds several reasons at once, and stays closed until all are gone", () => {
+        const closed = new StringFieldModel(spec).setDisabled("host", true).setDisabled("mode", true);
 
-        expect(both.disabledReasons).toEqual(["locked", "mode"]);
-        expect(both.setDisabled("mode", false).getIsEnabled()).toBe(false);
-        expect(both.setDisabled("mode", false).setDisabled("locked", false).getIsEnabled()).toBe(true);
+        expect(closed.disabledReasons).toEqual(["host", "mode"]);
+        expect(closed.setDisabled("mode", false).getIsEnabled()).toBe(false);
+        expect(closed.setDisabled("mode", false).setDisabled("host", false).getIsEnabled()).toBe(true);
+    });
+
+    /** Each source clears only its own reason, so another answer reopening a box can't undo the host's lock. */
+    it("keeps every other reason when one is cleared", () => {
+        const closed = new StringFieldModel(spec).setDisabled("host", true).setDisabled("answer", true);
+
+        expect(closed.setDisabled("answer", false).disabledReasons).toEqual(["host"]);
+        expect(closed.setDisabled("answer", false).getIsLocked()).toBe(true);
     });
 
     it("hands back the same field when the reason is already as asked", () => {
         const field = new StringFieldModel(spec);
-        const locked = field.setDisabled("locked", true);
+        const locked = field.setDisabled("form", true);
 
         expect(field.setDisabled("mode", false)).toBe(field);
-        expect(locked.setDisabled("locked", true)).toBe(locked);
-    });
-
-    /** Every lock a form, a host or a workflow sets goes through setIsEnabled, so it is the lock and never the mode. */
-    it("locks and unlocks through setIsEnabled, leaving the mode alone", () => {
-        const forMode = new StringFieldModel(spec).setDisabled("mode", true);
-
-        expect(forMode.setIsEnabled(false).disabledReasons).toEqual(["mode", "locked"]);
-        expect(forMode.setIsEnabled(false).setIsEnabled(true).disabledReasons).toEqual(["mode"]);
-        expect(forMode.setIsEnabled(true)).toBe(forMode);
+        expect(locked.setDisabled("form", true)).toBe(locked);
     });
 });
 

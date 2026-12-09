@@ -35,8 +35,6 @@ export default memo(function FooterSection({ binding }: IFooterSectionProps): Re
             <FFormStackPanel direction="horizontal">
                 <FTextField
                     field={section.getTicketNumber()}
-                    // the host's number, which nobody may change
-                    disabled
                     width={588}
                     onChange={(value) => binding.setValue(section.ticketNumber, value)}
                 />

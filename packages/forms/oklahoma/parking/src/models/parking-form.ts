@@ -112,7 +112,7 @@ export class OKParkingFormModel extends CitationForm<IOKParkingData> implements 
         const collection = this.getCitationPageCollection();
         const page = collection.getFirstPage<CitationPageModel>();
         const section = page.get<TSection>(sectionDefinition);
-        const field = section.get<StringFieldModel>(definition).setValue(value).setIsEnabled(isEnabled);
+        const field = section.get<StringFieldModel>(definition).setValue(value).setDisabled("form", !isEnabled);
 
         return this.set(this.citationPage, collection.replace(0, page.set(sectionDefinition, section.set(definition, field))));
     }

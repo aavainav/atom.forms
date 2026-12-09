@@ -313,13 +313,14 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
         return this.setCollisionValue(this.schema.collisionFields.collisionTime, formatMilitaryTime(new Date()), true);
     }
 
-    /** Returns a form at version 1, as every new report starts; a saved record brings its own, which the host raises once it is exported to the state. */
+    /** Returns a form at version 1, locked, as every new report starts; a saved record brings its own, which the host raises once it is exported to the state. */
     public setVersion(): this {
         const collection = this.getCollisionPageCollection();
         const page = collection.getFirstPage<CollisionPageModel>();
         const header = page.getHeaderSection();
+        const versioned = header.set(header.version, header.getVersion().setValue("1").setDisabled("form", true));
 
-        return this.set(this.collisionPage, collection.replace(0, page.set(page.headerSection, this.setText(header, header.version, "1"))));
+        return this.set(this.collisionPage, collection.replace(0, page.set(page.headerSection, versioned)));
     }
 
     /** How the Report for a person panel names a person: their number, and their name once they have one. */
@@ -441,7 +442,7 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
         const collection = this.getCollisionPageCollection();
         const page = collection.getFirstPage<CollisionPageModel>();
         const section = page.getCollisionSection();
-        const field = section.get<StringFieldModel>(definition).setValue(value).setIsEnabled(isEnabled);
+        const field = section.get<StringFieldModel>(definition).setValue(value).setDisabled("form", !isEnabled);
 
         return this.set(this.collisionPage, collection.replace(0, page.set(page.collisionSection, section.set(definition, field))));
     }

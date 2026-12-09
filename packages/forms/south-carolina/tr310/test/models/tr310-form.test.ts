@@ -262,6 +262,22 @@ describe("TR310FormModel", () => {
             expect(exported.getCollisionPage().getHeaderSection().getVersion().getValue()).toBe("2");
         });
 
+        /** The host raises the version, so nobody types it. */
+        it("locks the version, new or loaded", async () => {
+            const form = await createForm();
+            const exported = await form.populate({ data: { ...form.extractData(), headerVersion: "2" } });
+
+            expect(form.getCollisionPage().getHeaderSection().getVersion().getIsLocked()).toBe(true);
+            expect(exported.getCollisionPage().getHeaderSection().getVersion().getIsLocked()).toBe(true);
+        });
+
+        /** The form or the host numbers them, so each is locked in the model, where review reads it too. */
+        it("locks the numbers it gives", async () => {
+            const header = (await createForm()).getCollisionPage().getHeaderSection();
+
+            expect([header.getPageNumber(), header.getPageCount(), header.getUnitCount(), header.getCrashReportNumber()].map(field => field.getIsLocked())).toEqual([true, true, true, true]);
+        });
+
         /** The status bar shows it. */
         it("answers its crash report number as the report's number, and none while it has none", async () => {
             const form = await createForm();

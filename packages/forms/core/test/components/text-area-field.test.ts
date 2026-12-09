@@ -59,7 +59,7 @@ describe("FTextAreaField", () => {
     });
 
     it("closes the box when the field is closed, or when told to", () => {
-        expect(render({ field: field.setIsEnabled(false) })).toContain('disabled=""');
+        expect(render({ field: field.setDisabled("form", true) })).toContain('disabled=""');
         expect(render({ disabled: true })).toContain('disabled=""');
         expect(render()).not.toContain('disabled=""');
     });
@@ -75,7 +75,7 @@ describe("FTextAreaField", () => {
     it("says no hints while the box is closed, by its field or by the caller", () => {
         const hinted = field.setHints(["Required"]);
 
-        expect(render({ field: hinted.setIsEnabled(false) })).not.toContain("f-field-control__hint");
+        expect(render({ field: hinted.setDisabled("form", true) })).not.toContain("f-field-control__hint");
         expect(render({ disabled: true, field: hinted })).not.toContain("f-field-control__hint");
     });
 

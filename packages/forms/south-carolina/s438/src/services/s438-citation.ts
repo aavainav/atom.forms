@@ -19,7 +19,7 @@ function getChargePageDefinition(form: S438FormModel, formSchema: S438FormSchema
 
 /** Returns the field disabled, which is how a box filled in from the violation list is marked as not hand-editable. */
 function lock<TField extends FieldModel<TValueType>>(field: TField): TField {
-    return field.setIsEnabled(false);
+    return field.setDisabled("form", true);
 }
 
 /** Whether the page carries no charge yet. Section number and description identify the charge; date and time are stamped by the form itself, so a page holding only those is still unwritten. */

@@ -18,8 +18,8 @@ export const OfficerSection = memo(function OfficerSection({ binding }: IOfficer
                 <div className="w-100"><FTextField height={44} field={section.getOfficerName()} borderEdges={["top", "left", "bottom"]} onChange={(value) => binding.setValue(section.officerName, value)} /></div>
                 <FTextField field={section.getBadgeNumber()} width={140} borderEdges={["top", "left", "bottom"]} onChange={(value) => binding.setValue(section.badgeNumber, value)} />
                 {/* stamped as the warning is issued, so nobody types them */}
-                <FTextField field={section.getIssuedDate()} mask={dateMask("yyyy-MM-dd")} disabled width={120} borderEdges={["top", "left", "bottom"]} onChange={(value) => binding.setValue(section.issuedDate, value)} />
-                <FTextField field={section.getIssuedTime()} mask={timeMask("HHmm")} disabled width={90} borderEdges={["top", "left", "right", "bottom"]} onChange={(value) => binding.setValue(section.issuedTime, value)} />
+                <FTextField field={section.getIssuedDate()} mask={dateMask("yyyy-MM-dd")} width={120} borderEdges={["top", "left", "bottom"]} onChange={(value) => binding.setValue(section.issuedDate, value)} />
+                <FTextField field={section.getIssuedTime()} mask={timeMask("HHmm")} width={90} borderEdges={["top", "left", "right", "bottom"]} onChange={(value) => binding.setValue(section.issuedTime, value)} />
             </FFormStackPanel>
         </FSection>
     );

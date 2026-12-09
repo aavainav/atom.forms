@@ -29,14 +29,12 @@ export interface IPassengerRowFields {
 }
 
 interface IPassengerRowsProps<TSection extends SectionModel & IPassengerRowFields> {
-    /** Whether the officer types each row's Unit #, as on the narrative page, where a row's unit can't be told from where it sits; numbered for them otherwise. */
-    readonly canTypeUnitNumber?: boolean;
     /** One binding per row, in the order the form prints them. */
     readonly rows: ReadonlyArray<ISectionBinding<TSection>>;
 }
 
 /** Renders a block of passenger rows, one line per passenger, as the form prints them -- each row bound to its own section instance. */
-export function PassengerRows<TSection extends SectionModel & IPassengerRowFields>({ canTypeUnitNumber, rows }: IPassengerRowsProps<TSection>): React.JSX.Element {
+export function PassengerRows<TSection extends SectionModel & IPassengerRowFields>({ rows }: IPassengerRowsProps<TSection>): React.JSX.Element {
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const loadAirBagOptions = useCallback(() => tr310Service.getAirBagDeploymentOptions(), [tr310Service]);
@@ -68,8 +66,8 @@ export function PassengerRows<TSection extends SectionModel & IPassengerRowField
 
                 return (
                     <FFormStackPanel key={index} height={44} direction="horizontal">
-                        <FTextField field={section.get<StringFieldModel>(section.personNumber)} width={70} borderEdges={["top", "left"]} disabled onChange={(value) => row.setValue(section.personNumber, value)} />
-                        <FTextField field={section.get<StringFieldModel>(section.unitNumber)} width={60} borderEdges={["top", "left"]} disabled={!canTypeUnitNumber} onChange={(value) => row.setValue(section.unitNumber, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.personNumber)} width={70} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.personNumber, value)} />
+                        <FTextField field={section.get<StringFieldModel>(section.unitNumber)} width={60} borderEdges={["top", "left"]} onChange={(value) => row.setValue(section.unitNumber, value)} />
                         {/* the name on the first line, the address beneath it */}
                         <FBorder border="hidden" width={260}>
                             <FFormStackPanel direction="vertical">

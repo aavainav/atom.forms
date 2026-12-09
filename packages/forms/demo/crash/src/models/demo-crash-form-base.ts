@@ -309,7 +309,7 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
         const collection = this.getCollisionPageCollection();
         const page = collection.getFirstPage<CollisionPageModel>();
         const section = page.getCollisionSection();
-        const field = section.get<StringFieldModel>(definition).setValue(value).setIsEnabled(isEnabled);
+        const field = section.get<StringFieldModel>(definition).setValue(value).setDisabled("form", !isEnabled);
 
         return this.set(this.collisionPage, collection.replace(0, page.set(page.collisionSection, section.set(definition, field))));
     }

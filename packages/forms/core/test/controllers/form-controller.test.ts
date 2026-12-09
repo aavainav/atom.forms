@@ -374,7 +374,7 @@ describe("FormController", () => {
         it("carries a shared field's own lock onto a new page, and only that field's", async () => {
             controller.setForm(controller.form.mapPages<TestCitationPage>(citationPage, page => {
                 const section = page.get<SectionModel>(violatorSection);
-                return page.set(violatorSection, section.set(violatorFields.firstName, section.get<StringFieldModel>(violatorFields.firstName).setIsEnabled(false)));
+                return page.set(violatorSection, section.set(violatorFields.firstName, section.get<StringFieldModel>(violatorFields.firstName).setDisabled("form", true)));
             }));
 
             await controller.addPage(citationPage);

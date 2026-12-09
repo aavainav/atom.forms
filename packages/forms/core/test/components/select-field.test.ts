@@ -51,7 +51,7 @@ describe("FSelectField", () => {
     });
 
     it("reflects the field's enabled and error state", () => {
-        const markup = render({ field: field.setIsEnabled(false).setIssue({ message: "Required", severity: RuleIssueSeverity.error }) });
+        const markup = render({ field: field.setDisabled("form", true).setIssue({ message: "Required", severity: RuleIssueSeverity.error }) });
 
         expect(markup).toContain("disabled=\"\"");
         expect(markup).toContain("is-invalid");
@@ -65,7 +65,7 @@ describe("FSelectField", () => {
     });
 
     it("closes the box when told to, on top of whatever the field itself says", () => {
-        expect(render({ field: field.setIsEnabled(true), disabled: true })).toContain("disabled=\"\"");
+        expect(render({ field: field.setDisabled("form", false), disabled: true })).toContain("disabled=\"\"");
     });
 
     it("shows the selected option's description by default", () => {
@@ -77,7 +77,7 @@ describe("FSelectField", () => {
     });
 
     it("keeps its placeholder while disabled only when told to", () => {
-        const closed = field.setIsEnabled(false);
+        const closed = field.setDisabled("form", true);
 
         expect(render({ field: closed, placeholder: "Select a make first" })).not.toContain("Select a make first");
         expect(render({ field: closed, placeholder: "Select a make first", showPlaceholderWhenDisabled: true })).toContain("Select a make first");
@@ -138,7 +138,7 @@ describe("FSelectField", () => {
     it("says no hints while the box is closed, by its field or by the caller", () => {
         const hinted = field.setHints(["Required"]);
 
-        expect(render({ field: hinted.setIsEnabled(false) })).not.toContain("f-field-control__hint");
+        expect(render({ field: hinted.setDisabled("form", true) })).not.toContain("f-field-control__hint");
         expect(render({ disabled: true, field: hinted })).not.toContain("f-field-control__hint");
     });
 

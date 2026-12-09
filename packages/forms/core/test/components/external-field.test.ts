@@ -33,7 +33,7 @@ interface IMountOptions {
 function mount(options: IMountOptions = {}) {
     const { editors = [easyStreetDraw], hints = [], isEnabled = true, open = async () => undefined } = options;
     const controller = new ControllerManager().getController<IExternalEditorController>(IExternalEditorController);
-    let field = new ExternalFieldModel({ label: "Diagram", name: "diagram", value: null }).setIsEnabled(isEnabled).setHints(hints).setIssue(options.issueSeverity === undefined ? undefined : { message: "Draw the collision", severity: options.issueSeverity });
+    let field = new ExternalFieldModel({ label: "Diagram", name: "diagram", value: null }).setDisabled("form", !isEnabled).setHints(hints).setIssue(options.issueSeverity === undefined ? undefined : { message: "Draw the collision", severity: options.issueSeverity });
 
     if (options.content) {
         field = field.setValue(options.content);

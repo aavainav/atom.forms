@@ -78,7 +78,7 @@ export abstract class FieldMapper {
 
         let field = section.get<FieldModel<TValueType>>(definition).setValue(value);
         if (readOnlyFields?.[key]) {
-            field = field.setIsEnabled(false);
+            field = field.setDisabled("host", true);
         }
 
         return section.set(definition, field);

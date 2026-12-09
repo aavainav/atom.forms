@@ -19,7 +19,7 @@ export const NarrativeHeaderSection = memo(function NarrativeHeaderSection({ bin
                     <FLabel fontSize="6" fontWeight="bold" textColor="white">NARRATIVE</FLabel>
                 </FBorder>
                 <FTextField field={section.getInternalAgencyCode()} width={260} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.internalAgencyCode, value)} />
-                <FTextField field={section.getCrashReportNumber()} width={300} borderEdges={["top", "left", "right"]} disabled onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
+                <FTextField field={section.getCrashReportNumber()} width={300} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.crashReportNumber, value)} />
             </FFormStackPanel>
         </FSection>
     );

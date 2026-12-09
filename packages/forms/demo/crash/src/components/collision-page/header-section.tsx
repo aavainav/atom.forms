@@ -18,7 +18,7 @@ export const HeaderSection = memo(function HeaderSection({ binding }: IHeaderSec
                 <div className="w-100 d-flex align-items-center">
                     <FLabel fontSize="4"><span className="fw-bold">DEMO CRASH REPORT</span></FLabel>
                 </div>
-                <FTextField field={section.getReportNumber()} width={240} borderEdges={["top", "left", "right"]} disabled onChange={(value) => binding.setValue(section.reportNumber, value)} />
+                <FTextField field={section.getReportNumber()} width={240} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.reportNumber, value)} />
             </FFormStackPanel>
         </FSection>
     );

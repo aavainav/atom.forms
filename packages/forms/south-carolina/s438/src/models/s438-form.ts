@@ -269,7 +269,7 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
     /** Returns the charge with the boxes the list fills locked: section number, description, points and court appearance. */
     private lockCharge<TSection extends SectionModel & IS438ChargeFields>(section: TSection): TSection {
         return [section.sectionNumber, section.description, section.scPoints, section.courtAppearanceRequiredYes, section.courtAppearanceRequiredNo]
-            .reduce<TSection>((locked, definition) => locked.set(definition, locked.get<FieldModel<TValueType>>(definition).setIsEnabled(false)), section);
+            .reduce<TSection>((locked, definition) => locked.set(definition, locked.get<FieldModel<TValueType>>(definition).setDisabled("form", true)), section);
     }
 
     /** Returns the form with its first `count` charges locked on whichever copy it is on, as a charge picked from the list is. */
@@ -313,7 +313,7 @@ export class S438FormModel extends CitationForm<IS438Data> implements IS438Form 
         const collection = this.get<PageCollection>(pageDefinition);
         const page = collection.getFirstPage<PageModel>();
         const section = page.get<TSection>(sectionDefinition);
-        const field = section.get<StringFieldModel>(definition).setValue(value).setIsEnabled(isEnabled);
+        const field = section.get<StringFieldModel>(definition).setValue(value).setDisabled("form", !isEnabled);
 
         return this.set(pageDefinition, collection.replace(0, page.set(sectionDefinition, section.set(definition, field))));
     }

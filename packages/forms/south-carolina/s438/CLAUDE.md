@@ -41,7 +41,7 @@ on paper, page 2 and later draw the violator, vehicle, owner, court, location an
 dropzones, so the stop is edited on the first page; each page's violation and footer stay open.
 
 **Each violation is a ticket with its own number, dealt by the host.** Both footers' ticket number boxes are
-`numberedBy: "host"` and drawn closed, so core asks the data manager's `assignNumber` for one per page -- on a new
+`numberedBy: "host"` and locked as core builds them, so core asks the data manager's `assignNumber` for one per page -- on a new
 citation, and again for each violation added -- and tells `releaseNumber` of a removed one. In the data each is its
 violation's: `violationTicketNumber` (or `trialViolationTicketNumber`), flat for the first and in each
 `additionalViolations` (or `additionalTrialViolations`) entry for the rest. The schema keeps its `footerTicketNumber`
