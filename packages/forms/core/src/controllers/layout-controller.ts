@@ -12,7 +12,7 @@ import { IPageLink } from "../models/page-link";
 import { SectionModel } from "../models/section";
 import { SectionCollection } from "../models/section-collection";
 import { SectionCollectionDefinition } from "../models/section-collection-definition";
-import { SectionDefinition } from "../models/section-definition";
+import { AnySectionDefinition } from "../models/section-definition";
 
 /** Names the layout controller. */
 export const ILayoutController = createController<ILayoutController>("layout");
@@ -93,7 +93,7 @@ export interface IWizardSectionStep {
     /** The page the section is drawn on. */
     readonly pageId: string;
     /** The section, or section collection, the step shows. */
-    readonly section: SectionDefinition | SectionCollectionDefinition;
+    readonly section: AnySectionDefinition;
     /** What the step is called: the section's title. */
     readonly title: string;
 }
@@ -420,7 +420,7 @@ export class LayoutController extends Controller<ILayoutControllerState> impleme
 
     /** The list of a repeating page's entries: named by the one section that differs between pages, when there is one
      * ("Violation 2"), or by the pages' titles ("Person 2 · Unit 2"). */
-    private getListStep(definition: PageDefinition, ends: Array<PageDefinition>, differing: Array<SectionDefinition | SectionCollectionDefinition>, link?: IPageLink): IWizardListStep {
+    private getListStep(definition: PageDefinition, ends: Array<PageDefinition>, differing: Array<AnySectionDefinition>, link?: IPageLink): IWizardListStep {
         const form = this.manager.getFormController().form;
         const single = differing.length === 1 ? differing[0] : undefined;
 
@@ -462,8 +462,8 @@ export class LayoutController extends Controller<ILayoutControllerState> impleme
     }
 
     /** A page's sections with a field to fill. */
-    private getSections(definition: PageDefinition): Array<SectionDefinition | SectionCollectionDefinition> {
-        return (definition.children as Array<SectionDefinition | SectionCollectionDefinition>).filter(section => this.hasFieldToFill(section));
+    private getSections(definition: PageDefinition): Array<AnySectionDefinition> {
+        return (definition.children as Array<AnySectionDefinition>).filter(section => this.hasFieldToFill(section));
     }
 
     /** A page's sections with a field to fill, a step each. */
@@ -472,7 +472,7 @@ export class LayoutController extends Controller<ILayoutControllerState> impleme
     }
 
     /** Whether a section has a field the officer fills, rather than only hidden ones, such as a person's link to a unit. */
-    private hasFieldToFill(section: SectionDefinition | SectionCollectionDefinition): boolean {
+    private hasFieldToFill(section: AnySectionDefinition): boolean {
         return section.children.some(child => child instanceof FieldDefinition && child.valueType !== HiddenFieldModel);
     }
 }

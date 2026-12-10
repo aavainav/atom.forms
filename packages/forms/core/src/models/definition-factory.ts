@@ -1,12 +1,12 @@
 import { FieldModel, FieldModelConstructor, FieldTextCase, TValueType } from "./field";
-import { FieldDefinition, FieldNumbering, FieldParentDefinition } from "./field-definition";
+import { FieldDefinition, FieldNumbering } from "./field-definition";
 import { FormDefinition } from "./form-definition";
 import { FormModel, FormModelConstructor } from "./form";
 import { IPageDefinitionOptions, PageDefinition } from "./page-definition";
 import { PageModel, PageModelConstructor } from "./page";
 import { ISchema } from "./schema";
 import { ISectionCollectionDefinitionOptions, SectionCollectionDefinition } from "./section-collection-definition";
-import { ISectionDefinitionOptions, SectionDefinition } from "./section-definition";
+import { ISectionDefinitionOptions, AnySectionDefinition, SectionDefinition } from "./section-definition";
 import { SectionModel, SectionModelConstructor } from "./section";
 
 /** Describes a single field to be created by `defineFields`. */
@@ -58,7 +58,7 @@ export class DefinitionFactory {
 }
 
 /** Declares a group of fields on a section, or section collection, in one call, keyed by property name. */
-export function defineFields<TSpecs extends Record<string, FieldDescriptor>>(section: FieldParentDefinition, specs: TSpecs): FieldDefinitionsOf<TSpecs> {
+export function defineFields<TSpecs extends Record<string, FieldDescriptor>>(section: AnySectionDefinition, specs: TSpecs): FieldDefinitionsOf<TSpecs> {
     const result = {} as FieldDefinitionsOf<TSpecs>;
 
     for (const key of Object.keys(specs) as (keyof TSpecs & string)[]) {

@@ -3,6 +3,10 @@ import { IFieldDefinition } from "./field-definition";
 import { PageModel } from "./page";
 import { PageDefinition } from "./page-definition";
 import { SectionModel, SectionModelConstructor } from "./section";
+import { SectionCollectionDefinition } from "./section-collection-definition";
+
+/** A section definition of either kind: an ordinary section holding one instance, or a section collection holding a fixed number of them. */
+export type AnySectionDefinition = SectionDefinition<SectionModel> | SectionCollectionDefinition<SectionModel>;
 
 /** Defines the definition of a section within a form. */
 export interface ISectionDefinition extends IDefinition {

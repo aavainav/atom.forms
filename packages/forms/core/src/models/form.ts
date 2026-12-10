@@ -16,9 +16,8 @@ import { PageCollection } from "./page-collection";
 import { PageDefinition } from "./page-definition";
 import { IPageLink } from "./page-link";
 import { SectionCollection } from "./section-collection";
-import { SectionCollectionDefinition } from "./section-collection-definition";
 import { SectionModel } from "./section";
-import { SectionDefinition } from "./section-definition";
+import { AnySectionDefinition, SectionDefinition } from "./section-definition";
 import { ISchema } from "./schema";
 import { IRuleHint, Rule } from "../validation/rule";
 import { RuleCollection } from "../validation/rule-collection";
@@ -232,7 +231,7 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     /** Returns a form in which no page of the definition can be added or removed. Its fields are not closed; lock a section for that. */
     lockPageSet(pageDefinition: PageDefinition): this;
     /** Returns a form in which the section's fields are closed on every page, including a page added later, and stay closed. */
-    lockSection(sectionDefinition: SectionDefinition | SectionCollectionDefinition): this;
+    lockSection(sectionDefinition: AnySectionDefinition): this;
     /** Returns a form with each page of the definition replaced by what `map` makes of it, only where one changed. */
     mapPages<TPage extends PageModel>(pageDefinition: PageDefinition, map: (page: TPage, index: number) => TPage): this;
     /** Brings a report saved on an earlier edition up to this one, step by step; one already on it, or naming none, comes back as it was, with no steps. Throws for an edition it has no step from. */
@@ -502,7 +501,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
 
         for (const pageDefinition of this.getChildDefinitions()) {
             this.getPagesFor(pageDefinition).forEach((page, pageOrdinal) => {
-                for (const sectionDefinition of pageDefinition.children as Array<SectionDefinition | SectionCollectionDefinition>) {
+                for (const sectionDefinition of pageDefinition.children as Array<AnySectionDefinition>) {
                     const value = page.get<SectionModel | SectionCollection<SectionModel>>(sectionDefinition);
                     const sections = value instanceof SectionCollection ? value.getSections<SectionModel>() : [value];
 
@@ -692,7 +691,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return withChanges(this, { lockedPageSets: new Set([...this.lockedPageSets, pageDefinition.id]) });
     }
 
-    public lockSection(sectionDefinition: SectionDefinition | SectionCollectionDefinition): this {
+    public lockSection(sectionDefinition: AnySectionDefinition): this {
         const closed = this.mapSectionFields(sectionDefinition, field => field.setDisabled("workflow", true));
 
         return withChanges(closed, { lockedSections: new Set([...this.lockedSections, sectionDefinition.id]) });
@@ -892,7 +891,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     private lockAddedPage(page: PageModel, pageDefinition: PageDefinition): PageModel {
         let locked = page;
 
-        for (const sectionDefinition of pageDefinition.children as Array<SectionDefinition | SectionCollectionDefinition>) {
+        for (const sectionDefinition of pageDefinition.children as Array<AnySectionDefinition>) {
             if (this.lockedSections.has(sectionDefinition.id)) {
                 locked = FormModel.mapPageSection(locked, sectionDefinition, field => field.setDisabled("workflow", true));
             }
@@ -912,7 +911,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
                 let updatedPage = page;
 
                 pageDefinition.children.forEach(sectionDefinition => {
-                    updatedPage = FormModel.mapPageSection(updatedPage, sectionDefinition as SectionDefinition | SectionCollectionDefinition, map);
+                    updatedPage = FormModel.mapPageSection(updatedPage, sectionDefinition as AnySectionDefinition, map);
                 });
 
                 return updatedPage;
@@ -925,7 +924,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     /** Returns a new form with every field of the section, on every page, replaced by the result of the given mapping. */
-    private mapSectionFields(sectionDefinition: SectionDefinition | SectionCollectionDefinition, map: MapField): this {
+    private mapSectionFields(sectionDefinition: AnySectionDefinition, map: MapField): this {
         const pageDefinition = sectionDefinition.getPageDefinition();
         const pages = this.getPagesFor(pageDefinition).map(page => FormModel.mapPageSection(page, sectionDefinition, map));
 
@@ -939,7 +938,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         const add = (definition: AnyFieldDefinition, text: string) => always.set(definition, [...(always.get(definition) ?? []), text]);
 
         for (const pageDefinition of this.getChildDefinitions()) {
-            for (const sectionDefinition of pageDefinition.children as Array<SectionDefinition | SectionCollectionDefinition>) {
+            for (const sectionDefinition of pageDefinition.children as Array<AnySectionDefinition>) {
                 for (const fieldDefinition of sectionDefinition.children) {
                     if (fieldDefinition instanceof FieldDefinition && fieldDefinition.hint) {
                         add(fieldDefinition, fieldDefinition.hint);
@@ -973,7 +972,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     /** Returns a page's section, or every section of a collection, with each field replaced by the result of the given mapping. */
-    private static mapPageSection(page: PageModel, sectionDefinition: SectionDefinition | SectionCollectionDefinition, map: MapField): PageModel {
+    private static mapPageSection(page: PageModel, sectionDefinition: AnySectionDefinition, map: MapField): PageModel {
         const value = page.get<SectionModel | SectionCollection<SectionModel>>(sectionDefinition);
 
         if (value instanceof SectionCollection) {
@@ -985,7 +984,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     /** Returns a section with each of its fields replaced by the result of the given mapping. */
-    private static mapSection(section: SectionModel, sectionDefinition: SectionDefinition | SectionCollectionDefinition, map: MapField): SectionModel {
+    private static mapSection(section: SectionModel, sectionDefinition: AnySectionDefinition, map: MapField): SectionModel {
         let mapped = section;
 
         sectionDefinition.children.forEach(fieldDefinition => {

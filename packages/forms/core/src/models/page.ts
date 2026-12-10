@@ -4,17 +4,13 @@ import { FieldModel, TValueType } from "./field";
 import { AnyFieldDefinition, FieldDefinition } from "./field-definition";
 import { AssignNumber } from "./numbering";
 import { SectionCollection } from "./section-collection";
-import { SectionCollectionDefinition } from "./section-collection-definition";
-import { SectionDefinition } from "./section-definition";
+import { AnySectionDefinition } from "./section-definition";
 import { SectionModel } from "./section";
 import { withChanges } from "../utils/clone";
 import { Dropzone, DropzoneConstructor } from "./import/dropzone";
 
-/** A page's child is either an ordinary section, holding one instance, or a section collection, holding a fixed number of them. */
-type PageChildDefinition = SectionDefinition | SectionCollectionDefinition;
-
 /** Changes one section of a page, or one row of a collection. */
-type ChangeSection = (section: SectionModel, definition: PageChildDefinition, row: number) => SectionModel;
+type ChangeSection = (section: SectionModel, definition: AnySectionDefinition, row: number) => SectionModel;
 
 export type PageModelConstructor<T extends PageModel> = new (options: IEntityCreateOptions) => T;
 
@@ -50,7 +46,7 @@ export interface IPageModel extends IPage {
     /** Returns the page with each blank box the host numbers filled from the same box on the page given. */
     copyAssignedNumbers(from: PageModel): this;
     /** Gets the child entity registered for the specified section, or section collection, definition. */
-    get<TValue>(definition: PageChildDefinition): TValue;
+    get<TValue>(definition: AnySectionDefinition): TValue;
     /** The numbers the host assigned the page's boxes, for when the page is removed. */
     getAssignedNumbers(): Array<string>;
     /** Gets the dropzone registered for the specified dropzone type. */
@@ -72,7 +68,7 @@ export interface IPageModel extends IPage {
 }
 
 /** Represents a model for a page, extending `Entity` with a section definition. */
-export class PageModel extends Entity<PageChildDefinition> implements IPageModel {
+export class PageModel extends Entity<AnySectionDefinition> implements IPageModel {
     public readonly name: string;
     public readonly description?: string;
 
@@ -111,7 +107,7 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
         return this.changeSections((section, definition, row) => section.copyAssignedNumbers(from.getRows(definition)[row]));
     }
 
-    public get<TValue>(definition: PageChildDefinition): TValue {
+    public get<TValue>(definition: AnySectionDefinition): TValue {
         return super.get<TValue>(definition);
     }
 
@@ -189,7 +185,7 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
     }
 
     /** The sections a definition holds on the page: one, or a collection's rows. */
-    private getRows(definition: PageChildDefinition): Array<SectionModel> {
+    private getRows(definition: AnySectionDefinition): Array<SectionModel> {
         const value = this.get<SectionModel | SectionCollection<SectionModel>>(definition);
         return value instanceof SectionCollection ? value.getSections<SectionModel>() : [value];
     }
@@ -200,7 +196,7 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
     }
 
     /** Returns the page with one section, or one row of a collection, replaced; the same page when it is the one already there. */
-    private setRow(definition: PageChildDefinition, row: number, section: SectionModel): this {
+    private setRow(definition: AnySectionDefinition, row: number, section: SectionModel): this {
         const value = this.get<SectionModel | SectionCollection<SectionModel>>(definition);
 
         if (value instanceof SectionCollection) {

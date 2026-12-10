@@ -2,14 +2,9 @@ import { IDefinition, Definition } from "./definition";
 import { FieldModel, FieldModelConstructor, FieldTextCase, TValueType as FieldValue } from "./field";
 import { PageModel } from "./page";
 import { PageDefinition } from "./page-definition";
-import { SectionCollectionDefinition } from "./section-collection-definition";
-import { SectionModel } from "./section";
-import { SectionDefinition } from "./section-definition";
+import { AnySectionDefinition } from "./section-definition";
 
 export type TValueType = string | number | boolean | string[] | number[] | boolean[] | any;
-
-/** The definition a field belongs to: an ordinary section holding one instance, or a section collection holding a fixed number of them. */
-export type FieldParentDefinition = SectionDefinition<SectionModel> | SectionCollectionDefinition<SectionModel>;
 
 /** The definition of a field of any type. */
 export type AnyFieldDefinition = FieldDefinition<FieldModel<FieldValue>>;
@@ -47,7 +42,7 @@ export interface IFieldDefinition extends IDefinition {
     readonly textCase: FieldTextCase;
 
     /** Returns the section, or section collection, definition that this field belongs to. */
-    getSectionDefinition(): FieldParentDefinition;
+    getSectionDefinition(): AnySectionDefinition;
     /** Returns the page definition that this field's section belongs to. */
     getPageDefinition(): PageDefinition<PageModel>;
     /** Creates a new field model instance from this definition, locked by the form when its number is given (`numberedBy`). */
@@ -66,7 +61,7 @@ export class FieldDefinition<TField extends FieldModel<TValueType>> extends Defi
     constructor(
         name: string,
         label: string,
-        sectionDefinition: FieldParentDefinition,
+        sectionDefinition: AnySectionDefinition,
         ctor: FieldModelConstructor<TField>,
         options: IFieldDefinitionOptions = {}) {
         super(
@@ -84,8 +79,8 @@ export class FieldDefinition<TField extends FieldModel<TValueType>> extends Defi
         sectionDefinition.registerField(this);
     }
 
-    public getSectionDefinition(): FieldParentDefinition {
-        return this.parent as FieldParentDefinition;
+    public getSectionDefinition(): AnySectionDefinition {
+        return this.parent as AnySectionDefinition;
     }
 
     public getPageDefinition(): PageDefinition<PageModel> {

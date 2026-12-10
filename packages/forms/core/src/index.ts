@@ -142,7 +142,7 @@ export type { ICrashForm } from "./models/crash-form";
 
 export type { IDefinition } from "./models/definition";
 export type { AnyFieldDefinition, FieldNumbering, IFieldDefinition, IFieldDefinitionOptions } from "./models/field-definition";
-export type { ISectionDefinition, ISectionDefinitionOptions } from "./models/section-definition";
+export type { AnySectionDefinition, ISectionDefinition, ISectionDefinitionOptions } from "./models/section-definition";
 export type { ISectionCollectionDefinition, ISectionCollectionDefinitionOptions } from "./models/section-collection-definition";
 export type { IPageDefinition } from "./models/page-definition";
 export type { IFormDefinition, FormDefinitionConstructor } from "./models/form-definition";

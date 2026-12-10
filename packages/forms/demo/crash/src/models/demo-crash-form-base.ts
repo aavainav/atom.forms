@@ -10,6 +10,7 @@ import {
     IReportPrefillVehicle,
     IReportPrefillViolation,
     IWorkflow,
+    AnySectionDefinition,
     CrashForm,
     FieldDefinition,
     NumberFieldModel,
@@ -17,8 +18,6 @@ import {
     PageDefinition,
     PageModel,
     SectionCollection,
-    SectionCollectionDefinition,
-    SectionDefinition,
     SectionModel,
     StringFieldModel
 } from "@forms/core";
@@ -315,7 +314,7 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
     }
 
     /** Sets a page's section, leaving the page as it was when it already holds that one. */
-    private setSection<TPage extends PageModel, TValue>(page: TPage, definition: SectionDefinition<SectionModel> | SectionCollectionDefinition<SectionModel>, value: TValue): TPage {
+    private setSection<TPage extends PageModel, TValue>(page: TPage, definition: AnySectionDefinition, value: TValue): TPage {
         return page.get<TValue>(definition) === value ? page : page.set(definition, value);
     }
 
