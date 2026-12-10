@@ -126,8 +126,8 @@ navigation and print controllers) through it.
   identity in the record, which is every repeating-page mapper's business -- not this package's.
 - **Only a lock in the model stops a comment.** A box closed by another answer -- in the model (`"answer"`) or by its
   section component's `disabled` prop (a model box waiting on its make) -- is still commentable, since it will take a
-  value once that answer changes; so is a shared box on a citation's later page (closed by the binding, not the model),
-  on the shared thread, at page ordinal 0.
+  value once that answer changes; so is a shared box on a citation's later page (closed for its page, `"page"`, which is
+  not a lock), on the shared thread, at page ordinal 0.
 - **A rename orphans comments.** Renaming a page, section or field definition means its old comments no longer resolve.
 - **The controller registers when its module loads.** `src/index.ts` exports it so importing the package is enough;
   giving this package `"sideEffects": false` would silently break that.

@@ -5,7 +5,7 @@ import { IFormActivityEventArgs, FormActivity } from "./controller-activity";
 import { RegisterController } from "./controller-registry";
 
 import { FieldModel, TValueType } from "../models/field";
-import { AnyFieldDefinition, FieldDefinition } from "../models/field-definition";
+import { FieldDefinition } from "../models/field-definition";
 import { IFieldLocator, FieldLocator } from "../models/field-locator";
 import { FormMode, FormModel, PageChangeBlocker } from "../models/form";
 import { HiddenFieldModel } from "../models/hidden-field";
@@ -188,17 +188,8 @@ class SectionBinding<TSection extends SectionModel> implements ISectionBinding<T
     }
 }
 
-/** A shared section closed for a locked page, and the section it was closed from. */
-interface IClosedSection<TSection extends SectionModel> {
-    readonly from: TSection;
-    readonly section: TSection;
-}
-
 /** Binds a section that holds the same values on every instance of its page, so a write lands on all of them. */
 class SharedSectionBinding<TSection extends SectionModel> implements ISectionBinding<TSection> {
-    // kept, so a read answers the same section until the form changes
-    private closed?: IClosedSection<TSection>;
-
     constructor(
         private readonly controller: IFormController,
         private readonly page: IPageBinding<PageModel>,
@@ -210,13 +201,12 @@ class SharedSectionBinding<TSection extends SectionModel> implements ISectionBin
     }
 
     public find(): TSection | undefined {
-        const page = this.page.find();
-        return page && this.present(page);
+        return this.page.find()?.get<TSection>(this.sectionDefinition);
     }
 
     public get(): TSection {
-        // every instance holds the same values, so this page's copy is as good as any and needs no lookup
-        return this.present(this.page.get());
+        // every instance holds the same values, so this page's copy is as good as any; a locked page's is closed for it
+        return this.page.get().get<TSection>(this.sectionDefinition);
     }
 
     public setValue(fieldDefinition: FieldDefinition<FieldModel<TValueType>>, value: TValueType, reason?: FormActivity): void {
@@ -238,23 +228,6 @@ class SharedSectionBinding<TSection extends SectionModel> implements ISectionBin
             },
             reason
         });
-    }
-
-    /** The section as the page shows it: closed on a locked page, edited on the first page instead. */
-    private present(page: PageModel): TSection {
-        const section = page.get<TSection>(this.sectionDefinition);
-
-        if (!page.isLocked) {
-            return section;
-        }
-
-        if (this.closed?.from !== section) {
-            const fields = this.sectionDefinition.children.filter((child): child is AnyFieldDefinition => child instanceof FieldDefinition);
-            const closed = fields.reduce<TSection>((current, definition) => current.set(definition, current.get<FieldModel<TValueType>>(definition).setDisabled("page", true)), section);
-            this.closed = { from: section, section: closed };
-        }
-
-        return this.closed.section;
     }
 }
 

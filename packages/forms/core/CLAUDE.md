@@ -94,7 +94,7 @@ own source through `setDisabled(reason, isDisabled)`, the one setter, so a sourc
 | `"form"` | the form itself: its stamps, a picked or dropped charge, and every `numberedBy` field, locked as `createNew` builds it |
 | `"host"` | the host's `readOnlyFields`, through `FormMapper.write` |
 | `"mode"` | `setMode`, closing every field while the form is not editable |
-| `"page"` | a citation's later page, on the copy `SharedSectionBinding` hands out (never in the model) |
+| `"page"` | a citation's later page, on its shared sections' boxes, through `PageModel.setIsLocked` |
 | `"workflow"` | a workflow's `lockSection`, and pages added after it |
 
 `getIsEnabled()` is true only with no reason. `getIsLocked()` is true for `"form"`, `"host"` and `"workflow"`: the box is
@@ -378,12 +378,14 @@ is edited on the first page only:
 - **The form controller keeps `PageModel.isLocked`**, on `load` and after every `update` (`markLockedPages`): every
   page after the first of its set is locked, the first never. So adding a page, a mapper's pages, and the first page
   going all come out right, and an edit that moves no page replaces none.
-- **A locked page draws its shared sections closed.** `SharedSectionBinding` answers a copy with every field disabled,
-  kept until the section changes so `useSection` gets the same one back, and `PageBinding.isSectionLocked` is true for
-  a shared section there, which closes its dropzones. The page's own sections stay open, and writes still fan out.
-- **Nothing is closed in the model, and nothing is saved.** The boxes in the report stay open -- a box closed for
-  another reason (a workflow lock, `readOnlyFields`) is never confused with one closed here -- and `isLocked` is
-  worked out again whenever a report loads. The wizard already edits shared sections on the first page.
+- **A locked page closes its shared sections' boxes.** `PageModel.setIsLocked` closes every field of the page's shared
+  sections for `"page"`, and reopens them when the page is unlocked, so a page that becomes first opens. The binding
+  hands the section out as the model holds it, and `PageBinding.isSectionLocked` is true for a shared section there,
+  which closes its dropzones. The page's own sections stay open, and writes still fan out.
+- **It is closed for its own reason, and nothing is saved.** A box closed for another reason (a workflow lock,
+  `readOnlyFields`) keeps it through a lock and an unlock, `copySharedSections` never copies `"page"`, and `"page"` is
+  not a lock, so review still takes a comment there, on the shared thread. `isLocked` is worked out again whenever a
+  report loads. The wizard already edits shared sections on the first page.
 
 ## Form settings
 

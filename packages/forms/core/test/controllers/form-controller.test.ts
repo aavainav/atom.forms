@@ -206,17 +206,17 @@ describe("FormController", () => {
         });
 
         /** React reads the section until the form changes, so it must get the same one back. */
-        it("answers the same closed section until the form changes", async () => {
+        it("answers the same section until the form changes", async () => {
             const section = pageBinding(await locking(), 1).getSection(stopSection);
 
             expect(section.get()).toBe(section.get());
             expect(section.find()).toBe(section.get());
         });
 
-        it("keeps the boxes open in the report itself", async () => {
+        it("closes a locked page's shared boxes in the report itself, for the page", async () => {
             const form = await locking();
 
-            expect(form.form.getPages().map(page => page.get<SectionModel>(stopSection).get<StringFieldModel>(stopFields.firstName).getIsEnabled())).toEqual([true, true]);
+            expect(form.form.getPages().map(page => page.get<SectionModel>(stopSection).get<StringFieldModel>(stopFields.firstName).disabledReasons)).toEqual([[], ["page"]]);
         });
 
         it("unlocks the page that becomes first when the first is removed", async () => {

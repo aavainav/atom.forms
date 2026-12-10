@@ -1,7 +1,7 @@
 import { Definition } from "./definition";
 import { Entity, IEntity, IEntityCreateOptions } from "./entity";
 import { FieldModel, TValueType } from "./field";
-import { FieldDefinition } from "./field-definition";
+import { AnyFieldDefinition, FieldDefinition } from "./field-definition";
 import { AssignNumber } from "./numbering";
 import { SectionCollection } from "./section-collection";
 import { SectionCollectionDefinition } from "./section-collection-definition";
@@ -27,7 +27,7 @@ export interface IPage extends IEntity<Definition> {
 
     /** The dropzones registered on this page, keyed by the dropzone type that produced them. */
     readonly dropzones: ReadonlyMap<DropzoneConstructor, Dropzone>;
-    /** Whether the page's shared sections are locked, as an additional page's are on a form that locks those; the form controller keeps it. */
+    /** Whether the page's shared sections are locked, their boxes closed for the page, as an additional page's are on a form that locks those; the form controller keeps it. */
     readonly isLocked: boolean;
 }
 
@@ -65,7 +65,7 @@ export interface IPageModel extends IPage {
     getUnassignedNumbers(): Array<string>;
     /** Returns a new page with the given dropzone registered under its own type. */
     setDropzone<TDropzone extends Dropzone>(dropzone: TDropzone): this;
-    /** Returns the page locked or not; the same page when it already is. */
+    /** Returns the page locked or not, its shared sections' boxes closed for it or reopened; the same page when it already is. */
     setIsLocked(isLocked: boolean): this;
     /** Returns a new page with the given name. */
     setName(name: string): this;
@@ -150,7 +150,13 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
     }
 
     public setIsLocked(isLocked: boolean): this {
-        return isLocked === this.isLocked ? this : withChanges(this, { isLocked });
+        if (isLocked === this.isLocked) {
+            return this;
+        }
+
+        // a locked page's shared sections are edited on the first page, so their boxes are closed here
+        const page = this.changeSections((section, definition) => definition.isShared ? this.closeFields(section, isLocked) : section);
+        return withChanges(page, { isLocked });
     }
 
     public setName(name: string): this {
@@ -161,6 +167,13 @@ export class PageModel extends Entity<PageChildDefinition> implements IPageModel
     private changeSections(change: ChangeSection): this {
         return this.getChildDefinitions().reduce((page, definition) =>
             page.getRows(definition).reduce((result, section, row) => result.setRow(definition, row, change(section, definition, row)), page), this);
+    }
+
+    /** Returns the section with every field closed or reopened for its page; each keeps its other reasons. */
+    private closeFields(section: SectionModel, isClosed: boolean): SectionModel {
+        return section.getChildDefinitions()
+            .filter((child): child is AnyFieldDefinition => child instanceof FieldDefinition)
+            .reduce((result, definition) => result.set(definition, result.get<FieldModel<TValueType>>(definition).setDisabled("page", isClosed)), section);
     }
 
     private getFieldsInPage<TField>(fieldDefinition: FieldDefinition<FieldModel<TValueType>>): Array<TField> {
