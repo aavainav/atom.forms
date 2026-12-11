@@ -1,11 +1,31 @@
-import { IActor } from "@forms/core";
+import { IActor, IFieldLocation, IPagePosition, ISectionPosition } from "@forms/core";
+
+/** A comment on a field, found by the names its definitions carry; on a shared section its pageOrdinal is 0, since the field is the same on every page. */
+export interface IReviewFieldTarget extends IFieldLocation {
+    /** Says the comment is on a field. */
+    readonly level: "field";
+}
+
+/** A comment on the report as a whole. */
+export interface IReviewFormTarget {
+    /** Says the comment is on the whole report. */
+    readonly level: "form";
+}
+
+/** A comment on a page, by its definition's name and which of its pages it is. */
+export interface IReviewPageTarget extends IPagePosition {
+    /** Says the comment is on a page. */
+    readonly level: "page";
+}
+
+/** A comment on a section, on its page; on a shared section its pageOrdinal is 0, since the section is the same on every page. */
+export interface IReviewSectionTarget extends IPagePosition, ISectionPosition {
+    /** Says the comment is on a section. */
+    readonly level: "section";
+}
 
 /** What a comment is about: the report, or a page, section or field, named by definition (and by index for a repeating page). */
-export type ReviewTarget =
-    | { readonly field: string; readonly level: "field"; readonly page: string; readonly pageOrdinal: number; readonly section: string; readonly sectionOrdinal: number }
-    | { readonly level: "form" }
-    | { readonly level: "page"; readonly page: string; readonly pageOrdinal: number }
-    | { readonly level: "section"; readonly page: string; readonly pageOrdinal: number; readonly section: string; readonly sectionOrdinal: number };
+export type ReviewTarget = IReviewFieldTarget | IReviewFormTarget | IReviewPageTarget | IReviewSectionTarget;
 
 /** Who wrote a comment: a person reviewing the report, or the host's assistant. */
 export type CommentSource = "assistant" | "reviewer";

@@ -1,8 +1,23 @@
 import * as zod from "zod";
 
-type ZodErrorResult = { success: false, error: zod.ZodError };
-type ZodSuccessResult<T> = { success: true, data: T };
-type ZodParseResult<T> = ZodSuccessResult<T> | ZodErrorResult;
+/** A parse that failed the schema. */
+interface IZodErrorResult {
+    /** What zod found wrong. */
+    readonly error: zod.ZodError;
+    /** Says the parse failed. */
+    readonly success: false;
+}
+
+/** A parse that passed the schema, with the data as the schema produced it. */
+interface IZodSuccessResult<T> {
+    /** The data, with defaults filled in and transforms applied. */
+    readonly data: T;
+    /** Says the parse succeeded. */
+    readonly success: true;
+}
+
+/** What parsing answers: the data, or why it failed. */
+type ZodParseResult<T> = IZodErrorResult | IZodSuccessResult<T>;
 
 export interface ISchemaParser<TSchema> {
     /** Parse the data against the provided schema. */
@@ -49,7 +64,7 @@ class ZodSchemaParser<TSchema> implements ISchemaParser<TSchema> {
         return JSON.stringify(error);
     }
 
-    private isSuccess<T>(result: ZodParseResult<T>): result is ZodSuccessResult<T> {
+    private isSuccess<T>(result: ZodParseResult<T>): result is IZodSuccessResult<T> {
         return result.success;
     }
 

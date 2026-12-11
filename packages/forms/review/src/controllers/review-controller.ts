@@ -1,6 +1,16 @@
-import { createController, IActor, IFieldLocator, IFieldPlacement, IFieldTarget, INavigationTarget, ISnapshotController, Controller, FormModel, RegisterController } from "@forms/core";
+import { 
+    createController, 
+    IActor, 
+    IFieldLocator, 
+    IFieldPlacement, 
+    INavigationTarget, 
+    ISnapshotController, 
+    Controller, 
+    FormModel, 
+    RegisterController 
+} from "@forms/core";
 
-import { IReviewComment, ISuggestion, ReviewTarget, getTargetKey } from "../models/review-comment";
+import { IReviewComment, IReviewFormTarget, ISuggestion, ReviewTarget, getTargetKey } from "../models/review-comment";
 
 declare module "@forms/core" {
     interface IControllerActivityMap {
@@ -58,16 +68,12 @@ export interface IReviewController extends ISnapshotController<"review"> {
 /** Names the review controller; its key matches its snapshot's, "review". */
 export const IReviewController = createController<IReviewController>("review");
 
-/** Gets the names a target below the form was made with, outermost first. */
-function getTargetNames(target: Exclude<ReviewTarget, { readonly level: "form" }>): Array<string> {
-    switch (target.level) {
-        case "field":
-            return [target.page, target.section, target.field];
-        case "page":
-            return [target.page];
-        case "section":
-            return [target.page, target.section];
-    }
+/** A field found for a target: its id, and where it sits. */
+interface IPlacedField {
+    /** The field's id, which is also the DOM id of its input. */
+    readonly fieldId: string;
+    /** Where it sits: its definition, its page and its ordinals. */
+    readonly placement: IFieldPlacement;
 }
 
 /** What the review controller holds. */
@@ -105,18 +111,6 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
         return this.comments.filter(comment => comment.source === "assistant" && !comment.isResolved).length;
     }
 
-    private get form(): FormModel<any> {
-        return this.manager.getFormController().form;
-    }
-
-    private get isInReview(): boolean {
-        return this.form.mode === "reviewable" && this.form.status === "inReview";
-    }
-
-    private get locator(): IFieldLocator {
-        return this.manager.getFormController().locator;
-    }
-
     public add(target: ReviewTarget, text: string): IReviewComment {
         if (!this.isInReview) {
             throw new Error("Comments can only be added while the form is reviewable and in review.");
@@ -145,7 +139,7 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
     }
 
     public canCommentOnField(fieldId: string): boolean {
-        return this.canComment && !this.locator.getField(fieldId)?.getIsLocked();
+        return this.canComment && !this.isFieldLocked(fieldId);
     }
 
     public describeTarget(target: ReviewTarget): string {
@@ -153,15 +147,14 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
             return "Report";
         }
 
-        const found = this.find(target);
-        const placement = found && this.locator.placements.get(found.fieldId);
+        const found = this.findPlacement(target);
 
-        if (!placement) {
+        if (!found) {
             // the definitions have gone, but the names the comment was made with can still say where it was
-            return getTargetNames(target).join(" > ");
+            return this.getTargetNames(target).join(" > ");
         }
 
-        const section = placement.definition.getSectionDefinition();
+        const section = found.placement.definition.getSectionDefinition();
         const page = section.getPageDefinition();
         // a shared section is the same on every page, so only a page or an unshared section is one of several
         const isNumbered = this.form.getPagesFor(page).length > 1 && (target.level === "page" || !section.isShared);
@@ -173,7 +166,7 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
         }
 
         if (target.level === "field") {
-            titles.push(placement.definition.label || placement.definition.name);
+            titles.push(found.placement.definition.label || found.placement.definition.name);
         }
 
         return titles.join(" > ");
@@ -192,7 +185,9 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
     }
 
     public getNavigationTarget(target: ReviewTarget): INavigationTarget | undefined {
-        return this.find(target);
+        const found = this.findPlacement(target);
+
+        return found && { fieldId: found.fieldId, pageId: found.placement.pageId };
     }
 
     public load(comments: ReadonlyArray<IReviewComment>): void {
@@ -245,27 +240,57 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
         this.replace([...kept, ...added]);
     }
 
-    private find(target: ReviewTarget): IFieldTarget | undefined {
+    private get form(): FormModel<any> {
+        return this.manager.getFormController().form;
+    }
+
+    private get isInReview(): boolean {
+        return this.form.mode === "reviewable" && this.form.status === "inReview";
+    }
+
+    private get locator(): IFieldLocator {
+        return this.manager.getFormController().locator;
+    }
+
+    /** Finds the first field a target covers; the map is in definition order, so a page or a section resolves to its first field. */
+    private findPlacement(target: ReviewTarget): IPlacedField | undefined {
         if (target.level === "form") {
             return undefined;
         }
 
         const key = getTargetKey(target);
 
-        // the map is in definition order, so a page or a section resolves to its first field
         for (const [fieldId, placement] of this.locator.placements) {
             if (getTargetKey(this.toTarget(placement, target.level)) === key) {
-                return { fieldId, pageId: placement.pageId };
+                return { fieldId, placement };
             }
         }
 
         return undefined;
     }
 
+    /** Gets the names a target below the form was made with, outermost first. */
+    private getTargetNames(target: Exclude<ReviewTarget, IReviewFormTarget>): Array<string> {
+        switch (target.level) {
+            case "field":
+                return [target.page, target.section, target.field];
+            case "page":
+                return [target.page];
+            case "section":
+                return [target.page, target.section];
+        }
+    }
+
+    /** Whether a field is locked in itself; the mode closing every field in review doesn't count. */
+    private isFieldLocked(fieldId: string): boolean {
+        return !!this.locator.getField(fieldId)?.getIsLocked();
+    }
+
     /** Whether a target is a field locked in itself; a page, a section or the form never is. */
     private isLocked(target: ReviewTarget): boolean {
-        const found = target.level === "field" ? this.find(target) : undefined;
-        return !!found && !!this.locator.getField(found.fieldId)?.getIsLocked();
+        const found = target.level === "field" ? this.findPlacement(target) : undefined;
+
+        return !!found && this.isFieldLocked(found.fieldId);
     }
 
     private replace(comments: ReadonlyArray<IReviewComment>): void {
@@ -273,7 +298,7 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
     }
 
     /** The target a field is as itself, its section, or its page. */
-    private toTarget(placement: IFieldPlacement, level: "field" | "page" | "section"): ReviewTarget {
+    private toTarget(placement: IFieldPlacement, level: Exclude<ReviewTarget["level"], "form">): ReviewTarget {
         const section = placement.definition.getSectionDefinition();
         const page = section.getPageDefinition();
         // a shared section holds the same values on every page, so a comment on it is about all of them
