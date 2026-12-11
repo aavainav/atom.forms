@@ -289,9 +289,18 @@ export function createRuleCollection(schema: TR310FormSchema): RuleCollection {
         // header
         new RequiredFieldRule(header.headerUnitCount, "Number of Units is required"),
         new RequiredFieldRule(header.headerVersion, "Version Number is required"),
-        new RequiredFieldRule(header.headerOfficerNotified, "Notification Date and Time is required"),
-        new RequiredFieldRule(header.headerOfficerArrived, "Arrival Date and Time is required"),
-        new RequiredFieldRule(header.headerRoadwayCleared, "Cleared Date and Time is required"),
+        new RequiredFieldRule(header.headerOfficerNotifiedDate, "Notification Date is required"),
+        DateRangeFieldRule.notInFuture(header.headerOfficerNotifiedDate, "Notification Date cannot be a Future Date"),
+        new RequiredFieldRule(header.headerOfficerNotifiedTime, "Notification Time is required"),
+        new PatternFieldRule(header.headerOfficerNotifiedTime, militaryTimePattern, "Invalid Time: enter the Notification Time as military HHmm").withHint("Notified time, military HHMM"),
+        new RequiredFieldRule(header.headerOfficerArrivedDate, "Arrival Date is required"),
+        DateRangeFieldRule.notInFuture(header.headerOfficerArrivedDate, "Arrival Date cannot be a Future Date"),
+        new RequiredFieldRule(header.headerOfficerArrivedTime, "Arrival Time is required"),
+        new PatternFieldRule(header.headerOfficerArrivedTime, militaryTimePattern, "Invalid Time: enter the Arrival Time as military HHmm").withHint("Arrived time, military HHMM"),
+        new RequiredFieldRule(header.headerRoadwayClearedDate, "Cleared Date is required"),
+        DateRangeFieldRule.notInFuture(header.headerRoadwayClearedDate, "Cleared Date cannot be a Future Date"),
+        new RequiredFieldRule(header.headerRoadwayClearedTime, "Cleared Time is required"),
+        new PatternFieldRule(header.headerRoadwayClearedTime, militaryTimePattern, "Invalid Time: enter the Cleared Time as military HHmm").withHint("Cleared time, military HHMM"),
 
         // collision
         new RequiredFieldRule(collision.collisionDate, "Date of Collision is required"),

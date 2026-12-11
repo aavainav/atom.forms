@@ -2,6 +2,7 @@ import React, { memo } from "react";
 import { useSection, ISectionBinding, FBorder, FFormStackPanel, FSection, FTextField, FLabel } from "@forms/core";
 
 import { HeaderSectionModel } from "../../models/collision-page/header-section";
+import { tr310DateMask, tr310TimeMask } from "../../models/tr310-formats";
 
 interface IHeaderSectionProps {
     /** Binds this section to the form controller, supplying its current values and applying changes back to the form. */
@@ -53,9 +54,19 @@ export const HeaderSection = memo(function HeaderSection({ binding }: IHeaderSec
                     <FTextField field={section.getCorrected()} height={44} width={96} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.corrected, value)} />
                 </FFormStackPanel>
 
-                <FTextField field={section.getOfficerNotified()} width={104} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.officerNotified, value)} />
-                <FTextField field={section.getOfficerArrived()} width={96} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.officerArrived, value)} />
-                <FTextField field={section.getRoadwayCleared()} width={104} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.roadwayCleared, value)} />        
+                {/* each is a date over its time, one box on paper: the time takes no label or top border, its placeholder saying what it is */}
+                <FFormStackPanel direction="vertical">
+                    <FTextField field={section.getOfficerNotifiedDate()} mask={tr310DateMask} placeholder="MM/DD/YYYY" height={44} width={104} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.officerNotifiedDate, value)} />
+                    <FTextField field={section.getOfficerNotifiedTime()} mask={tr310TimeMask} placeholder="HHMM" showLabel={false} height={44} width={104} borderEdges={["left"]} onChange={(value) => binding.setValue(section.officerNotifiedTime, value)} />
+                </FFormStackPanel>
+                <FFormStackPanel direction="vertical">
+                    <FTextField field={section.getOfficerArrivedDate()} mask={tr310DateMask} placeholder="MM/DD/YYYY" height={44} width={96} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.officerArrivedDate, value)} />
+                    <FTextField field={section.getOfficerArrivedTime()} mask={tr310TimeMask} placeholder="HHMM" showLabel={false} height={44} width={96} borderEdges={["left"]} onChange={(value) => binding.setValue(section.officerArrivedTime, value)} />
+                </FFormStackPanel>
+                <FFormStackPanel direction="vertical">
+                    <FTextField field={section.getRoadwayClearedDate()} mask={tr310DateMask} placeholder="MM/DD/YYYY" height={44} width={104} borderEdges={["top", "left", "right"]} onChange={(value) => binding.setValue(section.roadwayClearedDate, value)} />
+                    <FTextField field={section.getRoadwayClearedTime()} mask={tr310TimeMask} placeholder="HHMM" showLabel={false} height={44} width={104} borderEdges={["left", "right"]} onChange={(value) => binding.setValue(section.roadwayClearedTime, value)} />
+                </FFormStackPanel>
             </FFormStackPanel>
         </FSection>
     );

@@ -167,6 +167,11 @@ describe("FTextField", () => {
         expect(render({ field: field.setHints(["Required"]).setDisabled("form", true) })).not.toContain("f-field-control__hint");
     });
 
+    it("shows a placeholder in the empty box, and none while its field is closed", () => {
+        expect(render({ placeholder: "HHMM" })).toContain("placeholder=\"HHMM\"");
+        expect(render({ field: field.setDisabled("mode", true), placeholder: "HHMM" })).not.toContain("placeholder=");
+    });
+
     it("puts its margin around the box, outside its border", () => {
         const { container } = mount(createElement(FTextField, { field, margin: { top: 4 }, onChange: () => {} }));
 

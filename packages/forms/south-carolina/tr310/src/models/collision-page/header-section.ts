@@ -18,9 +18,12 @@ export class HeaderSectionModel extends SectionModel implements IHeaderSectionMo
     public readonly crashReportNumber: FieldDefinition<StringFieldModel> = this.schema.headerFields.headerCrashReportNumber;
     public readonly amended: FieldDefinition<StringFieldModel> = this.schema.headerFields.headerAmended;
     public readonly corrected: FieldDefinition<StringFieldModel> = this.schema.headerFields.headerCorrected;
-    public readonly officerNotified: FieldDefinition<StringFieldModel> = this.schema.headerFields.headerOfficerNotified;
-    public readonly officerArrived: FieldDefinition<StringFieldModel> = this.schema.headerFields.headerOfficerArrived;
-    public readonly roadwayCleared: FieldDefinition<StringFieldModel> = this.schema.headerFields.headerRoadwayCleared;
+    public readonly officerNotifiedDate: FieldDefinition<StringFieldModel> = this.schema.headerFields.headerOfficerNotifiedDate;
+    public readonly officerNotifiedTime: FieldDefinition<StringFieldModel> = this.schema.headerFields.headerOfficerNotifiedTime;
+    public readonly officerArrivedDate: FieldDefinition<StringFieldModel> = this.schema.headerFields.headerOfficerArrivedDate;
+    public readonly officerArrivedTime: FieldDefinition<StringFieldModel> = this.schema.headerFields.headerOfficerArrivedTime;
+    public readonly roadwayClearedDate: FieldDefinition<StringFieldModel> = this.schema.headerFields.headerRoadwayClearedDate;
+    public readonly roadwayClearedTime: FieldDefinition<StringFieldModel> = this.schema.headerFields.headerRoadwayClearedTime;
 
     public getPageNumber(): StringFieldModel { return this.get<StringFieldModel>(this.pageNumber); }
     public getPageCount(): StringFieldModel { return this.get<StringFieldModel>(this.pageCount); }
@@ -29,7 +32,10 @@ export class HeaderSectionModel extends SectionModel implements IHeaderSectionMo
     public getCrashReportNumber(): StringFieldModel { return this.get<StringFieldModel>(this.crashReportNumber); }
     public getAmended(): StringFieldModel { return this.get<StringFieldModel>(this.amended); }
     public getCorrected(): StringFieldModel { return this.get<StringFieldModel>(this.corrected); }
-    public getOfficerNotified(): StringFieldModel { return this.get<StringFieldModel>(this.officerNotified); }
-    public getOfficerArrived(): StringFieldModel { return this.get<StringFieldModel>(this.officerArrived); }
-    public getRoadwayCleared(): StringFieldModel { return this.get<StringFieldModel>(this.roadwayCleared); }
+    public getOfficerNotifiedDate(): StringFieldModel { return this.get<StringFieldModel>(this.officerNotifiedDate); }
+    public getOfficerNotifiedTime(): StringFieldModel { return this.get<StringFieldModel>(this.officerNotifiedTime); }
+    public getOfficerArrivedDate(): StringFieldModel { return this.get<StringFieldModel>(this.officerArrivedDate); }
+    public getOfficerArrivedTime(): StringFieldModel { return this.get<StringFieldModel>(this.officerArrivedTime); }
+    public getRoadwayClearedDate(): StringFieldModel { return this.get<StringFieldModel>(this.roadwayClearedDate); }
+    public getRoadwayClearedTime(): StringFieldModel { return this.get<StringFieldModel>(this.roadwayClearedTime); }
 }

@@ -239,11 +239,14 @@ export class TR310Mapper extends FormMapper<TR310FormModel, ITR310Data> {
         this.read(data, "headerAmended", section.getAmended());
         this.read(data, "headerCorrected", section.getCorrected());
         this.read(data, "headerCrashReportNumber", section.getCrashReportNumber());
-        this.read(data, "headerOfficerArrived", section.getOfficerArrived());
-        this.read(data, "headerOfficerNotified", section.getOfficerNotified());
+        this.read(data, "headerOfficerArrivedDate", section.getOfficerArrivedDate());
+        this.read(data, "headerOfficerArrivedTime", section.getOfficerArrivedTime());
+        this.read(data, "headerOfficerNotifiedDate", section.getOfficerNotifiedDate());
+        this.read(data, "headerOfficerNotifiedTime", section.getOfficerNotifiedTime());
         this.read(data, "headerPageCount", section.getPageCount());
         this.read(data, "headerPageNumber", section.getPageNumber());
-        this.read(data, "headerRoadwayCleared", section.getRoadwayCleared());
+        this.read(data, "headerRoadwayClearedDate", section.getRoadwayClearedDate());
+        this.read(data, "headerRoadwayClearedTime", section.getRoadwayClearedTime());
         this.read(data, "headerUnitCount", section.getUnitCount());
         this.read(data, "headerVersion", section.getVersion());
     }
@@ -252,11 +255,14 @@ export class TR310Mapper extends FormMapper<TR310FormModel, ITR310Data> {
         let updated = this.write(section, section.amended, data, "headerAmended", readOnlyFields);
         updated = this.write(updated, section.corrected, data, "headerCorrected", readOnlyFields);
         updated = this.write(updated, section.crashReportNumber, data, "headerCrashReportNumber", readOnlyFields);
-        updated = this.write(updated, section.officerArrived, data, "headerOfficerArrived", readOnlyFields);
-        updated = this.write(updated, section.officerNotified, data, "headerOfficerNotified", readOnlyFields);
+        updated = this.write(updated, section.officerArrivedDate, data, "headerOfficerArrivedDate", readOnlyFields);
+        updated = this.write(updated, section.officerArrivedTime, data, "headerOfficerArrivedTime", readOnlyFields);
+        updated = this.write(updated, section.officerNotifiedDate, data, "headerOfficerNotifiedDate", readOnlyFields);
+        updated = this.write(updated, section.officerNotifiedTime, data, "headerOfficerNotifiedTime", readOnlyFields);
         updated = this.write(updated, section.pageCount, data, "headerPageCount", readOnlyFields);
         updated = this.write(updated, section.pageNumber, data, "headerPageNumber", readOnlyFields);
-        updated = this.write(updated, section.roadwayCleared, data, "headerRoadwayCleared", readOnlyFields);
+        updated = this.write(updated, section.roadwayClearedDate, data, "headerRoadwayClearedDate", readOnlyFields);
+        updated = this.write(updated, section.roadwayClearedTime, data, "headerRoadwayClearedTime", readOnlyFields);
         updated = this.write(updated, section.unitCount, data, "headerUnitCount", readOnlyFields);
 
         return this.write(updated, section.version, data, "headerVersion", readOnlyFields);

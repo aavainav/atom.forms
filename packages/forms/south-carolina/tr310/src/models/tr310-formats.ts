@@ -1,4 +1,7 @@
-import { timeMask, IInputMask } from "@forms/core";
+import { dateMask, timeMask, IInputMask } from "@forms/core";
+
+/** How the TR-310's header writes the dates it records: MM/dd/yyyy, as an officer writes one. */
+export const tr310DateMask = dateMask("MM/dd/yyyy");
 
 /** How the TR-310 writes a latitude: South Carolina's two degrees, then 5 to 7 decimals, the point written in. */
 export const tr310LatitudeMask: IInputMask = { inputMode: "numeric", isLengthRange: true, minSlots: 7, pattern: "##.#######" };

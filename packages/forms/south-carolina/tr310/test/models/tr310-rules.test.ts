@@ -109,6 +109,33 @@ describe("the TR-310 rules", () => {
         });
     });
 
+    describe("the header's dates and times", () => {
+        /** Each is a date over a time; the three pairs share their rules, so one pair stands for all. */
+        it("asks for the date and the time on their own", async () => {
+            const found = messages(await validate());
+
+            expect(found).toContain("Notification Date is required");
+            expect(found).toContain("Notification Time is required");
+            expect(messages(await validate({ headerOfficerNotifiedDate: "09/01/2020", headerOfficerNotifiedTime: "0741" })))
+                .not.toContain("Notification Date is required");
+        });
+
+        it("refuses a date in the future", async () => {
+            const message = "Arrival Date cannot be a Future Date";
+
+            expect(messages(await validate({ headerOfficerArrivedDate: "01/01/2999" }))).toContain(message);
+            expect(messages(await validate({ headerOfficerArrivedDate: "09/01/2020" }))).not.toContain(message);
+        });
+
+        it("refuses a time that isn't military HHmm", async () => {
+            const message = "Invalid Time: enter the Cleared Time as military HHmm";
+
+            expect(messages(await validate({ headerRoadwayClearedTime: "2575" }))).toContain(message);
+            expect(messages(await validate({ headerRoadwayClearedTime: "08:35" }))).toContain(message);
+            expect(messages(await validate({ headerRoadwayClearedTime: "0835" }))).not.toContain(message);
+        });
+    });
+
     describe("private property", () => {
         it("asks a roadway collision for its manner and first harmful event", async () => {
             const issues = messages(await validate());

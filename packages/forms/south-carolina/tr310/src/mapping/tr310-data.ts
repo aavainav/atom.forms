@@ -408,16 +408,22 @@ export interface ITR310Data {
     readonly headerCorrected?: string;
     /** "SCDPS Crash Report Number", from the header section of the collision page. */
     readonly headerCrashReportNumber?: string;
-    /** "Officer Arrived", from the header section of the collision page. */
-    readonly headerOfficerArrived?: string;
-    /** "Officer Notified", from the header section of the collision page. */
-    readonly headerOfficerNotified?: string;
+    /** "Officer Arrived", the date, from the header section of the collision page. */
+    readonly headerOfficerArrivedDate?: string;
+    /** "Arrived Time", from the header section of the collision page. */
+    readonly headerOfficerArrivedTime?: string;
+    /** "Officer Notified", the date, from the header section of the collision page. */
+    readonly headerOfficerNotifiedDate?: string;
+    /** "Notified Time", from the header section of the collision page. */
+    readonly headerOfficerNotifiedTime?: string;
     /** "Of", from the header section of the collision page. */
     readonly headerPageCount?: string;
     /** "Page #", from the header section of the collision page. */
     readonly headerPageNumber?: string;
-    /** "Roadway Cleared", from the header section of the collision page. */
-    readonly headerRoadwayCleared?: string;
+    /** "Roadway Cleared", the date, from the header section of the collision page. */
+    readonly headerRoadwayClearedDate?: string;
+    /** "Cleared Time", from the header section of the collision page. */
+    readonly headerRoadwayClearedTime?: string;
     /** "# of Units", from the header section of the collision page. */
     readonly headerUnitCount?: number | null;
     /** "Ver", from the header section of the collision page. */

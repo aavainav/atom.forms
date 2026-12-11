@@ -32,7 +32,7 @@ A drop is looked up before it applies: the pages await `resolvePersonDropzone` (
 | [src/models/tr310-form-schema.ts](src/models/tr310-form-schema.ts) | **~904 lines.** The whole definition tree. Grep for `readonly <name>Fields` to find a section's field block rather than reading it through. |
 | [src/models/tr310-rules.ts](src/models/tr310-rules.ts) | `createRuleCollection(schema)`, from SCDPS's crash data dictionary. See *Rules worth knowing*. |
 | [src/models/tr310-behaviors.ts](src/models/tr310-behaviors.ts) | `createBehaviorCollection(schema)` (core's *Behaviors*), added in `initialize()` before the rules: each unit's Model is closed until a make is picked and emptied by a new make, and the work zone's four details are closed until Work Zone Related is Yes (`1`). |
-| [src/models/tr310-formats.ts](src/models/tr310-formats.ts) | The masks the report types through, each on core's `FTextField`: `tr310TimeMask` (`HHmm`) for Collision Time, and `tr310LatitudeMask` / `tr310LongitudeMask` for the coordinates -- South Carolina's two degrees and 5 to 7 decimals (`isLengthRange`, `minSlots: 7` counting digits only), the point and the longitude's minus sign written in. |
+| [src/models/tr310-formats.ts](src/models/tr310-formats.ts) | The masks the report types through, each on core's `FTextField`: `tr310TimeMask` (`HHmm`) for Collision Time and the header's three times, `tr310DateMask` (`MM/dd/yyyy`) for the header's three dates, and `tr310LatitudeMask` / `tr310LongitudeMask` for the coordinates -- South Carolina's two degrees and 5 to 7 decimals (`isLengthRange`, `minSlots: 7` counting digits only), the point and the longitude's minus sign written in. |
 | [src/models/tr310-form.ts](src/models/tr310-form.ts) | `TR310FormModel extends CrashForm`. Page accessors, `getCrashData()`, and the date/time stamping. |
 | [src/models/<page>/](src/models/) | Page model + one file per section + `dropzones/`. |
 | [src/components/passenger-rows.tsx](src/components/passenger-rows.tsx) | `IPassengerRowFields` + the renderer. The person page and narrative page print the same row shape under different section models and share this, one `ISectionBinding` per row. A passenger's name and address are kept in parts, as a person's and a witness's are -- `firstName`, `middleInitial`, `lastName`, `address`, `city`, `state` (the state list), `zipCode` -- drawn on two lines inside the paper's one 260px Name & Address column, so each row is 88px high and the header labels the parts once, over their boxes. |
@@ -269,8 +269,12 @@ injury) -- since a pattern rule reads `String(value)`, which is no use on a drop
 use `DistinctFieldsRule` (weather, contributing factors, traffic control devices, damage areas, driver actions,
 non-motorist actions), and the date of birth is `DateComparisonRule.notAfter` the collision date, read across pages.
 
-**Not yet covered**, and why: the header's notified/arrived/cleared times and the amended/corrected dates (formats to
-settle), so nothing orders them; collision-wide counts (school bus, one-vehicle collisions); passenger and witness rows; Most Harmful Event
+**The header's Officer Notified, Officer Arrived and Roadway Cleared** are each a date over a time, two fields
+(`headerOfficerNotifiedDate` / `headerOfficerNotifiedTime`, ...): each is required, a date not in the future and a time
+military `HHmm`.
+
+**Not yet covered**, and why: putting the header's three dates and times in order (core has no rule comparing a date
+and time pair), and the amended/corrected dates (format to settle); collision-wide counts (school bus, one-vehicle collisions); passenger and witness rows; Most Harmful Event
 being one of the Sequence of Events; and the dictionary's fields the report lacks.
 
 ## Recipes

@@ -84,9 +84,12 @@ export interface ITR310FormSchema extends ISchema {
         readonly headerCrashReportNumber: FieldDefinition<StringFieldModel>;
         readonly headerAmended: FieldDefinition<StringFieldModel>;
         readonly headerCorrected: FieldDefinition<StringFieldModel>;
-        readonly headerOfficerNotified: FieldDefinition<StringFieldModel>;
-        readonly headerOfficerArrived: FieldDefinition<StringFieldModel>;
-        readonly headerRoadwayCleared: FieldDefinition<StringFieldModel>;
+        readonly headerOfficerNotifiedDate: FieldDefinition<StringFieldModel>;
+        readonly headerOfficerNotifiedTime: FieldDefinition<StringFieldModel>;
+        readonly headerOfficerArrivedDate: FieldDefinition<StringFieldModel>;
+        readonly headerOfficerArrivedTime: FieldDefinition<StringFieldModel>;
+        readonly headerRoadwayClearedDate: FieldDefinition<StringFieldModel>;
+        readonly headerRoadwayClearedTime: FieldDefinition<StringFieldModel>;
     };
 
     readonly collisionSection: SectionDefinition<CollisionSectionModel>;
@@ -516,9 +519,12 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
         headerCrashReportNumber: { label: "SCDPS Crash Report Number", ctor: StringFieldModel, numberedBy: "host" },
         headerAmended: { label: "Amended", ctor: StringFieldModel },
         headerCorrected: { label: "Corrected", ctor: StringFieldModel },
-        headerOfficerNotified: { label: "Officer Notified", ctor: StringFieldModel },
-        headerOfficerArrived: { label: "Officer Arrived", ctor: StringFieldModel },
-        headerRoadwayCleared: { label: "Roadway Cleared", ctor: StringFieldModel }
+        headerOfficerNotifiedDate: { label: "Officer Notified", ctor: StringFieldModel },
+        headerOfficerNotifiedTime: { label: "Notified Time", ctor: StringFieldModel },
+        headerOfficerArrivedDate: { label: "Officer Arrived", ctor: StringFieldModel },
+        headerOfficerArrivedTime: { label: "Arrived Time", ctor: StringFieldModel },
+        headerRoadwayClearedDate: { label: "Roadway Cleared", ctor: StringFieldModel },
+        headerRoadwayClearedTime: { label: "Cleared Time", ctor: StringFieldModel }
     });
 
     readonly collisionSection: SectionDefinition<CollisionSectionModel> = DefinitionFactory.section<CollisionSectionModel>("collision-section", this.collisionPage, CollisionSectionModel);

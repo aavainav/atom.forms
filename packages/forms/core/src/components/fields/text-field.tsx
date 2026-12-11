@@ -42,6 +42,8 @@ interface IFTextFieldProps {
     readonly mask?: IInputMask;
     /** The maximum number of characters the box accepts; the mask's length when there is one. */
     readonly maxlength?: number;
+    /** Faded text in the empty box, saying what goes in it; hidden while the box is closed. */
+    readonly placeholder?: string;
     /** Whether the label is shown; defaults to true. False for a row inside a table that prints its column labels once, in a header row above it. */
     readonly showLabel?: boolean;
     /** Where the value sits across the box; defaults to start. */
@@ -55,7 +57,7 @@ interface IFTextFieldProps {
 }
 
 /** A write-in text box bound directly to a field model -- its label, enabled state, error state and value are all read straight off it. */
-export default function FTextField({ field, background, border, borderEdges, fontSize, height, inputMargin, inputPadding, label, labelFontSize, labelFontWeight, labelLayout, labelTextColor, margin, mask, maxlength, showLabel = true, textAlignment, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
+export default function FTextField({ field, background, border, borderEdges, fontSize, height, inputMargin, inputPadding, label, labelFontSize, labelFontWeight, labelLayout, labelTextColor, margin, mask, maxlength, placeholder, showLabel = true, textAlignment, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
     const formatter = useMemo(() => mask && createMaskFormatter(mask), [mask]);
 
     return (
@@ -71,6 +73,7 @@ export default function FTextField({ field, background, border, borderEdges, fon
                 inputMode={mask?.inputMode}
                 maxlength={maxlength ?? mask?.pattern.length}
                 padding={inputPadding}
+                placeholder={placeholder}
                 symbols={mask && getMaskSymbols(mask)}
                 textAlignment={textAlignment}
                 // the field keeps its case; the box follows as it is typed, so the cursor stays where it was
