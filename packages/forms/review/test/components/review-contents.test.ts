@@ -107,14 +107,14 @@ describe("ReviewContents", () => {
     });
 
     it("lets a reviewer comment on the report as a whole", () => {
-        const { container, controllers, showModal } = panel();
+        const { container, showModal } = panel();
 
         click(findButton(container, "Comment on the report"));
 
         expect(showModal).toHaveBeenCalledWith(expect.objectContaining({
             title: "Report",
             content: ReviewThread,
-            contentProps: { canAdd: true, controllers, target: report }
+            contentProps: { canAdd: true, target: report }
         }));
     });
 

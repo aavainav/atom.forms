@@ -3,7 +3,7 @@ import { useControllerManager, IModalOptions, FButton, FLabel, FOffCanvas } from
 
 import { IReviewController } from "../controllers";
 import { useCanComment, useReviewComments } from "../hooks";
-import { IReviewComment } from "../models";
+import { IReviewComment, ReviewTarget } from "../models";
 import { ReviewEntry } from "./review-entry";
 import { getThreadModal } from "./thread-modal";
 
@@ -15,6 +15,9 @@ interface IReviewContentsProps {
     /** Closes the panel the contents are in: the header's close button, and after going to what a comment is about. */
     readonly onClose: () => void;
 }
+
+/** The report as a whole, which has no control to carry a marker, so it is commented on from here. */
+const report: ReviewTarget = { level: "form" };
 
 /** Open ones first; a stable sort, so each group stays in the order its comments were made. */
 const byOpen = (a: IReviewComment, b: IReviewComment): number => Number(a.isResolved) - Number(b.isResolved);
@@ -39,7 +42,7 @@ export const ReviewContents = ({ notice, showModal, onClose }: IReviewContentsPr
                     <FButton
                         variant="outline-primary"
                         text="Comment on the report"
-                        onClick={() => showModal(getThreadModal(controllers, { level: "form" }))}
+                        onClick={() => showModal(getThreadModal(report, review.describeTarget(report)))}
                     />
                 )}
                 {ordered.length === 0

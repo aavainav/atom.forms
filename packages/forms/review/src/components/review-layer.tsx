@@ -39,7 +39,7 @@ const FieldMarker = ({ fieldId, showModal }: IFieldMarkerProps): React.JSX.Eleme
 
     // portaled into the control, so the marker is placed by the control's own box and follows it as the page scrolls
     return createPortal(
-        <FCommentMarker count={comments.length} hasOpen={hasOpen} isLocked={isLocked} label={label} onClick={() => showModal(getThreadModal(controllers, target, canAdd))} />,
+        <FCommentMarker count={comments.length} hasOpen={hasOpen} isLocked={isLocked} label={label} onClick={() => showModal(getThreadModal(target, review.describeTarget(target), canAdd))} />,
         control
     );
 };

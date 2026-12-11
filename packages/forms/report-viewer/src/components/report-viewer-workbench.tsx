@@ -332,7 +332,6 @@ function ReportViewerContents({ dataManager, initialForm, layout, mode, optionRu
                     {showOptions && (
                         <ReportViewerOptions
                             catalogItem={initialForm.catalogItem}
-                           
                             dataManager={dataManager}
                             onError={onError}
                             optionRules={optionRules}
@@ -347,7 +346,6 @@ function ReportViewerContents({ dataManager, initialForm, layout, mode, optionRu
             <initialForm.Component />
             {showStatusBar !== false && (
                 <StatusBar
-                   
                     hasReview={isReviewOffered}
                     // the bar sits at the bottom, so its tooltips open upwards
                     tooltipPlacement="top"

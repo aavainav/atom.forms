@@ -166,14 +166,14 @@ describe("ReviewLayer", () => {
     it("opens the thread for the field when its marker is clicked", () => {
         drawControls("field-1");
 
-        const { controllers, showModal } = layer();
+        const { showModal } = layer();
 
         click(control("field-1").querySelector<HTMLElement>(".f-comment-marker")!);
 
         expect(showModal).toHaveBeenCalledWith(expect.objectContaining({
             title: "Person > Person details > First name",
             content: ReviewThread,
-            contentProps: { canAdd: true, controllers, target: firstName }
+            contentProps: { canAdd: true, target: firstName }
         }));
     });
 
@@ -197,14 +197,14 @@ describe("ReviewLayer", () => {
         it("keeps its count, and opens a thread that adds nothing", () => {
             drawControls("field-1");
 
-            const { controllers, showModal } = layer({ lockedFields: ["field-1"] }, [held]);
+            const { showModal } = layer({ lockedFields: ["field-1"] }, [held]);
             const marker = control("field-1").querySelector<HTMLElement>(".f-comment-marker")!;
 
             expect(marker.textContent).toBe("1");
 
             click(marker);
 
-            expect(showModal).toHaveBeenCalledWith(expect.objectContaining({ contentProps: { canAdd: false, controllers, target: firstName } }));
+            expect(showModal).toHaveBeenCalledWith(expect.objectContaining({ contentProps: { canAdd: false, target: firstName } }));
         });
 
         it("shows no lock to someone who could not comment anyway", () => {
