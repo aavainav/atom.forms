@@ -13,8 +13,6 @@ interface IFTextAreaFieldProps {
     readonly border?: FControlBorderVisibility;
     /** Which edges of the border are drawn; defaults to the whole border. */
     readonly borderEdges?: FControlBorderEdges;
-    /** Closes the box on top of whatever the field itself says. */
-    readonly disabled?: boolean;
     /** The size of the text's font, largest (1) to smallest (6); defaults to the text area's own size. */
     readonly fontSize?: FTextAreaFontSize;
     /** Exact height in pixels; the text area fills it. */
@@ -42,12 +40,12 @@ interface IFTextAreaFieldProps {
 }
 
 /** A write-in box of several lines bound directly to a field model, for text told in sentences and paragraphs, such as a narrative. */
-export default function FTextAreaField({ field, border, borderEdges, disabled, fontSize, height, label, labelFontSize, labelFontWeight, labelTextColor, margin, maxlength, rows, showLabel = true, width, onChange }: IFTextAreaFieldProps): React.JSX.Element {
+export default function FTextAreaField({ field, border, borderEdges, fontSize, height, label, labelFontSize, labelFontWeight, labelTextColor, margin, maxlength, rows, showLabel = true, width, onChange }: IFTextAreaFieldProps): React.JSX.Element {
     return (
-        <FFieldControl border={border} width={width} height={height} margin={margin} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} borderEdges={borderEdges}>
+        <FFieldControl border={border} width={width} height={height} margin={margin} hints={!field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} borderEdges={borderEdges}>
             <FFieldTextArea
                 id={field.id}
-                disabled={disabled || !field.getIsEnabled()}
+                disabled={!field.getIsEnabled()}
                 fontSize={fontSize}
                 issueSeverity={field.getIssueSeverity()}
                 label={showLabel ? undefined : (label ?? field.label)}

@@ -21,6 +21,10 @@ export function createFakeForm({ id = "form-1", lockedPageSets = [], mode = "edi
         id,
         isPageSetLocked: definition => lockedPageSets.includes(definition.name),
         mode,
+        // a fake holds no behaviors, so running them leaves it as it is
+        applyBehaviors(this: FormModel<any>) {
+            return this;
+        },
         // a fake holds no hints, so hinting leaves it as it is
         hintFields(this: FormModel<any>) {
             return this;

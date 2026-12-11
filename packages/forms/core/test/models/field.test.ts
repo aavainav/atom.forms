@@ -36,6 +36,23 @@ describe("StringFieldModel", () => {
         expect(new StringFieldModel({ ...spec, textCase: "uppercase" }).setValue(["Dana", "Lee"]).getValue()).toEqual(["DANA", "LEE"]);
     });
 
+    it("holds the same answer as another with the same value, a list item by item", () => {
+        const dana = new StringFieldModel(spec).setValue("Dana");
+
+        expect(dana.hasSameValue(new StringFieldModel(spec).setValue("Dana").setDisabled("form", true))).toBe(true);
+        expect(dana.hasSameValue(new StringFieldModel(spec).setValue("Lee"))).toBe(false);
+        expect(new StringFieldModel(spec).setValue(["Dana", "Lee"]).hasSameValue(new StringFieldModel(spec).setValue(["Dana", "Lee"]))).toBe(true);
+    });
+
+    it("holds a different list when an item, the order or the length differs", () => {
+        const list = new StringFieldModel(spec).setValue(["Dana", "Lee"]);
+
+        expect(list.hasSameValue(new StringFieldModel(spec).setValue(["Dana", "Kim"]))).toBe(false);
+        expect(list.hasSameValue(new StringFieldModel(spec).setValue(["Lee", "Dana"]))).toBe(false);
+        expect(list.hasSameValue(new StringFieldModel(spec).setValue(["Dana"]))).toBe(false);
+        expect(list.hasSameValue(new StringFieldModel(spec).setValue("Dana"))).toBe(false);
+    });
+
     /** A copy is made on every change, so the setting has to travel with it. */
     it("stays in capitals through later changes", () => {
         const field = new StringFieldModel({ ...spec, textCase: "uppercase" }).setDisabled("form", true).setValue("Dana");
@@ -70,6 +87,12 @@ describe("NumberFieldModel", () => {
         expect(new NumberFieldModel(spec).setValue(0).describeValue()).toBe("0");
         expect(new NumberFieldModel(spec).setValue([1, 2]).describeValue()).toBe("1, 2");
         expect(new NumberFieldModel(spec).describeValue()).toBeUndefined();
+    });
+
+    /** A blank and a real zero are different answers. */
+    it("holds a different answer for a zero than for a blank", () => {
+        expect(new NumberFieldModel(spec).setValue(0).hasSameValue(new NumberFieldModel(spec).setValue(0))).toBe(true);
+        expect(new NumberFieldModel(spec).setValue(0).hasSameValue(new NumberFieldModel(spec))).toBe(false);
     });
 });
 
@@ -114,6 +137,14 @@ describe("OptionFieldModel", () => {
         expect(new OptionFieldModel(spec).setValue({ value: "A", description: "" }).describeValue()).toBe("A");
         expect(new OptionFieldModel(spec).describeValue()).toBeUndefined();
     });
+
+    it("holds the same answer as another with both halves the same, whichever order they came in", () => {
+        const alpha = new OptionFieldModel(spec).setValue({ value: "A", description: "Alpha" });
+
+        expect(alpha.hasSameValue(new OptionFieldModel(spec).setValue({ description: "Alpha", value: "A" }))).toBe(true);
+        expect(alpha.hasSameValue(new OptionFieldModel(spec).setValue({ value: "A", description: "" }))).toBe(false);
+        expect(alpha.hasSameValue(new OptionFieldModel(spec).setValue({ value: "B", description: "Alpha" }))).toBe(false);
+    });
 });
 
 describe("ExternalFieldModel", () => {
@@ -137,6 +168,21 @@ describe("ExternalFieldModel", () => {
     it("reads as Drawing once it holds a picture, and as nothing before", () => {
         expect(new ExternalFieldModel(spec).setValue(drawing).describeValue()).toBe("Drawing");
         expect(new ExternalFieldModel(spec).describeValue()).toBeUndefined();
+    });
+
+    it("holds the same drawing as another with the same picture, document and vendor", () => {
+        const field = new ExternalFieldModel(spec).setValue(drawing);
+
+        expect(field.hasSameValue(new ExternalFieldModel(spec).setValue({ ...drawing }))).toBe(true);
+        expect(field.hasSameValue(new ExternalFieldModel(spec).setValue({ ...drawing, image: "data:image/png;base64," }))).toBe(false);
+        expect(field.hasSameValue(new ExternalFieldModel(spec).setValue({ ...drawing, source: "<other/>" }))).toBe(false);
+        expect(field.hasSameValue(new ExternalFieldModel(spec).setValue({ ...drawing, vendor: "crash-designer" }))).toBe(false);
+    });
+
+    it("holds the same answer as another empty one, and a different one from a drawing", () => {
+        expect(new ExternalFieldModel(spec).hasSameValue(new ExternalFieldModel(spec))).toBe(true);
+        expect(new ExternalFieldModel(spec).hasSameValue(new ExternalFieldModel(spec).setValue(drawing))).toBe(false);
+        expect(new ExternalFieldModel(spec).setValue(drawing).hasSameValue(new ExternalFieldModel(spec))).toBe(false);
     });
 });
 

@@ -29,6 +29,10 @@ export function fakeForm(data: object = {}, options: IFakeFormOptions = {}): For
         getIsDirty: () => isDirty,
         getRuleCollection: () => new RuleCollection([]),
         getPagesFor: () => [fake(PageModel)],
+        // a fake holds no behaviors, so running them leaves it as it is
+        applyBehaviors(this: FormModel<any>) {
+            return this;
+        },
         // a fake holds no hints, so hinting leaves it as it is
         hintFields(this: FormModel<any>) {
             return this;

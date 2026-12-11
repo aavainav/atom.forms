@@ -68,7 +68,9 @@ in one is a change in all three in the same places.
 
 1. **Schema** (`src/models/<form>-form-schema.ts`) — one class extending `Schema`. Declares the whole
    Form → Page → Section → Field definition tree via `DefinitionFactory` and `defineFields`. Constructed once in
-   `module.ts`; self-registers with `FormModel`.
+   `module.ts`; self-registers with `FormModel`. Beside the tree it holds `ruleCollection` (from `<form>-rules.ts`) and,
+   for a form with boxes that follow another answer, `behaviorCollection` (from `<form>-behaviors.ts`; see core's
+   *Behaviors*), both added by the form in `initialize()`.
 2. **Models** (`src/models/<page>/…`) — a `PageModel` per page and a `SectionModel` per section, each pulling its
    definitions off the schema and exposing typed `getX()` accessors. Immutable.
 3. **Components** (`src/components/<page>/…`) — one `.tsx` per section model, mirroring the models tree file for

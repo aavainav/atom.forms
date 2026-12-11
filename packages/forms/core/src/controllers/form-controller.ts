@@ -533,8 +533,8 @@ export class FormController<TForm extends FormModel<any> = FormModel<any>> exten
 
     public update({ reason, update }: IFormUpdateOptions<TForm>): void {
         const current = this.form;
-        // numbered, hinted and locked after every change: an answer can move the numbers after it and a condition's hints, and a page added or removed which pages are additional
-        const form = this.markLockedPages(update(current).numberPages().hintFields());
+        // behaviors, numbers, hints and locks after every change: an answer can close or clear the boxes watching it, move the numbers after it and a condition's hints, and a page added or removed which pages are additional
+        const form = this.markLockedPages(update(current).applyBehaviors(current).numberPages().hintFields());
 
         // the models are immutable, so an update that changed nothing returns the same instance and need not be published
         if (form === current) {

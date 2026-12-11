@@ -1,4 +1,4 @@
-import { FieldModel, IField, IOptionValue } from "./field";
+import { FieldModel, IField, IFieldModel, IOptionValue } from "./field";
 
 const defaultValue: IOptionValue = { value: "", description: "" };
 
@@ -20,6 +20,11 @@ export class OptionFieldModel extends FieldModel<IOptionValue> implements IOptio
     /** An option field always holds a value/description pair, so emptiness is decided when both value and description are empty. */
     public getIsEmpty(): boolean {
         return !this.value?.value && !this.value?.description;
+    }
+
+    /** Two options are the same answer when both halves are, whichever order their keys came in. */
+    public hasSameValue(other: IFieldModel<IOptionValue>): boolean {
+        return this.value.value === other.getValue().value && this.value.description === other.getValue().description;
     }
 
     public setDefaultValue(): this {

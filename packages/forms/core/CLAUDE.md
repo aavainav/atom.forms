@@ -50,6 +50,7 @@ FormModel      ── PageCollection ── PageModel ── SectionModel ──
 | [src/models/field.ts](src/models/field.ts) + [boolean-](src/models/boolean-field.ts)/[number-](src/models/number-field.ts)/[string-](src/models/string-field.ts)/[option-field.ts](src/models/option-field.ts)/[external-field.ts](src/models/external-field.ts) | `FieldModel` and its five concrete types. `IExternalContent` sits beside `IOptionValue` in `field.ts`. |
 | [src/models/citation-form.ts](src/models/citation-form.ts) · [crash-form.ts](src/models/crash-form.ts) | Abstract `FormModel` subclasses for the two form families. Every `set*` on both returns `this` — a form stamping a value on itself must thread the change back through the page collection, or the immutable setter's result is discarded. `CitationForm.initialize()` chains `setDateOfViolation().setTicketNumber()`; `CrashForm` leaves the chaining to the concrete form. Each also carries its family's `workflow` (`citationWorkflow`, `crashWorkflow`), which a concrete form overrides with `with`. |
 | [src/models/import/](src/models/import/) | Drag-and-drop import: `Dropzone`, `PersonDropzone`, `VehicleDropzone`, `ViolationDropzone`, `IDraggableItem`, and the zod-validated `IImportablePerson`/`IImportableVehicle`/`IImportableViolation`. A form registers a `ViolationDropzone` with only the fields it actually prints; a dropzone ignores a key it holds no field for. A `PersonDropzone`'s state takes a code box as well as a text box: a code box takes what was dropped as the code (`{ value: "SC", description: "" }`), and the form looks it up before applying the drop. |
+| [src/behaviors/](src/behaviors/) | `FieldBehavior`, `CloseFieldBehavior`, `ClearFieldBehavior` and `BehaviorCollection`: what a box does as other answers change. See *Behaviors*. |
 | [src/validation/](src/validation/) | Rules, conditions, contexts, collections, and the rule registry (`RuleRegistry`, `@RegisterRule`). See below. |
 | [src/controllers/](src/controllers/) | The `Controller` base class, `@RegisterController` and its registry, `ControllerManager`, and the seven controllers, `RulesController` and `MigrationController` among them. See below. |
 | [src/hooks/use-form.ts](src/hooks/use-form.ts) · [use-print-state.ts](src/hooks/use-print-state.ts) · [use-active-page-id.ts](src/hooks/use-active-page-id.ts) | `useEventValue(event, read)` ([use-event-value.ts](src/hooks/use-event-value.ts)), the one `useSyncExternalStore` wrapper every subscribing hook goes through: it re-renders with `read()` whenever an `IEvent<void>` fires, and `read` must return a stored value. `ControllerManagerContext`, `useControllerManager()` and `useController(token)` ([use-controller-manager.ts](src/hooks/use-controller-manager.ts)): the report's manager, provided where it is made, so no component takes it as a prop; `useController` looks a controller up once, as shrub's `useService` does a service, and does not re-render on change. `useControllerState(token, select, isEqual?)` ([use-controller-state.ts](src/hooks/use-controller-state.ts)) reads one controller, re-rendering when it -- or a controller it declares `dependencies` on -- changes and `select` gives a different answer; `isEqual` lets a selector that builds something (a filtered list) keep its last answer. It is `useControllers(tokens, select, isEqual?)` ([use-controllers.ts](src/hooks/use-controllers.ts)) for one token: that one watches the controllers named (and their dependents) and selects over the manager, for a reader whose controllers are declared elsewhere, as the report viewer's options bar takes them from its options. `useEventValue` takes an optional `accept(args)`, which both use to hear only their own keys. `useForm(controller)`, `useFormController(manager, form)` (which also holds the manager while mounted), `usePrintState(controller)`, and `useActivePageId(controller)`. `useSection<TSection>(binding)` and `useSectionCollection<TSection>(binding)` ([use-section.ts](src/hooks/use-section.ts)) subscribe a component to its own section or collection: an edit replaces only the section it touched, so another section's instance stays the same and it does not re-render; once its page is removed the hook answers the last one shown rather than throwing. |
@@ -90,7 +91,7 @@ own source through `setDisabled(reason, isDisabled)`, the one setter, so a sourc
 
 | Reason | Set by |
 | --- | --- |
-| `"answer"` | another answer on the form (SC 432's searches, until a search is ticked) |
+| `"answer"` | another answer on the form, through a form's behaviors (a model until its make, a Specify box until its Other; see *Behaviors*) |
 | `"form"` | the form itself: its stamps, a picked or dropped charge, and every `numberedBy` field, locked as `createNew` builds it |
 | `"host"` | the host's `readOnlyFields`, through `FormMapper.write` |
 | `"mode"` | `setMode`, closing every field while the form is not editable |
@@ -99,8 +100,39 @@ own source through `setDisabled(reason, isDisabled)`, the one setter, so a sourc
 
 `getIsEnabled()` is true only with no reason. `getIsLocked()` is true for `"form"`, `"host"` and `"workflow"`: the box is
 locked in itself, where another answer, its page or the mode only close it. The review package asks it to know which
-boxes take no comment. Components only read the model, so a box closed for good is closed in the model, never with a
-component's `disabled`; that prop is left for a box closed by another answer, until those move into the model too.
+boxes take no comment. Components only read the model: every box is closed in the model, and the field wrappers take no
+`disabled` of their own.
+
+## Behaviors
+
+What a box does as other answers change -- closing until one is given, emptying when one changes -- is declared beside
+the rules, not written in a component or a section setter. A form package keeps it in `<form>-behaviors.ts`, whose
+`createBehaviorCollection(schema)` answers a `BehaviorCollection` ([src/behaviors/](src/behaviors/)); the schema holds it
+as `behaviorCollection` beside `ruleCollection`, and the form adds it in `initialize()` with
+`addBehaviorCollection(...)`, before its rules. A form that adds none has none.
+
+- **`CloseFieldBehavior(field, opensWhen, { clearsWhenClosed? })`** closes the box for `"answer"` while its condition
+  fails, read on the box's own page and row. With `clearsWhenClosed` it also empties the box as it closes (SC 432's
+  consent pairs), never on arrival.
+- **`ClearFieldBehavior(field, watched)`** empties the box when the watched field changes (a model when its make does),
+  never on arrival, and not when the same edit answered the box too, as a drop writes a make and its model together.
+- Both build on **conditions**, which say what they read (`ICondition.getFields()`), so a behavior's watched fields
+  come from its condition. A new kind is a `FieldBehavior` subclass: `apply(field, context)` answers the box (the same
+  instance to leave it alone), and `getWatchedFields()` what it follows. `IFieldBehaviorContext` holds `next` and
+  `previous` (the box's page and row on the form now and before the edit, undefined on arrival) and `isAnswered`.
+
+**The pass.** `addBehaviorCollection` plans once: it orders the boxes so each comes after every field it watches (a
+cycle, a box watching itself, a row watched from outside its own collection, or a repeating page's field watched from
+another page throws, naming them) and runs every behavior over the form as it stands. `applyBehaviors(previous?)` then
+runs each box's behaviors whose watched fields changed since `previous` -- every one, with no `previous` -- on every page
+and row the box is on, each reading the form as the behaviors before it left it, so a cascade (make → model → trim)
+settles in one publish. It replaces only the box's own page and section, and comes back as itself when nothing moved.
+It is called after `populate` (a loaded record arrives, so it keeps its answers and only closes) and in every
+`FormController.update`, always before `numberPages` and the hints. A page added arrives the same way. "Changed" is
+`FieldModel.hasSameValue`, which an option field answers by both halves.
+
+Mutual exclusion -- ticking one of a set unticks the others -- stays in a section's setter (`selectConsentGiven`), since
+it is one edit choosing among several boxes rather than a box following an answer.
 
 Every field also carries `issueSeverity` and a uuid `id` used as the DOM id. `FormModel.validate`
 marks each field with the worst issue on it (an error outranks a warning) or with none. The raw controls take it as
@@ -532,7 +564,9 @@ numbers or the host deals (`numberedBy`) and any named -- so an empty row stays 
 Conditions: `FieldValueCondition` (`equals`/`notEquals`/`isEmpty`/`isNotEmpty`/`in`/`notIn`; unwraps `IOptionValue` before
 comparing), `CompositeCondition` (`all`/`any`) and `LinkedPageCondition`, which reads any condition on the page linked to the rule's own (see *Page links*). `in` and `notIn` take a list of plain codes, and a blank field holds
 none of them, so it satisfies `notIn` as it does `notEquals`. The constructor is overloaded by operator, so the compiler
-asks for a value with `equals`/`notEquals`, a list with `in`/`notIn`, and nothing with `isEmpty`/`isNotEmpty`.
+asks for a value with `equals`/`notEquals`, a list with `in`/`notIn`, and nothing with `isEmpty`/`isNotEmpty`. Every
+condition answers `getFields()`, the fields it reads (a composite its children's, `SectionFilledCondition` the ones it
+counts), which is how a behavior built on one knows what it watches; a new condition implements it.
 
 `RulesController.validate()` evaluates each rule **once per page instance** of `rule.getPageDefinition()`, building
 a `RuleContext(form, page)` — except a rule that answers `isShared()`, which is evaluated against the first page
@@ -647,10 +681,9 @@ f-page--crash"`), and a component that renders as its own thing elsewhere is its
   own. Every control declares its own size type, but the theme draws them all from one `$font-sizes` map in
   `_variables.scss`. A label larger than 6 overlaps the value unless `inputPadding` gives it room on top.
   `FCheckboxField` also takes `labelPlacement` (`start`, `end` -- the default -- `top` or `bottom`), for a label
-  printed before or above its box. Both take
-  `disabled`, which closes the box on top of the field's own enabled state -- for a box closed by another answer only,
-  since anything closed for good is closed in the model (see *Why a field is closed*); `FSelectField` takes
-  `placeholder`, `showPlaceholderWhenDisabled` and `searchable` (true by default). Every form package used to hand-roll this pairing, or keep a near-duplicate `TextBox`/`NumberBox`/
+  printed before or above its box. None takes `disabled`: each is closed exactly when its field is (see *Why a field is
+  closed*). `FSelectField` takes `placeholder` and `searchable` (true by default), and keeps its placeholder showing
+  while closed only for `"answer"`, since a box waiting on another answer still says what it wants. Every form package used to hand-roll this pairing, or keep a near-duplicate `TextBox`/`NumberBox`/
   `SelectBox` trio in its own `fields.tsx` -- these three are that pairing, generalized. A form-specific name or
   default (TR-310's `CodeBox`, pinned to a 44px width and `valueOnly` format; ok-traffic's `YesNoBox`, pinned to its
   Y/N list) stays local as a thin wrapper over `FSelectField` rather than moving here.
@@ -841,7 +874,7 @@ a small icon centred along the box's bottom edge, out of the value's way however
 hidden while `disabled`, since a locked field inviting a click or a keystroke it can't act on is confusing whether
 that lock came from the whole form being viewable or from print. `showPlaceholderWhenDisabled` opts a select back in
 for the one legitimate case where `disabled` means something else: a select disabled because another field's value
-is missing, not because the form is read-only. A date `FFieldInput` with nothing typed into it renders as plain text
+is missing, not because the form is read-only; `FSelectField` sets it itself, for a box closed only for `"answer"`. A date `FFieldInput` with nothing typed into it renders as plain text
 rather than `type="date"` while disabled, since an empty native date input shows its own "mm/dd/yyyy" regardless of
 `placeholder` -- that hint is the browser's own control chrome, not styleable text, so it can't be hidden any other
 way; a date carrying a value keeps rendering as `type="date"` so it still shows through the browser's own display.
@@ -887,8 +920,10 @@ the registry throws when a different class claims a name already taken. Give it 
 differ at night is a token set in both blocks of `theme/_theme.scss` and read with `var(--f-...)`, never a
 `[data-bs-theme]` rule in the component's own file.
 
-**Clear a dependent select when its parent changes**: use `setOptionWithDependents(binding, parentField,
-[dependentFields])` — it moves both in a single update.
+**Close and clear a dependent select until its parent is answered**: add a `CloseFieldBehavior` (opens when the parent
+`isNotEmpty`) and a `ClearFieldBehavior` (the parent) to the form's `createBehaviorCollection`, and write the parent
+with a plain `binding.setValue`. `setOptionWithDependents(binding, parentField, [dependentFields])` is the older way,
+still used by the GA and OK forms while they are on hold.
 
 **Add a test**: `test/<mirror of the source path>.test.ts`, importing the source by deep relative path. Reach for
 [test/fixtures/citation-form.ts](test/fixtures/citation-form.ts) only when the assertion genuinely needs a built

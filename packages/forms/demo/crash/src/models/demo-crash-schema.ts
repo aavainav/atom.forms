@@ -2,6 +2,7 @@ import {
     defineFields,
     IPageLink,
     ISchema,
+    BehaviorCollection,
     DefinitionFactory,
     ExternalFieldModel,
     FieldDefinition,
@@ -18,6 +19,7 @@ import {
 } from "@forms/core";
 
 import { DemoCrashFormModel } from "./demo-crash-form";
+import { createBehaviorCollection } from "./demo-crash-behaviors";
 import { createRuleCollection } from "./demo-crash-rules";
 
 import { CollisionPageModel } from "./collision-page/collision-page";
@@ -136,6 +138,8 @@ export interface IDemoCrashFormSchema extends ISchema {
     /** A person page points at its unit: every person has one, and the two are added and removed together. */
     readonly personUnitLink: IPageLink;
 
+    /** What the boxes do as other answers change. */
+    readonly behaviorCollection: BehaviorCollection;
     readonly ruleCollection: RuleCollection;
 }
 
@@ -248,4 +252,5 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
 
     // declared last so that every field group above is initialized before the rules referencing them are built.
     readonly ruleCollection: RuleCollection = createRuleCollection(this);
+    readonly behaviorCollection: BehaviorCollection = createBehaviorCollection(this);
 }

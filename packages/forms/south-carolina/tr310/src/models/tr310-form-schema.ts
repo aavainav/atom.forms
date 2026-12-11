@@ -2,6 +2,7 @@ import {
     defineFields,
     IPageLink,
     ISchema,
+    BehaviorCollection,
     BooleanFieldModel,
     DefinitionFactory,
     ExternalFieldModel,
@@ -19,6 +20,7 @@ import {
 } from "@forms/core";
 
 import { TR310FormModel } from "./tr310-form";
+import { createBehaviorCollection } from "./tr310-behaviors";
 import { createRuleCollection } from "./tr310-rules";
 
 import { BarrierSectionModel } from "./collision-page/barrier-section";
@@ -494,6 +496,8 @@ export interface ITR310FormSchema extends ISchema {
     /** A person page points at its unit: every person has one, and the two are added and removed together. */
     readonly personUnitLink: IPageLink;
 
+    /** What the boxes do as other answers change. */
+    readonly behaviorCollection: BehaviorCollection;
     readonly ruleCollection: RuleCollection;
 }
 
@@ -943,4 +947,5 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
 
     // declared last so that every field group above is initialized before the rules referencing them are built.
     readonly ruleCollection: RuleCollection = createRuleCollection(this);
+    readonly behaviorCollection: BehaviorCollection = createBehaviorCollection(this);
 }

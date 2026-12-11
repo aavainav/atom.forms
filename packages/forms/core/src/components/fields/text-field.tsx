@@ -18,8 +18,6 @@ interface IFTextFieldProps {
     readonly border?: FControlBorderVisibility;
     /** Which edges of the border are drawn; defaults to the whole border. */
     readonly borderEdges?: FControlBorderEdges;
-    /** Closes the box on top of whatever the field itself says, for a box another answer on the form has made moot. */
-    readonly disabled?: boolean;
     /** The size of the value's font, largest (1) to smallest (6); defaults to the input's own size. */
     readonly fontSize?: FInputFontSize;
     /** Exact height in pixels. */
@@ -57,15 +55,15 @@ interface IFTextFieldProps {
 }
 
 /** A write-in text box bound directly to a field model -- its label, enabled state, error state and value are all read straight off it. */
-export default function FTextField({ field, background, border, borderEdges, disabled, fontSize, height, inputMargin, inputPadding, label, labelFontSize, labelFontWeight, labelLayout, labelTextColor, margin, mask, maxlength, showLabel = true, textAlignment, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
+export default function FTextField({ field, background, border, borderEdges, fontSize, height, inputMargin, inputPadding, label, labelFontSize, labelFontWeight, labelLayout, labelTextColor, margin, mask, maxlength, showLabel = true, textAlignment, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
     const formatter = useMemo(() => mask && createMaskFormatter(mask), [mask]);
 
     return (
-        <FFieldControl background={background} border={border} width={width} height={height} margin={margin} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelLayout={labelLayout} labelTextColor={labelTextColor} borderEdges={borderEdges}>
+        <FFieldControl background={background} border={border} width={width} height={height} margin={margin} hints={!field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelLayout={labelLayout} labelTextColor={labelTextColor} borderEdges={borderEdges}>
             <FFieldInput
                 id={field.id}
                 type={type}
-                disabled={disabled || !field.getIsEnabled()}
+                disabled={!field.getIsEnabled()}
                 fontSize={fontSize}
                 issueSeverity={field.getIssueSeverity()}
                 margin={inputMargin}

@@ -1,5 +1,5 @@
 import { IOptionValue, FieldModel, TValueType } from "../../models/field";
-import { FieldDefinition } from "../../models/field-definition";
+import { AnyFieldDefinition, FieldDefinition } from "../../models/field-definition";
 import { IRuleContext } from "../rule-context";
 import { Condition, ICondition } from "../condition";
 
@@ -47,6 +47,10 @@ export class FieldValueCondition extends Condition implements IFieldValueConditi
         this.fieldDefinition = fieldDefinition;
         this.operator = operator;
         this.value = value;
+    }
+
+    public getFields(): ReadonlyArray<AnyFieldDefinition> {
+        return [this.fieldDefinition];
     }
 
     public isSatisfied(context: IRuleContext): boolean {

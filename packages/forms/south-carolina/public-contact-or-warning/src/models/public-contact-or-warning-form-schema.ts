@@ -1,6 +1,7 @@
 import {
     defineFields,
     ISchema,
+    BehaviorCollection,
     BooleanFieldModel,
     DefinitionFactory,
     FieldDefinition,
@@ -14,6 +15,7 @@ import {
     SectionDefinition,
     StringFieldModel
 } from "@forms/core";
+import { createBehaviorCollection } from "./public-contact-or-warning-behaviors";
 import { createRuleCollection } from "./public-contact-or-warning-rules";
 import { PublicContactOrWarningFormModel } from "./public-contact-or-warning-form";
 import { RecordPageModel } from "./record-page/record-page";
@@ -139,6 +141,8 @@ export interface IPublicContactOrWarningFormSchema extends ISchema {
         readonly searchesBasisOtherSpecify: FieldDefinition<StringFieldModel>;
     };
 
+    /** What the boxes do as other answers change. */
+    readonly behaviorCollection: BehaviorCollection;
     readonly ruleCollection: RuleCollection;
 }
 
@@ -263,4 +267,5 @@ export class PublicContactOrWarningFormSchema extends Schema implements IPublicC
 
     // declared last so that every field group above is initialized before the rules referencing them are built.
     readonly ruleCollection: RuleCollection = createRuleCollection(this);
+    readonly behaviorCollection: BehaviorCollection = createBehaviorCollection(this);
 }

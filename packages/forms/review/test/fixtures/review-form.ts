@@ -94,6 +94,10 @@ export function review(options: IReviewOptions = {}) {
         getFieldPlacements: () => new Map(formPlacements),
         getPages: () => [page],
         getPagesFor: () => Array.from({ length: pageCount }, (_, index) => fake(PageModel, { id: `page-${index + 1}` })),
+        // a fake holds no behaviors, so running them leaves it as it is
+        applyBehaviors(this: FormModel<any>) {
+            return this;
+        },
         // a fake holds no hints, so hinting leaves it as it is
         hintFields(this: FormModel<any>) {
             return this;

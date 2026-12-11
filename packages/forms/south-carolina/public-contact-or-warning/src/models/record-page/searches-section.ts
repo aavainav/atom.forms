@@ -65,25 +65,4 @@ export class SearchesSectionModel extends SectionModel implements ISearchesSecti
             this as this
         );
     }
-
-    public setConsentSearchRequested(checked: boolean): this {
-        return this.setGate(this.consentSearchRequested, this.consentRequestedFields, checked);
-    }
-
-    public setConsentGiven(checked: boolean): this {
-        return this.setGate(this.consentGiven, this.consentGivenFields, checked);
-    }
-
-    /** Sets a checkbox and disables+clears the dependents that only mean something while it is checked. */
-    private setGate(gate: FieldDefinition<BooleanFieldModel>, dependents: ReadonlyArray<FieldDefinition<BooleanFieldModel>>, checked: boolean): this {
-        const updated = this.set(gate, this.get<BooleanFieldModel>(gate).setValue(checked));
-
-        return dependents.reduce(
-            (section, fieldDefinition) => section.set(fieldDefinition,
-                checked
-                    ? section.get<BooleanFieldModel>(fieldDefinition).setDisabled("answer", false)
-                    : section.get<BooleanFieldModel>(fieldDefinition).setValue(false).setDisabled("answer", true)),
-            updated as this
-        );
-    }
 }

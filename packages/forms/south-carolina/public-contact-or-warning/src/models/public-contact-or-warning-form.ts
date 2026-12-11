@@ -62,7 +62,7 @@ export class PublicContactOrWarningFormModel extends WarningForm<IPublicContactO
 
     public async initialize(): Promise<this> {
         const form = await super.initialize();
-        return form.addRuleCollection(this.schema.ruleCollection);
+        return form.addBehaviorCollection(this.schema.behaviorCollection).addRuleCollection(this.schema.ruleCollection);
     }
 
     /** Retrieves the collection of record pages for the form. */

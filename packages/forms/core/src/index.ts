@@ -147,6 +147,11 @@ export type { ISectionCollectionDefinition, ISectionCollectionDefinitionOptions 
 export type { IPageDefinition } from "./models/page-definition";
 export type { IFormDefinition, FormDefinitionConstructor } from "./models/form-definition";
 
+export type { IBehaviorCollection } from "./behaviors/behavior-collection";
+export type { IClearFieldBehavior } from "./behaviors/clear-field-behavior";
+export type { ICloseFieldBehavior, ICloseFieldBehaviorOptions } from "./behaviors/close-field-behavior";
+export type { IFieldBehavior, IFieldBehaviorContext } from "./behaviors/field-behavior";
+
 export type { ICondition, Condition } from "./validation/condition";
 export type { IFieldRule, FieldRule } from "./validation/field-rule";
 export type { IRule, IRuleHint } from "./validation/rule";
@@ -306,6 +311,10 @@ export { defineFields, DefinitionFactory } from "./models/definition-factory";
 
 export { LogicalOperator } from "./validation/logical-operator";
 export { Rule } from "./validation/rule";
+export { BehaviorCollection } from "./behaviors/behavior-collection";
+export { ClearFieldBehavior } from "./behaviors/clear-field-behavior";
+export { CloseFieldBehavior } from "./behaviors/close-field-behavior";
+export { FieldBehavior } from "./behaviors/field-behavior";
 export { RuleCollection } from "./validation/rule-collection";
 export { RuleContext } from "./validation/rule-context";
 export { RuleIssueSeverity } from "./validation/rule-issue";

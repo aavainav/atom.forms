@@ -14,6 +14,7 @@ It is deliberately small, but it carries every feature a warning family has once
 | A "check at least one" group, and an Other that owes its text | `reason-section`; `RequiredSelectionRule` reported against Speeding, the Specify box opened by Other |
 | Person and vehicle drop zones | `models/warning-page/dropzones/`, applied by `DemoWarningService` after it resolves the state, make and model |
 | National and own value lists, a dependent make/model pair | `value-lists.ts` (sex), `ValueListId` for states, makes and models |
+| Boxes that follow another answer (core's *Behaviors*) | `models/demo-warning-behaviors.ts`: the model closed until a make is picked and emptied by a new one, and Specify closed until Other is ticked |
 | A print copy | `module.ts` (`person`) |
 | Started from a crash's person (`IReportPrefill`) | `DemoWarningFormModel.applyPrefill`: the person, vehicle and the stop's date, time and place, through `populate`; codes looked up by name then code and left blank when not held; a date or time it can't read is left blank and open; the reason and officer are left to the officer; the source links back. The sandbox offers it as the demo crash's second child form |
 

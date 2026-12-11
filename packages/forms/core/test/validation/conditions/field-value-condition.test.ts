@@ -18,6 +18,10 @@ function option(value: string, description: string): OptionFieldModel {
 }
 
 describe("FieldValueCondition", () => {
+    it("reads its one field", () => {
+        expect(new FieldValueCondition(violatorFields.firstName, ComparisonOperator.isEmpty).getFields()).toEqual([violatorFields.firstName]);
+    });
+
     describe("equals", () => {
         const condition = new FieldValueCondition(violatorFields.firstName, ComparisonOperator.equals, "Dana");
 

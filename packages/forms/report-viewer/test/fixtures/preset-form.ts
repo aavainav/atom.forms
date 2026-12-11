@@ -36,6 +36,8 @@ export function presetForm(answers: Record<string, unknown> = {}, readOnlyFields
         copyAssignedNumbers() { return this; },
         getIsDirty: () => false,
         getUnassignedNumbers: () => [],
+        // a fake holds no behaviors, so running them leaves it as it is
+        applyBehaviors() { return this; },
         // a fake holds no hints, so hinting leaves it as it is
         hintFields() { return this; },
         mapper: { extract: (source: { answers: Record<string, unknown> }) => ({ ...source.answers }) },

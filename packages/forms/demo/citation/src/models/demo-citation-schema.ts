@@ -1,6 +1,7 @@
 import {
     defineFields,
     ISchema,
+    BehaviorCollection,
     DefinitionFactory,
     FieldDefinition,
     FormDefinition,
@@ -14,6 +15,7 @@ import {
 } from "@forms/core";
 
 import { DemoCitationFormModel } from "./demo-citation-form";
+import { createBehaviorCollection } from "./demo-citation-behaviors";
 import { createRuleCollection } from "./demo-citation-rules";
 
 import { ChargeSectionModel } from "./citation-page/charge-section";
@@ -74,6 +76,8 @@ export interface IDemoCitationFormSchema extends ISchema {
         readonly courtTime: FieldDefinition<StringFieldModel>;
     };
 
+    /** What the boxes do as other answers change. */
+    readonly behaviorCollection: BehaviorCollection;
     readonly ruleCollection: RuleCollection;
 }
 
@@ -133,4 +137,5 @@ export class DemoCitationFormSchema extends Schema implements IDemoCitationFormS
 
     // declared last so that every field group above is initialized before the rules referencing them are built.
     readonly ruleCollection: RuleCollection = createRuleCollection(this);
+    readonly behaviorCollection: BehaviorCollection = createBehaviorCollection(this);
 }

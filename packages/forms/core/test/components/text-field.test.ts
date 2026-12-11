@@ -55,8 +55,8 @@ describe("FTextField", () => {
         expect(render({ background: "white" })).toContain("f-field-control--white");
     });
 
-    it("closes the box when told to, on top of whatever the field itself says", () => {
-        expect(render({ disabled: true })).toContain("disabled=\"\"");
+    it("closes the box when its field is closed, whatever the reason", () => {
+        expect(render({ field: field.setDisabled("answer", true) })).toContain("disabled=\"\"");
         expect(render()).not.toContain("disabled=\"\"");
     });
 
@@ -163,11 +163,8 @@ describe("FTextField", () => {
         expect(render({ field: field.setHints(["Required"]) })).toContain('<li class="f-field-control__hint">Required</li>');
     });
 
-    it("says no hints while the box is closed, by its field or by the caller", () => {
-        const hinted = field.setHints(["Required"]);
-
-        expect(render({ field: hinted.setDisabled("form", true) })).not.toContain("f-field-control__hint");
-        expect(render({ disabled: true, field: hinted })).not.toContain("f-field-control__hint");
+    it("says no hints while its field is closed", () => {
+        expect(render({ field: field.setHints(["Required"]).setDisabled("form", true) })).not.toContain("f-field-control__hint");
     });
 
     it("puts its margin around the box, outside its border", () => {

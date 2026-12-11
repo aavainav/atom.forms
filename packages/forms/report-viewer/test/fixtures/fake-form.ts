@@ -22,6 +22,10 @@ const shared = {
 export function fakeForm(members: Partial<FormModel<any>> = {}): FormModel<any> {
     return fake(FormModel<any>, {
         ...shared,
+        // a fake holds no behaviors, so running them leaves it as it is
+        applyBehaviors(this: FormModel<any>) {
+            return this;
+        },
         // a fake holds no hints, so hinting leaves it as it is
         hintFields(this: FormModel<any>) {
             return this;
@@ -34,6 +38,9 @@ export function fakeForm(members: Partial<FormModel<any>> = {}): FormModel<any> 
 export function fakeCrashForm(members: Partial<CrashForm<any>> = {}): CrashForm<any> {
     return fake(CrashForm<any>, {
         ...shared,
+        applyBehaviors(this: CrashForm<any>) {
+            return this;
+        },
         hintFields(this: CrashForm<any>) {
             return this;
         },

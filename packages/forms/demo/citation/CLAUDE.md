@@ -13,7 +13,7 @@ It is deliberately small, but it carries every feature a citation family has onc
 | A citation number for each charge, dealt by the host and closed | `chargeCitationNumber` (`numberedBy: "host"`) in the charge section, drawn at the top of the page by `CitationHeader`; the sandbox data manager's `assignNumber` deals one for a new citation and for each charge added, and `releaseNumber` hears of a removed one |
 | Person, vehicle and violation drop zones | `models/citation-page/dropzones/`, applied by `DemoCitationService` |
 | A violation list through `@forms/violations` | `violations.ts` (inline), `applyViolations` adds a page per violation and locks its charge |
-| National and own value lists, a dependent make/model pair | `value-lists.ts` (sex), `ValueListId` for states, makes and models |
+| National and own value lists, a dependent make/model pair | `value-lists.ts` (sex), `ValueListId` for states, makes and models; the model closed until a make is picked and emptied by a new one, in `models/demo-citation-behaviors.ts` (core's *Behaviors*) |
 | Rules of every common kind, incl. per page and across a shared and a per-page field | `models/demo-citation-rules.ts` |
 | Two print copies | `module.ts` (`violator`, `court`) |
 | `citationWorkflow` | `DemoCitationFormModel.workflow` |

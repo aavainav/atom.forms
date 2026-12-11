@@ -39,6 +39,11 @@ describe("SectionFilledCondition", () => {
         expect(filled.isSatisfied(rowContext(form, 0))).toBe(false);
     });
 
+    it("reads the row's fields, apart from those numbered and those named", () => {
+        expect(filled.getFields()).toEqual([rowFields.name, rowFields.number, rowFields.seat, rowFields.belted]);
+        expect(new SectionFilledCondition(rowsDefinition, [rowFields.number]).getFields()).toEqual([rowFields.name, rowFields.seat, rowFields.belted]);
+    });
+
     it("counts an option box left at its blank pair as empty, and one chosen as an answer", async () => {
         const blank = setRowValue(await createRowsForm(), 0, rowFields.seat, { value: "", description: "" });
         const chosen = setRowValue(await createRowsForm(), 0, rowFields.seat, { value: "22", description: "SECOND ROW, MIDDLE" });

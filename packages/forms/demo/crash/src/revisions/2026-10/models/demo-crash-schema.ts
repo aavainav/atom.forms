@@ -1,6 +1,7 @@
 import {
     defineFields,
     IPageLink,
+    BehaviorCollection,
     DefinitionFactory,
     ExternalFieldModel,
     FieldDefinition,
@@ -17,6 +18,7 @@ import {
 } from "@forms/core";
 
 import { DemoCrashFormModel } from "./demo-crash-form";
+import { createBehaviorCollection } from "../../../models/demo-crash-behaviors";
 import { createRuleCollection } from "../../../models/demo-crash-rules";
 import { IDemoCrashFormSchema as IBaseFormSchema } from "../../../models/demo-crash-schema";
 
@@ -158,4 +160,5 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
 
     // declared last so that every field group above is initialized before the rules referencing them are built.
     readonly ruleCollection: RuleCollection = createRuleCollection(this);
+    readonly behaviorCollection: BehaviorCollection = createBehaviorCollection(this);
 }

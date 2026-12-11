@@ -43,7 +43,6 @@ export const ReasonSection = memo(function ReasonSection({ binding }: IReasonSec
                             <FTextField
                                 field={section.getOtherSpecify()}
                                 borderEdges={["bottom"]}
-                                disabled={other.getValue() !== true}
                                 inputPadding={0}
                                 // paper's line follows Other, which names it
                                 labelLayout="wizard"

@@ -79,7 +79,7 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
     public async initialize(): Promise<this> {
         const form = await super.initialize();
 
-        return form.addRuleCollection(this.schema.ruleCollection);
+        return form.addBehaviorCollection(this.schema.behaviorCollection).addRuleCollection(this.schema.ruleCollection);
     }
 
     /** Retrieves the collection of citation pages, one per violation. */

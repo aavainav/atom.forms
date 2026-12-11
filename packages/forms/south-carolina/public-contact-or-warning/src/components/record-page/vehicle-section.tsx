@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { setOptionWithDependents, useSection, ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FNumberField, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FCheckboxField, FFormStackPanel, FNumberField, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { VehicleSectionModel } from "../../models/record-page/vehicle-section";
 import { IPublicContactOrWarningService } from "../../services";
@@ -25,9 +25,6 @@ export const VehicleSection = memo(function VehicleSection({ binding }: IVehicle
         (parentValue?: string) => publicContactOrWarningService.getVehicleModelOptions(parentValue ?? ""),
         [publicContactOrWarningService]);
 
-    // changing the make clears the model in the same update
-    const setMake = setOptionWithDependents(binding, section.make, [section.model]);
-
     return (
         <FSection binding={binding}>
             <FFormStackPanel direction="horizontal" height={44}>
@@ -40,7 +37,7 @@ export const VehicleSection = memo(function VehicleSection({ binding }: IVehicle
                     width={85}
                     onChange={(value) => binding.setValue(section.state, value)}
                 />
-                <FSelectField field={section.getMake()} load={loadMakeOptions} borderEdges={["left", "top"]} format="valueOnly" width={150} onChange={setMake} />
+                <FSelectField field={section.getMake()} load={loadMakeOptions} borderEdges={["left", "top"]} format="valueOnly" width={150} onChange={(value) => binding.setValue(section.make, value)} />
                 <FNumberField field={section.getYear()} borderEdges={["left", "top"]} width={65} onChange={(value) => binding.setValue(section.year, value)} />
                 <FBorder borderEdges={["left", "top"]} contentJustify="center" height={44} width={115}>
                     <FCheckboxField field={section.getCmv()} onChange={(checked) => binding.setValue(section.cmv, checked)} />
@@ -51,11 +48,9 @@ export const VehicleSection = memo(function VehicleSection({ binding }: IVehicle
                     field={model}
                     load={loadModelOptions}
                     borderEdges={["top"]}
-                    // shut until a make is chosen, which also defers the model list's load
-                    disabled={!makeCode}
+                    // closed in the model until a make is chosen, which also defers the model list's load
                     parentValue={makeCode}
                     placeholder={makeCode ? undefined : "Select a make first"}
-                    showPlaceholderWhenDisabled={model.getIsEnabled()}
                     width={588}
                     onChange={(value) => binding.setValue(section.model, value)}
                 />

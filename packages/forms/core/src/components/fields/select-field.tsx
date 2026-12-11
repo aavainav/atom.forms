@@ -16,8 +16,6 @@ interface IFSelectFieldProps {
     readonly border?: FControlBorderVisibility;
     /** Which edges of the border are drawn; defaults to the whole border. */
     readonly borderEdges?: FControlBorderEdges;
-    /** Closes the box on top of whatever the field itself says, for a box another answer on the form has made moot. */
-    readonly disabled?: boolean;
     /** The size of the chosen value's font, largest (1) to smallest (6); defaults to the box's own size. The menu keeps its own. */
     readonly fontSize?: FSelectFontSize;
     /** How the chosen option is shown; defaults to its description. */
@@ -44,8 +42,6 @@ interface IFSelectFieldProps {
     readonly placeholder?: string;
     /** Whether a long list, of more than 20 options, offers a search box; defaults to true. */
     readonly searchable?: boolean;
-    /** Whether the placeholder still shows while the box is disabled. */
-    readonly showPlaceholderWhenDisabled?: boolean;
     /** Whether the label is shown; defaults to true. False for a row inside a table that prints its column labels once, in a header row above it. */
     readonly showLabel?: boolean;
     /** Where the value sits across the box; defaults to start. */
@@ -62,7 +58,6 @@ export default function FSelectField({
     load,
     border,
     borderEdges,
-    disabled,
     fontSize,
     format = "descriptionOnly",
     height,
@@ -76,17 +71,16 @@ export default function FSelectField({
     parentValue,
     placeholder,
     searchable = true,
-    showPlaceholderWhenDisabled,
     showLabel = true,
     textAlignment,
     width,
     onChange
 }: IFSelectFieldProps): React.JSX.Element {
     return (
-        <FFieldControl border={border} width={width} height={height} margin={margin} hints={disabled || !field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} borderEdges={borderEdges}>
+        <FFieldControl border={border} width={width} height={height} margin={margin} hints={!field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} borderEdges={borderEdges}>
             <FFieldSelect
                 id={field.id}
-                disabled={disabled || !field.getIsEnabled()}
+                disabled={!field.getIsEnabled()}
                 fontSize={fontSize}
                 format={format}
                 issueSeverity={field.getIssueSeverity()}
@@ -97,7 +91,8 @@ export default function FSelectField({
                 parentValue={parentValue}
                 placeholder={placeholder}
                 searchable={searchable}
-                showPlaceholderWhenDisabled={showPlaceholderWhenDisabled}
+                // a box closed only by another answer still says what it's waiting for
+                showPlaceholderWhenDisabled={field.disabledReasons!.length > 0 && field.disabledReasons!.every(reason => reason === "answer")}
                 textAlignment={textAlignment}
                 value={field.getValue()}
                 // a single select, so it never hands back a list

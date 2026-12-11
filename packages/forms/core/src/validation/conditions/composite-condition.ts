@@ -1,3 +1,4 @@
+import { AnyFieldDefinition } from "../../models/field-definition";
 import { IRuleContext } from "../rule-context";
 import { Condition, ICondition } from "../condition";
 import { LogicalOperator } from "../logical-operator";
@@ -31,6 +32,10 @@ export class CompositeCondition extends Condition implements ICompositeCondition
 
     public getConditions(): Array<Condition> {
         return [...this.conditions];
+    }
+
+    public getFields(): ReadonlyArray<AnyFieldDefinition> {
+        return this.conditions.flatMap(condition => condition.getFields());
     }
 
     public isSatisfied(context: IRuleContext): boolean {

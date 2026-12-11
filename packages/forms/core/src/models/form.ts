@@ -16,9 +16,12 @@ import { PageCollection } from "./page-collection";
 import { PageDefinition } from "./page-definition";
 import { IPageLink } from "./page-link";
 import { SectionCollection } from "./section-collection";
+import { SectionCollectionDefinition } from "./section-collection-definition";
 import { SectionModel } from "./section";
 import { AnySectionDefinition, SectionDefinition } from "./section-definition";
 import { ISchema } from "./schema";
+import { BehaviorCollection } from "../behaviors/behavior-collection";
+import { FieldBehavior } from "../behaviors/field-behavior";
 import { IRuleHint, Rule } from "../validation/rule";
 import { RuleCollection } from "../validation/rule-collection";
 import { RuleContext } from "../validation/rule-context";
@@ -77,6 +80,14 @@ interface IConditionalBox {
     readonly field: FieldModel<TValueType>;
     /** The texts of the conditional hints on this box whose conditions hold now. */
     readonly texts: Array<string>;
+}
+
+/** One step of the behavior pass: a box with behaviors, run after every field they watch. */
+interface IBehaviorStep {
+    /** The box the behaviors act on. */
+    readonly definition: AnyFieldDefinition;
+    /** Its behaviors, in the order they were added. */
+    readonly behaviors: ReadonlyArray<FieldBehavior>;
 }
 
 /** A form's answer to whether it is dirty, kept with the form it was worked out for. */
@@ -160,10 +171,14 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     getDefaultVariant(): IFormVariant | undefined;
     /** The id of the variant the form is in; undefined for a form with no variants. */
     getVariant(): string | undefined;
+    /** Adds the behaviors the form's boxes follow, orders them and runs them over the form as it stands. Throws for a cycle, or a behavior that can't say which row or page it means. */
+    addBehaviorCollection(behaviorCollection: BehaviorCollection): this;
     /** Adds a page to the page collection for the specified page definition. */
     addPage(page: PageModel, pageDefinition: PageDefinition): this;
     /** Adds a rule collection used to validate the form. */
     addRuleCollection(ruleCollection: RuleCollection): this;
+    /** Runs each box's behaviors whose fields changed since `previous`, each box after the fields it watches, so a change a behavior makes reaches the boxes watching it; with no `previous`, every field counts as arrived. Comes back as itself when nothing moved. Called after `addBehaviorCollection`, `populate` and every form controller update. */
+    applyBehaviors(previous?: this): this;
     /** Returns the report started from what another handed it for one of its people, linked back to it; its coded answers are looked up with `findOption`, its charges with `findViolation`. */
     applyPrefill(prefill: IReportPrefill, findOption: FindOption, findViolation: FindViolation): Promise<this>;
     /** Returns the form with the host's overrides laid over its default settings, and the overrides it skipped: those it has no such setting for, or whose value is the wrong kind. */
@@ -279,11 +294,13 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     public readonly violationListId?: string;
     public readonly workflow?: IWorkflow;
 
+    public readonly behaviorCollection: BehaviorCollection = new BehaviorCollection();
     public readonly ruleCollection: RuleCollection = new RuleCollection([]);
 
     /** Checks a host's overrides; each form type narrows it to its own settings. */
     protected readonly settingsSchema: z.ZodObject = formSettingsSchema;
 
+    private readonly behaviorSteps: ReadonlyArray<IBehaviorStep> = [];
     private dirtyCheck?: IDirtyCheck;
     private readonly hintedPages: ReadonlySet<string> = new Set<string>();
     private readonly hintPlan: IHintPlan = { always: new Map(), conditional: [] };
@@ -325,6 +342,13 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return undefined;
     }
 
+    public addBehaviorCollection(behaviorCollection: BehaviorCollection): this {
+        const form = withChanges(this, { behaviorCollection: this.behaviorCollection.addBehaviorCollection(behaviorCollection) });
+
+        // a behavior can move a number or a hint's condition
+        return form.planBehaviors().numberPages().planHints();
+    }
+
     public addPage(page: PageModel, pageDefinition: PageDefinition): this {
         if (this.isPageSetLocked(pageDefinition)) {
             throw new Error(`Pages of ${pageDefinition.name} cannot be added while they are locked.`);
@@ -341,6 +365,46 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     public addRuleCollection(ruleCollection: RuleCollection): this {
         // new rules, new hints
         return withChanges(this, { ruleCollection: this.ruleCollection.addRuleCollection(ruleCollection) }).planHints();
+    }
+
+    public applyBehaviors(previous?: this): this {
+        if (previous === this) {
+            return this;
+        }
+
+        let form: this = this;
+
+        for (const { definition, behaviors } of this.behaviorSteps) {
+            for (const box of this.findContexts(definition)) {
+                const before = previous?.findContext(box);
+                const boxWas = before?.getField(definition);
+                // answered by the edit itself, not by another behavior
+                const isAnswered = !!boxWas && !box.getField(definition)!.hasSameValue(boxWas);
+
+                for (const behavior of behaviors) {
+                    // read on the form as the behaviors before have left it
+                    const next = form.findContext(box)!;
+                    const isChanged = !before || behavior.getWatchedFields().some(field => {
+                        const now = next.getField(field);
+                        const was = before.getField(field);
+                        return !!now && (!was || !now.hasSameValue(was));
+                    });
+
+                    if (!isChanged) {
+                        continue;
+                    }
+
+                    const current = next.getField(definition)!;
+                    const changed = behavior.apply(current, { isAnswered, next, previous: before });
+
+                    if (changed !== current) {
+                        form = form.replaceField(definition, next, changed);
+                    }
+                }
+            }
+        }
+
+        return form;
     }
 
     /** Only the link back, until a form says how another report's person fills it. */
@@ -740,8 +804,8 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
             ? withChanges(form, { readOnlyFields: mergeReadOnlyFields(this.readOnlyFields, <ReadOnlyFields<TData>>input.readOnlyFields) })
             : form;
 
-        // numbered last, so numbers in the data never stick
-        const finish = (form: this): this => remember(form).numberPages().hintFields();
+        // behaviors first, since one can move a number or a hint's condition; numbered after, so numbers in the data never stick
+        const finish = (form: this): this => remember(form).applyBehaviors().numberPages().hintFields();
 
         return populated instanceof Promise ? populated.then(finish) : finish(populated);
     }
@@ -875,6 +939,22 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return boxes;
     }
 
+    /** The same page and row on this form, found by the page's id; undefined for a page it doesn't hold. */
+    private findContext(context: RuleContext): RuleContext | undefined {
+        const page = this.getPagesFor(context.page.getDefinition<PageDefinition>()).find(other => other.id === context.page.id);
+        return page && new RuleContext(this, page, context.sectionOrdinal);
+    }
+
+    /** The box on each page of its definition, and on each row when its section is a collection. */
+    private findContexts(definition: AnyFieldDefinition): Array<RuleContext> {
+        const sectionDefinition = definition.getSectionDefinition();
+        const rows = sectionDefinition instanceof SectionCollectionDefinition ? sectionDefinition.count : undefined;
+
+        return this.getPagesFor(definition.getPageDefinition()).flatMap(page => rows === undefined
+            ? [new RuleContext(this, page)]
+            : Array.from({ length: rows }, (_, index) => new RuleContext(this, page, index)));
+    }
+
     /** The paired link the definition is an end of, if any. */
     private findPairedLink(pageDefinition: PageDefinition): IPageLink | undefined {
         return this.pageLinks.find(pageLink => pageLink.isPaired && [pageLink.from.getPageDefinition(), pageLink.to.getPageDefinition()].includes(pageDefinition));
@@ -931,6 +1011,47 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return this.set(pageDefinition, new PageCollection(pages));
     }
 
+    /** Orders the boxes with behaviors, each after every field they watch, and runs them once over the form as it stands. Throws for a cycle, or a behavior that can't say which row or page it means. */
+    private planBehaviors(): this {
+        const boxes = new Map<AnyFieldDefinition, Array<FieldBehavior>>();
+
+        for (const behavior of this.behaviorCollection.getBehaviors()) {
+            behavior.getWatchedFields().forEach(watched => FormModel.checkBehavior(behavior.field, watched));
+            boxes.set(behavior.field, [...boxes.get(behavior.field) ?? [], behavior]);
+        }
+
+        const behaviorSteps: Array<IBehaviorStep> = [];
+        const placed = new Set<AnyFieldDefinition>();
+        const visiting: Array<AnyFieldDefinition> = [];
+
+        const place = (definition: AnyFieldDefinition): void => {
+            if (placed.has(definition)) {
+                return;
+            }
+
+            if (visiting.includes(definition)) {
+                const cycle = [...visiting.slice(visiting.indexOf(definition)), definition].map(field => field.name).join(" → ");
+                throw new Error(`"${this.name}" has fields watching each other: ${cycle}.`);
+            }
+
+            const behaviors = boxes.get(definition) ?? [];
+
+            // everything a box watches is placed before it
+            visiting.push(definition);
+            behaviors.forEach(behavior => behavior.getWatchedFields().forEach(place));
+            visiting.pop();
+
+            placed.add(definition);
+            if (behaviors.length > 0) {
+                behaviorSteps.push({ definition, behaviors });
+            }
+        };
+
+        boxes.forEach((_, definition) => place(definition));
+
+        return withChanges(this, { behaviorSteps }).applyBehaviors();
+    }
+
     /** Sorts the form's hints and writes them on every box: a field's own first, then its rules' in order. */
     private planHints(): this {
         const always = new Map<AnyFieldDefinition, Array<string>>();
@@ -964,6 +1085,41 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     /** The value a page holds in one of its hidden fields; empty when it holds none. */
     private readHidden(page: PageModel, fieldDefinition: FieldDefinition<HiddenFieldModel>): string {
         return page.getFields<HiddenFieldModel>(fieldDefinition)[0]?.getValue() ?? "";
+    }
+
+    /** Returns the form with one box replaced on its own page and row, every other page and section left as it was. */
+    private replaceField(definition: AnyFieldDefinition, context: RuleContext, field: FieldModel<TValueType>): this {
+        const pageDefinition = definition.getPageDefinition();
+        const sectionDefinition = definition.getSectionDefinition();
+
+        const pages = this.getPagesFor(pageDefinition).map(page => {
+            if (page.id !== context.page.id) {
+                return page;
+            }
+
+            const value = page.get<SectionModel | SectionCollection<SectionModel>>(sectionDefinition);
+            const row = context.sectionOrdinal ?? 0;
+
+            return value instanceof SectionCollection
+                ? page.set(sectionDefinition, value.replace(row, value.getSections<SectionModel>()[row].set(definition, field)))
+                : page.set(sectionDefinition, value.set(definition, field));
+        });
+
+        return this.set(pageDefinition, new PageCollection(pages));
+    }
+
+    /** Throws for a behavior watching a field that can't be read on its box's own page and row. */
+    private static checkBehavior(box: AnyFieldDefinition, watched: AnyFieldDefinition): void {
+        const sectionDefinition = watched.getSectionDefinition();
+        const pageDefinition = watched.getPageDefinition();
+
+        if (sectionDefinition instanceof SectionCollectionDefinition && sectionDefinition !== box.getSectionDefinition()) {
+            throw new Error(`"${box.name}" can't watch "${watched.name}": a row's field is watched only from its own row.`);
+        }
+
+        if (pageDefinition !== box.getPageDefinition() && pageDefinition.isRepeating) {
+            throw new Error(`"${box.name}" can't watch "${watched.name}": a field on a page that repeats is watched only from its own page.`);
+        }
     }
 
     /** Whether two lists of hints say the same, in the same order. */

@@ -1,4 +1,4 @@
-import { FieldModel, IExternalContent, IField } from "./field";
+import { FieldModel, IExternalContent, IField, IFieldModel } from "./field";
 
 /** Defines the model of a field whose content a third-party editor makes. */
 export interface IExternalField extends IField {
@@ -17,6 +17,17 @@ export class ExternalFieldModel extends FieldModel<IExternalContent | null> impl
     /** Empty until an editor has handed back a picture. */
     public getIsEmpty(): boolean {
         return !this.value?.image;
+    }
+
+    /** The same drawing when the picture, the vendor's document and the vendor all match. */
+    public hasSameValue(other: IFieldModel<IExternalContent | null>): boolean {
+        const value = other.getValue();
+
+        if (!this.value || !value) {
+            return this.value === value;
+        }
+
+        return this.value.image === value.image && this.value.source === value.source && this.value.vendor === value.vendor;
     }
 
     public setDefaultValue(): this {

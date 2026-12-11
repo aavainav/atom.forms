@@ -1,3 +1,4 @@
+import { AnyFieldDefinition } from "../../models/field-definition";
 import { IPageLink } from "../../models/page-link";
 import { Condition, ICondition } from "../condition";
 import { IRuleContext, RuleContext } from "../rule-context";
@@ -20,6 +21,11 @@ export class LinkedPageCondition extends Condition implements ILinkedPageConditi
 
         this.condition = condition;
         this.link = link;
+    }
+
+    /** The fields read on the linked page. */
+    public getFields(): ReadonlyArray<AnyFieldDefinition> {
+        return this.condition.getFields();
     }
 
     public isSatisfied(context: IRuleContext): boolean {

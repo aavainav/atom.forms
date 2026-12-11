@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { setOptionWithDependents, useSection, ISectionBinding, FFormStackPanel, FNumberField, FSection, FSelectField, FTextField } from "@forms/core";
+import { useSection, ISectionBinding, FFormStackPanel, FNumberField, FSection, FSelectField, FTextField } from "@forms/core";
 import { IValueListService } from "@forms/value-lists";
 
 import { IDemoCrashService } from "../../../../services";
@@ -26,22 +26,17 @@ export const VehicleSection = memo(function VehicleSection({ binding }: IVehicle
     // the plate type list is the edition's own, so it is read straight from the lists, leaving the base service as it is
     const loadPlateTypeOptions = useCallback(async () => [...await valueLists.getOptions(DemoCrashValueListId.plateType)], [valueLists]);
 
-    // changing the make clears the model in the same update
-    const setMake = setOptionWithDependents(binding, section.make, [section.model]);
-
     return (
         <FSection binding={binding}>
             <FFormStackPanel height={44} direction="horizontal">
                 <FNumberField field={section.getYear()} width={90} borderEdges={["top", "left", "bottom"]} onChange={(value) => binding.setValue(section.year, value)} />
-                <div className="w-100"><FSelectField height={44} field={section.getMake()} load={loadMakeOptions} borderEdges={["top", "left", "bottom"]} onChange={setMake} /></div>
+                <div className="w-100"><FSelectField height={44} field={section.getMake()} load={loadMakeOptions} borderEdges={["top", "left", "bottom"]} onChange={(value) => binding.setValue(section.make, value)} /></div>
                 <FSelectField
                     field={model}
                     load={loadModelOptions}
+                    // closed in the model until a make is picked, which also defers the model list's load
                     parentValue={makeCode}
-                    // shut until a make is picked, which also defers the model list's load
-                    disabled={!makeCode}
                     placeholder={makeCode ? undefined : "Select a make first"}
-                    showPlaceholderWhenDisabled={model.getIsEnabled()}
                     width={260}
                     borderEdges={["top", "left", "bottom"]}
                     onChange={(value) => binding.setValue(section.model, value)}

@@ -93,6 +93,7 @@ export class TR310FormModel extends CrashForm<ITR310Data> implements ITR310FormM
             .setTimeOfCrash()
             .setCrashNumber()
             .setVersion()
+            .addBehaviorCollection(this.schema.behaviorCollection)
             .addRuleCollection(this.schema.ruleCollection)
             .numberPages();
     }

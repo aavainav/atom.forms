@@ -96,7 +96,6 @@ export const NatureOfContactSection = memo(function NatureOfContactSection({ bin
                             <FTextField
                                 field={otherSpecify}
                                 borderEdges={["bottom"]}
-                                disabled={other.getIsEmpty()}
                                 inputPadding={0}
                                 // paper's line follows Other, which names it
                                 labelLayout="wizard"

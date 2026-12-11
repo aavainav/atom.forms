@@ -1,6 +1,6 @@
 import React, { memo, useCallback } from "react";
 import { useService } from "@common/react";
-import { useSection, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSelectField, FTextField, setOptionWithDependents } from "@forms/core";
+import { useSection, ISectionBinding, FBorder, FFormStackPanel, FLabel, FSection, FSelectField, FTextField } from "@forms/core";
 
 import { VehicleSectionModel } from "../../models/unit-page/vehicle-section";
 import { ITR310Service } from "../../services";
@@ -29,9 +29,6 @@ export const VehicleSection = memo(function VehicleSection({ binding }: IVehicle
     const loadModelOptions = useCallback(
         (parentValue?: string) => tr310Service.getVehicleModelOptions(parentValue ?? ""),
         [tr310Service]);
-
-    // changing the make clears the model in the same update
-    const setMake = setOptionWithDependents(binding, section.make, [section.model]);
 
     return (
         <FSection>
@@ -71,17 +68,15 @@ export const VehicleSection = memo(function VehicleSection({ binding }: IVehicle
                     onChange={(value) => binding.setValue(section.hitAndRun, value)}
                 />
                 <FTextField field={section.getYear()} width={80} borderEdges={["top", "left"]} onChange={(value) => binding.setValue(section.year, value === "" ? null : Number(value))} />
-                <FSelectField field={make} borderEdges={["top", "left"]} format="valueOnly" load={loadMakeOptions} width={170} onChange={setMake} />
+                <FSelectField field={make} borderEdges={["top", "left"]} format="valueOnly" load={loadMakeOptions} width={170} onChange={(value) => binding.setValue(section.make, value)} />
                 <FSelectField
                     field={model}
                     borderEdges={["top", "left"]}
-                    // shut until a make is chosen, which also defers the model list's load
-                    disabled={!makeCode}
+                    // closed in the model until a make is chosen, which also defers the model list's load
                     format="descriptionOnly"
                     load={loadModelOptions}
                     parentValue={makeCode}
                     placeholder={makeCode ? undefined : "Select a make first"}
-                    showPlaceholderWhenDisabled={model.getIsEnabled()}
                     width={220}
                     onChange={(value) => binding.setValue(section.model, value)}
                 />

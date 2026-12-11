@@ -16,6 +16,10 @@ function fakeForm(mode: FormMode): FormModel<any> {
         id: "form-1",
         mode,
         setMode: (next: FormMode) => fakeForm(next),
+        // a fake holds no behaviors, so running them leaves it as it is
+        applyBehaviors(this: FormModel<any>) {
+            return this;
+        },
         // a fake holds no hints, so hinting leaves it as it is
         hintFields(this: FormModel<any>) {
             return this;

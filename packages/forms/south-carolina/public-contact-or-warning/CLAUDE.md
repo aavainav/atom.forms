@@ -52,7 +52,8 @@ their `data/` files, and which list each `get…Options` answers.
 | [src/models/public-contact-or-warning-form-schema.ts](src/models/public-contact-or-warning-form-schema.ts) | **Read first** (~258 lines). The whole definition tree; `ruleCollection` delegates to `createRuleCollection(this)`. |
 | [src/models/public-contact-or-warning-formats.ts](src/models/public-contact-or-warning-formats.ts) | The masks of this form's own: `publicContactOrWarningSccjaNumberMask`, the officer's SCCJA number as eight digits, `1234-5678`, which its rule checks too. |
 | [src/models/public-contact-or-warning-rules.ts](src/models/public-contact-or-warning-rules.ts) | `createRuleCollection(schema)` — ~166 lines, grouped by section with the `natureOptions` / `primaryReasonOptions` checkbox arrays declared at the top. |
-| [src/models/public-contact-or-warning-form.ts](src/models/public-contact-or-warning-form.ts) | `PublicContactOrWarningFormModel`. Adds the rule collection in `initialize()`; `getRecordPageCollection()`. |
+| [src/models/public-contact-or-warning-behaviors.ts](src/models/public-contact-or-warning-behaviors.ts) | `createBehaviorCollection(schema)`: the boxes that close and clear as other answers change. See *Boxes that follow another answer*. |
+| [src/models/public-contact-or-warning-form.ts](src/models/public-contact-or-warning-form.ts) | `PublicContactOrWarningFormModel`. Adds the behavior and rule collections in `initialize()`; `getRecordPageCollection()`. |
 | [src/models/record-page/](src/models/record-page/) | `record-page.ts` + one file per section + `dropzones/`. |
 | [src/components/](src/components/) | Root form, route loader, and `record-page/` mirroring the models tree. |
 | [src/mapping/public-contact-or-warning-data.ts](src/mapping/public-contact-or-warning-data.ts) | `IPublicContactOrWarningData` — **flat**, ~70 optional fields. Option fields are typed `IOptionValue`. |
@@ -78,13 +79,29 @@ Also drawn from `@forms/value-lists`: `ValueListId.state`, `vehicleMake`, `vehic
 
 ## The vehicle make/model dependency
 
-The one dependent select on this form, and the whole of the dependency is two lines:
+The one dependent select on this form:
 
 - **UI** ([components/record-page/vehicle-section.tsx](src/components/record-page/vehicle-section.tsx)): the model
   `FSelectField` gets `parentValue={makeCode}`, which reaches the loader as its argument and joins the
   cache key. No field carries any notion of another field.
-- **Clearing**: `setOptionWithDependents(binding, section.make, [section.model])` moves both in one update, so the
-  record is never momentarily holding a model belonging to a make it no longer has.
+- **Closing and clearing** are behaviors (core's *Behaviors*), in
+  [public-contact-or-warning-behaviors.ts](src/models/public-contact-or-warning-behaviors.ts): the model is closed until
+  a make is picked and emptied by a new make, in the same publish as the make, so the record is never momentarily
+  holding a model belonging to a make it no longer has. The make is written with a plain `binding.setValue`.
+
+## Boxes that follow another answer
+
+All in `createBehaviorCollection` ([public-contact-or-warning-behaviors.ts](src/models/public-contact-or-warning-behaviors.ts)),
+which the schema holds as `behaviorCollection` and the form adds in `initialize()`:
+
+- the vehicle's model, above;
+- each Specify box (nature of contact, primary reason, basis of search) is closed until its Other is ticked;
+- each consent Yes/No pair is closed until its box (Consent Search Requested, Consent Given) is ticked, and emptied as it
+  is unticked; a loaded record keeps what it holds. Which of a pair is ticked stays the section's
+  (`selectConsentRequested` / `selectConsentGiven`), since that is one edit choosing between two boxes.
+
+[test/models/public-contact-or-warning-behaviors.test.ts](test/models/public-contact-or-warning-behaviors.test.ts) drives
+each through a real form controller.
 
 **Dropped vehicles need resolving before applying.** A drop carries make/model as *names* with no codes, so
 `record-page.tsx` calls `service.resolveVehicleDropzone(dropzone)` (async, consults the value lists) and only then

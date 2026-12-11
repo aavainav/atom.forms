@@ -66,6 +66,7 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
             .setDateOfCrash()
             .setTimeOfCrash()
             .setCrashNumber()
+            .addBehaviorCollection(this.schema.behaviorCollection)
             .addRuleCollection(this.schema.ruleCollection)
             .numberPages();
     }

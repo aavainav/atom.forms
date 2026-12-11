@@ -31,6 +31,7 @@ A drop is looked up before it applies: the pages await `resolvePersonDropzone` (
 | --- | --- |
 | [src/models/tr310-form-schema.ts](src/models/tr310-form-schema.ts) | **~904 lines.** The whole definition tree. Grep for `readonly <name>Fields` to find a section's field block rather than reading it through. |
 | [src/models/tr310-rules.ts](src/models/tr310-rules.ts) | `createRuleCollection(schema)`, from SCDPS's crash data dictionary. See *Rules worth knowing*. |
+| [src/models/tr310-behaviors.ts](src/models/tr310-behaviors.ts) | `createBehaviorCollection(schema)` (core's *Behaviors*), added in `initialize()` before the rules: each unit's Model is closed until a make is picked and emptied by a new make, and the work zone's four details are closed until Work Zone Related is Yes (`1`). |
 | [src/models/tr310-formats.ts](src/models/tr310-formats.ts) | The masks the report types through, each on core's `FTextField`: `tr310TimeMask` (`HHmm`) for Collision Time, and `tr310LatitudeMask` / `tr310LongitudeMask` for the coordinates -- South Carolina's two degrees and 5 to 7 decimals (`isLengthRange`, `minSlots: 7` counting digits only), the point and the longitude's minus sign written in. |
 | [src/models/tr310-form.ts](src/models/tr310-form.ts) | `TR310FormModel extends CrashForm`. Page accessors, `getCrashData()`, and the date/time stamping. |
 | [src/models/<page>/](src/models/) | Page model + one file per section + `dropzones/`. |

@@ -58,9 +58,8 @@ describe("FTextAreaField", () => {
         expect(markup).toContain('aria-label="Narrative"');
     });
 
-    it("closes the box when the field is closed, or when told to", () => {
+    it("closes the box when the field is closed", () => {
         expect(render({ field: field.setDisabled("form", true) })).toContain('disabled=""');
-        expect(render({ disabled: true })).toContain('disabled=""');
         expect(render()).not.toContain('disabled=""');
     });
 
@@ -72,11 +71,8 @@ describe("FTextAreaField", () => {
         expect(render({ field: field.setHints(["Up to 2000 characters"]) })).toContain('<li class="f-field-control__hint">Up to 2000 characters</li>');
     });
 
-    it("says no hints while the box is closed, by its field or by the caller", () => {
-        const hinted = field.setHints(["Required"]);
-
-        expect(render({ field: hinted.setDisabled("form", true) })).not.toContain("f-field-control__hint");
-        expect(render({ disabled: true, field: hinted })).not.toContain("f-field-control__hint");
+    it("says no hints while its field is closed", () => {
+        expect(render({ field: field.setHints(["Required"]).setDisabled("form", true) })).not.toContain("f-field-control__hint");
     });
 
     it("hands its lines and length limit to the text area", () => {

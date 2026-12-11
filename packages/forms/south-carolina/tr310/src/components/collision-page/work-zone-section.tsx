@@ -10,16 +10,12 @@ interface IWorkZoneSectionProps {
     readonly binding: ISectionBinding<WorkZoneSectionModel>;
 }
 
-/** The code the report uses for a yes answer on its yes/no/unknown boxes. */
-const yes = "1";
-
-/** The work zone section of the TR-310. Detail boxes stay shut until the collision is recorded as work-zone related, so one that happened nowhere near a work zone never offers boxes it has no answer for; the rules ask for them on the same condition. */
+/** The work zone section of the TR-310. Detail boxes stay shut (in the model, through the schema's watch) until the collision is recorded as work-zone related, so one that happened nowhere near a work zone never offers boxes it has no answer for; the rules ask for them on the same condition. */
 export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZoneSectionProps): React.JSX.Element {
     const section = useSection<WorkZoneSectionModel>(binding);
     const tr310Service = useService<ITR310Service>(ITR310Service);
 
     const related = section.getRelated();
-    const isNotWorkZoneRelated = related.getValue().value !== yes;
 
     const loadYesNoUnknownOptions = useCallback(() => tr310Service.getYesNoUnknownOptions(), [tr310Service]);
     const loadCrashLocationOptions = useCallback(() => tr310Service.getWorkZoneCrashLocationOptions(), [tr310Service]);
@@ -59,7 +55,6 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                     <FFormStackPanel direction="horizontal" height={125}>
                         <FSelectField
                             field={section.getCrashLocation()}
-                            disabled={isNotWorkZoneRelated}
                             format="valueOnly"
                             height={44}
                             load={loadCrashLocationOptions}
@@ -89,7 +84,6 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                     <FFormStackPanel direction="horizontal" height={125}>
                         <FSelectField
                             field={section.getType()}
-                            disabled={isNotWorkZoneRelated}
                             format="valueOnly"
                             height={44}
                             load={loadTypeOptions}
@@ -120,7 +114,6 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                     <FFormStackPanel direction="horizontal" height={125}>
                         <FSelectField
                             field={section.getWorkerPresent()}
-                            disabled={isNotWorkZoneRelated}
                             format="valueOnly"
                             height={44}
                             load={loadPresenceOptions}
@@ -147,7 +140,6 @@ export const WorkZoneSection = memo(function WorkZoneSection({ binding }: IWorkZ
                     <FFormStackPanel direction="horizontal" height={125}>
                         <FSelectField
                             field={section.getLawEnforcement()}
-                            disabled={isNotWorkZoneRelated}
                             format="valueOnly"
                             height={44}
                             load={loadPresenceOptions}

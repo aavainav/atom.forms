@@ -1,6 +1,7 @@
 import {
     defineFields,
     ISchema,
+    BehaviorCollection,
     BooleanFieldModel,
     DefinitionFactory,
     FieldDefinition,
@@ -15,6 +16,7 @@ import {
 } from "@forms/core";
 
 import { DemoWarningFormModel } from "./demo-warning-form";
+import { createBehaviorCollection } from "./demo-warning-behaviors";
 import { createRuleCollection } from "./demo-warning-rules";
 
 import { HeaderSectionModel } from "./warning-page/header-section";
@@ -79,6 +81,8 @@ export interface IDemoWarningFormSchema extends ISchema {
         readonly officerIssuedTime: FieldDefinition<StringFieldModel>;
     };
 
+    /** What the boxes do as other answers change. */
+    readonly behaviorCollection: BehaviorCollection;
     readonly ruleCollection: RuleCollection;
 }
 
@@ -143,4 +147,5 @@ export class DemoWarningFormSchema extends Schema implements IDemoWarningFormSch
 
     // declared last so that every field group above is initialized before the rules referencing them are built.
     readonly ruleCollection: RuleCollection = createRuleCollection(this);
+    readonly behaviorCollection: BehaviorCollection = createBehaviorCollection(this);
 }

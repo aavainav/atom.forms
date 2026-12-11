@@ -83,6 +83,8 @@ export interface IFieldModel<TValue extends TValueType> extends IField {
     getIssueSeverity(): RuleIssueSeverity | undefined;
     /** Returns the field's current value. */
     getValue(): TValue;
+    /** Returns whether the other field holds the same answer as this one. */
+    hasSameValue(other: IFieldModel<TValue>): boolean;
     /** Returns a new field with its value reset to the type's default. */
     setDefaultValue(): this;
     /** Returns a new field closed or reopened for the reason given, keeping any other; the same field when nothing changes. */
@@ -149,6 +151,18 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
 
     public getValue(): TValue {
         return <TValue>this.value;
+    }
+
+    /** The same when the values are equal, a list item by item, in order. */
+    public hasSameValue(other: IFieldModel<TValue>): boolean {
+        const value = this.value;
+        const otherValue = other.getValue();
+
+        if (Array.isArray(value) && Array.isArray(otherValue)) {
+            return value.length === otherValue.length && value.every((item, index) => item === otherValue[index]);
+        }
+
+        return value === otherValue;
     }
 
     abstract setDefaultValue(): this;

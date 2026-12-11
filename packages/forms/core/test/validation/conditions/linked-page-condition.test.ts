@@ -26,6 +26,10 @@ describe("LinkedPageCondition", () => {
         expect(isOnMotorcycle.isSatisfied(new RuleContext(form, alex))).toBe(false);
     });
 
+    it("reads the fields its condition reads, on the linked page", () => {
+        expect(isOnMotorcycle.getFields()).toEqual([unitFields.unitType]);
+    });
+
     it("is never satisfied for a person linked to no unit", async () => {
         const form = await crash();
         const sam = form.getPagesFor(personPage)[2];

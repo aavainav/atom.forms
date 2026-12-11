@@ -10,21 +10,22 @@ async function createSection(): Promise<SearchesSectionModel> {
 }
 
 describe("SearchesSectionModel", () => {
-    it("closes and clears the consent answers until consent is asked for", async () => {
+    it("ticks one answer of a consent pair and unticks the other", async () => {
         const section = await createSection();
-        const asked = section.setConsentSearchRequested(true).selectConsentRequested(section.consentSearchRequestedYes);
-        const unasked = asked.setConsentSearchRequested(false);
+        const yes = section.selectConsentRequested(section.consentSearchRequestedYes);
+        const no = yes.selectConsentRequested(section.consentSearchRequestedNo);
 
-        expect(asked.getConsentSearchRequestedYes().getIsEnabled()).toBe(true);
-        expect(unasked.getConsentSearchRequestedYes().getValue()).toBe(false);
-        expect(unasked.getConsentSearchRequestedYes().disabledReasons).toEqual(["answer"]);
+        expect(yes.getConsentSearchRequestedYes().getValue()).toBe(true);
+        expect(no.getConsentSearchRequestedYes().getValue()).toBe(false);
+        expect(no.getConsentSearchRequestedNo().getValue()).toBe(true);
     });
 
-    /** The gate sets only its own reason, so ticking it can't undo the host's lock. */
-    it("leaves a box the host locked closed when its gate opens", async () => {
+    it("keeps the two consent pairs apart", async () => {
         const section = await createSection();
-        const locked = section.set(section.consentGivenYes, section.getConsentGivenYes().setDisabled("host", true));
+        const given = section.selectConsentGiven(section.consentGivenNo);
 
-        expect(locked.setConsentGiven(true).getConsentGivenYes().getIsLocked()).toBe(true);
+        expect(given.getConsentGivenNo().getValue()).toBe(true);
+        expect(given.getConsentSearchRequestedYes().getValue()).toBe(false);
+        expect(given.getConsentSearchRequestedNo().getValue()).toBe(false);
     });
 });

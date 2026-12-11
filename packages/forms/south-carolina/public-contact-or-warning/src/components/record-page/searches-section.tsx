@@ -50,9 +50,9 @@ export const SearchesSection = memo(function SearchesSection({ binding }: ISearc
                             </div>
                         </FFormStackPanel>
                         <FCheckboxField field={consentSearchRequested}
-                            onChange={(checked) => binding.update({ update: (current) => current.setConsentSearchRequested(checked) })} />
+                            onChange={(checked) => binding.setValue(section.consentSearchRequested, checked)} />
                         <FCheckboxField field={consentGiven}
-                            onChange={(checked) => binding.update({ update: (current) => current.setConsentGiven(checked) })} />
+                            onChange={(checked) => binding.setValue(section.consentGiven, checked)} />
                         <FCheckboxField field={madeByConsent}
                             onChange={(checked) => binding.setValue(section.madeByConsent, checked)} />
                         <FCheckboxField field={incidentToArrest}
@@ -93,7 +93,6 @@ export const SearchesSection = memo(function SearchesSection({ binding }: ISearc
                         <FTextField
                             field={basisOtherSpecify}
                             borderEdges={["bottom"]}
-                            disabled={basisOther.getIsEmpty()}
                             inputPadding={0}
                             // paper's line follows Other, which names it
                             labelLayout="wizard"

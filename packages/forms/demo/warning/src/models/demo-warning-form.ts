@@ -61,7 +61,7 @@ export class DemoWarningFormModel extends WarningForm<IDemoWarningData> implemen
     public async initialize(): Promise<this> {
         const form = await super.initialize();
 
-        return form.lockIssued().addRuleCollection(this.schema.ruleCollection);
+        return form.lockIssued().addBehaviorCollection(this.schema.behaviorCollection).addRuleCollection(this.schema.ruleCollection);
     }
 
     /** The warning's number, which the report is known by; once the host has dealt one. */
