@@ -34,15 +34,15 @@ and nothing in this repo depends on it except a host:
                     ↙   ↓      ↓    ↘      ↘      ↘
           catalog  value-lists  violations  printing  audit  review  workflow
               ↑         ↑           ↑          ↑                        ↑
-              └─────────┴───────────┴──────────┴────────────────────────┴─ form packages (south-carolina/*, oklahoma/*, georgia/*)
+              └─────────┴───────────┴──────────┴────────────────────────┴─ form packages (demo/*, south-carolina/*, oklahoma/*, georgia/*)
                                   ↓
-                                core                        workbench → (react, react-router) only
+                                core
 ```
 
 `printing` and `violations` sit **below** the report viewer: each exports a button (and, for violations, a panel)
 that the report viewer imports and mounts itself, rather than registering one upward. A form package depends on one
 only to declare what it contributes — the copies it can be printed as, or the violation list it draws on and how a
-chosen violation lands on its fields — and declares `violationListId` on its catalog item, which is the gate the
+chosen violation lands on its fields — and declares `violationListId` on its form model, which is the gate the
 viewer actually reads.
 
 `audit` is the same shape and depends on core alone: it exports a hook the report viewer calls, and a
@@ -58,13 +58,13 @@ citation/crash/warning form package depends on it only in its own tests, to exer
 than each test file reimplementing transition logic. No form package's `src/` reaches for it: a form only declares
 *which* workflow it carries (`readonly workflow: IWorkflow = citationWorkflow;`, say), never how to interpret one.
 
-`workbench` is off to the side: it hosts a react app, owns the router and the root/not-found routes, and knows
-nothing about forms at all. A host that already has a router skips it and renders `<ReportViewer />` directly.
+Routing is the host's. The sandbox ([../examples/01-forms/](../examples/01-forms/CLAUDE.md)) owns its router and the
+root/not-found routes and renders `<ReportViewer />` from them; nothing under `packages/forms` depends on a router.
 
 ## The five layers of a form package
 
-Every form package is the same five layers. Naming and file placement are consistent across all three, so a change
-in one is a change in all three in the same places.
+Every form package is the same five layers. Naming and file placement are consistent across them all, so a change
+in one is a change in every one, in the same places.
 
 1. **Schema** (`src/models/<form>-form-schema.ts`) — one class extending `Schema`. Declares the whole
    Form → Page → Section → Field definition tree via `DefinitionFactory` and `defineFields`. Constructed once in
@@ -189,7 +189,7 @@ the time in most packages, the tests themselves about 2% -- and vitest builds on
 builds jsdom once per worker while still running each file in a context of its own, so a static registry starts empty
 in every file exactly as it did before. **Do not switch it to `isolate: false`** to go faster still: that shares the
 module graph and the document between files, which the registries (see [core/](core/)'s Tests section) and any test
-that leaves the DOM dirty would not survive. The five `@common/*` packages carry the same setting in their own configs.
+that leaves the DOM dirty would not survive. The six `@common/*` packages carry the same setting in their own configs.
 
 **A spy or a stubbed global is put back before every test** (`restoreMocks` and `unstubGlobals`, in the base config and
 every `@common/*` one), so a test never restores its own `vi.spyOn` or `vi.stubGlobal`. Fake timers are not covered:

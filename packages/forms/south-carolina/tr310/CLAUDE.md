@@ -29,7 +29,7 @@ A drop is looked up before it applies: the pages await `resolvePersonDropzone` (
 
 | Path | Contents |
 | --- | --- |
-| [src/models/tr310-form-schema.ts](src/models/tr310-form-schema.ts) | **~904 lines.** The whole definition tree. Grep for `readonly <name>Fields` to find a section's field block rather than reading it through. |
+| [src/models/tr310-form-schema.ts](src/models/tr310-form-schema.ts) | **~957 lines.** The whole definition tree. Grep for `readonly <name>Fields` to find a section's field block rather than reading it through. |
 | [src/models/tr310-rules.ts](src/models/tr310-rules.ts) | `createRuleCollection(schema)`, from SCDPS's crash data dictionary. See *Rules worth knowing*. |
 | [src/models/tr310-behaviors.ts](src/models/tr310-behaviors.ts) | `createBehaviorCollection(schema)` (core's *Behaviors*), added in `initialize()` before the rules: each unit's Model is closed until a make is picked and emptied by a new make, and the work zone's four details are closed until Work Zone Related is Yes (`1`). |
 | [src/models/tr310-formats.ts](src/models/tr310-formats.ts) | The masks the report types through, each on core's `FTextField`: `tr310TimeMask` (`HHmm`) for Collision Time and the header's three times, `tr310DateMask` (`MM/dd/yyyy`) for the header's three dates, and `tr310LatitudeMask` / `tr310LongitudeMask` for the coordinates -- South Carolina's two degrees and 5 to 7 decimals (`isLengthRange`, `minSlots: 7` counting digits only), the point and the longitude's minus sign written in. |
@@ -37,8 +37,8 @@ A drop is looked up before it applies: the pages await `resolvePersonDropzone` (
 | [src/models/<page>/](src/models/) | Page model + one file per section + `dropzones/`. |
 | [src/components/passenger-rows.tsx](src/components/passenger-rows.tsx) | `IPassengerRowFields` + the renderer. The person page and narrative page print the same row shape under different section models and share this, one `ISectionBinding` per row. A passenger's name and address are kept in parts, as a person's and a witness's are -- `firstName`, `middleInitial`, `lastName`, `address`, `city`, `state` (the state list), `zipCode` -- drawn on two lines inside the paper's one 260px Name & Address column, so each row is 88px high and the header labels the parts once, over their boxes. |
 | [src/components/<page>/](src/components/) | One `.tsx` per section, mirroring the models tree. |
-| [src/mapping/tr310-data.ts](src/mapping/tr310-data.ts) | ~490 lines. `ITR310PassengerData` (one row), `ITR310WitnessData` (one row), `ITR310PersonData`, `ITR310UnitData`, and `ITR310Data` (the flat collision+narrative fields plus `persons?`, `units?`, `witnesses?` and `additionalPassengers?` arrays). Every doc comment names the printed box label and its section. |
-| [src/mapping/tr310-mapper.ts](src/mapping/tr310-mapper.ts) | ~1,098 lines. `populate` is **async**. |
+| [src/mapping/tr310-data.ts](src/mapping/tr310-data.ts) | ~505 lines. `ITR310PassengerData` (one row), `ITR310WitnessData` (one row), `ITR310PersonData`, `ITR310UnitData`, and `ITR310Data` (the flat collision+narrative fields plus `persons?`, `units?`, `witnesses?` and `additionalPassengers?` arrays). Every doc comment names the printed box label and its section. |
+| [src/mapping/tr310-mapper.ts](src/mapping/tr310-mapper.ts) | ~1,108 lines. `populate` is **async**. |
 | [src/services/tr310.ts](src/services/tr310.ts) | ~467 lines: 3 `apply*Dropzone` plus a `get*Options` per value list. |
 | [src/value-lists.ts](src/value-lists.ts) | `TR310ValueListId` (55 entries) + `tr310ValueLists`. |
 | [src/generated/](src/generated/) · [data/](data/) | 55 generated modules + 55 source JSON files + `lists.json`. |
@@ -271,7 +271,8 @@ non-motorist actions), and the date of birth is `DateComparisonRule.notAfter` th
 
 **The header's Officer Notified, Officer Arrived and Roadway Cleared** are each a date over a time, two fields
 (`headerOfficerNotifiedDate` / `headerOfficerNotifiedTime`, ...): each is required, a date not in the future and a time
-military `HHmm`.
+military `HHmm`. On paper the pair is one box: the date keeps the label, the time below it has no label or top border,
+and their placeholders (`MM/DD/YYYY`, `HHMM`) and the time rule's hint ("Notified time, military HHMM") say which is which.
 
 **Not yet covered**, and why: putting the header's three dates and times in order (core has no rule comparing a date
 and time pair), and the amended/corrected dates (format to settle); collision-wide counts (school bus, one-vehicle collisions); passenger and witness rows; Most Harmful Event

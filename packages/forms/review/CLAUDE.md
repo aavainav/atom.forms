@@ -29,7 +29,7 @@ contract and never in a field's value.
 
 ## How it works
 
-`ReviewController` is `@RegisterController("review")`, created the first time a manager is asked for it. It holds an
+`ReviewController` is `@RegisterController(IReviewController)`, created the first time a manager is asked for it. It holds an
 immutable array of comments, replaced on every change, so `comments` is the same array until something changes and can
 be a `useSyncExternalStore` snapshot. `getComments(target)` builds a new array on each call and is **not** a snapshot.
 
@@ -124,9 +124,8 @@ navigation and print controllers) through it.
 - **Ordinals drift.** A comment on a repeating page is matched by position. If the officer adds or removes pages
   between review rounds, a comment can end up on a different page. Fixing that properly means persisting each page's
   identity in the record, which is every repeating-page mapper's business -- not this package's.
-- **Only a lock in the model stops a comment.** A box closed by another answer -- in the model (`"answer"`) or by its
-  section component's `disabled` prop (a model box waiting on its make) -- is still commentable, since it will take a
-  value once that answer changes; so is a shared box on a citation's later page (closed for its page, `"page"`, which is
+- **Only a lock in the model stops a comment.** A box closed by another answer (`"answer"`: a model box waiting on its
+  make, a Specify box waiting on its Other) is still commentable, since it will take a value once that answer changes; so is a shared box on a citation's later page (closed for its page, `"page"`, which is
   not a lock), on the shared thread, at page ordinal 0.
 - **A rename orphans comments.** Renaming a page, section or field definition means its old comments no longer resolve.
 - **The controller registers when its module loads.** `src/index.ts` exports it so importing the package is enough;

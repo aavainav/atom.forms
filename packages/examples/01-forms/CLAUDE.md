@@ -2,7 +2,7 @@
 
 The standalone app the forms stack is developed against. It is a **host**, not a library, and it supplies the three
 things the stack leaves to whoever embeds it: one `setupReportViewer` call naming the forms it ships, a **route** per
-form, and an `IReportViewerDataManager` per record. It knows nothing of shrub, as a host shouldn't. It adds a home page and two demo routes of its own.
+form, and an `IReportViewerDataManager` per record. It knows nothing of shrub, as a host shouldn't. It adds a home page and fifteen demo routes of its own.
 
 Nothing depends on this package. It is the top of the graph, so anything here can be changed freely.
 
@@ -27,11 +27,13 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | [src/mock-citation-data.ts](src/mock-citation-data.ts) · [mock-ga-utc-data.ts](src/mock-ga-utc-data.ts) · [mock-public-contact-or-warning-data.ts](src/mock-public-contact-or-warning-data.ts) · [mock-tr310-data.ts](src/mock-tr310-data.ts) | The fixtures, each written in its own form's published data contract. Each exports a `Record<string, T>` keyed by scenario: `full` and `minimal`. |
 | [src/demos/assistant/](src/demos/assistant/) | `/demo/assistant` — the demo crash, submitted and opened by Hermes the reviewer, beside each time the assistant read it: what it suggested and what the host sent it. See *The assistant is a fake unless asked for Claude* below. |
 | [src/demos/audit/](src/demos/audit/) | `/demo/audit` — the S438 form beside a live log of what `@forms/audit` records as it is worked on. |
+| [src/demos/child-reports/](src/demos/child-reports/) | `/demo/child-reports` — the demo crash beside what `createReport` was handed for each report started for one of its people: the link and the new report's data. |
 | [src/demos/dropzone/](src/demos/dropzone/) | `/demo/dropzone` — puts mock person, vehicle and violation records onto the S438's dropzones, by dragging or with each record's apply button. |
 | [src/demos/events/](src/demos/events/) | `/demo/events` — every hook and event the report viewer offers a host, logged as each is raised: the data manager's calls (`log-data-manager.ts`), the handle's `onPreferencesChanged`, the controllers' events, and the services'. Turns on the report-data option. |
 | [src/demos/form-mode/](src/demos/form-mode/) | `/demo/form-mode` — how a form's `FormMode` changes what's on screen: fields disabling, placeholders disappearing, and the watermark each `FormStatus` stamps. |
 | [src/demos/form-settings/](src/demos/form-settings/) | `/demo/form-settings` — the host's `readFormSettings`, playing the agency: a switch for each on/off setting a demo form has, laid over its defaults as the report opens, with every time the viewer asked. See *The form settings demo* below. |
 | [src/demos/host-failures/](src/demos/host-failures/) | `/demo/host-failures` — the demo citation with a host the page can make fail, in every way the viewer handles: opening, numbers, saving, background writes and presets. See *The host failures demo* below. |
+| [src/demos/layout/](src/demos/layout/) | `/demo/layout` — the demo citation on paper or as a wizard, switched in place. |
 | [src/demos/migration/](src/demos/migration/) | `/demo/migration` — demo crash reports saved on Rev. 07/2024 opened on Rev. 10/2026: one in progress, brought forward with a notice; one approved, kept on its own edition; one already current. The page keeps its own store (the sandbox's example data holds 2026-10 records), and a panel shows the record as held beside what the viewer opened, and where each comment went. |
 | [src/demos/preferences/](src/demos/preferences/) | `/demo/preferences` — `onPreferencesChanged`: star a violation in the S438's selector and the new preferences appear in the log beside it. |
 | [src/demos/presets/](src/demos/presets/) | `/demo/presets` — a form opened in a chosen state beside the presets the host gives for it and a live audit log narrowed to what a preset raises. See *The presets demo* below. |
@@ -46,7 +48,7 @@ runs `tsc -b && vite build` here after lerna has built every package it depends 
 | Path | Rendered by | Registered in |
 | --- | --- | --- |
 | `/` | `HomePage` — the index route | [src/app/routes.ts](src/app/routes.ts) |
-| `/ga/utc` · `/ok/parking` · `/ok/traffic` · `/sc/432` · `/sc/s438` · `/sc/tr310` | **one** `FormRoutePage`, resolving its identity from the matched path | [src/app/routes.ts](src/app/routes.ts), one per `formRoutes` entry |
+| `/demo-forms/citation` · `/demo-forms/crash` · `/demo-forms/warning` · `/sc/432` · `/sc/s438` · `/sc/tr310` | **one** `FormRoutePage`, resolving its identity from the matched path | [src/app/routes.ts](src/app/routes.ts), one per `formRoutes` entry. GA UTC and the two OK forms have none: they are in `disabledForms` ("Under construction") |
 | `/demo/assistant` · `/demo/audit` · `/demo/child-reports` · `/demo/dropzone` · `/demo/events` · `/demo/form-mode` · `/demo/form-settings` · `/demo/host-failures` · `/demo/layout` · `/demo/migration` · `/demo/preferences` · `/demo/presets` · `/demo/review` · `/demo/snapshots` · `/demo/workflow` | the demo pages | [src/app/routes.ts](src/app/routes.ts) |
 | `*` | `NotFound` | [src/app/routes.ts](src/app/routes.ts) |
 
@@ -161,8 +163,8 @@ store the history and the comments in `sessionStorage` beside the record, so a r
 what is done to it is added to them. A host that can keep comments makes the review option appear on an editable form,
 which is how the officer reads and resolves a reviewer's comment. The other demos leave it off.
 
-**Start a report for a person keeps the citation and stays on the crash.** A crash's entry in the table names its `childForms` (the
-demo crash the demo citation, TR-310 the S438), and the manager offers each with a `read()` answering that form's
+**Start a report for a person keeps the new report and stays on the crash.** A crash's entry in the table names its `childForms` (the
+demo crash the demo citation and the demo warning, TR-310 the S438 and SC 432), and the manager offers each with a `read()` answering that form's
 default template. The viewer builds and numbers the citation itself, through the same `assignNumber`, and hands it to
 `createReport`, which keeps it as the citation form's saved record and adds the link to the crash's saved record
 (`linkedReports`); opening the citation's route then shows it, numbered. The sandbox holds one saved record per form, so
@@ -182,8 +184,9 @@ on top. `resolveTemplate` puts one together, and the report viewer is handed onl
 is the host's business, so this file is the reference for how a host might, not a thing the viewer does for it.
 
 - **The one flagged `isDefault` replaces the form's own default**, and is what `?record=new` and the New Form option
-  start from. It is where a settled value is locked for every report. Two forms have one, which is what shows that
-  locking follows the keys a host names rather than being wired up per form:
+  start from. It is where a settled value is locked for every report. The three demo forms have one that only fills
+  in (a court name, an officer); two state forms have one that locks, which is what shows that locking follows the
+  keys a host names rather than being wired up per form:
 
   | | default template | pre-filled | locked |
   | --- | --- | --- | --- |

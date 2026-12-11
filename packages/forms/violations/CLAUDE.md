@@ -8,9 +8,9 @@ Depends on `@shrub/core`, `@common/react`, `@common/event-emitter`, `@forms/core
 Module dependencies: `FormCatalogModule`.
 
 **This package sits below whatever renders a form, and reaches nothing upward.** It registers its option and panel
-nowhere; `@forms/report-viewer` imports them and mounts them itself, gated on the catalog item's own
+nowhere; `@forms/report-viewer` imports them and mounts them itself, gated on the form model's own
 `violationListId`. That is why there is no dependency on the report viewer here — and why putting the selector on a
-form is a change to that form's catalog item, not to this package.
+form is a change to that form, not to this package.
 
 ## Files
 
@@ -193,7 +193,7 @@ form module's `configure` through `IViolationsConfiguration.registerList`.
 disabling the boxes the violation fills in both `applyViolations` and the dropzone's apply → subclass
 `ViolationDropzone` and register it in the page model's `initialize()` → wrap the charge section in `<FDropzone>` →
 `registerViolations` from `configure`, wiring both `apply` and `getApplied` → **declare `violationListId` on the
-catalog item**, which is what actually puts the button on the form → make the mapper handle repeating pages. See
+form model**, which is what actually puts the button on the form → make the mapper handle repeating pages. See
 [`@forms/s438`](../south-carolina/s438/) for the worked example.
 
 **Serve a list from a host**: `registerList` a definition under the same id from a module that depends on the one

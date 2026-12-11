@@ -33,7 +33,7 @@ Six props, nothing else:
 | `identity` | `IFormIdentity`. The catalog resolves it, answering with the latest version when none is named. |
 | `dataManager` | `IReportViewerDataManager` — where the record is read from and written back to. Optional: without one the form renders blank and unsaveable. |
 | `role` | **Required.** `ReportRole` (`"author" | "reviewer" | "viewer"`): how the user stands to the report. It decides which options are offered, and every audit record and workflow entry carries it. A top-level prop rather than a setting, because `settings` is optional and the host must always say. |
-| `settings` | `IReportViewerSettings` — `mode?` (`FormMode`, defaults `"editable"`), `optionRules?` (see *The options bar*), `showOptions?` and `user?` (an `IActor`: who is using the report, which its audit records and review comments are attributed to). How the report renders, as opposed to which one. |
+| `settings` | `IReportViewerSettings` — `layout?` (`FormLayout`, paper by default and always paper in review), `mode?` (`FormMode`, defaults `"editable"`), `optionRules?` (see *The options bar*), `showOptions?`, `showStatusBar?` (on unless turned off) and `user?` (an `IActor`: who is using the report, which its audit records and review comments are attributed to). How the report renders, as opposed to which one. |
 | `template` | Optional. The id of one of the host's templates: the report starts **new** from it in place of opening one, so `read` is called with `"new"` and the id, and the audit says `form-started` with the template rather than `form-loaded`. It is how a host's own launcher starts a report from a template. |
 
 There is deliberately **no `controllers` prop**. A host needing shared controllers or a mutation of the loaded model
@@ -114,6 +114,13 @@ theme) and `dispose()`. `printing` is a startup default, not one of the form set
 | [src/controllers/panel-controller.ts](src/controllers/panel-controller.ts) | `PanelController` (`IPanelController`, its token): which of the report viewer's panels is open for the form -- `show`, `toggle`, `close` -- kept in a session snapshot (all but validation). The panels are named by `SidePanel`. A new report closes the validation panel, whose issues were the last report's check; any other stays open and follows the new report. |
 | [src/controllers/save-controller.ts](src/controllers/save-controller.ts) | `SaveController` (`ISaveController`, its token): runs the report's writes one at a time (`run(write: WriteReport)`, a second caller sharing the write under way) and says `isSaving` meanwhile, which the Save button reads. `save` and `transition` write through it. |
 | [src/hooks/use-session-snapshots.ts](src/hooks/use-session-snapshots.ts) | `useSessionSnapshots`: offers to resume a snapshot the host kept, then seals and keeps the report while it is unsaved. See *Session snapshots* below. |
+| [src/components/status-bar/status-bar.tsx](src/components/status-bar/status-bar.tsx) · [report-status.ts](src/components/status-bar/report-status.ts) | `StatusBar`, the line along the bottom of the viewer (`settings.showStatusBar`, on by default): the form's name, its status as a coloured badge (`statusVariants`), its edition and report number, then what dictation heard, when it was last saved (`formatWhen`, from the audit history), the last check's issue count (a button that validates), the open comments (a button that opens review), and buttons for dictation help and report details. |
+| [src/components/numbers-banner/numbers-banner.tsx](src/components/numbers-banner/numbers-banner.tsx) | `NumbersBanner`: the `FBanner` above the form while a box the host numbers is still blank, with **Try again**. See the data manager's `assignNumber` below. |
+| [src/components/options/details-option.tsx](src/components/options/details-option.tsx) + [panel/details-contents.tsx](src/components/panel/details-contents.tsx) | The Report details option and panel (`details`): what the report is, what has been done to it (with a link to the full history), how it was brought forward, its linked reports and how it stands. |
+| [src/components/options/audit-option.tsx](src/components/options/audit-option.tsx) | The History option, which opens the `audit` panel holding `@forms/audit`'s `AuditContents`. |
+| [src/components/options/dictation-option.tsx](src/components/options/dictation-option.tsx) · [dictation/dictation-contents.tsx](src/components/dictation/dictation-contents.tsx) · [services/dictation.ts](src/services/dictation.ts) | Dictation: the option that starts and stops listening (red while it listens), the `dictation` panel's help (how to fill boxes, the commands, the box names on the page showing), and `IDictationService`, which holds the host's `recognizer` from `setupReportViewer` for each report's dictation controller. |
+| [src/components/options/layout-option.tsx](src/components/options/layout-option.tsx) | Switches between the paper form and the wizard (see *The options bar*). |
+| [src/components/panel/create-report-contents.tsx](src/components/panel/create-report-contents.tsx) | `CreateReportContents`, the "Report for a person" panel (`create-report`); see the data manager's `createReport` below. |
 | [src/components/validation/](src/components/validation/) | `ValidationContents`, what the validation panel shows: the list of `IRuleIssue`s the panel manager last heard. Issues are grouped under one `FListGroupHeading` per page and section, with a count (a repeating page is numbered, "Front Page 2 · Violation Section", and a row of a section collection named, "Person Page 1 · Passengers Section, Row 2"), under a summary line ("2 errors · 1 warning"). Each entry is an `FListGroupItem`: the severity is said by its icon alone, the label bold (the field name spelled out when it has none) and the full rule message muted beneath it, each kept to one line (`FGrid.Column truncate`). Clicking one takes the form to its field and **leaves the panel open**, so the next issue is a click away. |
 
 ## `IReportViewerDataManager` — the host's side of the data
@@ -122,14 +129,17 @@ theme) and `dispose()`. `printing` is a startup default, not one of the form set
 interface IReportViewerDataManager<TData extends object = IReportData> {
     assignNumber?(identity, page): Promise<string>;                         // the next number for a box the host numbers
     createReport?(report: IReportData, link: IReportReference): Promise<void>;   // keeps a report built for one of this report's people, and the link to it
+    deletePreset?(id: string): Promise<void>;                               // a preset the user saved; see *Presets*
     read(reason: ReadReason, template?: string): Promise<IReadDataResult<TData> | undefined>;   // one object in
     readFormSettings?(form: IForm): Promise<IFormSettingsOverrides>;        // the agency's and state's settings for the form, merged by the host
+    readPresets?(): Promise<ReadonlyArray<IReportPreset<TData>>>;           // what can be applied to the report being written
     readTemplates?(): Promise<ReadonlyArray<IReportTemplate>>;               // what a new report can start from
     releaseNumber?(identity, number, page): Promise<void>;                  // a number whose page the user removed
     write?(data: IReportData): Promise<IWriteResult | void>;                 // the record, on Save; errors for one not kept
     writeAudit?(records: ReadonlyArray<AuditRecord>): Promise<void>;         // the audit records not yet handed over
     writeBundle?(bundle: IReportBundle): Promise<IWriteResult | void>;       // everything, on Save, in place of write
     writeComments?(comments: ReadonlyArray<IReviewComment>): Promise<void>;  // all the comments, on every change
+    writePreset?(preset: IReportPreset<TData>): Promise<void>;              // a preset the user saved from the report
     readonly childForms?: ReadonlyArray<IChildForm>;                        // { identity, read?() }: the forms a report can be started on for one of its people
     readonly preferences?: IUserPreferencesStore;                           // { read(), write(preferences) }: the user's own settings
     readonly snapshots?: ISessionSnapshotStore;                             // { maxAge, read(), write(text), clear(), getKey() }: the report as the user left it, encrypted
@@ -207,7 +217,7 @@ type WriteError =                                       // each carries the mess
   so the lock the status carries (an issued citation's, a submitted crash report's) is applied again on load, and a
   status a form cannot have rejects the load. Without them the form keeps the status it was built with, `draft`.
 - **A report starts another for one of its people itself, and hands it to the host finished** -- today a crash's
-  citations. The host names the forms it may be written on (`childForms`, each an `IChildForm`: its identity and an
+  citations and warnings. The host names the forms it may be written on (`childForms`, each an `IChildForm`: its identity and an
   optional `read()` answering where a new one starts, such as its default template), and keeps it (`createReport`).
   The "Start a report for a person" option (a person icon) opens the `create-report` panel (`CreateReportContents`,
   titled "Report for a person"): a pick of form when the host
@@ -231,7 +241,7 @@ type WriteError =                                       // each carries the mess
   could not be assigned to the report.") or the host's refusal leaves nothing kept: any number dealt is handed back
   through `releaseNumber`, quietly, and the panel stays with the reason shown.
 - **A report carries the reports written from it in its data**, as `linkedReports` (any form: a crash's citations
-  today, a citation's warnings later), the way it carries its `source`: `FormModel.extractData` writes them, only once
+  and warnings today), the way it carries its `source`: `FormModel.extractData` writes them, only once
   there is one, and `populate` takes them back. The host adds each one to the saved record as it creates the report,
   since adding it on screen doesn't make the form unsaved and one closed to editing can't be saved at all; a later save
   writes the same list. Presets never save it. A citation's number is not in its link yet: it is dealt as the citation
@@ -574,9 +584,12 @@ changes.
 | `review` | crash; author, reviewer | `canReview`, and then a reviewer always (to make the first comment) and an author only once there is a comment to read |
 | `violations` | citation; draft | `!!form.violationListId` |
 | `presets` | author; draft | an `"editable"` form, and a data manager with `readPresets` |
+| `dictation` | draft | an `"editable"` form whose dictation controller `canDictate` (the host registered a `recognizer`) |
 | `new-form` | author | |
 | `create-report` | crash; author | a data manager with `createReport` and at least one of `childForms`, and a form naming someone another report can be written for (`getPrefillCandidates()`); any status, since the new report is one of its own. In the `report` group, registered right after `new-form` so the two ways to start a report sit together |
 | `report-data` | `enabled: false` | `!!form.mapper` |
+| `details` | | |
+| `audit` | | (titled History) |
 | `print` | | |
 | `layout` | citation, warning (crash reports have no wizard yet) | not while `"reviewable"`, since review is always on paper; flips the layout controller between paper and the wizard, starting from the host's `settings.layout` and not remembered |
 | `day-night-mode` | | |
@@ -876,5 +889,5 @@ is a component; mount it wherever the host's router puts it.
 - `ModalService` throws past three concurrent modals.
 - **The theme import lives on `report-viewer.tsx`.** It is the only one in the graph; move it and a host renders
   unstyled.
-- Since this package depends on violations, printing and audit, **every host ships them**. The list *data* is still
+- Since this package depends on violations, printing, audit, review and workflow, **every host ships them**. The list *data* is still
   dynamically imported by its own definitions, which is where the real weight is.

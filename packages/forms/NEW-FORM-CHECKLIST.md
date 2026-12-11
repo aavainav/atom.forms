@@ -55,7 +55,11 @@ package's `CLAUDE.md`.
 
 - [ ] Form model extends the family base; assigns `CATALOG_IDENTITY`; declares its `workflow` directly (preset, or
       `.with({...})` for the state's locks — what is editable after issue, e.g. S438 locks its charge pages).
-- [ ] `initialize()` stamps what the form fills itself (date, time) and closes what it should.
+- [ ] `initialize()` stamps what the form fills itself (date, time), locking what nobody types, and adds the behavior and
+      rule collections (`addBehaviorCollection`, then `addRuleCollection`).
+- [ ] `<form>-behaviors.ts` for boxes that follow another answer: `createBehaviorCollection(schema)` with a
+      `CloseFieldBehavior` (a model until its make, a Specify box until its Other) and a `ClearFieldBehavior` where a
+      change empties a box; the schema holds it as `behaviorCollection` (core's *Behaviors*). Components take no `disabled`.
 - [ ] `numberPages()` for forms that number people and units; `variants`/`applyVariant` for forms with more than one shape.
 - [ ] A `PageModel` per page and a `SectionModel` per section with typed `getX()` accessors.
 - [ ] A formats file (`<form>-formats.ts`) for the form's own masks.
@@ -87,8 +91,8 @@ package's `CLAUDE.md`.
 
 - [ ] The data contract `I<Form>Data` (the form's own; no shared cross-form model).
 - [ ] The hand-written `FormMapper`: `extract`/`populate` per section side by side, `read`/`write` mirrored, threading
-      `readOnlyFields` where the host can lock values. Repeating pages: add pages in `populate`, write shared sections
-      onto every page.
+      `readOnlyFields` where the host can lock values. Repeating pages: add pages in `populate` (`ensurePageCount`,
+      `mapPages`), write shared sections onto the first page and `spreadSharedSections`.
 - [ ] Crash forms only: the common export (`getCrashData()`, MMUCC) — export only.
 
 ## 8. Rules
@@ -99,7 +103,7 @@ package's `CLAUDE.md`.
 
 ## 9. Integrations the form may need
 
-- [ ] **Violations** (citations): `violationListId` on the catalog item, the violation list, `registerViolations` with
+- [ ] **Violations** (citations): `violationListId` on the form model, the violation list, `registerViolations` with
       `apply`/`getApplied` in the form service; the wizard's Add opens the panel automatically.
 - [ ] **Printing**: print profiles (copies and their page names) through `registerProfiles`.
 - [ ] **External fields** (diagrams): `ExternalFieldModel` + `FExternalField`.

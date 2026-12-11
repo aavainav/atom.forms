@@ -44,9 +44,8 @@ ServicesProvider"`; a component's test mounts it inside `<ServicesContext.Provid
 
 ## Tests
 
-`yarn test` runs under `jsdom` (it creates a real `react-dom` root and, in `use-service.test.ts`, mounts components
-with `act`), on `pool: "vmThreads"` per the base config described in
-[../../forms/CLAUDE.md](../../forms/CLAUDE.md). `react-module.test.ts` drives `ReactModule` directly against fake
-`IModuleInitializer`/`IModuleConfigurator`/`IServiceRegistration` objects rather than a real shrub container.
-Both files set `globalThis.IS_REACT_ACT_ENVIRONMENT = true` since no testing-library is installed here — mounting
-and rendering goes through `react-dom`'s `act` by hand.
+`yarn test` runs under `jsdom` (it creates a real `react-dom` root), on `pool: "vmThreads"` per the base config
+described in [../../forms/CLAUDE.md](../../forms/CLAUDE.md). `react-module.test.ts` drives `ReactModule` directly, through a
+hand-built initializer, `@common/testing`'s `fakeConfigurator` and a real `ServiceMap`, and `use-service.test.ts` calls the hooks
+through its `renderHook`. The config runs `@common/testing`'s setup file, which tells React it is under test and takes
+down what a test mounted, so neither file does either itself.

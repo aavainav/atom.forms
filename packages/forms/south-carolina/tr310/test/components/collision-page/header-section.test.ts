@@ -14,19 +14,20 @@ describe("HeaderSection", () => {
         });
     });
 
-    /** Each time sits under its date as one box on paper, so it carries no label and says what it is in its placeholder. */
-    it("draws each date over an unlabelled time, each saying its format while empty", async () => {
+    /** Each time sits under its date as one box on paper, so it carries no label and says what it is in its placeholder; no date format fits its box, so the date's is in its hint. */
+    it("draws each date over an unlabelled time, the time saying it is one while empty", async () => {
         const mounted = await mountSection(collisionPage, page => page.headerSection, HeaderSection);
         const section = mounted.section();
         const label = (box: HTMLElement | null) => document.querySelector(`label[for="${box?.id}"]`);
 
-        for (const [date, time] of [
-            [section.officerNotifiedDate, section.officerNotifiedTime],
-            [section.officerArrivedDate, section.officerArrivedTime],
-            [section.roadwayClearedDate, section.roadwayClearedTime]
-        ]) {
-            expect(mounted.box(date)?.getAttribute("placeholder")).toBe("MM/DD/YYYY");
+        for (const [date, time, dateField] of [
+            [section.officerNotifiedDate, section.officerNotifiedTime, section.getOfficerNotifiedDate()],
+            [section.officerArrivedDate, section.officerArrivedTime, section.getOfficerArrivedDate()],
+            [section.roadwayClearedDate, section.roadwayClearedTime, section.getRoadwayClearedDate()]
+        ] as const) {
+            expect(mounted.box(date)?.getAttribute("placeholder")).toBeNull();
             expect(label(mounted.box(date))).not.toBeNull();
+            expect(dateField.getHints().join()).toMatch(/date, MM\/DD\/YYYY, not in the future/);
             expect(mounted.box(time)?.getAttribute("placeholder")).toBe("HHMM");
             expect(label(mounted.box(time))).toBeNull();
         }

@@ -49,7 +49,7 @@ their `data/` files, and which list each `get…Options` answers.
 
 | Path | Contents |
 | --- | --- |
-| [src/models/public-contact-or-warning-form-schema.ts](src/models/public-contact-or-warning-form-schema.ts) | **Read first** (~258 lines). The whole definition tree; `ruleCollection` delegates to `createRuleCollection(this)`. |
+| [src/models/public-contact-or-warning-form-schema.ts](src/models/public-contact-or-warning-form-schema.ts) | **Read first** (~271 lines). The whole definition tree; `ruleCollection` delegates to `createRuleCollection(this)`. |
 | [src/models/public-contact-or-warning-formats.ts](src/models/public-contact-or-warning-formats.ts) | The masks of this form's own: `publicContactOrWarningSccjaNumberMask`, the officer's SCCJA number as eight digits, `1234-5678`, which its rule checks too. |
 | [src/models/public-contact-or-warning-rules.ts](src/models/public-contact-or-warning-rules.ts) | `createRuleCollection(schema)` — ~166 lines, grouped by section with the `natureOptions` / `primaryReasonOptions` checkbox arrays declared at the top. |
 | [src/models/public-contact-or-warning-behaviors.ts](src/models/public-contact-or-warning-behaviors.ts) | `createBehaviorCollection(schema)`: the boxes that close and clear as other answers change. See *Boxes that follow another answer*. |

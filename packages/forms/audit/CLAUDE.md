@@ -23,6 +23,8 @@ from. Carrying values would mean changing `getChangedPaths` and the record types
 | `form-restored` | A page the browser restored from its back/forward cache is shown again, as `{ status, mode }`. The same form, so what was loaded for it stays | The manager's `onOpened` |
 | `form-opened` | A form is shown and **nothing said how it arrived**, as `{ status, mode }`. The report viewer always says, so this is what a controller-only host, or a form loaded straight into a manager, gets | `start()` or the manager announcing a new form, with no arrival for that form |
 | `fields-edited` | Edits settle for `editQuietPeriod` (1.5s) | Form controller changes, diffed |
+| `external-edited` | A third-party editor changed an external field (a diagram): `{ vendor, fields }` | An `update()` naming it, from the section that writes the content -- same as `dropped`. Declared by core |
+| `report-migrated` | A report was brought forward one edition as it opened: `{ from, to }`, one record per step | Reported by core's `MigrationController` as the report viewer loads the migration result |
 | `dropped` | A drag-and-drop populated fields, as `{ type, fields }` | An `update()` naming what it was, comparing before/after -- see below. Declared by core |
 | `form-closed` | A form stops being shown, as `{ status, mode, isDirty }` -- `isDirty` says whether it still held changes that were never saved. Once for each form opened | The manager closing (the viewer unmounting, or `pagehide`), or another form replacing it in the same manager; see "Closing" below |
 | `page-focused` | **Diagnostic.** A different page comes into view, in any mode: `{ page, pageOrdinal }`. The first page shown is not recorded, since the form's opening record says it, and neither is a page returning after a print, nor the first page of another form loaded into the same manager | Reported by core's `NavigationController` through the manager's `onActivity` |
@@ -84,14 +86,16 @@ failed load has no form, so it records nothing.
 | --- | --- |
 | [src/controllers/audit-controller.ts](src/controllers/audit-controller.ts) | **The heart.** `IAuditController` (its token as well as its interface), `AuditController`, `editQuietPeriod`. |
 | [src/models/audit-record.ts](src/models/audit-record.ts) | `AuditRecord` and its pieces. `IAuditRecordMap` is the one place a kind is declared; the rest is derived from it. |
+| [src/models/audit-description.ts](src/models/audit-description.ts) · [src/services/audit-description.ts](src/services/audit-description.ts) | `IAuditRecordDescription` (a record in words: `category`, `title`, `detail?`, `fields?`, `note?`, `tone?`), `AuditDescriber`, and `IAuditDescriptionService`: `describe(record)`, and `register(kind, describe)` for a kind a package adds. The audit's own and core's kinds are registered as it is built; a kind nobody describes is named in words, as activity. |
+| [src/components/audit-contents.tsx](src/components/audit-contents.tsx) | `AuditContents`, what the History panel shows: the controller's `history` without its diagnostic records, worded by the description service, newest first by day and filtered by category. The report viewer's panel manager holds it. |
 | [src/utils/changed-paths.ts](src/utils/changed-paths.ts) | `getChangedPaths(before, after)`, the diff over two contract extracts. |
 | [src/services/audit.ts](src/services/audit.ts) | `IAuditService` (`onRecord`, `record`) and the `AuditService` singleton. Event only, like the notification service. |
 | [src/hooks/use-audit-recorder.ts](src/hooks/use-audit-recorder.ts) | `useAuditRecorder`: forwards the controller's records to the service, unchanged. |
-| [src/module.ts](src/module.ts) | `AuditModule`. Registers the service and nothing else. |
+| [src/module.ts](src/module.ts) | `AuditModule`. Registers the audit and description services and nothing else. |
 
 ## How it works
 
-`AuditController` is `@RegisterController("audit", { eager: true })`, so `ControllerManager.loadForm` creates it
+`AuditController` is `@RegisterController(IAuditController, { eager: true })`, so `ControllerManager.loadForm` creates it
 during render, after the form controller. `start()` opens the form and subscribes to the manager's
 `onControllerChanged`, then reacts by controller `key`.
 
@@ -215,8 +219,8 @@ watching, so recording first would stamp the save with the revision from before 
 
 - **Adding a kind is one entry in a map.** In `IAuditRecordMap` for one this package detects itself, or in core's
   `IControllerActivityMap` / `IFormActivityMap` (by declaration merging, from the package that reports it) for one a
-  package reports. The union and `AuditRecordDetailKind` follow from it, and the sandbox's `kindColours` stops
-  compiling until it names the new kind.
+  package reports. The union and `AuditRecordDetailKind` follow from it. To word it in the History panel, register a
+  describer with `IAuditDescriptionService.register`; without one it is named in words, as activity.
 - **One action can raise several records, on purpose.** Choosing several violations records a `page-added` for each
   extra page, then one `violations-added`. Each is true and each is kept: the log is meant to hold every detail, not
   a summary of what happened.
@@ -248,4 +252,4 @@ watching, so recording first would stamp the save with the revision from before 
 `yarn test` runs under `jsdom`, since the controller extends core's `Controller` and so loads the barrel. The
 controller tests use a real `ControllerManager` with **fake forms** ([test/fixtures/fake-form.ts](test/fixtures/fake-form.ts)):
 the audit reads only a form's identity, its status, its `history` and what its mapper extracts. Timers are faked, and the hook's test mounts a
-small harness component that calls it, with `react-dom` and `act`, since no testing library is installed.
+small harness component that calls it, with `@common/testing`'s `mount`.
