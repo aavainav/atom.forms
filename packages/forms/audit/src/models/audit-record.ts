@@ -1,12 +1,49 @@
-import { IActor, IControllerActivityMap, IFormActivityMap, IFormIdentity, ISkippedFormSetting, FormMode, FormStatus, PrintLayout, ReportRole } from "@forms/core";
+import {
+    IActor,
+    IArrivalCounts,
+    IChange,
+    IControllerActivityMap,
+    IFormActivityMap,
+    IFormIdentity,
+    ISkippedFormSetting,
+    FormMode,
+    FormStatus,
+    PrintLayout,
+    ReportRole
+} from "@forms/core";
 
 /** An activity that came with a change to the form gets the paths the change touched, which only the audit can work out. */
-type WithChangedFields<TMap> = { readonly [K in keyof TMap]: TMap[K] & { readonly fields: ReadonlyArray<string> } };
+type WithChangedFields<TMap> = { readonly [K in keyof TMap]: TMap[K] & IChangedFields };
+
+/** The fields something touched. */
+export interface IChangedFields {
+    /** Data-contract paths, such as `violatorSex` or `additionalViolations[1].violationDescription`. */
+    readonly fields: ReadonlyArray<string>;
+}
 
 /** Where a form stood when it was shown. */
-interface IFormShown {
+export interface IFormShown {
+    /** The mode it was in. */
     readonly mode: FormMode;
+    /** The status it had. */
     readonly status: FormStatus;
+}
+
+/** A form that stopped being shown. */
+export interface IFormClosed extends IFormShown {
+    /** Whether it still held changes that were never saved. */
+    readonly isDirty: boolean;
+}
+
+/** A form read from a record the host held, and what came with the record. */
+export interface IFormLoaded extends IArrivalCounts, IFormShown {}
+
+/** A form begun without a record. */
+export interface IFormStarted extends IFormShown {
+    /** `open` when there was nothing to load, `new` when the user started a new one. */
+    readonly reason: "new" | "open";
+    /** The host template it was started from; absent when it began from the form's own default. */
+    readonly template?: string;
 }
 
 /** Identifies the form a record is about. */
@@ -21,10 +58,66 @@ export interface IAuditFormIdentity {
     readonly version: string;
 }
 
-/** A field a preset left alone, and why: `locked` when the host closed it, `answered` when the report already held an answer and the preset was not told to overwrite. */
+/** Something done with a preset. */
+export interface IPresetActivity {
+    /** The preset's id. */
+    readonly preset: string;
+}
+
+/** A preset saved from the report. */
+export interface IPresetSaved extends IChangedFields, IPresetActivity {}
+
+/** A field a preset left alone, and why. */
 export interface IPresetSkip {
+    /** The data-contract path of the field. */
     readonly field: string;
+    /** `locked` when the host closed it, `answered` when the report already held an answer and the preset was not told to overwrite. */
     readonly reason: "answered" | "locked";
+}
+
+/** A field a preset left alone, and the preset. */
+export interface IPresetSkipped extends IPresetActivity, IPresetSkip {}
+
+/** The form going into its print layout. */
+export interface IPrintStarted {
+    /** The layout it printed in. */
+    readonly layout: PrintLayout;
+    /** The pages printed, by definition name; undefined when every page prints. */
+    readonly pageNames?: ReadonlyArray<string>;
+}
+
+/** Another report created for one of this report's people. */
+export interface IReportCreated {
+    /** The lasting id of their page, never who they are. */
+    readonly page: string;
+    /** The form the new report is on. */
+    readonly reportForm: Required<IFormIdentity>;
+}
+
+/** Something done in the report data dialog. */
+export interface IReportDataActivity {
+    /** The id of the tab, such as `data`, `audit` or `all`. */
+    readonly tab: string;
+}
+
+/** Something done with a session the host kept. */
+export interface ISessionActivity {
+    /** When it was kept, in milliseconds since the epoch. */
+    readonly takenAt: number;
+}
+
+/** A kept session that was discarded, and why. */
+export interface ISessionDiscard extends ISessionActivity {
+    /** Why it was discarded. */
+    readonly reason: SessionDiscardReason;
+}
+
+/** A transition the form took in its workflow, from one status to another. */
+export interface ITransitionTaken extends IChange<FormStatus> {
+    /** What was kept with it. */
+    readonly note?: string;
+    /** The id of the transition it was made by. */
+    readonly transition: string;
 }
 
 /** Why a kept session was discarded: `declined` by the user, `expired` past the host's `maxAge`, or `stale` because the record moved on since. */
@@ -32,46 +125,46 @@ export type SessionDiscardReason = "declined" | "expired" | "stale";
 
 /** Every kind of record and what it carries beyond `at` and `form`, including the kinds other packages report. Records name the fields touched, never what they held. */
 export interface IAuditRecordMap extends IControllerActivityMap, WithChangedFields<IFormActivityMap> {
-    /** Edits settled. `fields` are data-contract paths, such as `violatorSex` or `additionalViolations[1].violationDescription`. */
-    "fields-edited": { readonly fields: ReadonlyArray<string> };
-    /** The form was closed: unmounted, put away with the page, or replaced by another. `isDirty` says whether it still held changes that were never saved. */
-    "form-closed": { readonly isDirty: boolean; readonly mode: FormMode; readonly status: FormStatus };
-    /** The form was read from a record the host held. The counts are what came with it: audit records, comments and workflow entries. */
-    "form-loaded": IFormShown & { readonly auditRecords: number; readonly comments: number; readonly transitions: number };
+    /** Edits settled. */
+    "fields-edited": IChangedFields;
+    /** The form was closed: unmounted, put away with the page, or replaced by another. */
+    "form-closed": IFormClosed;
+    /** The form was read from a record the host held. */
+    "form-loaded": IFormLoaded;
     /** The form was shown, and nothing said how it arrived. */
     "form-opened": IFormShown;
     /** A page the browser restored from its cache was shown again. */
     "form-restored": IFormShown;
-    /** The form began without a record: `open` when there was nothing to load, `new` when the user started a new one, from `template` when they picked one. */
-    "form-started": IFormShown & { readonly reason: "new" | "open"; readonly template?: string };
+    /** The form began without a record. */
+    "form-started": IFormStarted;
     /** A preset was deleted. */
-    "preset-deleted": { readonly preset: string };
-    /** A preset was saved from the report. `fields` are the data-contract paths it was saved from. */
-    "preset-saved": { readonly preset: string; readonly fields: ReadonlyArray<string> };
+    "preset-deleted": IPresetActivity;
+    /** A preset was saved from the report. */
+    "preset-saved": IPresetSaved;
     /** A preset left a field alone. */
-    "preset-skipped": IPresetSkip & { readonly preset: string };
+    "preset-skipped": IPresetSkipped;
     /** The form left its print layout. */
     "print-ended": Record<never, never>;
-    /** The form went into its print layout. `pageNames` is undefined when every page prints. */
-    "print-started": { readonly layout: PrintLayout; readonly pageNames?: ReadonlyArray<string> };
-    /** Another report was created for one of this report's people, such as a citation for a crash's driver. `page` is the lasting id of their page, never who they are; `reportForm` the form the new report is on. */
-    "report-created": { readonly page: string; readonly reportForm: Required<IFormIdentity> };
-    /** Report data was copied to the clipboard. `tab` is the id of the tab copied, such as `data` or `all`. */
-    "report-data-copied": { readonly tab: string };
-    /** Report data was shown. `tab` is the id of the tab that came into view, such as `data` or `audit`. */
-    "report-data-viewed": { readonly tab: string };
+    /** The form went into its print layout. */
+    "print-started": IPrintStarted;
+    /** Another report was created for one of this report's people, such as a citation for a crash's driver. */
+    "report-created": IReportCreated;
+    /** Report data was copied to the clipboard. */
+    "report-data-copied": IReportDataActivity;
+    /** Report data was shown, as a tab came into view. */
+    "report-data-viewed": IReportDataActivity;
     /** Saving the form failed. */
     "save-failed": Record<never, never>;
     /** The form was saved. */
     "saved": Record<never, never>;
-    /** A session the host kept was discarded, and why. `takenAt` is when it was kept. */
-    "session-discarded": { readonly reason: SessionDiscardReason; readonly takenAt: number };
+    /** A session the host kept was discarded. */
+    "session-discarded": ISessionDiscard;
     /** The form left out one of the host's settings: `unknown` when it has no such setting, `invalid` when the value is the wrong kind. */
     "setting-skipped": ISkippedFormSetting;
     /** The form's status changed while it was open. */
-    "status-changed": { readonly from: FormStatus; readonly to: FormStatus };
-    /** The form made a transition of its workflow. `transition` is the id it is made by, and `note` is what was kept with it. */
-    "workflow-transition": { readonly transition: string; readonly from: FormStatus; readonly to: FormStatus; readonly note?: string };
+    "status-changed": IChange<FormStatus>;
+    /** The form made a transition of its workflow. */
+    "workflow-transition": ITransitionTaken;
 }
 
 /** The kinds of record there are. */

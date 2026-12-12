@@ -2,6 +2,7 @@ export { ReviewContents, ReviewLayer, ReviewThread, getThreadModal } from "./com
 
 // importing the controller is what registers it with core
 export { IReviewController, ReviewController } from "./controllers";
+export type { ICommentActivity } from "./controllers";
 
 export { useReviewComments } from "./hooks";
 

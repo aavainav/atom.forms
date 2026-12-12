@@ -1,6 +1,6 @@
 import { ComponentType } from "react";
 import { openJson } from "@common/crypto";
-import { IAuditController, AuditRecord } from "@forms/audit";
+import { IAuditController, IPresetActivity, ISessionActivity, AuditRecord } from "@forms/audit";
 import { IFormCatalogService, IResolvedFormCatalogItem } from "@forms/catalog";
 import {
     IActor,
@@ -47,10 +47,10 @@ import { ISaveController } from "../controllers/save-controller";
 
 declare module "@forms/core" {
     interface IFormActivityMap {
-        /** A preset was applied to the report. `preset` is its id; the fields it changed are worked out from the form. */
-        "preset-applied": { readonly preset: string };
-        /** A session the host kept was resumed over the report. `takenAt` is when it was kept; the fields it changed are worked out from the form. */
-        "session-restored": { readonly takenAt: number };
+        /** A preset was applied to the report; the fields it changed are worked out from the form. */
+        "preset-applied": IPresetActivity;
+        /** A session the host kept was resumed over the report; the fields it changed are worked out from the form. */
+        "session-restored": ISessionActivity;
     }
 }
 

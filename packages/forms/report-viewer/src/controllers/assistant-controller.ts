@@ -1,9 +1,15 @@
 import { createController, IController, Controller, RegisterController } from "@forms/core";
 
+/** What the host's assistant made of a report it read. */
+export interface ICrossCheckRun {
+    /** How many suggestions it made, never what they say. */
+    readonly suggestionCount: number;
+}
+
 declare module "@forms/core" {
     interface IControllerActivityMap {
-        /** The host's assistant read the report: how many suggestions it made, never what they say. */
-        "cross-check-run": { readonly suggestionCount: number };
+        /** The host's assistant read the report. */
+        "cross-check-run": ICrossCheckRun;
     }
 }
 

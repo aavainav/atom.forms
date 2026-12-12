@@ -7,13 +7,19 @@ import { ReviewTarget } from "../../src/models/review-comment";
 const fieldLabels: Readonly<Record<string, string>> = { "first-name": "First name", "last-name": "Last name", make: "Make" };
 const sectionTitles: Readonly<Record<string, string>> = { person: "Person details", vehicle: "Vehicle" };
 
+/** How a fake placement differs from the default: a field in the person section, on the first page. */
 export interface IPlacementOptions {
     /** Whether the fake section carries a `count`, the one property that tells a section collection's apart from an ordinary section's. */
     readonly isCollection?: boolean;
+    /** Whether the fake section is shared, so a comment on it is kept at page ordinal 0. Not shared when omitted. */
     readonly isShared?: boolean;
+    /** The id of the page the field is on. `page-1` when omitted. */
     readonly pageId?: string;
+    /** Where that page sits among its definition's pages, counting from zero. 0 when omitted. */
     readonly pageOrdinal?: number;
+    /** The fake section's name; `person` and `vehicle` carry titles. `person` when omitted. */
     readonly sectionName?: string;
+    /** The row the field is on in a section collection, counting from zero. 0 when omitted. */
     readonly sectionOrdinal?: number;
 }
 
@@ -46,9 +52,11 @@ export const rivera: IActor = { agency: "Riverside Police Department", badgeId: 
 export const osei: IActor = { agency: "Riverside Police Department", badgeId: "0912", id: "9", name: "Lt. Osei", rank: "Lieutenant" };
 export const assistant: IActor = { id: "assistant", name: "Report assistant" };
 
+/** How the fake form and its manager differ from the default: a reviewer on a reviewable form in review. */
 export interface IReviewOptions {
     /** The ids of the fields locked in themselves, as the host or a rule would lock them. None when omitted. */
     readonly lockedFields?: ReadonlyArray<string>;
+    /** The form's mode. Reviewable when omitted. */
     readonly mode?: FormMode;
     /** How many pages the form holds of the one page definition. */
     readonly pageCount?: number;

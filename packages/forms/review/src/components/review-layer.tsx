@@ -6,12 +6,15 @@ import { IReviewController } from "../controllers";
 import { useCanComment, useReviewComments } from "../hooks";
 import { getThreadModal } from "./thread-modal";
 
+/** What the review layer takes. */
 interface IReviewLayerProps {
     /** Opens a modal at the root of whatever is hosting the report -- never inside the report, which is scrolled and clipped. */
     readonly showModal: (options: IModalOptions) => void;
 }
 
+/** What a field's marker takes: the layer's props, and the field it marks. */
 interface IFieldMarkerProps extends IReviewLayerProps {
+    /** The field's id, which is also the DOM id of its input. */
     readonly fieldId: string;
 }
 

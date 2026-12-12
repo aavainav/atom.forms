@@ -1,2 +1,25 @@
-export type { AuditDescriber, AuditCategory, AuditRecordOf, AuditTone, IAuditRecordDescription } from "./audit-description";
-export type { AuditRecord, AuditRecordDetail, AuditRecordDetailKind, IAuditFormIdentity, IAuditRecordBase, IAuditRecordMap, IPresetSkip, SessionDiscardReason } from "./audit-record";
+export type { IAuditRecordDescription, AuditCategory, AuditDescriber, AuditRecordOf, AuditTone } from "./audit-description";
+export type {
+    IAuditFormIdentity,
+    IAuditRecordBase,
+    IAuditRecordMap,
+    IChangedFields,
+    IFormClosed,
+    IFormLoaded,
+    IFormShown,
+    IFormStarted,
+    IPresetActivity,
+    IPresetSaved,
+    IPresetSkip,
+    IPresetSkipped,
+    IPrintStarted,
+    IReportCreated,
+    IReportDataActivity,
+    ISessionActivity,
+    ISessionDiscard,
+    ITransitionTaken,
+    AuditRecord,
+    AuditRecordDetail,
+    AuditRecordDetailKind,
+    SessionDiscardReason
+} from "./audit-record";

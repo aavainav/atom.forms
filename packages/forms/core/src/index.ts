@@ -101,7 +101,7 @@ export type { IFormMapper, IPopulateData, FormValues, ReadOnlyFields } from "./m
 
 export type { IActor } from "./models/actor";
 export type { IForm, IFormIdentity, IFormModel, FormMode, FormModelConstructor, FormStatus, FormType, PageChangeBlocker } from "./models/form";
-export type { IFormArrival, ILoadedFormArrival, IStartedFormArrival, FormArrival } from "./models/form-arrival";
+export type { IArrivalCounts, IFormArrival, ILoadedFormArrival, IStartedFormArrival, FormArrival } from "./models/form-arrival";
 export type { FormFactory, FormFactoryConstructor } from "./models/form-factory";
 export type { IFormMigration, IMigrationResult } from "./models/form-migration";
 export type {
@@ -202,24 +202,28 @@ export { ViolationDropzone, ViolationDropzoneFields } from "./models/import/viol
 
 export { createController, dictationEvent, dictationTargetAttribute, isSnapshotController, IDictationController, IDragAndDropController, IExternalEditorController, IFormController, ILayoutController, IMigrationController, INavigationController, IPrintController, IRulesController, Controller, ControllerManager, DictationController, DragAndDropController, ExternalEditorController, FormController, LayoutController, MigrationController, NavigationController, PageChangeBlockedError, PrintController, RegisterController, RulesController } from "./controllers";
 export type { 
-    IActivePage, 
-    IController, 
+    IActivePage,
+    IChange,
+    IController,
     IControllerActivityEventArgs,
-    IControllerActivityMap, 
-    IControllerChangedEventArgs, 
-    IControllerManager, 
+    IControllerActivityMap,
+    IControllerChangedEventArgs,
+    IControllerManager,
     IControllerSnapshotMap,
     IControllerToken,
     IDictationCommandInfo,
     IDictationEventDetail,
     IDictationName,
-    IDropTarget, 
+    IDrop,
+    IDropTarget,
+    IExternalEdit,
     IExternalEditorInfo,
     IExternalEditRequest,
-    IFormActivityEventArgs, 
-    IFormActivityMap, 
-    IFormUpdateOptions, 
+    IFormActivityEventArgs,
+    IFormActivityMap,
+    IFormUpdateOptions,
     INavigationTarget,
+    INumberRelease,
     IWizardAddEntry,
     IWizardInstance,
     IWizardInstancePosition,
@@ -239,6 +243,7 @@ export type {
     ISectionUpdateOptions,
     ISnapshotController,
     ISpeechRecognizer,
+    IValidationSummary,
     ActivityEventArgs,
     AttachmentSetup,
     AttachmentTeardown,

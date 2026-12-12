@@ -7,4 +7,31 @@ export { editQuietPeriod, maxPendingRecords, IAuditController, AuditController }
 
 export { useAuditRecorder } from "./hooks";
 
-export type { AuditCategory, AuditDescriber, AuditRecord, AuditRecordDetail, AuditRecordDetailKind, AuditRecordOf, AuditTone, IAuditFormIdentity, IAuditRecordBase, IAuditRecordDescription, IPresetSkip, SessionDiscardReason } from "./models";
+export type {
+    IAuditFormIdentity,
+    IAuditRecordBase,
+    IAuditRecordDescription,
+    IChangedFields,
+    IFormClosed,
+    IFormLoaded,
+    IFormShown,
+    IFormStarted,
+    IPresetActivity,
+    IPresetSaved,
+    IPresetSkip,
+    IPresetSkipped,
+    IPrintStarted,
+    IReportCreated,
+    IReportDataActivity,
+    ISessionActivity,
+    ISessionDiscard,
+    ITransitionTaken,
+    AuditCategory,
+    AuditDescriber,
+    AuditRecord,
+    AuditRecordDetail,
+    AuditRecordDetailKind,
+    AuditRecordOf,
+    AuditTone,
+    SessionDiscardReason
+} from "./models";

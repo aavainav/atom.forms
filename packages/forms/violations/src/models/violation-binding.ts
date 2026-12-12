@@ -2,10 +2,16 @@ import { IControllerManager, FormModel } from "@forms/core";
 
 import { IViolation } from "./violation";
 
+/** Violations added from the panel. */
+export interface IViolationsAdded {
+    /** The codes of the violations added. */
+    readonly codes: ReadonlyArray<string>;
+}
+
 declare module "@forms/core" {
     interface IFormActivityMap {
-        /** Violations were added from the panel rather than dragged. `codes` are the ones added. */
-        "violations-added": { readonly codes: ReadonlyArray<string> };
+        /** Violations were added from the panel rather than dragged. */
+        "violations-added": IViolationsAdded;
     }
 }
 

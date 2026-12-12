@@ -6,6 +6,6 @@ export { IViolationRegistrationService, IViolationSelectorService, IViolationSer
 export { isViolationsClosed, toViolations, ViolationList } from "./models";
 export { standardViolationLists, ViolationListId } from "./violations";
 
-export type { IViolation, IViolationBinding, IViolationListDefinition, ViolationRow } from "./models";
+export type { IViolation, IViolationBinding, IViolationListDefinition, IViolationsAdded, ViolationRow } from "./models";
 
 // nothing reaches ./generated: each list loads through its definition's dynamic import

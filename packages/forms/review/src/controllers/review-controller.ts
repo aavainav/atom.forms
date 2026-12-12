@@ -12,14 +12,22 @@ import {
 
 import { IReviewComment, IReviewFormTarget, ISuggestion, ReviewTarget, getTargetKey } from "../models/review-comment";
 
+/** Something done to a comment: which, and where it is in words, never what it says. */
+export interface ICommentActivity {
+    /** The comment's id. */
+    readonly commentId: string;
+    /** Where the comment is, as `describeTarget` words it. */
+    readonly target: string;
+}
+
 declare module "@forms/core" {
     interface IControllerActivityMap {
-        /** A comment was made on the report. `target` says where, in words -- never what the comment says. */
-        "comment-added": { readonly commentId: string; readonly target: string };
+        /** A comment was made on the report. */
+        "comment-added": ICommentActivity;
         /** A resolved comment was reopened. */
-        "comment-reopened": { readonly commentId: string; readonly target: string };
+        "comment-reopened": ICommentActivity;
         /** A comment was resolved. */
-        "comment-resolved": { readonly commentId: string; readonly target: string };
+        "comment-resolved": ICommentActivity;
     }
 
     interface IControllerSnapshotMap {
