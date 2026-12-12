@@ -1,6 +1,5 @@
+import { PrintOrientation, PrintPaper } from "@forms/core";
 import { createOptions } from "@shrub/core";
-
-import { PrintOrientation, PrintPaper } from "./models/print-profile";
 
 export const IPrintingOptions = createOptions<IPrintingOptions>("printing-module-options", {
 });

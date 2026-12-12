@@ -1,14 +1,13 @@
 import React, { useState } from "react";
-import { PrintLayout } from "@forms/core";
+import { IPrintCopy, PrintLayout } from "@forms/core";
 
-import { IPrintProfile } from "../models/print-profile";
 import { IPrintRequest } from "../services";
 
 interface IPrintDialogProps {
+    /** The copies of the form that can be printed, in the order they are offered. */
+    readonly copies: ReadonlyArray<IPrintCopy>;
     /** The copy and layout the dialog opens on. */
     readonly initial: IPrintRequest;
-    /** The copies of the form that can be printed, in the order they are offered. */
-    readonly profiles: ReadonlyArray<IPrintProfile>;
     /** Invoked with the copy and layout the user has chosen, each time either changes. */
     onChange: (request: IPrintRequest) => void;
 }
@@ -20,41 +19,41 @@ const layouts: ReadonlyArray<{ readonly layout: PrintLayout; readonly name: stri
 ];
 
 /** Defines the body of the print dialog, for choosing which copy of a form to print. */
-export const PrintDialog = ({ initial, profiles, onChange }: IPrintDialogProps): React.JSX.Element => {
-    const [profileId, setProfileId] = useState(initial.profileId);
+export const PrintDialog = ({ copies, initial, onChange }: IPrintDialogProps): React.JSX.Element => {
+    const [copyId, setCopyId] = useState(initial.copyId);
     const [layout, setLayout] = useState<PrintLayout>(initial.layout ?? "top-down");
 
     const selectLayout = (selected: PrintLayout): void => {
         setLayout(selected);
-        onChange({ profileId, layout: selected });
+        onChange({ copyId, layout: selected });
     };
 
-    const selectProfile = (profile: IPrintProfile): void => {
+    const selectCopy = (copy: IPrintCopy): void => {
         // picking a copy takes its layout; changing the layout after applies to this print only
-        const selected = profile.layout ?? "top-down";
+        const selected = copy.layout ?? "top-down";
 
-        setProfileId(profile.id);
+        setCopyId(copy.id);
         setLayout(selected);
-        onChange({ profileId: profile.id, layout: selected });
+        onChange({ copyId: copy.id, layout: selected });
     };
 
     return (
         <>
             <fieldset className="mb-4">
                 <legend className="fs-6 fw-bold">Copy</legend>
-                {profiles.map(profile => (
-                    <div className="form-check mb-2" key={profile.id}>
+                {copies.map(copy => (
+                    <div className="form-check mb-2" key={copy.id}>
                         <input
                             className="form-check-input"
                             type="radio"
-                            name="print-profile"
-                            id={`print-profile-${profile.id}`}
-                            checked={profile.id === profileId}
-                            onChange={() => selectProfile(profile)}
+                            name="print-copy"
+                            id={`print-copy-${copy.id}`}
+                            checked={copy.id === copyId}
+                            onChange={() => selectCopy(copy)}
                         />
-                        <label className="form-check-label" htmlFor={`print-profile-${profile.id}`}>
-                            {profile.name}
-                            {profile.description && <div className="text-secondary small">{profile.description}</div>}
+                        <label className="form-check-label" htmlFor={`print-copy-${copy.id}`}>
+                            {copy.name}
+                            {copy.description && <div className="text-secondary small">{copy.description}</div>}
                         </label>
                     </div>
                 ))}

@@ -124,6 +124,7 @@ export type { IOptionField } from "./models/option-field";
 export type { ISectionModel, ISection, ISectionPosition, SectionModelConstructor } from "./models/section";
 export type { IUserPreferences } from "./models/user-preferences";
 export type { IPageModel, IPage, IPagePosition, PageModelConstructor } from "./models/page";
+export type { IPrintCopy, PrintLayout, PrintOrientation, PrintPaper } from "./models/print-copy";
 export type { ReportRole } from "./models/report-role";
 export type { 
     IAvailableTransition, 
@@ -250,7 +251,6 @@ export type {
     FormLayout,
     OpenDictationHelp,
     OpenExternalEditor,
-    PrintLayout,
     WizardStep,
     WizardStepKind
 } from "./controllers";

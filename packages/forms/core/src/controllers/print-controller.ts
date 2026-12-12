@@ -1,11 +1,10 @@
 import { createController, IController, Controller } from "./controller";
 import { RegisterController } from "./controller-registry";
 
+import { PrintLayout } from "../models/print-copy";
+
 /** Names the print controller. */
 export const IPrintController = createController<IPrintController>("print");
-
-/** The arrangement the pages being printed are laid out in: beside one another on a sheet, or one beneath the next. */
-export type PrintLayout = "side-by-side" | "top-down";
 
 /** Describes what the page collection renders while a print is in progress. */
 export interface IPrintState {

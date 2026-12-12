@@ -2,25 +2,24 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager, IModalOptions, ControllerManagerContext } from "@forms/core";
+import { ControllerManager, IModalOptions, IPrintCopy, ControllerManagerContext } from "@forms/core";
 
 import { PrintDialog } from "../../src/components/print-dialog";
 import { PrintOption } from "../../src/components/print-option";
-import { IPrintProfile } from "../../src/models/print-profile";
 import { IPrintRequest, IPrintService, PrintService } from "../../src/services";
 import { catalogItem } from "../fixtures/catalog-item";
 
 const item = catalogItem("Fake Citation", "citation-page");
-const courtCopy: IPrintProfile = { id: "court", name: "Court copy", layout: "side-by-side", pages: ["citation-page"] };
-const violatorCopy: IPrintProfile = { id: "violator", name: "Violator copy", pages: ["citation-page"] };
+const courtCopy: IPrintCopy = { id: "court", name: "Court copy", layout: "side-by-side", pages: ["citation-page"] };
+const violatorCopy: IPrintCopy = { id: "violator", name: "Violator copy", pages: ["citation-page"] };
 
 /** Mounts the option over a print service offering the copies given, and opens its dialog. */
-function open(profiles: ReadonlyArray<IPrintProfile> = [courtCopy, violatorCopy], print = vi.fn(async () => undefined)) {
+function open(copies: ReadonlyArray<IPrintCopy> = [courtCopy, violatorCopy], print = vi.fn(async () => undefined)) {
     const controllers = new ControllerManager();
     const onError = vi.fn();
     const showModal = vi.fn<(options: IModalOptions) => void>();
     const printService = new PrintService({});
-    printService.registerProfiles(item, profiles);
+    printService.registerProfiles(item, copies);
     // printing drives the browser's own print dialog, which a test has not got
     vi.spyOn(printService, "print").mockImplementation(print);
     const services = createServices(registration => registration.registerInstance(IPrintService, printService));
@@ -42,8 +41,8 @@ describe("PrintOption", () => {
 
         expect(options.title).toBe("Print report");
         expect(options.content).toBe(PrintDialog);
-        expect((options.contentProps as { profiles: ReadonlyArray<IPrintProfile> }).profiles).toEqual([courtCopy, violatorCopy]);
-        expect(contentProps.initial).toEqual({ profileId: "court", layout: "side-by-side" });
+        expect((options.contentProps as { copies: ReadonlyArray<IPrintCopy> }).copies).toEqual([courtCopy, violatorCopy]);
+        expect(contentProps.initial).toEqual({ copyId:"court", layout: "side-by-side" });
     });
 
     it("prints the first copy in its own layout when nothing is changed", async () => {
@@ -51,16 +50,16 @@ describe("PrintOption", () => {
 
         await action("Print").invoke();
 
-        expect(print).toHaveBeenCalledWith(controllers, item, { profileId: "court", layout: "side-by-side" });
+        expect(print).toHaveBeenCalledWith(controllers, item, { copyId:"court", layout: "side-by-side" });
     });
 
     it("prints what was picked in the dialog", async () => {
         const { action, contentProps, print } = open();
 
-        contentProps.onChange({ profileId: "violator", layout: "top-down" });
+        contentProps.onChange({ copyId:"violator", layout: "top-down" });
         await action("Print").invoke();
 
-        expect(print).toHaveBeenCalledWith(expect.anything(), item, { profileId: "violator", layout: "top-down" });
+        expect(print).toHaveBeenCalledWith(expect.anything(), item, { copyId:"violator", layout: "top-down" });
     });
 
     it("prints nothing when the dialog is cancelled", async () => {

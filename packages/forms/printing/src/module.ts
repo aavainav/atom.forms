@@ -1,15 +1,14 @@
 import { FormCatalogModule } from "@forms/catalog";
-import { IFormIdentity } from "@forms/core";
+import { IFormIdentity, IPrintCopy } from "@forms/core";
 import { createConfig, IModule, IModuleConfigurator, IModuleInitializer, IServiceRegistration, SingletonServiceFactory } from "@shrub/core";
 
-import { IPrintProfile } from "./models/print-profile";
 import { IPrintingOptions } from "./options";
 import { IPrintRegistrationService, IPrintService, PrintService } from "./services";
 
 export const IPrintingConfiguration = createConfig<IPrintingConfiguration>();
 export interface IPrintingConfiguration {
     /** Registers the copies the identified form can be printed as, e.g. the copy handed to the violator and the copy filed with the court. */
-    registerProfiles: (identity: IFormIdentity, profiles: ReadonlyArray<IPrintProfile>) => void;
+    registerProfiles: (identity: IFormIdentity, profiles: ReadonlyArray<IPrintCopy>) => void;
 }
 
 /** Holds the copies each form publishes; a form with none prints every page. */

@@ -9,7 +9,7 @@ export type { IExternalEditorInfo, IExternalEditRequest, OpenExternalEditor } fr
 export type { IFormUpdateOptions, IPageBinding, IPageUpdateOptions, ISectionBinding, ISectionCollectionBinding, ISectionCollectionUpdateOptions, ISectionUpdateOptions, ConfirmPageDelete } from "./form-controller";
 export type { IWizardAddEntry, IWizardInstance, IWizardInstancePosition, IWizardListStep, IWizardLocation, IWizardReviewStep, IWizardSectionStep, IWizardStepFocus, FormLayout, WizardStep, WizardStepKind } from "./layout-controller";
 export type { IActivePage, INavigationTarget } from "./navigation-controller";
-export type { IPrintState, PrintLayout } from "./print-controller";
+export type { IPrintState } from "./print-controller";
 
 export { createController, Controller } from "./controller";
 export { ControllerManager } from "./controller-manager";

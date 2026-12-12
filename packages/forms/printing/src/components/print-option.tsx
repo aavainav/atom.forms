@@ -37,18 +37,18 @@ export const PrintOption = ({ catalogItem, title, tooltipPlacement, showModal, o
 
     const showDialog = (): void => {
         // read when the dialog opens, since the service is the registry
-        const profiles = printService.getProfiles(catalogItem);
+        const copies = printService.getCopies(catalogItem);
 
         // the modal's actions are fixed when it opens, so the dialog reports each choice back here
-        let request: IPrintRequest = { profileId: profiles[0]?.id ?? "", layout: profiles[0]?.layout ?? "top-down" };
+        let request: IPrintRequest = { copyId: copies[0]?.id ?? "", layout: copies[0]?.layout ?? "top-down" };
 
         // shown through showModal so it opens at the viewer's root, not under the fixed options bar's backdrop
         showModal({
             title: "Print report",
             content: PrintDialog,
             contentProps: {
+                copies,
                 initial: request,
-                profiles,
                 onChange: (updated: IPrintRequest) => { request = updated; }
             },
             close: { invoke: async () => ({ result: true }) },

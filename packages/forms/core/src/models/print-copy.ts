@@ -1,6 +1,5 @@
-import { PrintLayout } from "@forms/core";
-
-export type { PrintLayout };
+/** The arrangement the pages being printed are laid out in: beside one another on a sheet, or one beneath the next. */
+export type PrintLayout = "side-by-side" | "top-down";
 
 /** The way round a sheet is printed. */
 export type PrintOrientation = "landscape" | "portrait";
@@ -9,7 +8,7 @@ export type PrintOrientation = "landscape" | "portrait";
 export type PrintPaper = "a4" | "legal" | "letter";
 
 /** Defines one printable copy of a form, e.g. the copy handed to the violator or the copy filed with the court. */
-export interface IPrintProfile {
+export interface IPrintCopy {
     /** Identifies the copy within the form it belongs to. */
     readonly id: string;
     /** The name shown when choosing what to print, e.g. "Violator copy". */
