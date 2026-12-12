@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createController, INavigationController, IPrintController, IWorkflowEntry, Controller, ControllerManager, FormActivity, FormArrival, RegisterController, RuleCollection } from "@forms/core";
+import { createController, INavigationController, IPrintController, IPrintState, IWorkflowEntry, Controller, ControllerManager, FormActivity, FormArrival, RegisterController, RuleCollection } from "@forms/core";
 
 import { editQuietPeriod, maxPendingRecords, IAuditController, AuditController } from "../../src/controllers/audit-controller";
 
@@ -7,6 +7,12 @@ import { AuditRecord } from "../../src/models/audit-record";
 import { failingRule, fakeForm, IFakeFormOptions } from "../fixtures/fake-form";
 
 const now = 1_700_000_000_000;
+
+/** Every page, as a form declaring no copies of its own prints. */
+const allPages: IPrintState = { copyId: "all-pages", copyName: "All pages", layout: "top-down" };
+
+/** One copy's pages. */
+const courtCopy: IPrintState = { copyId: "court", copyName: "Court copy", layout: "top-down", pageNames: ["citation"] };
 
 interface IWatch {
     readonly audit: IAuditController;
@@ -720,11 +726,11 @@ describe("AuditController", () => {
             const { manager, records } = watch();
             const print = manager.getController<IPrintController>(IPrintController);
 
-            print.begin({ layout: "top-down", pageNames: ["citation"] });
-            print.begin({ layout: "top-down", pageNames: ["citation"], scale: 0.9 });
+            print.begin(courtCopy);
+            print.begin({ ...courtCopy, scale: 0.9 });
             print.end();
 
-            expect(records.slice(1)).toMatchObject([{ kind: "print-started", layout: "top-down", pageNames: ["citation"] }, { kind: "print-ended" }]);
+            expect(records.slice(1)).toMatchObject([{ kind: "print-started", copyId: "court", copyName: "Court copy", layout: "top-down", pageNames: ["citation"] }, { kind: "print-ended" }]);
         });
 
         /** The print is the report's history; leaving it is only where the officer went next. */
@@ -732,7 +738,7 @@ describe("AuditController", () => {
             const { manager, records } = watch();
             const print = manager.getController<IPrintController>(IPrintController);
 
-            print.begin({ layout: "top-down", pageNames: ["citation"] });
+            print.begin(courtCopy);
             print.end();
 
             expect(records.slice(1).map(record => [record.kind, record.isDiagnostic])).toEqual([["print-started", false], ["print-ended", true]]);
@@ -741,9 +747,9 @@ describe("AuditController", () => {
         it("leaves the page names out when every page prints", () => {
             const { manager, records } = watch();
 
-            manager.getController<IPrintController>(IPrintController).begin({ layout: "side-by-side" });
+            manager.getController<IPrintController>(IPrintController).begin({ ...allPages, layout: "side-by-side" });
 
-            expect(records[1]).toEqual({ at: now, id: expect.any(String), form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, isDiagnostic: false, kind: "print-started", layout: "side-by-side", role: "viewer" });
+            expect(records[1]).toEqual({ at: now, id: expect.any(String), copyId: "all-pages", copyName: "All pages", form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, isDiagnostic: false, kind: "print-started", layout: "side-by-side", role: "viewer" });
         });
 
         it("records nothing for ending a print that never began", () => {
@@ -758,7 +764,7 @@ describe("AuditController", () => {
             const { manager, records } = watch({ name: "Dana" });
             edit(manager, { name: "Riley" });
 
-            manager.getController<IPrintController>(IPrintController).begin({ layout: "top-down" });
+            manager.getController<IPrintController>(IPrintController).begin(allPages);
 
             expect(kinds(records)).toEqual(["form-opened", "fields-edited", "print-started"]);
         });
@@ -919,7 +925,7 @@ describe("AuditController", () => {
 
             manager.disposeController(IAuditController);
             edit(manager, { name: "Riley" });
-            manager.getController<IPrintController>(IPrintController).begin({ layout: "top-down" });
+            manager.getController<IPrintController>(IPrintController).begin(allPages);
             settle();
 
             expect(kinds(records)).toEqual(["form-opened"]);

@@ -80,6 +80,10 @@ export interface IPresetSkipped extends IPresetActivity, IPresetSkip {}
 
 /** The form going into its print layout. */
 export interface IPrintStarted {
+    /** The id of the copy printed. */
+    readonly copyId: string;
+    /** The name of the copy printed, kept so the record reads without the form. */
+    readonly copyName: string;
     /** The layout it printed in. */
     readonly layout: PrintLayout;
     /** The pages printed, by definition name; undefined when every page prints. */

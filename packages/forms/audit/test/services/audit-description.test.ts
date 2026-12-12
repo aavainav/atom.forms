@@ -84,7 +84,7 @@ describe("AuditDescriptionService", () => {
         const service = new AuditDescriptionService();
 
         expect(service.describe({ ...base, kind: "form-closed", isDirty: true, mode: "editable", status: "draft" })).toEqual({ category: "activity", title: "Closed with unsaved changes" });
-        expect(service.describe({ ...base, kind: "print-started", layout: "top-down" })).toEqual({ category: "activity", title: "Printed", detail: undefined });
+        expect(service.describe({ ...base, copyId: "court", copyName: "Court copy", kind: "print-started", layout: "top-down" })).toEqual({ category: "activity", title: "Printed", detail: "Court copy" });
     });
 
     it("files a report created from the report as activity, naming its form and no one", () => {

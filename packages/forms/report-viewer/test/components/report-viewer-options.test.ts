@@ -119,7 +119,7 @@ describe("ReportViewerOptions", () => {
         const { controllers } = mount([{ id: "counted", title: "counted", group: "report", Component: () => { renders += 1; return null; } }]);
         const rendersBefore = renders;
 
-        act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down", pageNames: [] }));
+        act(() => controllers.getController<IPrintController>(IPrintController).begin({ copyId: "fake-copy", copyName: "Fake copy", layout: "top-down", pageNames: [] }));
 
         expect(renders).toBe(rendersBefore);
     });

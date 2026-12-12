@@ -1,4 +1,4 @@
-import { IControllerManager, IPrintController, IPrintCopy, FormModel, PrintLayout, PrintOrientation, PrintPaper } from "@forms/core";
+import { IControllerManager, IPrintController, IPrintCopy, IPrintState, FormModel, PrintLayout, PrintOrientation, PrintPaper } from "@forms/core";
 import { createService, Singleton } from "@shrub/core";
 
 import { IPrintingOptions } from "../options";
@@ -90,14 +90,16 @@ export class PrintService implements IPrintService {
         }
 
         this.applyPageRules(orientation, paper, margin);
-        printController.begin({ layout, pageNames: copy.pages, scale: copy.scale });
+
+        const state: IPrintState = { copyId: copy.id, copyName: copy.name, layout, pageNames: copy.pages, scale: copy.scale };
+        printController.begin(state);
 
         try {
             await this.waitForLayout();
 
             if (copy.scale === undefined) {
                 // the pages are laid out first, then scaled to fit in a second pass
-                printController.begin({ layout, pageNames: copy.pages, scale: this.getScale(layout, orientation, paper, margin) });
+                printController.begin({ ...state, scale: this.getScale(layout, orientation, paper, margin) });
                 await this.waitForLayout();
             }
 

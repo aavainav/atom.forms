@@ -9,7 +9,7 @@ import { IControllerManager, ControllerManager } from "../../src/controllers/con
 import { IPageBinding } from "../../src/controllers/form-controller";
 import { ILayoutController } from "../../src/controllers/layout-controller";
 import { INavigationController } from "../../src/controllers/navigation-controller";
-import { IPrintController } from "../../src/controllers/print-controller";
+import { IPrintController, IPrintState } from "../../src/controllers/print-controller";
 import { ControllerManagerContext } from "../../src/hooks/use-controller-manager";
 import { FormMode, FormStatus } from "../../src/models/form";
 import { FieldModel, TValueType } from "../../src/models/field";
@@ -19,6 +19,9 @@ import { PageDefinition } from "../../src/models/page-definition";
 import { StringFieldModel } from "../../src/models/string-field";
 import { addCitationPage, chargeFields, chargeSection, citationPage, createTestForm, TestCitationForm } from "../fixtures/citation-form";
 import { createLinkedForm, personFields, personPage, personSection, unitFields, unitPage, LinkedTestForm } from "../fixtures/linked-form";
+
+/** A print the page collection is asked to render; which copy it is doesn't matter here. */
+const printState: IPrintState = { copyId: "fake-copy", copyName: "Fake copy", layout: "top-down" };
 
 interface IMountOptions {
     readonly form?: TestCitationForm;
@@ -400,7 +403,7 @@ describe("FPageCollection", () => {
             const reported: Array<ActivityEventArgs> = [];
             controllers.onActivity(args => reported.push(args));
 
-            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin(printState));
             act(() => controllers.getController<IPrintController>(IPrintController).end());
 
             expect(reported).toEqual([]);
@@ -409,7 +412,7 @@ describe("FPageCollection", () => {
         it("says no page is showing while the form is printing", async () => {
             const { controllers } = await mount();
 
-            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin(printState));
 
             expect(controllers.getController<INavigationController>(INavigationController).activePageId).toBeUndefined();
         });
@@ -449,7 +452,7 @@ describe("FPageCollection", () => {
 
             act(() => {
                 controllers.getController<ILayoutController>(ILayoutController).setLayout("wizard");
-                controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" });
+                controllers.getController<IPrintController>(IPrintController).begin(printState);
             });
 
             expect(container.querySelector(".f-print")).not.toBeNull();
@@ -461,7 +464,7 @@ describe("FPageCollection", () => {
         it("lays every page out flat, without tabs or the buttons that add and delete pages", async () => {
             const { container, controllers } = await mount({ form: await addCitationPage(await createTestForm()) });
 
-            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin(printState));
 
             expect(container.querySelector(".f-print.f-print--top-down")).not.toBeNull();
             expect(container.querySelectorAll(".page-body")).toHaveLength(2);
@@ -474,7 +477,7 @@ describe("FPageCollection", () => {
         it("pins the print layout to the light colour mode", async () => {
             const { container, controllers } = await mount();
 
-            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin(printState));
 
             expect(container.querySelector(".f-print")!.getAttribute("data-bs-theme")).toBe("light");
         });
@@ -482,7 +485,7 @@ describe("FPageCollection", () => {
         it("lays the pages out the way the print asks", async () => {
             const { container, controllers } = await mount();
 
-            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "side-by-side" }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin({ ...printState, layout: "side-by-side" }));
 
             expect(container.querySelector(".f-print--side-by-side")).not.toBeNull();
         });
@@ -490,17 +493,17 @@ describe("FPageCollection", () => {
         it("prints only the pages the print names, by the name of their definition", async () => {
             const { container, controllers } = await mount({ form: await addCitationPage(await createTestForm()) });
 
-            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down", pageNames: ["citation"] }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin({ ...printState, pageNames: ["citation"] }));
             expect(container.querySelectorAll(".page-body")).toHaveLength(2);
 
-            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down", pageNames: ["no-such-page"] }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin({ ...printState, pageNames: ["no-such-page"] }));
             expect(container.querySelectorAll(".page-body")).toHaveLength(0);
         });
 
         it("shrinks the pages by the scale the print measured, through a custom property", async () => {
             const { container, controllers } = await mount();
 
-            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down", scale: 0.5 }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin({ ...printState, scale: 0.5 }));
 
             expect(container.querySelector<HTMLElement>(".f-print")!.style.getPropertyValue("--f-print-scale")).toBe("0.5");
         });
@@ -508,7 +511,7 @@ describe("FPageCollection", () => {
         it("leaves the pages at their natural size when no scale was measured", async () => {
             const { container, controllers } = await mount();
 
-            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin(printState));
 
             expect(container.querySelector<HTMLElement>(".f-print")!.style.getPropertyValue("--f-print-scale")).toBe("");
         });
@@ -516,7 +519,7 @@ describe("FPageCollection", () => {
         it("goes back to the tabs when the print ends", async () => {
             const { container, controllers } = await mount();
 
-            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin(printState));
             act(() => controllers.getController<IPrintController>(IPrintController).end());
 
             expect(container.querySelector(".f-print")).toBeNull();
@@ -626,7 +629,7 @@ describe("FPageCollection", () => {
         it("prints the pairs woven the same way", async () => {
             const { container, controllers } = mountGroups(await crash(), [personPage, unitPage]);
 
-            act(() => controllers.getController<IPrintController>(IPrintController).begin({ layout: "top-down" }));
+            act(() => controllers.getController<IPrintController>(IPrintController).begin(printState));
 
             expect(Array.from(container.querySelectorAll(".page-body")).map(page => page.textContent)).toEqual(["DANA", "MOTORCYCLE", "ALEX", "CAR", "SAM"]);
         });

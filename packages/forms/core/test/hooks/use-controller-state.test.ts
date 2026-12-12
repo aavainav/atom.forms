@@ -48,7 +48,7 @@ describe("useControllerState", () => {
         }), within(controllers));
         const selectedBefore = selected;
 
-        act(() => print.begin({ layout: "top-down" }));
+        act(() => print.begin({ copyId: "fake-copy", copyName: "Fake copy", layout: "top-down" }));
 
         expect(selected).toBe(selectedBefore);
     });

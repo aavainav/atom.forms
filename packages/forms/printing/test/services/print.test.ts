@@ -46,6 +46,11 @@ describe("PrintService", () => {
     });
 
     describe("print", () => {
+        beforeEach(() => {
+            vi.spyOn(window, "print").mockImplementation(() => {});
+            vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { callback(0); return 0; });
+        });
+
         it("refuses a copy id the form does not declare", async () => {
             const { controllers } = load(await createForm("s438", ["front-page"]));
 
@@ -69,13 +74,16 @@ describe("PrintService", () => {
                 .rejects.toThrowError("The copy violator of s438 names the page missing-page, which the form does not carry.");
         });
 
+        it("names the copy in the print state, through both passes", async () => {
+            const { controllers, printController } = load(await createForm("s438", ["front-page", "notice-page"], [copy("court", ["front-page"], { name: "Court copy" })]));
+
+            await service.print(controllers, { copyId: "court" });
+
+            expect(printController.begin.mock.calls.map(([state]) => [state.copyId, state.copyName])).toEqual([["court", "Court copy"], ["court", "Court copy"]]);
+        });
+
         /** A print is a copy of the record, so it renders exactly as viewing a finished one would. */
         describe("mode", () => {
-            beforeEach(() => {
-                vi.spyOn(window, "print").mockImplementation(() => {});
-                vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => { callback(0); return 0; });
-            });
-
             it.each(["editable", "reviewable"] as const)("is viewable for the duration of the print, when it started out %s", async (mode) => {
                 const { controllers, formController, printController } = load(await createForm("s438", ["front-page"]), mode);
 

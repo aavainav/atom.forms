@@ -6,8 +6,12 @@ import { PrintLayout } from "../models/print-copy";
 /** Names the print controller. */
 export const IPrintController = createController<IPrintController>("print");
 
-/** Describes what the page collection renders while a print is in progress. */
+/** Describes the print in progress: the copy, and how the page collection renders it. */
 export interface IPrintState {
+    /** The id of the copy being printed. */
+    readonly copyId: string;
+    /** The name of the copy being printed, such as "Court copy". */
+    readonly copyName: string;
     /** How the pages being printed are arranged. */
     readonly layout: PrintLayout;
     /** The names of the page definitions to render, in print order; every page is rendered when undefined. */
@@ -16,7 +20,7 @@ export interface IPrintState {
     readonly scale?: number;
 }
 
-/** Puts a form into its print layout, relaying the printing package's choice of pages and arrangement. */
+/** Puts a form into its print layout, relaying the printing package's choice of copy, pages and arrangement. */
 export interface IPrintController extends IController {
     /** The state of the print in progress, or undefined when the form is not being printed. */
     readonly state: IPrintState | undefined;
