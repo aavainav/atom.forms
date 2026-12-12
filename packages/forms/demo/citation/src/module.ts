@@ -1,5 +1,4 @@
 import { FormCatalogModule, IFormCatalogConfiguration } from "@forms/catalog";
-import { IPrintingConfiguration, PrintingModule } from "@forms/printing";
 import { IValueListsConfiguration, ValueListsModule } from "@forms/value-lists";
 import { IViolationsConfiguration, ViolationsModule } from "@forms/violations";
 import { IModule, IModuleConfigurator, IServiceRegistration } from "@shrub/core";
@@ -15,7 +14,7 @@ export const CATALOG_IDENTITY = {
 /** Defines the demo citation module. */
 export class DemoCitationModule implements IModule {
     readonly name = "demo-citation-form";
-    readonly dependencies = [FormCatalogModule, PrintingModule, ValueListsModule, ViolationsModule];
+    readonly dependencies = [FormCatalogModule, ValueListsModule, ViolationsModule];
 
     configureServices(registration: IServiceRegistration): void {
         registration.register<IDemoCitationService, DemoCitationService>(IDemoCitationService, DemoCitationService);
@@ -26,7 +25,6 @@ export class DemoCitationModule implements IModule {
 
         const valueLists = config.get<IValueListsConfiguration>(IValueListsConfiguration);
         const violations = config.get<IViolationsConfiguration>(IViolationsConfiguration);
-        const printing = config.get<IPrintingConfiguration>(IPrintingConfiguration);
         const catalog = config.get<IFormCatalogConfiguration>(IFormCatalogConfiguration);
 
         catalog.registerCatalogItem({
@@ -55,23 +53,6 @@ export class DemoCitationModule implements IModule {
                     apply: (controllers, chosen) => services.get<IDemoCitationService>(IDemoCitationService).applyViolations(controllers, chosen, formModule.DemoCitationFormModel),
                     getApplied: (controllers, all) => services.get<IDemoCitationService>(IDemoCitationService).getAppliedViolations(controllers, all, formModule.DemoCitationFormModel)
                 });
-
-                printing.registerProfiles({ name, version }, [
-                    {
-                        id: "violator",
-                        name: "Violator copy",
-                        description: "Every citation page and the notice, handed to the person cited.",
-                        layout: "top-down",
-                        pages: ["citation-page", "notice-page"]
-                    },
-                    {
-                        id: "court",
-                        name: "Court copy",
-                        description: "The citation pages alone, filed with the court.",
-                        layout: "top-down",
-                        pages: ["citation-page"]
-                    }
-                ]);
 
                 new schemaModule.DemoCitationFormSchema();
 

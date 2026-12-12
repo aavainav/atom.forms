@@ -1,5 +1,4 @@
 import { FormCatalogModule, IFormCatalogConfiguration, ILoadedFormCatalogItem } from "@forms/catalog";
-import { IPrintingConfiguration, PrintingModule } from "@forms/printing";
 import { IValueListDefinition, IValueListsConfiguration, ValueListsModule } from "@forms/value-lists";
 import { IModule, IModuleConfigurator, IServiceRegistration } from "@shrub/core";
 
@@ -20,7 +19,7 @@ interface ILoadedEdition extends ILoadedFormCatalogItem {
 /** Defines the demo crash report module: one catalog item per edition, each loaded only when a report opens on it. */
 export class DemoCrashModule implements IModule {
     readonly name = "demo-crash-form";
-    readonly dependencies = [FormCatalogModule, PrintingModule, ValueListsModule];
+    readonly dependencies = [FormCatalogModule, ValueListsModule];
 
     configureServices(registration: IServiceRegistration): void {
         registration.register<IDemoCrashService, DemoCrashService>(IDemoCrashService, DemoCrashService);
@@ -52,12 +51,11 @@ export class DemoCrashModule implements IModule {
         })));
     }
 
-    /** Registers an edition: its lists, print profile and schema are set up the first time it is loaded. */
+    /** Registers an edition: its lists and schema are set up the first time it is loaded. */
     private registerEdition(config: IModuleConfigurator["config"], version: string, load: () => Promise<ILoadedEdition>): void {
         const { name, description } = CATALOG_IDENTITY;
 
         const valueLists = config.get<IValueListsConfiguration>(IValueListsConfiguration);
-        const printing = config.get<IPrintingConfiguration>(IPrintingConfiguration);
         const catalog = config.get<IFormCatalogConfiguration>(IFormCatalogConfiguration);
 
         catalog.registerCatalogItem({
@@ -70,16 +68,6 @@ export class DemoCrashModule implements IModule {
                 for (const definition of lists) {
                     valueLists.registerList(definition);
                 }
-
-                printing.registerProfiles({ name, version }, [
-                    {
-                        id: "report",
-                        name: "Crash report",
-                        description: "Every page, each person beside their unit, filed with the state.",
-                        layout: "top-down",
-                        pages: ["collision-page", "person-page", "unit-page", "narrative-page"]
-                    }
-                ]);
 
                 new loaded.schema();
 

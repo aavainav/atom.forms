@@ -6,6 +6,7 @@ import {
     IForm,
     IPageLink,
     IPrefillCandidate,
+    IPrintCopy,
     IReportPrefill,
     IReportPrefillVehicle,
     IReportPrefillViolation,
@@ -57,6 +58,15 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
     public readonly narrativePage: PageDefinition<NarrativePageModel> = this.schema.narrativePage;
 
     public readonly pageLinks: ReadonlyArray<IPageLink> = [this.schema.personUnitLink];
+    public readonly printCopies: ReadonlyArray<IPrintCopy> = [
+        {
+            id: "report",
+            name: "Crash report",
+            description: "Every page, each person beside their unit, filed with the state.",
+            layout: "top-down",
+            pages: [this.collisionPage.name, this.personPage.name, this.unitPage.name, this.narrativePage.name]
+        }
+    ];
 
     public async initialize(): Promise<this> {
         const form = await super.initialize();

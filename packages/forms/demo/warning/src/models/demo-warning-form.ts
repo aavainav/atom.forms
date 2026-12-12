@@ -1,4 +1,4 @@
-import { formatIsoDate, formatMilitaryTime, militaryTimePattern, parseFormDate, warningWorkflow, IForm, IOptionValue, IReportPrefill, IWorkflow, FieldDefinition, FindOption, PageCollection, PageDefinition, StringFieldModel, WarningForm } from "@forms/core";
+import { formatIsoDate, formatMilitaryTime, militaryTimePattern, parseFormDate, warningWorkflow, IForm, IOptionValue, IPrintCopy, IReportPrefill, IWorkflow, FieldDefinition, FindOption, PageCollection, PageDefinition, StringFieldModel, WarningForm } from "@forms/core";
 import { ValueListId } from "@forms/value-lists";
 
 import { CATALOG_IDENTITY } from "../module";
@@ -27,6 +27,16 @@ export class DemoWarningFormModel extends WarningForm<IDemoWarningData> implemen
     private schema: DemoWarningFormSchema = this.getSchema<DemoWarningFormSchema>();
 
     public readonly warningPage: PageDefinition<WarningPageModel> = this.schema.warningPage;
+
+    public readonly printCopies: ReadonlyArray<IPrintCopy> = [
+        {
+            id: "person",
+            name: "Person's copy",
+            description: "The warning, handed to the person warned.",
+            layout: "top-down",
+            pages: [this.warningPage.name]
+        }
+    ];
 
     /** Returns the warning started from what a crash handed it: the person, their vehicle, and the crash's date, time and place as the stop's. A coded answer is looked up in the warning's own lists and left blank when they don't hold it. */
     public async applyPrefill(prefill: IReportPrefill, findOption: FindOption): Promise<this> {

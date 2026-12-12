@@ -240,7 +240,7 @@ export interface IReportBundle {
 export interface IInitialForm {
     /** The audit history the host held for the report, if any. */
     readonly audit?: ReadonlyArray<AuditRecord>;
-    /** The catalog item the form was resolved from; printing and violations resolve against this, not the form. */
+    /** The catalog item the form was resolved from; violations resolve against this, not the form. */
     readonly catalogItem: IResolvedFormCatalogItem;
     /** The review comments the host held for the report, if any. */
     readonly comments?: ReadonlyArray<IReviewComment>;

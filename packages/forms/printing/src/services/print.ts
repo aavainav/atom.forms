@@ -1,13 +1,11 @@
-import { IResolvedFormCatalogItem } from "@forms/catalog";
-import { IControllerManager, IFormIdentity, IPrintController, IPrintCopy, PageDefinition, PrintLayout, PrintOrientation, PrintPaper } from "@forms/core";
+import { IControllerManager, IPrintController, IPrintCopy, FormModel, PrintLayout, PrintOrientation, PrintPaper } from "@forms/core";
 import { createService, Singleton } from "@shrub/core";
 
 import { IPrintingOptions } from "../options";
 
 export const IPrintService = createService<IPrintService>("forms-print-service");
-export const IPrintRegistrationService = createService<IPrintRegistrationService>("forms-print-registration-service");
 
-/** The id of the copy offered for a form that has registered none of its own. */
+/** The id of the copy offered for a form that declares none of its own. */
 export const allPagesCopyId = "all-pages";
 
 /** The element the `@page` rules for the print in progress are written into. */
@@ -43,33 +41,23 @@ export interface IPrintRequest {
     readonly layout?: PrintLayout;
 }
 
-/** Defines a service for printing a form as one of the copies it publishes. */
+/** Defines a service for printing a form as one of the copies it declares. */
 export interface IPrintService {
-    /** Gets the copies that can be printed for the given form, falling back to a single copy of every page when the form registered none. */
-    getCopies(catalogItem: IResolvedFormCatalogItem): Array<IPrintCopy>;
+    /** Gets the copies the given form prints as, falling back to a single copy of every page when it declares none. */
+    getCopies(form: FormModel<object>): ReadonlyArray<IPrintCopy>;
     /** Puts the form into its print layout, opens the browser's print dialog, and restores the form afterwards. */
-    print(controllers: IControllerManager, catalogItem: IResolvedFormCatalogItem, request: IPrintRequest): Promise<void>;
-}
-
-/** Defines a service for registering the copies a form can be printed as. */
-export interface IPrintRegistrationService {
-    /** Registers the copies printable for the identified form. Only one set may be registered per identity; a form registering none is offered a copy of every page instead. */
-    registerProfiles(identity: IFormIdentity, profiles: ReadonlyArray<IPrintCopy>): void;
+    print(controllers: IControllerManager, request: IPrintRequest): Promise<void>;
 }
 
 @Singleton
-export class PrintService implements IPrintService, IPrintRegistrationService {
-    private readonly _profiles: Map<string, ReadonlyArray<IPrintCopy>> = new Map<string, ReadonlyArray<IPrintCopy>>();
-
+export class PrintService implements IPrintService {
     constructor(
         @IPrintingOptions private readonly options: IPrintingOptions) {
     }
 
-    getCopies(catalogItem: IResolvedFormCatalogItem): Array<IPrintCopy> {
-        const copies = this._profiles.get(getProfileKey(catalogItem));
-
-        if (copies) {
-            return [...copies];
+    getCopies(form: FormModel<object>): ReadonlyArray<IPrintCopy> {
+        if (form.printCopies.length) {
+            return form.printCopies;
         }
 
         // a form with no copies of its own prints whole
@@ -78,12 +66,13 @@ export class PrintService implements IPrintService, IPrintRegistrationService {
             name: "All pages",
             description: "Every page of the form, one to a sheet.",
             layout: "top-down",
-            pages: Array.from(this.getPageNames(catalogItem))
+            pages: this.getPageNames(form)
         }];
     }
 
-    async print(controllers: IControllerManager, catalogItem: IResolvedFormCatalogItem, request: IPrintRequest): Promise<void> {
-        const copy = this.getCopy(catalogItem, request.copyId);
+    async print(controllers: IControllerManager, request: IPrintRequest): Promise<void> {
+        const formController = controllers.getFormController();
+        const copy = this.getCopy(formController.form, request.copyId);
         const layout = request.layout ?? copy.layout ?? "top-down";
 
         // a side-by-side copy with no orientation is turned landscape rather than shrunk
@@ -91,10 +80,9 @@ export class PrintService implements IPrintService, IPrintRegistrationService {
         const paper = copy.paper ?? this.options.paper ?? "letter";
         const margin = this.options.margin ?? defaultMargin;
 
-        this.validateCopy(catalogItem, copy);
+        this.validateCopy(formController.form, copy);
 
         const printController = controllers.getController<IPrintController>(IPrintController);
-        const formController = controllers.getFormController();
 
         const originalForm = formController.form.mode === "viewable" ? undefined : formController.form;
         if (originalForm) {
@@ -126,27 +114,6 @@ export class PrintService implements IPrintService, IPrintRegistrationService {
         }
     }
 
-    registerProfiles(identity: IFormIdentity, profiles: ReadonlyArray<IPrintCopy>): void {
-        // a set registered without a version could never match a resolved item
-        if (!identity.version) {
-            throw new Error(`Print profiles must be registered with the version of the form they belong to, but those for ${identity.name} named none.`);
-        }
-
-        const key = getProfileKey(identity);
-
-        if (this._profiles.has(key)) {
-            throw new Error(`Print profiles for the form with the name of ${identity.name} and version ${identity.version} have already been registered.`);
-        }
-
-        const duplicate = profiles.find((profile, index) => profiles.findIndex(other => other.id === profile.id) !== index);
-
-        if (duplicate) {
-            throw new Error(`More than one print profile for ${identity.name} carries the id ${duplicate.id}.`);
-        }
-
-        this._profiles.set(key, profiles);
-    }
-
     /** Writes the `@page` rules the print in progress needs, which cannot be selected by a class and so are swapped at print time. */
     private applyPageRules(orientation: PrintOrientation, paper: PrintPaper, margin: number): void {
         let element = document.getElementById(pageRulesElementId);
@@ -161,19 +128,24 @@ export class PrintService implements IPrintService, IPrintRegistrationService {
     }
 
     /** Gets the copy with the given id, which the dialog offering it read from this same service. */
-    private getCopy(catalogItem: IResolvedFormCatalogItem, copyId: string): IPrintCopy {
-        const copy = this.getCopies(catalogItem).find(candidate => candidate.id === copyId);
+    private getCopy(form: FormModel<object>, copyId: string): IPrintCopy {
+        const matches = this.getCopies(form).filter(candidate => candidate.id === copyId);
 
-        if (!copy) {
-            throw new Error(`No copy with the id of ${copyId} is registered for ${catalogItem.name}.`);
+        if (!matches.length) {
+            throw new Error(`${form.name} has no copy with the id of ${copyId}.`);
         }
 
-        return copy;
+        // two copies under one id would leave the second unreachable
+        if (matches.length > 1) {
+            throw new Error(`${form.name} has more than one copy with the id of ${copyId}.`);
+        }
+
+        return matches[0];
     }
 
     /** Gets the names of the page types the given form carries, in the order the form declares them. */
-    private getPageNames(catalogItem: IResolvedFormCatalogItem): Array<string> {
-        return new catalogItem.ctor().getChildDefinitions().map((pageDefinition: PageDefinition) => pageDefinition.name);
+    private getPageNames(form: FormModel<object>): Array<string> {
+        return form.getChildDefinitions().map(pageDefinition => pageDefinition.name);
     }
 
     /** Measures the pages laid out for print and gets the factor that fits them onto one sheet. */
@@ -212,12 +184,12 @@ export class PrintService implements IPrintService, IPrintRegistrationService {
     }
 
     /** Fails the print rather than printing a blank sheet when a copy names a page the form does not carry. */
-    private validateCopy(catalogItem: IResolvedFormCatalogItem, copy: IPrintCopy): void {
-        const pageNames = this.getPageNames(catalogItem);
+    private validateCopy(form: FormModel<object>, copy: IPrintCopy): void {
+        const pageNames = this.getPageNames(form);
         const unknown = copy.pages.find(pageName => !pageNames.includes(pageName));
 
         if (unknown) {
-            throw new Error(`The copy ${copy.id} of ${catalogItem.name} names the page ${unknown}, which the form does not carry.`);
+            throw new Error(`The copy ${copy.id} of ${form.name} names the page ${unknown}, which the form does not carry.`);
         }
     }
 
@@ -226,9 +198,4 @@ export class PrintService implements IPrintService, IPrintRegistrationService {
         // measured on the second frame, once the scheduled render has painted
         return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     }
-}
-
-/** Keys a set of copies by the form it belongs to. Registration rejects an identity without a version, so both sides of the lookup name a concrete one. */
-function getProfileKey({ name, version }: IFormIdentity): string {
-    return `${name}@${version}`;
 }

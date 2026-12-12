@@ -1,5 +1,4 @@
 import { FormCatalogModule, IFormCatalogConfiguration } from "@forms/catalog";
-import { IPrintingConfiguration, PrintingModule } from "@forms/printing";
 import { IValueListsConfiguration, ValueListsModule } from "@forms/value-lists";
 import { IViolationsConfiguration, ViolationsModule } from "@forms/violations";
 import { createConfig, IModule, IModuleConfigurator, IModuleInitializer, IServiceRegistration } from "@shrub/core";
@@ -20,7 +19,7 @@ export const CATALOG_IDENTITY = {
 /** Defines the Oklahoma City traffic citation module. */
 export class OKTrafficModule implements IModule {
     readonly name = "ok-traffic-form";
-    readonly dependencies = [FormCatalogModule, PrintingModule, ValueListsModule, ViolationsModule];
+    readonly dependencies = [FormCatalogModule, ValueListsModule, ViolationsModule];
 
     initialize(init: IModuleInitializer): void {
         init.settings.bindToOptions<IOKTrafficOptions>(IOKTrafficOptions);
@@ -35,7 +34,6 @@ export class OKTrafficModule implements IModule {
 
         const valueLists = config.get<IValueListsConfiguration>(IValueListsConfiguration);
         const violations = config.get<IViolationsConfiguration>(IViolationsConfiguration);
-        const printing = config.get<IPrintingConfiguration>(IPrintingConfiguration);
         const catalog = config.get<IFormCatalogConfiguration>(IFormCatalogConfiguration);
 
         catalog.registerCatalogItem({
@@ -53,23 +51,6 @@ export class OKTrafficModule implements IModule {
                 for (const definition of valueListsModule.okTrafficValueLists) {
                     valueLists.registerList(definition);
                 }
-
-                printing.registerProfiles({ name, version }, [
-                    {
-                        id: "violator",
-                        name: "Violator copy",
-                        description: "The complaint and the warrant page, handed to the person cited.",
-                        layout: "side-by-side",
-                        pages: ["complaint-page", "warrant-page"]
-                    },
-                    {
-                        id: "court",
-                        name: "Court copy",
-                        description: "The complaint and the supplement, filed with the municipal court.",
-                        layout: "top-down",
-                        pages: ["complaint-page", "supplement-page"]
-                    }
-                ]);
 
                 for (const definition of violationsModule.okTrafficViolationLists) {
                     violations.registerList(definition);

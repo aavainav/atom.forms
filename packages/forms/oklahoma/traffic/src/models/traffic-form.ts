@@ -1,4 +1,4 @@
-import { citationWorkflow, formatIsoDate, IForm, IWorkflow, CitationForm, FieldDefinition, PageCollection, PageDefinition, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
+import { citationWorkflow, formatIsoDate, IForm, IPrintCopy, IWorkflow, CitationForm, FieldDefinition, PageCollection, PageDefinition, SectionDefinition, SectionModel, StringFieldModel } from "@forms/core";
 import { CATALOG_IDENTITY } from "../module";
 import { IOKTrafficData, OKTrafficMapper } from "../mapping";
 import { okTrafficValueLists } from "../value-lists";
@@ -33,6 +33,23 @@ export class OKTrafficFormModel extends CitationForm<IOKTrafficData> implements 
     public readonly complaintPage: PageDefinition<ComplaintPageModel> = this.schema.complaintPage;
     public readonly warrantPage: PageDefinition<WarrantPageModel> = this.schema.warrantPage;
     public readonly supplementPage: PageDefinition<SupplementPageModel> = this.schema.supplementPage;
+
+    public readonly printCopies: ReadonlyArray<IPrintCopy> = [
+        {
+            id: "violator",
+            name: "Violator copy",
+            description: "The complaint and the warrant page, handed to the person cited.",
+            layout: "side-by-side",
+            pages: [this.complaintPage.name, this.warrantPage.name]
+        },
+        {
+            id: "court",
+            name: "Court copy",
+            description: "The complaint and the supplement, filed with the municipal court.",
+            layout: "top-down",
+            pages: [this.complaintPage.name, this.supplementPage.name]
+        }
+    ];
 
     public async initialize(): Promise<this> {
         const form = await super.initialize();

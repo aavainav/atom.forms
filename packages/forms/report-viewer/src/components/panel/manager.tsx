@@ -27,7 +27,7 @@ const loadingMessages: Partial<Record<SidePanel, string>> = {
 };
 
 interface IPanelManagerProps {
-    /** The catalog item the form was loaded from; printing/violations resolve against it. */
+    /** The catalog item the form was loaded from; violations resolve against it. */
     readonly catalogItem: IResolvedFormCatalogItem;
     /** Where the presets come from. */
     readonly dataManager?: IReportViewerDataManager<any>;

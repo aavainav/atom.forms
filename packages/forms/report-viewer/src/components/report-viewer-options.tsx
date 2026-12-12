@@ -6,7 +6,7 @@ import { useControllers, IActor, FToolbarDivider, FToolbarGroup } from "@forms/c
 import { IModalService, IReportViewerDataManager, IReportViewerOption, IReportViewerService, ReportViewerOptionGroup, ReportViewerOptionRuleOverrides } from "../services";
 
 interface IFormViewerOptionsProps {
-    /** The catalog item the form was loaded from; printing/violations options resolve against it. */
+    /** The catalog item the form was loaded from; the violations option resolves against it. */
     readonly catalogItem: IResolvedFormCatalogItem;
     /** Where the form's data goes when it is saved; the save option is offered only with one. */
     readonly dataManager?: IReportViewerDataManager<any>;

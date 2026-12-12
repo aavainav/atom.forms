@@ -1,5 +1,4 @@
 import { FormCatalogModule, IFormCatalogConfiguration } from "@forms/catalog";
-import { IPrintingConfiguration, PrintingModule } from "@forms/printing";
 import { IValueListsConfiguration, ValueListsModule } from "@forms/value-lists";
 import { IModule, IModuleConfigurator, IServiceRegistration } from "@shrub/core";
 
@@ -14,7 +13,7 @@ export const CATALOG_IDENTITY = {
 /** Defines the demo warning module. */
 export class DemoWarningModule implements IModule {
     readonly name = "demo-warning-form";
-    readonly dependencies = [FormCatalogModule, PrintingModule, ValueListsModule];
+    readonly dependencies = [FormCatalogModule, ValueListsModule];
 
     configureServices(registration: IServiceRegistration): void {
         registration.register<IDemoWarningService, DemoWarningService>(IDemoWarningService, DemoWarningService);
@@ -24,7 +23,6 @@ export class DemoWarningModule implements IModule {
         const { name, description, version } = CATALOG_IDENTITY;
 
         const valueLists = config.get<IValueListsConfiguration>(IValueListsConfiguration);
-        const printing = config.get<IPrintingConfiguration>(IPrintingConfiguration);
         const catalog = config.get<IFormCatalogConfiguration>(IFormCatalogConfiguration);
 
         catalog.registerCatalogItem({
@@ -41,16 +39,6 @@ export class DemoWarningModule implements IModule {
                 for (const definition of valueListsModule.demoWarningValueLists) {
                     valueLists.registerList(definition);
                 }
-
-                printing.registerProfiles({ name, version }, [
-                    {
-                        id: "person",
-                        name: "Person's copy",
-                        description: "The warning, handed to the person warned.",
-                        layout: "top-down",
-                        pages: ["warning-page"]
-                    }
-                ]);
 
                 new schemaModule.DemoWarningFormSchema();
 

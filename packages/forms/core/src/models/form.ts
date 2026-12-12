@@ -15,6 +15,7 @@ import { PageModel } from "./page";
 import { PageCollection } from "./page-collection";
 import { PageDefinition } from "./page-definition";
 import { IPageLink } from "./page-link";
+import { IPrintCopy } from "./print-copy";
 import { SectionCollection } from "./section-collection";
 import { SectionCollectionDefinition } from "./section-collection-definition";
 import { SectionModel } from "./section";
@@ -142,6 +143,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     readonly mode: FormMode;
     /** The ways one of the form's pages points at another, as a person page at its unit. Empty for a form whose pages stand alone. */
     readonly pageLinks: ReadonlyArray<IPageLink>;
+    /** The copies the form prints as, such as the one handed to the person cited; empty for a form printed whole. */
+    readonly printCopies: ReadonlyArray<IPrintCopy>;
     /** Which of the contract's fields the host closed when it populated the form, so that a change made later can leave them alone. */
     readonly readOnlyFields?: ReadOnlyFields<TData>;
     /** How the form behaves: its type's defaults, with the host's overrides laid over them by `applySettings`. */
@@ -283,6 +286,7 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     public readonly mode: FormMode = "editable";
     public readonly name: string;
     public readonly pageLinks: ReadonlyArray<IPageLink> = [];
+    public readonly printCopies: ReadonlyArray<IPrintCopy> = [];
     public readonly readOnlyFields?: ReadOnlyFields<TData>;
     public readonly settings: IFormSettings = {};
     public readonly source?: IReportReference;

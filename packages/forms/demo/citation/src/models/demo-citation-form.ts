@@ -1,4 +1,4 @@
-import { citationWorkflow, formatIsoDate, formatMilitaryTime, militaryTimePattern, parseFormDate, IForm, IOptionValue, IReportPrefill, IReportPrefillViolation, IWorkflow, CitationForm, FieldDefinition, FindOption, FindViolation, PageCollection, PageDefinition, StringFieldModel } from "@forms/core";
+import { citationWorkflow, formatIsoDate, formatMilitaryTime, militaryTimePattern, parseFormDate, IForm, IOptionValue, IPrintCopy, IReportPrefill, IReportPrefillViolation, IWorkflow, CitationForm, FieldDefinition, FindOption, FindViolation, PageCollection, PageDefinition, StringFieldModel } from "@forms/core";
 import { ValueListId } from "@forms/value-lists";
 
 import { CATALOG_IDENTITY } from "../module";
@@ -32,6 +32,23 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
 
     public readonly citationPage: PageDefinition<CitationPageModel> = this.schema.citationPage;
     public readonly noticePage: PageDefinition<NoticePageModel> = this.schema.noticePage;
+
+    public readonly printCopies: ReadonlyArray<IPrintCopy> = [
+        {
+            id: "violator",
+            name: "Violator copy",
+            description: "Every citation page and the notice, handed to the person cited.",
+            layout: "top-down",
+            pages: [this.citationPage.name, this.noticePage.name]
+        },
+        {
+            id: "court",
+            name: "Court copy",
+            description: "The citation pages alone, filed with the court.",
+            layout: "top-down",
+            pages: [this.citationPage.name]
+        }
+    ];
 
     /** Returns the citation started from what a crash handed it: the person as the violator, their vehicle, and each charge the citation's list holds, a page each, with the crash's date, time and place. A coded answer or charge the citation's lists don't hold is left blank. */
     public async applyPrefill(prefill: IReportPrefill, findOption: FindOption, findViolation: FindViolation): Promise<this> {
