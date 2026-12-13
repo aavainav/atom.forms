@@ -7,7 +7,7 @@ import { ControllerManager } from "../../src/controllers/controller-manager";
 import { IPrintController, IPrintState } from "../../src/controllers/print-controller";
 import { usePrintState } from "../../src/hooks/use-print-state";
 
-const state: IPrintState = { copyId: "fake-copy", copyName: "Fake copy", layout: "top-down", pageNames: ["citation"] };
+const state: IPrintState = { copyId: "fake-copy", copyName: "Fake copy", layout: "top-down", pageNames: ["citation"], printedAt: new Date(2026, 11, 12, 14, 5) };
 
 describe("usePrintState", () => {
     it("answers nothing while the form is not printing", () => {

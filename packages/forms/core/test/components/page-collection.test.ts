@@ -20,8 +20,8 @@ import { StringFieldModel } from "../../src/models/string-field";
 import { addCitationPage, chargeFields, chargeSection, citationPage, createTestForm, TestCitationForm } from "../fixtures/citation-form";
 import { createLinkedForm, personFields, personPage, personSection, unitFields, unitPage, LinkedTestForm } from "../fixtures/linked-form";
 
-/** A print the page collection is asked to render; which copy it is doesn't matter here. */
-const printState: IPrintState = { copyId: "fake-copy", copyName: "Fake copy", layout: "top-down" };
+/** A print the page collection is asked to render: any copy will do, printed at a known time for its copy line. */
+const printState: IPrintState = { copyId: "fake-copy", copyName: "Fake copy", layout: "top-down", printedAt: new Date(2026, 11, 12, 14, 5) };
 
 interface IMountOptions {
     readonly form?: TestCitationForm;
@@ -461,6 +461,11 @@ describe("FPageCollection", () => {
     });
 
     describe("printing", () => {
+        /** Each printed page's copy line, part by part. */
+        function copyLines(container: HTMLElement): Array<Array<string>> {
+            return Array.from(container.querySelectorAll(".f-print__page > .f-copy-line")).map(line => Array.from(line.children).map(part => part.textContent ?? ""));
+        }
+
         it("lays every page out flat, without tabs or the buttons that add and delete pages", async () => {
             const { container, controllers } = await mount({ form: await addCitationPage(await createTestForm()) });
 
@@ -471,6 +476,27 @@ describe("FPageCollection", () => {
             expect(container.querySelector(".nav-tabs")).toBeNull();
             expect(container.querySelector(".btn-danger")).toBeNull();
             expect(container.textContent).not.toContain("Add Page");
+        });
+
+        /** A sheet that comes loose still says which copy it is from, where it falls in it and when it was printed. */
+        it("puts a copy line under each page, counting the pages across the copy", async () => {
+            const { container, controllers } = await mount({ form: await addCitationPage(await createTestForm()) });
+
+            act(() => controllers.getController<IPrintController>(IPrintController).begin(printState));
+
+            expect(copyLines(container)).toEqual([
+                ["Fake copy", "Page 1 of 2", "Printed 12/12/2026 1405"],
+                ["Fake copy", "Page 2 of 2", "Printed 12/12/2026 1405"]
+            ]);
+        });
+
+        it("puts the report's number on the line, in the form's own words", async () => {
+            vi.spyOn(TestCitationForm.prototype, "getReportNumber").mockReturnValue("2026-0001");
+            const { container, controllers } = await mount();
+
+            act(() => controllers.getController<IPrintController>(IPrintController).begin(printState));
+
+            expect(copyLines(container)).toEqual([["Fake copy", "Report number 2026-0001", "Page 1 of 1", "Printed 12/12/2026 1405"]]);
         });
 
         /** A print is for paper, so it is the day theme even while the screen is at night. */

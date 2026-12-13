@@ -27,6 +27,28 @@
     zoom: 1;
 }
 
+// a page and its copy line, kept together on paper. as wide as the page, so a long line wraps rather than widening
+// what the print service measures
+.f-print__page {
+    break-inside: avoid;
+    width: min-content;
+}
+
+// the line under each printed page: which copy it is, the report's number, where the page falls, and when it printed
+.f-copy-line {
+    color: var(--f-page-text);
+    column-gap: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+    justify-content: space-between;
+    padding-top: 0.25rem;
+}
+
+.f-copy-line__copy {
+    font-weight: bold;
+}
+
 @media print {
     // zoom, unlike transform, shrinks the layout box along with the content, so the pages still paginate onto
     // sheets after being scaled down to fit one
@@ -34,11 +56,11 @@
         zoom: var(--f-print-scale, 1);
     }
 
-    .f-print--top-down .f-page {
+    .f-print--top-down .f-print__page {
         break-after: page;
     }
 
-    .f-print--top-down .f-page:last-child {
+    .f-print--top-down .f-print__page:last-child {
         break-after: auto;
     }
 

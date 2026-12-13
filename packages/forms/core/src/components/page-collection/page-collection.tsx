@@ -17,6 +17,7 @@ import { buildClasses } from "../../utils/class-names";
 
 import { FNavTab } from "../nav-tab";
 import { describePageChangeFailure, pageChangeReasons, FPage } from "../page/page";
+import { FCopyLine } from "../print";
 import { getStatusWatermark } from "../watermark";
 import { FWizard } from "../wizard";
 
@@ -202,7 +203,7 @@ function selectPrintGroups(groups: ReadonlyArray<IPageCollectionGroup<any>>, pag
         .filter((group): group is IPageCollectionGroup<any> => group !== undefined);
 }
 
-/** A page collection is a group of related pages rendered together as a single continuous tab strip. Pages are numbered by position across all `groups` combined, not per group — e.g. adding a second front page numbers it "Page 2", even though front pages are their own group. Two groups joined by a paired link are woven into pairs instead -- each page of the earlier group, then the pages linked to it -- so a person and their unit sit side by side, in print as on screen. While a print is in progress the tab strip gives way to the pages that print is for, laid out flat. */
+/** A page collection is a group of related pages rendered together as a single continuous tab strip. Pages are numbered by position across all `groups` combined, not per group — e.g. adding a second front page numbers it "Page 2", even though front pages are their own group. Two groups joined by a paired link are woven into pairs instead -- each page of the earlier group, then the pages linked to it -- so a person and their unit sit side by side, in print as on screen. While a print is in progress the tab strip gives way to the pages that print is for, laid out flat, each with its copy line under it. */
 export default function FPageCollection({ groups, watermark }: IFPageCollectionProps): React.JSX.Element {
     const controllers = useControllerManager();
 
@@ -332,13 +333,27 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
         // always the day theme, whatever the screen is set to. the form is viewable while it prints, so nothing edits it
         // meanwhile and it is read as it stands
         const printGroups = selectPrintGroups(groups, printState.pageNames);
+        const printEntries = toEntries(printGroups, selectView(controller.form, printGroups).pages);
+        const reportNumber = controller.form.getReportNumber();
+        const reportNumberTerm = controller.form.getReportNumberTerm();
 
         return (
             <div className={buildClasses("f-print", `f-print--${printState.layout}`)} data-bs-theme="light" style={getPrintStyle(printState.scale)}>
-                {toEntries(printGroups, selectView(controller.form, printGroups).pages).map((entry) => (
-                    <FPage key={entry.view.pageId} formType={view.type} watermark={pageWatermark}>
-                        {entry.group.children(entry.binding)}
-                    </FPage>
+                {printEntries.map((entry, index) => (
+                    // the page goes to paper with its copy line, and the two are measured together for the scale
+                    <div key={entry.view.pageId} className="f-print__page">
+                        <FPage formType={view.type} watermark={pageWatermark}>
+                            {entry.group.children(entry.binding)}
+                        </FPage>
+                        <FCopyLine
+                            copyName={printState.copyName}
+                            pageCount={printEntries.length}
+                            pageNumber={index + 1}
+                            printedAt={printState.printedAt}
+                            reportNumber={reportNumber}
+                            reportNumberTerm={reportNumberTerm}
+                        />
+                    </div>
                 ))}
             </div>
         );

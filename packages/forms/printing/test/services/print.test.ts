@@ -82,6 +82,19 @@ describe("PrintService", () => {
             expect(printController.begin.mock.calls.map(([state]) => [state.copyId, state.copyName])).toEqual([["court", "Court copy"], ["court", "Court copy"]]);
         });
 
+        /** Every page of a print carries the time it began, so the second pass keeps the first's. */
+        it("stamps the time the print began, once for both passes", async () => {
+            const { controllers, printController } = load(await createForm("s438", ["front-page"]));
+            const before = Date.now();
+
+            await service.print(controllers, { copyId: allPagesCopyId });
+
+            const [first, second] = printController.begin.mock.calls.map(([state]) => state.printedAt);
+            expect(second).toBe(first);
+            expect(first.getTime()).toBeGreaterThanOrEqual(before);
+            expect(first.getTime()).toBeLessThanOrEqual(Date.now());
+        });
+
         /** A print is a copy of the record, so it renders exactly as viewing a finished one would. */
         describe("mode", () => {
             it.each(["editable", "reviewable"] as const)("is viewable for the duration of the print, when it started out %s", async (mode) => {

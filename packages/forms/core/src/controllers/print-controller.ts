@@ -16,6 +16,8 @@ export interface IPrintState {
     readonly layout: PrintLayout;
     /** The names of the page definitions to render, in print order; every page is rendered when undefined. */
     readonly pageNames?: ReadonlyArray<string>;
+    /** When the print began, which every page of it carries. */
+    readonly printedAt: Date;
     /** The factor the printed pages are scaled by so they fit the sheet; they print at their natural size when undefined. */
     readonly scale?: number;
 }

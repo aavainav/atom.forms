@@ -9,10 +9,10 @@ import { failingRule, fakeForm, IFakeFormOptions } from "../fixtures/fake-form";
 const now = 1_700_000_000_000;
 
 /** Every page, as a form declaring no copies of its own prints. */
-const allPages: IPrintState = { copyId: "all-pages", copyName: "All pages", layout: "top-down" };
+const allPages: IPrintState = { copyId: "all-pages", copyName: "All pages", layout: "top-down", printedAt: new Date(now) };
 
 /** One copy's pages. */
-const courtCopy: IPrintState = { copyId: "court", copyName: "Court copy", layout: "top-down", pageNames: ["citation"] };
+const courtCopy: IPrintState = { copyId: "court", copyName: "Court copy", layout: "top-down", pageNames: ["citation"], printedAt: new Date(now) };
 
 interface IWatch {
     readonly audit: IAuditController;

@@ -221,7 +221,7 @@ describe("ReviewLayer", () => {
 
         const { controllers } = layer();
 
-        act(() => controllers.getController<IPrintController>(IPrintController).begin({ copyId: "fake-copy", copyName: "Fake copy", layout: "top-down" }));
+        act(() => controllers.getController<IPrintController>(IPrintController).begin({ copyId: "fake-copy", copyName: "Fake copy", layout: "top-down", printedAt: new Date(2026, 11, 12, 14, 5) }));
 
         expect(markers()).toHaveLength(0);
 

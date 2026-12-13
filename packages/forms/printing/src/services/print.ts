@@ -91,7 +91,8 @@ export class PrintService implements IPrintService {
 
         this.applyPageRules(orientation, paper, margin);
 
-        const state: IPrintState = { copyId: copy.id, copyName: copy.name, layout, pageNames: copy.pages, scale: copy.scale };
+        // one time for the whole print, which the second pass carries over
+        const state: IPrintState = { copyId: copy.id, copyName: copy.name, layout, pageNames: copy.pages, printedAt: new Date(), scale: copy.scale };
         printController.begin(state);
 
         try {
