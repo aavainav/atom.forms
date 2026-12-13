@@ -30,4 +30,4 @@ export const ValidateOption = ({ title, tooltipPlacement }: IReportViewerOptionP
             </FButton>
         </FTooltip>
     );
-}
+};

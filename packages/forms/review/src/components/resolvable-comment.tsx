@@ -28,4 +28,4 @@ export const ResolvableComment = ({ comment }: IResolvableCommentProps): React.J
             )}
         </FComment>
     );
-}
+};

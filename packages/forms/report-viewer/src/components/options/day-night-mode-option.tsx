@@ -23,4 +23,4 @@ export const DayNightModeOption = ({ title, tooltipPlacement }: IReportViewerOpt
             </FButton>
         </FTooltip>
     );
-}
+};

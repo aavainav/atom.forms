@@ -20,4 +20,4 @@ export const FPane = ({ id, activeTab, children }: React.PropsWithChildren<IFPan
             {children}
         </div>
     );
-}
+};

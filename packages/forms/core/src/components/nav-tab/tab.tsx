@@ -26,4 +26,4 @@ export const FTab = ({ id, title, disabled = false, activeTab, onSelect }: IFTab
             </button>
         </li>
     );
-}
+};

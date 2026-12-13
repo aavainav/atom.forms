@@ -91,4 +91,4 @@ export const FPage = ({ addPageDisabledReason, deletePageDisabledReason, formTyp
             {watermark && <FWatermark>{watermark}</FWatermark>}
         </div>
     );
-}
+};

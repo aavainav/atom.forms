@@ -24,4 +24,4 @@ export const FGridColumn = ({ auto = false, fill = false, truncate = false, chil
             {children}
         </div>
     );
-}
+};

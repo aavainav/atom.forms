@@ -79,4 +79,4 @@ export const PrintDialog = ({ copies, initial, onChange }: IPrintDialogProps): R
             </fieldset>
         </>
     );
-}
+};

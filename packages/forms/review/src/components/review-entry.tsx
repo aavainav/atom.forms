@@ -36,4 +36,4 @@ export const ReviewEntry = ({ comment, onNavigate }: IReviewEntryProps): React.J
             <ResolvableComment comment={comment} />
         </>
     );
-}
+};

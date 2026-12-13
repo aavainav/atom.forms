@@ -63,4 +63,4 @@ export const ReportViewerOptions = ({ catalogItem, dataManager, onError, optionR
             ))}
         </FToolbarGroup>
     );
-}
+};

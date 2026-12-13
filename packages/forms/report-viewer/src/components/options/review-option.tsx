@@ -27,4 +27,4 @@ export const ReviewOption = ({ title, tooltipPlacement }: IReportViewerOptionPro
             </FButton>
         </FTooltip>
     );
-}
+};

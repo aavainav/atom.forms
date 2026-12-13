@@ -71,4 +71,4 @@ export const PrintOption = ({ title, tooltipPlacement, showModal, onError }: IPr
             </FButton>
         </FTooltip>
     );
-}
+};

@@ -28,4 +28,4 @@ export const FOffCanvasHeader = ({ borderVisibility = "hidden", onClose, childre
             />
         </div>
     );
-}
+};

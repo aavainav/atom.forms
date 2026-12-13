@@ -40,4 +40,4 @@ export const FOffCanvasFooter = ({ borderVisibility = "hidden", contentAlignment
             {children}
         </div>
     );
-}
+};

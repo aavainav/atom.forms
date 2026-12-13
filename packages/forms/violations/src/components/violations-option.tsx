@@ -33,4 +33,4 @@ export const ViolationsOption = ({ catalogItem, title, tooltipPlacement }: IViol
             </FButton>
         </FTooltip>
     );
-}
+};

@@ -75,4 +75,4 @@ export const ReportDataOption = ({ title, tooltipPlacement }: IReportViewerOptio
             </FButton>
         </FTooltip>
     );
-}
+};

@@ -18,4 +18,4 @@ export const FGridRow = ({ fill, children }: React.PropsWithChildren<IFGridRowPr
             {children}
         </div>
     );
-}
+};

@@ -10,4 +10,4 @@ export const FOffCanvasBody = ({ children }: React.PropsWithChildren<IFOffCanvas
             {children}
         </div>
     );
-}
+};

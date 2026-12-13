@@ -68,4 +68,4 @@ export const ReviewContents = ({ notice, onClose, showModal }: IReviewContentsPr
             </FOffCanvas.Body>
         </>
     );
-}
+};

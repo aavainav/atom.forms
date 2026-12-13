@@ -125,4 +125,4 @@ export const WorkflowActions = ({ dataManager, user }: IWorkflowActionsProps): R
             {form.workflow && <FWorkflowActions transitions={workflowService.getTransitions(form)} openComments={review.openCount} user={user} onSelect={handleSelect} />}
         </FToolbarGroup>
     );
-}
+};
