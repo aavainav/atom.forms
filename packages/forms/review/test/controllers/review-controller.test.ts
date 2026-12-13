@@ -128,7 +128,7 @@ describe("ReviewController", () => {
 
             controller.suggest(assistant, [{ target: firstName, text: "The date reads after the crash." }]);
 
-            expect(controller.getFieldComments("field-1")).toHaveLength(1);
+            expect(controller.getComments(firstName)).toHaveLength(1);
         });
 
         it("needs no user, since the suggestions are the author's it is given", () => {
@@ -229,10 +229,12 @@ describe("ReviewController", () => {
                 ])
             });
 
-            const onRowOne = controller.add(controller.locateField("row-1")!, "Check this row.");
+            const rowOne = controller.locateField("row-1")!;
+            const rowTwo = controller.locateField("row-2")!;
+            const onRowOne = controller.add(rowOne, "Check this row.");
 
-            expect(controller.getFieldComments("row-1")).toEqual([onRowOne]);
-            expect(controller.getFieldComments("row-2")).toEqual([]);
+            expect(controller.getComments(rowOne)).toEqual([onRowOne]);
+            expect(controller.getComments(rowTwo)).toEqual([]);
         });
 
         it("gets the assistant's suggestions for a reviewer, beside the comments", () => {
@@ -251,7 +253,6 @@ describe("ReviewController", () => {
             controllers.setRole("author");
 
             expect(controller.getComments(firstName)).toEqual([comment]);
-            expect(controller.getFieldComments("field-1")).toEqual([comment]);
         });
     });
 
@@ -367,21 +368,6 @@ describe("ReviewController", () => {
             controller.load([{ at: 1, author: osei, id: "held-1", isResolved: false, source: "reviewer", target: firstName, text: "Wrong date." }]);
 
             expect(reported).toEqual([]);
-        });
-    });
-
-    describe("getFieldComments", () => {
-        it("gets the comments made on the field a control draws, and no others", () => {
-            const { controller } = review();
-            const onField = controller.add(firstName, "Field.");
-            controller.add(lastName, "Another field.");
-            controller.add(person, "Section.");
-
-            expect(controller.getFieldComments("field-1")).toEqual([onField]);
-        });
-
-        it("gets nothing for an id no field carries", () => {
-            expect(review().controller.getFieldComments("missing")).toEqual([]);
         });
     });
 

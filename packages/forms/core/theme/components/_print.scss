@@ -1,3 +1,5 @@
+@use "../variables" as v;
+
 .f-print {
     display: flex;
     gap: 0.25in;
@@ -47,6 +49,23 @@
 
 .f-copy-line__copy {
     font-weight: bold;
+}
+
+// a blacked-out box's value: filled only inside its padding, where the value would be drawn
+.f-redaction {
+    background-clip: content-box;
+    background-color: var(--f-page-text);
+    overflow: hidden;
+    // a browser leaves fills off paper otherwise
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+
+    // a line of text tall, as an input is, in a box with no height of its own
+    &::before {
+        content: "";
+        display: block;
+        height: v.$font-size-base * 1.5;
+    }
 }
 
 @media print {

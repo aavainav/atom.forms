@@ -113,4 +113,28 @@ describe("FNumberField", () => {
 
         expect(container.querySelector<HTMLElement>(".f-field-control")!.style.marginTop).toBe("4px");
     });
+
+    describe("blacked out", () => {
+        const blackedOut = field.setValue(187.5).setRedacted(true);
+
+        it("draws a bar in place of the input, under its label", () => {
+            const markup = render({ field: blackedOut });
+
+            expect(markup).toContain("Weight");
+            expect(markup).toContain('class="f-redaction"');
+            expect(markup).not.toContain("<input");
+        });
+
+        /** Drawn the same as an empty box, so nothing of the value reaches the page. */
+        it("leaves no trace of its value", () => {
+            expect(render({ field: blackedOut })).not.toContain("187.5");
+            expect(render({ field: blackedOut })).toBe(render({ field: field.setRedacted(true) }));
+        });
+
+        it("says nothing of its issue or its hints", () => {
+            const checked = blackedOut.setIssue({ message: "Required", severity: RuleIssueSeverity.error }).setHints(["Required"]);
+
+            expect(render({ field: checked })).toBe(render({ field: blackedOut }));
+        });
+    });
 });

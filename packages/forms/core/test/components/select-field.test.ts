@@ -141,4 +141,35 @@ describe("FSelectField", () => {
 
         expect(container.querySelector<HTMLElement>(".f-field-control")!.style.marginTop).toBe("4px");
     });
+
+    describe("blacked out", () => {
+        const blackedOut = field.setValue(alpha).setRedacted(true);
+
+        it("draws a bar in place of the select, under its label", () => {
+            const markup = render({ field: blackedOut });
+
+            expect(markup).toContain("State");
+            expect(markup).toContain('class="f-redaction"');
+            expect(markup).not.toContain("f-field-select");
+        });
+
+        /** Drawn the same as an empty box, so nothing of the value reaches the page. */
+        it("leaves no trace of its value", () => {
+            expect(render({ field: blackedOut })).not.toContain("Alpha");
+            expect(render({ field: blackedOut })).toBe(render({ field: field.setRedacted(true) }));
+        });
+
+        it("says nothing of its issue or its hints", () => {
+            const checked = blackedOut.setIssue({ message: "Required", severity: RuleIssueSeverity.error }).setHints(["Required"]);
+
+            expect(render({ field: checked })).toBe(render({ field: blackedOut }));
+        });
+
+        it("puts the bar where its value would sit", () => {
+            const markup = render({ field: blackedOut, inputMargin: { start: 40 }, inputPadding: 0 });
+
+            expect(markup).toContain("margin-inline-start:40px");
+            expect(markup).toContain("padding-inline-start:0");
+        });
+    });
 });

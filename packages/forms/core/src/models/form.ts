@@ -3,7 +3,7 @@ import { z } from "zod";
 import { Definition } from "./definition";
 import { Entity, EntityConstructor, IEntity, IEntityCreateOptions } from "./entity";
 import { IField, FieldDisabledReason, FieldModel, TValueType } from "./field";
-import { AnyFieldDefinition, FieldDefinition } from "./field-definition";
+import { AnyFieldDefinition, FieldDefinition, PersonalInformationKind } from "./field-definition";
 import { IFieldPlacement } from "./field-locator";
 import { IFormMigration, IMigrationResult } from "./form-migration";
 import { IAppliedFormSettings, IFormSettings, IFormSettingsOverrides, ISkippedFormSetting } from "./form-settings";
@@ -258,6 +258,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     numberPages(): this;
     /** Returns a new form with the given data applied through its own mapper. A form without a mapper returns itself unchanged. */
     populate(input: IPopulateData<IReportData>): this | Promise<this>;
+    /** Returns a form whose boxes of the kinds given are blacked out, and every other drawn as usual; only how a box is drawn changes, never its value. */
+    redact(kinds: ReadonlyArray<PersonalInformationKind>): this;
     /** Removes the page at the specified index from the page collection for the specified page definition. */
     removePage(index: number, pageDefinition: PageDefinition): this;
     /** Returns a form holding the reports given in place of those it held. */
@@ -812,6 +814,11 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         const finish = (form: this): this => remember(form).applyBehaviors().numberPages().hintFields();
 
         return populated instanceof Promise ? populated.then(finish) : finish(populated);
+    }
+
+    public redact(kinds: ReadonlyArray<PersonalInformationKind>): this {
+        // a flag, never the value, which the behaviors, the audit and the dirty check would each take for an edit
+        return this.mapFields((field, definition) => field.setRedacted(!!definition.personal && kinds.includes(definition.personal)));
     }
 
     public removePage(index: number, pageDefinition: PageDefinition): this {

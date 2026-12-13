@@ -7,7 +7,8 @@ import {
     ISnapshotController, 
     Controller, 
     FormModel, 
-    RegisterController 
+    RegisterController,
+    SectionCollectionDefinition
 } from "@forms/core";
 
 import { IReviewComment, IReviewFormTarget, ISuggestion, ReviewTarget, getTargetKey } from "../models/review-comment";
@@ -59,8 +60,6 @@ export interface IReviewController extends ISnapshotController<"review"> {
     describeTarget(target: ReviewTarget): string;
     /** Gets what was made on exactly this target, not beneath it; suggestions only for a user who can see them. */
     getComments(target: ReviewTarget): Array<IReviewComment>;
-    /** Gets the comments made on the field a control draws, from the field's id. */
-    getFieldComments(fieldId: string): Array<IReviewComment>;
     /** Gets where to send the user to see a target, or undefined for the whole form, or for a page that has since been removed. */
     getNavigationTarget(target: ReviewTarget): INavigationTarget | undefined;
     /** Replaces the comments with those the host holds for the report. */
@@ -169,8 +168,8 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
         const titles = [isNumbered ? `${page.title} ${target.pageOrdinal + 1}` : page.title];
 
         if (target.level !== "page") {
-            // a section collection (the only kind of section with a `count`) repeats within the one page, so its instances need telling apart the same way a repeating page's do
-            titles.push("count" in section ? `${section.title} ${target.sectionOrdinal + 1}` : section.title);
+            // a section collection repeats within the one page, so its rows need telling apart the same way a repeating page's do
+            titles.push(section instanceof SectionCollectionDefinition ? `${section.title} ${target.sectionOrdinal + 1}` : section.title);
         }
 
         if (target.level === "field") {
@@ -184,12 +183,6 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
         const key = getTargetKey(target);
 
         return this.comments.filter(comment => getTargetKey(comment.target) === key && (comment.source === "reviewer" || this.canSeeSuggestions));
-    }
-
-    public getFieldComments(fieldId: string): Array<IReviewComment> {
-        const target = this.locateField(fieldId);
-
-        return target ? this.getComments(target) : [];
     }
 
     public getNavigationTarget(target: ReviewTarget): INavigationTarget | undefined {

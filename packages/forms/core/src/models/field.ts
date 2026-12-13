@@ -52,6 +52,8 @@ export interface IField {
     readonly disabledReasons?: ReadonlyArray<FieldDisabledReason>;
     /** What the box asks for, said under it in the wizard: its own hint, then its rules' that apply now. */
     readonly hints?: ReadonlyArray<string>;
+    /** Whether the box is blacked out: drawn as a bar in place of its value, which it keeps. */
+    readonly isRedacted?: boolean;
     /** The worst issue the last check found on the field -- an error before a warning -- or none. */
     readonly issue?: IFieldIssue;
 }
@@ -77,6 +79,8 @@ export interface IFieldModel<TValue extends TValueType> extends IField {
     getIsEnabled(): boolean;
     /** Returns whether the field is locked in itself -- by the form, the host or a workflow -- rather than closed by another answer, its page or the form's mode. */
     getIsLocked(): boolean;
+    /** Returns whether the box is blacked out, drawn as a bar in place of its value. */
+    getIsRedacted(): boolean;
     /** Returns the worst issue the last check found on the field, or none. */
     getIssue(): IFieldIssue | undefined;
     /** Returns the severity of the worst issue the last check found on the field, or none. */
@@ -93,6 +97,8 @@ export interface IFieldModel<TValue extends TValueType> extends IField {
     setHints(hints: ReadonlyArray<string>): this;
     /** Returns a new field marked with the issue given, or cleared of any. */
     setIssue(issue: IFieldIssue | undefined): this;
+    /** Returns a new field blacked out, or drawn as usual again, keeping its value; the same field when nothing changes. */
+    setRedacted(isRedacted: boolean): this;
     /** Returns a new field with the given value. */
     setValue(value: TValue): this;
 }
@@ -107,6 +113,7 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
 
     public readonly disabledReasons?: ReadonlyArray<FieldDisabledReason> = [];
     public readonly hints?: ReadonlyArray<string>;
+    public readonly isRedacted?: boolean;
     public readonly issue?: IFieldIssue;
 
     constructor(field: IField) {
@@ -139,6 +146,10 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
 
     public getIsLocked(): boolean {
         return this.disabledReasons!.some(reason => lockingReasons.includes(reason));
+    }
+
+    public getIsRedacted(): boolean {
+        return this.isRedacted ?? false;
     }
 
     public getIssue(): IFieldIssue | undefined {
@@ -182,6 +193,14 @@ export abstract class FieldModel<TValue extends TValueType> implements IFieldMod
 
     public setIssue(issue: IFieldIssue | undefined): this {
         return withChanges(this, { issue });
+    }
+
+    public setRedacted(isRedacted: boolean): this {
+        if (this.getIsRedacted() === isRedacted) {
+            return this;
+        }
+
+        return withChanges(this, { isRedacted });
     }
 
     public setValue(value: TValue): this {

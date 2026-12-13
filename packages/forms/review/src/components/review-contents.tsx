@@ -10,10 +10,11 @@ import { getThreadModal } from "./thread-modal";
 interface IReviewContentsProps {
     /** Shown at the top of the panel, for the host to say something about the comments, such as how the assistant's reading stands. */
     readonly notice?: React.ReactNode;
-    /** Opens a modal at the root of whatever is hosting the report, for commenting on the report as a whole. */
-    readonly showModal: (options: IModalOptions) => void;
+
     /** Closes the panel the contents are in: the header's close button, and after going to what a comment is about. */
     readonly onClose: () => void;
+    /** Opens a modal at the root of whatever is hosting the report, for commenting on the report as a whole. */
+    readonly showModal: (options: IModalOptions) => void;
 }
 
 /** The report as a whole, which has no control to carry a marker, so it is commented on from here. */
@@ -23,7 +24,7 @@ const report: ReviewTarget = { level: "form" };
 const byOpen = (a: IReviewComment, b: IReviewComment): number => Number(a.isResolved) - Number(b.isResolved);
 
 /** What the review panel shows: every comment, open ones first, the assistant's suggestions for a reviewer, and a way to comment on the report. */
-export const ReviewContents = ({ notice, showModal, onClose }: IReviewContentsProps): React.JSX.Element => {
+export const ReviewContents = ({ notice, onClose, showModal }: IReviewContentsProps): React.JSX.Element => {
     const controllers = useControllerManager();
 
     const review = controllers.getController<IReviewController>(IReviewController);

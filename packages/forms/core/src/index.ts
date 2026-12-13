@@ -9,7 +9,7 @@ export { FCode } from "./components/code";
 export { FComment } from "./components/comment";
 export { FCommentMarker } from "./components/comment-marker";
 export { FContainer } from "./components/container";
-export { FCopyLine } from "./components/print";
+export { FCopyLine, FRedaction } from "./components/print";
 export { FDraggableItem } from "./components/draggable-item";
 export { FDropzone } from "./components/dropzone";
 export { FFieldCheckbox } from "./components/field-checkbox";
@@ -143,7 +143,7 @@ export type { ICitationForm } from "./models/citation-form";
 export type { ICrashForm } from "./models/crash-form";
 
 export type { IDefinition } from "./models/definition";
-export type { AnyFieldDefinition, FieldNumbering, IFieldDefinition, IFieldDefinitionOptions } from "./models/field-definition";
+export type { AnyFieldDefinition, FieldNumbering, IFieldDefinition, IFieldDefinitionOptions, PersonalInformationKind } from "./models/field-definition";
 export type { AnySectionDefinition, ISectionDefinition, ISectionDefinitionOptions } from "./models/section-definition";
 export type { ISectionCollectionDefinition, ISectionCollectionDefinitionOptions } from "./models/section-collection-definition";
 export type { IPageDefinition } from "./models/page-definition";

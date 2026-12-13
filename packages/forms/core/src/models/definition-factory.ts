@@ -1,5 +1,5 @@
 import { FieldModel, FieldModelConstructor, FieldTextCase, TValueType } from "./field";
-import { FieldDefinition, FieldNumbering } from "./field-definition";
+import { FieldDefinition, FieldNumbering, PersonalInformationKind } from "./field-definition";
 import { FormDefinition } from "./form-definition";
 import { FormModel, FormModelConstructor } from "./form";
 import { IPageDefinitionOptions, PageDefinition } from "./page-definition";
@@ -25,6 +25,8 @@ export interface FieldDescriptor<TField extends FieldModel<TValueType> = FieldMo
     readonly name?: string;
     /** Who supplies the box's number: the form, as a crash report numbers its people and units (`FormModel.numberPages`), or the host, as it deals a citation's ticket numbers (`assignNumbers`). */
     readonly numberedBy?: FieldNumbering;
+    /** What kind of personal information the box holds; none for a box holding nothing personal. */
+    readonly personal?: PersonalInformationKind;
     /** Whether a text field keeps its value in capitals; defaults to uppercase, "none" for free text such as a narrative. */
     readonly textCase?: FieldTextCase;
 }
@@ -64,7 +66,7 @@ export function defineFields<TSpecs extends Record<string, FieldDescriptor>>(sec
     for (const key of Object.keys(specs) as (keyof TSpecs & string)[]) {
         const spec = specs[key];
         const name = spec.name ?? camelToKebab(key);
-        (result as Record<string, FieldDefinition<FieldModel<TValueType>>>)[key] = new FieldDefinition(name, spec.label, section, spec.ctor, { dictationLabel: spec.dictationLabel, dictationNames: spec.dictationNames, hint: spec.hint, numberedBy: spec.numberedBy, textCase: spec.textCase });
+        (result as Record<string, FieldDefinition<FieldModel<TValueType>>>)[key] = new FieldDefinition(name, spec.label, section, spec.ctor, { dictationLabel: spec.dictationLabel, dictationNames: spec.dictationNames, hint: spec.hint, numberedBy: spec.numberedBy, personal: spec.personal, textCase: spec.textCase });
     }
 
     return result;

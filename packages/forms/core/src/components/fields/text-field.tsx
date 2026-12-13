@@ -8,6 +8,7 @@ import { IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spac
 import { FControlBackground, FControlBorderEdges, FControlBorderVisibility, FControlLabelFontSize, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
 import { IInputMask, FFieldInput, FInputFontSize, FInputTextAlignment, FInputType } from "../field-input";
 import { createMaskFormatter, getMaskSymbols } from "../field-input/mask-formatter";
+import { FRedaction } from "../print";
 
 interface IFTextFieldProps {
     /** The field the box holds. */
@@ -57,30 +58,57 @@ interface IFTextFieldProps {
 }
 
 /** A write-in text box bound directly to a field model -- its label, enabled state, error state and value are all read straight off it. */
-export default function FTextField({ field, background, border, borderEdges, fontSize, height, inputMargin, inputPadding, label, labelFontSize, labelFontWeight, labelLayout, labelTextColor, margin, mask, maxlength, placeholder, showLabel = true, textAlignment, type, width, onChange }: IFTextFieldProps): React.JSX.Element {
+export default function FTextField({ 
+    field, 
+    background, 
+    border, 
+    borderEdges, 
+    fontSize, 
+    height, 
+    inputMargin, 
+    inputPadding, 
+    label, 
+    labelFontSize, 
+    labelFontWeight, 
+    labelLayout, 
+    labelTextColor, 
+    margin, 
+    mask, 
+    maxlength, 
+    placeholder, 
+    showLabel = true, 
+    textAlignment, 
+    type, 
+    width, 
+    onChange 
+}: IFTextFieldProps): React.JSX.Element {
     const formatter = useMemo(() => mask && createMaskFormatter(mask), [mask]);
+    // blacked out: a bar in place of the value, and no issue or hints about it
+    const isRedacted = field.getIsRedacted();
 
     return (
-        <FFieldControl background={background} border={border} width={width} height={height} margin={margin} hints={!field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelLayout={labelLayout} labelTextColor={labelTextColor} borderEdges={borderEdges}>
-            <FFieldInput
-                id={field.id}
-                type={type}
-                disabled={!field.getIsEnabled()}
-                fontSize={fontSize}
-                issueSeverity={field.getIssueSeverity()}
-                margin={inputMargin}
-                formatter={formatter}
-                inputMode={mask?.inputMode}
-                maxlength={maxlength ?? mask?.pattern.length}
-                padding={inputPadding}
-                placeholder={placeholder}
-                symbols={mask && getMaskSymbols(mask)}
-                textAlignment={textAlignment}
-                // the field keeps its case; the box follows as it is typed, so the cursor stays where it was
-                textCase={field instanceof StringFieldModel ? field.textCase : "none"}
-                value={field.getValue()}
-                onChange={onChange}
-            />
+        <FFieldControl background={background} border={border} width={width} height={height} margin={margin} hints={!field.getIsEnabled() || isRedacted ? undefined : field.getHints()} issue={isRedacted ? undefined : field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelLayout={labelLayout} labelTextColor={labelTextColor} borderEdges={borderEdges}>
+            {isRedacted ? <FRedaction margin={inputMargin} padding={inputPadding} /> : (
+                <FFieldInput
+                    id={field.id}
+                    type={type}
+                    disabled={!field.getIsEnabled()}
+                    fontSize={fontSize}
+                    issueSeverity={field.getIssueSeverity()}
+                    margin={inputMargin}
+                    formatter={formatter}
+                    inputMode={mask?.inputMode}
+                    maxlength={maxlength ?? mask?.pattern.length}
+                    padding={inputPadding}
+                    placeholder={placeholder}
+                    symbols={mask && getMaskSymbols(mask)}
+                    textAlignment={textAlignment}
+                    // the field keeps its case; the box follows as it is typed, so the cursor stays where it was
+                    textCase={field instanceof StringFieldModel ? field.textCase : "none"}
+                    value={field.getValue()}
+                    onChange={onChange}
+                />
+            )}
         </FFieldControl>
     );
 }

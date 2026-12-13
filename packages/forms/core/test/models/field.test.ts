@@ -206,10 +206,12 @@ describe("field state", () => {
 
         expect(field.setIssue({ message: "Required", severity: RuleIssueSeverity.error })).not.toBe(field);
         expect(field.setDisabled("form", true)).not.toBe(field);
+        expect(field.setRedacted(true)).not.toBe(field);
         expect(field.setValue("Dana")).not.toBe(field);
 
         expect(field.getIssueSeverity()).toBeUndefined();
         expect(field.getIsEnabled()).toBe(true);
+        expect(field.getIsRedacted()).toBe(false);
         expect(field.getValue()).toBe("");
     });
 
@@ -263,6 +265,33 @@ describe("disabled reasons", () => {
 
         expect(field.setDisabled("mode", false)).toBe(field);
         expect(locked.setDisabled("form", true)).toBe(locked);
+    });
+});
+
+describe("redaction", () => {
+    it("is drawn as usual until blacked out, and again once told", () => {
+        const field = new StringFieldModel(spec);
+
+        expect(field.getIsRedacted()).toBe(false);
+        expect(field.setRedacted(true).getIsRedacted()).toBe(true);
+        expect(field.setRedacted(true).setRedacted(false).getIsRedacted()).toBe(false);
+    });
+
+    /** Behaviors compare answers, so a blacked-out box reads as unchanged. */
+    it("keeps its value, holding the same answer as before", () => {
+        const field = new StringFieldModel(spec).setValue("Dana");
+        const redacted = field.setRedacted(true);
+
+        expect(redacted.getValue()).toBe("Dana");
+        expect(redacted.hasSameValue(field)).toBe(true);
+    });
+
+    it("hands back the same field when it is already as asked", () => {
+        const field = new StringFieldModel(spec);
+        const redacted = field.setRedacted(true);
+
+        expect(field.setRedacted(false)).toBe(field);
+        expect(redacted.setRedacted(true)).toBe(redacted);
     });
 });
 

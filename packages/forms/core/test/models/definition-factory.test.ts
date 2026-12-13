@@ -21,7 +21,7 @@ const sharedSectionDefinition = DefinitionFactory.section("owner", pageDefinitio
 const rowsDefinition = DefinitionFactory.sectionCollection("passengers", pageDefinition, FactoryTestRowSection, 2, { dictationName: "passenger" });
 
 const fields = defineFields(sectionDefinition, {
-    driverLicenseNumber: { label: "Driver license number", ctor: StringFieldModel },
+    driverLicenseNumber: { label: "Driver license number", ctor: StringFieldModel, personal: "person" },
     make: { label: "Make", ctor: StringFieldModel },
     modelYear: { label: "Model year", ctor: NumberFieldModel },
     vin: { label: "VIN", ctor: StringFieldModel, name: "vehicle-identification-number" },
@@ -92,6 +92,11 @@ describe("defineFields", () => {
     it("marks a field the form numbers, and no other", () => {
         expect(fields.unitNumber.numberedBy).toBe("form");
         expect(fields.make.numberedBy).toBeUndefined();
+    });
+
+    it("says what kind of personal information a box holds, and nothing for any other", () => {
+        expect(fields.driverLicenseNumber.personal).toBe("person");
+        expect(fields.make.personal).toBeUndefined();
     });
 
     /** A number the form or the host gives is never typed. */

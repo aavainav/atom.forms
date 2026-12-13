@@ -9,7 +9,7 @@ const sectionTitles: Readonly<Record<string, string>> = { person: "Person detail
 
 /** How a fake placement differs from the default: a field in the person section, on the first page. */
 export interface IPlacementOptions {
-    /** Whether the fake section carries a `count`, the one property that tells a section collection's apart from an ordinary section's. */
+    /** Whether the fake section is a section collection, whose rows are numbered. An ordinary section when omitted. */
     readonly isCollection?: boolean;
     /** Whether the fake section is shared, so a comment on it is kept at page ordinal 0. Not shared when omitted. */
     readonly isShared?: boolean;
@@ -28,7 +28,7 @@ export function placement(fieldName: string, options: IPlacementOptions = {}): I
     const { isCollection = false, isShared = false, pageId = "page-1", pageOrdinal = 0, sectionName = "person", sectionOrdinal = 0 } = options;
     const page = fake<PageDefinition>(PageDefinition, { name: "person-page", title: "Person" });
     const sectionMembers = { isShared, name: sectionName, title: sectionTitles[sectionName], getPageDefinition: () => page };
-    const section = isCollection ? fake<SectionCollectionDefinition>(SectionCollectionDefinition, { ...sectionMembers, count: 1 }) : fake<SectionDefinition>(SectionDefinition, sectionMembers);
+    const section = isCollection ? fake<SectionCollectionDefinition>(SectionCollectionDefinition, sectionMembers) : fake<SectionDefinition>(SectionDefinition, sectionMembers);
     const definition = fake<FieldDefinition<FieldModel<TValueType>>>(FieldDefinition, { label: fieldLabels[fieldName], name: fieldName, getSectionDefinition: () => section });
 
     return { definition, pageId, pageOrdinal, sectionOrdinal };
@@ -72,9 +72,9 @@ export interface IReviewOptions {
 
 /** A page holding a real field for each placement on it, locked where the options say, so the locator can hand fields out. */
 function fakePage(formPlacements: ReadonlyMap<string, IFieldPlacement>, lockedFields: ReadonlyArray<string>): PageModel {
-    const fields = new Map([...formPlacements].map(([fieldId, { definition }]) => [fieldId, new StringFieldModel({ label: definition.label, name: definition.name, value: "" }).setDisabled("host", lockedFields.includes(fieldId))]));
+    const fields = new Map<string, StringFieldModel>([...formPlacements].map(([fieldId, { definition }]) => [fieldId, new StringFieldModel({ label: definition.label, name: definition.name, value: "" }).setDisabled("host", lockedFields.includes(fieldId))]));
 
-    return fake(PageModel, {
+    return fake<PageModel>(PageModel, {
         id: "page-1",
         getFields<TField>(definition: FieldDefinition<FieldModel<TValueType>>): Array<TField> {
             const held: Array<TField> = [];
@@ -95,13 +95,13 @@ export function review(options: IReviewOptions = {}) {
     const { lockedFields = [], mode = "reviewable", pageCount = 1, role = "reviewer", status = "inReview", user = rivera } = options;
     const formPlacements = options.placements ?? placements;
     const page = fakePage(formPlacements, lockedFields);
-    const form = fake(FormModel<any>, {
+    const form = fake<FormModel<any>>(FormModel, {
         id: "form-1",
         mode,
         status,
         getFieldPlacements: () => new Map(formPlacements),
         getPages: () => [page],
-        getPagesFor: () => Array.from({ length: pageCount }, (_, index) => fake(PageModel, { id: `page-${index + 1}` })),
+        getPagesFor: () => Array.from({ length: pageCount }, (_, index) => fake<PageModel>(PageModel, { id: `page-${index + 1}` })),
         // a fake holds no behaviors, so running them leaves it as it is
         applyBehaviors(this: FormModel<any>) {
             return this;
@@ -121,7 +121,7 @@ export function review(options: IReviewOptions = {}) {
 
     manager.loadForm(form);
 
-    const controller = manager.getController(IReviewController);
+    const controller = manager.getController<IReviewController>(IReviewController);
 
     let changes = 0;
     controller.onChanged(() => { changes += 1; });

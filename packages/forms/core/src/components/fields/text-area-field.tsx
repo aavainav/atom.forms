@@ -5,6 +5,7 @@ import { IFMargin, FMarginSize } from "../../utils/spacing";
 
 import { FControlBorderEdges, FControlBorderVisibility, FControlLabelFontSize, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
 import { FFieldTextArea, FTextAreaFontSize } from "../field-textarea";
+import { FRedaction } from "../print";
 
 interface IFTextAreaFieldProps {
     /** The field the box holds. */
@@ -41,19 +42,24 @@ interface IFTextAreaFieldProps {
 
 /** A write-in box of several lines bound directly to a field model, for text told in sentences and paragraphs, such as a narrative. */
 export default function FTextAreaField({ field, border, borderEdges, fontSize, height, label, labelFontSize, labelFontWeight, labelTextColor, margin, maxlength, rows, showLabel = true, width, onChange }: IFTextAreaFieldProps): React.JSX.Element {
+    // blacked out: a bar in place of the value, and no issue or hints about it
+    const isRedacted = field.getIsRedacted();
+
     return (
-        <FFieldControl border={border} width={width} height={height} margin={margin} hints={!field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} borderEdges={borderEdges}>
-            <FFieldTextArea
-                id={field.id}
-                disabled={!field.getIsEnabled()}
-                fontSize={fontSize}
-                issueSeverity={field.getIssueSeverity()}
-                label={showLabel ? undefined : (label ?? field.label)}
-                maxlength={maxlength}
-                rows={rows}
-                value={String(field.getValue())}
-                onChange={onChange}
-            />
+        <FFieldControl border={border} width={width} height={height} margin={margin} hints={!field.getIsEnabled() || isRedacted ? undefined : field.getHints()} issue={isRedacted ? undefined : field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} borderEdges={borderEdges}>
+            {isRedacted ? <FRedaction /> : (
+                <FFieldTextArea
+                    id={field.id}
+                    disabled={!field.getIsEnabled()}
+                    fontSize={fontSize}
+                    issueSeverity={field.getIssueSeverity()}
+                    label={showLabel ? undefined : (label ?? field.label)}
+                    maxlength={maxlength}
+                    rows={rows}
+                    value={String(field.getValue())}
+                    onChange={onChange}
+                />
+            )}
         </FFieldControl>
     );
 }

@@ -25,13 +25,18 @@ const FieldMarker = ({ fieldId, showModal }: IFieldMarkerProps): React.JSX.Eleme
     const review = controllers.getController<IReviewController>(IReviewController);
     const control = getFieldControl(fieldId);
     const target = review.locateField(fieldId);
-    const comments = review.getFieldComments(fieldId);
+
+    if (!control || !target) {
+        return null;
+    }
+
+    const comments = review.getComments(target);
     const canAdd = review.canCommentOnField(fieldId);
     // a reviewer who could comment, on a box nobody can change
     const isLocked = review.canComment && !canAdd;
 
     // nothing to show, and nothing to add: an officer reading a report with no comment on this field has no use for a marker
-    if (!control || !target || (comments.length === 0 && !review.canComment)) {
+    if (comments.length === 0 && !review.canComment) {
         return null;
     }
 

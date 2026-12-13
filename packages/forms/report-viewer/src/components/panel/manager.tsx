@@ -103,7 +103,7 @@ export default function PanelManager({ catalogItem, dataManager, onError, option
             case "presets":
                 return dataManager && <PresetsContents dataManager={dataManager} onClose={close} onError={onError} />;
             case "review":
-                return <ReviewContents notice={<AssistantNotice />} showModal={options => modalService.showModal(options)} onClose={close} />;
+                return <ReviewContents notice={<AssistantNotice />} onClose={close} showModal={options => modalService.showModal(options)} />;
             case "validation":
                 return <ValidationContents issues={issues} onClose={close} />;
             case "violations":

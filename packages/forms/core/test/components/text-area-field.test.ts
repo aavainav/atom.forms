@@ -96,4 +96,28 @@ describe("FTextAreaField", () => {
 
         expect(container.querySelector<HTMLElement>(".f-field-control")!.style.marginTop).toBe("4px");
     });
+
+    describe("blacked out", () => {
+        const blackedOut = field.setRedacted(true);
+
+        it("draws a bar in place of the text area, under its label", () => {
+            const markup = render({ field: blackedOut });
+
+            expect(markup).toContain("Narrative");
+            expect(markup).toContain('class="f-redaction"');
+            expect(markup).not.toContain("<textarea");
+        });
+
+        /** Drawn the same as an empty box, so nothing of the value reaches the page. */
+        it("leaves no trace of its value", () => {
+            expect(render({ field: blackedOut })).not.toContain("struck");
+            expect(render({ field: blackedOut })).toBe(render({ field: field.setValue("").setRedacted(true) }));
+        });
+
+        it("says nothing of its issue or its hints", () => {
+            const checked = blackedOut.setIssue({ message: "Required", severity: RuleIssueSeverity.error }).setHints(["Required"]);
+
+            expect(render({ field: checked })).toBe(render({ field: blackedOut }));
+        });
+    });
 });
