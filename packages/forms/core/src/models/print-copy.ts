@@ -1,3 +1,5 @@
+import { PersonalInformationKind } from "./field-definition";
+
 /** The arrangement the pages being printed are laid out in: beside one another on a sheet, or one beneath the next. */
 export type PrintLayout = "side-by-side" | "top-down";
 
@@ -23,6 +25,8 @@ export interface IPrintCopy {
     readonly pages: ReadonlyArray<string>;
     /** The size of sheet the copy is printed on. Defaults to letter. */
     readonly paper?: PrintPaper;
+    /** The kinds of personal information blacked out on this copy, such as a public copy's; none by default. */
+    readonly redacts?: ReadonlyArray<PersonalInformationKind>;
     /** Pins the factor the pages are scaled by; the copy is measured and scaled to fit its sheet when omitted. */
     readonly scale?: number;
 }

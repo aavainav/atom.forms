@@ -21,7 +21,7 @@ import { addCitationPage, chargeFields, chargeSection, citationPage, createTestF
 import { createLinkedForm, personFields, personPage, personSection, unitFields, unitPage, LinkedTestForm } from "../fixtures/linked-form";
 
 /** A print the page collection is asked to render: any copy will do, printed at a known time for its copy line. */
-const printState: IPrintState = { copyId: "fake-copy", copyName: "Fake copy", layout: "top-down", printedAt: new Date(2026, 11, 12, 14, 5) };
+const printState: IPrintState = { copyId: "fake-copy", copyName: "Fake copy", layout: "top-down", printedAt: new Date(2026, 11, 12, 14, 5), redacts: [] };
 
 interface IMountOptions {
     readonly form?: TestCitationForm;

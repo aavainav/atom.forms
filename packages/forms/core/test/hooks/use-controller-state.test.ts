@@ -48,7 +48,7 @@ describe("useControllerState", () => {
         }), within(controllers));
         const selectedBefore = selected;
 
-        act(() => print.begin({ copyId: "fake-copy", copyName: "Fake copy", layout: "top-down", printedAt: new Date(2026, 11, 12, 14, 5) }));
+        act(() => print.begin({ copyId: "fake-copy", copyName: "Fake copy", layout: "top-down", printedAt: new Date(2026, 11, 12, 14, 5), redacts: [] }));
 
         expect(selected).toBe(selectedBefore);
     });

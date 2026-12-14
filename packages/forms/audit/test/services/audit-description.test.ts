@@ -84,7 +84,11 @@ describe("AuditDescriptionService", () => {
         const service = new AuditDescriptionService();
 
         expect(service.describe({ ...base, kind: "form-closed", isDirty: true, mode: "editable", status: "draft" })).toEqual({ category: "activity", title: "Closed with unsaved changes" });
-        expect(service.describe({ ...base, copyId: "court", copyName: "Court copy", kind: "print-started", layout: "top-down" })).toEqual({ category: "activity", title: "Printed", detail: "Court copy" });
+        expect(service.describe({ ...base, copyId: "court", copyName: "Court copy", kind: "print-started", layout: "top-down", redacts: [] })).toEqual({ category: "activity", title: "Printed", detail: "Court copy" });
+    });
+
+    it("says what a redacted print blacked out", () => {
+        expect(new AuditDescriptionService().describe({ ...base, copyId: "public", copyName: "Public copy", kind: "print-started", layout: "top-down", redacts: ["person", "vehicle"] })).toEqual({ category: "activity", title: "Printed", detail: "Public copy, redacted: person, vehicle" });
     });
 
     it("files a report created from the report as activity, naming its form and no one", () => {

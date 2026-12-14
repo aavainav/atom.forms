@@ -29,6 +29,15 @@ describe("PrintDialog", () => {
         expect(container.textContent).toContain("Side by side");
     });
 
+    it("marks a copy that blacks out personal information, and only that one", () => {
+        const publicCopy: IPrintCopy = { id: "public", name: "Public copy", pages: ["citation-page"], redacts: ["person"] };
+        const { container } = mount(undefined, [violatorCopy, publicCopy]);
+        const label = (id: string) => container.querySelector(`label[for="print-copy-${id}"]`)!.textContent;
+
+        expect(label("public")).toBe("Public copy Redacted");
+        expect(label("violator")).not.toContain("Redacted");
+    });
+
     it("opens on the copy and layout it is given", () => {
         const { radio } = mount({ copyId:"court", layout: "side-by-side" });
 

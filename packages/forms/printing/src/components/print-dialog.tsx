@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { IPrintCopy, PrintLayout } from "@forms/core";
+import { IPrintCopy, FBadge, PrintLayout } from "@forms/core";
 
 import { IPrintRequest } from "../services";
 
@@ -53,6 +53,7 @@ export const PrintDialog = ({ copies, initial, onChange }: IPrintDialogProps): R
                         />
                         <label className="form-check-label" htmlFor={`print-copy-${copy.id}`}>
                             {copy.name}
+                            {!!copy.redacts?.length && <> <FBadge>Redacted</FBadge></>}
                             {copy.description && <div className="text-secondary small">{copy.description}</div>}
                         </label>
                     </div>

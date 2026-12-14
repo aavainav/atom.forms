@@ -9,10 +9,10 @@ import { failingRule, fakeForm, IFakeFormOptions } from "../fixtures/fake-form";
 const now = 1_700_000_000_000;
 
 /** Every page, as a form declaring no copies of its own prints. */
-const allPages: IPrintState = { copyId: "all-pages", copyName: "All pages", layout: "top-down", printedAt: new Date(now) };
+const allPages: IPrintState = { copyId: "all-pages", copyName: "All pages", layout: "top-down", printedAt: new Date(now), redacts: [] };
 
 /** One copy's pages. */
-const courtCopy: IPrintState = { copyId: "court", copyName: "Court copy", layout: "top-down", pageNames: ["citation"], printedAt: new Date(now) };
+const courtCopy: IPrintState = { copyId: "court", copyName: "Court copy", layout: "top-down", pageNames: ["citation"], printedAt: new Date(now), redacts: [] };
 
 interface IWatch {
     readonly audit: IAuditController;
@@ -749,7 +749,15 @@ describe("AuditController", () => {
 
             manager.getController<IPrintController>(IPrintController).begin({ ...allPages, layout: "side-by-side" });
 
-            expect(records[1]).toEqual({ at: now, id: expect.any(String), copyId: "all-pages", copyName: "All pages", form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, isDiagnostic: false, kind: "print-started", layout: "side-by-side", role: "viewer" });
+            expect(records[1]).toEqual({ at: now, id: expect.any(String), copyId: "all-pages", copyName: "All pages", form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, isDiagnostic: false, kind: "print-started", layout: "side-by-side", redacts: [], role: "viewer" });
+        });
+
+        it("names the kinds of personal information a copy blacks out", () => {
+            const { manager, records } = watch();
+
+            manager.getController<IPrintController>(IPrintController).begin({ ...courtCopy, copyId: "public", copyName: "Public copy", redacts: ["person", "vehicle"] });
+
+            expect(records[1]).toMatchObject({ kind: "print-started", copyId: "public", redacts: ["person", "vehicle"] });
         });
 
         it("records nothing for ending a print that never began", () => {

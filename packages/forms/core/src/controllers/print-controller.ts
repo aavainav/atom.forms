@@ -1,6 +1,7 @@
 import { createController, IController, Controller } from "./controller";
 import { RegisterController } from "./controller-registry";
 
+import { PersonalInformationKind } from "../models/field-definition";
 import { PrintLayout } from "../models/print-copy";
 
 /** Names the print controller. */
@@ -18,6 +19,8 @@ export interface IPrintState {
     readonly pageNames?: ReadonlyArray<string>;
     /** When the print began, which every page of it carries. */
     readonly printedAt: Date;
+    /** The kinds of personal information blacked out on the copy being printed; empty when nothing is. */
+    readonly redacts: ReadonlyArray<PersonalInformationKind>;
     /** The factor the printed pages are scaled by so they fit the sheet; they print at their natural size when undefined. */
     readonly scale?: number;
 }

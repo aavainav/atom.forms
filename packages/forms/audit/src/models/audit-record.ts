@@ -8,6 +8,7 @@ import {
     ISkippedFormSetting,
     FormMode,
     FormStatus,
+    PersonalInformationKind,
     PrintLayout,
     ReportRole
 } from "@forms/core";
@@ -88,6 +89,8 @@ export interface IPrintStarted {
     readonly layout: PrintLayout;
     /** The pages printed, by definition name; undefined when every page prints. */
     readonly pageNames?: ReadonlyArray<string>;
+    /** The kinds of personal information blacked out on it; empty when nothing was. */
+    readonly redacts: ReadonlyArray<PersonalInformationKind>;
 }
 
 /** Another report created for one of this report's people. */

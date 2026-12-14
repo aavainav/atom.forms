@@ -15,7 +15,7 @@ interface ISelectedId {
     readonly id?: string;
 }
 
-const state: IPrintState = { copyId: "fake-copy", copyName: "Fake copy", layout: "top-down", pageNames: ["citation"], printedAt: new Date(2026, 11, 12, 14, 5) };
+const state: IPrintState = { copyId: "fake-copy", copyName: "Fake copy", layout: "top-down", pageNames: ["citation"], printedAt: new Date(2026, 11, 12, 14, 5), redacts: [] };
 
 /** Wraps the hook in the manager's provider, as the report viewer does. */
 const within = (controllers: IControllerManager) => (probe: ReactElement) => createElement(ControllerManagerContext.Provider, { value: controllers }, probe);

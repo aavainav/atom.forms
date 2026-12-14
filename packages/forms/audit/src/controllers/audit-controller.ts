@@ -350,7 +350,7 @@ export class AuditController extends Controller<IAuditControllerState> implement
         if (state && !this.isPrinting) {
             this.isPrinting = true;
             this.flush();
-            this.raise({ kind: "print-started", copyId: state.copyId, copyName: state.copyName, layout: state.layout, pageNames: state.pageNames });
+            this.raise({ kind: "print-started", copyId: state.copyId, copyName: state.copyName, layout: state.layout, pageNames: state.pageNames, redacts: state.redacts });
         }
         else if (!state && this.isPrinting) {
             this.isPrinting = false;

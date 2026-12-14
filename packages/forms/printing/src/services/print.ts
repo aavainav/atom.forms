@@ -83,16 +83,21 @@ export class PrintService implements IPrintService {
         this.validateCopy(formController.form, copy);
 
         const printController = controllers.getController<IPrintController>(IPrintController);
+        const redacts = copy.redacts ?? [];
 
-        const originalForm = formController.form.mode === "viewable" ? undefined : formController.form;
-        if (originalForm) {
-            formController.setForm(originalForm.setMode("viewable"));
+        // read as a finished record, and blacked out where the copy says; a form already so is left alone
+        const originalForm = formController.form;
+        const viewableForm = originalForm.setMode("viewable");
+        const printedForm = redacts.length ? viewableForm.redact(redacts) : viewableForm;
+
+        if (printedForm !== originalForm) {
+            formController.setForm(printedForm);
         }
 
         this.applyPageRules(orientation, paper, margin);
 
         // one time for the whole print, which the second pass carries over
-        const state: IPrintState = { copyId: copy.id, copyName: copy.name, layout, pageNames: copy.pages, printedAt: new Date(), scale: copy.scale };
+        const state: IPrintState = { copyId: copy.id, copyName: copy.name, layout, pageNames: copy.pages, printedAt: new Date(), redacts, scale: copy.scale };
         printController.begin(state);
 
         try {
@@ -111,7 +116,8 @@ export class PrintService implements IPrintService {
             printController.end();
             this.removePageRules();
 
-            if (originalForm) {
+            // the very form from before, which lifts the bars along with the mode
+            if (printedForm !== originalForm) {
                 formController.setForm(originalForm);
             }
         }

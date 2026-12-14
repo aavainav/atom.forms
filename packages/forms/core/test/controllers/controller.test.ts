@@ -502,7 +502,7 @@ describe("ControllerManager", () => {
 
             const echo = manager.getController<EchoController>(IEchoController);
             echo.notify();
-            manager.getController<IPrintController>(IPrintController).begin({ copyId: "fake-copy", copyName: "Fake copy", layout: "top-down", printedAt: new Date(2026, 11, 12, 14, 5) });
+            manager.getController<IPrintController>(IPrintController).begin({ copyId: "fake-copy", copyName: "Fake copy", layout: "top-down", printedAt: new Date(2026, 11, 12, 14, 5), redacts: [] });
 
             expect(events.map(event => event.key)).toEqual(["test-echo", "print"]);
             expect(events[0].controller).toBe(echo);
