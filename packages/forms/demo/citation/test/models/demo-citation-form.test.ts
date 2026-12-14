@@ -80,6 +80,14 @@ describe("DemoCitationFormModel", () => {
         expect(listStep(steps[2]).instances.map(instance => instance.title)).toEqual(["Violation 1"]);
     });
 
+    /** Printing adds its public copy after these, blacking out the kinds its boxes hold. */
+    it("tags its boxes with three kinds of personal information, and declares its violator and court copies", async () => {
+        const form = await createForm();
+
+        expect(form.getPersonalInformationKinds()).toEqual(["address", "person", "vehicle"]);
+        expect(form.printCopies.map(copy => copy.id)).toEqual(["violator", "court"]);
+    });
+
     describe("its workflow", () => {
         const service = new WorkflowService();
 

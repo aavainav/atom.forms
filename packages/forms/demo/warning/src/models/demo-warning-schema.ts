@@ -99,14 +99,14 @@ export class DemoWarningFormSchema extends Schema implements IDemoWarningFormSch
 
     readonly personSection: SectionDefinition<PersonSectionModel> = DefinitionFactory.section<PersonSectionModel>("person-section", this.warningPage, PersonSectionModel, { title: "Person" });
     readonly personFields = defineFields(this.personSection, {
-        personFirstName: { label: "First Name", ctor: StringFieldModel },
-        personLastName: { label: "Last Name", ctor: StringFieldModel },
-        personDateOfBirth: { label: "Date of Birth", ctor: StringFieldModel },
+        personFirstName: { label: "First Name", ctor: StringFieldModel, personal: "person" },
+        personLastName: { label: "Last Name", ctor: StringFieldModel, personal: "person" },
+        personDateOfBirth: { label: "Date of Birth", ctor: StringFieldModel, personal: "person" },
         personSex: { label: "Sex", ctor: OptionFieldModel },
-        personAddress: { label: "Address", ctor: StringFieldModel },
-        personCity: { label: "City", ctor: StringFieldModel },
-        personState: { label: "State", ctor: OptionFieldModel },
-        personZipCode: { label: "Zip", ctor: StringFieldModel }
+        personAddress: { label: "Address", ctor: StringFieldModel, personal: "address" },
+        personCity: { label: "City", ctor: StringFieldModel, personal: "address" },
+        personState: { label: "State", ctor: OptionFieldModel, personal: "address" },
+        personZipCode: { label: "Zip", ctor: StringFieldModel, personal: "address" }
     });
 
     readonly vehicleSection: SectionDefinition<VehicleSectionModel> = DefinitionFactory.section<VehicleSectionModel>("vehicle-section", this.warningPage, VehicleSectionModel, { title: "Vehicle" });
@@ -114,7 +114,7 @@ export class DemoWarningFormSchema extends Schema implements IDemoWarningFormSch
         vehicleYear: { label: "Year", ctor: NumberFieldModel },
         vehicleMake: { label: "Make", ctor: OptionFieldModel },
         vehicleModel: { label: "Model", ctor: OptionFieldModel },
-        vehiclePlate: { label: "Plate #", ctor: StringFieldModel, dictationNames: ["plate", "tag"] },
+        vehiclePlate: { label: "Plate #", ctor: StringFieldModel, dictationNames: ["plate", "tag"], personal: "vehicle" },
         vehiclePlateState: { label: "Plate State", ctor: OptionFieldModel }
     });
 

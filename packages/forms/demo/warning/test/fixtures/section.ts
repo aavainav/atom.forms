@@ -90,11 +90,24 @@ async function load<TPage extends PageModel>(page: ISectionPage<TPage>) {
     return { controllers, controller, pageModel, pageBinding: controller.getPageBinding(page.definition(controller.form), pageModel.id!) };
 }
 
-/** The ids of the boxes every field on the page should be drawn in, section by section; hidden references are left out. */
-export function getPageFieldIds(page: PageModel): Array<string> {
+/** A box a field on a page is drawn in. */
+export interface IPageBox {
+    /** The definition of the field drawn in it. */
+    readonly definition: AnyField;
+    /** The field as the page holds it, whose id is the box's. */
+    readonly field: FieldModel<TValueType>;
+}
+
+/** The boxes every field on the page should be drawn in, section by section; hidden references are left out. */
+export function getPageBoxes(page: PageModel): Array<IPageBox> {
     return page.getChildDefinitions()
         .filter(definition => definition instanceof SectionDefinition)
-        .flatMap(definition => getVisibleFields(definition).map(field => page.get<SectionModel>(definition).get<FieldModel<TValueType>>(field).id!));
+        .flatMap(definition => getVisibleFields(definition).map(field => ({ definition: field, field: page.get<SectionModel>(definition).get<FieldModel<TValueType>>(field) })));
+}
+
+/** The ids of the boxes every field on the page should be drawn in, section by section; hidden references are left out. */
+export function getPageFieldIds(page: PageModel): Array<string> {
+    return getPageBoxes(page).map(box => box.field.id!);
 }
 
 /** Draws the element with the form's real service over the value lists given, rendering it again on every update as the page holding it does. */
