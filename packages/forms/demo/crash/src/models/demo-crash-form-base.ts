@@ -58,8 +58,15 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
     public readonly narrativePage: PageDefinition<NarrativePageModel> = this.schema.narrativePage;
 
     public readonly pageLinks: ReadonlyArray<IPageLink> = [this.schema.personUnitLink];
-    // only the crash report: a public copy needs an edition whose boxes say what they hold
-    public readonly printCopies: ReadonlyArray<IPrintCopy> = [this.getReportCopy()];
+    public readonly printCopies: ReadonlyArray<IPrintCopy> = [
+        {
+            id: "report",
+            name: "Crash report",
+            description: "Every page, each person beside their unit, filed with the state.",
+            layout: "top-down",
+            pages: [this.collisionPage.name, this.personPage.name, this.unitPage.name, this.narrativePage.name]
+        }
+    ];
 
     public async initialize(): Promise<this> {
         const form = await super.initialize();
@@ -265,17 +272,6 @@ export abstract class DemoCrashFormBase<TData extends object> extends CrashForm<
     protected count(field: NumberFieldModel): number | null {
         const value = field.getValue();
         return Array.isArray(value) ? (value[0] ?? null) : value;
-    }
-
-    /** Every page, each person beside their unit, as filed with the state. */
-    protected getReportCopy(): IPrintCopy {
-        return {
-            id: "report",
-            name: "Crash report",
-            description: "Every page, each person beside their unit, filed with the state.",
-            layout: "top-down",
-            pages: [this.collisionPage.name, this.personPage.name, this.unitPage.name, this.narrativePage.name]
-        };
     }
 
     /** Reads a text field as the single value it holds; a list, written from outside, is joined rather than dropped. */

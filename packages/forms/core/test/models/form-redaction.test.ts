@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { PersonalInformationKind } from "../../src/models/field-definition";
+import { createTestForm } from "../fixtures/citation-form";
 import { createRedactionForm, driverPage, getBoxes, TestRedactionForm } from "../fixtures/redaction-form";
 
 /** Every kind of personal information a box can hold. */
@@ -71,5 +72,12 @@ describe("redact", () => {
 
         expect(blackedOut(controller.form)).toEqual([[], []]);
         expect(controller.form.extractData()).toEqual(form.extractData());
+    });
+});
+
+describe("getPersonalInformationKinds", () => {
+    it("names the kinds its boxes are tagged with, each once, and none for a form tagging nothing", async () => {
+        expect((await createRedactionForm()).getPersonalInformationKinds()).toEqual(["person", "vehicle"]);
+        expect((await createTestForm()).getPersonalInformationKinds()).toEqual([]);
     });
 });

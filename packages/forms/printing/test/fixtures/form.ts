@@ -39,7 +39,7 @@ export async function createForm(name: string, pageNames: ReadonlyArray<string>,
 }
 
 /** Builds a form of one page, `person-page`, holding a last name, a plate and a box holding nothing personal, each answered with its label, and declaring the copies given. */
-export async function createPersonalForm(printCopies: ReadonlyArray<IPrintCopy>): Promise<IPersonalForm> {
+export async function createPersonalForm(printCopies: ReadonlyArray<IPrintCopy> = []): Promise<IPersonalForm> {
     class PrintTestPersonalForm extends FormModel<object> {
         public readonly name: string = "crash";
         public readonly printCopies: ReadonlyArray<IPrintCopy> = printCopies;

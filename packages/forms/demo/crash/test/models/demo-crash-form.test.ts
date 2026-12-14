@@ -37,9 +37,12 @@ describe("DemoCrashFormModel", () => {
         expect(sections.map(section => section.title)).toEqual(["Report", "Collision", "Conditions", "Officer", "Person Number", "Person", "Passengers", "Unit Number", "Vehicle", "Narrative", "Diagram"]);
     });
 
-    /** Its boxes say nothing of what they hold, so a public copy of it would black out nothing. */
-    it("offers only the crash report to print, and no public copy", async () => {
-        expect((await createForm()).printCopies.map(copy => copy.id)).toEqual(["report"]);
+    /** Printing offers a public copy only of a form whose boxes say what they hold, which this edition's never do. */
+    it("tags no box as personal information, so it prints as the crash report alone", async () => {
+        const form = await createForm();
+
+        expect(form.getPersonalInformationKinds()).toEqual([]);
+        expect(form.printCopies.map(copy => copy.id)).toEqual(["report"]);
     });
 
     /** The clock is pinned, so a run crossing midnight compares against the day the form was stamped. */

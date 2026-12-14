@@ -49,14 +49,14 @@ const createReport = (): Promise<DemoCrashFormModel> => createForm().then(form =
 /** The report's personal values, as each box draws them; its state is a bare code, so it is checked by its box alone. */
 const personalValues = ["DANA", "WHITFIELD", "1990-05-04", "1 ELM ST", "LEXINGTON", "29201", "NO APPARENT INJURY", "KAI", "2012-08-19", "POSSIBLE INJURY", "ABC 123", "Unit 1 failed to stop at the light.", "data:image/svg+xml"];
 
-/** Prints a copy of the full report as the print service does: viewable, blacked out as the copy says, then laid out as its pages. */
-async function print(copyId: string): Promise<DemoCrashFormModel> {
+/** Prints every page of the full report as the print service does: viewable, then blacked out by the kinds its boxes hold for the public copy, or by nothing for the whole report. */
+async function print(copy: "public" | "whole"): Promise<DemoCrashFormModel> {
     const { controller, controllers } = await mount(await createReport());
-    const copy = controller.form.printCopies.find(candidate => candidate.id === copyId)!;
-    const redacts = copy.redacts ?? [];
+    const redacts = copy === "public" ? controller.form.getPersonalInformationKinds() : [];
+    const pageNames = controller.form.getChildDefinitions().map(page => page.name);
 
     act(() => controller.setForm(controller.form.setMode("viewable").redact(redacts)));
-    act(() => controllers.getController<IPrintController>(IPrintController).begin({ copyId: copy.id, copyName: copy.name, layout: copy.layout ?? "top-down", pageNames: copy.pages, printedAt: new Date(2026, 0, 31, 14, 0), redacts }));
+    act(() => controllers.getController<IPrintController>(IPrintController).begin({ copyId: copy, copyName: copy === "public" ? "Public copy" : "Crash report", layout: "top-down", pageNames, printedAt: new Date(2026, 0, 31, 14, 0), redacts }));
     await settle();
 
     return controller.form;
@@ -92,8 +92,8 @@ describe("DemoCrashForm, Rev. 10/2026", () => {
 
 describe("its public copy", () => {
     /** The other copies' check is only as good as its values, so each is shown to reach paper when nothing is blacked out. */
-    it("leaves every personal value on the crash report, printed the same way", async () => {
-        await print("report");
+    it("leaves every personal value on the whole report, printed the same way", async () => {
+        await print("whole");
         const printed = getPrinted();
 
         expect(personalValues.filter(value => !printed.includes(value))).toEqual([]);

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { IPrintController, IPrintCopy, ControllerManager, FormMode, FormModel, StringFieldModel } from "@forms/core";
 
-import { allPagesCopyId, PrintService } from "../../src/services/print";
+import { allPagesCopyId, publicCopyId, PrintService } from "../../src/services/print";
 import { createForm, createPersonalForm, IPersonalFields } from "../fixtures/form";
 
 function copy(id: string, pages: Array<string>, overrides: Partial<IPrintCopy> = {}): IPrintCopy {
@@ -47,6 +47,25 @@ describe("PrintService", () => {
             const copies = [copy("violator", ["front-page"]), copy("court", ["notice-page"])];
 
             expect(service.getCopies(await createForm("s438", ["front-page", "notice-page"], copies))).toEqual(copies);
+        });
+
+        it("adds a public copy of every page after the form's own, blacking out the kinds its boxes hold", async () => {
+            const { form } = await createPersonalForm([copy("court", ["person-page"])]);
+            const copies = service.getCopies(form);
+
+            expect(copies.map(candidate => candidate.id)).toEqual(["court", publicCopyId]);
+            expect(copies[1]).toEqual({ id: publicCopyId, name: "Public copy", description: "Every page, with every box holding personal information blacked out.", layout: "top-down", pages: ["person-page"], redacts: ["person", "vehicle"] });
+        });
+
+        it("adds it after the copy of every page, for a form declaring none of its own", async () => {
+            const { form } = await createPersonalForm();
+
+            expect(service.getCopies(form).map(candidate => candidate.id)).toEqual([allPagesCopyId, publicCopyId]);
+        });
+
+        /** It would black out nothing while saying it had. */
+        it("offers no public copy of a form whose boxes hold nothing personal", async () => {
+            expect(service.getCopies(await createForm("s438", ["front-page"])).map(candidate => candidate.id)).toEqual([allPagesCopyId]);
         });
     });
 
@@ -136,38 +155,36 @@ describe("PrintService", () => {
 
         /** A public copy goes out with what identifies anyone blacked out, and the report itself is never changed. */
         describe("redaction", () => {
-            const publicCopy = copy("public", ["person-page"], { name: "Public copy", redacts: ["person", "vehicle"] });
-
             it("blacks out the kinds the copy names while it prints, and nothing else", async () => {
-                const { fields, form } = await createPersonalForm([copy("public", ["person-page"], { redacts: ["person"] })]);
+                const { fields, form } = await createPersonalForm([copy("press", ["person-page"], { redacts: ["person"] })]);
                 const { controllers, formController, printController } = load(form);
 
                 let redactedWhilePrinting: Array<string> = [];
                 printController.begin.mockImplementation(() => { redactedWhilePrinting = getRedacted(formController.form, fields); });
 
-                await service.print(controllers, { copyId: "public" });
+                await service.print(controllers, { copyId: "press" });
 
                 expect(redactedWhilePrinting).toEqual(["lastName"]);
             });
 
             it("puts back the very form once the print finishes, with nothing blacked out", async () => {
-                const { fields, form } = await createPersonalForm([publicCopy]);
+                const { fields, form } = await createPersonalForm();
                 const { controllers, formController } = load(form);
                 const original = formController.form;
 
-                await service.print(controllers, { copyId: "public" });
+                await service.print(controllers, { copyId: publicCopyId });
 
                 expect(formController.form).toBe(original);
                 expect(getRedacted(formController.form, fields)).toEqual([]);
             });
 
             it("switches a form already viewable when its copy blacks something out, then puts it back", async () => {
-                const { fields, form } = await createPersonalForm([publicCopy]);
+                const { fields, form } = await createPersonalForm();
                 const { controllers, formController } = load(form, "viewable");
                 const original = formController.form;
                 const setForm = vi.spyOn(formController, "setForm");
 
-                await service.print(controllers, { copyId: "public" });
+                await service.print(controllers, { copyId: publicCopyId });
 
                 expect(setForm.mock.calls.map(([printed]) => getRedacted(printed, fields))).toEqual([["lastName", "plate"], []]);
                 expect(setForm).toHaveBeenLastCalledWith(original);
@@ -175,10 +192,10 @@ describe("PrintService", () => {
             });
 
             it("names what it blacks out in the print state, through both passes", async () => {
-                const { form } = await createPersonalForm([publicCopy]);
+                const { form } = await createPersonalForm();
                 const { controllers, printController } = load(form);
 
-                await service.print(controllers, { copyId: "public" });
+                await service.print(controllers, { copyId: publicCopyId });
 
                 expect(printController.begin.mock.calls.map(([state]) => state.redacts)).toEqual([["person", "vehicle"], ["person", "vehicle"]]);
             });

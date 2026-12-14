@@ -678,6 +678,15 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
         return this.get<PageCollection>(pageDefinition).getPages<PageModel>();
     }
 
+    /** The kinds of personal information the form's boxes are tagged with, each once and in order; none for a form that tags nothing. */
+    public getPersonalInformationKinds(): ReadonlyArray<PersonalInformationKind> {
+        const kinds = this.getChildDefinitions()
+            .flatMap(page => page.children.flatMap(section => section.children))
+            .flatMap(field => field instanceof FieldDefinition && field.personal ? [field.personal] : []);
+
+        return [...new Set(kinds)].sort();
+    }
+
     /** None, until a form says how one of its people fills another report. */
     public getPrefill(_pageId: string): IReportPrefill | undefined {
         return undefined;

@@ -1,4 +1,4 @@
-import { IControllerManager, IPrintController, IPrintCopy, IPrintState, FormModel, PrintLayout, PrintOrientation, PrintPaper } from "@forms/core";
+import { IControllerManager, IPrintController, IPrintCopy, IPrintState, FormModel, PersonalInformationKind, PrintLayout, PrintOrientation, PrintPaper } from "@forms/core";
 import { createService, Singleton } from "@shrub/core";
 
 import { IPrintingOptions } from "../options";
@@ -7,6 +7,9 @@ export const IPrintService = createService<IPrintService>("forms-print-service")
 
 /** The id of the copy offered for a form that declares none of its own. */
 export const allPagesCopyId = "all-pages";
+
+/** The id of the copy offered for every form whose boxes hold personal information, with all of it blacked out. */
+export const publicCopyId = "public";
 
 /** The element the `@page` rules for the print in progress are written into. */
 const pageRulesElementId = "f-print-page-rules";
@@ -43,7 +46,7 @@ export interface IPrintRequest {
 
 /** Defines a service for printing a form as one of the copies it declares. */
 export interface IPrintService {
-    /** Gets the copies the given form prints as, falling back to a single copy of every page when it declares none. */
+    /** Gets the copies the given form prints as: its own, or one copy of every page when it declares none, then a public copy when any of its boxes holds personal information. */
     getCopies(form: FormModel<object>): ReadonlyArray<IPrintCopy>;
     /** Puts the form into its print layout, opens the browser's print dialog, and restores the form afterwards. */
     print(controllers: IControllerManager, request: IPrintRequest): Promise<void>;
@@ -56,18 +59,18 @@ export class PrintService implements IPrintService {
     }
 
     getCopies(form: FormModel<object>): ReadonlyArray<IPrintCopy> {
-        if (form.printCopies.length) {
-            return form.printCopies;
-        }
-
         // a form with no copies of its own prints whole
-        return [{
+        const copies: ReadonlyArray<IPrintCopy> = form.printCopies.length ? form.printCopies : [{
             id: allPagesCopyId,
             name: "All pages",
             description: "Every page of the form, one to a sheet.",
             layout: "top-down",
             pages: this.getPageNames(form)
         }];
+        const kinds = form.getPersonalInformationKinds();
+
+        // only where a box is tagged, or it would black out nothing while saying it had
+        return kinds.length ? [...copies, this.getPublicCopy(form, kinds)] : copies;
     }
 
     async print(controllers: IControllerManager, request: IPrintRequest): Promise<void> {
@@ -155,6 +158,18 @@ export class PrintService implements IPrintService {
     /** Gets the names of the page types the given form carries, in the order the form declares them. */
     private getPageNames(form: FormModel<object>): Array<string> {
         return form.getChildDefinitions().map(pageDefinition => pageDefinition.name);
+    }
+
+    /** Every page, with every box holding personal information blacked out. */
+    private getPublicCopy(form: FormModel<object>, kinds: ReadonlyArray<PersonalInformationKind>): IPrintCopy {
+        return {
+            id: publicCopyId,
+            name: "Public copy",
+            description: "Every page, with every box holding personal information blacked out.",
+            layout: "top-down",
+            pages: this.getPageNames(form),
+            redacts: kinds
+        };
     }
 
     /** Measures the pages laid out for print and gets the factor that fits them onto one sheet. */

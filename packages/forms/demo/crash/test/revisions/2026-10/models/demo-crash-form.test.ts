@@ -48,13 +48,12 @@ describe("DemoCrashFormModel, Rev. 10/2026", () => {
         expect(vehicleFields(await createBaseForm())).toEqual(["vehicle-year", "vehicle-make", "vehicle-model", "vehicle-plate", "vehicle-plate-state"]);
     });
 
-    it("offers a public copy of every page beside the crash report, blacking out every kind of personal information", async () => {
-        const copies = (await createForm()).printCopies;
-        const [report, publicCopy] = copies;
+    /** Printing adds its public copy to a form whose boxes hold personal information, blacking out these. */
+    it("tags its boxes with five kinds of personal information, and declares only the crash report", async () => {
+        const form = await createForm();
 
-        expect(copies.map(copy => copy.id)).toEqual(["report", "public"]);
-        expect(publicCopy.pages).toEqual(report.pages);
-        expect(publicCopy.redacts).toEqual(["address", "insurance", "medical", "narrative", "person", "vehicle"]);
+        expect(form.getPersonalInformationKinds()).toEqual(["address", "medical", "narrative", "person", "vehicle"]);
+        expect(form.printCopies.map(copy => copy.id)).toEqual(["report"]);
     });
 
     it("opens with the base's layout and stamps, as an edition takes them from the base", async () => {
