@@ -55,8 +55,8 @@ export function getBoxes(page: PageModel): Array<StringFieldModel> {
     return [...Object.values(driverFields), ...Object.values(passengerFields)].flatMap(definition => page.getFields<StringFieldModel>(definition));
 }
 
-/** Builds the report with two drivers, each box holding its own name and where it sits. */
-export async function createRedactionForm(): Promise<TestRedactionForm> {
+/** Builds the report with two drivers, each box holding its own name and where it sits ("plate-1", "passenger-name-0-1"), but the boxes whose value is in `blanks`, which are left blank. */
+export async function createRedactionForm(blanks: ReadonlyArray<string> = []): Promise<TestRedactionForm> {
     const form = await new TestRedactionForm().initialize();
     const twoDrivers = form.addPage(await driverPage.createPage().initialize(), driverPage);
 
@@ -64,12 +64,15 @@ export async function createRedactionForm(): Promise<TestRedactionForm> {
         const passengers = page.get<SectionCollection<SectionModel>>(passengersSection);
 
         return page
-            .set(driverSection, fill(page.get<SectionModel>(driverSection), `${pageIndex}`))
-            .set(passengersSection, passengers.getSections<SectionModel>().reduce((rows, row, rowIndex) => rows.replace(rowIndex, fill(row, `${pageIndex}-${rowIndex}`)), passengers));
+            .set(driverSection, fill(page.get<SectionModel>(driverSection), `${pageIndex}`, blanks))
+            .set(passengersSection, passengers.getSections<SectionModel>().reduce((rows, row, rowIndex) => rows.replace(rowIndex, fill(row, `${pageIndex}-${rowIndex}`, blanks)), passengers));
     });
 }
 
-/** The section with each box holding its own name, followed by where it sits. */
-function fill(section: SectionModel, place: string): SectionModel {
-    return section.getChildDefinitions().reduce((filled, definition) => filled.set(definition, filled.get<StringFieldModel>(definition).setValue(`${definition.name}-${place}`)), section);
+/** The section with each box holding its own name, followed by where it sits, but those whose value is in `blanks`. */
+function fill(section: SectionModel, place: string, blanks: ReadonlyArray<string>): SectionModel {
+    return section.getChildDefinitions().reduce((filled, definition) => {
+        const value = `${definition.name}-${place}`;
+        return blanks.includes(value) ? filled : filled.set(definition, filled.get<StringFieldModel>(definition).setValue(value));
+    }, section);
 }

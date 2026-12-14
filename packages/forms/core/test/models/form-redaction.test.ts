@@ -34,6 +34,16 @@ describe("redact", () => {
         ]);
     });
 
+    /** A bar says something was withheld, which a box left blank never held. */
+    it("leaves a blank box as it is, since it holds nothing to withhold", async () => {
+        const withBlanks = await createRedactionForm(["plate-1", "passenger-name-0-1"]);
+
+        expect(blackedOut(withBlanks.redact(allKinds))).toEqual([
+            ["first-name", "plate", "passenger-name"],
+            ["first-name", "passenger-name", "passenger-name"]
+        ]);
+    });
+
     it("draws every box as usual until asked, and again given no kinds", () => {
         expect(blackedOut(form)).toEqual([[], []]);
         expect(blackedOut(form.redact(["person"]).redact([]))).toEqual([[], []]);

@@ -1,4 +1,4 @@
-import { IFormMigration, IReportPrefillVehicle, SectionDefinition } from "@forms/core";
+import { IFormMigration, IPrintCopy, IReportPrefillVehicle, SectionDefinition } from "@forms/core";
 
 import { DemoCrashFormBase } from "../../../models/demo-crash-form-base";
 import { UnitPageModel } from "../../../models/unit-page/unit-page";
@@ -14,6 +14,17 @@ import { VehicleSectionModel } from "./unit-page/vehicle-section";
 export class DemoCrashFormModel extends DemoCrashFormBase<IDemoCrashData> {
     public readonly mapper: DemoCrashMapper = new DemoCrashMapper();
     public readonly migrations: ReadonlyArray<IFormMigration> = [new PlateTypeMigration()];
+    public readonly printCopies: ReadonlyArray<IPrintCopy> = [
+        this.getReportCopy(),
+        {
+            ...this.getReportCopy(),
+            id: "public",
+            name: "Public copy",
+            description: "Every page, with the people, where they live, their injuries, plates, the narrative and the diagram blacked out, for a records request.",
+            // every kind, so a box tagged later is blacked out without touching the copy
+            redacts: ["address", "insurance", "medical", "narrative", "person", "vehicle"]
+        }
+    ];
     public readonly valueListIds: ReadonlyArray<string> = demoCrashValueLists.map(definition => definition.id);
     public readonly version: string = EDITION;
 

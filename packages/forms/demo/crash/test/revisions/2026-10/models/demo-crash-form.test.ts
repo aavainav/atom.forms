@@ -48,6 +48,15 @@ describe("DemoCrashFormModel, Rev. 10/2026", () => {
         expect(vehicleFields(await createBaseForm())).toEqual(["vehicle-year", "vehicle-make", "vehicle-model", "vehicle-plate", "vehicle-plate-state"]);
     });
 
+    it("offers a public copy of every page beside the crash report, blacking out every kind of personal information", async () => {
+        const copies = (await createForm()).printCopies;
+        const [report, publicCopy] = copies;
+
+        expect(copies.map(copy => copy.id)).toEqual(["report", "public"]);
+        expect(publicCopy.pages).toEqual(report.pages);
+        expect(publicCopy.redacts).toEqual(["address", "insurance", "medical", "narrative", "person", "vehicle"]);
+    });
+
     it("opens with the base's layout and stamps, as an edition takes them from the base", async () => {
         const form = await createForm();
 

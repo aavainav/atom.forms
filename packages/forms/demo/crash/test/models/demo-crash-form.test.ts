@@ -37,6 +37,11 @@ describe("DemoCrashFormModel", () => {
         expect(sections.map(section => section.title)).toEqual(["Report", "Collision", "Conditions", "Officer", "Person Number", "Person", "Passengers", "Unit Number", "Vehicle", "Narrative", "Diagram"]);
     });
 
+    /** Its boxes say nothing of what they hold, so a public copy of it would black out nothing. */
+    it("offers only the crash report to print, and no public copy", async () => {
+        expect((await createForm()).printCopies.map(copy => copy.id)).toEqual(["report"]);
+    });
+
     /** The clock is pinned, so a run crossing midnight compares against the day the form was stamped. */
     it("stamps today's date on the collision and closes it, and the time, which stays open", async () => {
         vi.useFakeTimers({ toFake: ["Date"] });

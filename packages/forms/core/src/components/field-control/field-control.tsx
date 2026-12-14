@@ -21,6 +21,7 @@ export type FControlLabelFontWeight = "normal" | "bold";
 export type FControlLabelTextCase = "uppercase" | "capitalize" | "none";
 // the form's palette; the names are the theme's $texts
 export type FControlLabelTextColor = "black" | "white" | "gray" | "primary" | "secondary" | "success" | "info" | "warning" | "danger";
+export type FControlRedactionMark = "bar" | "outline";
 
 interface IFFieldControlProps {
     /** Fills the box from the form's palette, as a box on a black band is filled white; defaults to none, the page showing through. */
@@ -65,6 +66,8 @@ interface IFFieldControlProps {
     readonly redacted?: boolean;
     /** The margin around the bar drawn while blacked out, as the control it stands in for has. A bare size applies to all four sides. */
     readonly redactionMargin?: FMarginSize | IFMargin;
+    /** How the box is marked while blacked out: a solid bar, or an outline saying "Redacted", far lighter on ink for a large box; defaults to bar. */
+    readonly redactionMark?: FControlRedactionMark;
     /** The padding around the bar drawn while blacked out; defaults to a text box's, `{ start: 8, top: 16, end: 8, bottom: 4 }`, clear of the label. A bare size applies to all four sides. */
     readonly redactionPadding?: FPaddingSize | IFPadding;
     /** Whether a required indicator is shown next to the label. */
@@ -106,6 +109,7 @@ export default function FFieldControl({
     padding,
     redacted = false,
     redactionMargin,
+    redactionMark = "bar",
     redactionPadding,
     required = false,
     width,
@@ -185,7 +189,13 @@ export default function FFieldControl({
             {labelLayout ? <FShowIn layout={labelLayout}>{labelElement}</FShowIn> : labelElement}
             <FTooltip className="f-field-control__content" content={tooltipContent} delay={400} suppressWithin=".f-wizard" tooltipClassName="f-field-tooltip">
                 {/* blacked out: a bar in place of the control, which starts afresh once the bar is lifted */}
-                {redacted ? <div className="f-field-control__redaction" role="img" aria-label="Redacted" style={redactionStyle} /> : children}
+                {redacted
+                    ? (
+                        <div className={buildClasses("f-field-control__redaction", redactionMark === "outline" ? "f-field-control__redaction--outline" : "")} role="img" aria-label="Redacted" style={redactionStyle}>
+                            {redactionMark === "outline" && <span className="f-field-control__redaction-label">Redacted</span>}
+                        </div>
+                    )
+                    : children}
             </FTooltip>
             {issue && (
                 <div className={buildClasses("f-field-control__message", `f-field-control__message--${issue.severity === RuleIssueSeverity.error ? "error" : "warning"}`)}>

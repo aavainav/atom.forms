@@ -158,6 +158,13 @@ describe("FFieldControl", () => {
             expect(markup).not.toContain("<input");
         });
 
+        /** A large box blacked out solid would print a block of ink, for nothing a lighter mark doesn't say as well. */
+        it("draws an outline saying so, with no fill, when told to", () => {
+            const markup = render({ label: "Narrative", redacted: true, redactionMark: "outline" });
+
+            expect(markup).toContain('<div class="f-field-control__content"><div class="f-field-control__redaction f-field-control__redaction--outline" role="img" aria-label="Redacted" style="padding-top:16px;padding-inline-end:8px;padding-bottom:4px;padding-inline-start:8px"><span class="f-field-control__redaction-label">Redacted</span></div></div>');
+        });
+
         it("says nothing of its issue or its hints", () => {
             const checked = render({ hints: ["Required"], issue: { message: "Name is required", severity: RuleIssueSeverity.error }, redacted: true });
 

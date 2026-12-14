@@ -128,15 +128,28 @@ export function expectSectionsMarked(container: HTMLElement, page: PageModel, pa
     expect(Array.from(container.querySelectorAll(".f-show-in--paper"), heading => heading.textContent)).toEqual(paperOnly);
 }
 
-/** The ids of the boxes every field on the page should be drawn in, section by section and row by row; hidden references are left out. */
-export function getPageFieldIds(page: PageModel): Array<string> {
+/** A box a field on a page is drawn in. */
+export interface IPageBox {
+    /** The definition of the field drawn in it. */
+    readonly definition: AnyField;
+    /** The field as the page holds it, whose id is the box's. */
+    readonly field: FieldModel<TValueType>;
+}
+
+/** The boxes every field on the page should be drawn in, section by section and row by row; hidden references are left out. */
+export function getPageBoxes(page: PageModel): Array<IPageBox> {
     return page.getChildDefinitions().flatMap(definition => {
         const sections = definition instanceof SectionCollectionDefinition
             ? page.get<SectionCollection<SectionModel>>(definition).getSections()
             : definition instanceof SectionDefinition ? [page.get<SectionModel>(definition)] : [];
 
-        return sections.flatMap(section => getVisibleFields(definition).map(field => section.get<FieldModel<TValueType>>(field).id!));
+        return sections.flatMap(section => getVisibleFields(definition).map(field => ({ definition: field, field: section.get<FieldModel<TValueType>>(field) })));
     });
+}
+
+/** The ids of the boxes every field on the page should be drawn in, section by section and row by row; hidden references are left out. */
+export function getPageFieldIds(page: PageModel): Array<string> {
+    return getPageBoxes(page).map(box => box.field.id!);
 }
 
 /** Draws the element with the form's real service over the value lists given, rendering it again on every update as the page holding it does. */

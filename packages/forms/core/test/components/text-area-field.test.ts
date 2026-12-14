@@ -100,11 +100,11 @@ describe("FTextAreaField", () => {
     describe("blacked out", () => {
         const blackedOut = field.setRedacted(true);
 
-        it("draws a bar in place of the text area, under its label", () => {
+        it("draws an outline in place of the text area, under its label, rather than a block of ink", () => {
             const markup = render({ field: blackedOut });
 
             expect(markup).toContain("Narrative");
-            expect(markup).toContain('class="f-field-control__redaction"');
+            expect(markup).toContain('class="f-field-control__redaction f-field-control__redaction--outline"');
             expect(markup).not.toContain("<textarea");
         });
 

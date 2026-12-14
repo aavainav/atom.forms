@@ -162,11 +162,11 @@ describe("FExternalField", () => {
             return renderToStaticMarkup(createElement(FExternalField, { controller, field: box, kind: "diagram", onChange: () => {} }));
         }
 
-        it("draws a bar in place of the picture, under its label, and opens nothing", () => {
+        it("draws an outline in place of the picture, under its label, and opens nothing", () => {
             const markup = render(field.setValue(drawing));
 
             expect(markup).toContain("Diagram");
-            expect(markup).toContain('class="f-field-control__redaction"');
+            expect(markup).toContain('class="f-field-control__redaction f-field-control__redaction--outline"');
             expect(markup).not.toContain("<img");
             expect(markup).not.toContain("<button");
         });

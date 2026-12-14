@@ -817,8 +817,8 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
     }
 
     public redact(kinds: ReadonlyArray<PersonalInformationKind>): this {
-        // a flag, never the value, which the behaviors, the audit and the dirty check would each take for an edit
-        return this.mapFields((field, definition) => field.setRedacted(!!definition.personal && kinds.includes(definition.personal)));
+        // a flag, never the value, which the behaviors, the audit and the dirty check would each take for an edit; a blank box has nothing to withhold
+        return this.mapFields((field, definition) => field.setRedacted(!!definition.personal && kinds.includes(definition.personal) && !field.getIsEmpty()));
     }
 
     public removePage(index: number, pageDefinition: PageDefinition): this {

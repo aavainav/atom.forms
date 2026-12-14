@@ -53,3 +53,26 @@
         height: variables.$font-size-base * 1.5;
     }
 }
+
+// a large box: an outline saying so, rather than a block of ink
+.f-field-control__redaction--outline {
+    background-color: transparent;
+
+    // the label gives it its height
+    &::before {
+        content: none;
+    }
+}
+
+.f-field-control__redaction-label {
+    align-items: center;
+    border: 1px dashed var(--f-page-text);
+    color: var(--f-page-text);
+    display: flex;
+    font-size: variables.$font-size-6;
+    height: 100%;
+    justify-content: center;
+    letter-spacing: 0.1em;
+    min-height: variables.$font-size-base * 1.5;
+    text-transform: uppercase;
+}

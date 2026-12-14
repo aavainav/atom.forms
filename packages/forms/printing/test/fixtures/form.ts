@@ -38,7 +38,7 @@ export async function createForm(name: string, pageNames: ReadonlyArray<string>,
     return new PrintTestForm().initialize();
 }
 
-/** Builds a form of one page, `person-page`, holding a last name, a plate and a box holding nothing personal, and declaring the copies given. */
+/** Builds a form of one page, `person-page`, holding a last name, a plate and a box holding nothing personal, each answered with its label, and declaring the copies given. */
 export async function createPersonalForm(printCopies: ReadonlyArray<IPrintCopy>): Promise<IPersonalForm> {
     class PrintTestPersonalForm extends FormModel<object> {
         public readonly name: string = "crash";
@@ -46,12 +46,17 @@ export async function createPersonalForm(printCopies: ReadonlyArray<IPrintCopy>)
     }
 
     const form = DefinitionFactory.form<PrintTestPersonalForm>("crash", PrintTestPersonalForm, new PrintTestSchema());
-    const section = DefinitionFactory.section<PrintTestSection>("person", DefinitionFactory.page<PrintTestPage>("person-page", form, PrintTestPage), PrintTestSection);
+    const page = DefinitionFactory.page<PrintTestPage>("person-page", form, PrintTestPage);
+    const section = DefinitionFactory.section<PrintTestSection>("person", page, PrintTestSection);
     const fields = defineFields(section, {
         lastName: { label: "Last name", ctor: StringFieldModel, personal: "person" },
         notes: { label: "Notes", ctor: StringFieldModel },
         plate: { label: "Plate", ctor: StringFieldModel, personal: "vehicle" }
     });
 
-    return { fields, form: await new PrintTestPersonalForm().initialize() };
+    // answered, since a blank box has nothing to black out
+    const created = await new PrintTestPersonalForm().initialize();
+    const answered = created.mapPages<PrintTestPage>(page, held => held.set(section, Object.values(fields).reduce((person, field) => person.set(field, person.get<StringFieldModel>(field).setValue(field.label)), held.get<PrintTestSection>(section))));
+
+    return { fields, form: answered };
 }

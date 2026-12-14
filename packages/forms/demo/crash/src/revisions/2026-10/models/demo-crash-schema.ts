@@ -96,14 +96,14 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
 
     readonly personSection: SectionDefinition<PersonSectionModel> = DefinitionFactory.section<PersonSectionModel>("person-section", this.personPage, PersonSectionModel, { dictationName: "person", title: "Person" });
     readonly personFields = defineFields(this.personSection, {
-        personFirstName: { label: "First Name", ctor: StringFieldModel },
-        personLastName: { label: "Last Name", ctor: StringFieldModel },
-        personDateOfBirth: { label: "Date of Birth", ctor: StringFieldModel },
-        personAddress: { label: "Address", ctor: StringFieldModel },
-        personCity: { label: "City", ctor: StringFieldModel },
-        personState: { label: "State", ctor: OptionFieldModel },
-        personZipCode: { label: "Zip", ctor: StringFieldModel },
-        personInjuryStatus: { label: "Injury", ctor: OptionFieldModel }
+        personFirstName: { label: "First Name", ctor: StringFieldModel, personal: "person" },
+        personLastName: { label: "Last Name", ctor: StringFieldModel, personal: "person" },
+        personDateOfBirth: { label: "Date of Birth", ctor: StringFieldModel, personal: "person" },
+        personAddress: { label: "Address", ctor: StringFieldModel, personal: "address" },
+        personCity: { label: "City", ctor: StringFieldModel, personal: "address" },
+        personState: { label: "State", ctor: OptionFieldModel, personal: "address" },
+        personZipCode: { label: "Zip", ctor: StringFieldModel, personal: "address" },
+        personInjuryStatus: { label: "Injury", ctor: OptionFieldModel, personal: "medical" }
     });
 
     // the people riding with this person, numbered after them, in their unit
@@ -111,11 +111,11 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
     readonly passengersFields = defineFields(this.passengersSection, {
         personNumber: { label: "Person #", ctor: StringFieldModel, numberedBy: "form" },
         unitNumber: { label: "Unit #", ctor: StringFieldModel, numberedBy: "form" },
-        firstName: { label: "First Name", ctor: StringFieldModel },
-        lastName: { label: "Last Name", ctor: StringFieldModel },
-        dateOfBirth: { label: "Date of Birth", ctor: StringFieldModel },
+        firstName: { label: "First Name", ctor: StringFieldModel, personal: "person" },
+        lastName: { label: "Last Name", ctor: StringFieldModel, personal: "person" },
+        dateOfBirth: { label: "Date of Birth", ctor: StringFieldModel, personal: "person" },
         seatingPosition: { label: "Seat", ctor: StringFieldModel },
-        injuryStatus: { label: "Injury", ctor: OptionFieldModel }
+        injuryStatus: { label: "Injury", ctor: OptionFieldModel, personal: "medical" }
     });
 
     readonly unitPage: PageDefinition<UnitPageModel> = DefinitionFactory.page<UnitPageModel>("unit-page", this.formDefinition, UnitPageModel, { isRepeating: true, maxPages: 3, title: "Unit" });
@@ -132,7 +132,7 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
         vehicleYear: { label: "Year", ctor: NumberFieldModel },
         vehicleMake: { label: "Make", ctor: OptionFieldModel },
         vehicleModel: { label: "Model", ctor: OptionFieldModel },
-        vehiclePlate: { label: "Plate #", ctor: StringFieldModel, dictationNames: ["plate", "tag"] },
+        vehiclePlate: { label: "Plate #", ctor: StringFieldModel, dictationNames: ["plate", "tag"], personal: "vehicle" },
         vehiclePlateType: { label: "Plate Type", ctor: OptionFieldModel }
     });
 
@@ -148,12 +148,13 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
     readonly narrativeSection: SectionDefinition<NarrativeSectionModel> = DefinitionFactory.section<NarrativeSectionModel>("narrative-section", this.narrativePage, NarrativeSectionModel, { title: "Narrative" });
     readonly narrativeFields = defineFields(this.narrativeSection, {
         // free text, kept as written
-        narrativeText: { label: "Narrative", ctor: StringFieldModel, textCase: "none" }
+        narrativeText: { label: "Narrative", ctor: StringFieldModel, personal: "narrative", textCase: "none" }
     });
 
     readonly diagramSection: SectionDefinition<DiagramSectionModel> = DefinitionFactory.section<DiagramSectionModel>("diagram-section", this.narrativePage, DiagramSectionModel, { title: "Diagram" });
     readonly diagramFields = defineFields(this.diagramSection, {
-        diagramContent: { label: "Diagram", ctor: ExternalFieldModel }
+        // it can show anything the narrative tells, so it is withheld with it
+        diagramContent: { label: "Diagram", ctor: ExternalFieldModel, personal: "narrative" }
     });
 
     readonly personUnitLink: IPageLink = { from: this.personHeaderFields.personHeaderUnitId, isPaired: true, to: this.unitHeaderFields.unitHeaderUnitId };
