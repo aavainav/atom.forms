@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 
@@ -148,5 +149,38 @@ describe("FExternalField", () => {
 
     it("puts its margin around the box, outside its border", () => {
         expect(mount({ margin: { top: 4 } }).container.querySelector<HTMLElement>(".f-field-control")!.style.marginTop).toBe("4px");
+    });
+
+    describe("blacked out", () => {
+        const field = new ExternalFieldModel({ label: "Diagram", name: "diagram", value: null }).setRedacted(true);
+
+        /** Draws the box over the field given, with an editor that could open it. */
+        function render(box: ExternalFieldModel): string {
+            const controller = new ControllerManager().getController<IExternalEditorController>(IExternalEditorController);
+            controller.setOpener(async () => undefined, [easyStreetDraw]);
+
+            return renderToStaticMarkup(createElement(FExternalField, { controller, field: box, kind: "diagram", onChange: () => {} }));
+        }
+
+        it("draws a bar in place of the picture, under its label, and opens nothing", () => {
+            const markup = render(field.setValue(drawing));
+
+            expect(markup).toContain("Diagram");
+            expect(markup).toContain('class="f-redaction"');
+            expect(markup).not.toContain("<img");
+            expect(markup).not.toContain("<button");
+        });
+
+        /** Drawn the same as an empty box: no picture, and no note that another editor made it. */
+        it("leaves no trace of the drawing", () => {
+            expect(render(field.setValue(drawing))).toBe(render(field));
+            expect(render(field.setValue({ ...drawing, vendor: "crash-designer" }))).toBe(render(field));
+        });
+
+        it("says nothing of its issue or its hints", () => {
+            const checked = field.setIssue({ message: "Draw the collision", severity: RuleIssueSeverity.error }).setHints(["Required"]);
+
+            expect(render(checked)).toBe(render(field));
+        });
     });
 });

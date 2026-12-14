@@ -9,6 +9,7 @@ import { getIssueClass } from "../../utils/issue-class";
 import { IFMargin, FMarginSize } from "../../utils/spacing";
 
 import { FControlBorderEdges, FControlBorderVisibility, FControlLabelFontSize, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
+import { FRedaction } from "../print";
 
 interface IFExternalFieldProps {
     /** Whether the box's border is drawn at all; defaults to visible. */
@@ -46,6 +47,8 @@ export default function FExternalField({ border, borderEdges, controller, emptyT
     const content = field.getValue();
     const canEdit = useEventValue<boolean>(controller.onChanged, () => controller.canEdit(kind, content?.vendor));
     const isOpen = field.getIsEnabled() && canEdit;
+    // blacked out: a bar in place of the picture, and no issue or hints about it
+    const isRedacted = field.getIsRedacted();
 
     const issueClass = getIssueClass(field.getIssueSeverity());
 
@@ -69,8 +72,8 @@ export default function FExternalField({ border, borderEdges, controller, emptyT
         : isOpen && <span className="f-external-field__empty">{emptyText}</span>;
 
     return (
-        <FFieldControl border={border} borderEdges={borderEdges} height={height} margin={margin} hints={field.getIsEnabled() ? field.getHints() : undefined} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor}>
-            {isOpen
+        <FFieldControl border={border} borderEdges={borderEdges} height={height} margin={margin} hints={field.getIsEnabled() && !isRedacted ? field.getHints() : undefined} issue={isRedacted ? undefined : field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor}>
+            {isRedacted ? <FRedaction /> : isOpen
                 ? <button type="button" id={field.id} className={buildClasses("f-external-field f-external-field--open", issueClass)} disabled={isOpening} onClick={edit}>{picture}</button>
                 : (
                     <div id={field.id} className={buildClasses("f-external-field", issueClass)}>

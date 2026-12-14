@@ -69,3 +69,8 @@ export function getTargetKey(target: ReviewTarget): string {
             return JSON.stringify([target.level, target.page, target.pageOrdinal, target.section, target.sectionOrdinal]);
     }
 }
+
+/** Whether a comment is one of the assistant's suggestions rather than a reviewer's comment. */
+export function isSuggestion(comment: IReviewComment): boolean {
+    return comment.source === "assistant";
+}

@@ -6,5 +6,5 @@ export type { ICommentActivity } from "./controllers";
 
 export { useReviewComments } from "./hooks";
 
-export { getTargetKey } from "./models";
+export { getTargetKey, isSuggestion } from "./models";
 export type { IReviewComment, IReviewFieldTarget, IReviewFormTarget, IReviewPageTarget, IReviewSectionTarget, ISuggestion, CommentSource, ReviewTarget } from "./models";

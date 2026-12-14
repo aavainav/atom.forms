@@ -25,7 +25,7 @@ export interface FieldDescriptor<TField extends FieldModel<TValueType> = FieldMo
     readonly name?: string;
     /** Who supplies the box's number: the form, as a crash report numbers its people and units (`FormModel.numberPages`), or the host, as it deals a citation's ticket numbers (`assignNumbers`). */
     readonly numberedBy?: FieldNumbering;
-    /** What kind of personal information the box holds; none for a box holding nothing personal. */
+    /** What kind of personal information the box holds; none for a box holding nothing personal. A tick box takes none, since it can't be blacked out. */
     readonly personal?: PersonalInformationKind;
     /** Whether a text field keeps its value in capitals; defaults to uppercase, "none" for free text such as a narrative. */
     readonly textCase?: FieldTextCase;

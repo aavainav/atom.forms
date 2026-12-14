@@ -11,7 +11,7 @@ import {
     SectionCollectionDefinition
 } from "@forms/core";
 
-import { IReviewComment, IReviewFormTarget, ISuggestion, ReviewTarget, getTargetKey } from "../models/review-comment";
+import { getTargetKey, isSuggestion, IReviewComment, IReviewFormTarget, ISuggestion, ReviewTarget } from "../models/review-comment";
 
 /** Something done to a comment: which, and where it is in words, never what it says. */
 export interface ICommentActivity {
@@ -111,11 +111,11 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
     }
 
     get openCount(): number {
-        return this.comments.filter(comment => comment.source === "reviewer" && !comment.isResolved).length;
+        return this.comments.filter(comment => !isSuggestion(comment) && !comment.isResolved).length;
     }
 
     get openSuggestionCount(): number {
-        return this.comments.filter(comment => comment.source === "assistant" && !comment.isResolved).length;
+        return this.comments.filter(comment => isSuggestion(comment) && !comment.isResolved).length;
     }
 
     public add(target: ReviewTarget, text: string): IReviewComment {
@@ -182,7 +182,7 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
     public getComments(target: ReviewTarget): Array<IReviewComment> {
         const key = getTargetKey(target);
 
-        return this.comments.filter(comment => getTargetKey(comment.target) === key && (comment.source === "reviewer" || this.canSeeSuggestions));
+        return this.comments.filter(comment => getTargetKey(comment.target) === key && (!isSuggestion(comment) || this.canSeeSuggestions));
     }
 
     public getNavigationTarget(target: ReviewTarget): INavigationTarget | undefined {
@@ -234,7 +234,7 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
             throw new Error("Suggestions can only be added while the form is reviewable and in review.");
         }
 
-        const kept = this.comments.filter(comment => comment.source === "reviewer" || comment.isResolved);
+        const kept = this.comments.filter(comment => !isSuggestion(comment) || comment.isResolved);
         const added = suggestions.map<IReviewComment>(({ target, text }) => ({ at: Date.now(), author, id: crypto.randomUUID(), isResolved: false, source: "assistant", target, text }));
 
         // no comment-added: the audit would put the reviewer's name on what the assistant wrote

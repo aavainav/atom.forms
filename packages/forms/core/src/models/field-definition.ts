@@ -1,3 +1,4 @@
+import { BooleanFieldModel } from "./boolean-field";
 import { IDefinition, Definition } from "./definition";
 import { FieldModel, FieldModelConstructor, FieldTextCase, TValueType as FieldValue } from "./field";
 import { PageModel } from "./page";
@@ -25,7 +26,7 @@ export interface IFieldDefinitionOptions {
     readonly hint?: string;
     /** Who supplies the box's number, typed by nobody; none for a box the officer fills. */
     readonly numberedBy?: FieldNumbering;
-    /** What kind of personal information the box holds; none for a box holding nothing personal. */
+    /** What kind of personal information the box holds; none for a box holding nothing personal. A tick box takes none, since it can't be blacked out. */
     readonly personal?: PersonalInformationKind;
     /** Whether a text field keeps its value in capitals; defaults to uppercase, "none" for free text such as a narrative. */
     readonly textCase?: FieldTextCase;
@@ -77,6 +78,11 @@ export class FieldDefinition<TField extends FieldModel<TValueType>> extends Defi
             ctor,
             sectionDefinition
         );
+
+        // a tick box can't be drawn blacked out, so a tag would leave its answer on the page
+        if (options.personal && ctor === BooleanFieldModel) {
+            throw new Error(`FieldDefinition: '${name}' is a tick box, which can't be blacked out, so it can't be tagged as personal information.`);
+        }
 
         this.dictationLabel = options.dictationLabel ?? true;
         this.dictationNames = options.dictationNames ?? [];

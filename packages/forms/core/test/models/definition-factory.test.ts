@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { BooleanFieldModel } from "../../src/models/boolean-field";
 import { DefinitionFactory, defineFields } from "../../src/models/definition-factory";
 import { FormModel } from "../../src/models/form";
 import { NumberFieldModel } from "../../src/models/number-field";
@@ -97,6 +98,12 @@ describe("defineFields", () => {
     it("says what kind of personal information a box holds, and nothing for any other", () => {
         expect(fields.driverLicenseNumber.personal).toBe("person");
         expect(fields.make.personal).toBeUndefined();
+    });
+
+    /** A tick box can't be drawn blacked out, so a tag on one would leave its answer on the page. */
+    it("refuses to tag a tick box as personal, naming it, before it joins its section", () => {
+        expect(() => defineFields(sectionDefinition, { cdlYes: { label: "Yes", ctor: BooleanFieldModel, personal: "person" } })).toThrow("'cdl-yes' is a tick box");
+        expect(sectionDefinition.children).toHaveLength(5);
     });
 
     /** A number the form or the host gives is never typed. */
