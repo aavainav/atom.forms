@@ -1,7 +1,7 @@
 import React from "react";
 import { IAuditController, AuditRecord } from "@forms/audit";
 import { describeRole, useControllerManager, useControllerState, useForm, IMigrationController, IReportReference, IRulesController, FBadge, FButton, FListGroup, FListGroupDetail, FListGroupHeading, FListGroupItem, FOffCanvas, FormModel } from "@forms/core";
-import { isSuggestion, useReviewComments, IReviewController } from "@forms/review";
+import { useReviewComments, IReviewController } from "@forms/review";
 
 import { formatWhen, statusVariants } from "../status-bar/report-status";
 
@@ -29,7 +29,7 @@ export function DetailsContents({ onClose, onShowHistory }: IDetailsContentsProp
 
     const review = controllers.getController<IReviewController>(IReviewController);
     // the assistant's suggestions are a reviewer's notes, not comments on the report
-    const reviewerComments = useReviewComments(review).filter(comment => !isSuggestion(comment));
+    const reviewerComments = useReviewComments(review).filter(comment => !review.isSuggestion(comment));
     const migration = controllers.getController<IMigrationController>(IMigrationController);
 
     // the reports linked to this one: the one it was written from, and those written from it, with who each is for

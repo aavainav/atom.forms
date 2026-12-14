@@ -2,7 +2,7 @@ import React from "react";
 import { useControllerManager, FButton, FComment } from "@forms/core";
 
 import { IReviewController } from "../controllers";
-import { isSuggestion, IReviewComment } from "../models";
+import { IReviewComment } from "../models";
 
 /** What a resolvable comment takes. */
 interface IResolvableCommentProps {
@@ -15,7 +15,7 @@ export const ResolvableComment = ({ comment }: IResolvableCommentProps): React.J
     const controllers = useControllerManager();
 
     const review = controllers.getController<IReviewController>(IReviewController);
-    const suggested = isSuggestion(comment);
+    const suggested = review.isSuggestion(comment);
 
     return (
         <FComment at={comment.at} author={comment.author.name} icon={suggested ? "stars" : undefined} isResolved={comment.isResolved} resolvedLabel={suggested ? "Dismissed" : undefined} text={comment.text}>

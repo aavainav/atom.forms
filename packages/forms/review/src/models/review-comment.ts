@@ -55,22 +55,3 @@ export interface ISuggestion {
     /** What it says. */
     readonly text: string;
 }
-
-/** Names a target so that two targets naming the same thing share one, for matching comments to it. */
-export function getTargetKey(target: ReviewTarget): string {
-    switch (target.level) {
-        case "field":
-            return JSON.stringify([target.level, target.page, target.pageOrdinal, target.section, target.sectionOrdinal, target.field]);
-        case "form":
-            return JSON.stringify([target.level]);
-        case "page":
-            return JSON.stringify([target.level, target.page, target.pageOrdinal]);
-        case "section":
-            return JSON.stringify([target.level, target.page, target.pageOrdinal, target.section, target.sectionOrdinal]);
-    }
-}
-
-/** Whether a comment is one of the assistant's suggestions rather than a reviewer's comment. */
-export function isSuggestion(comment: IReviewComment): boolean {
-    return comment.source === "assistant";
-}

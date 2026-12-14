@@ -11,7 +11,7 @@ import {
     SectionCollectionDefinition
 } from "@forms/core";
 
-import { getTargetKey, isSuggestion, IReviewComment, IReviewFormTarget, ISuggestion, ReviewTarget } from "../models/review-comment";
+import { IReviewComment, IReviewFormTarget, ISuggestion, ReviewTarget } from "../models/review-comment";
 
 /** Something done to a comment: which, and where it is in words, never what it says. */
 export interface ICommentActivity {
@@ -62,6 +62,8 @@ export interface IReviewController extends ISnapshotController<"review"> {
     getComments(target: ReviewTarget): Array<IReviewComment>;
     /** Gets where to send the user to see a target, or undefined for the whole form, or for a page that has since been removed. */
     getNavigationTarget(target: ReviewTarget): INavigationTarget | undefined;
+    /** Whether a comment is one of the assistant's suggestions rather than a reviewer's comment. */
+    isSuggestion(comment: IReviewComment): boolean;
     /** Replaces the comments with those the host holds for the report. */
     load(comments: ReadonlyArray<IReviewComment>): void;
     /** Gets the target for the field a control draws, from the field's id. */
@@ -111,11 +113,11 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
     }
 
     get openCount(): number {
-        return this.comments.filter(comment => !isSuggestion(comment) && !comment.isResolved).length;
+        return this.comments.filter(comment => !this.isSuggestion(comment) && !comment.isResolved).length;
     }
 
     get openSuggestionCount(): number {
-        return this.comments.filter(comment => isSuggestion(comment) && !comment.isResolved).length;
+        return this.comments.filter(comment => this.isSuggestion(comment) && !comment.isResolved).length;
     }
 
     public add(target: ReviewTarget, text: string): IReviewComment {
@@ -180,15 +182,19 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
     }
 
     public getComments(target: ReviewTarget): Array<IReviewComment> {
-        const key = getTargetKey(target);
+        const key = this.getTargetKey(target);
 
-        return this.comments.filter(comment => getTargetKey(comment.target) === key && (!isSuggestion(comment) || this.canSeeSuggestions));
+        return this.comments.filter(comment => this.getTargetKey(comment.target) === key && (!this.isSuggestion(comment) || this.canSeeSuggestions));
     }
 
     public getNavigationTarget(target: ReviewTarget): INavigationTarget | undefined {
         const found = this.findPlacement(target);
 
         return found && { fieldId: found.fieldId, pageId: found.placement.pageId };
+    }
+
+    public isSuggestion(comment: IReviewComment): boolean {
+        return comment.source === "assistant";
     }
 
     public load(comments: ReadonlyArray<IReviewComment>): void {
@@ -234,7 +240,7 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
             throw new Error("Suggestions can only be added while the form is reviewable and in review.");
         }
 
-        const kept = this.comments.filter(comment => !isSuggestion(comment) || comment.isResolved);
+        const kept = this.comments.filter(comment => !this.isSuggestion(comment) || comment.isResolved);
         const added = suggestions.map<IReviewComment>(({ target, text }) => ({ at: Date.now(), author, id: crypto.randomUUID(), isResolved: false, source: "assistant", target, text }));
 
         // no comment-added: the audit would put the reviewer's name on what the assistant wrote
@@ -259,15 +265,29 @@ export class ReviewController extends Controller<IReviewControllerState> impleme
             return undefined;
         }
 
-        const key = getTargetKey(target);
+        const key = this.getTargetKey(target);
 
         for (const [fieldId, placement] of this.locator.placements) {
-            if (getTargetKey(this.toTarget(placement, target.level)) === key) {
+            if (this.getTargetKey(this.toTarget(placement, target.level)) === key) {
                 return { fieldId, placement };
             }
         }
 
         return undefined;
+    }
+
+    /** Names a target so that two targets naming the same thing share one, for matching comments to it. */
+    private getTargetKey(target: ReviewTarget): string {
+        switch (target.level) {
+            case "field":
+                return JSON.stringify([target.level, target.page, target.pageOrdinal, target.section, target.sectionOrdinal, target.field]);
+            case "form":
+                return JSON.stringify([target.level]);
+            case "page":
+                return JSON.stringify([target.level, target.page, target.pageOrdinal]);
+            case "section":
+                return JSON.stringify([target.level, target.page, target.pageOrdinal, target.section, target.sectionOrdinal]);
+        }
     }
 
     /** Gets the names a target below the form was made with, outermost first. */

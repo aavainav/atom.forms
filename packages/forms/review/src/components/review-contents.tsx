@@ -3,7 +3,7 @@ import { useControllerManager, IModalOptions, FButton, FLabel, FOffCanvas } from
 
 import { IReviewController } from "../controllers";
 import { useCanComment, useReviewComments } from "../hooks";
-import { isSuggestion, IReviewComment, ReviewTarget } from "../models";
+import { IReviewComment, ReviewTarget } from "../models";
 import { ReviewEntry } from "./review-entry";
 import { getThreadModal } from "./thread-modal";
 
@@ -31,8 +31,8 @@ export const ReviewContents = ({ notice, onClose, showModal }: IReviewContentsPr
     const comments = useReviewComments(review);
     const canComment = useCanComment();
 
-    const ordered = comments.filter(comment => !isSuggestion(comment)).sort(byOpen);
-    const suggestions = review.canSeeSuggestions ? comments.filter(comment => isSuggestion(comment)).sort(byOpen) : [];
+    const ordered = comments.filter(comment => !review.isSuggestion(comment)).sort(byOpen);
+    const suggestions = review.canSeeSuggestions ? comments.filter(comment => review.isSuggestion(comment)).sort(byOpen) : [];
 
     return (
         <>
