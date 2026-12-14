@@ -36,3 +36,20 @@
         height: 100%;
     }
 }
+
+// blacked out: a solid bar where the box's value would be drawn, filled only inside its padding
+.f-field-control__redaction {
+    background-clip: content-box;
+    background-color: var(--f-page-text);
+    overflow: hidden;
+    // a browser leaves fills off paper otherwise
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+
+    // a line of text tall, as an input is, in a box with no height of its own
+    &::before {
+        content: "";
+        display: block;
+        height: variables.$font-size-base * 1.5;
+    }
+}

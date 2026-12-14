@@ -463,7 +463,7 @@ describe("FPageCollection", () => {
     describe("printing", () => {
         /** Each printed page's copy line, part by part. */
         function copyLines(container: HTMLElement): Array<Array<string>> {
-            return Array.from(container.querySelectorAll(".f-print__page > .f-copy-line")).map(line => Array.from(line.children).map(part => part.textContent ?? ""));
+            return Array.from(container.querySelectorAll(".f-print__page > .f-print__copy-line")).map(line => Array.from(line.children).map(part => part.textContent ?? ""));
         }
 
         it("lays every page out flat, without tabs or the buttons that add and delete pages", async () => {
@@ -488,6 +488,7 @@ describe("FPageCollection", () => {
                 ["Fake copy", "Page 1 of 2", "Printed 12/12/2026 1405"],
                 ["Fake copy", "Page 2 of 2", "Printed 12/12/2026 1405"]
             ]);
+            expect(container.querySelector(".f-print__copy-line > .f-print__copy-name")!.textContent).toBe("Fake copy");
         });
 
         it("puts the report's number on the line, in the form's own words", async () => {

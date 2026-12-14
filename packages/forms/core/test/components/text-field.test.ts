@@ -185,7 +185,7 @@ describe("FTextField", () => {
             const markup = render({ field: blackedOut });
 
             expect(markup).toContain("First Name");
-            expect(markup).toContain('class="f-redaction"');
+            expect(markup).toContain('class="f-field-control__redaction"');
             expect(markup).not.toContain("<input");
         });
 

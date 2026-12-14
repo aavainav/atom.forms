@@ -149,8 +149,8 @@ describe("FSelectField", () => {
             const markup = render({ field: blackedOut });
 
             expect(markup).toContain("State");
-            expect(markup).toContain('class="f-redaction"');
-            expect(markup).not.toContain("f-field-select");
+            expect(markup).toContain('class="f-field-control__redaction"');
+            expect(markup).not.toContain("f-field-select__toggle");
         });
 
         /** Drawn the same as an empty box, so nothing of the value reaches the page. */

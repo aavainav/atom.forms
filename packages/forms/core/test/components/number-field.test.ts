@@ -121,7 +121,7 @@ describe("FNumberField", () => {
             const markup = render({ field: blackedOut });
 
             expect(markup).toContain("Weight");
-            expect(markup).toContain('class="f-redaction"');
+            expect(markup).toContain('class="f-field-control__redaction"');
             expect(markup).not.toContain("<input");
         });
 

@@ -6,7 +6,6 @@ import { IFMargin, IFPadding, FMarginSize, FPaddingSize } from "../../utils/spac
 
 import { FControlBorderEdges, FControlBorderVisibility, FControlLabelFontSize, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
 import { FFieldSelect, FSelectFontSize, FSelectFormat, FSelectTextAlignment } from "../field-select";
-import { FRedaction } from "../print";
 
 interface IFSelectFieldProps {
     /** The option field the box holds. */
@@ -77,37 +76,32 @@ export default function FSelectField({
     width,
     onChange
 }: IFSelectFieldProps): React.JSX.Element {
-    // blacked out: a bar in place of the value, and no issue or hints about it
-    const isRedacted = field.getIsRedacted();
-
     return (
-        <FFieldControl border={border} width={width} height={height} margin={margin} hints={!field.getIsEnabled() || isRedacted ? undefined : field.getHints()} issue={isRedacted ? undefined : field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} borderEdges={borderEdges}>
-            {isRedacted ? <FRedaction margin={inputMargin} padding={inputPadding} /> : (
-                <FFieldSelect
-                    id={field.id}
-                    disabled={!field.getIsEnabled()}
-                    fontSize={fontSize}
-                    format={format}
-                    issueSeverity={field.getIssueSeverity()}
-                    margin={inputMargin}
-                    menuTitle={label ?? field.label}
-                    options={load}
-                    padding={inputPadding}
-                    parentValue={parentValue}
-                    placeholder={placeholder}
-                    searchable={searchable}
-                    // a box closed only by another answer still says what it's waiting for
-                    showPlaceholderWhenDisabled={field.disabledReasons!.length > 0 && field.disabledReasons!.every(reason => reason === "answer")}
-                    textAlignment={textAlignment}
-                    value={field.getValue()}
-                    // a single select, so it never hands back a list
-                    onChange={(value) => {
-                        if (!Array.isArray(value)) {
-                            onChange(value);
-                        }
-                    }}
-                />
-            )}
+        <FFieldControl border={border} width={width} height={height} margin={margin} hints={!field.getIsEnabled() ? undefined : field.getHints()} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} redacted={field.getIsRedacted()} redactionMargin={inputMargin} redactionPadding={inputPadding} borderEdges={borderEdges}>
+            <FFieldSelect
+                id={field.id}
+                disabled={!field.getIsEnabled()}
+                fontSize={fontSize}
+                format={format}
+                issueSeverity={field.getIssueSeverity()}
+                margin={inputMargin}
+                menuTitle={label ?? field.label}
+                options={load}
+                padding={inputPadding}
+                parentValue={parentValue}
+                placeholder={placeholder}
+                searchable={searchable}
+                // a box closed only by another answer still says what it's waiting for
+                showPlaceholderWhenDisabled={field.disabledReasons!.length > 0 && field.disabledReasons!.every(reason => reason === "answer")}
+                textAlignment={textAlignment}
+                value={field.getValue()}
+                // a single select, so it never hands back a list
+                onChange={(value) => {
+                    if (!Array.isArray(value)) {
+                        onChange(value);
+                    }
+                }}
+            />
         </FFieldControl>
     );
 }

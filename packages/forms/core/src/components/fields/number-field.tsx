@@ -5,7 +5,6 @@ import { IFMargin, FMarginSize } from "../../utils/spacing";
 
 import { FControlBorderEdges, FControlLabelFontSize, FControlLabelFontWeight, FControlLabelTextColor, FFieldControl } from "../field-control";
 import { FFieldInput, FInputFontSize, FInputTextAlignment } from "../field-input";
-import { FRedaction } from "../print";
 
 interface IFNumberFieldProps {
     /** The number field the box holds; its value is written back as a number. */
@@ -36,23 +35,18 @@ interface IFNumberFieldProps {
 
 /** A numeric write-in box bound directly to a field model. The input hands back a string, so the value is converted on the way out -- a cleared box to null. */
 export default function FNumberField({ field, borderEdges, fontSize, label, labelFontSize, labelFontWeight, labelTextColor, margin, showLabel = true, textAlignment, width, onChange }: IFNumberFieldProps): React.JSX.Element {
-    // blacked out: a bar in place of the value, and no issue or hints about it
-    const isRedacted = field.getIsRedacted();
-
     return (
-        <FFieldControl width={width} margin={margin} hints={field.getIsEnabled() && !isRedacted ? field.getHints() : undefined} issue={isRedacted ? undefined : field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} borderEdges={borderEdges}>
-            {isRedacted ? <FRedaction /> : (
-                <FFieldInput
-                    id={field.id}
-                    type="number"
-                    disabled={!field.getIsEnabled()}
-                    fontSize={fontSize}
-                    issueSeverity={field.getIssueSeverity()}
-                    textAlignment={textAlignment}
-                    value={field.getValue() ?? ""}
-                    onChange={(value) => onChange(value === "" ? null : Number(value))}
-                />
-            )}
+        <FFieldControl width={width} margin={margin} hints={field.getIsEnabled() ? field.getHints() : undefined} issue={field.getIssue()} label={showLabel ? (label ?? field.label) : undefined} labelFor={field.id} labelFontSize={labelFontSize} labelFontWeight={labelFontWeight} labelTextColor={labelTextColor} redacted={field.getIsRedacted()} borderEdges={borderEdges}>
+            <FFieldInput
+                id={field.id}
+                type="number"
+                disabled={!field.getIsEnabled()}
+                fontSize={fontSize}
+                issueSeverity={field.getIssueSeverity()}
+                textAlignment={textAlignment}
+                value={field.getValue() ?? ""}
+                onChange={(value) => onChange(value === "" ? null : Number(value))}
+            />
         </FFieldControl>
     );
 }

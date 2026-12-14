@@ -14,10 +14,10 @@ import { PageCollection } from "../../models/page-collection";
 import { PageDefinition } from "../../models/page-definition";
 import { IPageLink } from "../../models/page-link";
 import { buildClasses } from "../../utils/class-names";
+import { formatMilitaryTime, formatUsDate } from "../../utils/date-time-format";
 
 import { FNavTab } from "../nav-tab";
 import { describePageChangeFailure, pageChangeReasons, FPage } from "../page/page";
-import { FCopyLine } from "../print";
 import { getStatusWatermark } from "../watermark";
 import { FWizard } from "../wizard";
 
@@ -335,7 +335,10 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
         const printGroups = selectPrintGroups(groups, printState.pageNames);
         const printEntries = toEntries(printGroups, selectView(controller.form, printGroups).pages);
         const reportNumber = controller.form.getReportNumber();
-        const reportNumberTerm = controller.form.getReportNumberTerm();
+        const term = controller.form.getReportNumberTerm();
+        // the term is worded for mid-sentence ("ticket number"), and starts its part of the line here
+        const numberText = reportNumber && `${term.charAt(0).toUpperCase()}${term.slice(1)} ${reportNumber}`;
+        const printedText = `Printed ${formatUsDate(printState.printedAt)} ${formatMilitaryTime(printState.printedAt)}`;
 
         return (
             <div className={buildClasses("f-print", `f-print--${printState.layout}`)} data-bs-theme="light" style={getPrintStyle(printState.scale)}>
@@ -345,14 +348,13 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
                         <FPage formType={view.type} watermark={pageWatermark}>
                             {entry.group.children(entry.binding)}
                         </FPage>
-                        <FCopyLine
-                            copyName={printState.copyName}
-                            pageCount={printEntries.length}
-                            pageNumber={index + 1}
-                            printedAt={printState.printedAt}
-                            reportNumber={reportNumber}
-                            reportNumberTerm={reportNumberTerm}
-                        />
+                        {/* which copy it is, the report's number, where the page falls in the copy, and when it printed */}
+                        <div className="f-print__copy-line">
+                            <span className="f-print__copy-name">{printState.copyName}</span>
+                            {numberText && <span>{numberText}</span>}
+                            <span>{`Page ${index + 1} of ${printEntries.length}`}</span>
+                            <span>{printedText}</span>
+                        </div>
                     </div>
                 ))}
             </div>

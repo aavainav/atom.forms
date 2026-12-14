@@ -61,6 +61,12 @@ interface IFFieldControlProps {
     readonly margin?: FMarginSize | IFMargin;
     /** The padding applied to the control. A bare size applies to all four sides. */
     readonly padding?: FPaddingSize | IFPadding;
+    /** Whether what the box holds is blacked out: a bar is drawn in its place, and its issue and hints are left out; defaults to false. */
+    readonly redacted?: boolean;
+    /** The margin around the bar drawn while blacked out, as the control it stands in for has. A bare size applies to all four sides. */
+    readonly redactionMargin?: FMarginSize | IFMargin;
+    /** The padding around the bar drawn while blacked out; defaults to a text box's, `{ start: 8, top: 16, end: 8, bottom: 4 }`, clear of the label. A bare size applies to all four sides. */
+    readonly redactionPadding?: FPaddingSize | IFPadding;
     /** Whether a required indicator is shown next to the label. */
     readonly required?: boolean;
     /** Exact width in pixels. */
@@ -85,8 +91,8 @@ export default function FFieldControl({
     borderEdges = "all",
     description,
     height,
-    hints,
-    issue,
+    hints: givenHints,
+    issue: givenIssue,
     label,
     labelFor,
     labelFontSize,
@@ -98,10 +104,17 @@ export default function FFieldControl({
     labelTextColor,
     margin,
     padding,
+    redacted = false,
+    redactionMargin,
+    redactionPadding,
     required = false,
     width,
     children
 }: React.PropsWithChildren<IFFieldControlProps>): React.JSX.Element {
+    // blacked out: nothing is said about what the box holds
+    const hints = redacted ? undefined : givenHints;
+    const issue = redacted ? undefined : givenIssue;
+
     const edges = getBorderEdges(borderEdges);
     const style: React.CSSProperties = {
         ...getMarginStyle(undefined, margin),
@@ -121,6 +134,12 @@ export default function FFieldControl({
     const labelStyle: React.CSSProperties = {
         ...getMarginStyle({ start: 4, bottom: 0 }, labelMargin),
         ...getPaddingStyle(undefined, labelPadding)
+    };
+
+    // where the value would sit: a text box's padding unless the field gives its control another
+    const redactionStyle: React.CSSProperties = {
+        ...getMarginStyle(undefined, redactionMargin),
+        ...getPaddingStyle({ start: 8, top: 16, end: 8, bottom: 4 }, redactionPadding)
     };
 
     // paper has no room under a box, so it says the same as the wizard does, in a tooltip
@@ -165,7 +184,8 @@ export default function FFieldControl({
             {/* a label for one layout only, as a form shows anything for one layout */}
             {labelLayout ? <FShowIn layout={labelLayout}>{labelElement}</FShowIn> : labelElement}
             <FTooltip className="f-field-control__content" content={tooltipContent} delay={400} suppressWithin=".f-wizard" tooltipClassName="f-field-tooltip">
-                {children}
+                {/* blacked out: a bar in place of the control, which starts afresh once the bar is lifted */}
+                {redacted ? <div className="f-field-control__redaction" role="img" aria-label="Redacted" style={redactionStyle} /> : children}
             </FTooltip>
             {issue && (
                 <div className={buildClasses("f-field-control__message", `f-field-control__message--${issue.severity === RuleIssueSeverity.error ? "error" : "warning"}`)}>

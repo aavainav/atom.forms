@@ -148,6 +148,51 @@ describe("FFieldControl", () => {
         expect(render()).not.toContain("f-field-control__hints");
     });
 
+    describe("blacked out", () => {
+        /** A text box's padding unless given another, so the bar stands where the value is drawn, clear of the label. */
+        it("draws a bar named for assistive technology in place of what it holds, under its label", () => {
+            const markup = render({ label: "Name", redacted: true });
+
+            expect(markup).toContain("Name");
+            expect(markup).toContain('<div class="f-field-control__content"><div class="f-field-control__redaction" role="img" aria-label="Redacted" style="padding-top:16px;padding-inline-end:8px;padding-bottom:4px;padding-inline-start:8px"></div></div>');
+            expect(markup).not.toContain("<input");
+        });
+
+        it("says nothing of its issue or its hints", () => {
+            const checked = render({ hints: ["Required"], issue: { message: "Name is required", severity: RuleIssueSeverity.error }, redacted: true });
+
+            expect(checked).toBe(render({ redacted: true }));
+        });
+
+        it("opens no tooltip over the bar", () => {
+            const area = mount(createElement(FFieldControl, { hints: ["Required"], issue: { message: "Name is required", severity: RuleIssueSeverity.error }, redacted: true }, createElement("input", { id: "name" }))).container.querySelector<HTMLElement>(".f-field-control__content")!;
+
+            expect(area.hasAttribute("data-bs-toggle")).toBe(false);
+            expect(Tooltip.getInstance(area)).toBeNull();
+        });
+
+        it("puts the bar where the value would sit", () => {
+            const markup = render({ redacted: true, redactionMargin: { start: 40 }, redactionPadding: 0 });
+
+            expect(markup).toContain("margin-inline-start:40px");
+            expect(markup).toContain("padding-top:0");
+        });
+
+        /** The control unmounts under the bar, so its dictation, menu and state start over. */
+        it("draws what it holds afresh once the bar is lifted", () => {
+            const draw = (redacted: boolean) => createElement(FFieldControl, { redacted }, createElement("input", { id: "name" }));
+            const mounted = mount(draw(false));
+            const before = mounted.container.querySelector("input");
+
+            mounted.render(draw(true));
+            expect(mounted.container.querySelector("input")).toBeNull();
+
+            mounted.render(draw(false));
+            expect(mounted.container.querySelector("input")).not.toBeNull();
+            expect(mounted.container.querySelector("input")).not.toBe(before);
+        });
+    });
+
     describe("on paper, the tooltip", () => {
         const content = (props: Props) => mount(createElement(FFieldControl, props, createElement("input", { id: "name" }))).container.querySelector<HTMLElement>(".f-field-control__content")!;
 
