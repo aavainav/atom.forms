@@ -623,14 +623,14 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
     readonly witnessSection: SectionCollectionDefinition<WitnessSectionModel> = DefinitionFactory.sectionCollection<WitnessSectionModel>("witness-section", this.collisionPage, WitnessSectionModel, 3, { dictationName: "witness" });
     readonly witnessFields = defineFields(this.witnessSection, {
         type: { label: "W/P", ctor: StringFieldModel, dictationNames: ["type"] },
-        firstName: { label: "First Name", ctor: StringFieldModel },
-        middleInitial: { label: "MI", ctor: StringFieldModel, dictationNames: ["middle initial"] },
-        lastName: { label: "Last Name", ctor: StringFieldModel },
-        address: { label: "Address", ctor: StringFieldModel },
-        city: { label: "City", ctor: StringFieldModel },
-        state: { label: "State", ctor: OptionFieldModel },
-        zipCode: { label: "Zip Code", ctor: StringFieldModel },
-        telephone: { label: "Telephone", ctor: StringFieldModel },
+        firstName: { label: "First Name", ctor: StringFieldModel, personal: "person" },
+        middleInitial: { label: "MI", ctor: StringFieldModel, dictationNames: ["middle initial"], personal: "person" },
+        lastName: { label: "Last Name", ctor: StringFieldModel, personal: "person" },
+        address: { label: "Address", ctor: StringFieldModel, personal: "address" },
+        city: { label: "City", ctor: StringFieldModel, personal: "address" },
+        state: { label: "State", ctor: OptionFieldModel, personal: "address" },
+        zipCode: { label: "Zip Code", ctor: StringFieldModel, personal: "address" },
+        telephone: { label: "Telephone", ctor: StringFieldModel, personal: "person" },
         propertyDamageAmount: { label: "Prop. Dmg. Amount", ctor: StringFieldModel, dictationNames: ["damage amount", "property damage amount"] },
         propertyDamageDescription: { label: "Prop. Dmg. Description", ctor: StringFieldModel, dictationNames: ["damage description", "property damage description"] }
     });
@@ -664,23 +664,23 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
 
     readonly personSection: SectionDefinition<PersonSectionModel> = DefinitionFactory.section<PersonSectionModel>("person-section", this.personPage, PersonSectionModel, { dictationName: "person" });
     readonly personFields = defineFields(this.personSection, {
-        personFirstName: { label: "First Name", ctor: StringFieldModel },
-        personMiddleName: { label: "MI", ctor: StringFieldModel, dictationNames: ["middle initial"] },
-        personLastName: { label: "Last Name", ctor: StringFieldModel },
-        personPhoneNumber: { label: "Phone Number", ctor: StringFieldModel },
+        personFirstName: { label: "First Name", ctor: StringFieldModel, personal: "person" },
+        personMiddleName: { label: "MI", ctor: StringFieldModel, dictationNames: ["middle initial"], personal: "person" },
+        personLastName: { label: "Last Name", ctor: StringFieldModel, personal: "person" },
+        personPhoneNumber: { label: "Phone Number", ctor: StringFieldModel, personal: "person" },
         personContributedTo: { label: "Contributed To", ctor: OptionFieldModel },
-        personDateOfBirth: { label: "Date of Birth", ctor: StringFieldModel },
-        personAddress: { label: "Current Address (Number and Street)", ctor: StringFieldModel, dictationNames: ["address"] },
-        personCity: { label: "City", ctor: StringFieldModel },
-        personState: { label: "State", ctor: OptionFieldModel },
-        personZipCode: { label: "Zip Code", ctor: StringFieldModel },
+        personDateOfBirth: { label: "Date of Birth", ctor: StringFieldModel, personal: "person" },
+        personAddress: { label: "Current Address (Number and Street)", ctor: StringFieldModel, dictationNames: ["address"], personal: "address" },
+        personCity: { label: "City", ctor: StringFieldModel, personal: "address" },
+        personState: { label: "State", ctor: OptionFieldModel, personal: "address" },
+        personZipCode: { label: "Zip Code", ctor: StringFieldModel, personal: "address" },
         personSex: { label: "Sex", ctor: OptionFieldModel },
         personRace: { label: "Race", ctor: StringFieldModel }
     });
 
     readonly driverLicenseSection: SectionDefinition<DriverLicenseSectionModel> = DefinitionFactory.section<DriverLicenseSectionModel>("driver-license-section", this.personPage, DriverLicenseSectionModel, { dictationName: "license" });
     readonly driverLicenseFields = defineFields(this.driverLicenseSection, {
-        driverLicenseNumber: { label: "Driver License Number", ctor: StringFieldModel, dictationNames: ["license number"] },
+        driverLicenseNumber: { label: "Driver License Number", ctor: StringFieldModel, dictationNames: ["license number"], personal: "person" },
         driverLicenseState: { label: "State", ctor: OptionFieldModel },
         driverLicenseClass: { label: "DL Class", ctor: StringFieldModel, dictationNames: ["class", "license class"] },
         driverLicenseJurisdiction: { label: "DL Jurisdiction", ctor: OptionFieldModel, dictationNames: ["license jurisdiction"] }
@@ -699,8 +699,8 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
     readonly occupantFields = defineFields(this.occupantSection, {
         occupantSeatingLocation: { label: "Person Seating Location-SL", ctor: StringFieldModel, dictationNames: ["seat", "seating location"] },
         occupantEjection: { label: "Ejection", ctor: OptionFieldModel },
-        occupantMedicalFacilityTransport: { label: "Transported To Medical Facility", ctor: OptionFieldModel, dictationNames: ["transported"] },
-        occupantHeadInjury: { label: "Motorcycle/Moped Head Injury-HI", ctor: OptionFieldModel, dictationNames: ["head injury"] },
+        occupantMedicalFacilityTransport: { label: "Transported To Medical Facility", ctor: OptionFieldModel, dictationNames: ["transported"], personal: "medical" },
+        occupantHeadInjury: { label: "Motorcycle/Moped Head Injury-HI", ctor: OptionFieldModel, dictationNames: ["head injury"], personal: "medical" },
         occupantAirBagDeployment: { label: "Air Bag Deployment-ABD", ctor: OptionFieldModel, dictationNames: ["air bag", "air bag deployment"] },
         occupantRestraintDevice: { label: "Restraint Device-RD", ctor: OptionFieldModel, dictationNames: ["restraint", "restraint device"] }
     });
@@ -713,7 +713,7 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
 
     readonly injurySection: SectionDefinition<InjurySectionModel> = DefinitionFactory.section<InjurySectionModel>("injury-section", this.personPage, InjurySectionModel);
     readonly injuryFields = defineFields(this.injurySection, {
-        injuryStatus: { label: "Injury Status", ctor: OptionFieldModel },
+        injuryStatus: { label: "Injury Status", ctor: OptionFieldModel, personal: "medical" },
         injuryContributingActionFirst: { label: "1st", ctor: OptionFieldModel, dictationLabel: false, dictationNames: ["contributing action 1"] },
         injuryContributingActionSecond: { label: "2nd", ctor: OptionFieldModel, dictationLabel: false, dictationNames: ["contributing action 2"] },
         injuryActionPriorToImpact: { label: "Action Prior to Impact", ctor: OptionFieldModel }
@@ -734,10 +734,10 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
         alcoholDrugsSuspectedUse: { label: "Suspects Use of", ctor: OptionFieldModel, dictationNames: ["suspected use"] },
         alcoholDrugsAlcoholTestStatus: { label: "Alcohol Test Status", ctor: OptionFieldModel },
         alcoholDrugsAlcoholTestType: { label: "Alcohol Test Type", ctor: OptionFieldModel },
-        alcoholDrugsBloodAlcoholContent: { label: "BAC", ctor: StringFieldModel, dictationNames: ["blood alcohol", "blood alcohol content"] },
+        alcoholDrugsBloodAlcoholContent: { label: "BAC", ctor: StringFieldModel, dictationNames: ["blood alcohol", "blood alcohol content"], personal: "medical" },
         alcoholDrugsDrugTestStatus: { label: "Drug Test Status", ctor: OptionFieldModel },
         alcoholDrugsDrugTestType: { label: "Drug Test Type", ctor: OptionFieldModel },
-        alcoholDrugsDrugTestResult: { label: "Drug Test Result", ctor: OptionFieldModel }
+        alcoholDrugsDrugTestResult: { label: "Drug Test Result", ctor: OptionFieldModel, personal: "medical" }
     });
 
     // four rows, matching the four the paper form prints; see PassengersSectionModel for why this is a collection, not a page
@@ -745,24 +745,24 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
     readonly passengersFields = defineFields(this.passengersSection, {
         personNumber: { label: "Person #", ctor: StringFieldModel, numberedBy: "form" },
         unitNumber: { label: "Unit #", ctor: StringFieldModel, numberedBy: "form" },
-        firstName: { label: "First Name", ctor: StringFieldModel },
-        middleInitial: { label: "MI", ctor: StringFieldModel, dictationNames: ["middle initial"] },
-        lastName: { label: "Last Name", ctor: StringFieldModel },
-        address: { label: "Address", ctor: StringFieldModel },
-        city: { label: "City", ctor: StringFieldModel },
-        state: { label: "State", ctor: OptionFieldModel },
-        zipCode: { label: "Zip Code", ctor: StringFieldModel },
-        dateOfBirth: { label: "DOB", ctor: StringFieldModel, dictationNames: ["date of birth"] },
-        injuryStatus: { label: "INJ", ctor: OptionFieldModel, dictationNames: ["injury", "injury status"] },
+        firstName: { label: "First Name", ctor: StringFieldModel, personal: "person" },
+        middleInitial: { label: "MI", ctor: StringFieldModel, dictationNames: ["middle initial"], personal: "person" },
+        lastName: { label: "Last Name", ctor: StringFieldModel, personal: "person" },
+        address: { label: "Address", ctor: StringFieldModel, personal: "address" },
+        city: { label: "City", ctor: StringFieldModel, personal: "address" },
+        state: { label: "State", ctor: OptionFieldModel, personal: "address" },
+        zipCode: { label: "Zip Code", ctor: StringFieldModel, personal: "address" },
+        dateOfBirth: { label: "DOB", ctor: StringFieldModel, dictationNames: ["date of birth"], personal: "person" },
+        injuryStatus: { label: "INJ", ctor: OptionFieldModel, dictationNames: ["injury", "injury status"], personal: "medical" },
         sex: { label: "Sex", ctor: OptionFieldModel },
         race: { label: "Race", ctor: StringFieldModel },
         seatingLocation: { label: "SL", ctor: StringFieldModel, dictationNames: ["seat", "seating location"] },
         ejection: { label: "EJECT", ctor: OptionFieldModel, dictationNames: ["ejection"] },
-        medicalFacilityTransport: { label: "TRANS", ctor: OptionFieldModel, dictationNames: ["transported"] },
+        medicalFacilityTransport: { label: "TRANS", ctor: OptionFieldModel, dictationNames: ["transported"], personal: "medical" },
         airBagDeployment: { label: "ABD", ctor: OptionFieldModel, dictationNames: ["air bag"] },
         safetyEquipment: { label: "SE", ctor: OptionFieldModel, dictationNames: ["safety equipment"] },
         restraintDevice: { label: "RD", ctor: OptionFieldModel, dictationNames: ["restraint"] },
-        headInjury: { label: "HI", ctor: OptionFieldModel, dictationNames: ["head injury"] }
+        headInjury: { label: "HI", ctor: OptionFieldModel, dictationNames: ["head injury"], personal: "medical" }
     });
 
     readonly personOfficerSection: SectionDefinition<PersonOfficerSectionModel> = DefinitionFactory.section<PersonOfficerSectionModel>("person-officer-section", this.personPage, PersonOfficerSectionModel);
@@ -789,10 +789,10 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
     readonly vehicleSection: SectionDefinition<VehicleSectionModel> = DefinitionFactory.section<VehicleSectionModel>("vehicle-section", this.unitPage, VehicleSectionModel);
     readonly vehicleFields = defineFields(this.vehicleSection, {
         vehicleStatus: { label: "Unit Status", ctor: OptionFieldModel },
-        vehiclePlateNumber: { label: "Vehicle Plate Number", ctor: StringFieldModel, dictationNames: ["plate", "plate number", "tag"] },
+        vehiclePlateNumber: { label: "Vehicle Plate Number", ctor: StringFieldModel, dictationNames: ["plate", "plate number", "tag"], personal: "vehicle" },
         vehicleState: { label: "State", ctor: OptionFieldModel },
         vehiclePlateExpires: { label: "Expires", ctor: StringFieldModel, dictationNames: ["plate expires"] },
-        vehicleIdentificationNumber: { label: "VIN", ctor: StringFieldModel, dictationNames: ["vehicle identification number"] },
+        vehicleIdentificationNumber: { label: "VIN", ctor: StringFieldModel, dictationNames: ["vehicle identification number"], personal: "vehicle" },
         vehicleDamageExtent: { label: "Extent of Damage", ctor: OptionFieldModel },
         vehicleHitAndRun: { label: "Hit & Run", ctor: OptionFieldModel, dictationNames: ["hit and run"] },
         vehicleYear: { label: "Year", ctor: NumberFieldModel },
@@ -804,7 +804,7 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
 
     readonly insuranceSection: SectionDefinition<InsuranceSectionModel> = DefinitionFactory.section<InsuranceSectionModel>("insurance-section", this.unitPage, InsuranceSectionModel);
     readonly insuranceFields = defineFields(this.insuranceSection, {
-        insuranceCompany: { label: "Insurance Company (Driver)", ctor: StringFieldModel, dictationNames: ["insurance", "insurance company"] },
+        insuranceCompany: { label: "Insurance Company (Driver)", ctor: StringFieldModel, dictationNames: ["insurance", "insurance company"], personal: "insurance" },
         insuranceCdlRequired: { label: "CDL Required", ctor: OptionFieldModel },
         insuranceTowed: { label: "Towed", ctor: OptionFieldModel },
         insuranceTowedBy: { label: "Towed By", ctor: StringFieldModel },
@@ -813,14 +813,14 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
 
     readonly ownerSection: SectionDefinition<OwnerSectionModel> = DefinitionFactory.section<OwnerSectionModel>("owner-section", this.unitPage, OwnerSectionModel, { dictationName: "owner" });
     readonly ownerFields = defineFields(this.ownerSection, {
-        ownerFirstName: { label: "First Name", ctor: StringFieldModel },
-        ownerMiddleName: { label: "MI", ctor: StringFieldModel, dictationNames: ["middle initial"] },
-        ownerLastName: { label: "Last Name", ctor: StringFieldModel },
-        ownerAddress: { label: "Address", ctor: StringFieldModel },
-        ownerCity: { label: "City", ctor: StringFieldModel },
-        ownerState: { label: "State", ctor: OptionFieldModel },
-        ownerZipCode: { label: "Zip Code", ctor: StringFieldModel },
-        ownerDriverLicenseNumber: { label: "Driver License Number", ctor: StringFieldModel }
+        ownerFirstName: { label: "First Name", ctor: StringFieldModel, personal: "person" },
+        ownerMiddleName: { label: "MI", ctor: StringFieldModel, dictationNames: ["middle initial"], personal: "person" },
+        ownerLastName: { label: "Last Name", ctor: StringFieldModel, personal: "person" },
+        ownerAddress: { label: "Address", ctor: StringFieldModel, personal: "address" },
+        ownerCity: { label: "City", ctor: StringFieldModel, personal: "address" },
+        ownerState: { label: "State", ctor: OptionFieldModel, personal: "address" },
+        ownerZipCode: { label: "Zip Code", ctor: StringFieldModel, personal: "address" },
+        ownerDriverLicenseNumber: { label: "Driver License Number", ctor: StringFieldModel, personal: "person" }
     });
 
     readonly travelSection: SectionDefinition<TravelSectionModel> = DefinitionFactory.section<TravelSectionModel>("travel-section", this.unitPage, TravelSectionModel);
@@ -906,13 +906,14 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
     readonly narrativeSection: SectionDefinition<NarrativeSectionModel> = DefinitionFactory.section<NarrativeSectionModel>("narrative-section", this.narrativePage, NarrativeSectionModel);
     readonly narrativeFields = defineFields(this.narrativeSection, {
         // free text, kept as written
-        narrativeText: { label: "Narrative", ctor: StringFieldModel, textCase: "none" },
-        narrativeAmendedOrCorrectedNotes: { label: "Amended or Corrected Notes", ctor: StringFieldModel, textCase: "none" }
+        narrativeText: { label: "Narrative", ctor: StringFieldModel, personal: "narrative", textCase: "none" },
+        narrativeAmendedOrCorrectedNotes: { label: "Amended or Corrected Notes", ctor: StringFieldModel, personal: "narrative", textCase: "none" }
     });
 
     readonly diagramSection: SectionDefinition<DiagramSectionModel> = DefinitionFactory.section<DiagramSectionModel>("diagram-section", this.narrativePage, DiagramSectionModel);
     readonly diagramFields = defineFields(this.diagramSection, {
-        diagramContent: { label: "Diagram", ctor: ExternalFieldModel }
+        // it can show anything the narrative tells, so it is withheld with it
+        diagramContent: { label: "Diagram", ctor: ExternalFieldModel, personal: "narrative" }
     });
 
     // four rows, matching the four the paper form prints, exactly like the person page's own passenger rows
@@ -921,24 +922,24 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
         personNumber: { label: "Person #", ctor: StringFieldModel, numberedBy: "form" },
         // the overflow rows' unit can't be told from where they sit, so the officer types it, and a typed one says someone is there
         unitNumber: { label: "Unit #", ctor: StringFieldModel },
-        firstName: { label: "First Name", ctor: StringFieldModel },
-        middleInitial: { label: "MI", ctor: StringFieldModel, dictationNames: ["middle initial"] },
-        lastName: { label: "Last Name", ctor: StringFieldModel },
-        address: { label: "Address", ctor: StringFieldModel },
-        city: { label: "City", ctor: StringFieldModel },
-        state: { label: "State", ctor: OptionFieldModel },
-        zipCode: { label: "Zip Code", ctor: StringFieldModel },
-        dateOfBirth: { label: "DOB", ctor: StringFieldModel, dictationNames: ["date of birth"] },
-        injuryStatus: { label: "INJ", ctor: OptionFieldModel, dictationNames: ["injury", "injury status"] },
+        firstName: { label: "First Name", ctor: StringFieldModel, personal: "person" },
+        middleInitial: { label: "MI", ctor: StringFieldModel, dictationNames: ["middle initial"], personal: "person" },
+        lastName: { label: "Last Name", ctor: StringFieldModel, personal: "person" },
+        address: { label: "Address", ctor: StringFieldModel, personal: "address" },
+        city: { label: "City", ctor: StringFieldModel, personal: "address" },
+        state: { label: "State", ctor: OptionFieldModel, personal: "address" },
+        zipCode: { label: "Zip Code", ctor: StringFieldModel, personal: "address" },
+        dateOfBirth: { label: "DOB", ctor: StringFieldModel, dictationNames: ["date of birth"], personal: "person" },
+        injuryStatus: { label: "INJ", ctor: OptionFieldModel, dictationNames: ["injury", "injury status"], personal: "medical" },
         sex: { label: "Sex", ctor: OptionFieldModel },
         race: { label: "Race", ctor: StringFieldModel },
         seatingLocation: { label: "SL", ctor: StringFieldModel, dictationNames: ["seat", "seating location"] },
         ejection: { label: "EJECT", ctor: OptionFieldModel, dictationNames: ["ejection"] },
-        medicalFacilityTransport: { label: "TRANS", ctor: OptionFieldModel, dictationNames: ["transported"] },
+        medicalFacilityTransport: { label: "TRANS", ctor: OptionFieldModel, dictationNames: ["transported"], personal: "medical" },
         airBagDeployment: { label: "ABD", ctor: OptionFieldModel, dictationNames: ["air bag"] },
         safetyEquipment: { label: "SE", ctor: OptionFieldModel, dictationNames: ["safety equipment"] },
         restraintDevice: { label: "RD", ctor: OptionFieldModel, dictationNames: ["restraint"] },
-        headInjury: { label: "HI", ctor: OptionFieldModel, dictationNames: ["head injury"] }
+        headInjury: { label: "HI", ctor: OptionFieldModel, dictationNames: ["head injury"], personal: "medical" }
     });
 
     readonly narrativeOfficerSection: SectionDefinition<NarrativeOfficerSectionModel> = DefinitionFactory.section<NarrativeOfficerSectionModel>("narrative-officer-section", this.narrativePage, NarrativeOfficerSectionModel);

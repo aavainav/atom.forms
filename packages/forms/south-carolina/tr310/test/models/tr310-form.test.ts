@@ -340,4 +340,14 @@ describe("TR310FormModel", () => {
             expect(released).toEqual([["XX-000001", { page: "unit-page", pageOrdinal: 1 }]]);
         });
     });
+
+    describe("personal information", () => {
+        /** It declares no copies, so printing offers all pages and then the public copy, blacking out these. */
+        it("tags its boxes with all six kinds, and declares no copies of its own", async () => {
+            const form = await createForm();
+
+            expect(form.getPersonalInformationKinds()).toEqual(["address", "insurance", "medical", "narrative", "person", "vehicle"]);
+            expect(form.printCopies).toEqual([]);
+        });
+    });
 });
