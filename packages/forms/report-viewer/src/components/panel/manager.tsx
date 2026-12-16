@@ -12,7 +12,7 @@ import { AssistantNotice } from "../review/assistant-notice";
 import { CreateReportContents } from "./create-report-contents";
 import { DetailsContents } from "./details-contents";
 import { IPanelController, SidePanel } from "../../controllers";
-import { IModalService, IPresetSelectorService, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../../services";
+import { IFeatureService, IModalService, IPresetSelectorService, IReportViewerDataManager, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../../services";
 
 /** The violations selector, loaded the first time its panel opens. */
 const ViolationsContents = lazy(() => import("@forms/violations").then(module => ({ default: module.ViolationsContents })));
@@ -41,9 +41,9 @@ interface IPanelManagerProps {
 export default function PanelManager({ catalogItem, dataManager, onError, optionRules }: IPanelManagerProps): React.JSX.Element {
     const controllers = useControllerManager();
 
+    const featureService = useService<IFeatureService>(IFeatureService);
     const modalService = useService<IModalService>(IModalService);
     const presetSelectorService = useService<IPresetSelectorService>(IPresetSelectorService);
-    const reportViewerService = useService<IReportViewerService>(IReportViewerService);
     const reviewService = useService<IReviewService>(IReviewService);
     const validationService = useService<IValidationService>(IValidationService);
     const violationSelectorService = useService<IViolationSelectorService>(IViolationSelectorService);
@@ -55,7 +55,7 @@ export default function PanelManager({ catalogItem, dataManager, onError, option
 
     // a panel is offered exactly where its option is; validation has none and opens only on issues
     const canOffer = (panel: SidePanel): boolean =>
-        panel === "validation" || reportViewerService.isOptionShown(panel, reportViewerService.getOptionContext(controllers, dataManager), optionRules);
+        panel === "validation" || featureService.isOptionShown(panel, featureService.getOptionContext(controllers, dataManager), optionRules);
 
     // read through a ref, so the listeners below see the form and host as they are now without subscribing again
     const canOfferRef = useRef(canOffer);

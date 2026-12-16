@@ -14,10 +14,11 @@ import PanelManager from "../../src/components/panel/manager";
 import { IPanelController } from "../../src/controllers/panel-controller";
 import { ReportViewerModule } from "../../src/module";
 import { AssistantService, IAssistantService } from "../../src/services/assistant";
+import { IFeatureService, FeatureService } from "../../src/services/feature";
 import { IModalService, ModalService } from "../../src/services/modal";
 import { IPresetService, PresetService } from "../../src/services/preset";
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
-import { IReportViewerDataManager, IReportViewerOptionRegistrationService, IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
+import { IReportViewerDataManager, IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
 import { IReviewService, ReviewService } from "../../src/services/review";
 import { IValidationService, ValidationService } from "../../src/services/validation";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
@@ -75,10 +76,10 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
     const services = createServices(registration => {
         registration.registerInstance(IAssistantService, new AssistantService(validationService));
         registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
+        registration.registerInstance(IFeatureService, new FeatureService());
         registration.registerInstance(IModalService, new ModalService());
         registration.registerInstance(IPresetSelectorService, presetSelector);
         registration.registerInstance(IPresetService, new PresetService());
-        registration.registerInstance(IReportViewerOptionRegistrationService, reportViewerService);
         registration.registerInstance(IReportViewerService, reportViewerService);
         registration.registerInstance(IReviewService, reviewService);
         registration.registerInstance(IValidationService, validationService);

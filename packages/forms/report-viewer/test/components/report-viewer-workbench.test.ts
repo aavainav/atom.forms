@@ -15,10 +15,11 @@ import { IPanelController } from "../../src/controllers/panel-controller";
 import { ReportViewerModule } from "../../src/module";
 import { AssistantService, IAssistantService } from "../../src/services/assistant";
 import { ExternalEditorService, IExternalEditor, IExternalEditorService } from "../../src/services/external-editor";
+import { IFeatureService, IReportViewerOption, IReportViewerOptionProps, FeatureService } from "../../src/services/feature";
 import { IModalService, ModalService } from "../../src/services/modal";
 import { INotificationService, NotificationService } from "../../src/services/notification";
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
-import { IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionProps, IReportViewerOptionRegistrationService, IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
+import { IInitialForm, IReportViewerDataManager, IReportViewerService, ReportViewerService } from "../../src/services/report-viewer";
 import { IReviewService, ReviewService } from "../../src/services/review";
 import { DictationService, IDictationService } from "../../src/services/dictation";
 import { IValidationService, ValidationService } from "../../src/services/validation";
@@ -90,10 +91,11 @@ interface IMountOptions {
 function mount(options: IMountOptions = {}) {
     const { mode = "editable" } = options;
     const controllers = new ControllerManager();
+    const featureService = new FeatureService();
     const reportViewerService = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
 
     if (options.option) {
-        reportViewerService.registerOption(options.option);
+        featureService.registerOption(options.option);
     }
 
     const modalService = new ModalService();
@@ -114,10 +116,10 @@ function mount(options: IMountOptions = {}) {
         registration.registerInstance(IAuditService, new AuditService());
         registration.registerInstance(IDictationService, dictationService);
         registration.registerInstance(IExternalEditorService, externalEditorService);
+        registration.registerInstance(IFeatureService, featureService);
         registration.registerInstance(IModalService, modalService);
         registration.registerInstance(INotificationService, notificationService);
         registration.registerInstance(IPresetSelectorService, new PresetSelectorService());
-        registration.registerInstance(IReportViewerOptionRegistrationService, reportViewerService);
         registration.registerInstance(IReportViewerService, reportViewerService);
         registration.registerInstance(IReviewService, reviewService);
         registration.registerInstance(IValidationService, validationService);

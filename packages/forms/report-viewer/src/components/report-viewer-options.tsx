@@ -3,7 +3,7 @@ import { useService } from "@common/react";
 import { IResolvedFormCatalogItem } from "@forms/catalog";
 import { useControllers, IActor, FToolbarDivider, FToolbarGroup } from "@forms/core";
 
-import { IModalService, IReportViewerDataManager, IReportViewerOption, IReportViewerService, ReportViewerOptionGroup, ReportViewerOptionRuleOverrides } from "../services";
+import { IFeatureService, IModalService, IReportViewerDataManager, IReportViewerOption, ReportViewerOptionGroup, ReportViewerOptionRuleOverrides } from "../services";
 
 interface IFormViewerOptionsProps {
     /** The catalog item the form was loaded from; the violations option resolves against it. */
@@ -32,12 +32,12 @@ const groupOptions = (options: ReadonlyArray<IReportViewerOption>): ReadonlyArra
 
 /** The functionality options on the left of the toolbar, a divider between each group. */
 export const ReportViewerOptions = ({ catalogItem, dataManager, onError, optionRules, user }: IFormViewerOptionsProps): React.JSX.Element => {
+    const featureService = useService<IFeatureService>(IFeatureService);
     const modalService = useService<IModalService>(IModalService);
-    const reportViewerService = useService<IReportViewerService>(IReportViewerService);
 
     // redrawn only when the options showing change, whichever controller's change decided it
-    const options = useControllers<Array<IReportViewerOption>>(reportViewerService.getOptionDependencies(),
-        current => reportViewerService.getOptions(reportViewerService.getOptionContext(current, dataManager), optionRules),
+    const options = useControllers<Array<IReportViewerOption>>(featureService.getOptionDependencies(),
+        current => featureService.getOptions(featureService.getOptionContext(current, dataManager), optionRules),
         sameOptions
     );
 

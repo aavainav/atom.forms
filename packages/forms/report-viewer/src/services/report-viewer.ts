@@ -4,18 +4,14 @@ import { IAuditController, IPresetActivity, ISessionActivity, AuditRecord } from
 import { IFormCatalogService, IResolvedFormCatalogItem } from "@forms/catalog";
 import {
     IActor,
-    IController,
     IControllerManager,
-    IControllerToken,
     IAppliedFormSettings,
     IFieldLocation,
     IForm,
-    IFormController,
     IFormIdentity,
     IFormSettingsOverrides,
     IMigrationController,
     IMigrationResult,
-    IModalOptions,
     INavigationController,
     IOptionValue,
     IPagePosition,
@@ -30,12 +26,9 @@ import {
     FormArrival,
     FormModel,
     FormStatus,
-    FormType,
     PageDefinition,
     ReadOnlyFields,
-    ReportRole,
-    RuleIssueCollection,
-    TooltipPlacement
+    RuleIssueCollection
 } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { IValueListService } from "@forms/value-lists";
@@ -59,7 +52,6 @@ export type ReadReason = "open" | "new";
 export type SnapshotMatch = "expired" | "other" | "same" | "stale";
 
 export const IReportViewerService = createService<IReportViewerService>("forms-report-viewer-service");
-export const IReportViewerOptionRegistrationService = createService<IReportViewerOptionRegistrationService>("forms-report-viewer-option-registration-service");
 
 /** A form the host lets a report start another on, for one of its people, such as a citation or a warning for a crash's driver. */
 export interface IChildForm {
@@ -277,16 +269,8 @@ export interface IReportViewerService {
     getArrival: (initialForm: IInitialForm) => FormArrival;
     /** Gathers everything held about the report -- its data, the audit history and the review comments -- into one object, unpersisted. */
     getBundle: (form: FormModel<any>, controllers: IControllerManager) => IReportBundle;
-    /** The form's options, in the order the bar renders them. */
-    getOptions: (context: IReportViewerOptionContext, overrides?: ReportViewerOptionRuleOverrides) => Array<IReportViewerOption>;
-    /** The context options are decided in: the form as it stands, its host, and how the user stands to it. */
-    getOptionContext: (controllers: IControllerManager, dataManager?: IReportViewerDataManager<any>) => IReportViewerOptionContext;
-    /** The controllers whether an option shows is worked out from: the form, which the rules read, and what each option's `dependencies` names. */
-    getOptionDependencies: () => ReadonlyArray<IControllerToken<IController>>;
     /** How a snapshot stands to a loaded form, against how long the host keeps one: the same report from the revision loaded, one kept too long, another report, or the same report since saved again. */
     getSnapshotMatch: (snapshot: ISessionSnapshot, form: FormModel<any>, maxAge: number) => SnapshotMatch;
-    /** Whether the identified option is offered: its rules, the host's over them, then its `canShow`. False for an id never registered. */
-    isOptionShown: (id: string, context: IReportViewerOptionContext, overrides?: ReportViewerOptionRuleOverrides) => boolean;
     /** Resolves, builds and populates the identified form, shaped as `variant` before the data goes in. */
     loadForm: <TData extends object>(identity: IFormIdentity, dataManager?: IReportViewerDataManager<TData>, reason?: ReadReason, template?: string, variant?: string) => Promise<IInitialForm>;
     /** Swaps a loaded form into the controllers, with how it arrived, the history the host held for it and the settings it left out. */
@@ -303,84 +287,8 @@ export interface IReportViewerService {
     transition: (controllers: IControllerManager, id: string, by: IActor, issues: RuleIssueCollection, dataManager?: IReportViewerDataManager<any>) => Promise<void>;
 }
 
-/** Describes an option offered in the report viewer's options bar, in the order the bar renders them. */
-/** When an option is offered. Each list narrows it; a list left out does not. */
-export interface IReportViewerOptionRules {
-    /** Whether it is offered at all; a host turns on an option that is off by default. Default true. */
-    readonly enabled?: boolean;
-    /** The form types it is offered on, such as "crash" or "citation". */
-    readonly formTypes?: ReadonlyArray<FormType>;
-    /** The roles it is offered to. */
-    readonly roles?: ReadonlyArray<ReportRole>;
-    /** The statuses it is offered in, such as "draft". */
-    readonly statuses?: ReadonlyArray<FormStatus>;
-}
-
-/** What an option's `canShow` is handed: the form as it stands, its controllers, its host, and how the user stands to it. */
-export interface IReportViewerOptionContext {
-    readonly controllers: IControllerManager;
-    readonly dataManager?: IReportViewerDataManager<any>;
-    readonly form: FormModel<any>;
-    readonly role: ReportRole;
-}
-
-/** The host's changes to the report viewer's own rules for its options, by option id. */
-export type ReportViewerOptionRuleOverrides = Readonly<Record<string, IReportViewerOptionRules>>;
-
-/** The groups the toolbar sorts its options into, in the order it shows them. */
-export type ReportViewerOptionGroup = "entry" | "checks" | "report" | "display";
-
-export interface IReportViewerOption {
-    /** Identifies the option; registering the same id twice throws. */
-    readonly id: string;
-    /** What the option is called, shown as its tooltip and by anything listing what a form offers. */
-    readonly title: string;
-    /** The toolbar group it sits in, kept apart from the others by a divider. */
-    readonly group: ReportViewerOptionGroup;
-    /** The component rendered for the option. Every one of them is loaded lazily, so the bar renders them under a suspense boundary. */
-    readonly Component: ComponentType<IReportViewerOptionProps>;
-    /** When it is offered, in the terms most options need: role, status, form type. Offered always when omitted. */
-    readonly rules?: IReportViewerOptionRules;
-    /** The controllers `canShow` reads besides the form, so the bar asks again when one changes. */
-    readonly dependencies?: ReadonlyArray<IControllerToken<IController>>;
-
-    /** Anything the rules cannot say -- whether the host has presets, whether there are comments yet -- asked after them. */
-    readonly canShow?: (context: IReportViewerOptionContext) => boolean;
-}
-
-/** Where the options bar's options are registered: the built-ins by `ReportViewerModule`, and a host's own. */
-export interface IReportViewerOptionRegistrationService {
-    /** Registers an option to render in the report viewer's options bar. Registering the same id twice throws. */
-    registerOption: (option: IReportViewerOption) => void;
-}
-
-/** Defines the props handed to every panel mounted at the report viewer's root. */
-export interface IReportViewerPanelProps {
-    /** The catalog item the form was loaded from, which carries its identity. */
-    readonly catalogItem: IResolvedFormCatalogItem;
-    /** Reports a failure to the user through the report viewer's own notifications. */
-    readonly onError: (message: string) => void;
-}
-
-/** Defines the props handed to every option rendered in the report viewer's options bar. */
-export interface IReportViewerOptionProps extends IReportViewerPanelProps {
-    /** The name the option is offered under, which it shows as its tooltip. */
-    readonly title: string;
-    /** Where its tooltip opens, as the toolbar lays it out. */
-    readonly tooltipPlacement: TooltipPlacement;
-    /** The data manager the form was rendered with, if any. Save writes through it. */
-    readonly dataManager?: IReportViewerDataManager<any>;
-    /** Who is using the report, which a change to it is attributed to. Without one a transition cannot be made. */
-    readonly user?: IActor;
-
-    /** Opens a modal at the report viewer's root -- never inside the toolbar, which is a stacking context. */
-    readonly showModal: (options: IModalOptions) => void;
-}
-
 @Singleton
-export class ReportViewerService implements IReportViewerService, IReportViewerOptionRegistrationService {
-    private readonly options = new Map<string, IReportViewerOption>();
-
+export class ReportViewerService implements IReportViewerService {
     constructor(
         @IFormCatalogService private readonly formCatalogService: IFormCatalogService,
         @IValueListService private readonly valueListService: IValueListService,
@@ -454,26 +362,6 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         };
     }
 
-    getOptionContext(controllers: IControllerManager, dataManager?: IReportViewerDataManager<any>): IReportViewerOptionContext {
-        return { controllers, dataManager, form: controllers.getFormController().form, role: controllers.role };
-    }
-
-    getOptionDependencies(): ReadonlyArray<IControllerToken<IController>> {
-        const tokens = new Map<string, IControllerToken<IController>>([[IFormController.key, IFormController]]);
-
-        for (const option of this.options.values()) {
-            for (const token of option.dependencies ?? []) {
-                tokens.set(token.key, token);
-            }
-        }
-
-        return [...tokens.values()];
-    }
-
-    getOptions(context: IReportViewerOptionContext, overrides?: ReportViewerOptionRuleOverrides): Array<IReportViewerOption> {
-        return Array.from(this.options.values()).filter(option => this.shows(option, context, overrides?.[option.id]));
-    }
-
     getSnapshotMatch({ data, takenAt, version }: ISessionSnapshot, form: FormModel<any>, maxAge: number): SnapshotMatch {
         // a saved report has a revision, and a new one never does
         const wasRecord = (data.revision ?? 0) > 0;
@@ -492,11 +380,6 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         }
 
         return (data.revision ?? 0) === (form.revision ?? 0) ? "same" : "stale";
-    }
-
-    isOptionShown(id: string, context: IReportViewerOptionContext, overrides?: ReportViewerOptionRuleOverrides): boolean {
-        const option = this.options.get(id);
-        return !!option && this.shows(option, context, overrides?.[id]);
     }
 
     async loadForm<TData extends object>(identity: IFormIdentity, dataManager?: IReportViewerDataManager<TData>, reason: ReadReason = "open", template?: string, variant?: string): Promise<IInitialForm> {
@@ -551,14 +434,6 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         this.restoreHistory(controllers, initialForm);
         // after the form's arrival, which the audit records as it goes in
         controllers.getController<IAuditController>(IAuditController).recordSettingsSkipped(initialForm.skippedSettings);
-    }
-
-    registerOption(option: IReportViewerOption): void {
-        if (this.options.has(option.id)) {
-            throw new Error(`An option with the id of ${option.id} has already been registered with the report viewer.`);
-        }
-
-        this.options.set(option.id, option);
     }
 
     restoreHistory(controllers: IControllerManager, initialForm: IInitialForm): void {
@@ -792,17 +667,5 @@ export class ReportViewerService implements IReportViewerService, IReportViewerO
         const isFinished = !!new asked.ctor().workflow?.locks?.[status];
 
         return isFinished ? this.formCatalogService.get({ name: identity.name, version: record.version }) : asked;
-    }
-
-    /** Applies an option's rules, the host's over its own one key at a time, then its canShow. */
-    private shows(option: IReportViewerOption, context: IReportViewerOptionContext, override?: IReportViewerOptionRules): boolean {
-        const rules = { ...option.rules, ...override };
-        const allows = <T>(list: ReadonlyArray<T> | undefined, value: T): boolean => !list || list.includes(value);
-
-        return rules.enabled !== false
-            && allows(rules.formTypes, context.form.type)
-            && allows(rules.roles, context.role)
-            && allows(rules.statuses, context.form.status)
-            && (!option.canShow || option.canShow(context));
     }
 }

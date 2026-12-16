@@ -4,7 +4,7 @@ import { IPrintingOptions } from "@forms/printing";
 import { IService, IServiceCollection, ModuleLoader } from "@shrub/core";
 
 import { ReportViewerModule } from "./module";
-import { IAssistantService, IDictationService, IExternalEditor, IExternalEditorService, IReportAssistant, IReportViewerOption, IReportViewerOptionRegistrationService } from "./services";
+import { IAssistantService, IDictationService, IExternalEditor, IExternalEditorService, IFeatureService, IReportAssistant, IReportViewerOption } from "./services";
 
 /** What a host sets the report viewer up with, once, before it renders one. */
 export interface IReportViewerSetupOptions {
@@ -42,7 +42,7 @@ export async function setupReportViewer({ assistant, editors = [], forms, option
 
     try {
         // after the built-ins, which the viewer's module registered while loading
-        const registration = services.get<IReportViewerOptionRegistrationService>(IReportViewerOptionRegistrationService);
+        const registration = services.get<IFeatureService>(IFeatureService);
         options.forEach(option => registration.registerOption(option));
 
         const editorService = services.get<IExternalEditorService>(IExternalEditorService);

@@ -7,17 +7,17 @@ import { ValueListsModule } from "@forms/value-lists";
 import { IReviewController } from "@forms/review";
 import { ViolationsModule } from "@forms/violations";
 import { WorkflowModule } from "@forms/workflow";
-import { IModule, IModuleConfigurator, IServiceRegistration, SingletonServiceFactory } from "@shrub/core";
+import { IModule, IModuleConfigurator, IServiceRegistration } from "@shrub/core";
 
 import {
     IAssistantService,
     IDictationService,
     IExternalEditorService,
+    IFeatureService,
     IModalService,
     INotificationService,
     IPresetSelectorService,
     IPresetService,
-    IReportViewerOptionRegistrationService,
     IReportViewerService,
     IReviewService,
     IThemeService,
@@ -25,6 +25,7 @@ import {
     AssistantService,
     DictationService,
     ExternalEditorService,
+    FeatureService,
     ModalService,
     NotificationService,
     PresetSelectorService,
@@ -44,16 +45,12 @@ export class ReportViewerModule implements IModule {
         registration.register<IAssistantService, AssistantService>(IAssistantService, AssistantService);
         registration.register<IDictationService, DictationService>(IDictationService, DictationService);
         registration.register<IExternalEditorService, ExternalEditorService>(IExternalEditorService, ExternalEditorService);
+        registration.register<IFeatureService, FeatureService>(IFeatureService, FeatureService);
         registration.register<IModalService, ModalService>(IModalService, ModalService);
         registration.register<INotificationService, NotificationService>(INotificationService, NotificationService);
         registration.register<IPresetSelectorService, PresetSelectorService>(IPresetSelectorService, PresetSelectorService);
         registration.register<IPresetService, PresetService>(IPresetService, PresetService);
-
-        // one instance behind both interfaces, since reading and registering options share one registry
-        const reportViewerServiceFactory = new SingletonServiceFactory(ReportViewerService);
-        registration.registerSingleton<IReportViewerService, ReportViewerService>(IReportViewerService, reportViewerServiceFactory);
-        registration.registerSingleton<IReportViewerOptionRegistrationService, ReportViewerService>(IReportViewerOptionRegistrationService, reportViewerServiceFactory);
-
+        registration.register<IReportViewerService, ReportViewerService>(IReportViewerService, ReportViewerService);
         registration.register<IReviewService, ReviewService>(IReviewService, ReviewService);
         registration.register<IThemeService, ThemeService>(IThemeService, ThemeService);
         registration.register<IValidationService, ValidationService>(IValidationService, ValidationService);
@@ -61,7 +58,7 @@ export class ReportViewerModule implements IModule {
 
     async configure({ services, next }: IModuleConfigurator): Promise<void> {
         // the built-ins go through the same seam a host's option does, each lazy so its chunk loads only when offered
-        const options = services.get<IReportViewerOptionRegistrationService>(IReportViewerOptionRegistrationService);
+        const options = services.get<IFeatureService>(IFeatureService);
         const reportViewerService = services.get<IReportViewerService>(IReportViewerService);
 
         options.registerOption({

@@ -9,7 +9,8 @@ import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportViewerModule } from "../src/module";
-import { IReportViewerDataManager, IReportViewerOptionRegistrationService, IReportViewerService, ReportViewerOptionRuleOverrides, ReportViewerService } from "../src/services/report-viewer";
+import { IFeatureService, FeatureService, ReportViewerOptionRuleOverrides } from "../src/services/feature";
+import { IReportViewerDataManager, IReportViewerService, ReportViewerService } from "../src/services/report-viewer";
 import { fakeCrashForm, fakeForm } from "./fixtures/fake-form";
 import { fakeRecognizer } from "./fixtures/fake-recognizer";
 
@@ -32,10 +33,11 @@ interface IShownOptions {
 
 /** The ids of the report viewer's own options shown to the given role, over an editable form with a violation list and a mapper. */
 function shown({ comments = [], mode = "editable", optionRules, recognizer, role = "author", status = "draft", type = "crash" }: IShownOptions = {}): Array<string> {
+    const featureService = new FeatureService();
     const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
     const services = createServices(registration => {
         registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
-        registration.registerInstance(IReportViewerOptionRegistrationService, service);
+        registration.registerInstance(IFeatureService, featureService);
         registration.registerInstance(IReportViewerService, service);
     });
     // the options register before configure awaits the host, so they are in place without waiting on it
@@ -47,16 +49,17 @@ function shown({ comments = [], mode = "editable", optionRules, recognizer, role
     controllers.getController<IReviewController>(IReviewController).load(comments);
     controllers.getController<IDictationController>(IDictationController).setRecognizer(recognizer);
 
-    return service.getOptions(service.getOptionContext(controllers, host), optionRules).map(option => option.id);
+    return featureService.getOptions(featureService.getOptionContext(controllers, host), optionRules).map(option => option.id);
 }
 
 describe("the report viewer's own options", () => {
     it("files each option under its toolbar group, a report for a person right after a new report", () => {
+        const featureService = new FeatureService();
         const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
-        const registerOption = vi.spyOn(service, "registerOption");
+        const registerOption = vi.spyOn(featureService, "registerOption");
         const services = createServices(registration => {
             registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
-            registration.registerInstance(IReportViewerOptionRegistrationService, service);
+            registration.registerInstance(IFeatureService, featureService);
             registration.registerInstance(IReportViewerService, service);
         });
         void new ReportViewerModule().configure(fakeConfigurator({ services }));
@@ -136,10 +139,11 @@ describe("create report", () => {
 
     /** Whether "Start a report for a person" is offered over the form, to the role, by a host with what is given of a form to write on and a way to keep it. */
     function isOffered(form: FormModel<any>, role: ReportRole = "author", host: Partial<IReportViewerDataManager<any>> = keeps): boolean {
+        const featureService = new FeatureService();
         const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
         const services = createServices(registration => {
             registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
-            registration.registerInstance(IReportViewerOptionRegistrationService, service);
+            registration.registerInstance(IFeatureService, featureService);
             registration.registerInstance(IReportViewerService, service);
         });
         void new ReportViewerModule().configure(fakeConfigurator({ services }));
@@ -149,7 +153,7 @@ describe("create report", () => {
         controllers.loadForm(form);
         const dataManager: IReportViewerDataManager<any> = { read: async () => undefined, ...host };
 
-        return service.isOptionShown("create-report", service.getOptionContext(controllers, dataManager));
+        return featureService.isOptionShown("create-report", featureService.getOptionContext(controllers, dataManager));
     }
 
     it("is offered on a crash report with someone to write it for, by a host with a form to write it on that can keep it", () => {
@@ -183,7 +187,7 @@ describe("the descriptions the viewer adds", () => {
         const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
         const services = createServices(registration => {
             registration.registerInstance(IAuditDescriptionService, descriptions);
-            registration.registerInstance(IReportViewerOptionRegistrationService, service);
+            registration.registerInstance(IFeatureService, new FeatureService());
             registration.registerInstance(IReportViewerService, service);
         });
         void new ReportViewerModule().configure(fakeConfigurator({ services }));

@@ -5,7 +5,7 @@ import { IPrintingOptions } from "@forms/printing";
 import { IModule, IOptionsService } from "@shrub/core";
 
 import { setupReportViewer, IReportViewerSetup } from "../src/setup";
-import { IAssistantService, IDictationService, IExternalEditor, IExternalEditorService, IReportViewerOption, IReportViewerService } from "../src/services";
+import { IAssistantService, IDictationService, IExternalEditor, IExternalEditorService, IFeatureService, IReportViewerOption, IReportViewerService } from "../src/services";
 import { fakeAssistant } from "./fixtures/fake-assistant";
 import { fakeForm } from "./fixtures/fake-form";
 import { fakeRecognizer } from "./fixtures/fake-recognizer";
@@ -39,7 +39,7 @@ function editorOf(vendor: string): IExternalEditor {
 
 /** The ids of the options offered an author on a draft, in the order the bar shows them. */
 function shown(setup: IReportViewerSetup): Array<string> {
-    const service = setup.get<IReportViewerService>(IReportViewerService);
+    const service = setup.get<IFeatureService>(IFeatureService);
     const controllers = new ControllerManager();
     controllers.setRole("author");
     controllers.loadForm(fakeForm());

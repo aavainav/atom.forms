@@ -2,13 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { IAuditController, AuditRecord } from "@forms/audit";
 import { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
-import { withChanges, IActor, IForm, IFormController, IFormMapper, IFormSettingsOverrides, ILayoutController, INavigationController, IOptionValue, IReportData, IReportPrefill, IReportPrefillViolation, IReportReference, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
+import { withChanges, IActor, IForm, IFormMapper, IFormSettingsOverrides, ILayoutController, INavigationController, IOptionValue, IReportData, IReportPrefill, IReportPrefillViolation, IReportReference, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { ValueListService } from "@forms/value-lists";
 import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
-import { IChildForm, IInitialForm, IReportViewerDataManager, IReportViewerOption, IReportViewerOptionContext, ISessionSnapshot, ISessionSnapshotStore, IWriteResult, ReportNotKeptError, ReportViewerService, WriteError } from "../../src/services/report-viewer";
+import { IChildForm, IInitialForm, IReportViewerDataManager, ISessionSnapshot, ISessionSnapshotStore, IWriteResult, ReportNotKeptError, ReportViewerService, WriteError } from "../../src/services/report-viewer";
 import { createChildFormCatalog, numberedCitation, plainWarning, NumberedCitationForm } from "../fixtures/child-forms";
 import { cryptoKey } from "../fixtures/crypto-key";
 import { fakeCrashForm, fakeForm } from "../fixtures/fake-form";
@@ -19,8 +19,6 @@ import { WorkflowFakeForm } from "../fixtures/workflow-form";
 vi.mock("@common/crypto", () => ({
     openJson: vi.fn(async (text: string) => JSON.parse(text))
 }));
-
-const noopOption: Pick<IReportViewerOption, "group" | "title" | "Component"> = { group: "report", title: "Fake option", Component: () => null };
 
 function record(name: string): IReportData {
     return { name, status: "draft", type: "none", version: "1.0" };
@@ -1287,126 +1285,6 @@ describe("ReportViewerService", () => {
             const service = createService(catalogItem);
 
             expect(service.canReview(new FakeFormModel().setMode("viewable"), withComments)).toBe(false);
-        });
-    });
-
-    describe("registerOption / getOptions", () => {
-        // a small stand-in set, registered through the same seam the module uses
-        /** The context options are decided in, over a fake form in the given status and of the given type, for the given role. */
-        function context(overrides: Partial<IReportViewerOptionContext> = {}, form: Partial<FormModel<any>> = {}): IReportViewerOptionContext {
-            return { controllers: fakeControllers(), form: Object.assign(new FakeFormModel(), { status: "draft", type: "crash", ...form }), role: "author", ...overrides };
-        }
-
-        it("offers an option with no rules and no canShow unconditionally", () => {
-            const service = createService(catalogItem);
-
-            service.registerOption({ id: "always", ...noopOption });
-
-            expect(service.getOptions(context()).map(option => option.id)).toEqual(["always"]);
-        });
-
-        it("filters an option by its canShow, in registration order, handing it the context", () => {
-            fakeMapper();
-            const service = createService(catalogItem);
-
-            service.registerOption({ id: "extract", ...noopOption, canShow: ({ form }) => service.canExtractData(form) });
-            service.registerOption({ id: "save", ...noopOption, canShow: ({ dataManager, form }) => service.canSaveForm(form, dataManager) });
-
-            const withoutManager = service.getOptions(context()).map(option => option.id);
-            const withManager = service.getOptions(context({ dataManager: { read: async () => undefined, write: async () => { } } })).map(option => option.id);
-
-            expect(withoutManager).toEqual(["extract"]);
-            expect(withManager).toEqual(["extract", "save"]);
-        });
-
-        describe("rules", () => {
-            it.each<[string, IReportViewerOptionContext]>([
-                ["a role it is not offered to", context({ role: "viewer" })],
-                ["a status it is not offered in", context({}, { status: "issued" })],
-                ["a form type it is not offered on", context({}, { type: "citation" })]
-            ])("withholds the option from %s", (_, given) => {
-                const service = createService(catalogItem);
-
-                service.registerOption({ id: "narrowed", ...noopOption, rules: { formTypes: ["crash"], roles: ["author"], statuses: ["draft"] } });
-
-                expect(service.getOptions(given)).toEqual([]);
-                expect(service.getOptions(context()).map(option => option.id)).toEqual(["narrowed"]);
-            });
-
-            it("withholds an option that is off until a host turns it on", () => {
-                const service = createService(catalogItem);
-
-                service.registerOption({ id: "off", ...noopOption, rules: { enabled: false } });
-
-                expect(service.getOptions(context())).toEqual([]);
-                expect(service.getOptions(context(), { off: { enabled: true } }).map(option => option.id)).toEqual(["off"]);
-            });
-
-            it("lays a host's rules over the option's own one key at a time, keeping the rest", () => {
-                const service = createService(catalogItem);
-
-                service.registerOption({ id: "presets", ...noopOption, rules: { roles: ["author"], statuses: ["draft"] } });
-                const widened = { presets: { roles: ["author", "reviewer"] as const } };
-
-                expect(service.isOptionShown("presets", context({ role: "reviewer" }), widened)).toBe(true);
-                expect(service.isOptionShown("presets", context({ role: "reviewer" }, { status: "issued" }), widened)).toBe(false);
-            });
-
-            it("asks canShow only once the rules allow the option", () => {
-                const service = createService(catalogItem);
-                const canShow = vi.fn(() => true);
-
-                service.registerOption({ id: "asked", ...noopOption, rules: { roles: ["author"] }, canShow });
-
-                service.getOptions(context({ role: "viewer" }));
-                expect(canShow).not.toHaveBeenCalled();
-
-                const given = context();
-                service.getOptions(given);
-                expect(canShow).toHaveBeenCalledWith(given);
-            });
-
-            it("answers that an option never registered is not shown", () => {
-                expect(createService(catalogItem).isOptionShown("missing", context())).toBe(false);
-            });
-        });
-
-        it("decides in the form as it stands and the role the user was given", () => {
-            const service = createService(catalogItem);
-            const controllers = fakeControllers();
-            controllers.setRole("reviewer");
-
-            const given = service.getOptionContext(controllers);
-
-            expect(given.form).toBe(controllers.getFormController().form);
-            expect(given.role).toBe("reviewer");
-        });
-
-        it("throws when the same id is registered twice", () => {
-            const service = createService(catalogItem);
-
-            service.registerOption({ id: "dup", ...noopOption });
-
-            expect(() => service.registerOption({ id: "dup", ...noopOption })).toThrow();
-        });
-    });
-
-    describe("getOptionDependencies", () => {
-        it("depends on the form alone when no option names anything else, since the rules read it", () => {
-            const service = createService(catalogItem);
-
-            service.registerOption({ id: "always", ...noopOption });
-
-            expect(service.getOptionDependencies().map(token => token.key)).toEqual([IFormController.key]);
-        });
-
-        it("adds what each option depends on, each once", () => {
-            const service = createService(catalogItem);
-
-            service.registerOption({ id: "review", ...noopOption, dependencies: [IReviewController] });
-            service.registerOption({ id: "comments", ...noopOption, dependencies: [IReviewController, IFormController] });
-
-            expect(service.getOptionDependencies().map(token => token.key)).toEqual([IFormController.key, IReviewController.key]);
         });
     });
 });

@@ -39,7 +39,7 @@ import { WorkflowActions } from "./workflow";
 import { IPanelController } from "../controllers";
 import { useAuditWriter, useSessionSnapshots } from "../hooks";
 import { IReportViewerSetup } from "../setup";
-import { IDictationService, IExternalEditorService, IInitialForm, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../services";
+import { IDictationService, IExternalEditorService, IFeatureService, IInitialForm, IModalService, INotificationService, IReportBundle, IReportViewerDataManager, IReportViewerService, IReviewService, IValidationService, ReportViewerOptionRuleOverrides } from "../services";
 
 /** What a host can reach through a ref on `ReportViewer`/`ReportViewerWorkbench`; every member but `discardChanges` and `save` is a pure read. */
 export interface IReportViewerComponent {
@@ -95,6 +95,7 @@ function ReportViewerContents({ dataManager, initialForm, layout, mode, optionRu
 
     const dictationService = useService<IDictationService>(IDictationService);
     const externalEditorService = useService<IExternalEditorService>(IExternalEditorService);
+    const featureService = useService<IFeatureService>(IFeatureService);
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
     const reportViewerService = useService<IReportViewerService>(IReportViewerService);
@@ -112,12 +113,12 @@ function ReportViewerContents({ dataManager, initialForm, layout, mode, optionRu
     const controller = useFormController(formControllers, initialState);
 
     // read through the controllers once the form is loaded, so the help shows once the recognizer is handed over, which is after the first render
-    const isDictationOffered = useControllers<boolean>(reportViewerService.getOptionDependencies(),
-        current => reportViewerService.isOptionShown("dictation", reportViewerService.getOptionContext(current, dataManager), optionRules));
+    const isDictationOffered = useControllers<boolean>(featureService.getOptionDependencies(),
+        current => featureService.isOptionShown("dictation", featureService.getOptionContext(current, dataManager), optionRules));
 
     // offered where the review panel is, since the count opens it: crash reports only, and to an author once there is a comment
-    const isReviewOffered = useControllers<boolean>(reportViewerService.getOptionDependencies(),
-        current => reportViewerService.isOptionShown("review", reportViewerService.getOptionContext(current, dataManager), optionRules));
+    const isReviewOffered = useControllers<boolean>(featureService.getOptionDependencies(),
+        current => featureService.isOptionShown("review", featureService.getOptionContext(current, dataManager), optionRules));
 
     const preferencesChanged = useMemo(() => new EventEmitter<IUserPreferences>("report-viewer-workbench:preferences-changed"), []);
 
@@ -350,7 +351,7 @@ function ReportViewerContents({ dataManager, initialForm, layout, mode, optionRu
                     // the bar sits at the bottom, so its tooltips open upwards
                     tooltipPlacement="top"
                     // offered where its option is, so a host that turns the details off turns this off too
-                    onShowDetails={reportViewerService.isOptionShown("details", reportViewerService.getOptionContext(formControllers, dataManager), optionRules)
+                    onShowDetails={featureService.isOptionShown("details", featureService.getOptionContext(formControllers, dataManager), optionRules)
                         ? () => formControllers.getController<IPanelController>(IPanelController).toggle("details")
                         : undefined}
                     // offered where dictation is, so a host that turns dictation off turns its help off too

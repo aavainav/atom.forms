@@ -2,15 +2,11 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { FormCatalogService } from "@forms/catalog";
 import { IPrintController, ControllerManager, ControllerManagerContext, FormMode, FormModel } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/review";
-import { ValueListService } from "@forms/value-lists";
-import { ViolationService } from "@forms/violations";
-import { WorkflowService } from "@forms/workflow";
 
 import { ReportViewerOptions } from "../../src/components/report-viewer-options";
-import { IModalService, IReportViewerOption, IReportViewerOptionProps, IReportViewerService, ModalService, ReportViewerOptionGroup, ReportViewerService } from "../../src/services";
+import { IFeatureService, IModalService, IReportViewerOption, IReportViewerOptionProps, FeatureService, ModalService, ReportViewerOptionGroup } from "../../src/services";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
 
@@ -20,8 +16,8 @@ function formIn(mode: FormMode = "editable"): FormModel<any> {
 }
 
 /** The real service, holding the given options as the module registers them; with no rules or canShow, each is offered. */
-function serviceOffering(options: ReadonlyArray<IReportViewerOption>): ReportViewerService {
-    const service = new ReportViewerService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
+function serviceOffering(options: ReadonlyArray<IReportViewerOption>): FeatureService {
+    const service = new FeatureService();
     options.forEach(option => service.registerOption(option));
 
     return service;
@@ -43,7 +39,7 @@ function mount(options: ReadonlyArray<IReportViewerOption>) {
     controllers.loadForm(formIn());
 
     const services = createServices(registration => {
-        registration.registerInstance(IReportViewerService, serviceOffering(options));
+        registration.registerInstance(IFeatureService, serviceOffering(options));
         registration.registerInstance(IModalService, new ModalService());
     });
 
