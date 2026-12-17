@@ -1,5 +1,5 @@
-import { IAuditController, IPresetSkip } from "@forms/audit";
 import { isExternalContent, isFieldGroup, FormModel, IControllerManager, IReportData, ReadOnlyFields } from "@forms/core";
+import { IAuditController, IPresetSkip } from "@forms/feature-audit";
 import { createService, Singleton } from "@shrub/core";
 
 import { IReportPreset } from "./report-editor";

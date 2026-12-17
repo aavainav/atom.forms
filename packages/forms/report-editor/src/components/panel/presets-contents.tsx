@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useService } from "@common/react";
-import { IAuditController } from "@forms/audit";
 import { useControllerManager, useForm, FormModel, FButton, FListGroup, FListGroupCheckbox, FLoadingIndicator, FOffCanvas } from "@forms/core";
+import { IAuditController } from "@forms/feature-audit";
 
 import { PresetList } from "./preset-list";
 import { PresetPreview } from "./preset-preview";

@@ -1,8 +1,8 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi, Mock } from "vitest";
 import { fake, mount as mountElement, unmountAll } from "@common/testing";
-import { IAuditController, AuditRecord } from "@forms/audit";
 import { ControllerManager, PageModel, RuleCollection } from "@forms/core";
+import { IAuditController, AuditRecord } from "@forms/feature-audit";
 
 import { useAuditWriter } from "../../src/hooks/use-audit-writer";
 import { IReportEditorDataManager } from "../../src/services/report-editor";

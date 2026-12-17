@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { IAuditController } from "@forms/audit";
 import { IActor, ControllerManager, FormDefinition, FormModel } from "@forms/core";
+import { IAuditController } from "@forms/feature-audit";
 import { IReviewController } from "@forms/review";
 
 const reviewer: IActor = { id: "reviewer-1", name: "Reviewer One" };

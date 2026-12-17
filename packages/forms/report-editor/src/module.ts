@@ -1,7 +1,7 @@
 import { lazy } from "react";
-import { AuditModule, IAuditDescriptionService } from "@forms/audit";
 import { IDictationController } from "@forms/core";
 import { FormCatalogModule } from "@forms/catalog";
+import { AuditModule, IAuditDescriptionService } from "@forms/feature-audit";
 import { PrintingModule } from "@forms/feature-printing";
 import { ValueListsModule } from "@forms/value-lists";
 import { IReviewController } from "@forms/review";

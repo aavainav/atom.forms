@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, Ref } from "react";
 import { useService, ServicesContext } from "@common/react";
 import { EventEmitter, IEvent } from "@common/event-emitter";
-import { useAuditRecorder, IAuditController } from "@forms/audit";
 import {
     emptyPreferences,
     useControllerManager,
@@ -27,6 +26,7 @@ import {
     FToolbar,
     PageDefinition
 } from "@forms/core";
+import { useAuditRecorder, IAuditController } from "@forms/feature-audit";
 
 import { ModalManager } from "./modal";
 import { NotificationManager } from "./notification";

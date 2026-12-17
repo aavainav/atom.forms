@@ -1,6 +1,5 @@
 import { ComponentType } from "react";
 import { openJson } from "@common/crypto";
-import { IAuditController, IPresetActivity, ISessionActivity, AuditRecord } from "@forms/audit";
 import { IFormCatalogService, IResolvedFormCatalogItem } from "@forms/catalog";
 import {
     IActor,
@@ -30,6 +29,7 @@ import {
     ReadOnlyFields,
     RuleIssueCollection
 } from "@forms/core";
+import { IAuditController, IPresetActivity, ISessionActivity, AuditRecord } from "@forms/feature-audit";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { IValueListService } from "@forms/value-lists";
 import { IViolationService } from "@forms/violations";

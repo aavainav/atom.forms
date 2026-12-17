@@ -1,7 +1,7 @@
 import React from "react";
 import { useService } from "@common/react";
-import { IAuditController } from "@forms/audit";
 import { useControllerManager, FButton, FIcon, FTooltip } from "@forms/core";
+import { IAuditController } from "@forms/feature-audit";
 
 import { IReportDataTab, ReportDataDialog } from "./report-data-dialog";
 import { IModalService, INotificationService, IReportEditorOptionProps, IReportEditorService } from "../../services";

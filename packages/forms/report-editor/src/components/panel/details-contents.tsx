@@ -1,6 +1,6 @@
 import React from "react";
-import { IAuditController, AuditRecord } from "@forms/audit";
 import { describeRole, useControllerManager, useControllerState, useForm, IMigrationController, IReportReference, IRulesController, FBadge, FButton, FListGroup, FListGroupDetail, FListGroupHeading, FListGroupItem, FOffCanvas, FormModel } from "@forms/core";
+import { IAuditController, AuditRecord } from "@forms/feature-audit";
 import { useReviewComments, IReviewController } from "@forms/review";
 
 import { formatWhen, statusVariants } from "../status-bar/report-status";

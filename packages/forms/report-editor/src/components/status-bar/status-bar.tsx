@@ -1,6 +1,6 @@
 import React from "react";
-import { IAuditController } from "@forms/audit";
 import { useControllerManager, useControllerState, useForm, IDictationController, IRulesController, FBadge, FButton, FIcon, FormModel, FTooltip, TooltipPlacement } from "@forms/core";
+import { IAuditController } from "@forms/feature-audit";
 import { useReviewComments, IReviewController } from "@forms/review";
 
 import { formatWhen, statusVariants } from "./report-status";

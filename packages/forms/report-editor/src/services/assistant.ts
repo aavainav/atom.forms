@@ -1,6 +1,6 @@
 import { createService, Singleton } from "@shrub/core";
-import { IAuditController } from "@forms/audit";
 import { IActor, IControllerManager, IFieldPlacement, IFormIdentity, FieldModel, FormModel, HiddenFieldModel, PageModel, SectionCollection, SectionCollectionDefinition, SectionModel, TValueType } from "@forms/core";
+import { IAuditController } from "@forms/feature-audit";
 import { IReviewController, ISuggestion } from "@forms/review";
 
 import { IAssistantController } from "../controllers/assistant-controller";

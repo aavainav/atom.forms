@@ -1,8 +1,8 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { IAuditController } from "@forms/audit";
 import { withChanges, IMigrationController, IPrefillCandidate, IReportReference, ControllerManager, ControllerManagerContext, FormModel, IWorkflowEntry, RuleCollection } from "@forms/core";
+import { IAuditController } from "@forms/feature-audit";
 import { IReviewComment, IReviewController } from "@forms/review";
 
 import { DetailsContents } from "../../src/components/panel/details-contents";

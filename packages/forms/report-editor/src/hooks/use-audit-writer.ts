@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
-import { IAuditController } from "@forms/audit";
 import { IControllerManager } from "@forms/core";
+import { IAuditController } from "@forms/feature-audit";
 
 import { IReportEditorDataManager } from "../services";
 

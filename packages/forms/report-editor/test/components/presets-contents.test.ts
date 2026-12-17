@@ -2,8 +2,8 @@ import { act, createElement, useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { IAuditController } from "@forms/audit";
 import { ControllerManager, ControllerManagerContext, FOffCanvas, FormModel } from "@forms/core";
+import { IAuditController } from "@forms/feature-audit";
 
 import { PresetsContents } from "../../src/components/panel/presets-contents";
 import { IModalService, ModalService } from "../../src/services/modal";

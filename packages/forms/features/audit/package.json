@@ -1,5 +1,5 @@
 {
-    "name": "@forms/audit",
+    "name": "@forms/feature-audit",
     "description": "The audit package records what happens to a form -- when it is opened, edited, validated, printed and saved -- for a host to keep.",
     "version": "1.0.0",
     "private": true,

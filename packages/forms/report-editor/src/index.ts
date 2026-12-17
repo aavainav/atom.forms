@@ -10,9 +10,9 @@ export type { IFormPackage } from "@forms/catalog";
 export type { ISpeechRecognizer } from "@forms/core";
 export type { IPrintingOptions } from "@forms/feature-printing";
 
-// so a host can subscribe, and put records into words, without depending on @forms/audit
-export { IAuditDescriptionService, IAuditService } from "@forms/audit";
-export type { AuditCategory, AuditRecord, AuditTone, IAuditFormIdentity } from "@forms/audit";
+// so a host can subscribe, and put records into words, without depending on @forms/feature-audit
+export { IAuditDescriptionService, IAuditService } from "@forms/feature-audit";
+export type { AuditCategory, AuditRecord, AuditTone, IAuditFormIdentity } from "@forms/feature-audit";
 
 // so a host can keep comments beside a record without depending on @forms/review
 export type { IReviewComment, ReviewTarget } from "@forms/review";

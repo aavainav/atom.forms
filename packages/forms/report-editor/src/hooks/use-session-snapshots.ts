@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef } from "react";
 import { sealJson } from "@common/crypto";
 import { useService } from "@common/react";
-import { IAuditController, SessionDiscardReason } from "@forms/audit";
 import { IControllerManager, IFormController } from "@forms/core";
+import { IAuditController, SessionDiscardReason } from "@forms/feature-audit";
 
 import { IInitialForm, IModalService, INotificationService, IReportEditorDataManager, IReportEditorService, ISessionSnapshot } from "../services";
 

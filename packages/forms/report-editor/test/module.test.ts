@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createServices, fake, fakeConfigurator } from "@common/testing";
 import { FormCatalogService } from "@forms/catalog";
 import { IDictationController, IPrefillCandidate, ISpeechRecognizer, ControllerManager, FormMapper, FormMode, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
-import { AuditDescriptionService, IAuditDescriptionService, IAuditRecordBase } from "@forms/audit";
+import { AuditDescriptionService, IAuditDescriptionService, IAuditRecordBase } from "@forms/feature-audit";
 import { IReviewComment, IReviewController } from "@forms/review";
 import { ValueListService } from "@forms/value-lists";
 import { ViolationService } from "@forms/violations";

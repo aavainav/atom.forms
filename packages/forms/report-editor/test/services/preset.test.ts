@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { IAuditController } from "@forms/audit";
 import { IReportData, ControllerManager, FormModel, ReadOnlyFields } from "@forms/core";
+import { IAuditController } from "@forms/feature-audit";
 
 import { IReportPreset } from "../../src/services/report-editor";
 import { PresetService } from "../../src/services/preset";

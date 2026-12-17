@@ -1,8 +1,8 @@
 import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useService } from "@common/react";
-import { AuditContents } from "@forms/audit";
 import { IResolvedFormCatalogItem } from "@forms/catalog";
 import { useControllerManager, useControllerState, FLoadingIndicator, FOffCanvas, IRuleIssue } from "@forms/core";
+import { AuditContents } from "@forms/feature-audit";
 import { ReviewContents } from "@forms/review";
 import { IViolationSelectorService } from "@forms/violations";
 

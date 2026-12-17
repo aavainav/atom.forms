@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { IAuditController } from "@forms/audit";
 import { ControllerManager, FieldModel, TValueType } from "@forms/core";
+import { IAuditController } from "@forms/feature-audit";
 import { IReviewController } from "@forms/review";
 
 import { IAssistantController } from "../../src/controllers/assistant-controller";

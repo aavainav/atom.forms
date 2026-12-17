@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { IEventListener } from "@common/event-emitter";
-import { IAuditController, IAuditService } from "@forms/audit";
 import { IDragAndDropController, ControllerManager, FAsyncLoader, FDraggableItem } from "@forms/core";
+import { IAuditController, IAuditService } from "@forms/feature-audit";
 import {
     IInitialForm,
     IModalService,
