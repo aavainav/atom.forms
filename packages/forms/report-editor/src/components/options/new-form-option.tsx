@@ -1,9 +1,10 @@
 import React from "react";
 import { useService } from "@common/react";
 import { useControllerManager, FButton, FIcon, FTooltip } from "@forms/core";
+import { IModalService, INotificationService } from "@forms/workbench";
 
 import { TemplatePicker, ITemplateChoice } from "./template-picker";
-import { IModalService, INotificationService, IReportEditorOptionProps, IReportEditorService, IReportTemplate } from "../../services";
+import { IReportEditorOptionProps, IReportEditorService, IReportTemplate } from "../../services";
 
 /** The option resetting the form to a blank one, from a template the user picks when the host offers some. */
 export const NewFormOption = ({ catalogItem, dataManager, title, tooltipPlacement }: IReportEditorOptionProps): React.JSX.Element => {

@@ -26,6 +26,7 @@ const packageSources: Readonly<Record<string, string>> = {
     "@forms/s438": "south-carolina/s438/src/index.ts",
     "@forms/tr310": "south-carolina/tr310/src/index.ts",
     "@forms/value-lists": "value-lists/src/index.ts",
+    "@forms/workbench": "workbench/src/index.ts",
     "@forms/workflow": "workflow/src/index.ts"
 };
 

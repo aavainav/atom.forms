@@ -5,11 +5,10 @@ import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext, CrashForm, INavigationController, IPrefillCandidate, IReportPrefill } from "@forms/core";
 import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
+import { IModalService, INotificationService, ModalService, NotificationService } from "@forms/workbench";
 import { WorkflowService } from "@forms/workflow";
 
 import { CreateReportContents } from "../../src/components/panel/create-report-contents";
-import { IModalService, ModalService } from "../../src/services/modal";
-import { INotificationService, NotificationService } from "../../src/services/notification";
 import { IChildForm, IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
 import { createChildFormCatalog, numberedCitation, plainWarning } from "../fixtures/child-forms";
 import { fakeCrashForm } from "../fixtures/fake-form";

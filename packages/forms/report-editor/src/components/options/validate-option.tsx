@@ -1,8 +1,9 @@
 import React from "react";
 import { useService } from "@common/react";
 import { useControllerManager, FButton, FIcon, FTooltip } from "@forms/core";
+import { INotificationService } from "@forms/workbench";
 
-import { INotificationService, IReportEditorOptionProps } from "../../services";
+import { IReportEditorOptionProps } from "../../services";
 import { IValidationService } from "../../services/validation";
 
 /** Defines the option for validating the current report. */

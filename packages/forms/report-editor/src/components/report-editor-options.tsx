@@ -2,8 +2,9 @@ import React, { Fragment, Suspense } from "react";
 import { useService } from "@common/react";
 import { IResolvedFormCatalogItem } from "@forms/catalog";
 import { useControllers, IActor, FToolbarDivider, FToolbarGroup } from "@forms/core";
+import { IModalService } from "@forms/workbench";
 
-import { IFeatureService, IModalService, IReportEditorDataManager, IReportEditorOption, ReportEditorOptionGroup, ReportEditorOptionRuleOverrides } from "../services";
+import { IFeatureService, IReportEditorDataManager, IReportEditorOption, ReportEditorOptionGroup, ReportEditorOptionRuleOverrides } from "../services";
 
 interface IReportEditorOptionsProps {
     /** The catalog item the form was loaded from; the violations option resolves against it. */

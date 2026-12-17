@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ILayoutController, ControllerManager, ControllerManagerContext, FormLayout, RuleIssueCollection } from "@forms/core";
+import { INotificationService, NotificationService } from "@forms/workbench";
 
 import { ValidateOption } from "../../src/components/options/validate-option";
-import { INotificationService, NotificationService } from "../../src/services/notification";
 import { IValidationService, ValidationService } from "../../src/services/validation";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";

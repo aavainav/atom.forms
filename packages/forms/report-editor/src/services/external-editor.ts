@@ -1,8 +1,7 @@
 import { createService, Singleton } from "@shrub/core";
 import { IExternalContent, IExternalEditorInfo, IExternalEditRequest } from "@forms/core";
+import { IModalService, INotificationService } from "@forms/workbench";
 
-import { IModalService } from "./modal";
-import { INotificationService } from "./notification";
 import { EditorPicker } from "../components/external-editor/editor-picker";
 import { ExternalEditorSurface } from "../components/external-editor/external-editor-surface";
 

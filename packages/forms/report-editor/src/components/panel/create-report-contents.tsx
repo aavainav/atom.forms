@@ -16,8 +16,9 @@ import {
     FOffCanvas,
     FormModel
 } from "@forms/core";
+import { IModalService, INotificationService } from "@forms/workbench";
 
-import { IModalService, INotificationService, IReportEditorDataManager, IReportEditorService } from "../../services";
+import { IReportEditorDataManager, IReportEditorService } from "../../services";
 
 interface ICreateReportContentsProps {
     /** Where the forms a report can be started on come from, and where the new report is kept. */

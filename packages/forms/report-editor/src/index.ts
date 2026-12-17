@@ -22,3 +22,7 @@ export type { IActor, IUserPreferences } from "@forms/core";
 
 // so a host can write an editor adapter without reaching into core
 export type { IExternalContent } from "@forms/core";
+
+// so a host can raise its own modals and notifications without depending on @forms/workbench
+export { IModalService, INotificationService } from "@forms/workbench";
+export type { IConfirmOptions, IModal, IModalEvent, IModalOptions, ISaveChangesOptions, IWorkbenchNotification, IWorkbenchNotificationItem } from "@forms/workbench";

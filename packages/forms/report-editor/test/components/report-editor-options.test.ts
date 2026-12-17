@@ -4,9 +4,10 @@ import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { IPrintController, ControllerManager, ControllerManagerContext, FormMode, FormModel } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
+import { IModalService, ModalService } from "@forms/workbench";
 
 import { ReportEditorOptions } from "../../src/components/report-editor-options";
-import { IFeatureService, IModalService, IReportEditorOption, IReportEditorOptionProps, FeatureService, ModalService, ReportEditorOptionGroup } from "../../src/services";
+import { IFeatureService, IReportEditorOption, IReportEditorOptionProps, FeatureService, ReportEditorOptionGroup } from "../../src/services";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
 

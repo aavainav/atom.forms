@@ -1,10 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { settle } from "@common/testing";
 import { IExternalContent, IModalOptions } from "@forms/core";
+import { ModalService, NotificationService } from "@forms/workbench";
 
 import { ExternalEditorService, IExternalEditor, IExternalEditorSession } from "../../src/services/external-editor";
-import { ModalService } from "../../src/services/modal";
-import { NotificationService } from "../../src/services/notification";
 
 const drawing: IExternalContent = { image: "data:image/svg+xml,<svg/>", source: "<esd/>", vendor: "easy-street-draw" };
 

@@ -7,12 +7,11 @@ import { withChanges, IActor, ILayoutController, ControllerManager, ControllerMa
 import { IReviewComment, IReviewController } from "@forms/feature-review";
 import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
+import { IModalService, INotificationService, ModalService, NotificationService } from "@forms/workbench";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
 import { WorkflowActions } from "../../src/components/workflow/workflow-actions";
 import { ISaveController } from "../../src/controllers/save-controller";
-import { IModalService, ModalService } from "../../src/services/modal";
-import { INotificationService, NotificationService } from "../../src/services/notification";
 import { IReportEditorDataManager, IReportEditorService, ReportEditorService, ReportNotKeptError } from "../../src/services/report-editor";
 import { IValidationService, ValidationService } from "../../src/services/validation";
 import { issueSaying } from "../fixtures/validation-issues";

@@ -8,6 +8,7 @@ import { IAuditController, IAuditDescriptionService, IAuditService, AuditDescrip
 import { IReviewComment, IReviewController } from "@forms/feature-review";
 import { IViolationSelectorService, ViolationSelectorService, ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
+import { IModalService, INotificationService, ModalService, NotificationService } from "@forms/workbench";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
 import { IReportEditorComponent, ReportEditorWorkbench } from "../../src/components/report-editor-workbench";
@@ -16,8 +17,6 @@ import { ReportEditorModule } from "../../src/module";
 import { AssistantService, IAssistantService } from "../../src/services/assistant";
 import { ExternalEditorService, IExternalEditor, IExternalEditorService } from "../../src/services/external-editor";
 import { IFeatureService, IReportEditorOption, IReportEditorOptionProps, FeatureService } from "../../src/services/feature";
-import { IModalService, ModalService } from "../../src/services/modal";
-import { INotificationService, NotificationService } from "../../src/services/notification";
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
 import { IInitialForm, IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
 import { IReviewService, ReviewService } from "../../src/services/review";

@@ -8,11 +8,10 @@ import { AuditRecord } from "@forms/feature-audit";
 import { IReviewComment } from "@forms/feature-review";
 import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
+import { IModalService, INotificationService, ModalService, NotificationService } from "@forms/workbench";
 import { WorkflowService } from "@forms/workflow";
 
 import { NewFormOption } from "../../src/components/options/new-form-option";
-import { IModalService, ModalService } from "../../src/services/modal";
-import { INotificationService, NotificationService } from "../../src/services/notification";
 import { IInitialForm, IReportEditorDataManager, IReportEditorService, IReportTemplate, ReportEditorService } from "../../src/services/report-editor";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { cryptoKey } from "../fixtures/crypto-key";

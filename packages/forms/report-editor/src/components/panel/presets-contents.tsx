@@ -2,11 +2,12 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useService } from "@common/react";
 import { useControllerManager, useForm, FormModel, FButton, FListGroup, FListGroupCheckbox, FLoadingIndicator, FOffCanvas } from "@forms/core";
 import { IAuditController } from "@forms/feature-audit";
+import { IModalService } from "@forms/workbench";
 
 import { PresetList } from "./preset-list";
 import { PresetPreview } from "./preset-preview";
 import { emptySaveRequest, getSaveBlocker, PresetSaveForm } from "./preset-save-form";
-import { IModalService, IPresetService, IReportEditorDataManager, IReportPreset, ISaveRequest } from "../../services";
+import { IPresetService, IReportEditorDataManager, IReportPreset, ISaveRequest } from "../../services";
 
 interface IPresetsContentsProps {
     /** Where the presets come from, and where a saved one goes. */

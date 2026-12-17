@@ -5,6 +5,7 @@ import { useControllerManager, useControllerState, FLoadingIndicator, FOffCanvas
 import { AuditContents } from "@forms/feature-audit";
 import { ReviewContents } from "@forms/feature-review";
 import { IViolationSelectorService } from "@forms/feature-violations";
+import { IModalService } from "@forms/workbench";
 
 import { ValidationContents } from "../validation";
 import { DictationContents } from "../dictation";
@@ -12,7 +13,7 @@ import { AssistantNotice } from "../review/assistant-notice";
 import { CreateReportContents } from "./create-report-contents";
 import { DetailsContents } from "./details-contents";
 import { IPanelController, SidePanel } from "../../controllers";
-import { IFeatureService, IModalService, IPresetSelectorService, IReportEditorDataManager, IReviewService, IValidationService, ReportEditorOptionRuleOverrides } from "../../services";
+import { IFeatureService, IPresetSelectorService, IReportEditorDataManager, IReviewService, IValidationService, ReportEditorOptionRuleOverrides } from "../../services";
 
 /** The violations selector, loaded the first time its panel opens. */
 const ViolationsContents = lazy(() => import("@forms/feature-violations").then(module => ({ default: module.ViolationsContents })));

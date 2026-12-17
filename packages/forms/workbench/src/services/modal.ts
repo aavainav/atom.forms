@@ -5,7 +5,7 @@ import { IModalAction, IModalCloseAction, IModalOptions, IModalResult, FModalSiz
 // IModalOptions is re-exported so @forms/feature-printing can type showModal without depending on this package
 export type { IModalAction, IModalCloseAction, IModalOptions, IModalResult, FModalSize };
 
-export const IModalService = createService<IModalService>("report-editor-modal-service");
+export const IModalService = createService<IModalService>("forms-workbench-modal-service");
 
 export interface IModalEvent {
     readonly id: number;

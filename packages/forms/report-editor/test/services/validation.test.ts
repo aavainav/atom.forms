@@ -33,6 +33,17 @@ describe("ValidationService", () => {
 
             expect(shown).toEqual([[issue]]);
         });
+
+        /** Clearing the panel is showing an empty set, so it has to reach subscribers like any other result. */
+        it("raises an empty set, which is how the panel is cleared", () => {
+            const service = new ValidationService();
+            const shown: Array<ReadonlyArray<IRuleIssue>> = [];
+            service.onShowIssues(issues => shown.push(issues));
+
+            service.showIssues([]);
+
+            expect(shown).toEqual([[]]);
+        });
     });
 
     describe("validate", () => {

@@ -8,11 +8,10 @@ import { IModalOptions, INavigationController, ControllerManager } from "@forms/
 import { IAuditController } from "@forms/feature-audit";
 import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
+import { IModalService, INotificationService, ModalService, NotificationService } from "@forms/workbench";
 import { WorkflowService } from "@forms/workflow";
 
 import { snapshotQuietPeriod, snapshotSealDelay, useSessionSnapshots } from "../../src/hooks/use-session-snapshots";
-import { IModalService, ModalService } from "../../src/services/modal";
-import { INotificationService, NotificationService } from "../../src/services/notification";
 import { IInitialForm, IReportEditorDataManager, IReportEditorService, ISessionSnapshot, ISessionSnapshotStore, ReportEditorService, SnapshotMatch } from "../../src/services/report-editor";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { cryptoKey } from "../fixtures/crypto-key";

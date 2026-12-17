@@ -4,11 +4,11 @@ import { createServices, mount as mountElement, unmountAll } from "@common/testi
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext, FormMode } from "@forms/core";
 import { IReviewComment, IReviewController, ReviewTarget } from "@forms/feature-review";
+import { IModalService, ModalService } from "@forms/workbench";
 
 import ReviewManager from "../../src/components/review/manager";
 import { AssistantService, IAssistantService, IReportAssistant } from "../../src/services/assistant";
 import { IReportEditorDataManager } from "../../src/services/report-editor";
-import { IModalService, ModalService } from "../../src/services/modal";
 import { IReviewService, ReviewService } from "../../src/services/review";
 import { ValidationService } from "../../src/services/validation";
 import { dataManagerWith } from "../fixtures/data-manager";

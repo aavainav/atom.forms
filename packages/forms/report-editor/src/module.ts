@@ -6,6 +6,7 @@ import { PrintingModule } from "@forms/feature-printing";
 import { IReviewController } from "@forms/feature-review";
 import { ViolationsModule } from "@forms/feature-violations";
 import { ValueListsModule } from "@forms/value-lists";
+import { WorkbenchModule } from "@forms/workbench";
 import { WorkflowModule } from "@forms/workflow";
 import { IModule, IModuleConfigurator, IServiceRegistration } from "@shrub/core";
 
@@ -14,8 +15,6 @@ import {
     IDictationService,
     IExternalEditorService,
     IFeatureService,
-    IModalService,
-    INotificationService,
     IPresetSelectorService,
     IPresetService,
     IReportEditorService,
@@ -26,8 +25,6 @@ import {
     DictationService,
     ExternalEditorService,
     FeatureService,
-    ModalService,
-    NotificationService,
     PresetSelectorService,
     PresetService,
     ReportEditorService,
@@ -39,15 +36,13 @@ import {
 /** The report editor module: the top of the stack, depending on every package whose capability it offers. */
 export class ReportEditorModule implements IModule {
     readonly name = "report-editor";
-    readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, WorkflowModule];
+    readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, WorkflowModule, WorkbenchModule];
 
     configureServices(registration: IServiceRegistration): void {
         registration.register<IAssistantService, AssistantService>(IAssistantService, AssistantService);
         registration.register<IDictationService, DictationService>(IDictationService, DictationService);
         registration.register<IExternalEditorService, ExternalEditorService>(IExternalEditorService, ExternalEditorService);
         registration.register<IFeatureService, FeatureService>(IFeatureService, FeatureService);
-        registration.register<IModalService, ModalService>(IModalService, ModalService);
-        registration.register<INotificationService, NotificationService>(INotificationService, NotificationService);
         registration.register<IPresetSelectorService, PresetSelectorService>(IPresetSelectorService, PresetSelectorService);
         registration.register<IPresetService, PresetService>(IPresetService, PresetService);
         registration.register<IReportEditorService, ReportEditorService>(IReportEditorService, ReportEditorService);

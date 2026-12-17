@@ -4,8 +4,7 @@ import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 
 import NotificationManager from "../../src/components/notification/manager";
-import { maxNotifications } from "../../src/components/notification/notification-items";
-import { INotificationService, NotificationService } from "../../src/services/notification";
+import { maxNotifications, INotificationService, NotificationService } from "../../src/services/notification";
 
 // without AnimationEvent react-dom takes jsdom for an old browser and listens for the webkit-prefixed event
 vi.hoisted(() => { (globalThis as { AnimationEvent?: unknown }).AnimationEvent = class extends Event { }; });
@@ -16,9 +15,8 @@ interface IMounted {
     readonly service: NotificationService;
 }
 
-/** Mounts the real manager, and the real notification it renders, against a real service. */
-function mount(): IMounted {
-    const service = new NotificationService();
+/** Mounts the real manager, and the real notification it renders, against a real service: the one given, or a new one. */
+function mount(service: NotificationService = new NotificationService()): IMounted {
     const services = createServices(registration => registration.registerInstance(INotificationService, service));
 
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(NotificationManager)));
@@ -106,5 +104,15 @@ describe("NotificationManager", () => {
         act(() => service.clearNotifications());
 
         expect(shown(container)).toHaveLength(0);
+    });
+
+    it("starts with none, taking down what a workbench before it left showing", () => {
+        const left = new NotificationService();
+        left.showNotification({ duration: 0, message: "Left showing.", type: "info" });
+
+        const { container, service } = mount(left);
+
+        expect(shown(container)).toHaveLength(0);
+        expect(service.notifications).toEqual([]);
     });
 });

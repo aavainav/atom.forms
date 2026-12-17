@@ -7,12 +7,11 @@ import { IModalOptions, IWorkflowStamp, ControllerManager, ControllerManagerCont
 import { IAuditController } from "@forms/feature-audit";
 import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
+import { IModalService, INotificationService, ModalService, NotificationService } from "@forms/workbench";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportDataOption } from "../../src/components/options/report-data-option";
 import { IReportDataTab } from "../../src/components/options/report-data-dialog";
-import { IModalService, ModalService } from "../../src/services/modal";
-import { INotificationService, NotificationService } from "../../src/services/notification";
 import { IReportBundle, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";

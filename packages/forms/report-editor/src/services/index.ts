@@ -2,8 +2,6 @@ export * from "./assistant";
 export * from "./dictation";
 export * from "./external-editor";
 export * from "./feature";
-export * from "./modal";
-export * from "./notification";
 export * from "./preset";
 export * from "./preset-selector";
 export * from "./report-editor";

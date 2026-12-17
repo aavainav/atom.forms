@@ -27,9 +27,8 @@ import {
     PageDefinition
 } from "@forms/core";
 import { useAuditRecorder, IAuditController } from "@forms/feature-audit";
+import { IModalService, INotificationService, ModalManager, NotificationManager } from "@forms/workbench";
 
-import { ModalManager } from "./modal";
-import { NotificationManager } from "./notification";
 import { NumbersBanner } from "./numbers-banner";
 import { PanelManager } from "./panel";
 import { ReportEditorOptions } from "./report-editor-options";
@@ -39,7 +38,7 @@ import { WorkflowActions } from "./workflow";
 import { IPanelController } from "../controllers";
 import { useAuditWriter, useSessionSnapshots } from "../hooks";
 import { IReportEditorSetup } from "../setup";
-import { IDictationService, IExternalEditorService, IFeatureService, IInitialForm, IModalService, INotificationService, IReportBundle, IReportEditorDataManager, IReportEditorService, IReviewService, IValidationService, ReportEditorOptionRuleOverrides } from "../services";
+import { IDictationService, IExternalEditorService, IFeatureService, IInitialForm, IReportBundle, IReportEditorDataManager, IReportEditorService, IReviewService, IValidationService, ReportEditorOptionRuleOverrides } from "../services";
 
 /** What a host can reach through a ref on `ReportEditor`/`ReportEditorWorkbench`; every member but `discardChanges` and `save` is a pure read. */
 export interface IReportEditorComponent {
@@ -138,7 +137,6 @@ function ReportEditorContents({ dataManager, initialForm, layout, mode, optionRu
     // a report brought up to the current form says so, and what changed, once for each report it is handed
     const toldOfMigration = useRef<IInitialForm>(undefined);
 
-    // an ordinary effect, since the notification manager below starts listening in its own, which runs first
     useEffect(() => {
         const migration = formControllers.getController<IMigrationController>(IMigrationController);
 

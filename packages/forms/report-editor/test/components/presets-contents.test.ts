@@ -4,9 +4,9 @@ import { createServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext, FOffCanvas, FormModel } from "@forms/core";
 import { IAuditController } from "@forms/feature-audit";
+import { IModalService, ModalService } from "@forms/workbench";
 
 import { PresetsContents } from "../../src/components/panel/presets-contents";
-import { IModalService, ModalService } from "../../src/services/modal";
 import { IPresetService, PresetService } from "../../src/services/preset";
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
 import { IReportEditorDataManager, IReportPreset } from "../../src/services/report-editor";

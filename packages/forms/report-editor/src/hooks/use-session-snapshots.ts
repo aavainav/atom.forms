@@ -3,8 +3,9 @@ import { sealJson } from "@common/crypto";
 import { useService } from "@common/react";
 import { IControllerManager, IFormController } from "@forms/core";
 import { IAuditController, SessionDiscardReason } from "@forms/feature-audit";
+import { IModalService, INotificationService } from "@forms/workbench";
 
-import { IInitialForm, IModalService, INotificationService, IReportEditorDataManager, IReportEditorService, ISessionSnapshot } from "../services";
+import { IInitialForm, IReportEditorDataManager, IReportEditorService, ISessionSnapshot } from "../services";
 
 /** How long the report must sit still, in milliseconds, before it is kept as the user left it. */
 export const snapshotQuietPeriod = 2000;
