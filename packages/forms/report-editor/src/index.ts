@@ -8,7 +8,7 @@ export * from "./setup";
 export { useService } from "@common/react";
 export type { IFormPackage } from "@forms/catalog";
 export type { ISpeechRecognizer } from "@forms/core";
-export type { IPrintingOptions } from "@forms/printing";
+export type { IPrintingOptions } from "@forms/feature-printing";
 
 // so a host can subscribe, and put records into words, without depending on @forms/audit
 export { IAuditDescriptionService, IAuditService } from "@forms/audit";

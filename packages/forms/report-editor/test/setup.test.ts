@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { IFormPackage } from "@forms/catalog";
 import { ControllerManager } from "@forms/core";
-import { IPrintingOptions } from "@forms/printing";
+import { IPrintingOptions } from "@forms/feature-printing";
 import { IModule, IOptionsService } from "@shrub/core";
 
 import { setupReportEditor, IReportEditorSetup } from "../src/setup";

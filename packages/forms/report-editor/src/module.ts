@@ -2,7 +2,7 @@ import { lazy } from "react";
 import { AuditModule, IAuditDescriptionService } from "@forms/audit";
 import { IDictationController } from "@forms/core";
 import { FormCatalogModule } from "@forms/catalog";
-import { PrintingModule } from "@forms/printing";
+import { PrintingModule } from "@forms/feature-printing";
 import { ValueListsModule } from "@forms/value-lists";
 import { IReviewController } from "@forms/review";
 import { ViolationsModule } from "@forms/violations";
@@ -141,7 +141,7 @@ export class ReportEditorModule implements IModule {
 
         options.registerOption({ id: "details", title: "Report details", group: "report", Component: lazy(() => import("./components/options").then(module => ({ default: module.DetailsOption }))) });
         options.registerOption({ id: "audit", title: "History", group: "report", Component: lazy(() => import("./components/options").then(module => ({ default: module.AuditOption }))) });
-        options.registerOption({ id: "print", title: "Print", group: "report", Component: lazy(() => import("@forms/printing").then(module => ({ default: module.PrintOption }))) });
+        options.registerOption({ id: "print", title: "Print", group: "report", Component: lazy(() => import("@forms/feature-printing").then(module => ({ default: module.PrintOption }))) });
         options.registerOption({
             id: "layout",
             title: "Switch between paper and the wizard",

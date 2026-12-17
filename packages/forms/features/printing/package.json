@@ -1,5 +1,5 @@
 {
-    "name": "@forms/printing",
+    "name": "@forms/feature-printing",
     "description": "The printing package puts a form onto paper, offering the copies a form declares and the layout they print in.",
     "version": "1.0.0",
     "private": true,

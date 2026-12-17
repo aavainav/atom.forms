@@ -1,6 +1,6 @@
 import { IFormPackage } from "@forms/catalog";
 import { ISpeechRecognizer } from "@forms/core";
-import { IPrintingOptions } from "@forms/printing";
+import { IPrintingOptions } from "@forms/feature-printing";
 import { IService, IServiceCollection, ModuleLoader } from "@shrub/core";
 
 import { ReportEditorModule } from "./module";

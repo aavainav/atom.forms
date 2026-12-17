@@ -2,7 +2,7 @@ import { EventEmitter, IEvent } from "@common/event-emitter";
 import { createService, Singleton } from "@shrub/core";
 import { IModalAction, IModalCloseAction, IModalOptions, IModalResult, FModalSize } from "@forms/core";
 
-// IModalOptions is re-exported so @forms/printing can type showModal without depending on this package
+// IModalOptions is re-exported so @forms/feature-printing can type showModal without depending on this package
 export type { IModalAction, IModalCloseAction, IModalOptions, IModalResult, FModalSize };
 
 export const IModalService = createService<IModalService>("report-editor-modal-service");
