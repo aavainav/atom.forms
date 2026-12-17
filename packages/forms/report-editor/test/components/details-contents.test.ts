@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 import { withChanges, IMigrationController, IPrefillCandidate, IReportReference, ControllerManager, ControllerManagerContext, FormModel, IWorkflowEntry, RuleCollection } from "@forms/core";
 import { IAuditController } from "@forms/feature-audit";
-import { IReviewComment, IReviewController } from "@forms/review";
+import { IReviewComment, IReviewController } from "@forms/feature-review";
 
 import { DetailsContents } from "../../src/components/panel/details-contents";
 import { PlateNumberMigration } from "../fixtures/edition-forms";

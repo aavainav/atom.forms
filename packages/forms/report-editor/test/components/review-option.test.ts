@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext, ReportRole } from "@forms/core";
-import { IReviewComment, IReviewController } from "@forms/review";
+import { IReviewComment, IReviewController } from "@forms/feature-review";
 
 import { ReviewOption } from "../../src/components/options/review-option";
 import { IReviewService, ReviewService } from "../../src/services/review";

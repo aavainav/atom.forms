@@ -3,7 +3,7 @@ import { useService } from "@common/react";
 import { IResolvedFormCatalogItem } from "@forms/catalog";
 import { useControllerManager, useControllerState, FLoadingIndicator, FOffCanvas, IRuleIssue } from "@forms/core";
 import { AuditContents } from "@forms/feature-audit";
-import { ReviewContents } from "@forms/review";
+import { ReviewContents } from "@forms/feature-review";
 import { IViolationSelectorService } from "@forms/violations";
 
 import { ValidationContents } from "../validation";

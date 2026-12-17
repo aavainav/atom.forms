@@ -1,7 +1,7 @@
 import React from "react";
 import { useService } from "@common/react";
 import { useControllerManager, useControllerState, useForm, IActor, IAvailableTransition, ILayoutController, FButton, FIcon, FormModel, FToolbarGroup, FTooltip, FWorkflowActions, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
-import { useReviewComments, IReviewController } from "@forms/review";
+import { useReviewComments, IReviewController } from "@forms/feature-review";
 import { IWorkflowService } from "@forms/workflow";
 
 import { ISaveController } from "../../controllers";

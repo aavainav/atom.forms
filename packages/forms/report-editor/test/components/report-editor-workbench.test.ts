@@ -5,7 +5,7 @@ import { useService } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
 import { IActor, IDictationController, IDragAndDropController, IExternalEditorController, ILayoutController, IMigrationResult, ISkippedFormSetting, ISpeechRecognizer, IUserPreferences, ControllerManager, FormLayout, FormController, FormMode, FormModel, FormStatus, FormType, PageDefinition, PageModel, ReportRole } from "@forms/core";
 import { IAuditController, IAuditDescriptionService, IAuditService, AuditDescriptionService, AuditRecord, AuditService } from "@forms/feature-audit";
-import { IReviewComment, IReviewController } from "@forms/review";
+import { IReviewComment, IReviewController } from "@forms/feature-review";
 import { IViolationSelectorService, ViolationSelectorService, ViolationService } from "@forms/violations";
 import { ValueListService } from "@forms/value-lists";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";

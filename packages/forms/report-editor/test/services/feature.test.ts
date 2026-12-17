@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { IFormController, ControllerManager, FormModel } from "@forms/core";
-import { IReviewController } from "@forms/review";
+import { IReviewController } from "@forms/feature-review";
 
 import { IReportEditorOption, IReportEditorOptionContext, FeatureService } from "../../src/services/feature";
 import { fakeForm } from "../fixtures/fake-form";

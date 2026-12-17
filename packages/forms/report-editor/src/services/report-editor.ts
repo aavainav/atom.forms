@@ -30,7 +30,7 @@ import {
     RuleIssueCollection
 } from "@forms/core";
 import { IAuditController, IPresetActivity, ISessionActivity, AuditRecord } from "@forms/feature-audit";
-import { IReviewComment, IReviewController } from "@forms/review";
+import { IReviewComment, IReviewController } from "@forms/feature-review";
 import { IValueListService } from "@forms/value-lists";
 import { IViolationService } from "@forms/violations";
 import { IWorkflowService } from "@forms/workflow";

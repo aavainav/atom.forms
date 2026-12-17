@@ -1,7 +1,7 @@
 import React from "react";
 import { useService } from "@common/react";
 import { useControllerManager, FBadge, FButton, FIcon, FTooltip } from "@forms/core";
-import { useReviewComments, IReviewController } from "@forms/review";
+import { useReviewComments, IReviewController } from "@forms/feature-review";
 
 import { IReportEditorOptionProps } from "../../services";
 import { IReviewService } from "../../services/review";

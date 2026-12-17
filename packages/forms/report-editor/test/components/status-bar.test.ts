@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement, settle } from "@common/testing";
 import { IDictationController, ControllerManager, ControllerManagerContext, FormModel, RuleCollection } from "@forms/core";
 import { IAuditController } from "@forms/feature-audit";
-import { IReviewComment, IReviewController } from "@forms/review";
+import { IReviewComment, IReviewController } from "@forms/feature-review";
 
 import StatusBar from "../../src/components/status-bar/status-bar";
 import { fakeForm } from "../fixtures/fake-form";

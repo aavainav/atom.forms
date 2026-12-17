@@ -4,7 +4,7 @@ import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
 import { withChanges, IActor, ILayoutController, ControllerManager, ControllerManagerContext, FormModel, ReportRole, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
-import { IReviewComment, IReviewController } from "@forms/review";
+import { IReviewComment, IReviewController } from "@forms/feature-review";
 import { ValueListService } from "@forms/value-lists";
 import { ViolationService } from "@forms/violations";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";

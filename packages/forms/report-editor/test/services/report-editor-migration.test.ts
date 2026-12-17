@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { IMigrationController, ActivityEventArgs, ControllerManager, IFieldLocation } from "@forms/core";
-import { IReviewComment, IReviewController } from "@forms/review";
+import { IReviewComment, IReviewController } from "@forms/feature-review";
 import { ValueListService } from "@forms/value-lists";
 import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";

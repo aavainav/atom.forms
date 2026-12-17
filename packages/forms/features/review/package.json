@@ -1,5 +1,5 @@
 {
-    "name": "@forms/review",
+    "name": "@forms/feature-review",
     "description": "The review package holds a reviewer's comments on a report -- on the form, a page, a section or a field -- for a host to keep.",
     "version": "1.0.0",
     "private": true,

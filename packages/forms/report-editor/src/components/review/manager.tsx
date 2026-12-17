@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { useService } from "@common/react";
 import { useControllerManager, useControllerState, IFormController } from "@forms/core";
-import { IReviewController, ReviewLayer } from "@forms/review";
+import { IReviewController, ReviewLayer } from "@forms/feature-review";
 
 import { IAssistantService, IModalService, IReportEditorDataManager } from "../../services";
 
