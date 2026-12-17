@@ -25,12 +25,12 @@ const demoRoutes: ReadonlyArray<{ readonly description: string; readonly path: s
         title: "Child Reports"
     },
     {
-        description: "Drag mock person, vehicle and violation records onto the S438 citation's dropzones, or apply them with a button.",
+        description: "The S438 citation's dropzones. Its mock records, to drag on or apply with a button, come back once a host can add features to the report editor.",
         path: "/demo/dropzone",
         title: "Dropzone"
     },
     {
-        description: "Log every hook and event the report editor offers a host, as the form is worked on.",
+        description: "Log the hooks and events the report editor offers a host, as the form is worked on. The controllers' own events come back once a host can add features to the report editor.",
         path: "/demo/events",
         title: "Host Events"
     },

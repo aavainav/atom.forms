@@ -1,7 +1,6 @@
 import React, { useMemo, useState } from "react";
-import { useSearchParams } from "react-router";
-import { ControllerManager, FAsyncLoader, FormMode, FormStatus, IControllerManager, getStatusWatermark } from "@forms/core";
-import { IInitialForm, IReportEditorService, ReportEditorWorkbench } from "@forms/report-editor";
+import { getStatusWatermark, FormMode, FormStatus } from "@forms/core";
+import { IReportEditorDataManager, ReportEditor } from "@forms/report-editor";
 
 import { setup } from "../../report-editor-setup";
 import { createExampleDataManager } from "../../example-data";
@@ -31,15 +30,13 @@ const modeLabels: Record<FormMode, string> = {
     viewable: "Viewable"
 };
 
-interface IFormModeDemoFormProps {
-    readonly controllers: IControllerManager;
-    readonly initialForm: IInitialForm;
-    readonly mode: FormMode;
-    readonly status: FormStatus;
-}
-
 /** Describes what the form on screen should be showing, so the rule is legible without reading the code. */
 function describeMode(status: FormStatus, mode: FormMode): string {
+    // the warning's workflow locks an issued report as it opens, which only an editable one shows
+    if (mode === "editable" && status === "issued") {
+        return "Editable, but issued: the warning's workflow locks it as it opens, so fields are disabled and placeholders are hidden, and an issued warning carries no watermark.";
+    }
+
     if (mode === "editable") {
         return "Editable: fields are enabled, empty selects show their placeholder, and no watermark is stamped.";
     }
@@ -55,27 +52,29 @@ function describeMode(status: FormStatus, mode: FormMode): string {
         : `${modeLabels[mode]}: fields are disabled and placeholders are hidden, but this status carries no watermark -- the same as printing it.`;
 }
 
-/** Renders the loaded form with the demo's status applied, which is how a form arriving from a data source would carry one. */
-function FormModeDemoForm({ controllers, initialForm, mode, status }: IFormModeDemoFormProps): React.JSX.Element {
-    // memoized so the status is stamped once, not on every render
-    const form = useMemo(() => ({ ...initialForm, form: initialForm.form.setStatus(status) }), [initialForm, status]);
-
-    return <ReportEditorWorkbench setup={setup} controllers={controllers} initialForm={form} mode={mode} role="author" showOptions />;
-}
-
 /** Demonstrates how a form's mode changes what's on screen: the watermark each status stamps, fields disabling, and empty selects losing their placeholder -- everything a printed copy would show too. */
 export default function FormModeDemoPage(): React.JSX.Element {
-    const reportEditorService = setup.get<IReportEditorService>(IReportEditorService);
-
-    const [searchParams, setSearchParams] = useSearchParams();
-
-    // the controls are rendered outside the form, so the page owns the controllers and hands them to the form
-    const controllers = useMemo(() => new ControllerManager(), []);
-
-    const dataManager = useMemo(() => createExampleDataManager(catalogIdentity, searchParams, setSearchParams), [searchParams]);
-
     const [status, setStatus] = useState<FormStatus>("voided");
     const [mode, setMode] = useState<FormMode>("viewable");
+
+    const dataManager = useMemo((): IReportEditorDataManager | undefined => {
+        // the minimal record leaves the make and model empty, so their placeholders show
+        const record = createExampleDataManager(catalogIdentity, new URLSearchParams({ record: "minimal" }), () => undefined);
+
+        if (!record) {
+            return undefined;
+        }
+
+        // the record comes back in the status picked, as a host's carries its own
+        return {
+            ...record,
+            read: async (reason, template) => {
+                const result = await record.read(reason, template);
+
+                return result && { ...result, status };
+            }
+        };
+    }, [status]);
 
     return (
         <div className="d-flex flex-column">
@@ -108,15 +107,8 @@ export default function FormModeDemoPage(): React.JSX.Element {
                 </div>
                 <div className="text-muted mb-2">{describeMode(status, mode)}</div>
             </div>
-            {/* keyed to reload a form with a new id, since the mode applies only on load */}
-            <FAsyncLoader<IInitialForm>
-                key={`${status}:${mode}`}
-                op={() => reportEditorService.loadForm(catalogIdentity, dataManager)}
-            >
-                {(initialForm) => (
-                    <FormModeDemoForm controllers={controllers} initialForm={initialForm} mode={mode} status={status} />
-                )}
-            </FAsyncLoader>
+            {/* keyed to open it again, since the status comes with the record and the mode applies as it opens */}
+            <ReportEditor key={`${status}:${mode}`} setup={setup} identity={catalogIdentity} dataManager={dataManager} role="author" settings={{ mode, showOptions: true }} />
         </div>
     );
 }

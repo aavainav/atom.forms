@@ -1,7 +1,9 @@
 import React from "react";
+import { ServicesContext } from "@common/react";
 import { IActor, IFormIdentity, IReportData, FAsyncLoader, FBanner, FButton, FLoadingIndicator, FormLayout, FormMode, ReportRole } from "@forms/core";
 
-import { IReportEditorComponent, ReportEditorWorkbench } from "./report-editor-workbench";
+import { IReportEditorComponent, ReportEditorContents } from "./report-editor-contents";
+import { ReportProvider } from "./report-provider";
 import { IInitialForm, IReportEditorDataManager, IReportEditorService, ReportEditorOptionRuleOverrides } from "../services";
 import { IReportEditorSetup } from "../setup";
 
@@ -43,37 +45,41 @@ export interface IReportEditorProps<TData extends object = IReportData> {
 /** Renders a report: resolves, builds and populates the named form, then mounts it with its options and panels. */
 export function ReportEditor<TData extends object = IReportData>({ dataManager, identity, ref, role, settings, setup, template }: IReportEditorProps<TData>): React.JSX.Element {
     const reportEditorService = setup.get<IReportEditorService>(IReportEditorService);
+    const mode = settings?.mode ?? "editable";
 
     return (
-        // grows too, so the room the host gives reaches the report editor inside
-        <div id="report-editor" className="d-flex flex-column flex-grow-1">
-            {/* keyed so a changed identity remounts the loader, which runs its op only once */}
-            <FAsyncLoader<IInitialForm>
-                key={`${identity.name}@${identity.version ?? ""}`}
-                op={() => reportEditorService.loadForm(identity, dataManager, template ? "new" : "open", template)}
-                loading={<FLoadingIndicator message={`Loading ${identity.name} form...`} />}
-                // notifications are mounted with the form, so a report that couldn't be opened says why in its place
-                error={(failure, loader) => (
-                    <FBanner variant="danger" action={<FButton id="report-editor-retry" type="button" variant="outline-danger" text="Try again" onClick={() => loader.reload()} />}>
-                        <strong>The report could not be opened.</strong> {failure instanceof Error && failure.message ? failure.message : "Something went wrong while it was loading."}
-                    </FBanner>
-                )}>
-                {initialForm => (
-                    <ReportEditorWorkbench
-                        ref={ref}
-                        setup={setup}
-                        initialForm={initialForm}
-                        dataManager={dataManager}
-                        mode={settings?.mode ?? "editable"}
-                        optionRules={settings?.optionRules}
-                        role={role}
-                        showOptions={settings?.showOptions}
-                        showStatusBar={settings?.showStatusBar}
-                        layout={settings?.layout}
-                        user={settings?.user}
-                    />
-                )}
-            </FAsyncLoader>
-        </div>
+        // what's inside reaches the report editor's services: its options, panels and modals, and the host's own options
+        <ServicesContext.Provider value={setup.services}>
+            {/* grows too, so the room the host gives reaches the report editor inside */}
+            <div id="report-editor" className="d-flex flex-column flex-grow-1">
+                {/* keyed so a changed identity remounts the loader, which runs its op only once */}
+                <FAsyncLoader<IInitialForm>
+                    key={`${identity.name}@${identity.version ?? ""}`}
+                    op={() => reportEditorService.loadForm(identity, dataManager, template ? "new" : "open", template)}
+                    loading={<FLoadingIndicator message={`Loading ${identity.name} form...`} />}
+                    // notifications are mounted with the form, so a report that couldn't be opened says why in its place
+                    error={(failure, loader) => (
+                        <FBanner variant="danger" action={<FButton id="report-editor-retry" type="button" variant="outline-danger" text="Try again" onClick={() => loader.reload()} />}>
+                            <strong>The report could not be opened.</strong> {failure instanceof Error && failure.message ? failure.message : "Something went wrong while it was loading."}
+                        </FBanner>
+                    )}>
+                    {initialForm => (
+                        <ReportProvider initialForm={initialForm} mode={mode} role={role} user={settings?.user}>
+                            <ReportEditorContents
+                                ref={ref}
+                                initialForm={initialForm}
+                                dataManager={dataManager}
+                                mode={mode}
+                                optionRules={settings?.optionRules}
+                                showOptions={settings?.showOptions}
+                                showStatusBar={settings?.showStatusBar}
+                                layout={settings?.layout}
+                                user={settings?.user}
+                            />
+                        </ReportProvider>
+                    )}
+                </FAsyncLoader>
+            </div>
+        </ServicesContext.Provider>
     );
 }

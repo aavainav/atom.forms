@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, Ref } from "react";
-import { useService, ServicesContext } from "@common/react";
+import { useService } from "@common/react";
 import { EventEmitter, IEvent } from "@common/event-emitter";
 import {
     emptyPreferences,
     useControllerManager,
     useControllers,
-    useFormController,
     IActor,
-    IControllerManager,
     IDictationController,
     IDragAndDropController,
     IExternalEditorController,
@@ -18,11 +16,9 @@ import {
     IRuleIssue,
     IUserPreferences,
     ConfirmPageDelete,
-    ReportRole,
-    ControllerManager,
-    ControllerManagerContext,
     FormLayout,
     FormMode,
+    FormModel,
     FToolbar,
     PageDefinition
 } from "@forms/core";
@@ -37,10 +33,9 @@ import { StatusBar } from "./status-bar";
 import { WorkflowActions } from "./workflow";
 import { IPanelController } from "../controllers";
 import { useAuditWriter, useSessionSnapshots } from "../hooks";
-import { IReportEditorSetup } from "../setup";
 import { IDictationService, IExternalEditorService, IFeatureService, IInitialForm, IReportBundle, IReportEditorDataManager, IReportEditorService, IReviewService, IValidationService, ReportEditorOptionRuleOverrides } from "../services";
 
-/** What a host can reach through a ref on `ReportEditor`/`ReportEditorWorkbench`; every member but `discardChanges` and `save` is a pure read. */
+/** What a host can reach through a ref on `ReportEditor`; every member but `discardChanges` and `save` is a pure read. */
 export interface IReportEditorComponent {
     /** Gets whether the form can currently be saved, which it can once it carries a mapper and the data manager can write. */
     canSave(): boolean;
@@ -61,9 +56,7 @@ export interface IReportEditorComponent {
     readonly onPreferencesChanged: IEvent<IUserPreferences>;
 }
 
-interface IReportEditorWorkbenchProps {
-    /** The controllers to use for the form; when omitted a set is created and owned here. Supply this when something rendered outside the form, such as a panel of draggable items, needs the same controllers. */
-    readonly controllers?: IControllerManager;
+interface IReportEditorContentsProps {
     /** Where the form's data goes when it is saved. Without one the save option is not offered. */
     readonly dataManager?: IReportEditorDataManager<any>;
     /** Describes a form resolved from the form catalog and ready to render. */
@@ -76,10 +69,6 @@ interface IReportEditorWorkbenchProps {
     readonly optionRules?: ReportEditorOptionRuleOverrides;
     /** Reaches the report shown: save, discard, whether it has changes. */
     readonly ref?: Ref<IReportEditorComponent>;
-    /** How the user stands to the report: what they are offered, and what their records say they acted as. */
-    readonly role: ReportRole;
-    /** The report editor as `setupReportEditor` set it up, whose services everything inside is given. */
-    readonly setup: IReportEditorSetup;
     /** Whether the options bar is rendered beneath the form. */
     readonly showOptions?: boolean;
     /** Whether the status bar runs along the bottom of the report editor; on unless turned off. */
@@ -89,7 +78,7 @@ interface IReportEditorWorkbenchProps {
 }
 
 /** Renders a loaded form with the controllers provided above it. */
-function ReportEditorContents({ dataManager, initialForm, layout, mode, optionRules, ref, role, showOptions, showStatusBar, user }: Omit<IReportEditorWorkbenchProps, "controllers" | "setup">): React.JSX.Element {
+export function ReportEditorContents({ dataManager, initialForm, layout, mode, optionRules, ref, showOptions, showStatusBar, user }: IReportEditorContentsProps): React.JSX.Element {
     const formControllers = useControllerManager();
 
     const dictationService = useService<IDictationService>(IDictationService);
@@ -101,15 +90,9 @@ function ReportEditorContents({ dataManager, initialForm, layout, mode, optionRu
     const reviewService = useService<IReviewService>(IReviewService);
     const validationService = useService<IValidationService>(IValidationService);
 
-    const initialState = useMemo(() => mode === "editable" ? initialForm.form : initialForm.form.setMode(mode), [initialForm, mode]);
-
-    // set before the form loads, since the audit records the form being opened as it is loaded -- by whom, and as what
-    formControllers.setUser(user);
-    formControllers.setRole(role);
-    // and how it arrived, which the audit says of it in place of a plain opening
-    formControllers.setArrival(reportEditorService.getArrival(initialForm));
-
-    const controller = useFormController(formControllers, initialState);
+    // the report as the provider put it in, in the mode it was opened in
+    const initialState = useMemo<FormModel<any>>(() => formControllers.getFormController().form, [formControllers]);
+    const controller = formControllers.getFormController();
 
     // read through the controllers once the form is loaded, so the help shows once the recognizer is handed over, which is after the first render
     const isDictationOffered = useControllers<boolean>(featureService.getOptionDependencies(),
@@ -119,7 +102,7 @@ function ReportEditorContents({ dataManager, initialForm, layout, mode, optionRu
     const isReviewOffered = useControllers<boolean>(featureService.getOptionDependencies(),
         current => featureService.isOptionShown("review", featureService.getOptionContext(current, dataManager), optionRules));
 
-    const preferencesChanged = useMemo(() => new EventEmitter<IUserPreferences>("report-editor-workbench:preferences-changed"), []);
+    const preferencesChanged = useMemo(() => new EventEmitter<IUserPreferences>("report-editor-contents:preferences-changed"), []);
 
     // the settings the form left out are recorded once for each report it is handed, as the migration is told
     const toldOfSettings = useRef<IInitialForm>(undefined);
@@ -359,20 +342,5 @@ function ReportEditorContents({ dataManager, initialForm, layout, mode, optionRu
                 />
             )}
         </div>
-    );
-}
-
-/** Renders a loaded form, owning the controllers that drive it unless the host shares its own, and provides them and the report editor's services to everything below. */
-export function ReportEditorWorkbench({ controllers, initialForm, setup, ...props }: IReportEditorWorkbenchProps): React.JSX.Element {
-    // a new set for each form, unless the host shares its own
-    const ownedControllers = useMemo(() => controllers ? undefined : new ControllerManager(), [controllers, initialForm]);
-
-    return (
-        // what's inside reaches the report editor's services: its options, panels and modals, and the host's own options
-        <ServicesContext.Provider value={setup.services}>
-            <ControllerManagerContext.Provider value={controllers ?? ownedControllers!}>
-                <ReportEditorContents initialForm={initialForm} {...props} />
-            </ControllerManagerContext.Provider>
-        </ServicesContext.Provider>
     );
 }

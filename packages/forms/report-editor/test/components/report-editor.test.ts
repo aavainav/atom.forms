@@ -1,23 +1,38 @@
-import { act, createElement, createRef, Ref } from "react";
+import { act, createElement, createRef, ReactNode, Ref } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement, settle } from "@common/testing";
+import { useService } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
+import { IActor, FormMode, ReportRole } from "@forms/core";
 import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportEditor } from "../../src/components/report-editor";
-import { IReportEditorComponent } from "../../src/components/report-editor-workbench";
+import { IReportEditorComponent } from "../../src/components/report-editor-contents";
 import { IInitialForm, IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
-import { IReportEditorSetup } from "../../src/setup";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
 import { fakeSetup } from "../fixtures/setup";
 
-/** What the test reads off the props the workbench is handed. */
-interface IWorkbenchProps {
+/** What the test reads off the props the report's contents are handed. */
+interface IContentsProps {
+    /** Where the host reaches the report. */
     readonly ref?: Ref<IReportEditorComponent>;
-    readonly setup: IReportEditorSetup;
+}
+
+/** What the test reads off the props the provider is handed. */
+interface IProviderProps {
+    /** What it draws once the report is in. */
+    readonly children?: ReactNode;
+    /** The report loaded. */
+    readonly initialForm: IInitialForm;
+    /** The mode it is opened in. */
+    readonly mode: FormMode;
+    /** How the user stands to it. */
+    readonly role: ReportRole;
+    /** Who is using it. */
+    readonly user?: IActor;
 }
 
 /** What a test mounts the report editor with. */
@@ -27,9 +42,14 @@ interface IMountOptions {
     readonly template?: string;
 }
 
-// what the workbench does once loaded is its own business, and is tested there; only what it's handed is read here
-const { reportEditorWorkbench } = vi.hoisted(() => ({ reportEditorWorkbench: vi.fn((_props: IWorkbenchProps) => null) }));
-vi.mock("../../src/components/report-editor-workbench", () => ({ ReportEditorWorkbench: reportEditorWorkbench }));
+// what the provider and the contents do once loaded is their own business, and is tested there; only what they're handed is read here
+const { reportEditorContents, reportProvider } = vi.hoisted(() => ({
+    reportEditorContents: vi.fn((_props: IContentsProps) => null),
+    // draws what it holds, as the real one does once the report is in
+    reportProvider: vi.fn(({ children }: IProviderProps) => children)
+}));
+vi.mock("../../src/components/report-editor-contents", () => ({ ReportEditorContents: reportEditorContents }));
+vi.mock("../../src/components/report-provider", () => ({ ReportProvider: reportProvider }));
 
 const identity = { name: "Fake Form", version: "1.0" };
 const dataManager: IReportEditorDataManager = { read: async () => undefined };
@@ -61,18 +81,33 @@ describe("ReportEditor", () => {
         expect(loadForm).toHaveBeenCalledWith(identity, dataManager, "new", "speeding");
     });
 
+    it("puts the report it loaded in the provider, for the user in their role, editable unless the host says", async () => {
+        const loaded: IInitialForm = { catalogItem: fakeCatalogItem(), form: fakeForm(), reason: "open", skippedSettings: [], Component: () => null };
+
+        await mount({ load: async () => loaded });
+
+        expect(reportProvider.mock.lastCall![0]).toMatchObject({ initialForm: loaded, mode: "editable", role: "author" });
+    });
+
     it("hands its ref to the report it shows, where the host reaches save and the rest", async () => {
         const ref = createRef<IReportEditorComponent>();
 
         await mount({ ref });
 
-        expect(reportEditorWorkbench.mock.lastCall![0].ref).toBe(ref);
+        expect(reportEditorContents.mock.lastCall![0].ref).toBe(ref);
     });
 
-    it("hands its setup to the workbench, which gives its services to everything inside", async () => {
+    /** `useService` throws outside a provider, so the contents reach the services only if the report editor gave them. */
+    it("gives what is inside its setup's services: its options, panels and modals, and a host's own options", async () => {
+        let reached: IReportEditorService | undefined;
+        reportEditorContents.mockImplementationOnce(() => {
+            reached = useService<IReportEditorService>(IReportEditorService);
+            return null;
+        });
+
         const { setup } = await mount();
 
-        expect(reportEditorWorkbench.mock.lastCall![0].setup).toBe(setup);
+        expect(reached).toBe(setup.get<IReportEditorService>(IReportEditorService));
     });
 
     describe("a report that can't be opened", () => {

@@ -1,26 +1,22 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { IEventListener } from "@common/event-emitter";
-import { IDragAndDropController, ControllerManager, FAsyncLoader, FDraggableItem } from "@forms/core";
-import { IAuditController, IAuditService } from "@forms/feature-audit";
+import { IAuditService } from "@forms/feature-audit";
 import {
-    IInitialForm,
     IModalService,
     INotificationService,
     IPresetSelectorService,
     IReportEditorComponent,
-    IReportEditorService,
     IReviewService,
     IThemeService,
     IValidationService,
     IActor,
-    ReportEditorWorkbench
+    ReportEditor
 } from "@forms/report-editor";
 
 import { setup } from "../../report-editor-setup";
 import EventLog, { EventSource, ILoggedEvent } from "./event-log";
 import { logDataManager } from "./log-data-manager";
-import { dropzoneDemoItems } from "../dropzone/dropzone-demo-data";
 import { createExampleDataManager } from "../../example-data";
 
 const identity = { name: "S438 Citation", version: "1.0" };
@@ -31,19 +27,16 @@ const maxEntries = 500;
 
 /** What to do on the form, and the events each brings. */
 const suggestions: ReadonlyArray<string> = [
-    "Type in a field: the controller's activity and the audit's records",
-    "Drag a person below onto the violator: drag start and end, then a drop",
-    "Add a violation, or apply a preset: their activity and audit records",
+    "Type in a field: the audit's records",
+    "Add a violation, or apply a preset: their audit records",
     "Save: the data manager's write calls",
     "Start a new report from a template: read, templates, and a modal",
     "Validate: the issues shown, and a notification",
-    "Toggle night mode, open the review or presets panel, add a comment",
-    "Switch to another browser tab and back: the controllers' closed and opened"
+    "Toggle night mode, open the review or presets panel, add a comment"
 ];
 
-/** Demonstrates every hook and event the report editor offers a host, logging each; the page owns the controllers to hear theirs. */
+/** Demonstrates the hooks and events the report editor offers a host, logging each. The controllers' own events wait for host features, which can reach them. */
 export default function EventsDemoPage(): React.JSX.Element {
-    const reportEditorService = setup.get<IReportEditorService>(IReportEditorService);
     const auditService = setup.get<IAuditService>(IAuditService);
     const modalService = setup.get<IModalService>(IModalService);
     const notificationService = setup.get<INotificationService>(INotificationService);
@@ -72,31 +65,11 @@ export default function EventsDemoPage(): React.JSX.Element {
         queueMicrotask(() => setEntries(current => [entry, ...current].slice(0, maxEntries)));
     }, []);
 
-    // the page owns the controllers, so it can hear them and hand the same set to the form and the draggable items
-    const controllers = useMemo(() => new ControllerManager(), []);
-
     const dataManager = useMemo(() => {
         // keeping the history brings the audit and comment writes, and the review panel with them
         const manager = createExampleDataManager(identity, searchParams, setSearchParams, true);
         return manager && logDataManager(manager, (name, payload) => log("Data manager", name, payload));
     }, [log, searchParams]);
-
-    // the controllers: whole-form events, what each change was, and the controllers that make them up
-    useEffect(() => {
-        const dragAndDrop = controllers.getController<IDragAndDropController>(IDragAndDropController);
-        // opened and closed are the page being put away and brought back, as switching tabs or the back-forward cache do
-        const listeners: Array<IEventListener> = [
-            controllers.onOpened(() => log("Controller", "onOpened")),
-            controllers.onClosed(() => log("Controller", "onClosed")),
-            controllers.onActivity(args => log("Controller", "onActivity", "form" in args ? { activity: args.activity, form: args.form.id ?? "unsaved" } : args)),
-            controllers.onControllerChanged(({ key }) => log("Controller", "onControllerChanged", { key }, true)),
-            controllers.onPreferencesChanged(preferences => log("Controller", "onPreferencesChanged", preferences)),
-            dragAndDrop.onDragStart(item => log("Controller", "drag and drop: onDragStart", item, true)),
-            dragAndDrop.onDragEnd(() => log("Controller", "drag and drop: onDragEnd", undefined, true))
-        ];
-
-        return () => listeners.forEach(listener => listener.remove());
-    }, [controllers, log]);
 
     // the services every report editor in the app shares
     useEffect(() => {
@@ -114,54 +87,36 @@ export default function EventsDemoPage(): React.JSX.Element {
         return () => listeners.forEach(listener => listener.remove());
     }, [auditService, log, modalService, notificationService, presetSelectorService, reviewService, themeService, validationService]);
 
-    // the component handle, once the form has loaded; the audit controller can be reached only then too
+    // the component handle, once the form has loaded
     useEffect(() => {
         if (!component) {
             return;
         }
 
         const listeners: Array<IEventListener> = [
-            component.onPreferencesChanged(preferences => log("Component", "onPreferencesChanged", preferences)),
-            controllers.getController<IAuditController>(IAuditController).onRecord(record => log("Controller", "audit: onRecord", record))
+            component.onPreferencesChanged(preferences => log("Component", "onPreferencesChanged", preferences))
         ];
 
         return () => listeners.forEach(listener => listener.remove());
-    }, [component, controllers, log]);
-
-    const people = dropzoneDemoItems.filter(item => item.type === "person");
+    }, [component, log]);
 
     return (
         <div className="d-flex align-items-start" style={{ gap: "1rem" }}>
             <div className="flex-grow-1" style={{ minWidth: 0 }}>
-                <FAsyncLoader<IInitialForm> op={() => reportEditorService.loadForm(identity, dataManager)}>
-                    {(initialForm) => (
-                        <ReportEditorWorkbench
-                            setup={setup}
-                            ref={setComponent}
-                            controllers={controllers}
-                            initialForm={initialForm}
-                            dataManager={dataManager}
-                            mode="editable"
-                            optionRules={{ "report-data": { enabled: true } }}
-                            role="author"
-                            showOptions
-                            user={officer}
-                        />
-                    )}
-                </FAsyncLoader>
+                <ReportEditor
+                    ref={setComponent}
+                    setup={setup}
+                    identity={identity}
+                    dataManager={dataManager}
+                    role="author"
+                    settings={{ optionRules: { "report-data": { enabled: true } }, showOptions: true, user: officer }}
+                />
             </div>
             <div className="position-sticky" style={{ top: "1rem", width: 420, flexShrink: 0 }}>
                 <h6>Try this</h6>
                 <ul className="small text-muted ps-3">
                     {suggestions.map(suggestion => <li key={suggestion}>{suggestion}</li>)}
                 </ul>
-                <div className="d-flex mb-3" style={{ gap: ".5rem" }}>
-                    {people.map(item => (
-                        <FDraggableItem key={item.id} controller={controllers.getController<IDragAndDropController>(IDragAndDropController)} itemData={item}>
-                            <div className="card p-2 small" style={{ cursor: "grab" }}>Drag {"firstName" in item.data ? item.data.firstName : item.id}</div>
-                        </FDraggableItem>
-                    ))}
-                </div>
                 <EventLog entries={entries} isPaused={isPaused} onClear={() => setEntries([])} onTogglePause={() => setIsPaused(current => !current)} />
             </div>
         </div>

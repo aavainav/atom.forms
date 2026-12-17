@@ -1,9 +1,9 @@
 import { act, createElement, createRef, StrictMode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createServices, fake, fakeConfigurator, mount as mountElement, settle, unmountAll } from "@common/testing";
-import { useService } from "@common/react";
+import { ServicesContext } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
-import { IActor, IDictationController, IDragAndDropController, IExternalEditorController, ILayoutController, IMigrationResult, ISkippedFormSetting, ISpeechRecognizer, IUserPreferences, ControllerManager, FormLayout, FormController, FormMode, FormModel, FormStatus, FormType, PageDefinition, PageModel, ReportRole } from "@forms/core";
+import { useControllerManager, IActor, IControllerManager, IDictationController, IDragAndDropController, IExternalEditorController, ILayoutController, IMigrationResult, ISkippedFormSetting, ISpeechRecognizer, IUserPreferences, FormLayout, FormController, FormMode, FormModel, FormStatus, FormType, PageDefinition, PageModel, ReportRole } from "@forms/core";
 import { IAuditController, IAuditDescriptionService, IAuditService, AuditDescriptionService, AuditRecord, AuditService } from "@forms/feature-audit";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
 import { IViolationSelectorService, ViolationSelectorService, ViolationService } from "@forms/feature-violations";
@@ -11,7 +11,8 @@ import { ValueListService } from "@forms/value-lists";
 import { IModalService, INotificationService, ModalService, NotificationService } from "@forms/workbench";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
-import { IReportEditorComponent, ReportEditorWorkbench } from "../../src/components/report-editor-workbench";
+import { IReportEditorComponent, ReportEditorContents } from "../../src/components/report-editor-contents";
+import { ReportProvider } from "../../src/components/report-provider";
 import { IPanelController } from "../../src/controllers/panel-controller";
 import { ReportEditorModule } from "../../src/module";
 import { AssistantService, IAssistantService } from "../../src/services/assistant";
@@ -28,7 +29,6 @@ import { dataManagerWith } from "../fixtures/data-manager";
 import { PlateNumberMigration } from "../fixtures/edition-forms";
 import { fakeForm } from "../fixtures/fake-form";
 import { fakeRecognizer } from "../fixtures/fake-recognizer";
-import { fakeSetup } from "../fixtures/setup";
 
 const rivera: IActor = { agency: "Riverside Police Department", badgeId: "4471", id: "4471", name: "Sgt. Rivera", rank: "Sergeant" };
 const loadedRecord: AuditRecord = { at: 1, form: { id: "form-0", name: "Fake Form", revision: 0, version: "1.0" }, id: "loaded-1", isDiagnostic: false, kind: "saved", role: "author" };
@@ -89,7 +89,6 @@ interface IMountOptions {
 /** Mounts the real form component over a fake form, against real services. */
 function mount(options: IMountOptions = {}) {
     const { mode = "editable" } = options;
-    const controllers = new ControllerManager();
     const featureService = new FeatureService();
     const reportEditorService = new ReportEditorService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
 
@@ -125,7 +124,6 @@ function mount(options: IMountOptions = {}) {
         registration.registerInstance(IViolationSelectorService, new ViolationSelectorService());
         registration.registerInstance(IWorkflowService, new WorkflowService());
     });
-    const setup = fakeSetup(services);
 
     if (options.hasBuiltInOptions) {
         // the options register before configure awaits the host, so they are in place without waiting on it
@@ -133,6 +131,8 @@ function mount(options: IMountOptions = {}) {
     }
 
     const ref = createRef<IReportEditorComponent>();
+    // the controllers the form was last drawn with, read as a real form reads them
+    let drawnWith: IControllerManager | undefined;
 
     const initialForm = (audit = options.audit, comments = options.comments): IInitialForm => ({
         audit,
@@ -142,24 +142,26 @@ function mount(options: IMountOptions = {}) {
         migration: options.migration,
         reason: "open",
         skippedSettings: options.skippedSettings ?? [],
-        Component: () => createElement("div", { id: "fake-form" })
+        Component: () => {
+            drawnWith = useControllerManager();
+            return createElement("div", { id: "fake-form" });
+        }
     });
 
     const reportEditor = (form: IInitialForm) => {
-        // nothing above it provides the services: the workbench gives its own, from the setup
-        const tree = createElement(ReportEditorWorkbench, {
-            ref,
-            controllers,
-            dataManager: options.dataManager && dataManagerWith(options.dataManager),
-            initialForm: form,
-            layout: options.layout,
-            mode,
-            role: options.role ?? "author",
-            setup,
-            showOptions: options.showOptions,
-            showStatusBar: options.showStatusBar,
-            user: options.user
-        });
+        // as the report editor nests them: its services, the provider that puts the report in its controllers, then the contents
+        const tree = createElement(ServicesContext.Provider, { value: services },
+            createElement(ReportProvider, { initialForm: form, mode, role: options.role ?? "author", user: options.user },
+                createElement(ReportEditorContents, {
+                    ref,
+                    dataManager: options.dataManager && dataManagerWith(options.dataManager),
+                    initialForm: form,
+                    layout: options.layout,
+                    mode,
+                    showOptions: options.showOptions,
+                    showStatusBar: options.showStatusBar,
+                    user: options.user
+                })));
 
         // React only sets effects up twice for a StrictMode that is the outermost element
         return options.isStrict ? createElement(StrictMode, undefined, tree) : tree;
@@ -169,7 +171,18 @@ function mount(options: IMountOptions = {}) {
     const { container } = mounted;
     const render = (form: IInitialForm): void => mounted.render(reportEditor(form));
 
-    return { audit: controllers.getController<IAuditController>(IAuditController), container, controllers, notificationService, ref, render, review: controllers.getController<IReviewController>(IReviewController), reviewService, initialForm };
+    // read as they are asked for, since a different report handed in gets controllers of its own
+    return {
+        get audit(): IAuditController { return drawnWith!.getController<IAuditController>(IAuditController); },
+        container,
+        get controllers(): IControllerManager { return drawnWith!; },
+        initialForm,
+        notificationService,
+        ref,
+        render,
+        get review(): IReviewController { return drawnWith!.getController<IReviewController>(IReviewController); },
+        reviewService
+    };
 }
 
 afterEach(() => {
@@ -185,7 +198,7 @@ function ask(question: () => Promise<boolean>): Promise<boolean> {
     return answer!;
 }
 
-describe("ReportEditorWorkbench", () => {
+describe("ReportEditorContents", () => {
     it("renders the form it was given", () => {
         expect(mount().container.querySelector("#fake-form")).not.toBeNull();
     });
@@ -322,12 +335,12 @@ describe("ReportEditorWorkbench", () => {
         });
 
         it("loads what a different form brings when it is handed one", () => {
-            const { audit, initialForm, render, review } = mount({ audit: [loadedRecord], comments: [heldComment], isSaved: true });
+            const mounted = mount({ isSaved: true });
 
-            render(initialForm([], []));
+            mounted.render(mounted.initialForm([loadedRecord], [heldComment]));
 
-            expect(audit.history.map(record => record.kind)).toEqual(["form-loaded"]);
-            expect(review.comments).toEqual([]);
+            expect(mounted.audit.history.map(record => record.kind)).toEqual(["saved", "form-loaded"]);
+            expect(mounted.review.comments).toEqual([heldComment]);
         });
 
         it("does not update what is already mounted while it renders, when it is handed a different form", () => {
@@ -476,18 +489,6 @@ describe("ReportEditorWorkbench", () => {
 
         it("is not rendered unless it is asked for", () => {
             expect(mount({ option: probe([]), user: rivera }).container.querySelector("#probe")).toBeNull();
-        });
-
-        /** `useService` throws outside a provider, so the option draws only if the workbench gave one. */
-        it("gives a host's option the report editor's services, with no provider above it", () => {
-            const option: IReportEditorOption = {
-                Component: () => { useService<INotificationService>(INotificationService); return createElement("span", { id: "host-option" }); },
-                group: "report",
-                id: "host-option",
-                title: "Host option"
-            };
-
-            expect(mount({ option, showOptions: true }).container.querySelector("#host-option")).not.toBeNull();
         });
     });
 
@@ -875,38 +876,38 @@ describe("ReportEditorWorkbench", () => {
         const startedForm = (): FormModel<any> => Object.assign(reportEditorForm(), { id: "form-2" });
 
         it("stays when the report editor renders again with the form it began with, as it does whenever its host does", () => {
-            const { controllers, initialForm, render } = mount();
-            const original = initialForm();
+            const mounted = mount();
+            const original = mounted.initialForm();
             const started = startedForm();
-            render(original);
+            mounted.render(original);
 
-            act(() => controllers.getFormController().setForm(started));
-            render(original);
+            act(() => mounted.controllers.getFormController().setForm(started));
+            mounted.render(original);
 
-            expect(controllers.getFormController().form).toBe(started);
+            expect(mounted.controllers.getFormController().form).toBe(started);
         });
 
         it("stays when the report editor renders again with a different data manager, as a host that re-reads its url does", () => {
-            const { controllers, initialForm, render } = mount({ dataManager: { read: async () => undefined } });
-            const original = initialForm();
+            const mounted = mount({ dataManager: { read: async () => undefined } });
+            const original = mounted.initialForm();
             const started = startedForm();
-            render(original);
+            mounted.render(original);
 
-            act(() => controllers.getFormController().setForm(started));
-            render(original);
+            act(() => mounted.controllers.getFormController().setForm(started));
+            mounted.render(original);
 
-            expect(controllers.getFormController().form.id).toBe("form-2");
+            expect(mounted.controllers.getFormController().form.id).toBe("form-2");
         });
 
         it("is replaced when the report editor is handed a different form of its own, since that is a form the host asked for", () => {
-            const { controllers, initialForm, render } = mount();
-            render(initialForm());
-            act(() => controllers.getFormController().setForm(startedForm()));
-            const handed = { ...initialForm(), form: Object.assign(reportEditorForm(), { id: "form-3" }) };
+            const mounted = mount();
+            mounted.render(mounted.initialForm());
+            act(() => mounted.controllers.getFormController().setForm(startedForm()));
+            const handed = { ...mounted.initialForm(), form: Object.assign(reportEditorForm(), { id: "form-3" }) };
 
-            render(handed);
+            mounted.render(handed);
 
-            expect(controllers.getFormController().form).toBe(handed.form);
+            expect(mounted.controllers.getFormController().form).toBe(handed.form);
         });
     });
 
