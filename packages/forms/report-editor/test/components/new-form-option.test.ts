@@ -6,8 +6,8 @@ import { FormCatalogService } from "@forms/catalog";
 import { IFormMapper, IFormVariant, ControllerManager, ControllerManagerContext, FormModel } from "@forms/core";
 import { AuditRecord } from "@forms/feature-audit";
 import { IReviewComment } from "@forms/feature-review";
+import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
-import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
 import { NewFormOption } from "../../src/components/options/new-form-option";

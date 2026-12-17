@@ -5,8 +5,8 @@ import { ServicesContext } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
 import { IModalOptions, IWorkflowStamp, ControllerManager, ControllerManagerContext } from "@forms/core";
 import { IAuditController } from "@forms/feature-audit";
+import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
-import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportDataOption } from "../../src/components/options/report-data-option";

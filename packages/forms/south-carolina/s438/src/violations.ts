@@ -1,4 +1,4 @@
-import { IViolationListDefinition, toViolations } from "@forms/violations";
+import { IViolationListDefinition, toViolations } from "@forms/feature-violations";
 
 /** The ids of the violation lists this form owns, prefixed with the form so nothing else can claim them. */
 export const S438ViolationListId = {

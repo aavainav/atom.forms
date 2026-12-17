@@ -4,8 +4,8 @@ import { FormCatalogModule } from "@forms/catalog";
 import { AuditModule, IAuditDescriptionService } from "@forms/feature-audit";
 import { PrintingModule } from "@forms/feature-printing";
 import { IReviewController } from "@forms/feature-review";
+import { ViolationsModule } from "@forms/feature-violations";
 import { ValueListsModule } from "@forms/value-lists";
-import { ViolationsModule } from "@forms/violations";
 import { WorkflowModule } from "@forms/workflow";
 import { IModule, IModuleConfigurator, IServiceRegistration } from "@shrub/core";
 
@@ -85,7 +85,7 @@ export class ReportEditorModule implements IModule {
             id: "violations",
             title: "Violations",
             group: "entry",
-            Component: lazy(() => import("@forms/violations").then(module => ({ default: module.ViolationsOption }))),
+            Component: lazy(() => import("@forms/feature-violations").then(module => ({ default: module.ViolationsOption }))),
             rules: { formTypes: ["citation"], statuses: ["draft"] },
             canShow: ({ form }) => !!form.violationListId
         });

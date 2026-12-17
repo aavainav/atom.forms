@@ -31,8 +31,8 @@ import {
 } from "@forms/core";
 import { IAuditController, IPresetActivity, ISessionActivity, AuditRecord } from "@forms/feature-audit";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
+import { IViolationService } from "@forms/feature-violations";
 import { IValueListService } from "@forms/value-lists";
-import { IViolationService } from "@forms/violations";
 import { IWorkflowService } from "@forms/workflow";
 import { createService, Singleton } from "@shrub/core";
 

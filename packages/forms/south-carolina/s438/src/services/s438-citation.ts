@@ -1,6 +1,6 @@
 import { isOptionValue, Dropzone, FieldModel, FormModel, FormModelConstructor, IControllerManager, IOptionValue, PageCollection, PageDefinition, PageModel, PersonDropzoneFields, SectionModel, TValueType, VehicleDropzoneFields } from "@forms/core";
+import { IViolation } from "@forms/feature-violations";
 import { IValueListService, ValueListId } from "@forms/value-lists";
-import { IViolation } from "@forms/violations";
 import { createService, Singleton } from "@shrub/core";
 
 import { FrontPageModel } from "../models/front-page/front-page";

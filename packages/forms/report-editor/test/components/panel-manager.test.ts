@@ -6,7 +6,7 @@ import { FormCatalogService } from "@forms/catalog";
 import { ControllerManager, ControllerManagerContext, FormMode, FormModel, FormType, PageModel, ReportRole } from "@forms/core";
 import { AuditDescriptionService, IAuditDescriptionService } from "@forms/feature-audit";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
-import { IViolationSelectorService, IViolationService, ViolationSelectorService, ViolationService } from "@forms/violations";
+import { IViolationSelectorService, IViolationService, ViolationSelectorService, ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
 import { WorkflowService } from "@forms/workflow";
 

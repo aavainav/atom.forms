@@ -28,7 +28,7 @@ import { join, resolve } from "node:path";
 const defaults = {
     data: "./data",
     out: "./src/generated",
-    "row-import": "@forms/violations"
+    "row-import": "@forms/feature-violations"
 };
 
 /** The row fields in the order `ViolationRow` declares them, with the type each has to be. */

@@ -5,8 +5,8 @@ import { ServicesContext } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
 import { withChanges, IActor, ILayoutController, ControllerManager, ControllerManagerContext, FormModel, ReportRole, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
+import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
-import { ViolationService } from "@forms/violations";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
 import { WorkflowActions } from "../../src/components/workflow/workflow-actions";

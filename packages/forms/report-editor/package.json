@@ -25,8 +25,8 @@
         "@forms/feature-audit": "1.0.0",
         "@forms/feature-printing": "1.0.0",
         "@forms/feature-review": "1.0.0",
+        "@forms/feature-violations": "1.0.0",
         "@forms/value-lists": "1.0.0",
-        "@forms/violations": "1.0.0",
         "@forms/workflow": "1.0.0",
         "@shrub/core": "0.5.91"
     },

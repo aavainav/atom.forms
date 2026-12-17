@@ -4,7 +4,7 @@ import { IResolvedFormCatalogItem } from "@forms/catalog";
 import { useControllerManager, useControllerState, FLoadingIndicator, FOffCanvas, IRuleIssue } from "@forms/core";
 import { AuditContents } from "@forms/feature-audit";
 import { ReviewContents } from "@forms/feature-review";
-import { IViolationSelectorService } from "@forms/violations";
+import { IViolationSelectorService } from "@forms/feature-violations";
 
 import { ValidationContents } from "../validation";
 import { DictationContents } from "../dictation";
@@ -15,7 +15,7 @@ import { IPanelController, SidePanel } from "../../controllers";
 import { IFeatureService, IModalService, IPresetSelectorService, IReportEditorDataManager, IReviewService, IValidationService, ReportEditorOptionRuleOverrides } from "../../services";
 
 /** The violations selector, loaded the first time its panel opens. */
-const ViolationsContents = lazy(() => import("@forms/violations").then(module => ({ default: module.ViolationsContents })));
+const ViolationsContents = lazy(() => import("@forms/feature-violations").then(module => ({ default: module.ViolationsContents })));
 
 /** The presets panel's contents, loaded only once its panel is first opened. */
 const PresetsContents = lazy(() => import("./presets-contents").then(module => ({ default: module.PresetsContents })));

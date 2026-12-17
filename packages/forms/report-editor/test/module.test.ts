@@ -4,8 +4,8 @@ import { FormCatalogService } from "@forms/catalog";
 import { IDictationController, IPrefillCandidate, ISpeechRecognizer, ControllerManager, FormMapper, FormMode, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
 import { AuditDescriptionService, IAuditDescriptionService, IAuditRecordBase } from "@forms/feature-audit";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
+import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
-import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportEditorModule } from "../src/module";

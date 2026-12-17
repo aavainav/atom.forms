@@ -2,8 +2,8 @@ import { act, createElement, createRef, Ref } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement, settle } from "@common/testing";
 import { FormCatalogService } from "@forms/catalog";
+import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
-import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportEditor } from "../../src/components/report-editor";

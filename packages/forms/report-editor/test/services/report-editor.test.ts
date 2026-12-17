@@ -4,8 +4,8 @@ import { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
 import { withChanges, IActor, IForm, IFormMapper, IFormSettingsOverrides, ILayoutController, INavigationController, IOptionValue, IReportData, IReportPrefill, IReportPrefillViolation, IReportReference, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
 import { IAuditController, AuditRecord } from "@forms/feature-audit";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
+import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
-import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
 import { IChildForm, IInitialForm, IReportEditorDataManager, ISessionSnapshot, ISessionSnapshotStore, IWriteResult, ReportEditorService, ReportNotKeptError, WriteError } from "../../src/services/report-editor";

@@ -6,8 +6,8 @@ import { ServicesContext } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
 import { IModalOptions, INavigationController, ControllerManager } from "@forms/core";
 import { IAuditController } from "@forms/feature-audit";
+import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
-import { ViolationService } from "@forms/violations";
 import { WorkflowService } from "@forms/workflow";
 
 import { snapshotQuietPeriod, snapshotSealDelay, useSessionSnapshots } from "../../src/hooks/use-session-snapshots";

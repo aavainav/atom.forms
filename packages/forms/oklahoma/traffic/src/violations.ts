@@ -1,4 +1,4 @@
-import { IViolationListDefinition } from "@forms/violations";
+import { IViolationListDefinition } from "@forms/feature-violations";
 
 /** The ids of the violation lists this form owns, prefixed with the form so nothing else can claim them. */
 export const OKTrafficViolationListId = {

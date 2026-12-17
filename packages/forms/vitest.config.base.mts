@@ -17,6 +17,7 @@ const packageSources: Readonly<Record<string, string>> = {
     "@forms/feature-audit": "features/audit/src/index.ts",
     "@forms/feature-printing": "features/printing/src/index.ts",
     "@forms/feature-review": "features/review/src/index.ts",
+    "@forms/feature-violations": "features/violations/src/index.ts",
     "@forms/ga-utc": "georgia/utc/src/index.ts",
     "@forms/ok-parking": "oklahoma/parking/src/index.ts",
     "@forms/ok-traffic": "oklahoma/traffic/src/index.ts",
@@ -25,7 +26,6 @@ const packageSources: Readonly<Record<string, string>> = {
     "@forms/s438": "south-carolina/s438/src/index.ts",
     "@forms/tr310": "south-carolina/tr310/src/index.ts",
     "@forms/value-lists": "value-lists/src/index.ts",
-    "@forms/violations": "violations/src/index.ts",
     "@forms/workflow": "workflow/src/index.ts"
 };
 

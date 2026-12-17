@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { ControllerManager, PersonDropzoneFields, VehicleDropzoneFields, ViolationDropzoneFields } from "@forms/core";
-import { IViolation } from "@forms/violations";
+import { IViolation } from "@forms/feature-violations";
 
 import { CitationChargeDropzone } from "../../src/models/citation-page/dropzones/citation-charge-dropzone";
 import { CitationVehicleDropzone } from "../../src/models/citation-page/dropzones/citation-vehicle-dropzone";

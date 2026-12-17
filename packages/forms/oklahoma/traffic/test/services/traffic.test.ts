@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { ControllerManager, FormModel, PageCollection } from "@forms/core";
-import { IViolation } from "@forms/violations";
+import { IViolation } from "@forms/feature-violations";
 
 import { ComplaintPageModel } from "../../src/models/complaint-page/complaint-page";
 import { ComplaintPageVehicleDropzone } from "../../src/models/complaint-page/dropzones/complaint-page-vehicle-dropzone";

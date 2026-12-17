@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { IOptionValue, IReportPrefill, IReportPrefillViolation, IReportReference, FindOption, FindViolation } from "@forms/core";
-import { ViolationService } from "@forms/violations";
+import { ViolationService } from "@forms/feature-violations";
 
 import { FrontPageModel } from "../../src/models/front-page/front-page";
 import { S438FormModel } from "../../src/models/s438-form";

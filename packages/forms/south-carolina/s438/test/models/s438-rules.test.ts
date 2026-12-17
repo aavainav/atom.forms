@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ControllerManager, IOptionValue } from "@forms/core";
-import { toViolations } from "@forms/violations";
+import { toViolations } from "@forms/feature-violations";
 
 import { violations } from "../../src/generated/violations";
 import { IS438Data } from "../../src/mapping/s438-data";

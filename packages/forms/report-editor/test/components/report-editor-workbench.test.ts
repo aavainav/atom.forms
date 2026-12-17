@@ -6,7 +6,7 @@ import { FormCatalogService } from "@forms/catalog";
 import { IActor, IDictationController, IDragAndDropController, IExternalEditorController, ILayoutController, IMigrationResult, ISkippedFormSetting, ISpeechRecognizer, IUserPreferences, ControllerManager, FormLayout, FormController, FormMode, FormModel, FormStatus, FormType, PageDefinition, PageModel, ReportRole } from "@forms/core";
 import { IAuditController, IAuditDescriptionService, IAuditService, AuditDescriptionService, AuditRecord, AuditService } from "@forms/feature-audit";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
-import { IViolationSelectorService, ViolationSelectorService, ViolationService } from "@forms/violations";
+import { IViolationSelectorService, ViolationSelectorService, ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
@@ -243,7 +243,7 @@ describe("ReportEditorWorkbench", () => {
             // closed again before its contents arrive, since they need a violation binding this fake form has not got
             act(() => controllers.getController<IPanelController>(IPanelController).close());
             // they load lazily, and that finishes here, inside act, though the panel has closed
-            await act(async () => { await import("@forms/violations"); });
+            await act(async () => { await import("@forms/feature-violations"); });
         });
 
         it("closes that Add once the citation is no longer a draft, as the panel only opens on one", () => {

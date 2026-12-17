@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { ControllerManager, FormModel, PageCollection, TValueType } from "@forms/core";
-import { IViolation } from "@forms/violations";
+import { IViolation } from "@forms/feature-violations";
 
 import { createForm, createTrialForm } from "../fixtures/form";
 

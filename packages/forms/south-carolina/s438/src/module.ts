@@ -1,6 +1,6 @@
 import { FormCatalogModule, IFormCatalogConfiguration } from "@forms/catalog";
+import { IViolationsConfiguration, ViolationsModule } from "@forms/feature-violations";
 import { IValueListsConfiguration, ValueListsModule } from "@forms/value-lists";
-import { IViolationsConfiguration, ViolationsModule } from "@forms/violations";
 import { createConfig, IModule, IModuleConfigurator, IModuleInitializer, IServiceRegistration } from "@shrub/core";
 
 import { IS438CitationOptions } from "./options";
