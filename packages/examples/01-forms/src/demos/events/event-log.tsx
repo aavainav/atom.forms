@@ -4,7 +4,7 @@ import { FBadge, FBadgeVariant, FButton, FCode, FListGroup, FListGroupItem } fro
 /** Where an event comes from: what the host hooks into to hear it. */
 export type EventSource = "Data manager" | "Component" | "Controller" | "Service";
 
-/** One thing the report viewer told the host, as the log shows it. */
+/** One thing the report editor told the host, as the log shows it. */
 export interface ILoggedEvent {
     readonly at: Date;
     readonly id: number;
@@ -33,7 +33,7 @@ const variants: Record<EventSource, FBadgeVariant> = {
     "Service": "warning"
 };
 
-/** Lists what the report viewer raised, newest first, narrowed to the sources chosen. */
+/** Lists what the report editor raised, newest first, narrowed to the sources chosen. */
 export default function EventLog({ entries, isPaused, onClear, onTogglePause }: IEventLogProps): React.JSX.Element {
     const [shown, setShown] = useState<ReadonlySet<EventSource>>(new Set(sources));
     const [showNoisy, setShowNoisy] = useState(false);

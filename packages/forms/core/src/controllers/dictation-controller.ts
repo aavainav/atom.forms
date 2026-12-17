@@ -72,7 +72,7 @@ export interface IDictationController extends IController {
     getDictationNames(): Array<IDictationName>;
     /** Starts listening. */
     listen(): void;
-    /** Sets how its help is opened, for "dictation help"; the report viewer sets it where dictation is offered. */
+    /** Sets how its help is opened, for "dictation help"; the report editor sets it where dictation is offered. */
     setHelpOpener(open: OpenDictationHelp | undefined): void;
     /** Sets what hears the officer; when unset, the report cannot be dictated into, and any listening stops. */
     setRecognizer(recognizer: ISpeechRecognizer | undefined): void;
@@ -201,7 +201,7 @@ export class DictationController extends Controller<IDictationControllerState> i
         const box = target instanceof Element ? target.closest(`[${dictationTargetAttribute}]`) : null;
         const fieldId = box?.getAttribute(dictationTargetAttribute) ?? undefined;
 
-        // a box of this report's, not another viewer's on the same page
+        // a box of this report's, not another report editor's on the same page
         if (fieldId && this.manager.getFormController().locator.placements.has(fieldId)) {
             this.setState({ message: undefined, targetFieldId: fieldId });
         }

@@ -29,13 +29,13 @@ const prefill: IReportPrefill = {
     vehicle: { make: { value: "11", description: "Toyota" }, model: { value: "3", description: "Camry" }, plate: "ABC123", plateState: { value: "SC", description: "South Carolina" }, vin: "4T1BF1FK5CU000001", year: 2019 }
 };
 
-/** Looks a coded answer up as the report viewer does: by its name, then by its code. */
+/** Looks a coded answer up as the report editor does: by its name, then by its code. */
 const valueLists = createValueLists();
 const findOption: FindOption = async (listId, option, parentValue) =>
     (option.description ? await valueLists.findByDescription(listId, option.description, parentValue) : undefined)
     ?? (option.value ? await valueLists.findByValueOrDescription(listId, option.value, parentValue) : undefined);
 
-/** Looks a charge up as the report viewer does: in the citation's own violation list, answering with the list's entry. */
+/** Looks a charge up as the report editor does: in the citation's own violation list, answering with the list's entry. */
 const violations = new ViolationService();
 demoCitationViolationLists.forEach(definition => violations.registerList(definition));
 const findViolation: FindViolation = async (listId, violation) => {

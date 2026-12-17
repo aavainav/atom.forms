@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { IncomingMessage, ServerResponse } from "node:http";
 import { Plugin } from "vite";
-import { ICrossCheckFinding, IReportTranscript } from "@forms/report-viewer";
+import { ICrossCheckFinding, IReportTranscript } from "@forms/report-editor";
 
 /** What the model is asked to answer with. */
 interface ICrossCheckAnswer {

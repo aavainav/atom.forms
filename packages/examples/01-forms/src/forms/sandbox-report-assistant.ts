@@ -1,5 +1,5 @@
 import { EventEmitter, IEvent } from "@common/event-emitter";
-import { ICrossCheckFinding, IReportAssistant, IReportTranscript } from "@forms/report-viewer";
+import { ICrossCheckFinding, IReportAssistant, IReportTranscript } from "@forms/report-editor";
 
 import { createClaudeReportAssistant } from "./claude-report-assistant";
 import { createFakeReportAssistant } from "./fake-report-assistant";

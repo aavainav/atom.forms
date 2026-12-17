@@ -7,7 +7,7 @@ import { IControllerManager, ControllerManager } from "../../src/controllers/con
 import { IPrintController } from "../../src/controllers/print-controller";
 import { useController, useControllerManager, ControllerManagerContext } from "../../src/hooks/use-controller-manager";
 
-/** Wraps the hook in the manager's provider, as the report viewer does. */
+/** Wraps the hook in the manager's provider, as the report editor does. */
 const within = (controllers: IControllerManager) => (probe: ReactElement) => createElement(ControllerManagerContext.Provider, { value: controllers }, probe);
 
 describe("useControllerManager", () => {

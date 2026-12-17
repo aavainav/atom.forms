@@ -63,7 +63,7 @@ export const FPage = ({ addPageDisabledReason, deletePageDisabledReason, formTyp
     const scale = usePageScale(pageRef);
 
     return (
-        // follows the viewer's theme, so a page at night is not a block of white; a print is pinned light where it is laid out
+        // follows the report editor's theme, so a page at night is not a block of white; a print is pinned light where it is laid out
         <div
             ref={pageRef}
             className={buildClasses(...getPageClassNames(formType))}

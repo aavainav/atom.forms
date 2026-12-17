@@ -1,19 +1,19 @@
 import React, { useEffect, useMemo, useRef } from "react";
 import { useBlocker, useLocation, useSearchParams, BlockerFunction, Location, NavigationType } from "react-router";
-import { IModalService, INotificationService, IReportViewerComponent, ReportViewer } from "@forms/report-viewer";
+import { IModalService, INotificationService, IReportEditorComponent, ReportEditor } from "@forms/report-editor";
 
-import { setup } from "../report-viewer-setup";
+import { setup } from "../report-editor-setup";
 import { NotFound } from "../app";
 import { fry } from "../example-actors";
 import { createExampleDataManager } from "../example-data";
 import { findFormRouteByPath } from "../form-routes";
 
-/** The "Load test data" load a location shows, which keys the viewer. */
+/** The "Load test data" load a location shows, which keys the report editor. */
 function getLoad(location: Location): string | null {
     return new URLSearchParams(location.search).get("load");
 }
 
-/** Whether going there leaves the report shown: another route, or Back/Forward to another load of it, which remounts the viewer. */
+/** Whether going there leaves the report shown: another route, or Back/Forward to another load of it, which remounts the report editor. */
 const isLeaving: BlockerFunction = ({ currentLocation, historyAction, nextLocation }) =>
     currentLocation.pathname !== nextLocation.pathname
     // "Load test data" pushes its own load, and asks nothing
@@ -31,10 +31,10 @@ export default function FormRoutePage(): React.JSX.Element {
     // the manager closes over the query string, can stamp it back, and keeps the audit and comments
     const dataManager = useMemo(() => route && createExampleDataManager(route.identity, searchParams, setSearchParams, true), [route, searchParams]);
 
-    const reportViewerRef = useRef<IReportViewerComponent>(null);
+    const reportEditorRef = useRef<IReportEditorComponent>(null);
 
     // leaving within the app (a link, Back): our own prompt, through the router's blocker
-    const blocker = useBlocker(args => isLeaving(args) && !!reportViewerRef.current?.getIsDirty());
+    const blocker = useBlocker(args => isLeaving(args) && !!reportEditorRef.current?.getIsDirty());
 
     useEffect(() => {
         if (blocker.state !== "blocked") {
@@ -43,13 +43,13 @@ export default function FormRoutePage(): React.JSX.Element {
 
         const leave = async (): Promise<void> => blocker.proceed?.();
         const stay = async (): Promise<void> => blocker.reset?.();
-        // thrown away on purpose, so the viewer forgets the report as it was left before going
+        // thrown away on purpose, so the report editor forgets the report as it was left before going
         const discard = async (): Promise<void> => {
-            await reportViewerRef.current?.discardChanges();
+            await reportEditorRef.current?.discardChanges();
             await leave();
         };
 
-        if (!reportViewerRef.current?.canSave()) {
+        if (!reportEditorRef.current?.canSave()) {
             modalService.showConfirmModal({
                 title: "Leave this form?",
                 message: "Any unsaved changes will be lost.",
@@ -65,7 +65,7 @@ export default function FormRoutePage(): React.JSX.Element {
             onDiscard: discard,
             onSave: async () => {
                 try {
-                    await reportViewerRef.current!.save();
+                    await reportEditorRef.current!.save();
                     await leave();
                 } catch (error) {
                     // not saved, so the user stays with their changes
@@ -81,7 +81,7 @@ export default function FormRoutePage(): React.JSX.Element {
     // its own words -- a page cannot show its own prompt as it unloads. The report is kept as it was left either way.
     useEffect(() => {
         const onBeforeUnload = (event: BeforeUnloadEvent): void => {
-            if (reportViewerRef.current?.getIsDirty()) {
+            if (reportEditorRef.current?.getIsDirty()) {
                 event.preventDefault();
             }
         };
@@ -95,10 +95,10 @@ export default function FormRoutePage(): React.JSX.Element {
     }
 
     // keyed on "Load test data"'s load, so nothing else in the query string remounts it
-    return <ReportViewer
+    return <ReportEditor
                 key={searchParams.get("load") ?? undefined} 
                 setup={setup}
-                ref={reportViewerRef} 
+                ref={reportEditorRef} 
                 identity={route.identity} 
                 dataManager={dataManager} 
                 role="author" 

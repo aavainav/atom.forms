@@ -17,7 +17,7 @@ interface ISelectedId {
 
 const state: IPrintState = { copyId: "fake-copy", copyName: "Fake copy", layout: "top-down", pageNames: ["citation"], printedAt: new Date(2026, 11, 12, 14, 5), redacts: [] };
 
-/** Wraps the hook in the manager's provider, as the report viewer does. */
+/** Wraps the hook in the manager's provider, as the report editor does. */
 const within = (controllers: IControllerManager) => (probe: ReactElement) => createElement(ControllerManagerContext.Provider, { value: controllers }, probe);
 
 describe("useControllers", () => {

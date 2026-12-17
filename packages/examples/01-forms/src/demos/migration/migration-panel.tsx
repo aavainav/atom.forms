@@ -1,13 +1,13 @@
 import React from "react";
 import { FCode, FListGroup, FListGroupItem, IReportData } from "@forms/core";
-import { IReportBundle, IReviewComment, ReviewTarget } from "@forms/report-viewer";
+import { IReportBundle, IReviewComment, ReviewTarget } from "@forms/report-editor";
 
 import { IHeldReport } from "./migration-demo-data";
 
 interface IMigrationPanelProps {
     /** The report as the host holds it now: as first saved, or as the officer last saved it. */
     readonly saved: IHeldReport;
-    /** What the viewer holds, read once it has opened the report; undefined until then. */
+    /** What the report editor holds, read once it has opened the report; undefined until then. */
     readonly opened: IReportBundle | undefined;
 }
 
@@ -52,7 +52,7 @@ function describeFate(saved: IReviewComment, opened: IReviewComment | undefined,
     return JSON.stringify(saved.target) === JSON.stringify(opened.target) ? "kept on its field" : `moved to ${describeTarget(opened.target)}`;
 }
 
-/** Shows the report as the host holds it beside what the viewer opened: the edition, the units, and where each comment went. */
+/** Shows the report as the host holds it beside what the report editor opened: the edition, the units, and where each comment went. */
 export default function MigrationPanel({ saved, opened }: IMigrationPanelProps): React.JSX.Element {
     const isMigrated = !!opened && opened.data.version !== saved.data.version;
 

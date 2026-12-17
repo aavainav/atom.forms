@@ -105,7 +105,7 @@ function fieldIdFor(manager: ControllerManager, label: string, { page = 0, row =
     return found![0];
 }
 
-/** A report with the fake recognizer set, its focus reported as the report viewer reports it. */
+/** A report with the fake recognizer set, its focus reported as the report editor reports it. */
 async function setup(form?: FormModel<any>) {
     const manager = new ControllerManager();
     manager.loadForm(form ?? await createTestForm());

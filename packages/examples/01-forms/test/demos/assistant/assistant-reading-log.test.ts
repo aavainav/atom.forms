@@ -1,7 +1,7 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { IReportTranscript } from "@forms/report-viewer";
+import { IReportTranscript } from "@forms/report-editor";
 
 import AssistantReadingLog from "../../../src/demos/assistant/assistant-reading-log";
 import { IAssistantReading, SandboxAssistantKind } from "../../../src/forms/sandbox-report-assistant";

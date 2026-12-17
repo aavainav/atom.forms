@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { AuditRecord, IReportPreset, IReportViewerDataManager, ReportViewer } from "@forms/report-viewer";
+import { AuditRecord, IReportEditorDataManager, IReportPreset, ReportEditor } from "@forms/report-editor";
 
-import { setup } from "../../report-viewer-setup";
+import { setup } from "../../report-editor-setup";
 import { fry } from "../../example-actors";
 import { clearExampleData, clearExamplePresets, createExampleDataManager } from "../../example-data";
 import AuditLog from "../audit/audit-log";
@@ -65,13 +65,13 @@ export default function PresetsDemoPage(): React.JSX.Element {
     const [presets, setPresets] = useState<ReadonlyArray<IReportPreset<any>>>([]);
     // bumped when the officer's presets change, so the table follows what the panel does
     const [presetChanges, setPresetChanges] = useState(0);
-    // bumped to open the report again, since the viewer only reads its record as it loads
+    // bumped to open the report again, since the report editor only reads its record as it loads
     const [session, setSession] = useState(0);
     const [start, setStart] = useState<DemoStart>("new");
 
     const demoForm = forms[formKey];
 
-    const dataManager = useMemo((): IReportViewerDataManager | undefined => {
+    const dataManager = useMemo((): IReportEditorDataManager | undefined => {
         const record = createExampleDataManager(demoForm.identity, new URLSearchParams({ record: start }), () => undefined);
 
         if (!record) {
@@ -161,7 +161,7 @@ export default function PresetsDemoPage(): React.JSX.Element {
             <div className="d-flex align-items-start" style={{ gap: "1rem" }}>
                 <div className="flex-grow-1" style={{ minWidth: 0 }}>
                     {/* keyed so that the report opens again as it does when a host opens it: its record is read as it loads */}
-                    <ReportViewer
+                    <ReportEditor
                         key={`${formKey}:${start}:${session}`}
                         setup={setup}
                         identity={demoForm.identity}

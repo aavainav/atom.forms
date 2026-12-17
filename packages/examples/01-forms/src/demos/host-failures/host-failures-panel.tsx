@@ -24,7 +24,7 @@ export type NumberState = "dealt" | "in use" | "released" | "saved";
 /** How long a save takes while slow saves are on. */
 export const slowSaveSeconds = 3;
 
-/** One call the report viewer made on the host. */
+/** One call the report editor made on the host. */
 export interface IHostCall {
     /** What the host answered. */
     readonly answered: string;

@@ -41,7 +41,7 @@
     color: var(--bs-secondary-color);
 }
 
-// where the report viewer mounts a third-party editor: the whole of a full-screen modal's body, since the editors size themselves to it
+// where the report editor mounts a third-party editor: the whole of a full-screen modal's body, since the editors size themselves to it
 .f-external-editor {
     width: 100%;
     height: 100%;

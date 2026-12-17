@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { FButton, FListGroup, FListGroupItem } from "@forms/core";
 
-/** One call the report viewer made on the host's snapshot store. */
+/** One call the report editor made on the host's snapshot store. */
 export interface IStoreCall {
     readonly at: number;
     readonly call: "clear" | "read" | "write";

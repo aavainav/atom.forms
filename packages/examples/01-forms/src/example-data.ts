@@ -6,7 +6,7 @@ import { IDemoCrash202610Data } from "@forms/demo-crash";
 import { IDemoWarningData } from "@forms/demo-warning";
 import { IGAUTCData } from "@forms/ga-utc";
 import { IPublicContactOrWarningData } from "@forms/public-contact-or-warning";
-import { AuditRecord, IReadDataResult, IReportPreset, IReportTemplate, IReportViewerDataManager, IReviewComment } from "@forms/report-viewer";
+import { AuditRecord, IReadDataResult, IReportEditorDataManager, IReportPreset, IReportTemplate, IReviewComment } from "@forms/report-editor";
 import { IS438Data } from "@forms/s438";
 import { ITR310Data } from "@forms/tr310";
 
@@ -240,7 +240,7 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
 ];
 
 /** Builds the data manager for one form from fixtures and sessionStorage, with `?record=`, `?template=` and `&reset=1` picking what it reads. */
-export function createExampleDataManager(identity: IFormIdentity, searchParams: URLSearchParams, setSearchParams: SetURLSearchParams, keepsHistory = false): IReportViewerDataManager | undefined {
+export function createExampleDataManager(identity: IFormIdentity, searchParams: URLSearchParams, setSearchParams: SetURLSearchParams, keepsHistory = false): IReportEditorDataManager | undefined {
     const form = findForm(identity);
 
     if (!form) {

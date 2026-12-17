@@ -40,7 +40,7 @@ export interface ISectionPage<TPage extends PageModel> {
 export const citationPage: ISectionPage<ReturnType<DemoCitationFormModel["getCitationPages"]>[number]> = { definition: form => form.citationPage, page: form => form.getCitationPages()[0] };
 export const noticePage: ISectionPage<ReturnType<DemoCitationFormModel["getNoticePage"]>> = { definition: form => form.noticePage, page: form => form.getNoticePage() };
 
-/** A section mounted over a real form and bound through a real form controller, so a write lands on the form as it would in the viewer. */
+/** A section mounted over a real form and bound through a real form controller, so a write lands on the form as it would in the report editor. */
 export interface IMountedSection<TSection extends SectionModel> {
     /** The fields the section draws: every one but a hidden reference. */
     readonly fields: ReadonlyArray<AnyField>;

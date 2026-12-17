@@ -1,7 +1,7 @@
 @use "../variables" as v;
 
-// the report viewer's line along the bottom: pinned there, so where the report stands stays in sight however far down
-// the form the officer is. the viewer's chrome, so it follows bootstrap's own day and night colours
+// the report editor's line along the bottom: pinned there, so where the report stands stays in sight however far down
+// the form the officer is. the report editor's chrome, so it follows bootstrap's own day and night colours
 .f-status-bar {
     align-items: center;
     background-color: var(--bs-body-bg);

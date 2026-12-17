@@ -35,13 +35,13 @@ const prefill: IReportPrefill = {
     vehicle: { make: { value: "TOYT", description: "TOYOTA" }, model: { value: "CAM", description: "CAMRY" }, plate: "ABC123", plateState: southCarolina, vin: "4T1BF1FK5CU000001", year: 2019 }
 };
 
-/** Looks a coded answer up as the report viewer does: by its name, then by its code. */
+/** Looks a coded answer up as the report editor does: by its name, then by its code. */
 const valueLists = createValueLists();
 const findOption: FindOption = async (listId, option, parentValue) =>
     (option.description ? await valueLists.findByDescription(listId, option.description, parentValue) : undefined)
     ?? (option.value ? await valueLists.findByValueOrDescription(listId, option.value, parentValue) : undefined);
 
-/** Looks a charge up as the report viewer does: in the ticket's own violation list, answering with the list's entry. */
+/** Looks a charge up as the report editor does: in the ticket's own violation list, answering with the list's entry. */
 const violations = new ViolationService();
 s438ViolationLists.forEach(definition => violations.registerList(definition));
 const findViolation: FindViolation = async (listId, violation) => {

@@ -1,8 +1,8 @@
 import React, { useMemo, useRef, useState } from "react";
 import { describeRole, IWorkflowEntry, FormMode, FormModel, FormStatus, ReportRole } from "@forms/core";
-import { AuditRecord, IActor, IReportViewerDataManager, IReviewComment, ReportViewer } from "@forms/report-viewer";
+import { AuditRecord, IActor, IReportEditorDataManager, IReviewComment, ReportEditor } from "@forms/report-editor";
 
-import { setup } from "../../report-viewer-setup";
+import { setup } from "../../report-editor-setup";
 import { fry, hermes, whitey } from "../../example-actors";
 import { clearExampleData, createExampleDataManager } from "../../example-data";
 
@@ -58,7 +58,7 @@ const forms: Record<DemoForm, IDemoForm> = {
     }
 };
 
-/** Who opens the report in each role, the mode the report viewer shows it in, and what that lets them do. */
+/** Who opens the report in each role, the mode the report editor shows it in, and what that lets them do. */
 const roles: Record<DemoRole, { readonly actor: IActor; readonly description: string; readonly label: string; readonly mode: FormMode; readonly role: ReportRole }> = {
     officer: {
         actor: fry,
@@ -97,7 +97,7 @@ export default function WorkflowDemoPage(): React.JSX.Element {
     const [held, setHeld] = useState<IHeldReport | undefined>();
     const [savedAudit, setSavedAudit] = useState(0);
     const [savedComments, setSavedComments] = useState(0);
-    // bumped to start the report over, since the viewer only reads its record as it loads
+    // bumped to start the report over, since the report editor only reads its record as it loads
     const [session, setSession] = useState(0);
 
     // stand in for the host's database: they outlive a change of role, so what one person leaves is what the next finds
@@ -106,7 +106,7 @@ export default function WorkflowDemoPage(): React.JSX.Element {
 
     const demoForm = forms[formKey];
 
-    const dataManager = useMemo((): IReportViewerDataManager | undefined => {
+    const dataManager = useMemo((): IReportEditorDataManager | undefined => {
         // always the full fixture, so there is a valid report to move -- a blank one has errors that stop every move
         const record = createExampleDataManager(demoForm.identity, new URLSearchParams({ record: "full" }), () => undefined);
 
@@ -217,7 +217,7 @@ export default function WorkflowDemoPage(): React.JSX.Element {
                 )}
             </div>
             {/* keyed so that the report is read again as it now stands: the mode and the user are applied as it loads */}
-            <ReportViewer
+            <ReportEditor
                 key={`${formKey}:${role}:${session}`}
                 setup={setup}
                 identity={demoForm.identity}

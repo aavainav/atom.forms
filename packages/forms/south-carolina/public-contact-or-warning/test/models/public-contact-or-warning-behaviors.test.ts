@@ -14,7 +14,7 @@ const ford: IOptionValue = { value: "FORD", description: "Ford" };
 const honda: IOptionValue = { value: "HOND", description: "Honda" };
 const focus: IOptionValue = { value: "FOCUS", description: "Focus" };
 
-/** A fresh warning loaded from a record holding the answers given, as the report viewer loads one. */
+/** A fresh warning loaded from a record holding the answers given, as the report editor loads one. */
 async function load(data: IPublicContactOrWarningData, readOnlyFields?: IPopulateData<IReportData>["readOnlyFields"]): Promise<PublicContactOrWarningFormModel> {
     const form = await createForm();
     return form.populate({ data: { name: form.name, status: form.status, type: form.type, version: form.version, ...data }, readOnlyFields });

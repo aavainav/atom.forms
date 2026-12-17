@@ -39,7 +39,7 @@ export const PrintOption = ({ title, tooltipPlacement, showModal, onError }: IPr
         // the modal's actions are fixed when it opens, so the dialog reports each choice back here
         let request: IPrintRequest = { copyId: copies[0]?.id ?? "", layout: copies[0]?.layout ?? "top-down" };
 
-        // shown through showModal so it opens at the viewer's root, not under the fixed options bar's backdrop
+        // shown through showModal so it opens at the report editor's root, not under the fixed options bar's backdrop
         showModal({
             title: "Print report",
             content: PrintDialog,

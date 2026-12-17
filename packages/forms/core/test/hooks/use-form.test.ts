@@ -322,7 +322,7 @@ describe("useFormController", () => {
             expect(second.closed.count).toBe(0);
         });
 
-        /** In development React sets an effect up, cleans it up and sets it up again at once, which is not the viewer going. */
+        /** In development React sets an effect up, cleans it up and sets it up again at once, which is not the report editor going. */
         it("does not close the manager for the remount React's StrictMode does in development", async () => {
             const { closed, controllers, form } = await watched();
 

@@ -1,4 +1,4 @@
-import { ICrossCheckFinding, IReportAssistant } from "@forms/report-viewer";
+import { ICrossCheckFinding, IReportAssistant } from "@forms/report-editor";
 
 /** A stand-in for the host's assistant: made-up suggestions on the report's own boxes, after a pause, with no model and no cost. */
 export function createFakeReportAssistant(): IReportAssistant {

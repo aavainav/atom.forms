@@ -1,9 +1,9 @@
 import React, { useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { IDragAndDropController, ControllerManager, ControllerManagerContext, FApplyButton, FAsyncLoader, FDraggableItem, IDraggableItem, IImportablePerson, IImportableVehicle, IImportableViolation } from "@forms/core";
-import { IInitialForm, IReportViewerService, ReportViewerWorkbench } from "@forms/report-viewer";
+import { IInitialForm, IReportEditorService, ReportEditorWorkbench } from "@forms/report-editor";
 
-import { setup } from "../../report-viewer-setup";
+import { setup } from "../../report-editor-setup";
 import { dropzoneDemoItems } from "./dropzone-demo-data";
 import { createExampleDataManager } from "../../example-data";
 
@@ -26,7 +26,7 @@ function describeItem(item: IDraggableItem<IImportablePerson | IImportableVehicl
 
 /** Demonstrates dropping mock records onto the S438's dropzones, by drag or apply button; the page owns the controllers to share them. */
 export default function DropzoneDemoPage(): React.JSX.Element {
-    const reportViewerService = setup.get<IReportViewerService>(IReportViewerService);
+    const reportEditorService = setup.get<IReportEditorService>(IReportEditorService);
     const [searchParams, setSearchParams] = useSearchParams();
 
     // the draggable items are rendered outside the form, so the page owns the controllers, provides them to its apply buttons, and hands the same set to the form
@@ -50,9 +50,9 @@ export default function DropzoneDemoPage(): React.JSX.Element {
                     ))}
                 </div>
                 <div className="flex-grow-1">
-                    <FAsyncLoader<IInitialForm> op={() => reportViewerService.loadForm(catalogIdentity, dataManager)}>
+                    <FAsyncLoader<IInitialForm> op={() => reportEditorService.loadForm(catalogIdentity, dataManager)}>
                         {(initialForm) => (
-                            <ReportViewerWorkbench
+                            <ReportEditorWorkbench
                                 setup={setup}
                                 controllers={controllers}
                                 initialForm={initialForm}

@@ -15,7 +15,7 @@ interface ISelectedId {
     readonly id?: string;
 }
 
-/** Wraps the hook in the manager's provider, as the report viewer does. */
+/** Wraps the hook in the manager's provider, as the report editor does. */
 const within = (controllers: IControllerManager) => (probe: ReactElement) => createElement(ControllerManagerContext.Provider, { value: controllers }, probe);
 
 describe("useControllerState", () => {

@@ -1,0 +1,21 @@
+// the report editor fills the room the host gives it: placed in a column of a set height, it takes what is left, the
+// toolbar and status bar at its edges and the form taking the rest; anywhere else, only the height it needs
+.f-report-editor {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+// the report editor's top: the toolbar, pinned so it stays in reach however far down the form the officer is
+.f-report-editor__top {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+// notifications hang from the toolbar's bottom edge over the form, so showing one never moves the page
+.f-report-editor__notifications {
+    inset-inline: 0;
+    position: absolute;
+    top: 100%;
+}

@@ -53,9 +53,9 @@ export interface IControllerManager {
     readonly onError: IEvent<string>;
     /** Raised when a manager that was closed is shown again, as when the browser restores its page from the cache. */
     readonly onOpened: IEvent<void>;
-    /** Raised whenever `setPreferences` is called, with the value it was set to. `@forms/report-viewer` listens for this to persist a change, so a caller past that point never has to reach for storage itself. */
+    /** Raised whenever `setPreferences` is called, with the value it was set to. `@forms/report-editor` listens for this to persist a change, so a caller past that point never has to reach for storage itself. */
     readonly onPreferencesChanged: IEvent<IUserPreferences | undefined>;
-    /** The current user's own settings, carried across every report they open. `@forms/report-viewer` resolves it (from a host's own store, or its own default) and sets it before a form is loaded. */
+    /** The current user's own settings, carried across every report they open. `@forms/report-editor` resolves it (from a host's own store, or its own default) and sets it before a form is loaded. */
     readonly preferences: IUserPreferences | undefined;
     /** How the user stands to this report, as the host said; a viewer until it says. Controllers read it when they act, so set it before a form is loaded, as the user is. */
     readonly role: ReportRole;
@@ -86,7 +86,7 @@ export interface IControllerManager {
     reset(): void;
     /** Hands each controller back what it kept of a session snapshot, once the form is loaded. */
     restoreSnapshot(snapshots: ControllerSnapshots): void;
-    /** Says something is showing the manager, such as a mounted viewer. */
+    /** Says something is showing the manager, such as a mounted report editor. */
     retain(): void;
     /** Sets how the form about to be shown arrived. */
     setArrival(arrival: FormArrival | undefined): void;
@@ -120,7 +120,7 @@ export class ControllerManager implements IControllerManager {
     private retained = 0;
     private _arrival?: FormArrival;
     private _preferences?: IUserPreferences;
-    // until a host says otherwise, the least it can be, so a manager used without the report viewer offers nothing it shouldn't
+    // until a host says otherwise, the least it can be, so a manager used without the report editor offers nothing it shouldn't
     private _role: ReportRole = "viewer";
     private _user?: IActor;
 

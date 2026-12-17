@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { describeRole, FButton, FCode, FListGroup, FListGroupItem } from "@forms/core";
-import { AuditCategory, AuditRecord, AuditTone, IAuditDescriptionService, IAuditService } from "@forms/report-viewer";
+import { AuditCategory, AuditRecord, AuditTone, IAuditDescriptionService, IAuditService } from "@forms/report-editor";
 
-import { setup } from "../../report-viewer-setup";
+import { setup } from "../../report-editor-setup";
 
 /** How many records the log keeps; the oldest fall off. */
 const maxLoggedRecords = 200;

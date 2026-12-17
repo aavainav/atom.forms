@@ -1,9 +1,9 @@
 import React, { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { IReportData, IReportReference } from "@forms/core";
-import { IReportViewerDataManager, ReportViewer } from "@forms/report-viewer";
+import { IReportEditorDataManager, ReportEditor } from "@forms/report-editor";
 
-import { setup } from "../../report-viewer-setup";
+import { setup } from "../../report-editor-setup";
 import CreatedReportsLog, { ICreatedReport } from "./created-reports-log";
 import { fry } from "../../example-actors";
 import { createExampleDataManager } from "../../example-data";
@@ -17,7 +17,7 @@ export default function ChildReportsDemoPage(): React.JSX.Element {
     const nextId = useRef(0);
 
     // the sandbox's own host, with each report it is handed logged beside the form
-    const dataManager = useMemo((): IReportViewerDataManager | undefined => {
+    const dataManager = useMemo((): IReportEditorDataManager | undefined => {
         const host = createExampleDataManager(identity, searchParams, setSearchParams);
 
         return host && {
@@ -32,7 +32,7 @@ export default function ChildReportsDemoPage(): React.JSX.Element {
     return (
         <div className="d-flex align-items-start" style={{ gap: "1rem" }}>
             <div className="flex-grow-1" style={{ minWidth: 0 }}>
-                <ReportViewer
+                <ReportEditor
                     setup={setup}
                     identity={identity}
                     dataManager={dataManager}

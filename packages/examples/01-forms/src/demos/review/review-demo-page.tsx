@@ -1,9 +1,9 @@
 import React, { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { FormMode, ReportRole } from "@forms/core";
-import { AuditRecord, IActor, IReportViewerDataManager, IReviewComment, ReportViewer } from "@forms/report-viewer";
+import { AuditRecord, IActor, IReportEditorDataManager, IReviewComment, ReportEditor } from "@forms/report-editor";
 
-import { setup } from "../../report-viewer-setup";
+import { setup } from "../../report-editor-setup";
 import { createExampleDataManager } from "../../example-data";
 
 /** The catalog form the demo reviews. */
@@ -11,7 +11,7 @@ const catalogIdentity = { name: "SC Form 432 - Public Contact / Warning", versio
 
 type DemoRole = "officer" | "reviewer" | "viewer";
 
-/** What each role sees, and the mode the report viewer is given to show it. */
+/** What each role sees, and the mode the report editor is given to show it. */
 const roles: Record<DemoRole, { readonly description: string; readonly label: string; readonly mode: FormMode; readonly role: ReportRole }> = {
     officer: {
         description: "Editable: comments show where a reviewer made them, and can be resolved and reopened as the officer deals with them.",
@@ -72,7 +72,7 @@ export default function ReviewDemoPage(): React.JSX.Element {
     const audit = useRef<ReadonlyArray<AuditRecord>>([]);
     const comments = useRef<ReadonlyArray<IReviewComment>>([]);
 
-    const dataManager = useMemo((): IReportViewerDataManager => {
+    const dataManager = useMemo((): IReportEditorDataManager => {
         const record = createExampleDataManager(catalogIdentity, searchParams, setSearchParams);
 
         return {
@@ -128,7 +128,7 @@ export default function ReviewDemoPage(): React.JSX.Element {
             </div>
             <div className="text-muted mb-3">{roles[role].description} The host holds {savedComments} comment(s) and {savedAudit} audit record(s).</div>
             {/* keyed on the role because the mode is applied as the form loads; the comments and the history survive the reload in the host's store */}
-            <ReportViewer
+            <ReportEditor
                 key={role}
                 setup={setup}
                 identity={catalogIdentity}

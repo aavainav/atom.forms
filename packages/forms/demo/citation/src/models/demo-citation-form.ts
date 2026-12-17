@@ -145,7 +145,7 @@ export class DemoCitationFormModel extends CitationForm<IDemoCitationData> imple
         return this;
     }
 
-    /** Returns the form unchanged -- the host deals each charge's citation number, through the viewer, as the page comes into being. */
+    /** Returns the form unchanged -- the host deals each charge's citation number, through the report editor, as the page comes into being. */
     public setTicketNumber(): this {
         return this;
     }

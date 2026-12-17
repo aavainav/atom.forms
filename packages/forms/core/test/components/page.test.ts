@@ -39,7 +39,7 @@ afterEach(() => {
 });
 
 describe("FPage", () => {
-    /** Its paper and ink colours come from the form colour tokens, which follow the viewer's theme. */
+    /** Its paper and ink colours come from the form colour tokens, which follow the report editor's theme. */
     it("is a bordered sheet around its content", () => {
         const markup = render({ formType: "citation" });
 
@@ -48,7 +48,7 @@ describe("FPage", () => {
     });
 
     /** At night a page is not a block of white; a print is pinned light where it is laid out, not here. */
-    it("follows the viewer's colour mode on screen", () => {
+    it("follows the report editor's colour mode on screen", () => {
         expect(render({ formType: "citation" })).not.toContain("data-bs-theme");
     });
 

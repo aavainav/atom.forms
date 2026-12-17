@@ -230,9 +230,9 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     getRemovePageBlocker(pageDefinition: PageDefinition, pageId: string): PageChangeBlocker | undefined;
     /** Gets the rule collection used to validate the form. */
     getRuleCollection(): RuleCollection;
-    /** The number the report is known by -- a citation's number, a crash report's -- for the viewer to show; undefined for a form without one, or before one is given. */
+    /** The number the report is known by -- a citation's number, a crash report's -- for the report editor to show; undefined for a form without one, or before one is given. */
     getReportNumber(): string | undefined;
-    /** What the report's number is called, such as "ticket number", for the viewer to name it in a sentence; "report number" unless the form says otherwise. */
+    /** What the report's number is called, such as "ticket number", for the report editor to name it in a sentence; "report number" unless the form says otherwise. */
     getReportNumberTerm(): string;
     /** The labels of the boxes still waiting for the host's number, on every page, each once; empty when none are. */
     getUnassignedNumbers(): Array<string>;

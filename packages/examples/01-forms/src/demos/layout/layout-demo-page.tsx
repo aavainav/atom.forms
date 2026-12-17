@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { FormLayout } from "@forms/core";
-import { IActor, ReportViewer } from "@forms/report-viewer";
+import { IActor, ReportEditor } from "@forms/report-editor";
 
-import { setup } from "../../report-viewer-setup";
+import { setup } from "../../report-editor-setup";
 import { createExampleDataManager } from "../../example-data";
 
 const identity = { name: "Demo Citation", version: "1.0" };
@@ -21,7 +21,7 @@ const layoutDescriptions: Record<FormLayout, string> = {
     wizard: "Wizard: one section per step, fields stacked with underlines and the paper-only headings hidden. Printing and review stay paper."
 };
 
-/** Demonstrates the report viewer's layouts: the demo citation on paper or as a wizard, switched in place. */
+/** Demonstrates the report editor's layouts: the demo citation on paper or as a wizard, switched in place. */
 export default function LayoutDemoPage(): React.JSX.Element {
     const [searchParams, setSearchParams] = useSearchParams();
     const [layout, setLayout] = useState<FormLayout>("wizard");
@@ -47,7 +47,7 @@ export default function LayoutDemoPage(): React.JSX.Element {
                 </div>
                 <div className="text-muted">{layoutDescriptions[layout]}</div>
             </div>
-            <ReportViewer
+            <ReportEditor
                 setup={setup}
                 identity={identity}
                 dataManager={dataManager}

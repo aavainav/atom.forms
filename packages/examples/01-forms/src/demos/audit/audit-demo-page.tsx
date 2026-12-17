@@ -1,9 +1,9 @@
 import React, { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { FormMode, ReportRole } from "@forms/core";
-import { IActor, ReportViewer } from "@forms/report-viewer";
+import { IActor, ReportEditor } from "@forms/report-editor";
 
-import { setup } from "../../report-viewer-setup";
+import { setup } from "../../report-editor-setup";
 import AuditLog from "./audit-log";
 import { createExampleDataManager } from "../../example-data";
 
@@ -17,7 +17,7 @@ const forms: Record<DemoForm, { readonly identity: { readonly name: string; read
     tr310: { identity: { name: "SC TR-310 - Traffic Collision Report", version: "1.0" }, label: "Crash report (TR-310)" }
 };
 
-/** Who opens the report in each role, and the mode the report viewer shows it in. Every record is attributed to them. */
+/** Who opens the report in each role, and the mode the report editor shows it in. Every record is attributed to them. */
 const roles: Record<DemoRole, { readonly actor: IActor; readonly description: string; readonly label: string; readonly mode: FormMode; readonly role: ReportRole }> = {
     officer: {
         actor: { agency: "Planet Express", badgeId: "2999", id: "fry", name: "Philip J. Fry", rank: "Delivery Boy" },
@@ -71,7 +71,7 @@ export default function AuditDemoPage(): React.JSX.Element {
             <div className="d-flex align-items-start" style={{ gap: "1rem" }}>
                 <div className="flex-grow-1" style={{ minWidth: 0 }}>
                     {/* keyed so a change of form or role opens the report again, as a host would: the mode and the user are applied as it loads */}
-                    <ReportViewer
+                    <ReportEditor
                         key={`${formKey}:${role}`}
                         setup={setup}
                         identity={demoForm.identity}

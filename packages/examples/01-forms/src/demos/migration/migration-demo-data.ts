@@ -1,6 +1,6 @@
 import { FormStatus, IReportData } from "@forms/core";
 import { IDemoCrash202610Data, IDemoCrashData } from "@forms/demo-crash";
-import { IReviewComment } from "@forms/report-viewer";
+import { IReviewComment } from "@forms/report-editor";
 
 export type MigrationScenario = "finished" | "inProgress" | "current";
 

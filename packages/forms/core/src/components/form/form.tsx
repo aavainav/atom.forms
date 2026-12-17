@@ -14,7 +14,7 @@ export default function FForm({ id, children }: React.PropsWithChildren<IFFormPr
     const isEditable = useControllerState<IFormController, boolean>(IFormController, controller => controller.form.mode === "editable");
 
     return (
-        // fills what is left of the column it sits in, which the report viewer gives it
+        // fills what is left of the column it sits in, which the report editor gives it
         <div id={id} className={buildClasses("f-form container-fluid flex-grow-1", isEditable ? "f-form--editable" : "")}>
             <div className="f-form__body">{children}</div>
         </div>

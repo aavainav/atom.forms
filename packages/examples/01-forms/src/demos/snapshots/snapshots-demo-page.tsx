@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { FButton } from "@forms/core";
-import { IReportViewerComponent, IReportViewerDataManager, AuditRecord, ReportViewer } from "@forms/report-viewer";
+import { IReportEditorComponent, IReportEditorDataManager, AuditRecord, ReportEditor } from "@forms/report-editor";
 
-import { setup } from "../../report-viewer-setup";
+import { setup } from "../../report-editor-setup";
 import SnapshotStorePanel, { IStoreCall } from "./snapshot-store-panel";
 import AuditLog from "../audit/audit-log";
 import { fry } from "../../example-actors";
@@ -52,7 +52,7 @@ export default function SnapshotsDemoPage(): React.JSX.Element {
     const [session, setSession] = useState(0);
     const [writtenAt, setWrittenAt] = useState(readWrittenAt);
     const nextCallId = useRef(0);
-    const viewerRef = useRef<IReportViewerComponent>(null);
+    const reportEditorRef = useRef<IReportEditorComponent>(null);
 
     const logCall = useCallback((call: IStoreCall["call"], detail?: string) => {
         setCalls(current => [{ at: Date.now(), call, detail, id: nextCallId.current++ }, ...current]);
@@ -64,7 +64,7 @@ export default function SnapshotsDemoPage(): React.JSX.Element {
     }, []);
 
     // the sandbox's own store, with the age chosen here, and every call it is asked to make logged
-    const dataManager = useMemo((): IReportViewerDataManager | undefined => {
+    const dataManager = useMemo((): IReportEditorDataManager | undefined => {
         const manager = createExampleDataManager(identity, heldParams, setSearchParams);
         const store = manager?.snapshots;
 
@@ -104,7 +104,7 @@ export default function SnapshotsDemoPage(): React.JSX.Element {
         }
     };
 
-    // signing out clears what the host kept, once the viewer has gone and can write nothing more
+    // signing out clears what the host kept, once the report editor has gone and can write nothing more
     useEffect(() => {
         if (isSignedOut) {
             void dataManager?.snapshots?.clear();
@@ -136,7 +136,7 @@ export default function SnapshotsDemoPage(): React.JSX.Element {
                 </div>
                 <FButton type="button" id="snapshots-demo-reopen" variant="outline-primary" text="Close and reopen" disabled={isSignedOut} onClick={reopen} />
                 <FButton type="button" id="snapshots-demo-save-elsewhere" variant="outline-secondary" text="Another device saves" disabled={isSignedOut} onClick={saveElsewhere} />
-                <FButton type="button" id="snapshots-demo-discard" variant="outline-secondary" text="Discard changes" disabled={isSignedOut} onClick={() => viewerRef.current?.discardChanges()} />
+                <FButton type="button" id="snapshots-demo-discard" variant="outline-secondary" text="Discard changes" disabled={isSignedOut} onClick={() => reportEditorRef.current?.discardChanges()} />
                 {isSignedOut
                     ? <FButton type="button" id="snapshots-demo-sign-in" variant="outline-primary" text="Sign back in" onClick={signIn} />
                     : <FButton type="button" id="snapshots-demo-sign-out" variant="outline-secondary" text="Sign out" onClick={() => setIsSignedOut(true)} />}
@@ -155,10 +155,10 @@ export default function SnapshotsDemoPage(): React.JSX.Element {
                         ? <div id="snapshots-demo-signed-out" className="border rounded p-4 text-muted">Signed out. The host cleared its snapshots as the officer signed out, so signing back in offers nothing to resume.</div>
                         : (
                             // keyed so that reopening reads the report, and the snapshot, as a host opening it does
-                            <ReportViewer
+                            <ReportEditor
                                 key={session}
                                 setup={setup}
-                                ref={viewerRef}
+                                ref={reportEditorRef}
                                 identity={identity}
                                 dataManager={dataManager}
                                 role="author"

@@ -40,7 +40,7 @@ export interface ISectionPage<TPage extends PageModel> {
 export const citationPage: ISectionPage<ReturnType<GAUTCFormModel["getCitationPage"]>> = { definition: form => form.citationPage, page: form => form.getCitationPage() };
 export const courtPage: ISectionPage<ReturnType<GAUTCFormModel["getCourtPage"]>> = { definition: form => form.courtPage, page: form => form.getCourtPage() };
 
-/** A section mounted over a real form and bound through a real form controller, so a write lands on the form as it would in the viewer. */
+/** A section mounted over a real form and bound through a real form controller, so a write lands on the form as it would in the report editor. */
 export interface IMountedSection<TSection extends SectionModel> {
     /** The fields the section draws: every one but a hidden reference. */
     readonly fields: ReadonlyArray<AnyField>;

@@ -24,7 +24,7 @@
         "@forms/ok-parking": "1.0.0",
         "@forms/ok-traffic": "1.0.0",
         "@forms/public-contact-or-warning": "1.0.0",
-        "@forms/report-viewer": "1.0.0",
+        "@forms/report-editor": "1.0.0",
         "@forms/s438": "1.0.0",
         "@forms/tr310": "1.0.0",
         "@popperjs/core": "^2.11.8",

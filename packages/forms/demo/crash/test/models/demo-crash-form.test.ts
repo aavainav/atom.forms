@@ -159,7 +159,7 @@ describe("DemoCrashFormModel", () => {
             expect(units(controller.form)).toEqual(["1", "2"]);
         });
 
-        /** Passengers are people too: numbered after their own person, in that person's unit, moving the next person up. Populating through the form numbers it, as the viewer does. */
+        /** Passengers are people too: numbered after their own person, in that person's unit, moving the next person up. Populating through the form numbers it, as the report editor does. */
         it("numbers a filled passenger row after its person, and the next person after them", async () => {
             const blank = await createForm();
             const form = await blank.populate({ data: {

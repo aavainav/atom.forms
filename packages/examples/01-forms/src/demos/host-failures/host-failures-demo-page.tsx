@@ -1,9 +1,9 @@
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { IDemoCitationData } from "@forms/demo-citation";
-import { AuditRecord, IReportViewerDataManager, ReportViewer } from "@forms/report-viewer";
+import { AuditRecord, IReportEditorDataManager, ReportEditor } from "@forms/report-editor";
 
-import { setup } from "../../report-viewer-setup";
+import { setup } from "../../report-editor-setup";
 import HostFailuresPanel, { slowSaveSeconds, IHostCall, HostFailure, NextSave, NumberState } from "./host-failures-panel";
 import AuditLog from "../audit/audit-log";
 import { fry } from "../../example-actors";
@@ -38,7 +38,7 @@ export default function HostFailuresDemoPage(): React.JSX.Element {
     const [session, setSession] = useState(0);
     const nextCallId = useRef(0);
 
-    // read as the host answers, so the manager is built once and switching a failure doesn't hand the viewer a new one
+    // read as the host answers, so the manager is built once and switching a failure doesn't hand the report editor a new one
     const failuresRef = useRef(failures);
     failuresRef.current = failures;
     const hostMessageRef = useRef(hostMessage);
@@ -57,7 +57,7 @@ export default function HostFailuresDemoPage(): React.JSX.Element {
     }, []);
 
     // the sandbox's own manager, keeping history, with each call logged and refused while its failure is switched on
-    const dataManager = useMemo((): IReportViewerDataManager | undefined => {
+    const dataManager = useMemo((): IReportEditorDataManager | undefined => {
         const manager = createExampleDataManager(demoCitation, params, setSearchParams, true);
 
         if (!manager) {
@@ -185,7 +185,7 @@ export default function HostFailuresDemoPage(): React.JSX.Element {
             <div className="d-flex align-items-start" style={{ gap: "1rem" }}>
                 <div className="flex-grow-1" style={{ minWidth: 0 }}>
                     {/* keyed so reopening reads the report, and the snapshot, as a host opening it does */}
-                    <ReportViewer
+                    <ReportEditor
                         key={session}
                         setup={setup}
                         identity={isUnregistered ? unregistered : demoCitation}

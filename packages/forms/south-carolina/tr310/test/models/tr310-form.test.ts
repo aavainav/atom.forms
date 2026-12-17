@@ -91,7 +91,7 @@ describe("TR310FormModel", () => {
             return await form.populate({ data: { ...form.extractData(), ...data } });
         }
 
-        /** Loads a new report into controllers, as the viewer does, so every change is numbered. */
+        /** Loads a new report into controllers, as the report editor does, so every change is numbered. */
         async function load() {
             const controller = new ControllerManager().loadForm(await createForm());
 

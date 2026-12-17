@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { FButton, FCode, FListGroup, FListGroupItem } from "@forms/core";
-import { IReportViewerComponent, IUserPreferences } from "@forms/report-viewer";
+import { IReportEditorComponent, IUserPreferences } from "@forms/report-editor";
 
 interface ILoggedChange {
     readonly id: number;
@@ -8,8 +8,8 @@ interface ILoggedChange {
 }
 
 interface IPreferencesLogProps {
-    /** The mounted report viewer's imperative handle, once the form beside this log has loaded; null before then. */
-    readonly component: IReportViewerComponent | null;
+    /** The mounted report editor's imperative handle, once the form beside this log has loaded; null before then. */
+    readonly component: IReportEditorComponent | null;
 }
 
 /** Lists every value `onPreferencesChanged` has raised, newest first -- exactly what a host's own `ref` would receive. */

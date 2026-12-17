@@ -20,7 +20,7 @@ interface IWatch {
     readonly records: Array<AuditRecord>;
 }
 
-/** Loads a form into a manager and starts listening to the audit controller it creates. `arrival` is how the manager was told the form arrives, as the report viewer does. */
+/** Loads a form into a manager and starts listening to the audit controller it creates. `arrival` is how the manager was told the form arrives, as the report editor does. */
 function watch(data: object = { name: "Dana" }, options?: IFakeFormOptions, arrival?: FormArrival): IWatch {
     const manager = new ControllerManager();
     manager.setArrival(arrival);

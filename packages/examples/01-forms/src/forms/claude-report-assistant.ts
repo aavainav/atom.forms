@@ -1,4 +1,4 @@
-import { ICrossCheckFinding, IReportAssistant } from "@forms/report-viewer";
+import { ICrossCheckFinding, IReportAssistant } from "@forms/report-editor";
 
 /** What the sandbox's endpoint answers. */
 interface ICrossCheckResponse {

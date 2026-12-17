@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AuditRecord, IReportViewerDataManager, IReviewComment, ReportViewer } from "@forms/report-viewer";
+import { AuditRecord, IReportEditorDataManager, IReviewComment, ReportEditor } from "@forms/report-editor";
 
-import { assistant, setup } from "../../report-viewer-setup";
+import { assistant, setup } from "../../report-editor-setup";
 import AssistantReadingLog from "./assistant-reading-log";
 import { hermes } from "../../example-actors";
 import { createExampleDataManager } from "../../example-data";
@@ -33,7 +33,7 @@ export default function AssistantDemoPage(): React.JSX.Element {
         };
     }, []);
 
-    const dataManager = useMemo((): IReportViewerDataManager | undefined => {
+    const dataManager = useMemo((): IReportEditorDataManager | undefined => {
         const record = createExampleDataManager(identity, new URLSearchParams({ record: "full" }), () => undefined);
 
         return record && {
@@ -74,7 +74,7 @@ export default function AssistantDemoPage(): React.JSX.Element {
     return (
         <div className="d-flex align-items-start" style={{ gap: "1rem" }}>
             <div className="flex-grow-1" style={{ minWidth: 0 }}>
-                <ReportViewer
+                <ReportEditor
                     key={session}
                     setup={setup}
                     identity={identity}

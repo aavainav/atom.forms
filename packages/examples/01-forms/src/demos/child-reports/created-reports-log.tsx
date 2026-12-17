@@ -6,7 +6,7 @@ export interface ICreatedReport {
     readonly id: number;
     /** How the crash names it, which the host adds to the crash's record. */
     readonly link: IReportReference;
-    /** The report itself, built and numbered by the viewer, for the host to keep. */
+    /** The report itself, built and numbered by the report editor, for the host to keep. */
     readonly report: IReportData;
 }
 
@@ -16,7 +16,7 @@ interface ICreatedReportsLogProps {
     onClear: () => void;
 }
 
-/** Lists every report the viewer handed the host's `createReport`, newest first: the link back, then the report's data. */
+/** Lists every report the report editor handed the host's `createReport`, newest first: the link back, then the report's data. */
 export default function CreatedReportsLog({ created, onClear }: ICreatedReportsLogProps): React.JSX.Element {
     return (
         <div className="position-sticky" style={{ top: "1rem" }}>

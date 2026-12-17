@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { FButton, IReportData } from "@forms/core";
-import { IAuditService, IReportBundle, IReportViewerComponent, IReportViewerDataManager, IReviewComment, ReportViewer } from "@forms/report-viewer";
+import { IAuditService, IReportBundle, IReportEditorComponent, IReportEditorDataManager, IReviewComment, ReportEditor } from "@forms/report-editor";
 
-import { setup } from "../../report-viewer-setup";
+import { setup } from "../../report-editor-setup";
 import AuditLog from "../audit/audit-log";
 import { createScenarios, IHeldReport, IScenario, MigrationScenario } from "./migration-demo-data";
 import MigrationPanel from "./migration-panel";
@@ -10,7 +10,7 @@ import MigrationPanel from "./migration-panel";
 /** The demo crash with no version named, so the catalog answers its latest edition, as a host opening a report would ask. */
 const catalogIdentity = { name: "Demo Crash Report" };
 
-/** The host's records, one per scenario, held in one place the data manager reads when the viewer asks. */
+/** The host's records, one per scenario, held in one place the data manager reads when the report editor asks. */
 interface IScenarioStore {
     scenarios: Record<MigrationScenario, IScenario>;
 }
@@ -20,10 +20,10 @@ const officer = { agency: "Planet Express", badgeId: "2999", id: "fry", name: "P
 /** Demonstrates a report saved on an earlier edition of its form being opened on the latest: brought forward while it is in progress, kept as filed once finished. */
 export default function MigrationDemoPage(): React.JSX.Element {
     const auditService = setup.get<IAuditService>(IAuditService);
-    const viewerRef = useRef<IReportViewerComponent>(null);
+    const reportEditorRef = useRef<IReportEditorComponent>(null);
 
     const [scenario, setScenario] = useState<MigrationScenario>("inProgress");
-    // stands in for the host's database, read when the viewer asks: a save writes over the scenario's record, and Reset puts them all back
+    // stands in for the host's database, read when the report editor asks: a save writes over the scenario's record, and Reset puts them all back
     const [store] = useState<IScenarioStore>(() => ({ scenarios: createScenarios() }));
     // a save changes the store, which the panel is drawn from, so it draws again
     const [, setSaves] = useState(0);
@@ -34,7 +34,7 @@ export default function MigrationDemoPage(): React.JSX.Element {
     const scenarios = store.scenarios;
     const held = scenarios[scenario].report;
 
-    const dataManager = useMemo((): IReportViewerDataManager => {
+    const dataManager = useMemo((): IReportEditorDataManager => {
         const update = (change: (report: IHeldReport) => IHeldReport) => {
             store.scenarios = { ...store.scenarios, [scenario]: { ...store.scenarios[scenario], report: change(store.scenarios[scenario].report) } };
             setSaves(count => count + 1);
@@ -50,9 +50,9 @@ export default function MigrationDemoPage(): React.JSX.Element {
         };
     }, [scenario, store]);
 
-    // the audit's first records go out just after the report opens, so what the viewer holds is read then, and again as it changes
+    // the audit's first records go out just after the report opens, so what the report editor holds is read then, and again as it changes
     useEffect(() => {
-        const listener = auditService.onRecord(() => setOpened(viewerRef.current?.getBundle()));
+        const listener = auditService.onRecord(() => setOpened(reportEditorRef.current?.getBundle()));
         return () => listener.remove();
     }, [auditService]);
 
@@ -82,10 +82,10 @@ export default function MigrationDemoPage(): React.JSX.Element {
             <div className="d-flex align-items-start" style={{ gap: "1rem" }}>
                 <div className="flex-grow-1" style={{ minWidth: 0 }}>
                     {/* keyed so a change of scenario, or a reset, opens the report again from what the host holds */}
-                    <ReportViewer
+                    <ReportEditor
                         key={`${scenario}:${resets}`}
                         setup={setup}
-                        ref={viewerRef}
+                        ref={reportEditorRef}
                         identity={catalogIdentity}
                         dataManager={dataManager}
                         role="author"

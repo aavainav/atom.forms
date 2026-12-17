@@ -1,6 +1,6 @@
 import React from "react";
 import { FButton, FCode, FListGroup, FListGroupItem } from "@forms/core";
-import { IReportTranscript } from "@forms/report-viewer";
+import { IReportTranscript } from "@forms/report-editor";
 
 import { IAssistantReading, SandboxAssistantKind } from "../../forms/sandbox-report-assistant";
 

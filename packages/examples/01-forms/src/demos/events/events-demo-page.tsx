@@ -8,16 +8,16 @@ import {
     IModalService,
     INotificationService,
     IPresetSelectorService,
-    IReportViewerComponent,
-    IReportViewerService,
+    IReportEditorComponent,
+    IReportEditorService,
     IReviewService,
     IThemeService,
     IValidationService,
     IActor,
-    ReportViewerWorkbench
-} from "@forms/report-viewer";
+    ReportEditorWorkbench
+} from "@forms/report-editor";
 
-import { setup } from "../../report-viewer-setup";
+import { setup } from "../../report-editor-setup";
 import EventLog, { EventSource, ILoggedEvent } from "./event-log";
 import { logDataManager } from "./log-data-manager";
 import { dropzoneDemoItems } from "../dropzone/dropzone-demo-data";
@@ -41,9 +41,9 @@ const suggestions: ReadonlyArray<string> = [
     "Switch to another browser tab and back: the controllers' closed and opened"
 ];
 
-/** Demonstrates every hook and event the report viewer offers a host, logging each; the page owns the controllers to hear theirs. */
+/** Demonstrates every hook and event the report editor offers a host, logging each; the page owns the controllers to hear theirs. */
 export default function EventsDemoPage(): React.JSX.Element {
-    const reportViewerService = setup.get<IReportViewerService>(IReportViewerService);
+    const reportEditorService = setup.get<IReportEditorService>(IReportEditorService);
     const auditService = setup.get<IAuditService>(IAuditService);
     const modalService = setup.get<IModalService>(IModalService);
     const notificationService = setup.get<INotificationService>(INotificationService);
@@ -53,7 +53,7 @@ export default function EventsDemoPage(): React.JSX.Element {
     const validationService = setup.get<IValidationService>(IValidationService);
 
     const [searchParams, setSearchParams] = useSearchParams();
-    const [component, setComponent] = useState<IReportViewerComponent | null>(null);
+    const [component, setComponent] = useState<IReportEditorComponent | null>(null);
     const [entries, setEntries] = useState<ReadonlyArray<ILoggedEvent>>([]);
     const [isPaused, setIsPaused] = useState(false);
 
@@ -98,7 +98,7 @@ export default function EventsDemoPage(): React.JSX.Element {
         return () => listeners.forEach(listener => listener.remove());
     }, [controllers, log]);
 
-    // the services every report viewer in the app shares
+    // the services every report editor in the app shares
     useEffect(() => {
         const listeners: Array<IEventListener> = [
             auditService.onRecord(record => log("Service", "IAuditService.onRecord", record)),
@@ -133,9 +133,9 @@ export default function EventsDemoPage(): React.JSX.Element {
     return (
         <div className="d-flex align-items-start" style={{ gap: "1rem" }}>
             <div className="flex-grow-1" style={{ minWidth: 0 }}>
-                <FAsyncLoader<IInitialForm> op={() => reportViewerService.loadForm(identity, dataManager)}>
+                <FAsyncLoader<IInitialForm> op={() => reportEditorService.loadForm(identity, dataManager)}>
                     {(initialForm) => (
-                        <ReportViewerWorkbench
+                        <ReportEditorWorkbench
                             setup={setup}
                             ref={setComponent}
                             controllers={controllers}

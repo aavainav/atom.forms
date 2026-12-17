@@ -31,7 +31,7 @@ const prefill: IReportPrefill = {
     vehicle: { make: { value: "TOYT", description: "TOYOTA" }, model: { value: "CAM", description: "CAMRY" }, plate: "ABC123", plateState: southCarolina, vin: "4T1BF1FK5CU000001", year: 2019 }
 };
 
-/** Looks a coded answer up as the report viewer does: by its name, then by its code. */
+/** Looks a coded answer up as the report editor does: by its name, then by its code. */
 const valueLists = createValueLists();
 const findOption: FindOption = async (listId, option, parentValue) =>
     (option.description ? await valueLists.findByDescription(listId, option.description, parentValue) : undefined)

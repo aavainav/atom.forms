@@ -1,4 +1,4 @@
-import { IReportViewerDataManager } from "@forms/report-viewer";
+import { IReportEditorDataManager } from "@forms/report-editor";
 
 /** Writes one line to the event log. */
 export type LogEvent = (name: string, payload?: unknown) => void;
@@ -21,8 +21,8 @@ function wrap<TArgs extends Array<unknown>, TResult>(name: string, call: (...arg
 }
 
 /** Wraps a data manager so every call is logged; a method it lacks stays absent. */
-export function logDataManager<TData extends object>(manager: IReportViewerDataManager<TData>, log: LogEvent): IReportViewerDataManager<TData> {
-    const optional = <TKey extends keyof IReportViewerDataManager<TData>>(key: TKey, call: ((...args: Array<any>) => Promise<unknown>) | undefined) =>
+export function logDataManager<TData extends object>(manager: IReportEditorDataManager<TData>, log: LogEvent): IReportEditorDataManager<TData> {
+    const optional = <TKey extends keyof IReportEditorDataManager<TData>>(key: TKey, call: ((...args: Array<any>) => Promise<unknown>) | undefined) =>
         call ? { [key]: wrap(key, call.bind(manager), log) } : {};
 
     const { preferences, snapshots } = manager;

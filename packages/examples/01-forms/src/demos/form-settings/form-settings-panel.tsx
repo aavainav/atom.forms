@@ -19,7 +19,7 @@ export interface IShownSetting {
     readonly value: boolean;
 }
 
-/** One time the viewer asked the host for a form's settings, and what the host answered. */
+/** One time the report editor asked the host for a form's settings, and what the host answered. */
 export interface ISettingsCall {
     /** What the host answered, as the agency's server sent it. */
     readonly answered: string;
@@ -58,7 +58,7 @@ function describeSetting(key: string): string {
     return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** The agency's side: which form, a switch for each of its settings, and every time the viewer asked the host for them. */
+/** The agency's side: which form, a switch for each of its settings, and every time the report editor asked the host for them. */
 export default function FormSettingsPanel(props: IFormSettingsPanelProps): React.JSX.Element {
     const { calls, forms, identity, settings } = props;
 

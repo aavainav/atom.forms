@@ -21,7 +21,7 @@ describe("AppLayout", () => {
         expect(mountAt("/forms/s438").querySelector("#host-route")?.textContent).toBe("The S438");
     });
 
-    /** A report viewer fills the column, so a form fills the window and no more. */
+    /** A report editor fills the column, so a form fills the window and no more. */
     it("draws only a column the window's height, the route inside it", () => {
         const container = mountAt("/forms/s438");
         const column = container.firstElementChild!;

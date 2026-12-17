@@ -1,0 +1,24 @@
+export * from "./module";
+export * from "./services";
+export * from "./controllers";
+export * from "./components";
+export * from "./setup";
+
+// so a host can set the report editor up, and its own options reach the report editor's services, without depending on the packages beneath
+export { useService } from "@common/react";
+export type { IFormPackage } from "@forms/catalog";
+export type { ISpeechRecognizer } from "@forms/core";
+export type { IPrintingOptions } from "@forms/printing";
+
+// so a host can subscribe, and put records into words, without depending on @forms/audit
+export { IAuditDescriptionService, IAuditService } from "@forms/audit";
+export type { AuditCategory, AuditRecord, AuditTone, IAuditFormIdentity } from "@forms/audit";
+
+// so a host can keep comments beside a record without depending on @forms/review
+export type { IReviewComment, ReviewTarget } from "@forms/review";
+
+// so a host can say who is using a report, or read what onPreferencesChanged raises, without reaching into core
+export type { IActor, IUserPreferences } from "@forms/core";
+
+// so a host can write an editor adapter without reaching into core
+export type { IExternalContent } from "@forms/core";

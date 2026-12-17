@@ -3,7 +3,7 @@ import { useNavigate } from "react-router";
 import { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
 import { FAsyncLoader, FIcon, FListGroup, FListGroupItem } from "@forms/core";
 
-import { setup } from "../report-viewer-setup";
+import { setup } from "../report-editor-setup";
 import { createExampleDataManager } from "../example-data";
 import { getFormDisabledReason, getFormRoutePath } from "../form-routes";
 
@@ -20,7 +20,7 @@ const demoRoutes: ReadonlyArray<{ readonly description: string; readonly path: s
         title: "Audit"
     },
     {
-        description: "Save the demo crash, then create a citation for one of its people: the citation the viewer builds and the link back, as the host is handed them, listed beside it.",
+        description: "Save the demo crash, then create a citation for one of its people: the citation the report editor builds and the link back, as the host is handed them, listed beside it.",
         path: "/demo/child-reports",
         title: "Child Reports"
     },
@@ -30,7 +30,7 @@ const demoRoutes: ReadonlyArray<{ readonly description: string; readonly path: s
         title: "Dropzone"
     },
     {
-        description: "Log every hook and event the report viewer offers a host, as the form is worked on.",
+        description: "Log every hook and event the report editor offers a host, as the form is worked on.",
         path: "/demo/events",
         title: "Host Events"
     },
@@ -40,7 +40,7 @@ const demoRoutes: ReadonlyArray<{ readonly description: string; readonly path: s
         title: "Form Mode"
     },
     {
-        description: "Play the agency: a switch for each setting the demo forms have, laid over each form's defaults as the report opens, with every time the viewer asks the host.",
+        description: "Play the agency: a switch for each setting the demo forms have, laid over each form's defaults as the report opens, with every time the report editor asks the host.",
         path: "/demo/form-settings",
         title: "Form Settings"
     },
@@ -60,7 +60,7 @@ const demoRoutes: ReadonlyArray<{ readonly description: string; readonly path: s
         title: "Migration"
     },
     {
-        description: "Star a violation in the S438's selector and see the value IReportViewerComponent.onPreferencesChanged raises, listed live beside it.",
+        description: "Star a violation in the S438's selector and see the value IReportEditorComponent.onPreferencesChanged raises, listed live beside it.",
         path: "/demo/preferences",
         title: "Preferences"
     },
@@ -80,7 +80,7 @@ const demoRoutes: ReadonlyArray<{ readonly description: string; readonly path: s
         title: "Session Snapshots"
     },
     {
-        description: "A report reaches the viewer in one status and leaves it in another, moved once: a crash report from draft to approved by the officer and then the reviewer, and a citation from draft to issued.",
+        description: "A report reaches the report editor in one status and leaves it in another, moved once: a crash report from draft to approved by the officer and then the reviewer, and a citation from draft to issued.",
         path: "/demo/workflow",
         title: "Workflow"
     }
@@ -166,7 +166,7 @@ export default function HomePage(): React.JSX.Element {
     return (
         <div className="container py-4" style={{ maxWidth: 900 }}>
             <h4 className="mb-1">Forms Sandbox</h4>
-            <p className="text-muted">Pick a form to start a new one, or a demo to exercise a piece of the report viewer.</p>
+            <p className="text-muted">Pick a form to start a new one, or a demo to exercise a piece of the report editor.</p>
 
             <h6 className="text-uppercase text-muted mt-4 mb-2">Forms</h6>
             <FAsyncLoader<Array<IHomeLinkProps>> op={async () => getFormLinks(await formCatalogService.getLatestVersions())}>

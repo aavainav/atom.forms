@@ -666,7 +666,7 @@ describe("ControllerManager", () => {
             expect(closed.count).toBe(1);
         });
 
-        /** React's development remount lets go and holds again at once, which is not the viewer going. */
+        /** React's development remount lets go and holds again at once, which is not the report editor going. */
         it("does not close when something holds it again before the microtask", async () => {
             const { closed, manager } = watched();
 
@@ -717,7 +717,7 @@ describe("ControllerManager", () => {
             expect(setups).toBe(1);
         });
 
-        /** Lets go of the manager the way a viewer unmounting does. */
+        /** Lets go of the manager the way a report editor unmounting does. */
         async function letGo(manager: ControllerManager): Promise<void> {
             manager.retain();
             manager.release();

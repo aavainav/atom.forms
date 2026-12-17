@@ -2,9 +2,9 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { IFormCatalogService } from "@forms/catalog";
 import { IFormIdentity } from "@forms/core";
-import { IReportViewerDataManager, ReportViewer } from "@forms/report-viewer";
+import { IReportEditorDataManager, ReportEditor } from "@forms/report-editor";
 
-import { setup } from "../../report-viewer-setup";
+import { setup } from "../../report-editor-setup";
 import { fry } from "../../example-actors";
 import { clearExampleData, createExampleDataManager } from "../../example-data";
 import FormSettingsPanel, { IFormSettingDefault, ISettingsCall } from "./form-settings-panel";
@@ -43,7 +43,7 @@ export default function FormSettingsDemoPage(): React.JSX.Element {
         return () => { isCurrent = false; };
     }, [identity]);
 
-    const dataManager = useMemo<IReportViewerDataManager | undefined>(() => {
+    const dataManager = useMemo<IReportEditorDataManager | undefined>(() => {
         // opens on the full record, which gives the citation two violations, so its second page shows the lock
         const host = createExampleDataManager(identity, new URLSearchParams({ record: "full" }), setSearchParams);
 
@@ -63,7 +63,7 @@ export default function FormSettingsDemoPage(): React.JSX.Element {
         <div className="d-flex align-items-start" style={{ gap: "1rem" }}>
             <div className="flex-grow-1" style={{ minWidth: 0 }}>
                 {/* a report takes its settings as it opens, so a change opens it again */}
-                <ReportViewer
+                <ReportEditor
                     key={`${identity.name}:${JSON.stringify(changes)}:${loads}`}
                     setup={setup}
                     identity={identity}

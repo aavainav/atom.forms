@@ -29,7 +29,7 @@ describe("PlateTypeMigration", () => {
         expect(migration.relocate(onVehicle("vehicle-plate"))).toEqual(onVehicle("vehicle-plate"));
     });
 
-    /** Run as the viewer runs it: the Rev. 10/2026 form brings the report forward, then is populated from what it hands back. */
+    /** Run as the report editor runs it: the Rev. 10/2026 form brings the report forward, then is populated from what it hands back. */
     it("brings a saved Rev. 07/2024 report onto a Rev. 10/2026 form, the plate type empty", async () => {
         const blank = await createForm();
         const { data, steps } = await blank.migrate(saved);

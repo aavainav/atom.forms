@@ -45,7 +45,7 @@ export const narrativePage: ISectionPage<ReturnType<TR310FormModel["getNarrative
 export const personPage: ISectionPage<ReturnType<TR310FormModel["getPersonPages"]>[number]> = { definition: form => form.personPage, page: form => form.getPersonPages()[0] };
 export const unitPage: ISectionPage<ReturnType<TR310FormModel["getUnitPages"]>[number]> = { definition: form => form.unitPage, page: form => form.getUnitPages()[0] };
 
-/** A section, or one row of a collection, mounted over a real form and bound through a real form controller, so a write lands on the form as it would in the viewer. */
+/** A section, or one row of a collection, mounted over a real form and bound through a real form controller, so a write lands on the form as it would in the report editor. */
 export interface IMountedSection<TSection extends SectionModel> {
     /** The fields the section draws: every one but a hidden reference. */
     readonly fields: ReadonlyArray<AnyField>;

@@ -1,4 +1,4 @@
-import { IExternalEditor, IExternalEditorSession } from "@forms/report-viewer";
+import { IExternalEditor, IExternalEditorSession } from "@forms/report-editor";
 
 /** A stand-in diagram editor: a canvas to sketch on, in one colour. It keeps no document of its own, so its picture is what reopens. */
 export function createSketchPad(vendor: string, title: string, colour: string): IExternalEditor {

@@ -40,7 +40,7 @@ export interface ISectionPage<TPage extends PageModel> {
 
 export const recordPage: ISectionPage<RecordPageModel> = { definition: form => form.recordPage, page: form => form.getRecordPageCollection().getFirstPage<RecordPageModel>() };
 
-/** A section mounted over a real form and bound through a real form controller, so a write lands on the form as it would in the viewer. */
+/** A section mounted over a real form and bound through a real form controller, so a write lands on the form as it would in the report editor. */
 export interface IMountedSection<TSection extends SectionModel> {
     /** The fields the section draws: every one but a hidden reference. */
     readonly fields: ReadonlyArray<AnyField>;

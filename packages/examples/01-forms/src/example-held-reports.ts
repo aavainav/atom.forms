@@ -1,5 +1,5 @@
 import { IActor, IWorkflowEntry, IWorkflowStamp, FormStatus, ReportRole } from "@forms/core";
-import { AuditRecord, IReviewComment } from "@forms/report-viewer";
+import { AuditRecord, IReviewComment } from "@forms/report-editor";
 
 import { fry, hermes } from "./example-actors";
 

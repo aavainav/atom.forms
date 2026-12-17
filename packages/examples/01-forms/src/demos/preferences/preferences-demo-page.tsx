@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
-import { IActor, IReportViewerComponent, ReportViewer } from "@forms/report-viewer";
+import { IActor, IReportEditorComponent, ReportEditor } from "@forms/report-editor";
 
-import { setup } from "../../report-viewer-setup";
+import { setup } from "../../report-editor-setup";
 import PreferencesLog from "./preferences-log";
 import { createExampleDataManager } from "../../example-data";
 
@@ -12,14 +12,14 @@ const officer: IActor = { agency: "Planet Express", badgeId: "2999", id: "fry", 
 /** Demonstrates `onPreferencesChanged`: star a violation and the new preferences appear in the log; this host keeps them in sessionStorage. */
 export default function PreferencesDemoPage(): React.JSX.Element {
     const [searchParams, setSearchParams] = useSearchParams();
-    const [component, setComponent] = useState<IReportViewerComponent | null>(null);
+    const [component, setComponent] = useState<IReportEditorComponent | null>(null);
 
     const dataManager = useMemo(() => createExampleDataManager(identity, searchParams, setSearchParams), [searchParams]);
 
     return (
         <div className="d-flex align-items-start" style={{ gap: "1rem" }}>
             <div className="flex-grow-1" style={{ minWidth: 0 }}>
-                <ReportViewer
+                <ReportEditor
                     setup={setup}
                     ref={setComponent}
                     identity={identity}
