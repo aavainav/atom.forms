@@ -6,10 +6,14 @@ import { FormCatalogService } from "@forms/catalog";
 import { IActor, FormMode, ReportRole } from "@forms/core";
 import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
+import { INotificationService, NotificationService } from "@forms/workbench";
 import { WorkflowService } from "@forms/workflow";
 
-import { ReportEditor } from "../../src/components/report-editor";
+import { IReportEditorSettings, ReportEditor } from "../../src/components/report-editor";
 import { IReportEditorComponent } from "../../src/components/report-editor-contents";
+import { ReportEditorOptions } from "../../src/components/report-editor-options";
+import { WorkflowActions } from "../../src/components/workflow";
+import { ReportEditorOptionRuleOverrides } from "../../src/services/feature";
 import { IInitialForm, IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
@@ -35,32 +39,50 @@ interface IProviderProps {
     readonly user?: IActor;
 }
 
+/** What the test reads off the props the workbench is handed. */
+interface IWorkbenchProps {
+    /** What it holds at the toolbar's end. */
+    readonly actions?: ReactNode;
+    /** What it draws beneath the toolbar. */
+    readonly children?: ReactNode;
+    /** What it holds at the toolbar's start. */
+    readonly toolbar?: ReactNode;
+}
+
 /** What a test mounts the report editor with. */
 interface IMountOptions {
     readonly load?: () => Promise<IInitialForm>;
     readonly ref?: Ref<IReportEditorComponent>;
+    /** How the host renders the report. */
+    readonly settings?: IReportEditorSettings;
     readonly template?: string;
 }
 
-// what the provider and the contents do once loaded is their own business, and is tested there; only what they're handed is read here
-const { reportEditorContents, reportProvider } = vi.hoisted(() => ({
+// what the provider, the workbench and the contents do once loaded is their own business, and is tested there; only what they're handed is read here
+const { reportEditorContents, reportProvider, workbench } = vi.hoisted(() => ({
     reportEditorContents: vi.fn((_props: IContentsProps) => null),
     // draws what it holds, as the real one does once the report is in
-    reportProvider: vi.fn(({ children }: IProviderProps) => children)
+    reportProvider: vi.fn(({ children }: IProviderProps) => children),
+    // draws the report it frames and leaves out its toolbar, whose parts read controllers no provider made here
+    workbench: vi.fn(({ children }: IWorkbenchProps) => children)
 }));
 vi.mock("../../src/components/report-editor-contents", () => ({ ReportEditorContents: reportEditorContents }));
 vi.mock("../../src/components/report-provider", () => ({ ReportProvider: reportProvider }));
+vi.mock("@forms/workbench", async importOriginal => ({ ...await importOriginal<typeof import("@forms/workbench")>(), Workbench: workbench }));
 
 const identity = { name: "Fake Form", version: "1.0" };
 const dataManager: IReportEditorDataManager = { read: async () => undefined };
 
 /** Mounts the report editor over the real service, its load answering a fake form or as it is told, and gives back what it was asked to load. */
-async function mount({ load = async () => ({ catalogItem: fakeCatalogItem(), form: fakeForm(), reason: "open", skippedSettings: [], Component: () => null }), ref, template }: IMountOptions = {}) {
+async function mount({ load = async () => ({ catalogItem: fakeCatalogItem(), form: fakeForm(), reason: "open", skippedSettings: [], Component: () => null }), ref, settings, template }: IMountOptions = {}) {
     const reportEditorService = new ReportEditorService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
     const loadForm = vi.spyOn(reportEditorService, "loadForm").mockImplementation(load);
-    const setup = fakeSetup(createServices(registration => registration.registerInstance(IReportEditorService, reportEditorService)));
+    const setup = fakeSetup(createServices(registration => {
+        registration.registerInstance(INotificationService, new NotificationService());
+        registration.registerInstance(IReportEditorService, reportEditorService);
+    }));
 
-    const { container } = mountElement(createElement(ReportEditor, { dataManager, identity, ref, role: "author", setup, template }));
+    const { container } = mountElement(createElement(ReportEditor, { dataManager, identity, ref, role: "author", settings, setup, template }));
     await settle();
 
     return { container, loadForm, setup };
@@ -108,6 +130,29 @@ describe("ReportEditor", () => {
         const { setup } = await mount();
 
         expect(reached).toBe(setup.get<IReportEditorService>(IReportEditorService));
+    });
+
+    describe("the toolbar", () => {
+        const rivera: IActor = { id: "4471", name: "Sgt. Rivera" };
+        const optionRules: ReportEditorOptionRuleOverrides = { "report-data": { enabled: true } };
+
+        it("starts with the options when the host shows them, handing them its rules and the user", async () => {
+            await mount({ settings: { optionRules, showOptions: true, user: rivera } });
+
+            expect(workbench.mock.lastCall![0].toolbar).toMatchObject({ type: ReportEditorOptions, props: { dataManager, optionRules, user: rivera } });
+        });
+
+        it("leaves the options out unless the host shows them", async () => {
+            await mount({ settings: { user: rivera } });
+
+            expect(workbench.mock.lastCall![0].toolbar).toBeFalsy();
+        });
+
+        it("ends with Save and the workflow's buttons for the user, shown with or without the options", async () => {
+            await mount({ settings: { user: rivera } });
+
+            expect(workbench.mock.lastCall![0].actions).toMatchObject({ type: WorkflowActions, props: { dataManager, user: rivera } });
+        });
     });
 
     describe("a report that can't be opened", () => {

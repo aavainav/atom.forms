@@ -1,2 +1,1 @@
-export { ModalManager } from "./modal";
-export { NotificationManager } from "./notification";
+export { Workbench } from "./workbench";

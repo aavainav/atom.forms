@@ -8,7 +8,7 @@ import { IAuditController, IAuditDescriptionService, IAuditService, AuditDescrip
 import { IReviewComment, IReviewController } from "@forms/feature-review";
 import { IViolationSelectorService, ViolationSelectorService, ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
-import { IModalService, INotificationService, ModalService, NotificationService } from "@forms/workbench";
+import { IModalService, INotificationService, ModalService, NotificationService, Workbench } from "@forms/workbench";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
 import { IReportEditorComponent, ReportEditorContents } from "../../src/components/report-editor-contents";
@@ -17,7 +17,7 @@ import { IPanelController } from "../../src/controllers/panel-controller";
 import { ReportEditorModule } from "../../src/module";
 import { AssistantService, IAssistantService } from "../../src/services/assistant";
 import { ExternalEditorService, IExternalEditor, IExternalEditorService } from "../../src/services/external-editor";
-import { IFeatureService, IReportEditorOption, IReportEditorOptionProps, FeatureService } from "../../src/services/feature";
+import { IFeatureService, FeatureService } from "../../src/services/feature";
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
 import { IInitialForm, IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
 import { IReviewService, ReviewService } from "../../src/services/review";
@@ -69,9 +69,6 @@ interface IMountOptions {
     readonly mode?: FormMode;
     /** How the user stands to the report: an author unless said otherwise. */
     readonly role?: ReportRole;
-    /** An option to register, which is rendered when the options bar is shown. */
-    readonly option?: IReportEditorOption;
-    readonly showOptions?: boolean;
     readonly showStatusBar?: boolean;
     /** The host's settings the form left out as it loaded. */
     readonly skippedSettings?: ReadonlyArray<ISkippedFormSetting>;
@@ -91,10 +88,6 @@ function mount(options: IMountOptions = {}) {
     const { mode = "editable" } = options;
     const featureService = new FeatureService();
     const reportEditorService = new ReportEditorService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
-
-    if (options.option) {
-        featureService.registerOption(options.option);
-    }
 
     const modalService = new ModalService();
     const notificationService = new NotificationService();
@@ -149,19 +142,19 @@ function mount(options: IMountOptions = {}) {
     });
 
     const reportEditor = (form: IInitialForm) => {
-        // as the report editor nests them: its services, the provider that puts the report in its controllers, then the contents
+        // as the report editor nests them: its services, the provider that puts the report in its controllers, the
+        // workbench's frame, then the contents; what the report editor puts in the toolbar is tested there
         const tree = createElement(ServicesContext.Provider, { value: services },
             createElement(ReportProvider, { initialForm: form, mode, role: options.role ?? "author", user: options.user },
-                createElement(ReportEditorContents, {
-                    ref,
-                    dataManager: options.dataManager && dataManagerWith(options.dataManager),
-                    initialForm: form,
-                    layout: options.layout,
-                    mode,
-                    showOptions: options.showOptions,
-                    showStatusBar: options.showStatusBar,
-                    user: options.user
-                })));
+                createElement(Workbench, undefined,
+                    createElement(ReportEditorContents, {
+                        ref,
+                        dataManager: options.dataManager && dataManagerWith(options.dataManager),
+                        initialForm: form,
+                        layout: options.layout,
+                        mode,
+                        showStatusBar: options.showStatusBar
+                    }))));
 
         // React only sets effects up twice for a StrictMode that is the outermost element
         return options.isStrict ? createElement(StrictMode, undefined, tree) : tree;
@@ -448,47 +441,6 @@ describe("ReportEditorContents", () => {
 
         it("has nothing to dictate with when the host registered no recognizer", () => {
             expect(mount().controllers.getController<IDictationController>(IDictationController).canDictate).toBe(false);
-        });
-    });
-
-    describe("the toolbar", () => {
-        it("pins the toolbar and the notifications together at the top, the notifications hung below the bar", () => {
-            const top = mount().container.querySelector(".f-report-editor__top")!;
-
-            expect(Array.from(top.children).map(child => child.className)).toEqual(["f-toolbar", "f-report-editor__notifications"]);
-        });
-
-        it("holds the options above the form", () => {
-            const { container } = mount({ option: probe([]), showOptions: true });
-            const toolbar = container.querySelector(".f-toolbar")!;
-
-            expect(toolbar.querySelector("#probe")).not.toBeNull();
-            expect(toolbar.compareDocumentPosition(container.querySelector("#fake-form")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        });
-
-        /** An option that shows the props it was rendered with. */
-        function probe(seen: Array<IReportEditorOptionProps>): IReportEditorOption {
-            return { Component: props => { seen.push(props); return createElement("span", { id: "probe" }); }, group: "report", id: "probe", title: "Probe" };
-        }
-
-        it("hands the user to each option, for the ones that act in their name", () => {
-            const seen: Array<IReportEditorOptionProps> = [];
-
-            mount({ option: probe(seen), showOptions: true, user: rivera });
-
-            expect(seen.at(-1)!.user).toEqual(rivera);
-        });
-
-        it("hands them no user when the host said none", () => {
-            const seen: Array<IReportEditorOptionProps> = [];
-
-            mount({ option: probe(seen), showOptions: true });
-
-            expect(seen.at(-1)!.user).toBeUndefined();
-        });
-
-        it("is not rendered unless it is asked for", () => {
-            expect(mount({ option: probe([]), user: rivera }).container.querySelector("#probe")).toBeNull();
         });
     });
 

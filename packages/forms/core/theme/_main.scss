@@ -53,7 +53,6 @@
 @use "./components/page";
 @use "./components/page-collection";
 @use "./components/print";
-@use "./components/report-editor";
 @use "./components/section-row";
 @use "./components/show-in";
 @use "./components/status-bar";
@@ -62,3 +61,4 @@
 @use "./components/tooltip";
 @use "./components/watermark";
 @use "./components/wizard";
+@use "./components/workbench";

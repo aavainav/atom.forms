@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { IPrintController, ControllerManager, ControllerManagerContext, FormMode, FormModel } from "@forms/core";
+import { IActor, IPrintController, ControllerManager, ControllerManagerContext, FormMode, FormModel } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
 import { IModalService, ModalService } from "@forms/workbench";
 
@@ -10,6 +10,8 @@ import { ReportEditorOptions } from "../../src/components/report-editor-options"
 import { IFeatureService, IReportEditorOption, IReportEditorOptionProps, FeatureService, ReportEditorOptionGroup } from "../../src/services";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
+
+const rivera: IActor = { id: "4471", name: "Sgt. Rivera" };
 
 /** A form in the given mode, which is all the bar reads. */
 function formIn(mode: FormMode = "editable"): FormModel<any> {
@@ -34,8 +36,8 @@ function fakeOption(id: string, group: ReportEditorOptionGroup = "report"): IRep
     };
 }
 
-/** Mounts the bar over a fake form, against the real service holding the given options. */
-function mount(options: ReadonlyArray<IReportEditorOption>) {
+/** Mounts the bar over a fake form, against the real service holding the given options, for the user given, if any. */
+function mount(options: ReadonlyArray<IReportEditorOption>, user?: IActor) {
     const controllers = new ControllerManager();
     controllers.loadForm(formIn());
 
@@ -47,7 +49,7 @@ function mount(options: ReadonlyArray<IReportEditorOption>) {
     const { container } = mountElement(createElement(
         ServicesContext.Provider,
         { value: services },
-        createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReportEditorOptions, { catalogItem: fakeCatalogItem(), onError: vi.fn() }))
+        createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReportEditorOptions, { catalogItem: fakeCatalogItem(), onError: vi.fn(), user }))
     ));
 
     return { container, controllers };
@@ -98,6 +100,20 @@ describe("ReportEditorOptions", () => {
         mount([{ ...fakeOption("a"), Component: props => { seen.push(props); return null; } }]);
 
         expect(seen.at(-1)!.tooltipPlacement).toBe("bottom");
+    });
+
+    it("hands the user to each option, for the ones that act in their name", () => {
+        const seen: Array<IReportEditorOptionProps> = [];
+        mount([{ ...fakeOption("a"), Component: props => { seen.push(props); return null; } }], rivera);
+
+        expect(seen.at(-1)!.user).toEqual(rivera);
+    });
+
+    it("hands them no user when the host said none", () => {
+        const seen: Array<IReportEditorOptionProps> = [];
+        mount([{ ...fakeOption("a"), Component: props => { seen.push(props); return null; } }]);
+
+        expect(seen.at(-1)!.user).toBeUndefined();
     });
 
     it("draws itself again when a controller an option depends on changes, so an option waiting on one shows once it has", () => {

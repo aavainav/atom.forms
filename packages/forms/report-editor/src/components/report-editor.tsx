@@ -1,9 +1,12 @@
-import React from "react";
+import React, { useCallback } from "react";
 import { ServicesContext } from "@common/react";
 import { IActor, IFormIdentity, IReportData, FAsyncLoader, FBanner, FButton, FLoadingIndicator, FormLayout, FormMode, ReportRole } from "@forms/core";
+import { INotificationService, Workbench } from "@forms/workbench";
 
 import { IReportEditorComponent, ReportEditorContents } from "./report-editor-contents";
+import { ReportEditorOptions } from "./report-editor-options";
 import { ReportProvider } from "./report-provider";
+import { WorkflowActions } from "./workflow";
 import { IInitialForm, IReportEditorDataManager, IReportEditorService, ReportEditorOptionRuleOverrides } from "../services";
 import { IReportEditorSetup } from "../setup";
 
@@ -44,13 +47,17 @@ export interface IReportEditorProps<TData extends object = IReportData> {
 
 /** Renders a report: resolves, builds and populates the named form, then mounts it with its options and panels. */
 export function ReportEditor<TData extends object = IReportData>({ dataManager, identity, ref, role, settings, setup, template }: IReportEditorProps<TData>): React.JSX.Element {
+    const notificationService = setup.get<INotificationService>(INotificationService);
     const reportEditorService = setup.get<IReportEditorService>(IReportEditorService);
     const mode = settings?.mode ?? "editable";
+
+    // what an option couldn't do is said in the notifications, as the report's own failures are
+    const onError = useCallback((message: string) => notificationService.showNotification({ type: "danger", message }), [notificationService]);
 
     return (
         // what's inside reaches the report editor's services: its options, panels and modals, and the host's own options
         <ServicesContext.Provider value={setup.services}>
-            {/* grows too, so the room the host gives reaches the report editor inside */}
+            {/* grows too, so the room the host gives reaches the workbench inside */}
             <div id="report-editor" className="d-flex flex-column flex-grow-1">
                 {/* keyed so a changed identity remounts the loader, which runs its op only once */}
                 <FAsyncLoader<IInitialForm>
@@ -65,17 +72,30 @@ export function ReportEditor<TData extends object = IReportData>({ dataManager, 
                     )}>
                     {initialForm => (
                         <ReportProvider initialForm={initialForm} mode={mode} role={role} user={settings?.user}>
-                            <ReportEditorContents
-                                ref={ref}
-                                initialForm={initialForm}
-                                dataManager={dataManager}
-                                mode={mode}
-                                optionRules={settings?.optionRules}
-                                showOptions={settings?.showOptions}
-                                showStatusBar={settings?.showStatusBar}
-                                layout={settings?.layout}
-                                user={settings?.user}
-                            />
+                            <Workbench
+                                // the options at the toolbar's start, when the host shows them
+                                toolbar={settings?.showOptions && (
+                                    <ReportEditorOptions
+                                        catalogItem={initialForm.catalogItem}
+                                        dataManager={dataManager}
+                                        onError={onError}
+                                        optionRules={settings?.optionRules}
+                                        user={settings?.user}
+                                    />
+                                )}
+                                // Save and the workflow's buttons at its end, shown with or without the options
+                                actions={<WorkflowActions dataManager={dataManager} user={settings?.user} />}
+                            >
+                                <ReportEditorContents
+                                    ref={ref}
+                                    initialForm={initialForm}
+                                    dataManager={dataManager}
+                                    mode={mode}
+                                    optionRules={settings?.optionRules}
+                                    showStatusBar={settings?.showStatusBar}
+                                    layout={settings?.layout}
+                                />
+                            </Workbench>
                         </ReportProvider>
                     )}
                 </FAsyncLoader>

@@ -5,7 +5,6 @@ import {
     emptyPreferences,
     useControllerManager,
     useControllers,
-    IActor,
     IDictationController,
     IDragAndDropController,
     IExternalEditorController,
@@ -19,18 +18,15 @@ import {
     FormLayout,
     FormMode,
     FormModel,
-    FToolbar,
     PageDefinition
 } from "@forms/core";
 import { useAuditRecorder, IAuditController } from "@forms/feature-audit";
-import { IModalService, INotificationService, ModalManager, NotificationManager } from "@forms/workbench";
+import { IModalService, INotificationService } from "@forms/workbench";
 
 import { NumbersBanner } from "./numbers-banner";
 import { PanelManager } from "./panel";
-import { ReportEditorOptions } from "./report-editor-options";
 import { ReviewManager } from "./review";
 import { StatusBar } from "./status-bar";
-import { WorkflowActions } from "./workflow";
 import { IPanelController } from "../controllers";
 import { useAuditWriter, useSessionSnapshots } from "../hooks";
 import { IDictationService, IExternalEditorService, IFeatureService, IInitialForm, IReportBundle, IReportEditorDataManager, IReportEditorService, IReviewService, IValidationService, ReportEditorOptionRuleOverrides } from "../services";
@@ -69,16 +65,12 @@ interface IReportEditorContentsProps {
     readonly optionRules?: ReportEditorOptionRuleOverrides;
     /** Reaches the report shown: save, discard, whether it has changes. */
     readonly ref?: Ref<IReportEditorComponent>;
-    /** Whether the options bar is rendered beneath the form. */
-    readonly showOptions?: boolean;
     /** Whether the status bar runs along the bottom of the report editor; on unless turned off. */
     readonly showStatusBar?: boolean;
-    /** Who is using the report: the audit records and the review comments are attributed to them. A reviewable form without one shows its comments but cannot add any. */
-    readonly user?: IActor;
 }
 
 /** Renders a loaded form with the controllers provided above it. */
-export function ReportEditorContents({ dataManager, initialForm, layout, mode, optionRules, ref, showOptions, showStatusBar, user }: IReportEditorContentsProps): React.JSX.Element {
+export function ReportEditorContents({ dataManager, initialForm, layout, mode, optionRules, ref, showStatusBar }: IReportEditorContentsProps): React.JSX.Element {
     const formControllers = useControllerManager();
 
     const dictationService = useService<IDictationService>(IDictationService);
@@ -303,27 +295,12 @@ export function ReportEditorContents({ dataManager, initialForm, layout, mode, o
     }, [dictationService, formControllers]);
 
     return (
-        <div className="f-report-editor">
-            <ModalManager />
+        // drawn straight into the workbench's column, so the form takes what the toolbar and the status bar leave
+        <>
             <PanelManager catalogItem={initialForm.catalogItem} dataManager={dataManager} onError={onError} optionRules={optionRules} />
             {reportEditorService.canReview(initialState, dataManager) && (
                 <ReviewManager dataManager={dataManager} onError={onError} />
             )}
-            <div className="f-report-editor__top">
-                <FToolbar>
-                    {showOptions && (
-                        <ReportEditorOptions
-                            catalogItem={initialForm.catalogItem}
-                            dataManager={dataManager}
-                            onError={onError}
-                            optionRules={optionRules}
-                            user={user}
-                        />
-                    )}
-                    <WorkflowActions dataManager={dataManager} user={user} />
-                </FToolbar>
-                <NotificationManager />
-            </div>
             <NumbersBanner dataManager={dataManager} onError={onError} />
             <initialForm.Component />
             {showStatusBar !== false && (
@@ -341,6 +318,6 @@ export function ReportEditorContents({ dataManager, initialForm, layout, mode, o
                     onShowReview={() => reviewService.togglePanel()}
                 />
             )}
-        </div>
+        </>
     );
 }

@@ -1,0 +1,21 @@
+// the workbench fills the room it is given: placed in a column of a set height, it takes what is left, the toolbar and
+// status bar at its edges and the product's content taking the rest; anywhere else, only the height it needs
+.f-workbench {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+// the workbench's top: the toolbar, pinned so it stays in reach however far down the user has scrolled
+.f-workbench__top {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+
+// notifications hang from the toolbar's bottom edge over the content, so showing one never moves the page
+.f-workbench__notifications {
+    inset-inline: 0;
+    position: absolute;
+    top: 100%;
+}
