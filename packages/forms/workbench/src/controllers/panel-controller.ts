@@ -1,26 +1,23 @@
 import { createController, ISnapshotController, Controller, RegisterController } from "@forms/core";
 
-/** The side panels the report editor offers; at most one is open. */
-export type SidePanel = "audit" | "create-report" | "details" | "dictation" | "presets" | "review" | "validation" | "violations";
-
 declare module "@forms/core" {
     interface IControllerSnapshotMap {
-        /** The panel open. */
-        "panel": SidePanel;
+        /** The id of the side panel open. */
+        "panel": string;
     }
 }
 
-/** Holds which of the report editor's panels is open for the form. */
+/** Holds which of a product's side panels is open, by the id the product names it with; at most one is. */
 export interface IPanelController extends ISnapshotController<"panel"> {
-    /** The panel open, or nothing. */
-    readonly open: SidePanel | undefined;
+    /** The id of the panel open, or nothing. */
+    readonly open: string | undefined;
 
     /** Closes the panel open. */
     close(): void;
     /** Opens the panel, in place of any open. */
-    show(panel: SidePanel): void;
+    show(panel: string): void;
     /** Opens the panel, or closes it if it is the one open. */
-    toggle(panel: SidePanel): void;
+    toggle(panel: string): void;
 }
 
 /** Names the panel controller; its key matches its snapshot's, "panel". */
@@ -28,15 +25,15 @@ export const IPanelController = createController<IPanelController>("panel");
 
 /** What the panel controller holds. */
 interface IPanelControllerState {
-    /** The panel open, or undefined when none is. */
-    readonly open?: SidePanel;
+    /** The id of the panel open, or undefined when none is. */
+    readonly open?: string;
 }
 
 @RegisterController(IPanelController)
 export class PanelController extends Controller<IPanelControllerState> implements IPanelController {
     protected readonly initialState: IPanelControllerState = {};
 
-    get open(): SidePanel | undefined {
+    get open(): string | undefined {
         return this.current.open;
     }
 
@@ -44,27 +41,23 @@ export class PanelController extends Controller<IPanelControllerState> implement
         this.setState({ open: undefined });
     }
 
-    /** The validation panel shows the last report's check, so it closes; any other stays open for the next report. */
+    /** Every panel reads the report it shows, so the one open stays open for the next report. */
     public reset(): void {
-        if (this.open === "validation") {
-            this.setState({ open: undefined });
-        }
     }
 
-    public restore(open: SidePanel): void {
+    public restore(open: string): void {
         this.setState({ open });
     }
 
-    public show(panel: SidePanel): void {
+    public show(panel: string): void {
         this.setState({ open: panel });
     }
 
-    // the validation panel's issues are found again by validating, so it is not kept
-    public snapshot(): SidePanel | undefined {
-        return this.open === "validation" ? undefined : this.open;
+    public snapshot(): string | undefined {
+        return this.open;
     }
 
-    public toggle(panel: SidePanel): void {
+    public toggle(panel: string): void {
         this.setState({ open: this.open === panel ? undefined : panel });
     }
 }

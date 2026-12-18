@@ -21,13 +21,11 @@ import {
     PageDefinition
 } from "@forms/core";
 import { useAuditRecorder, IAuditController } from "@forms/feature-audit";
-import { IModalService, INotificationService } from "@forms/workbench";
+import { IModalService, INotificationService, IPanelController } from "@forms/workbench";
 
 import { NumbersBanner } from "./numbers-banner";
-import { PanelManager } from "./panel";
 import { ReviewManager } from "./review";
 import { StatusBar } from "./status-bar";
-import { IPanelController } from "../controllers";
 import { useAuditWriter, useSessionSnapshots } from "../hooks";
 import { IDictationService, IExternalEditorService, IFeatureService, IInitialForm, IReportBundle, IReportEditorDataManager, IReportEditorService, IReviewService, IValidationService, ReportEditorOptionRuleOverrides } from "../services";
 
@@ -297,7 +295,6 @@ export function ReportEditorContents({ dataManager, initialForm, layout, mode, o
     return (
         // drawn straight into the workbench's column, so the form takes what the toolbar and the status bar leave
         <>
-            <PanelManager catalogItem={initialForm.catalogItem} dataManager={dataManager} onError={onError} optionRules={optionRules} />
             {reportEditorService.canReview(initialState, dataManager) && (
                 <ReviewManager dataManager={dataManager} onError={onError} />
             )}

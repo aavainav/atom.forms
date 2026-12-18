@@ -1,7 +1,7 @@
 import React from "react";
 import { useController, FButton, FIcon, FTooltip } from "@forms/core";
+import { IPanelController } from "@forms/workbench";
 
-import { IPanelController } from "../../controllers";
 import { IReportEditorOptionProps } from "../../services";
 
 /** Defines the option for opening everything about the report. */

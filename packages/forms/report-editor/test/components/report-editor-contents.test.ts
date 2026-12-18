@@ -8,12 +8,11 @@ import { IAuditController, IAuditDescriptionService, IAuditService, AuditDescrip
 import { IReviewComment, IReviewController } from "@forms/feature-review";
 import { IViolationSelectorService, ViolationSelectorService, ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
-import { IModalService, INotificationService, ModalService, NotificationService, Workbench } from "@forms/workbench";
+import { IModalService, INotificationService, IPanelController, ModalService, NotificationService, Workbench } from "@forms/workbench";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
 import { IReportEditorComponent, ReportEditorContents } from "../../src/components/report-editor-contents";
 import { ReportProvider } from "../../src/components/report-provider";
-import { IPanelController } from "../../src/controllers/panel-controller";
 import { ReportEditorModule } from "../../src/module";
 import { AssistantService, IAssistantService } from "../../src/services/assistant";
 import { ExternalEditorService, IExternalEditor, IExternalEditorService } from "../../src/services/external-editor";
@@ -91,7 +90,6 @@ function mount(options: IMountOptions = {}) {
 
     const modalService = new ModalService();
     const notificationService = new NotificationService();
-    const reviewService = new ReviewService();
     const externalEditorService = new ExternalEditorService(modalService, notificationService);
     options.editors?.forEach(editor => externalEditorService.registerEditor(editor));
 
@@ -112,7 +110,7 @@ function mount(options: IMountOptions = {}) {
         registration.registerInstance(INotificationService, notificationService);
         registration.registerInstance(IPresetSelectorService, new PresetSelectorService());
         registration.registerInstance(IReportEditorService, reportEditorService);
-        registration.registerInstance(IReviewService, reviewService);
+        registration.registerInstance(IReviewService, new ReviewService());
         registration.registerInstance(IValidationService, validationService);
         registration.registerInstance(IViolationSelectorService, new ViolationSelectorService());
         registration.registerInstance(IWorkflowService, new WorkflowService());
@@ -143,7 +141,7 @@ function mount(options: IMountOptions = {}) {
 
     const reportEditor = (form: IInitialForm) => {
         // as the report editor nests them: its services, the provider that puts the report in its controllers, the
-        // workbench's frame, then the contents; what the report editor puts in the toolbar is tested there
+        // workbench's frame, then the contents; what the report editor puts in the toolbar and the side panel is tested there
         const tree = createElement(ServicesContext.Provider, { value: services },
             createElement(ReportProvider, { initialForm: form, mode, role: options.role ?? "author", user: options.user },
                 createElement(Workbench, undefined,
@@ -173,8 +171,7 @@ function mount(options: IMountOptions = {}) {
         notificationService,
         ref,
         render,
-        get review(): IReviewController { return drawnWith!.getController<IReviewController>(IReviewController); },
-        reviewService
+        get review(): IReviewController { return drawnWith!.getController<IReviewController>(IReviewController); }
     };
 }
 
@@ -238,17 +235,13 @@ describe("ReportEditorContents", () => {
         });
 
         /** A violation is added by picking it, which the form's own service lays onto its charge pages. */
-        it("opens the violations panel for a wizard list's Add, on a form with a violation list", async () => {
+        it("opens the violations panel for a wizard list's Add, on a form with a violation list", () => {
             const { controllers } = mount({ hasBuiltInOptions: true, violationListId: "sc-s438:violation" });
             const addEntry = controllers.getController<ILayoutController>(ILayoutController).addEntry!;
 
             act(() => addEntry.add({ instances: [], kind: "list", pageDefinition: fake<PageDefinition>(PageDefinition), title: "Violation" }));
 
             expect(controllers.getController<IPanelController>(IPanelController).open).toBe("violations");
-            // closed again before its contents arrive, since they need a violation binding this fake form has not got
-            act(() => controllers.getController<IPanelController>(IPanelController).close());
-            // they load lazily, and that finishes here, inside act, though the panel has closed
-            await act(async () => { await import("@forms/feature-violations"); });
         });
 
         it("closes that Add once the citation is no longer a draft, as the panel only opens on one", () => {
@@ -795,31 +788,6 @@ describe("ReportEditorContents", () => {
 
             await expect(controllers.getController<IDragAndDropController>(IDragAndDropController).confirmReplace({ type: "person" })).resolves.toBe(true);
             expect(showConfirmModal).not.toHaveBeenCalled();
-        });
-    });
-
-    describe("the review panel", () => {
-        /** Asks for the review panel, as its option does, and answers whether it opened. */
-        const opens = (options: IMountOptions = {}): boolean => {
-            const { container, reviewService } = mount({ hasBuiltInOptions: true, role: "reviewer", ...options });
-
-            act(() => reviewService.togglePanel());
-
-            // the panel first, then its heading: a test mounting twice puts two panels with this id in the document
-            return container.querySelector("#report-editor-panel__offcanvas")?.querySelector("h5")?.textContent === "Review";
-        };
-
-        it("opens for a reviewable form", () => {
-            expect(opens({ mode: "reviewable" })).toBe(true);
-        });
-
-        it("opens for an editable form only when the host can keep comments", () => {
-            expect(opens()).toBe(false);
-            expect(opens({ dataManager: { writeComments: async () => undefined } })).toBe(true);
-        });
-
-        it("never opens for a viewable form", () => {
-            expect(opens({ dataManager: { writeComments: async () => undefined }, mode: "viewable" })).toBe(false);
         });
     });
 

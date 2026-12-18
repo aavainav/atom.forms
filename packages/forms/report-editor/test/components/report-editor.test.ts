@@ -9,6 +9,7 @@ import { ValueListService } from "@forms/value-lists";
 import { INotificationService, NotificationService } from "@forms/workbench";
 import { WorkflowService } from "@forms/workflow";
 
+import { PanelManager } from "../../src/components/panel";
 import { IReportEditorSettings, ReportEditor } from "../../src/components/report-editor";
 import { IReportEditorComponent } from "../../src/components/report-editor-contents";
 import { ReportEditorOptions } from "../../src/components/report-editor-options";
@@ -45,6 +46,8 @@ interface IWorkbenchProps {
     readonly actions?: ReactNode;
     /** What it draws beneath the toolbar. */
     readonly children?: ReactNode;
+    /** What its side panel holds. */
+    readonly panel?: ReactNode;
     /** What it holds at the toolbar's start. */
     readonly toolbar?: ReactNode;
 }
@@ -63,7 +66,7 @@ const { reportEditorContents, reportProvider, workbench } = vi.hoisted(() => ({
     reportEditorContents: vi.fn((_props: IContentsProps) => null),
     // draws what it holds, as the real one does once the report is in
     reportProvider: vi.fn(({ children }: IProviderProps) => children),
-    // draws the report it frames and leaves out its toolbar, whose parts read controllers no provider made here
+    // draws the report it frames and leaves out its toolbar and side panel, whose parts read controllers no provider made here
     workbench: vi.fn(({ children }: IWorkbenchProps) => children)
 }));
 vi.mock("../../src/components/report-editor-contents", () => ({ ReportEditorContents: reportEditorContents }));
@@ -130,6 +133,15 @@ describe("ReportEditor", () => {
         const { setup } = await mount();
 
         expect(reached).toBe(setup.get<IReportEditorService>(IReportEditorService));
+    });
+
+    it("fills the side panel with the report's panels, for the form it loaded and the host's rules", async () => {
+        const loaded: IInitialForm = { catalogItem: fakeCatalogItem(), form: fakeForm(), reason: "open", skippedSettings: [], Component: () => null };
+        const optionRules: ReportEditorOptionRuleOverrides = { presets: { roles: ["author", "reviewer"] } };
+
+        await mount({ load: async () => loaded, settings: { optionRules } });
+
+        expect(workbench.mock.lastCall![0].panel).toMatchObject({ type: PanelManager, props: { catalogItem: loaded.catalogItem, dataManager, optionRules } });
     });
 
     describe("the toolbar", () => {

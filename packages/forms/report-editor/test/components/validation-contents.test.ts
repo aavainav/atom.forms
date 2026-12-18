@@ -2,11 +2,11 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { IRuleIssue, ControllerManagerContext, RuleIssueSeverity } from "@forms/core";
+import { IRuleIssue, ControllerManager, ControllerManagerContext, RuleIssueSeverity } from "@forms/core";
 
 import { ValidationContents } from "../../src/components/validation/validation-contents";
 import { IValidationService, ValidationService } from "../../src/services/validation";
-import { controllersFor, issue, IFakePage } from "../fixtures/validation-issues";
+import { controllersFor, issue, rulesFinding, IFakePage } from "../fixtures/validation-issues";
 
 const record: IFakePage = { ids: ["record-1"], title: "Record Page" };
 const front: IFakePage = { ids: ["front-1", "front-2"], title: "Front Page" };
@@ -16,11 +16,20 @@ const lastName = issue({ field: { id: "f2", label: "Last Name", name: "last-name
 const routeType = issue({ field: { id: "f3", label: "RT. Type", name: "route-type" }, message: "Route Category is required", page: record, pageId: "record-1", section: "Route Section" });
 const unusual = issue({ field: { id: "f4", label: "RT. # / Name", name: "route-number" }, message: "Route number looks unusual", page: record, pageId: "record-1", section: "Route Section", severity: RuleIssueSeverity.warning });
 
-function mount(issues: ReadonlyArray<IRuleIssue>, pages: ReadonlyArray<IFakePage> = [record], onClose = vi.fn()) {
+/** Draws the contents over the report the controllers hold. */
+function draw(controllers: ControllerManager, onClose = vi.fn()) {
     const services = createServices(registration => registration.registerInstance(IValidationService, new ValidationService()));
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllersFor(pages) }, createElement(ValidationContents, { issues, onClose }))));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ValidationContents, { onClose }))));
 
     return container;
+}
+
+/** Draws the contents once the report has been checked, the check finding the issues given. */
+function mount(issues: ReadonlyArray<IRuleIssue>, pages: ReadonlyArray<IFakePage> = [record], onClose = vi.fn()) {
+    const controllers = controllersFor(pages);
+    controllers.getRulesController(rulesFinding(issues)).validate();
+
+    return draw(controllers, onClose);
 }
 
 /** The headings and the labels of the rows under them, in the order they are listed. */
@@ -93,5 +102,24 @@ describe("ValidationContents", () => {
 
         expect(container.textContent).toContain("No validation issues found.");
         expect(container.querySelector("#validation-summary")).toBeNull();
+    });
+
+    /** A report the panel stays open for, after New Form or a resumed session, has had no check. */
+    it("says the report has not been checked before it is", () => {
+        const container = draw(controllersFor([record]));
+
+        expect(container.textContent).toContain("This report hasn't been checked yet.");
+        expect(container.textContent).not.toContain("No validation issues found.");
+    });
+
+    /** It reads the report's check, so a check made while it is open shows, whoever made it. */
+    it("follows the report's next check", () => {
+        const controllers = controllersFor([record]);
+        controllers.getRulesController(rulesFinding([firstName])).validate();
+        const container = draw(controllers);
+
+        act(() => controllers.getRulesController(rulesFinding([firstName, lastName])).validate());
+
+        expect(listed(container)).toEqual(["Record Page · Person Section (2)", "First Name", "Last Name"]);
     });
 });

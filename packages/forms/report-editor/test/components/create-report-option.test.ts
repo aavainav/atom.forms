@@ -2,9 +2,9 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 import { ControllerManager, ControllerManagerContext } from "@forms/core";
+import { IPanelController } from "@forms/workbench";
 
 import { CreateReportOption } from "../../src/components/options/create-report-option";
-import { IPanelController } from "../../src/controllers/panel-controller";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeCrashForm } from "../fixtures/fake-form";
 

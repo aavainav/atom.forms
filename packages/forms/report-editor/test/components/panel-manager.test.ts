@@ -3,16 +3,15 @@ import { describe, expect, it, vi } from "vitest";
 import { createServices, fake, fakeConfigurator, mount as mountElement, settle, waitFor } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
-import { ControllerManager, ControllerManagerContext, FormMode, FormModel, FormType, PageModel, ReportRole } from "@forms/core";
+import { IRuleIssue, ControllerManager, ControllerManagerContext, FormMode, FormModel, FormType, PageModel, ReportRole } from "@forms/core";
 import { AuditDescriptionService, IAuditDescriptionService } from "@forms/feature-audit";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
 import { IViolationSelectorService, IViolationService, ViolationSelectorService, ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
-import { IModalService, ModalService } from "@forms/workbench";
+import { IModalService, IPanelController, ModalService } from "@forms/workbench";
 import { WorkflowService } from "@forms/workflow";
 
 import PanelManager from "../../src/components/panel/manager";
-import { IPanelController } from "../../src/controllers/panel-controller";
 import { ReportEditorModule } from "../../src/module";
 import { AssistantService, IAssistantService } from "../../src/services/assistant";
 import { IFeatureService, FeatureService } from "../../src/services/feature";
@@ -23,7 +22,7 @@ import { IReviewService, ReviewService } from "../../src/services/review";
 import { IValidationService, ValidationService } from "../../src/services/validation";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { dataManagerWith } from "../fixtures/data-manager";
-import { issue, IFakePage } from "../fixtures/validation-issues";
+import { issue, rulesFinding, IFakePage } from "../fixtures/validation-issues";
 import { fakeForm } from "../fixtures/fake-form";
 
 const record: IFakePage = { ids: ["record-1"], title: "Record Page" };
@@ -44,7 +43,11 @@ function panelForm({ mode = "editable", type = "crash", violationListId }: IFake
         violationListId,
         extractData: () => ({ name: "Fake Form", status: "draft", type, version: "1.0" }),
         getPageIdForIssue: () => "record-1",
-        getPagesFor: () => [fake<PageModel>(PageModel, { id: "record-1" })]
+        getPagesFor: () => [fake<PageModel>(PageModel, { id: "record-1" })],
+        // a fake holds no fields, so marking the issues on them leaves it as it is
+        validate(this: FormModel<any>) {
+            return this;
+        }
     });
 }
 
@@ -92,25 +95,25 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
 
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PanelManager, { catalogItem: fakeCatalogItem(), dataManager: manager, onError: vi.fn() }))));
 
-    const panels = (): NodeListOf<HTMLElement> => container.querySelectorAll<HTMLElement>(".offcanvas");
-    const panel = (): HTMLElement => panels()[0];
-    /** The heading of the panel showing, or undefined while none is. */
-    const showing = (): string | undefined => panel().classList.contains("show") ? panel().querySelector("h5")?.textContent ?? undefined : undefined;
+    /** The heading of the panel drawn, or undefined while none is. */
+    const showing = (): string | undefined => container.querySelector("h5")?.textContent ?? undefined;
     /** Waits for the panel with this heading to show, its contents being loaded lazily. */
     const opened = (heading: string): Promise<void> => waitFor(() => showing() === heading, `The ${heading} panel never showed.`, 3000);
     /** The panel the controller holds open, whether or not its contents have arrived. */
     const open = () => controllers.getController<IPanelController>(IPanelController).open;
+    /** Validates the report as the Validate button does, its rules finding the issues given. */
+    const validate = (issues: ReadonlyArray<IRuleIssue>): void => {
+        controllers.getRulesController(rulesFinding(issues));
+        validationService.validate(controllers);
+    };
 
-    return { container, controllers, open, opened, panel, panels, presetSelector, readPresets, reviewService, showing, validationService, violationSelector };
+    return { container, controllers, open, opened, presetSelector, readPresets, reviewService, showing, validate, violationSelector };
 }
 
 describe("PanelManager", () => {
-    it("has one panel, on the right, closed until something asks for one", () => {
-        const { panel, panels, showing } = mount();
-
-        expect(panels()).toHaveLength(1);
-        expect(panel().classList).toContain("offcanvas-end");
-        expect(showing()).toBeUndefined();
+    /** The side panel itself is the workbench's; this holds only what goes in it. */
+    it("draws nothing until a panel is asked for", () => {
+        expect(mount().container.childElementCount).toBe(0);
     });
 
     it("shows the report's details when their panel is opened", async () => {
@@ -169,14 +172,26 @@ describe("PanelManager", () => {
         expect(showing()).toBe("Violations");
     });
 
-    it("opens the validation panel when issues are found, and not for a clean validation", () => {
+    it("opens the validation panel on the report's check when it finds issues, and not for a clean one", () => {
         const clean = mount();
-        act(() => clean.validationService.showIssues([]));
+        act(() => clean.validate([]));
         expect(clean.showing()).toBeUndefined();
 
-        const { showing, validationService } = mount();
-        act(() => validationService.showIssues([firstName]));
+        const { container, showing, validate } = mount();
+        act(() => validate([firstName]));
         expect(showing()).toBe("Validation");
+        expect(container.querySelector("#validation-summary")!.textContent).toBe("1 error");
+    });
+
+    /** New Form leaves every panel open for the next report, which has not been checked. */
+    it("keeps the validation panel open for the next report, saying it has not been checked", () => {
+        const { container, controllers, showing, validate } = mount();
+        act(() => validate([firstName]));
+
+        act(() => controllers.reset());
+
+        expect(showing()).toBe("Validation");
+        expect(container.textContent).toContain("This report hasn't been checked yet.");
     });
 
     it("toggles the review panel each time its option asks", () => {
@@ -197,25 +212,32 @@ describe("PanelManager", () => {
         expect(showing()).toBe("Review");
     });
 
-    it("replaces the panel showing with the one asked for, so only one is ever open", async () => {
-        const { opened, panels, presetSelector, reviewService, showing, validationService } = mount();
+    it("opens review on a reviewable form, whether or not the host keeps comments", () => {
+        const { reviewService, showing } = mount({ dataManager: { read: async () => undefined }, mode: "reviewable", role: "reviewer" });
 
         act(() => reviewService.togglePanel());
-        act(() => validationService.showIssues([firstName]));
+
+        expect(showing()).toBe("Review");
+    });
+
+    it("replaces the panel showing with the one asked for, so only one is ever open", async () => {
+        const { container, opened, presetSelector, reviewService, showing, validate } = mount();
+
+        act(() => reviewService.togglePanel());
+        act(() => validate([firstName]));
         expect(showing()).toBe("Validation");
 
         act(() => presetSelector.openSelector());
         await opened("Presets");
         expect(showing()).toBe("Presets");
-        expect(panels()).toHaveLength(1);
-        expect(panels()[0].querySelectorAll("h5")).toHaveLength(1);
+        expect(container.querySelectorAll("h5")).toHaveLength(1);
     });
 
     it("closes from the header of the panel showing", () => {
-        const { panel, reviewService, showing } = mount();
+        const { container, reviewService, showing } = mount();
 
         act(() => reviewService.togglePanel());
-        act(() => panel().querySelector<HTMLElement>(".btn-close")!.click());
+        act(() => container.querySelector<HTMLElement>(".btn-close")!.click());
 
         expect(showing()).toBeUndefined();
     });
@@ -265,7 +287,8 @@ describe("PanelManager", () => {
             ["where the form cannot be reviewed", { dataManager: { read: async () => undefined } }],
             ["to an author before there is a comment to read", { comments: [] }],
             ["to someone who only views the report", { role: "viewer" }],
-            ["on a form that is not a crash report", { role: "reviewer", type: "citation" }]
+            ["on a form that is not a crash report", { role: "reviewer", type: "citation" }],
+            ["on a viewable form, though the host keeps comments", { mode: "viewable", role: "reviewer" }]
         ])("opens nothing for review, %s", (_, options) => {
             const { reviewService, showing } = mount(options);
 

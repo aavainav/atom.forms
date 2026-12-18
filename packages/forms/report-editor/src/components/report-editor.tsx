@@ -3,6 +3,7 @@ import { ServicesContext } from "@common/react";
 import { IActor, IFormIdentity, IReportData, FAsyncLoader, FBanner, FButton, FLoadingIndicator, FormLayout, FormMode, ReportRole } from "@forms/core";
 import { INotificationService, Workbench } from "@forms/workbench";
 
+import { PanelManager } from "./panel";
 import { IReportEditorComponent, ReportEditorContents } from "./report-editor-contents";
 import { ReportEditorOptions } from "./report-editor-options";
 import { ReportProvider } from "./report-provider";
@@ -51,7 +52,7 @@ export function ReportEditor<TData extends object = IReportData>({ dataManager, 
     const reportEditorService = setup.get<IReportEditorService>(IReportEditorService);
     const mode = settings?.mode ?? "editable";
 
-    // what an option couldn't do is said in the notifications, as the report's own failures are
+    // what an option or a panel couldn't do is said in the notifications, as the report's own failures are
     const onError = useCallback((message: string) => notificationService.showNotification({ type: "danger", message }), [notificationService]);
 
     return (
@@ -85,6 +86,15 @@ export function ReportEditor<TData extends object = IReportData>({ dataManager, 
                                 )}
                                 // Save and the workflow's buttons at its end, shown with or without the options
                                 actions={<WorkflowActions dataManager={dataManager} user={settings?.user} />}
+                                // the report's panels, offered where their options are
+                                panel={(
+                                    <PanelManager
+                                        catalogItem={initialForm.catalogItem}
+                                        dataManager={dataManager}
+                                        onError={onError}
+                                        optionRules={settings?.optionRules}
+                                    />
+                                )}
                             >
                                 <ReportEditorContents
                                     ref={ref}

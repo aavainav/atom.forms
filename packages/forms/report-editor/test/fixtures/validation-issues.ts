@@ -1,5 +1,5 @@
 import { fake } from "@common/testing";
-import { ControllerManager, FormModel, IRuleIssue, RuleIssueSeverity, SectionDefinition } from "@forms/core";
+import { IRuleIssue, ControllerManager, FormModel, Rule, RuleCollection, RuleIssueSeverity, SectionDefinition } from "@forms/core";
 
 /** A page of the fake form: its definition's title, and the ids of its instances in order. */
 export interface IFakePage {
@@ -58,4 +58,17 @@ export function controllersFor(pages: ReadonlyArray<IFakePage>): ControllerManag
     controllers.loadForm(form);
 
     return controllers;
+}
+
+/** Rules that find the issues given, as the report's own would; none for a clean check. */
+export function rulesFinding(issues: ReadonlyArray<IRuleIssue>): RuleCollection {
+    const rule = fake<Rule>(Rule, {
+        // read on the page the first issue is on, once however many copies it has
+        getPageDefinition: () => issues[0].section.getPageDefinition(),
+        getSectionCollection: () => undefined,
+        isShared: () => true,
+        validate: () => [...issues]
+    });
+
+    return new RuleCollection(issues.length === 0 ? [] : [rule]);
 }

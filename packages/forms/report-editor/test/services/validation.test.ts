@@ -34,8 +34,8 @@ describe("ValidationService", () => {
             expect(shown).toEqual([[issue]]);
         });
 
-        /** Clearing the panel is showing an empty set, so it has to reach subscribers like any other result. */
-        it("raises an empty set, which is how the panel is cleared", () => {
+        /** A clean check is a result too, though it opens no panel. */
+        it("raises an empty set like any other", () => {
             const service = new ValidationService();
             const shown: Array<ReadonlyArray<IRuleIssue>> = [];
             service.onShowIssues(issues => shown.push(issues));
@@ -80,7 +80,7 @@ describe("ValidationService", () => {
             expect(update).toHaveBeenCalledTimes(1);
         });
 
-        it("shows a clean result too, so a panel showing the last one is cleared", () => {
+        it("shows a clean result too", () => {
             const { controllers } = fakeControllers(new RuleIssueCollection());
             const service = new ValidationService();
             const shown = vi.fn();

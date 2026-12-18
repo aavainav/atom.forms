@@ -1,13 +1,11 @@
 import React from "react";
 import { useService } from "@common/react";
-import { useControllerManager, FListGroup, FListGroupHeading, FOffCanvas, FormModel, IRuleIssue, RuleIssueSeverity } from "@forms/core";
+import { useControllerManager, useControllerState, IRuleIssue, IRulesController, FListGroup, FListGroupHeading, FOffCanvas, FormModel, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 
 import { IValidationService } from "../../services/validation";
 import { ValidationErrorEntry } from "./validation-entry";
 
 interface IValidationContentsProps {
-    /** The issues the last validation found. */
-    readonly issues: ReadonlyArray<IRuleIssue>;
     /** Closes the panel the contents are in. */
     readonly onClose: () => void;
 }
@@ -41,19 +39,24 @@ function describeCounts(issues: ReadonlyArray<IRuleIssue>): string {
     return [errors > 0 ? count(errors, "error") : "", warnings > 0 ? count(warnings, "warning") : ""].filter(Boolean).join(" · ");
 }
 
-/** What the validation panel shows: the form's issues, grouped by the page and section they are in. Whoever mounts it supplies the off-canvas around it. */
-export function ValidationContents({ issues, onClose }: IValidationContentsProps): React.JSX.Element {
+/** What the validation panel shows: the issues the report's last check found, grouped by the page and section they are in. Whoever mounts it supplies the off-canvas around it. */
+export function ValidationContents({ onClose }: IValidationContentsProps): React.JSX.Element {
     const controllers = useControllerManager();
     const validationService = useService<IValidationService>(IValidationService);
 
+    // the report's own check, read as the status bar reads it, so the panel follows the report it is open on
+    const checkedAt = useControllerState<IRulesController, number | undefined>(IRulesController, rules => rules.checkedAt);
+    const issueCollection = useControllerState<IRulesController, RuleIssueCollection>(IRulesController, rules => rules.issueCollection);
+
     const form = controllers.getFormController().form;
+    const issues = issueCollection.getIssues();
 
     return (
         <>
             <FOffCanvas.Header borderVisibility="visible" onClose={onClose}><h5>Validation</h5></FOffCanvas.Header>
             <FOffCanvas.Body>
                 {issues.length === 0
-                    ? <div className="text-muted fst-italic">No validation issues found.</div>
+                    ? <div className="text-muted fst-italic">{checkedAt === undefined ? "This report hasn't been checked yet." : "No validation issues found."}</div>
                     : (
                         <>
                             <p id="validation-summary" className="small text-muted">{describeCounts(issues)}</p>

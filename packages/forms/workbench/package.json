@@ -1,6 +1,6 @@
 {
     "name": "@forms/workbench",
-    "description": "The frame a product draws in: its toolbar, notifications and modals, around the product's content.",
+    "description": "The frame a product draws in: its toolbar, notifications, modals and side panel, around the product's content.",
     "version": "1.0.0",
     "private": true,
     "main": "dist/index.js",

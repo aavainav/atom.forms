@@ -2,8 +2,10 @@ import { act, createElement, ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
+import { ControllerManager, ControllerManagerContext } from "@forms/core";
 
 import { Workbench } from "../../src/components/workbench";
+import { IPanelController } from "../../src/controllers/panel-controller";
 import { IModalService, ModalService } from "../../src/services/modal";
 import { INotificationService, NotificationService } from "../../src/services/notification";
 
@@ -11,6 +13,8 @@ import { INotificationService, NotificationService } from "../../src/services/no
 interface IMountOptions {
     /** What it holds at the toolbar's end. */
     readonly actions?: ReactNode;
+    /** What its side panel holds. */
+    readonly panel?: ReactNode;
     /** What it holds at the toolbar's start. */
     readonly toolbar?: ReactNode;
 }
@@ -19,14 +23,17 @@ interface IMountOptions {
 interface IMounted {
     /** Where it was drawn. */
     readonly container: HTMLElement;
+    /** The controllers it was drawn under, whose panel controller opens its side panel. */
+    readonly controllers: ControllerManager;
     /** The service whose modals it shows. */
     readonly modalService: ModalService;
     /** The service whose notifications it shows. */
     readonly notificationService: NotificationService;
 }
 
-/** Mounts the real workbench, against real services, around content of a product's own. */
-function mount({ actions, toolbar }: IMountOptions = {}): IMounted {
+/** Mounts the real workbench, against real services and controllers, around content of a product's own. */
+function mount({ actions, panel, toolbar }: IMountOptions = {}): IMounted {
+    const controllers = new ControllerManager();
     const modalService = new ModalService();
     const notificationService = new NotificationService();
     const services = createServices(registration => {
@@ -35,9 +42,10 @@ function mount({ actions, toolbar }: IMountOptions = {}): IMounted {
     });
 
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services },
-        createElement(Workbench, { actions, toolbar }, createElement("div", { id: "content" }))));
+        createElement(ControllerManagerContext.Provider, { value: controllers },
+            createElement(Workbench, { actions, panel, toolbar }, createElement("div", { id: "content" })))));
 
-    return { container, modalService, notificationService };
+    return { container, controllers, modalService, notificationService };
 }
 
 // the shared cleanup clears the body, but not the class an open modal leaves on it
@@ -83,5 +91,36 @@ describe("Workbench", () => {
         act(() => notificationService.showNotification({ duration: 0, message: "Report saved.", type: "success" }));
 
         expect(container.querySelector(".f-workbench__notifications")!.textContent).toContain("Report saved.");
+    });
+
+    describe("the side panel", () => {
+        it("has one, on the right, closed until a panel is opened", () => {
+            const panels = mount().container.querySelectorAll(".offcanvas");
+
+            expect(panels).toHaveLength(1);
+            expect(panels[0].classList).toContain("offcanvas-end");
+            expect(panels[0].classList).not.toContain("show");
+        });
+
+        it("opens while the panel controller holds a panel open, and closes with it", () => {
+            const { container, controllers } = mount();
+            const panel = controllers.getController<IPanelController>(IPanelController);
+            const isOpen = (): boolean => container.querySelector("#workbench-panel__offcanvas")!.classList.contains("show");
+
+            act(() => panel.show("details"));
+            expect(isOpen()).toBe(true);
+
+            act(() => panel.close());
+            expect(isOpen()).toBe(false);
+        });
+
+        /** What it holds hears what opens a panel, so it is there while the panel is closed too. */
+        it("holds what it is given, closed or open", () => {
+            const { container, controllers } = mount({ panel: createElement("div", { id: "contents" }) });
+            expect(container.querySelector("#workbench-panel__offcanvas #contents")).not.toBeNull();
+
+            act(() => controllers.getController<IPanelController>(IPanelController).show("details"));
+            expect(container.querySelector("#workbench-panel__offcanvas #contents")).not.toBeNull();
+        });
     });
 });
