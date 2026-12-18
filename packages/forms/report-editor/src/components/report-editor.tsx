@@ -7,6 +7,7 @@ import { PanelManager } from "./panel";
 import { IReportEditorComponent, ReportEditorContents } from "./report-editor-contents";
 import { ReportEditorOptions } from "./report-editor-options";
 import { ReportProvider } from "./report-provider";
+import { ReportIdentity, ReportState } from "./status-bar";
 import { WorkflowActions } from "./workflow";
 import { IInitialForm, IReportEditorDataManager, IReportEditorService, ReportEditorOptionRuleOverrides } from "../services";
 import { IReportEditorSetup } from "../setup";
@@ -51,6 +52,7 @@ export function ReportEditor<TData extends object = IReportData>({ dataManager, 
     const notificationService = setup.get<INotificationService>(INotificationService);
     const reportEditorService = setup.get<IReportEditorService>(IReportEditorService);
     const mode = settings?.mode ?? "editable";
+    const showStatusBar = settings?.showStatusBar !== false;
 
     // what an option or a panel couldn't do is said in the notifications, as the report's own failures are
     const onError = useCallback((message: string) => notificationService.showNotification({ type: "danger", message }), [notificationService]);
@@ -95,14 +97,22 @@ export function ReportEditor<TData extends object = IReportData>({ dataManager, 
                                         optionRules={settings?.optionRules}
                                     />
                                 )}
+                                // what the report is at the status bar's start and how it stands at its end, unless the host turns the bar off
+                                statusStart={showStatusBar && <ReportIdentity />}
+                                statusEnd={showStatusBar && (
+                                    <ReportState
+                                        dataManager={dataManager}
+                                        optionRules={settings?.optionRules}
+                                        // the bar sits at the bottom, so its tooltips open upwards
+                                        tooltipPlacement="top"
+                                    />
+                                )}
                             >
                                 <ReportEditorContents
                                     ref={ref}
                                     initialForm={initialForm}
                                     dataManager={dataManager}
                                     mode={mode}
-                                    optionRules={settings?.optionRules}
-                                    showStatusBar={settings?.showStatusBar}
                                     layout={settings?.layout}
                                 />
                             </Workbench>

@@ -15,6 +15,10 @@ interface IMountOptions {
     readonly actions?: ReactNode;
     /** What its side panel holds. */
     readonly panel?: ReactNode;
+    /** What it holds at the status bar's end. */
+    readonly statusEnd?: ReactNode;
+    /** What it holds at the status bar's start. */
+    readonly statusStart?: ReactNode;
     /** What it holds at the toolbar's start. */
     readonly toolbar?: ReactNode;
 }
@@ -32,7 +36,7 @@ interface IMounted {
 }
 
 /** Mounts the real workbench, against real services and controllers, around content of a product's own. */
-function mount({ actions, panel, toolbar }: IMountOptions = {}): IMounted {
+function mount({ actions, panel, statusEnd, statusStart, toolbar }: IMountOptions = {}): IMounted {
     const controllers = new ControllerManager();
     const modalService = new ModalService();
     const notificationService = new NotificationService();
@@ -43,7 +47,7 @@ function mount({ actions, panel, toolbar }: IMountOptions = {}): IMounted {
 
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services },
         createElement(ControllerManagerContext.Provider, { value: controllers },
-            createElement(Workbench, { actions, panel, toolbar }, createElement("div", { id: "content" })))));
+            createElement(Workbench, { actions, panel, statusEnd, statusStart, toolbar }, createElement("div", { id: "content" })))));
 
     return { container, controllers, modalService, notificationService };
 }
@@ -121,6 +125,27 @@ describe("Workbench", () => {
 
             act(() => controllers.getController<IPanelController>(IPanelController).show("details"));
             expect(container.querySelector("#workbench-panel__offcanvas #contents")).not.toBeNull();
+        });
+    });
+
+    describe("the status bar", () => {
+        it("holds what it is given for its start before what it is given for its end", () => {
+            const { container } = mount({ statusEnd: createElement("span", { id: "end" }), statusStart: createElement("span", { id: "start" }) });
+
+            expect(Array.from(container.querySelector(".f-status-bar")!.children).map(child => child.id)).toEqual(["start", "end"]);
+        });
+
+        it("leaves the status bar empty when it is given nothing for it, which the theme hides", () => {
+            expect(mount().container.querySelector(".f-status-bar")!.children).toHaveLength(0);
+            expect(mount({ statusEnd: false, statusStart: false }).container.querySelector(".f-status-bar")!.children).toHaveLength(0);
+        });
+
+        it("comes last, beneath the product's content, where the theme pins it to the bottom", () => {
+            const { container } = mount({ statusStart: createElement("span") });
+            const bar = container.querySelector(".f-status-bar");
+
+            expect(container.querySelector("#content")!.nextElementSibling).toBe(bar);
+            expect(container.querySelector(".f-workbench")!.lastElementChild).toBe(bar);
         });
     });
 });

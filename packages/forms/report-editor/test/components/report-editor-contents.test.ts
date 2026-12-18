@@ -68,7 +68,6 @@ interface IMountOptions {
     readonly mode?: FormMode;
     /** How the user stands to the report: an author unless said otherwise. */
     readonly role?: ReportRole;
-    readonly showStatusBar?: boolean;
     /** The host's settings the form left out as it loaded. */
     readonly skippedSettings?: ReadonlyArray<ISkippedFormSetting>;
     /** Where the report stands, which is what a reviewer's comments depend on: draft when omitted. */
@@ -141,7 +140,7 @@ function mount(options: IMountOptions = {}) {
 
     const reportEditor = (form: IInitialForm) => {
         // as the report editor nests them: its services, the provider that puts the report in its controllers, the
-        // workbench's frame, then the contents; what the report editor puts in the toolbar and the side panel is tested there
+        // workbench's frame, then the contents; what the report editor puts in the toolbar, the side panel and the status bar is tested there
         const tree = createElement(ServicesContext.Provider, { value: services },
             createElement(ReportProvider, { initialForm: form, mode, role: options.role ?? "author", user: options.user },
                 createElement(Workbench, undefined,
@@ -150,8 +149,7 @@ function mount(options: IMountOptions = {}) {
                         dataManager: options.dataManager && dataManagerWith(options.dataManager),
                         initialForm: form,
                         layout: options.layout,
-                        mode,
-                        showStatusBar: options.showStatusBar
+                        mode
                     }))));
 
         // React only sets effects up twice for a StrictMode that is the outermost element
@@ -191,37 +189,6 @@ function ask(question: () => Promise<boolean>): Promise<boolean> {
 describe("ReportEditorContents", () => {
     it("renders the form it was given", () => {
         expect(mount().container.querySelector("#fake-form")).not.toBeNull();
-    });
-
-    describe("the status bar", () => {
-        it("runs along the bottom of the report editor unless the host turns it off", () => {
-            expect(mount().container.querySelector(".f-status-bar")).not.toBeNull();
-            expect(mount({ showStatusBar: false }).container.querySelector(".f-status-bar")).toBeNull();
-        });
-
-        /** Its details button is offered where the details option is, which only the report editor's own options register. */
-        it("offers the details where the details option is offered", () => {
-            expect(mount({ hasBuiltInOptions: true }).container.querySelector("#status-bar-details")).not.toBeNull();
-            expect(mount().container.querySelector("#status-bar-details")).toBeNull();
-        });
-
-        /** A citation never has comments, and the count opens the review panel, which only a crash report offers. */
-        it("counts no comments on a citation, even for a reviewer", () => {
-            const { container } = mount({ dataManager: { writeComments: async () => undefined }, hasBuiltInOptions: true, mode: "reviewable", role: "reviewer", type: "citation", user: rivera });
-
-            expect(container.querySelector("#status-bar-review")).toBeNull();
-        });
-
-        it("counts a crash report's comments for a reviewer, and for an author once there is one", () => {
-            const reviewed = mount({ dataManager: { writeComments: async () => undefined }, hasBuiltInOptions: true, mode: "reviewable", role: "reviewer", user: rivera });
-            expect(reviewed.container.querySelector("#status-bar-review")).not.toBeNull();
-
-            const authored = mount({ dataManager: { writeComments: async () => undefined }, hasBuiltInOptions: true, user: rivera });
-            expect(authored.container.querySelector("#status-bar-review")).toBeNull();
-
-            act(() => authored.review.load([heldComment]));
-            expect(authored.container.querySelector("#status-bar-review")).not.toBeNull();
-        });
     });
 
     describe("the layout", () => {
@@ -419,19 +386,6 @@ describe("ReportEditorContents", () => {
             expect(controllers.getController<IDictationController>(IDictationController).canDictate).toBe(false);
         });
 
-        it("offers dictation's help where dictation is offered, once the recognizer is handed over", () => {
-            const { container, controllers } = mount({ hasBuiltInOptions: true, recognizer: fakeRecognizer().recognizer });
-            const help = container.querySelector<HTMLButtonElement>("#status-bar-dictation-help");
-
-            expect(help).not.toBeNull();
-
-            act(() => help!.click());
-            expect(controllers.getController<IPanelController>(IPanelController).open).toBe("dictation");
-
-            act(() => controllers.getController<IPanelController>(IPanelController).close());
-            expect(mount({ hasBuiltInOptions: true }).container.querySelector("#status-bar-dictation-help")).toBeNull();
-        });
-
         it("has nothing to dictate with when the host registered no recognizer", () => {
             expect(mount().controllers.getController<IDictationController>(IDictationController).canDictate).toBe(false);
         });
@@ -441,8 +395,7 @@ describe("ReportEditorContents", () => {
         it("attributes the records the form raises to them", () => {
             const { audit } = mount({ user: rivera });
 
-            // the status bar shows when the report was saved, so saving updates it
-            act(() => { audit.recordSaved(); });
+            audit.recordSaved();
 
             expect(audit.session.at(-1)!.by).toEqual(rivera);
         });

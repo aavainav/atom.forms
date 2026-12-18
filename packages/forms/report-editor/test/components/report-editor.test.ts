@@ -13,6 +13,7 @@ import { PanelManager } from "../../src/components/panel";
 import { IReportEditorSettings, ReportEditor } from "../../src/components/report-editor";
 import { IReportEditorComponent } from "../../src/components/report-editor-contents";
 import { ReportEditorOptions } from "../../src/components/report-editor-options";
+import { ReportIdentity, ReportState } from "../../src/components/status-bar";
 import { WorkflowActions } from "../../src/components/workflow";
 import { ReportEditorOptionRuleOverrides } from "../../src/services/feature";
 import { IInitialForm, IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
@@ -48,6 +49,10 @@ interface IWorkbenchProps {
     readonly children?: ReactNode;
     /** What its side panel holds. */
     readonly panel?: ReactNode;
+    /** What it holds at the status bar's end. */
+    readonly statusEnd?: ReactNode;
+    /** What it holds at the status bar's start. */
+    readonly statusStart?: ReactNode;
     /** What it holds at the toolbar's start. */
     readonly toolbar?: ReactNode;
 }
@@ -66,7 +71,7 @@ const { reportEditorContents, reportProvider, workbench } = vi.hoisted(() => ({
     reportEditorContents: vi.fn((_props: IContentsProps) => null),
     // draws what it holds, as the real one does once the report is in
     reportProvider: vi.fn(({ children }: IProviderProps) => children),
-    // draws the report it frames and leaves out its toolbar and side panel, whose parts read controllers no provider made here
+    // draws the report it frames and leaves out its toolbar, side panel and status bar, whose parts read controllers no provider made here
     workbench: vi.fn(({ children }: IWorkbenchProps) => children)
 }));
 vi.mock("../../src/components/report-editor-contents", () => ({ ReportEditorContents: reportEditorContents }));
@@ -164,6 +169,24 @@ describe("ReportEditor", () => {
             await mount({ settings: { user: rivera } });
 
             expect(workbench.mock.lastCall![0].actions).toMatchObject({ type: WorkflowActions, props: { dataManager, user: rivera } });
+        });
+    });
+
+    describe("the status bar", () => {
+        it("starts with what the report is and ends with how it stands, by the host's rules", async () => {
+            const optionRules: ReportEditorOptionRuleOverrides = { details: { enabled: false } };
+
+            await mount({ settings: { optionRules } });
+
+            expect(workbench.mock.lastCall![0].statusStart).toMatchObject({ type: ReportIdentity });
+            expect(workbench.mock.lastCall![0].statusEnd).toMatchObject({ type: ReportState, props: { dataManager, optionRules, tooltipPlacement: "top" } });
+        });
+
+        it("is left out when the host turns it off", async () => {
+            await mount({ settings: { showStatusBar: false } });
+
+            expect(workbench.mock.lastCall![0].statusStart).toBeFalsy();
+            expect(workbench.mock.lastCall![0].statusEnd).toBeFalsy();
         });
     });
 

@@ -1,7 +1,7 @@
 @use "../variables" as v;
 
-// the report editor's line along the bottom: pinned there, so where the report stands stays in sight however far down
-// the form the officer is. the report editor's chrome, so it follows bootstrap's own day and night colours
+// a line along the bottom, pinned there so what it shows stays in sight however far down the user has scrolled: groups
+// at its start, and one at its end. chrome, so it follows bootstrap's own day and night colours
 .f-status-bar {
     align-items: center;
     background-color: var(--bs-body-bg);
@@ -10,10 +10,24 @@
     display: flex;
     font-size: v.$font-size-sm;
     gap: 1rem;
-    justify-content: space-between;
     padding: 0.25rem 1rem;
     position: sticky;
     z-index: 2;
+}
+
+// nothing at either end: no bar
+.f-status-bar:empty {
+    display: none;
+}
+
+.f-status-bar__group {
+    align-items: center;
+    display: flex;
+    gap: 0.75rem;
+}
+
+.f-status-bar__group--end {
+    margin-inline-start: auto;
 }
 
 // what dictation is hearing, red as the microphone is while it listens
@@ -35,13 +49,6 @@
     display: none;
 }
 
-.f-status-bar__identity,
-.f-status-bar__state {
-    align-items: center;
-    display: flex;
-    gap: 0.75rem;
-}
-
 // on a narrow screen the name goes first, then the edition; the status and the saved state stay
 @media (max-width: 767.98px) {
     .f-status-bar__name {
@@ -50,9 +57,9 @@
 }
 
 @media (max-width: 575.98px) {
-    // one row, as the toolbar keeps: the state takes the room it needs and stays in reach, and what the report is
-    // (its status and a long ticket number) takes what is left, scrolling sideways
-    .f-status-bar__identity {
+    // one row, as the toolbar keeps: the group at the end takes the room it needs and stays in reach, and the others (a
+    // report's status and a long ticket number) take what is left, scrolling sideways
+    .f-status-bar__group:not(.f-status-bar__group--end) {
         flex: 1 1 0;
         min-width: 0;
         overflow-x: auto;
@@ -60,8 +67,8 @@
         white-space: nowrap;
     }
 
-    // scrolls too, should the state alone outgrow a phone, as it can while dictation shows what it heard
-    .f-status-bar__state {
+    // scrolls too, should the end alone outgrow a phone, as it can while dictation shows what it heard
+    .f-status-bar__group--end {
         flex: 0 1 auto;
         min-width: 0;
         overflow-x: auto;

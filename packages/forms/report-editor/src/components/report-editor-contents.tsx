@@ -4,7 +4,6 @@ import { EventEmitter, IEvent } from "@common/event-emitter";
 import {
     emptyPreferences,
     useControllerManager,
-    useControllers,
     IDictationController,
     IDragAndDropController,
     IExternalEditorController,
@@ -25,9 +24,8 @@ import { IModalService, INotificationService, IPanelController } from "@forms/wo
 
 import { NumbersBanner } from "./numbers-banner";
 import { ReviewManager } from "./review";
-import { StatusBar } from "./status-bar";
 import { useAuditWriter, useSessionSnapshots } from "../hooks";
-import { IDictationService, IExternalEditorService, IFeatureService, IInitialForm, IReportBundle, IReportEditorDataManager, IReportEditorService, IReviewService, IValidationService, ReportEditorOptionRuleOverrides } from "../services";
+import { IDictationService, IExternalEditorService, IInitialForm, IReportBundle, IReportEditorDataManager, IReportEditorService } from "../services";
 
 /** What a host can reach through a ref on `ReportEditor`; every member but `discardChanges` and `save` is a pure read. */
 export interface IReportEditorComponent {
@@ -59,38 +57,23 @@ interface IReportEditorContentsProps {
     readonly layout?: FormLayout;
     /** The mode with which the form is being viewed in. */
     readonly mode: FormMode;
-    /** The host's changes to the report editor's own rules for its options, by option id -- e.g. { "report-data": { enabled: true } }. */
-    readonly optionRules?: ReportEditorOptionRuleOverrides;
     /** Reaches the report shown: save, discard, whether it has changes. */
     readonly ref?: Ref<IReportEditorComponent>;
-    /** Whether the status bar runs along the bottom of the report editor; on unless turned off. */
-    readonly showStatusBar?: boolean;
 }
 
 /** Renders a loaded form with the controllers provided above it. */
-export function ReportEditorContents({ dataManager, initialForm, layout, mode, optionRules, ref, showStatusBar }: IReportEditorContentsProps): React.JSX.Element {
+export function ReportEditorContents({ dataManager, initialForm, layout, mode, ref }: IReportEditorContentsProps): React.JSX.Element {
     const formControllers = useControllerManager();
 
     const dictationService = useService<IDictationService>(IDictationService);
     const externalEditorService = useService<IExternalEditorService>(IExternalEditorService);
-    const featureService = useService<IFeatureService>(IFeatureService);
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
     const reportEditorService = useService<IReportEditorService>(IReportEditorService);
-    const reviewService = useService<IReviewService>(IReviewService);
-    const validationService = useService<IValidationService>(IValidationService);
 
     // the report as the provider put it in, in the mode it was opened in
     const initialState = useMemo<FormModel<any>>(() => formControllers.getFormController().form, [formControllers]);
     const controller = formControllers.getFormController();
-
-    // read through the controllers once the form is loaded, so the help shows once the recognizer is handed over, which is after the first render
-    const isDictationOffered = useControllers<boolean>(featureService.getOptionDependencies(),
-        current => featureService.isOptionShown("dictation", featureService.getOptionContext(current, dataManager), optionRules));
-
-    // offered where the review panel is, since the count opens it: crash reports only, and to an author once there is a comment
-    const isReviewOffered = useControllers<boolean>(featureService.getOptionDependencies(),
-        current => featureService.isOptionShown("review", featureService.getOptionContext(current, dataManager), optionRules));
 
     const preferencesChanged = useMemo(() => new EventEmitter<IUserPreferences>("report-editor-contents:preferences-changed"), []);
 
@@ -300,21 +283,6 @@ export function ReportEditorContents({ dataManager, initialForm, layout, mode, o
             )}
             <NumbersBanner dataManager={dataManager} onError={onError} />
             <initialForm.Component />
-            {showStatusBar !== false && (
-                <StatusBar
-                    hasReview={isReviewOffered}
-                    // the bar sits at the bottom, so its tooltips open upwards
-                    tooltipPlacement="top"
-                    // offered where its option is, so a host that turns the details off turns this off too
-                    onShowDetails={featureService.isOptionShown("details", featureService.getOptionContext(formControllers, dataManager), optionRules)
-                        ? () => formControllers.getController<IPanelController>(IPanelController).toggle("details")
-                        : undefined}
-                    // offered where dictation is, so a host that turns dictation off turns its help off too
-                    onShowDictationHelp={isDictationOffered ? () => formControllers.getController<IPanelController>(IPanelController).toggle("dictation") : undefined}
-                    onShowIssues={() => validationService.validate(formControllers)}
-                    onShowReview={() => reviewService.togglePanel()}
-                />
-            )}
         </>
     );
 }

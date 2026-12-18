@@ -42,6 +42,7 @@ export { FPage } from "./components/page";
 export { FPageCollection } from "./components/page-collection";
 export { FSection, FSectionRow } from "./components/section";
 export { FShowIn } from "./components/show-in";
+export { FStatusBar, FStatusBarGroup } from "./components/status-bar";
 export { FTimeline, FTimelineEntry, FTimelineHeading } from "./components/timeline";
 export { FToolbar, FToolbarDivider, FToolbarGroup } from "./components/toolbar";
 export { FTooltip } from "./components/tooltip";
@@ -58,6 +59,7 @@ export type { FCheckboxLabelFontSize, FCheckboxLabelFontWeight, FCheckboxLabelPl
 export type { FControlBackground, FControlBorderEdge, FControlBorderEdges, FControlBorderStyle, FControlBorderVisibility, FControlLabelFontSize, FControlLabelFontWeight, FControlLabelTextCase, FControlLabelTextColor, FControlRedactionMark } from "./components/field-control";
 export type { FSelectFontSize, FSelectFormat, FSelectTextAlignment } from "./components/field-select";
 export type { FIconSize } from "./components/icon";
+export type { FStatusBarGroupAlignment } from "./components/status-bar";
 export type { FTimelineEntryVariant } from "./components/timeline";
 export type { FToolbarGroupAlignment } from "./components/toolbar";
 export type { TooltipPlacement } from "./components/tooltip";
