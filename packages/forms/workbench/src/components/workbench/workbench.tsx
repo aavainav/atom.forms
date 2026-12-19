@@ -1,14 +1,13 @@
 import React from "react";
-import { useControllerState, FOffCanvas, FStatusBar, FToolbar } from "@forms/core";
+import { useControllerState, IPanelController, FOffCanvas, FStatusBar, FToolbar } from "@forms/core";
 
 import { ModalManager } from "../modal";
 import { NotificationManager } from "../notification";
-import { IPanelController } from "../../controllers";
 
 interface IWorkbenchProps {
     /** What sits at the toolbar's end, in a group of its own, such as Save. */
     readonly actions?: React.ReactNode;
-    /** What the side panel holds, such as the open panel's contents; drawn while it is closed too, so it can hear what opens one. */
+    /** What the side panel holds, such as the open panel's contents; drawn while it is closed too. */
     readonly panel?: React.ReactNode;
     /** What sits at the status bar's end, in a group of its own, such as whether the report is saved. */
     readonly statusEnd?: React.ReactNode;

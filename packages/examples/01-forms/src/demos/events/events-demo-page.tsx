@@ -5,11 +5,8 @@ import { IAuditService } from "@forms/feature-audit";
 import {
     IModalService,
     INotificationService,
-    IPresetSelectorService,
     IReportEditorComponent,
-    IReviewService,
     IThemeService,
-    IValidationService,
     IActor,
     ReportEditor
 } from "@forms/report-editor";
@@ -31,8 +28,8 @@ const suggestions: ReadonlyArray<string> = [
     "Add a violation, or apply a preset: their audit records",
     "Save: the data manager's write calls",
     "Start a new report from a template: read, templates, and a modal",
-    "Validate: the issues shown, and a notification",
-    "Toggle night mode, open the review or presets panel, add a comment"
+    "Validate: the audit's record, and a notification",
+    "Toggle night mode, add a comment"
 ];
 
 /** Demonstrates the hooks and events the report editor offers a host, logging each. The controllers' own events wait for host features, which can reach them. */
@@ -40,10 +37,7 @@ export default function EventsDemoPage(): React.JSX.Element {
     const auditService = setup.get<IAuditService>(IAuditService);
     const modalService = setup.get<IModalService>(IModalService);
     const notificationService = setup.get<INotificationService>(INotificationService);
-    const presetSelectorService = setup.get<IPresetSelectorService>(IPresetSelectorService);
-    const reviewService = setup.get<IReviewService>(IReviewService);
     const themeService = setup.get<IThemeService>(IThemeService);
-    const validationService = setup.get<IValidationService>(IValidationService);
 
     const [searchParams, setSearchParams] = useSearchParams();
     const [component, setComponent] = useState<IReportEditorComponent | null>(null);
@@ -78,14 +72,11 @@ export default function EventsDemoPage(): React.JSX.Element {
             modalService.onShowModal(({ id, options }) => log("Service", "IModalService.onShowModal", { id, title: options.title })),
             modalService.onCloseModal(({ id, options }) => log("Service", "IModalService.onCloseModal", { id, title: options.title })),
             notificationService.onShowNotification(notification => log("Service", "INotificationService.onShowNotification", notification)),
-            presetSelectorService.onOpenSelector(() => log("Service", "IPresetSelectorService.onOpenSelector")),
-            reviewService.onTogglePanel(() => log("Service", "IReviewService.onTogglePanel")),
-            themeService.onThemeChanged(theme => log("Service", "IThemeService.onThemeChanged", theme)),
-            validationService.onShowIssues(issues => log("Service", "IValidationService.onShowIssues", issues.map(issue => ({ field: issue.field.name, message: issue.message, severity: issue.severity }))))
+            themeService.onThemeChanged(theme => log("Service", "IThemeService.onThemeChanged", theme))
         ];
 
         return () => listeners.forEach(listener => listener.remove());
-    }, [auditService, log, modalService, notificationService, presetSelectorService, reviewService, themeService, validationService]);
+    }, [auditService, log, modalService, notificationService, themeService]);
 
     // the component handle, once the form has loaded
     useEffect(() => {

@@ -1,10 +1,10 @@
 import React from "react";
 import { useService } from "@common/react";
 import { IFormCatalogItem } from "@forms/catalog";
-import { useControllerState, IFormController, FButton, FIcon, FTooltip, TooltipPlacement } from "@forms/core";
+import { useController, useControllerState, IFormController, IPanelController, FButton, FIcon, FTooltip, TooltipPlacement } from "@forms/core";
 
 import { isViolationsClosed } from "../models";
-import { IViolationSelectorService, IViolationService } from "../services";
+import { IViolationService } from "../services";
 
 /** Defines the props the violations option is rendered with. Declared here rather than imported so that nothing in this package depends on whoever renders it. */
 export interface IViolationsOptionProps {
@@ -18,8 +18,8 @@ export interface IViolationsOptionProps {
 
 /** Defines the option for choosing the violations the citation is written for. It is disabled once the form has closed its violations. */
 export const ViolationsOption = ({ catalogItem, title, tooltipPlacement }: IViolationsOptionProps): React.JSX.Element => {
-    const violationSelectorService = useService<IViolationSelectorService>(IViolationSelectorService);
     const violationService = useService<IViolationService>(IViolationService);
+    const panel = useController<IPanelController>(IPanelController);
 
     const binding = violationService.getBinding(catalogItem);
 
@@ -28,7 +28,7 @@ export const ViolationsOption = ({ catalogItem, title, tooltipPlacement }: IViol
 
     return (
         <FTooltip title={title} placement={tooltipPlacement}>
-            <FButton id="violations-button" variant="light" type="button" disabled={isClosed} onClick={() => violationSelectorService.openSelector()}>
+            <FButton id="violations-button" variant="light" type="button" disabled={isClosed} onClick={() => panel.show("violations")}>
                 <FIcon icon="card-checklist" />
             </FButton>
         </FTooltip>

@@ -3,12 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createServices, fake, fakeConfigurator, mount as mountElement, settle, unmountAll } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
-import { useControllerManager, IActor, IControllerManager, IDictationController, IDragAndDropController, IExternalEditorController, ILayoutController, IMigrationResult, ISkippedFormSetting, ISpeechRecognizer, IUserPreferences, FormLayout, FormController, FormMode, FormModel, FormStatus, FormType, PageDefinition, PageModel, ReportRole } from "@forms/core";
+import { useControllerManager, IActor, IControllerManager, IDictationController, IDragAndDropController, IExternalEditorController, ILayoutController, IMigrationResult, IPanelController, ISkippedFormSetting, ISpeechRecognizer, IUserPreferences, FormLayout, FormController, FormMode, FormModel, FormStatus, FormType, PageDefinition, PageModel, ReportRole } from "@forms/core";
 import { IAuditController, IAuditDescriptionService, IAuditService, AuditDescriptionService, AuditRecord, AuditService } from "@forms/feature-audit";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
-import { IViolationSelectorService, ViolationSelectorService, ViolationService } from "@forms/feature-violations";
+import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
-import { IModalService, INotificationService, IPanelController, ModalService, NotificationService, Workbench } from "@forms/workbench";
+import { IModalService, INotificationService, ModalService, NotificationService, Workbench } from "@forms/workbench";
 import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
 import { IReportEditorComponent, ReportEditorContents } from "../../src/components/report-editor-contents";
@@ -17,9 +17,7 @@ import { ReportEditorModule } from "../../src/module";
 import { AssistantService, IAssistantService } from "../../src/services/assistant";
 import { ExternalEditorService, IExternalEditor, IExternalEditorService } from "../../src/services/external-editor";
 import { IFeatureService, FeatureService } from "../../src/services/feature";
-import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
 import { IInitialForm, IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
-import { IReviewService, ReviewService } from "../../src/services/review";
 import { DictationService, IDictationService } from "../../src/services/dictation";
 import { IValidationService, ValidationService } from "../../src/services/validation";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
@@ -107,11 +105,8 @@ function mount(options: IMountOptions = {}) {
         registration.registerInstance(IFeatureService, featureService);
         registration.registerInstance(IModalService, modalService);
         registration.registerInstance(INotificationService, notificationService);
-        registration.registerInstance(IPresetSelectorService, new PresetSelectorService());
         registration.registerInstance(IReportEditorService, reportEditorService);
-        registration.registerInstance(IReviewService, new ReviewService());
         registration.registerInstance(IValidationService, validationService);
-        registration.registerInstance(IViolationSelectorService, new ViolationSelectorService());
         registration.registerInstance(IWorkflowService, new WorkflowService());
     });
 

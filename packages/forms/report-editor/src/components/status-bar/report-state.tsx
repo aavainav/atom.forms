@@ -1,12 +1,11 @@
 import React from "react";
 import { useService } from "@common/react";
-import { useControllerManager, useControllers, useControllerState, IDictationController, IFormController, IRulesController, FButton, FIcon, FStatusBarGroup, FTooltip, TooltipPlacement } from "@forms/core";
+import { useControllerManager, useControllers, useControllerState, IDictationController, IFormController, IPanelController, IRulesController, FButton, FIcon, FStatusBarGroup, FTooltip, TooltipPlacement } from "@forms/core";
 import { IAuditController } from "@forms/feature-audit";
 import { useReviewComments, IReviewController } from "@forms/feature-review";
-import { IPanelController } from "@forms/workbench";
 
 import { formatWhen } from "./report-status";
-import { IFeatureService, IReportEditorDataManager, IReviewService, IValidationService, ReportEditorOptionRuleOverrides } from "../../services";
+import { IFeatureService, IReportEditorDataManager, IValidationService, ReportEditorOptionRuleOverrides } from "../../services";
 
 interface IReportStateProps {
     /** Where the report is kept, which decides whether review is offered. */
@@ -22,7 +21,6 @@ export default function ReportState({ dataManager, optionRules, tooltipPlacement
     const controllers = useControllerManager();
 
     const featureService = useService<IFeatureService>(IFeatureService);
-    const reviewService = useService<IReviewService>(IReviewService);
     const validationService = useService<IValidationService>(IValidationService);
 
     // offered where its option is, so a host that turns the details off turns this off too
@@ -87,7 +85,7 @@ export default function ReportState({ dataManager, optionRules, tooltipPlacement
             </FTooltip>
             {isReviewOffered && (
                 <FTooltip title="Show review comments" placement={tooltipPlacement}>
-                    <FButton id="status-bar-review" variant="light" size="small" text={`${review.openCount} open`} onClick={() => reviewService.togglePanel()} />
+                    <FButton id="status-bar-review" variant="light" size="small" text={`${review.openCount} open`} onClick={() => panel.toggle("review")} />
                 </FTooltip>
             )}
             {isDetailsOffered && (

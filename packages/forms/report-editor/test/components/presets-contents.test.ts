@@ -1,14 +1,13 @@
-import { act, createElement, useEffect, useState } from "react";
+import { act, createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager, ControllerManagerContext, FOffCanvas, FormModel } from "@forms/core";
+import { useController, useControllerState, IPanelController, ControllerManager, ControllerManagerContext, FOffCanvas, FormModel } from "@forms/core";
 import { IAuditController } from "@forms/feature-audit";
 import { IModalService, ModalService } from "@forms/workbench";
 
 import { PresetsContents } from "../../src/components/panel/presets-contents";
 import { IPresetService, PresetService } from "../../src/services/preset";
-import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
 import { IReportEditorDataManager, IReportPreset } from "../../src/services/report-editor";
 import { identity, populated, presetForm, variantForm } from "../fixtures/preset-form";
 
@@ -26,29 +25,23 @@ interface IMountOptions {
 
 interface IShellProps {
     readonly dataManager: IReportEditorDataManager<any>;
-    readonly selector: PresetSelectorService;
 
     onError: (message: string) => void;
 }
 
-/** Stands in for the panel manager: opens on the selector's request, mounts the contents only while open, and closes when they ask. */
-function Shell({ dataManager, selector, onError }: IShellProps) {
-    const [isOpen, setIsOpen] = useState(false);
+/** Stands in for the panel manager: mounts the contents only while the panel controller holds the presets open, and closes it when they ask. */
+function Shell({ dataManager, onError }: IShellProps) {
+    const panel = useController<IPanelController>(IPanelController);
+    const isOpen = useControllerState<IPanelController, boolean>(IPanelController, current => current.open === "presets");
 
-    useEffect(() => {
-        const listener = selector.onOpenSelector(() => setIsOpen(true));
-        return () => listener.remove();
-    }, [selector]);
-
-    return createElement(FOffCanvas, { id: "presets", isOpen, placement: "end" }, isOpen && createElement(PresetsContents, { dataManager, onClose: () => setIsOpen(false), onError }));
+    return createElement(FOffCanvas, { id: "presets", isOpen, placement: "end" }, isOpen && createElement(PresetsContents, { dataManager, onClose: () => panel.close(), onError }));
 }
 
-/** Mounts the real contents, as the panel manager does, over a fake form, against the real selector service and audit. */
+/** Mounts the real contents, as the panel manager does, over a fake form, against the real panel controller and audit. */
 function mount({ answers, dataManager, form = presetForm(answers), presets = [columbia, twoPersons, twoUnits, mine] }: IMountOptions = {}) {
     const controllers = new ControllerManager();
     controllers.loadForm(form);
 
-    const selector = new PresetSelectorService();
     const modalService = new ModalService();
     const showConfirmModal = vi.spyOn(modalService, "showConfirmModal");
     const onError = vi.fn();
@@ -56,20 +49,19 @@ function mount({ answers, dataManager, form = presetForm(answers), presets = [co
     const manager: IReportEditorDataManager<any> = { deletePreset: vi.fn(async () => undefined), read: async () => undefined, readPresets, writePreset: vi.fn(async () => undefined), ...dataManager };
     const services = createServices(registration => {
         registration.registerInstance(IModalService, modalService);
-        registration.registerInstance(IPresetSelectorService, selector);
         registration.registerInstance(IPresetService, new PresetService());
     });
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(Shell, { dataManager: manager, selector, onError }))));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(Shell, { dataManager: manager, onError }))));
 
     const $ = <T extends HTMLElement>(selectors: string): T | null => container.querySelector<T>(selectors);
     const byId = (id: string): HTMLElement | null => container.querySelector<HTMLElement>(`[id="${id}"]`);
-    const open = async (): Promise<void> => { act(() => selector.openSelector()); await settle(); };
+    const open = async (): Promise<void> => { act(() => controllers.getController<IPanelController>(IPanelController).show("presets")); await settle(); };
     const choose = (id: string): void => { act(() => byId(`preset-${id}`)!.click()); };
     const apply = async (): Promise<void> => { await act(async () => { $("#presets-apply-button")!.click(); }); await settle(); };
     const form$ = (): FormModel<any> => controllers.getFormController().form;
     const kinds = (): Array<string> => controllers.getController<IAuditController>(IAuditController).session.map(record => record.kind);
 
-    return { $, apply, byId, choose, controllers, form$, kinds, manager, onError, open, readPresets, selector, settle, showConfirmModal };
+    return { $, apply, byId, choose, controllers, form$, kinds, manager, onError, open, readPresets, settle, showConfirmModal };
 }
 
 /** Types into an input the way a user would; React ignores a value set straight on the element. */
@@ -95,7 +87,7 @@ describe("PresetsContents", () => {
             expect(readPresets).not.toHaveBeenCalled();
         });
 
-        it("opens when the selector service asks it to, and reads the presets", async () => {
+        it("opens when its panel is shown, and reads the presets", async () => {
             const { $, open, readPresets } = mount();
 
             await open();

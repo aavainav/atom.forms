@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ControllerManager } from "@forms/core";
 
+import { ControllerManager } from "../../src/controllers/controller-manager";
 import { IPanelController } from "../../src/controllers/panel-controller";
 
 /** A panel controller from a fresh manager, counting the changes it raises. */

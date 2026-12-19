@@ -1,6 +1,5 @@
 import React from "react";
-import { useController, FButton, FIcon, FTooltip } from "@forms/core";
-import { IPanelController } from "@forms/workbench";
+import { useController, IPanelController, FButton, FIcon, FTooltip } from "@forms/core";
 
 import { IReportEditorOptionProps } from "../../services";
 

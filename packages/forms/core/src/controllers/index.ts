@@ -36,5 +36,6 @@ export { IFormController, FormController, PageChangeBlockedError } from "./form-
 export { ILayoutController, LayoutController } from "./layout-controller";
 export { IMigrationController, MigrationController } from "./migration-controller";
 export { INavigationController, NavigationController } from "./navigation-controller";
+export { IPanelController, PanelController } from "./panel-controller";
 export { IPrintController, PrintController } from "./print-controller";
 export { IRulesController, RulesController } from "./rules-controller";

@@ -1,21 +1,19 @@
 import { act, createElement } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createServices, fakeConfigurator, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
-import { IDictationController, ControllerManager, ControllerManagerContext, FormModel, ReportRole, RuleCollection } from "@forms/core";
+import { IDictationController, IPanelController, ControllerManager, ControllerManagerContext, FormModel, ReportRole, RuleCollection } from "@forms/core";
 import { IAuditController, IAuditDescriptionService, AuditDescriptionService } from "@forms/feature-audit";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
 import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
-import { IPanelController } from "@forms/workbench";
 import { WorkflowService } from "@forms/workflow";
 
 import ReportState from "../../src/components/status-bar/report-state";
 import { ReportEditorModule } from "../../src/module";
 import { IFeatureService, FeatureService, ReportEditorOptionRuleOverrides } from "../../src/services/feature";
 import { IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
-import { IReviewService, ReviewService } from "../../src/services/review";
 import { IValidationService, ValidationService } from "../../src/services/validation";
 import { dataManagerWith } from "../fixtures/data-manager";
 import { fakeForm } from "../fixtures/fake-form";
@@ -44,12 +42,10 @@ function mount({ dataManager, form = fakeForm(), optionRules, role = "author" }:
     controllers.setArrival({ kind: "started", formId: form.id ?? "", reason: "new" });
     controllers.loadForm(form);
 
-    const reviewService = new ReviewService();
     const services = createServices(registration => {
         registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
         registration.registerInstance(IFeatureService, new FeatureService());
         registration.registerInstance(IReportEditorService, new ReportEditorService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService()));
-        registration.registerInstance(IReviewService, reviewService);
         registration.registerInstance(IValidationService, new ValidationService());
     });
     // the options register before configure awaits the host, so they are in place without waiting on it
@@ -59,7 +55,7 @@ function mount({ dataManager, form = fakeForm(), optionRules, role = "author" }:
         createElement(ControllerManagerContext.Provider, { value: controllers },
             createElement(ReportState, { dataManager: dataManager && dataManagerWith(dataManager), optionRules, tooltipPlacement: "top" }))));
 
-    return { container, controllers, reviewService, text: () => container.textContent ?? "" };
+    return { container, controllers, text: () => container.textContent ?? "" };
 }
 
 describe("ReportState", () => {
@@ -245,14 +241,16 @@ describe("ReportState", () => {
             expect(mount({ form: inReview({ type: "citation" }), role: "reviewer" }).container.querySelector("#status-bar-review")).toBeNull();
         });
 
-        it("asks for the review panel when the count is clicked", () => {
-            const { container, reviewService } = mount({ form: inReview(), role: "reviewer" });
-            const toggled = vi.fn();
-            reviewService.onTogglePanel(toggled);
+        it("toggles the review panel when the count is clicked", () => {
+            const { container, controllers } = mount({ form: inReview(), role: "reviewer" });
+            const click = () => act(() => container.querySelector<HTMLButtonElement>("#status-bar-review")!.click());
+            const open = () => controllers.getController<IPanelController>(IPanelController).open;
 
-            act(() => container.querySelector<HTMLButtonElement>("#status-bar-review")!.click());
+            click();
+            expect(open()).toBe("review");
 
-            expect(toggled).toHaveBeenCalledOnce();
+            click();
+            expect(open()).toBeUndefined();
         });
     });
 

@@ -5,6 +5,8 @@ import { IActivePage } from "./navigation-controller";
 export interface IControllerSnapshotMap {
     /** The page showing, by definition name and position, since page ids change on every load. */
     "navigation": Pick<IActivePage, "page" | "pageOrdinal">;
+    /** The id of the side panel open. */
+    "panel": string;
 }
 
 /** What the controllers keep of a session snapshot, by key; one with nothing to keep is left out. */

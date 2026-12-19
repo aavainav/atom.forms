@@ -9,7 +9,6 @@ import { IModalService, ModalService } from "@forms/workbench";
 import ReviewManager from "../../src/components/review/manager";
 import { AssistantService, IAssistantService, IReportAssistant } from "../../src/services/assistant";
 import { IReportEditorDataManager } from "../../src/services/report-editor";
-import { IReviewService, ReviewService } from "../../src/services/review";
 import { ValidationService } from "../../src/services/validation";
 import { dataManagerWith } from "../fixtures/data-manager";
 import { fakeAssistant } from "../fixtures/fake-assistant";
@@ -39,7 +38,6 @@ function mount(options: IMountOptions = {}) {
     const review = controllers.getController<IReviewController>(IReviewController);
     review.load(options.comments ?? []);
 
-    const reviewService = new ReviewService();
     const assistantService = new AssistantService(new ValidationService());
     const onError = vi.fn();
 
@@ -50,14 +48,13 @@ function mount(options: IMountOptions = {}) {
     const services = createServices(registration => {
         registration.registerInstance(IAssistantService, assistantService);
         registration.registerInstance(IModalService, new ModalService());
-        registration.registerInstance(IReviewService, reviewService);
     });
     const manager = (dataManager = options.dataManager) => createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReviewManager, { dataManager: dataManager && dataManagerWith(dataManager), onError })));
     const mounted = mountElement(manager());
     const { container } = mounted;
     const render = (dataManager = options.dataManager): void => mounted.render(manager(dataManager));
 
-    return { container, controllers, onError, render, review, reviewService };
+    return { container, controllers, onError, render, review };
 }
 
 describe("ReviewManager", () => {

@@ -9,6 +9,7 @@ import {
     IExternalEditorController,
     ILayoutController,
     IMigrationController,
+    IPanelController,
     IReplaceRecord,
     IReportData,
     IRuleIssue,
@@ -20,7 +21,7 @@ import {
     PageDefinition
 } from "@forms/core";
 import { useAuditRecorder, IAuditController } from "@forms/feature-audit";
-import { IModalService, INotificationService, IPanelController } from "@forms/workbench";
+import { IModalService, INotificationService } from "@forms/workbench";
 
 import { NumbersBanner } from "./numbers-banner";
 import { ReviewManager } from "./review";

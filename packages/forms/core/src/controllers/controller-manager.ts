@@ -22,6 +22,7 @@ import "./form-controller";
 import "./layout-controller";
 import "./migration-controller";
 import "./navigation-controller";
+import "./panel-controller";
 import "./print-controller";
 import "./rules-controller";
 

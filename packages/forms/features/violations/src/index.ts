@@ -2,7 +2,7 @@ export { IViolationsConfiguration, ViolationsModule } from "./module";
 // exported for the renderer to mount, keeping this package below it
 export { ViolationsContents, ViolationsOption } from "./components";
 export type { IViolationsContentsProps, IViolationsOptionProps } from "./components";
-export { IViolationRegistrationService, IViolationSelectorService, IViolationService, ViolationSelectorService, ViolationService } from "./services";
+export { IViolationRegistrationService, IViolationService, ViolationService } from "./services";
 export { isViolationsClosed, toViolations, ViolationList } from "./models";
 export { standardViolationLists, ViolationListId } from "./violations";
 

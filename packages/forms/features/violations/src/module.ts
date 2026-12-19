@@ -3,7 +3,7 @@ import { IFormIdentity } from "@forms/core";
 import { createConfig, IModule, IModuleConfigurator, IModuleInitializer, IServiceRegistration, SingletonServiceFactory } from "@shrub/core";
 
 import { IViolationBinding, IViolationListDefinition } from "./models";
-import { IViolationRegistrationService, IViolationSelectorService, IViolationService, ViolationSelectorService, ViolationService } from "./services";
+import { IViolationRegistrationService, IViolationService, ViolationService } from "./services";
 import { standardViolationLists } from "./violations";
 
 export const IViolationsConfiguration = createConfig<IViolationsConfiguration>();
@@ -27,8 +27,6 @@ export class ViolationsModule implements IModule {
     }
 
     configureServices(registration: IServiceRegistration): void {
-        registration.register<IViolationSelectorService, ViolationSelectorService>(IViolationSelectorService, ViolationSelectorService);
-
         const violationServiceFactory = new SingletonServiceFactory(ViolationService);
         registration.registerSingleton<IViolationService, ViolationService>(IViolationService, violationServiceFactory);
         registration.registerSingleton<IViolationRegistrationService, ViolationService>(IViolationRegistrationService, violationServiceFactory);

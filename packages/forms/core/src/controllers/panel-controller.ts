@@ -1,11 +1,6 @@
-import { createController, ISnapshotController, Controller, RegisterController } from "@forms/core";
-
-declare module "@forms/core" {
-    interface IControllerSnapshotMap {
-        /** The id of the side panel open. */
-        "panel": string;
-    }
-}
+import { createController, Controller } from "./controller";
+import { RegisterController } from "./controller-registry";
+import { ISnapshotController } from "./controller-snapshot";
 
 /** Holds which of a product's side panels is open, by the id the product names it with; at most one is. */
 export interface IPanelController extends ISnapshotController<"panel"> {

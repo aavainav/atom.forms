@@ -2,10 +2,9 @@ import { act, createElement, ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager, ControllerManagerContext } from "@forms/core";
+import { IPanelController, ControllerManager, ControllerManagerContext } from "@forms/core";
 
 import { Workbench } from "../../src/components/workbench";
-import { IPanelController } from "../../src/controllers/panel-controller";
 import { IModalService, ModalService } from "../../src/services/modal";
 import { INotificationService, NotificationService } from "../../src/services/notification";
 
@@ -118,7 +117,6 @@ describe("Workbench", () => {
             expect(isOpen()).toBe(false);
         });
 
-        /** What it holds hears what opens a panel, so it is there while the panel is closed too. */
         it("holds what it is given, closed or open", () => {
             const { container, controllers } = mount({ panel: createElement("div", { id: "contents" }) });
             expect(container.querySelector("#workbench-panel__offcanvas #contents")).not.toBeNull();

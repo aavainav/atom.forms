@@ -202,7 +202,7 @@ export { PersonDropzone, PersonDropzoneFields } from "./models/import/person-dro
 export { VehicleDropzone, VehicleDropzoneFields } from "./models/import/vehicle-dropzone";
 export { ViolationDropzone, ViolationDropzoneFields } from "./models/import/violation-dropzone";
 
-export { createController, dictationEvent, dictationTargetAttribute, isSnapshotController, IDictationController, IDragAndDropController, IExternalEditorController, IFormController, ILayoutController, IMigrationController, INavigationController, IPrintController, IRulesController, Controller, ControllerManager, DictationController, DragAndDropController, ExternalEditorController, FormController, LayoutController, MigrationController, NavigationController, PageChangeBlockedError, PrintController, RegisterController, RulesController } from "./controllers";
+export { createController, dictationEvent, dictationTargetAttribute, isSnapshotController, IDictationController, IDragAndDropController, IExternalEditorController, IFormController, ILayoutController, IMigrationController, INavigationController, IPanelController, IPrintController, IRulesController, Controller, ControllerManager, DictationController, DragAndDropController, ExternalEditorController, FormController, LayoutController, MigrationController, NavigationController, PageChangeBlockedError, PanelController, PrintController, RegisterController, RulesController } from "./controllers";
 export type { 
     IActivePage,
     IChange,

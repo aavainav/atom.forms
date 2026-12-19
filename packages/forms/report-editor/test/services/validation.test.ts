@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ILayoutController, IRuleIssue, ControllerManager, FormLayout, RuleIssueCollection } from "@forms/core";
+import { ILayoutController, IPanelController, ControllerManager, FormLayout, RuleIssueCollection } from "@forms/core";
 
 import { ValidationService } from "../../src/services/validation";
 import { fakeForm } from "../fixtures/fake-form";
@@ -18,34 +18,12 @@ function fakeControllers(issues: RuleIssueCollection, layout: FormLayout = "pape
     const validate = vi.spyOn(rules, "validate").mockImplementation(() => undefined);
     vi.spyOn(rules, "getIssueCollection").mockReturnValue(issues);
     const update = vi.spyOn(controllers.getFormController(), "update").mockImplementation(() => undefined);
+    const panel = controllers.getController<IPanelController>(IPanelController);
 
-    return { controllers, update, validate };
+    return { controllers, panel, update, validate };
 }
 
 describe("ValidationService", () => {
-    describe("showIssues", () => {
-        it("raises the issues for whoever is listening", () => {
-            const service = new ValidationService();
-            const shown: Array<ReadonlyArray<IRuleIssue>> = [];
-            service.onShowIssues(issues => shown.push(issues));
-
-            service.showIssues([issue]);
-
-            expect(shown).toEqual([[issue]]);
-        });
-
-        /** A clean check is a result too, though it opens no panel. */
-        it("raises an empty set like any other", () => {
-            const service = new ValidationService();
-            const shown: Array<ReadonlyArray<IRuleIssue>> = [];
-            service.onShowIssues(issues => shown.push(issues));
-
-            service.showIssues([]);
-
-            expect(shown).toEqual([[]]);
-        });
-    });
-
     describe("validate", () => {
         it("runs the rules and answers with what they found", () => {
             const issues = new RuleIssueCollection([issue]);
@@ -55,40 +33,32 @@ describe("ValidationService", () => {
             expect(validate).toHaveBeenCalledTimes(1);
         });
 
-        it("shows what the rules found, after running them", () => {
-            const { controllers, validate } = fakeControllers(new RuleIssueCollection([issue]));
-            const service = new ValidationService();
-            const shown = vi.fn();
-            service.onShowIssues(shown);
+        it("opens the validation panel on what the rules found, after running them", () => {
+            const { controllers, panel, validate } = fakeControllers(new RuleIssueCollection([issue]));
+            const show = vi.spyOn(panel, "show");
 
-            service.validate(controllers);
+            new ValidationService().validate(controllers);
 
-            expect(shown).toHaveBeenCalledWith([issue]);
-            expect(validate.mock.invocationCallOrder[0]).toBeLessThan(shown.mock.invocationCallOrder[0]);
+            expect(panel.open).toBe("validation");
+            expect(validate.mock.invocationCallOrder[0]).toBeLessThan(show.mock.invocationCallOrder[0]);
         });
 
         /** The wizard says what was found under each box and on its review. */
-        it("shows nothing in the wizard layout, still answering with what was found", () => {
+        it("opens nothing in the wizard layout, still answering with what was found", () => {
             const issues = new RuleIssueCollection([issue]);
-            const { controllers, update } = fakeControllers(issues, "wizard");
-            const service = new ValidationService();
-            const shown = vi.fn();
-            service.onShowIssues(shown);
+            const { controllers, panel, update } = fakeControllers(issues, "wizard");
 
-            expect(service.validate(controllers)).toBe(issues);
-            expect(shown).not.toHaveBeenCalled();
+            expect(new ValidationService().validate(controllers)).toBe(issues);
+            expect(panel.open).toBeUndefined();
             expect(update).toHaveBeenCalledTimes(1);
         });
 
-        it("shows a clean result too", () => {
-            const { controllers } = fakeControllers(new RuleIssueCollection());
-            const service = new ValidationService();
-            const shown = vi.fn();
-            service.onShowIssues(shown);
+        it("opens nothing for a clean check", () => {
+            const { controllers, panel } = fakeControllers(new RuleIssueCollection());
 
-            service.validate(controllers);
+            new ValidationService().validate(controllers);
 
-            expect(shown).toHaveBeenCalledWith([]);
+            expect(panel.open).toBeUndefined();
         });
 
         it("marks the failing fields on the form through the form controller", () => {
@@ -104,18 +74,15 @@ describe("ValidationService", () => {
         });
     });
 
-    /** The wizard shows what was found under each box, so a check raises nothing for the panel. */
+    /** The wizard shows what was found under each box, so a check opens no panel. */
     describe("check", () => {
-        it("runs the rules and marks the failing fields, showing nothing", () => {
+        it("runs the rules and marks the failing fields, opening nothing", () => {
             const issues = new RuleIssueCollection([issue]);
-            const { controllers, update } = fakeControllers(issues);
-            const service = new ValidationService();
-            const shown = vi.fn();
-            service.onShowIssues(shown);
+            const { controllers, panel, update } = fakeControllers(issues);
 
-            expect(service.check(controllers)).toBe(issues);
+            expect(new ValidationService().check(controllers)).toBe(issues);
             expect(update).toHaveBeenCalledOnce();
-            expect(shown).not.toHaveBeenCalled();
+            expect(panel.open).toBeUndefined();
         });
     });
 });

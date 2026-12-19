@@ -1,19 +1,18 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { createServices, mount as mountElement } from "@common/testing";
-import { ServicesContext } from "@common/react";
+import { mount as mountElement } from "@common/testing";
+import { IPanelController, ControllerManager, ControllerManagerContext } from "@forms/core";
 
 import { PresetsOption } from "../../src/components/options/presets-option";
-import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
+import { fakeForm } from "../fixtures/fake-form";
 
 function mount() {
-    const presetSelectorService = new PresetSelectorService();
-    const openSelector = vi.spyOn(presetSelectorService, "openSelector");
-    const services = createServices(registration => registration.registerInstance(IPresetSelectorService, presetSelectorService));
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(PresetsOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "Apply a preset" })));
+    const controllers = new ControllerManager();
+    controllers.loadForm(fakeForm());
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PresetsOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "Apply a preset" })));
 
-    return { button: container.querySelector<HTMLElement>("#presets-button")!, openSelector };
+    return { button: container.querySelector<HTMLElement>("#presets-button")!, open: () => controllers.getController<IPanelController>(IPanelController).open };
 }
 
 describe("PresetsOption", () => {
@@ -21,22 +20,22 @@ describe("PresetsOption", () => {
         expect(mount().button).not.toBeNull();
     });
 
-    it("asks for the presets panel to open when it is clicked, and not before", () => {
-        const { button, openSelector } = mount();
+    it("opens the presets panel when it is clicked, and not before", () => {
+        const { button, open } = mount();
 
-        expect(openSelector).not.toHaveBeenCalled();
+        expect(open()).toBeUndefined();
 
         act(() => button.click());
 
-        expect(openSelector).toHaveBeenCalledTimes(1);
+        expect(open()).toBe("presets");
     });
 
-    it("asks again each time it is clicked", () => {
-        const { button, openSelector } = mount();
+    it("leaves the presets panel open when it is clicked again", () => {
+        const { button, open } = mount();
 
         act(() => button.click());
         act(() => button.click());
 
-        expect(openSelector).toHaveBeenCalledTimes(2);
+        expect(open()).toBe("presets");
     });
 });

@@ -19,20 +19,16 @@ import {
     IDictationService,
     IExternalEditorService,
     IFeatureService,
-    IPresetSelectorService,
     IPresetService,
     IReportEditorService,
-    IReviewService,
     IThemeService,
     IValidationService,
     AssistantService,
     DictationService,
     ExternalEditorService,
     FeatureService,
-    PresetSelectorService,
     PresetService,
     ReportEditorService,
-    ReviewService,
     ThemeService,
     ValidationService
 } from "./services";
@@ -47,10 +43,8 @@ export class ReportEditorModule implements IModule {
         registration.register<IDictationService, DictationService>(IDictationService, DictationService);
         registration.register<IExternalEditorService, ExternalEditorService>(IExternalEditorService, ExternalEditorService);
         registration.register<IFeatureService, FeatureService>(IFeatureService, FeatureService);
-        registration.register<IPresetSelectorService, PresetSelectorService>(IPresetSelectorService, PresetSelectorService);
         registration.register<IPresetService, PresetService>(IPresetService, PresetService);
         registration.register<IReportEditorService, ReportEditorService>(IReportEditorService, ReportEditorService);
-        registration.register<IReviewService, ReviewService>(IReviewService, ReviewService);
         registration.register<IThemeService, ThemeService>(IThemeService, ThemeService);
         registration.register<IValidationService, ValidationService>(IValidationService, ValidationService);
     }

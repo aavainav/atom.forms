@@ -1,12 +1,10 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { createServices, mount as mountElement } from "@common/testing";
-import { ServicesContext } from "@common/react";
-import { ControllerManager, ControllerManagerContext, ReportRole } from "@forms/core";
+import { mount as mountElement } from "@common/testing";
+import { IPanelController, ControllerManager, ControllerManagerContext, ReportRole } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
 
 import { ReviewOption } from "../../src/components/options/review-option";
-import { IReviewService, ReviewService } from "../../src/services/review";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
 
@@ -18,13 +16,9 @@ function mount(role: ReportRole = "author") {
     controllers.setRole(role);
     controllers.loadForm(fakeForm({ mode: "reviewable" }));
 
-    const reviewService = new ReviewService();
-    const services = createServices(registration => registration.registerInstance(IReviewService, reviewService));
-    const { container } = mountElement(createElement(ServicesContext.Provider, {
-        value: services
-    }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReviewOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "Review comments" }))));
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReviewOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "Review comments" })));
 
-    return { container, review: controllers.getController<IReviewController>(IReviewController), reviewService };
+    return { container, controllers, review: controllers.getController<IReviewController>(IReviewController) };
 }
 
 /** What the tooltip will say: bootstrap moves a title into this attribute when it builds the tooltip. */
@@ -38,14 +32,16 @@ function badge(container: HTMLElement): HTMLElement | null {
 }
 
 describe("ReviewOption", () => {
-    it("asks for the review panel to be toggled when it is clicked", () => {
-        const { container, reviewService } = mount();
-        const toggled = vi.fn();
-        reviewService.onTogglePanel(toggled);
+    it("toggles the review panel when it is clicked", () => {
+        const { container, controllers } = mount();
+        const click = () => act(() => container.querySelector<HTMLElement>("#review-button")!.click());
+        const open = () => controllers.getController<IPanelController>(IPanelController).open;
 
-        act(() => container.querySelector<HTMLElement>("#review-button")!.click());
+        click();
+        expect(open()).toBe("review");
 
-        expect(toggled).toHaveBeenCalledTimes(1);
+        click();
+        expect(open()).toBeUndefined();
     });
 
     it("is named for what it opens, however many comments are open", () => {
