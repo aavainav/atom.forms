@@ -23,6 +23,7 @@ export type { IFormUpdateOptions, IPageBinding, IPageUpdateOptions, ISectionBind
 export type { IWizardAddEntry, IWizardInstance, IWizardInstancePosition, IWizardListStep, IWizardLocation, IWizardReviewStep, IWizardSectionStep, IWizardStepFocus, FormLayout, WizardStep, WizardStepKind } from "./layout-controller";
 export type { IActivePage, INavigationTarget } from "./navigation-controller";
 export type { IPrintState } from "./print-controller";
+export type { IPageCheck } from "./rules-controller";
 
 export { createController, Controller } from "./controller";
 export { ControllerManager } from "./controller-manager";

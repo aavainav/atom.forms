@@ -4,6 +4,7 @@ import { ActivityEventArgs } from "../../src/controllers/controller-activity";
 import { ControllerManager } from "../../src/controllers/controller-manager";
 import { IRulesController } from "../../src/controllers/rules-controller";
 import { RuleCollection } from "../../src/validation/rule-collection";
+import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 import { FieldConditionRule } from "../../src/validation/rules/field-condition-rule";
 import { RequiredFieldRule } from "../../src/validation/rules/required-field-rule";
 import { Rule } from "../../src/validation/rule";
@@ -12,6 +13,7 @@ import {
     addCitationPage,
     chargeFields,
     chargeSection,
+    citationPage,
     createTestForm,
     setFieldValue,
     TestCitationForm,
@@ -57,7 +59,7 @@ describe("RulesController", () => {
     });
 
     /** Another report comes into the same manager, which has not been checked yet. */
-    it("forgets the issues and when it checked once it is reset, keeping the rules it was given", () => {
+    it("forgets the issues, what it found on each page and when it checked once it is reset, keeping the rules it was given", () => {
         const rules = new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]);
         const controller = rulesFor(form, rules);
 
@@ -65,6 +67,7 @@ describe("RulesController", () => {
         controller.reset();
 
         expect(controller.getIssueCollection().getIssues()).toHaveLength(0);
+        expect(controller.pageChecks.size).toBe(0);
         expect(controller.checkedAt).toBeUndefined();
         expect(controller.ruleCollection).toBe(rules);
     });
@@ -195,6 +198,51 @@ describe("RulesController", () => {
         controller.dispose();
 
         expect(controller.getIssueCollection().getIssues()).toHaveLength(0);
+    });
+
+    /** So each page's tab can say what the last check found there. */
+    describe("what the last check found on each page", () => {
+        it("holds nothing before the rules first run", () => {
+            expect(rulesFor(form, new RuleCollection([new RequiredFieldRule(violatorFields.firstName)])).pageChecks.size).toBe(0);
+        });
+
+        it("counts each page's errors and warnings", async () => {
+            const controller = rulesFor(
+                setFieldValue(await addCitationPage(form), chargeSection, chargeFields.offenseDescription, "Speeding", 0),
+                new RuleCollection([
+                    new RequiredFieldRule(chargeFields.offenseDescription),
+                    new RequiredFieldRule(chargeFields.offenseCode, undefined, RuleIssueSeverity.warning)
+                ]));
+
+            controller.validate();
+
+            const [first, second] = controller.form.getPages().map(page => page.id!);
+            expect(controller.pageChecks.get(first)).toEqual({ errorCount: 0, warningCount: 1 });
+            expect(controller.pageChecks.get(second)).toEqual({ errorCount: 1, warningCount: 1 });
+        });
+
+        /** A shared section reads the same on every page, so its issue is the first page's alone. */
+        it("counts a shared rule's issue on the first page only, and nothing on a page that passes", async () => {
+            const controller = rulesFor(await addCitationPage(form), new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]));
+
+            controller.validate();
+
+            const [first, second] = controller.form.getPages().map(page => page.id!);
+            expect(controller.pageChecks.get(first)).toEqual({ errorCount: 1, warningCount: 0 });
+            expect(controller.pageChecks.get(second)).toEqual({ errorCount: 0, warningCount: 0 });
+        });
+
+        it("has nothing for a page added since the check", async () => {
+            const controllers = new ControllerManager();
+            controllers.loadForm(form);
+            const controller = controllers.getRulesController(new RuleCollection([new RequiredFieldRule(violatorFields.firstName)]));
+
+            controller.validate();
+            const [added] = await controllers.getFormController().addPage(citationPage);
+
+            expect(controller.pageChecks.has(added)).toBe(false);
+            expect(controller.pageChecks.size).toBe(1);
+        });
     });
 
     describe("a section collection's rows", () => {

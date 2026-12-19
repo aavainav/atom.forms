@@ -28,6 +28,11 @@ describe("FIcon", () => {
         expect(render({ icon: "printer", size })).toContain(expected);
     });
 
+    /** In a badge, say, where a set size would outgrow the text beside it. */
+    it("takes the size of the text around it when told to inherit", () => {
+        expect(render({ icon: "check-lg", size: "inherit" })).not.toMatch(/fs-\d/);
+    });
+
     it("takes a colour", () => {
         expect(render({ icon: "printer", variant: "danger" })).toContain("text-danger");
     });

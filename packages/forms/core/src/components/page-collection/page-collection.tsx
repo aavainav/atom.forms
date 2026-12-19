@@ -4,6 +4,7 @@ import { IFormController, IPageBinding } from "../../controllers/form-controller
 import { ILayoutController, FormLayout } from "../../controllers/layout-controller";
 import { INavigationController } from "../../controllers/navigation-controller";
 import { IPrintController } from "../../controllers/print-controller";
+import { IPageCheck, IRulesController } from "../../controllers/rules-controller";
 import { useControllerManager } from "../../hooks/use-controller-manager";
 import { useControllerState } from "../../hooks/use-controller-state";
 import { useNavigationTarget } from "../../hooks/use-navigation-target";
@@ -16,6 +17,8 @@ import { IPageLink } from "../../models/page-link";
 import { buildClasses } from "../../utils/class-names";
 import { formatMilitaryTime, formatUsDate } from "../../utils/date-time-format";
 
+import { FBadge } from "../badge";
+import { FIcon } from "../icon";
 import { FNavTab } from "../nav-tab";
 import { describePageChangeFailure, pageChangeReasons, FPage } from "../page/page";
 import { getStatusWatermark } from "../watermark";
@@ -61,6 +64,8 @@ interface IPageView {
     readonly pageOrdinal: number;
     /** Why Delete is closed on this page, or undefined while it is open. */
     readonly removeBlocker?: PageChangeBlocker;
+    /** What its tab says: the page's title, numbered when its kind has several pages ("Unit 2"). */
+    readonly title: string;
 }
 
 /** A page of the form, and which of the groups it belongs to, as the pages are laid out in tab order. */
@@ -100,14 +105,18 @@ function selectView(form: FormModel<any>, groups: ReadonlyArray<IPageCollectionG
         type: form.type,
         pages: placed.map(({ groupIndex, page }) => {
             const pageDefinition = groups[groupIndex].pageDefinition;
+            const collection = form.get<PageCollection>(pageDefinition);
             const pageId = page.id!;
+            const pageOrdinal = collection.indexOfPage(pageId);
 
             return {
                 addBlocker: form.getAddPageBlocker(pageDefinition),
                 groupIndex,
                 pageId,
-                pageOrdinal: form.get<PageCollection>(pageDefinition).indexOfPage(pageId),
-                removeBlocker: form.getRemovePageBlocker(pageDefinition, pageId)
+                pageOrdinal,
+                removeBlocker: form.getRemovePageBlocker(pageDefinition, pageId),
+                // numbered as the validation panel and review number a page
+                title: collection.pages.length > 1 ? `${pageDefinition.title} ${pageOrdinal + 1}` : pageDefinition.title
             };
         })
     };
@@ -129,7 +138,8 @@ function samePage(previous: IPageView, next: IPageView): boolean {
         && previous.groupIndex === next.groupIndex
         && previous.pageOrdinal === next.pageOrdinal
         && previous.addBlocker === next.addBlocker
-        && previous.removeBlocker === next.removeBlocker;
+        && previous.removeBlocker === next.removeBlocker
+        && previous.title === next.title;
 }
 
 /** Lays the groups' pages out in order, except that the two groups of a paired link are woven into pairs, led by whichever comes first. */
@@ -203,7 +213,24 @@ function selectPrintGroups(groups: ReadonlyArray<IPageCollectionGroup<any>>, pag
         .filter((group): group is IPageCollectionGroup<any> => group !== undefined);
 }
 
-/** A page collection is a group of related pages rendered together as a single continuous tab strip. Pages are numbered by position across all `groups` combined, not per group — e.g. adding a second front page numbers it "Page 2", even though front pages are their own group. Two groups joined by a paired link are woven into pairs instead -- each page of the earlier group, then the pages linked to it -- so a person and their unit sit side by side, in print as on screen. While a print is in progress the tab strip gives way to the pages that print is for, laid out flat, each with its copy line under it. */
+/** The mark a page's tab carries for the last check: its errors, else its warnings, else a tick; none for a page the check didn't cover. */
+function getCheckBadge(check?: IPageCheck): React.ReactNode {
+    if (!check) {
+        return undefined;
+    }
+
+    if (check.errorCount > 0) {
+        return <FBadge variant="danger" pill label={check.errorCount === 1 ? "error" : "errors"}>{check.errorCount}</FBadge>;
+    }
+
+    if (check.warningCount > 0) {
+        return <FBadge variant="warning" pill label={check.warningCount === 1 ? "warning" : "warnings"}>{check.warningCount}</FBadge>;
+    }
+
+    return <FBadge variant="success" pill label="no issues"><FIcon icon="check-lg" size="inherit" variant="none" /></FBadge>;
+}
+
+/** A page collection is a group of related pages rendered together as a single continuous tab strip. Each tab is named by its page's title, numbered when the form holds several pages of that kind ("Unit 2"). Two groups joined by a paired link are woven into pairs instead -- each page of the earlier group, then the pages linked to it -- so a person and their unit sit side by side, in print as on screen. While a print is in progress the tab strip gives way to the pages that print is for, laid out flat, each with its copy line under it. */
 export default function FPageCollection({ groups, watermark }: IFPageCollectionProps): React.JSX.Element {
     const controllers = useControllerManager();
 
@@ -211,6 +238,8 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
     const layout = useControllerState<ILayoutController, FormLayout>(ILayoutController, layoutController => layoutController.layout);
     const navigationController = controllers.getController<INavigationController>(INavigationController);
     const navigationTarget = useNavigationTarget(navigationController);
+    // what the last check found on each page, for its tab's mark
+    const pageChecks = useControllerState<IRulesController, ReadonlyMap<string, IPageCheck>>(IRulesController, rulesController => rulesController.pageChecks);
     const printState = usePrintState(controllers.getController<IPrintController>(IPrintController));
     // the pages and their chrome, compared by what they hold, so an edit inside a page redraws nothing here
     const view = useControllerState<IFormController, IPageCollectionView>(IFormController, formController => selectView(formController.form, groups), sameView);
@@ -427,12 +456,13 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
     return (
         <div className="page-collection">
             <ul ref={tabsRef} className="nav nav-tabs">
-                {entries.map((entry, index) => (
+                {entries.map((entry) => (
                     <FNavTab.Tab
                         key={entry.view.pageId}
                         id={entry.view.pageId}
-                        title={`Page ${index + 1}`}
+                        title={entry.view.title}
                         activeTab={resolvedActiveTab}
+                        badge={isEditable ? getCheckBadge(pageChecks.get(entry.view.pageId)) : undefined}
                         onSelect={setActiveId}
                     />
                 ))}

@@ -9,11 +9,13 @@ export interface IFTabProps {
     readonly disabled?: boolean;
     /** The name of the currently active tab. */
     readonly activeTab: string;
+    /** What follows the title, such as a count; nothing when left out. */
+    readonly badge?: React.ReactNode;
     /** Invoked with this tab's id when it is selected. */
     readonly onSelect: (id: string) => void;
 }
 
-export const FTab = ({ id, title, disabled = false, activeTab, onSelect }: IFTabProps): React.JSX.Element => {
+export const FTab = ({ id, title, disabled = false, activeTab, badge, onSelect }: IFTabProps): React.JSX.Element => {
     const isActive = activeTab === id;
 
     return (
@@ -23,6 +25,8 @@ export const FTab = ({ id, title, disabled = false, activeTab, onSelect }: IFTab
                 onClick={() => !disabled && onSelect(id)}
             >
                 {title}
+                {/* spaced off, so the title and its badge are read as two words */}
+                {badge !== undefined && <> {badge}</>}
             </button>
         </li>
     );

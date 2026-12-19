@@ -52,7 +52,7 @@ describe("PublicContactOrWarningForm", () => {
     it("lays the report out as its one record page", async () => {
         const { page, tabs } = await mount();
 
-        expect(tabs()).toEqual(["Page 1"]);
+        expect(tabs()).toEqual(["Record Page"]);
         expect(document.getElementById(page.getPersonSection().getFirstName().id!)).not.toBeNull();
     });
 

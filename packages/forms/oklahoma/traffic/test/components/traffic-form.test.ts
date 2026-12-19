@@ -63,6 +63,6 @@ describe("OKTrafficForm", () => {
     it("lays its pages out as one tab strip, in print order", async () => {
         const { tabs } = mount(await createForm());
 
-        expect(tabs()).toEqual(["Page 1","Page 2","Page 3"]);
+        expect(tabs()).toEqual(["Complaint Page","Warrant Page","Supplement Page"]);
     });
 });

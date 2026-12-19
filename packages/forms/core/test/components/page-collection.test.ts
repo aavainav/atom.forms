@@ -17,7 +17,11 @@ import { PageModel } from "../../src/models/page";
 import { SectionModel } from "../../src/models/section";
 import { PageDefinition } from "../../src/models/page-definition";
 import { StringFieldModel } from "../../src/models/string-field";
-import { addCitationPage, chargeFields, chargeSection, citationPage, createTestForm, TestCitationForm } from "../fixtures/citation-form";
+import { Rule } from "../../src/validation/rule";
+import { RuleCollection } from "../../src/validation/rule-collection";
+import { RuleIssueSeverity } from "../../src/validation/rule-issue";
+import { RequiredFieldRule } from "../../src/validation/rules/required-field-rule";
+import { addCitationPage, chargeFields, chargeSection, citationPage, createTestForm, setFieldValue, TestCitationForm } from "../fixtures/citation-form";
 import { createLinkedForm, personFields, personPage, personSection, unitFields, unitPage, LinkedTestForm } from "../fixtures/linked-form";
 
 /** A print the page collection is asked to render: any copy will do, printed at a known time for its copy line. */
@@ -92,7 +96,7 @@ describe("FPageCollection", () => {
             await act(() => controllers.getFormController().addPage(citationPage));
 
             expect(pageRenders()).toBeGreaterThan(before);
-            expect(tabs()).toEqual(["Page 1", "Page 2"]);
+            expect(tabs()).toEqual(["Citation 1", "Citation 2"]);
         });
 
         it("redraws when the form stops being editable, taking add and delete away", async () => {
@@ -106,10 +110,14 @@ describe("FPageCollection", () => {
     });
 
     describe("the tabs", () => {
-        it("has a tab for each page, numbered from one", async () => {
+        it("names each tab by its page, numbered among the pages of its kind", async () => {
             const form = await addCitationPage(await createTestForm());
 
-            expect((await mount({ form })).tabs()).toEqual(["Page 1", "Page 2"]);
+            expect((await mount({ form })).tabs()).toEqual(["Citation 1", "Citation 2"]);
+        });
+
+        it("leaves a page unnumbered while it is the only one of its kind", async () => {
+            expect((await mount()).tabs()).toEqual(["Citation"]);
         });
 
         it("shows the first page to begin with", async () => {
@@ -121,10 +129,81 @@ describe("FPageCollection", () => {
         it("shows only the page whose tab was selected", async () => {
             const { container, pageIds, showing, tab } = await mount({ form: await addCitationPage(await createTestForm()) });
 
-            act(() => tab("Page 2").click());
+            act(() => tab("Citation 2").click());
 
             expect(showing()).toBe(pageIds()[1]);
             expect(container.querySelectorAll(".page-body")).toHaveLength(1);
+        });
+    });
+
+    describe("each page's check", () => {
+        /** Checks the form against the rules given, as Validate does. */
+        function check(controllers: IControllerManager, ...rules: Array<Rule>): void {
+            act(() => controllers.getRulesController(new RuleCollection(rules)).validate());
+        }
+
+        /** Each tab's mark, as its colour and what a screen reader hears; empty for a tab with none. */
+        function marks(container: HTMLElement): Array<string> {
+            return Array.from(container.querySelectorAll(".nav-link")).map(tab => {
+                const badge = tab.querySelector(".badge");
+                if (!badge) {
+                    return "";
+                }
+
+                const variant = ["danger", "warning", "success"].find(name => badge.classList.contains(`text-bg-${name}`));
+                return `${variant}: ${badge.textContent!.trim()}`;
+            });
+        }
+
+        it("marks no tab before the report is checked", async () => {
+            const { container } = await mount({ form: await addCitationPage(await createTestForm()) });
+
+            expect(marks(container)).toEqual(["", ""]);
+        });
+
+        it("marks each tab with what the check found on its page: its errors, else its warnings, else a tick", async () => {
+            let form = await addCitationPage(await addCitationPage(await createTestForm()));
+            form = setFieldValue(form, chargeSection, chargeFields.offenseDescription, "Speeding", 0);
+            form = setFieldValue(form, chargeSection, chargeFields.offenseDescription, "Speeding", 2);
+            form = setFieldValue(form, chargeSection, chargeFields.offenseCode, { value: "1", description: "Speeding" }, 2);
+            form = setFieldValue(form, chargeSection, chargeFields.fineAmount, 50, 2);
+            const { container, controllers } = await mount({ form });
+
+            check(controllers,
+                new RequiredFieldRule(chargeFields.offenseDescription),
+                new RequiredFieldRule(chargeFields.offenseCode, undefined, RuleIssueSeverity.warning),
+                new RequiredFieldRule(chargeFields.fineAmount, undefined, RuleIssueSeverity.warning));
+
+            expect(marks(container)).toEqual(["warning: 2 warnings", "danger: 1 error", "success: no issues"]);
+            expect(container.querySelectorAll(".badge .bi-check-lg")).toHaveLength(1);
+        });
+
+        it("leaves a page added since the check unmarked, as nothing has checked it", async () => {
+            const { container, controllers } = await mount();
+
+            check(controllers);
+            act(() => Array.from(container.querySelectorAll<HTMLElement>(".btn-light")).find(candidate => candidate.textContent?.includes("Add Page"))!.click());
+            await settle();
+
+            expect(marks(container)).toEqual(["success: no issues", ""]);
+        });
+
+        /** Another report comes into the manager, which nothing has checked. */
+        it("takes the marks away when the rules are reset", async () => {
+            const { container, controllers } = await mount();
+
+            check(controllers);
+            act(() => controllers.getRulesController().reset());
+
+            expect(marks(container)).toEqual([""]);
+        });
+
+        it.each(["viewable", "reviewable"] as const)("marks no tab while the form is %s", async (mode) => {
+            const { container, controllers } = await mount({ form: await addCitationPage(await createTestForm()), mode });
+
+            check(controllers, new RequiredFieldRule(chargeFields.offenseDescription));
+
+            expect(marks(container)).toEqual(["", ""]);
         });
     });
 
@@ -135,7 +214,7 @@ describe("FPageCollection", () => {
             act(() => Array.from(container.querySelectorAll<HTMLElement>(".btn-light")).find(candidate => candidate.textContent?.includes("Add Page"))!.click());
             await settle();
 
-            expect(tabs()).toEqual(["Page 1", "Page 2"]);
+            expect(tabs()).toEqual(["Citation 1", "Citation 2"]);
         });
 
         /** The button sits at the foot of the page, so without this the officer is left where they were and the page seems never to have come. */
@@ -178,7 +257,7 @@ describe("FPageCollection", () => {
             await settle();
 
             expect(pageIds()).toEqual([first]);
-            expect(tabs()).toEqual(["Page 1"]);
+            expect(tabs()).toEqual(["Citation"]);
             expect(showing()).toBe(first);
             expect(pageIds()).not.toContain(second);
         });
@@ -356,7 +435,7 @@ describe("FPageCollection", () => {
 
             expect(navigation.activePageId).toBe(pageIds()[0]);
 
-            act(() => tab("Page 2").click());
+            act(() => tab("Citation 2").click());
 
             expect(navigation.activePageId).toBe(pageIds()[1]);
         });
@@ -378,8 +457,8 @@ describe("FPageCollection", () => {
             const reported: Array<ActivityEventArgs> = [];
             controllers.onActivity(args => reported.push(args));
 
-            act(() => tab("Page 2").click());
-            act(() => tab("Page 1").click());
+            act(() => tab("Citation 2").click());
+            act(() => tab("Citation 1").click());
 
             expect(reported).toEqual([
                 { activity: { kind: "page-focused", page: "citation", pageOrdinal: 1 } },
@@ -595,6 +674,13 @@ describe("FPageCollection", () => {
             expect(strip(container)).toEqual(["DANA", "MOTORCYCLE", "ALEX", "CAR", "SAM"]);
         });
 
+        /** Each kind is numbered in its own order, so a unit listed out of step with its person keeps its own number. */
+        it("numbers each paired page among its own kind", async () => {
+            const { container } = mountGroups(await crash(), [personPage, unitPage]);
+
+            expect(Array.from(container.querySelectorAll(".nav-link")).map(tab => tab.textContent)).toEqual(["Person 1", "Unit 2", "Person 2", "Unit 1", "Person 3"]);
+        });
+
         it("weaves the pairs again when a person is linked to another unit", async () => {
             const { container, controllers } = mountGroups(await crash(), [personPage, unitPage]);
             const controller = controllers.getFormController();
@@ -644,12 +730,12 @@ describe("FPageCollection", () => {
                 await settle();
             };
 
-            // the woven strip is Dana, motorcycle, Alex, car, Kim, truck, Sam; Kim's truck is page 6
-            await deleteTab("Page 6");
+            // the woven strip is Dana, motorcycle, Alex, car, Kim, truck, Sam; Kim's truck is the third unit
+            await deleteTab("Unit 3");
             expect(showing()).toBe("ALEX");
 
-            // Sam, now page 5
-            await deleteTab("Page 5");
+            // Sam, now the third person
+            await deleteTab("Person 3");
             expect(showing()).toBe("ALEX");
         });
 

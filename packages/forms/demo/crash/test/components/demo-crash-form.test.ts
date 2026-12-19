@@ -74,11 +74,11 @@ describe("DemoCrashForm", () => {
         const { controller, show, tabs } = await mount();
         const form = controller.form;
 
-        expect(tabs()).toEqual(["Page 1", "Page 2", "Page 3", "Page 4"]);
-        expect(await show("Page 1", allPages(form))).toBe(form.getCollisionPage());
-        expect(await show("Page 2", allPages(form))).toBe(form.getPersonPages()[0]);
-        expect(await show("Page 3", allPages(form))).toBe(form.getUnitPages()[0]);
-        expect(await show("Page 4", allPages(form))).toBe(form.getNarrativePage());
+        expect(tabs()).toEqual(["Collision Page", "Person", "Unit", "Narrative Page"]);
+        expect(await show("Collision Page", allPages(form))).toBe(form.getCollisionPage());
+        expect(await show("Person", allPages(form))).toBe(form.getPersonPages()[0]);
+        expect(await show("Unit", allPages(form))).toBe(form.getUnitPages()[0]);
+        expect(await show("Narrative Page", allPages(form))).toBe(form.getNarrativePage());
     });
 
     /** A person and their unit are added together, and sit side by side: each person, then their unit. */
@@ -89,7 +89,7 @@ describe("DemoCrashForm", () => {
         const form = controller.form;
 
         expect(tabs()).toHaveLength(6);
-        expect(await show("Page 4", allPages(form))).toBe(form.getPersonPages()[1]);
-        expect(await show("Page 5", allPages(form))).toBe(form.getUnitPages()[1]);
+        expect(await show("Person 2", allPages(form))).toBe(form.getPersonPages()[1]);
+        expect(await show("Unit 2", allPages(form))).toBe(form.getUnitPages()[1]);
     });
 });

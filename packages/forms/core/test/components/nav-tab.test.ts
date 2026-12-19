@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 
 import FNavTab from "../../src/components/nav-tab/nav-tab";
+import { IFTabProps, FTab } from "../../src/components/nav-tab/tab";
 
 const Pane = ({ text }: { readonly text: string }) => createElement("p", undefined, text);
 
@@ -58,5 +59,29 @@ describe("FNavTab", () => {
 
         expect(container.textContent).toContain("First pane");
         expect(onSelect).not.toHaveBeenCalled();
+    });
+});
+
+/** Mounts one tab, showing, with whatever follows its title, and answers its button. */
+function mountTab(badge?: IFTabProps["badge"]): HTMLElement {
+    const { container } = mountElement(createElement("ul", undefined, createElement(FTab, { id: "unit-1", title: "Unit 1", activeTab: "unit-1", badge, onSelect: vi.fn() })));
+
+    return container.querySelector<HTMLElement>(".nav-link")!;
+}
+
+describe("FTab", () => {
+    /** Spaced off, so a screen reader hears "Unit 1, 3" rather than "Unit 13". */
+    it("puts what it is given after its title, spaced off it", () => {
+        const link = mountTab(createElement("span", { className: "badge" }, "3"));
+
+        expect(link.textContent).toBe("Unit 1 3");
+        expect(link.lastElementChild!.textContent).toBe("3");
+    });
+
+    it("shows its title alone when given nothing to follow it", () => {
+        const link = mountTab();
+
+        expect(link.textContent).toBe("Unit 1");
+        expect(link.children).toHaveLength(0);
     });
 });

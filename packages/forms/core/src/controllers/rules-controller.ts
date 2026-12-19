@@ -3,11 +3,20 @@ import { RegisterController } from "./controller-registry";
 import { FormModel } from "../models/form";
 import { RuleCollection } from "../validation/rule-collection";
 import { RuleContext } from "../validation/rule-context";
+import { IRuleIssue, RuleIssueSeverity } from "../validation/rule-issue";
 import { RuleIssueCollection } from "../validation/rule-issue-collection";
 import { RuleConstructor, RuleRegistry } from "../validation/rule-registry";
 
 /** Names the rules controller. */
 export const IRulesController = createController<IRulesController>("rules");
+
+/** What one check found on a page. */
+export interface IPageCheck {
+    /** How many errors it found there. */
+    readonly errorCount: number;
+    /** How many warnings it found there. */
+    readonly warningCount: number;
+}
 
 export interface IRulesController extends IController {
     /** When the rules last ran, in milliseconds since the epoch; undefined until they first do, so no issues can be told from none looked for. */
@@ -16,6 +25,8 @@ export interface IRulesController extends IController {
     readonly form: FormModel<any>;
     /** The collection of issues for the form. */
     readonly issueCollection: RuleIssueCollection;
+    /** What the last check found on each page it covered, by page id; a page added since has none. */
+    readonly pageChecks: ReadonlyMap<string, IPageCheck>;
     /** The collection of rules that help validate the form. */
     readonly ruleCollection: RuleCollection;
 
@@ -37,6 +48,8 @@ interface IRulesControllerState {
     readonly checkedAt?: number;
     /** The issues the last run found. */
     readonly issueCollection: RuleIssueCollection;
+    /** What the last run found on each page, by page id. */
+    readonly pageChecks: ReadonlyMap<string, IPageCheck>;
     /** The rules set or added through the controller, in place of the form's own; undefined to use the form's. */
     readonly ruleCollection?: RuleCollection;
 }
@@ -44,7 +57,7 @@ interface IRulesControllerState {
 /** Manages a form's rules and issues, reading the form through the manager each time. */
 @RegisterController(IRulesController)
 export class RulesController extends Controller<IRulesControllerState> implements IRulesController {
-    protected readonly initialState: IRulesControllerState = { issueCollection: new RuleIssueCollection() };
+    protected readonly initialState: IRulesControllerState = { issueCollection: new RuleIssueCollection(), pageChecks: new Map<string, IPageCheck>() };
 
     get checkedAt(): number | undefined {
         return this.current.checkedAt;
@@ -56,6 +69,10 @@ export class RulesController extends Controller<IRulesControllerState> implement
 
     get issueCollection(): RuleIssueCollection {
         return this.current.issueCollection;
+    }
+
+    get pageChecks(): ReadonlyMap<string, IPageCheck> {
+        return this.current.pageChecks;
     }
 
     get ruleCollection(): RuleCollection {
@@ -84,7 +101,7 @@ export class RulesController extends Controller<IRulesControllerState> implement
 
     public reset(): void {
         // the rules the host set stay
-        this.setState({ checkedAt: undefined, issueCollection: new RuleIssueCollection() });
+        this.setState({ checkedAt: undefined, issueCollection: new RuleIssueCollection(), pageChecks: new Map<string, IPageCheck>() });
     }
 
     public validate(): void {
@@ -112,10 +129,23 @@ export class RulesController extends Controller<IRulesControllerState> implement
             }
         }
 
-        this.setState({ issueCollection, checkedAt: Date.now() });
+        this.setState({ issueCollection, checkedAt: Date.now(), pageChecks: this.checkPages(form, issueCollection.getIssues()) });
 
         // setting the rules changes the controller too, so a validation is said as what happened
         const issues = issueCollection.getIssues();
         this.emitActivity({ kind: "validated", issueCount: issues.length, fields: [...new Set(issues.map(issue => issue.field.name))] });
+    }
+
+    /** Counts the issues on each page of the form, by page id; a page with none counts zero. */
+    private checkPages(form: FormModel<any>, issues: ReadonlyArray<IRuleIssue>): Map<string, IPageCheck> {
+        // found once each, since finding an issue's page walks the form
+        const pageIds = issues.map(issue => form.getPageIdForIssue(issue));
+        const count = (pageId: string, severity: RuleIssueSeverity): number =>
+            issues.filter((issue, index) => pageIds[index] === pageId && issue.severity === severity).length;
+
+        return new Map<string, IPageCheck>(form.getPages().map((page): [string, IPageCheck] => [page.id!, {
+            errorCount: count(page.id!, RuleIssueSeverity.error),
+            warningCount: count(page.id!, RuleIssueSeverity.warning)
+        }]));
     }
 }

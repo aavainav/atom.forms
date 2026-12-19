@@ -2,7 +2,7 @@ import * as React from "react";
 
 import { buildClasses } from "../../utils/class-names";
 
-export type FIconSize = "sm" | "md" | "lg";
+export type FIconSize = "sm" | "md" | "lg" | "inherit";
 export type FIconVariant =
     "primary" |
     "secondary" |
@@ -26,7 +26,7 @@ export type FIconVariant =
 interface IFIconProps {
     /** The icon to display. */
     readonly icon: string;
-    /** Sets an optional size for the icon; defaults to 'sm'. */
+    /** Sets an optional size for the icon, or 'inherit' for the size of the text around it; defaults to 'sm'. */
     readonly size?: FIconSize;
     /** Sets an optional font variant for the icon; defaults to 'secondary'. */
     readonly variant?: FIconVariant;
