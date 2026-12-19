@@ -6,14 +6,19 @@ import { useReviewComments, IReviewController } from "@forms/feature-review";
 import { formatWhen, statusVariants } from "../status-bar/report-status";
 
 interface IDetailsContentsProps {
+    /** Whether the identified panel is offered, so the details link only to one that is. */
+    readonly isPanelOffered: (id: string) => boolean;
     /** Closes the panel the contents are in. */
     readonly onClose: () => void;
-    /** Opens the report's full history; the link is left out without it. */
-    readonly onShowHistory?: () => void;
+    /** Opens the identified panel in place of this one. */
+    readonly showPanel: (id: string) => void;
 }
 
+/** The History feature's panel, which the full history opens. */
+const historyPanel = "audit";
+
 /** Everything about the report in one place: what it is, what has been done to it, how it was brought forward, and how it stands. Whoever mounts it supplies the off-canvas around it. */
-export function DetailsContents({ onClose, onShowHistory }: IDetailsContentsProps): React.JSX.Element {
+export function DetailsContents({ isPanelOffered, onClose, showPanel }: IDetailsContentsProps): React.JSX.Element {
     const controllers = useControllerManager();
 
     const form = useForm<FormModel<any>>(controllers.getFormController());
@@ -64,9 +69,9 @@ export function DetailsContents({ onClose, onShowHistory }: IDetailsContentsProp
                     {!created && !lastSaved && form.history.length === 0 && (
                         <FListGroupItem><span className="text-muted fst-italic">Nothing recorded yet.</span></FListGroupItem>
                     )}
-                    {onShowHistory && (
+                    {isPanelOffered(historyPanel) && (
                         <FListGroupItem>
-                            <FButton id="details-full-history" variant="link" size="small" text="Full history" onClick={onShowHistory} />
+                            <FButton id="details-full-history" variant="link" size="small" text="Full history" onClick={() => showPanel(historyPanel)} />
                         </FListGroupItem>
                     )}
 

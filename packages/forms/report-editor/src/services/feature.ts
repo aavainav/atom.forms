@@ -7,7 +7,7 @@ import { IReportEditorDataManager } from "./report-editor";
 
 export const IFeatureService = createService<IFeatureService>("forms-report-editor-feature-service");
 
-/** Holds what the report editor offers, and decides where each is shown. */
+/** Holds the features the report editor offers, and decides where their options and panels are offered. */
 export interface IFeatureService {
     /** The context options are decided in: the form as it stands, its host, and how the user stands to it. */
     getOptionContext: (controllers: IControllerManager, dataManager?: IReportEditorDataManager<any>) => IReportEditorOptionContext;
@@ -15,10 +15,24 @@ export interface IFeatureService {
     getOptionDependencies: () => ReadonlyArray<IControllerToken<IController>>;
     /** The form's options, in the order the bar renders them. */
     getOptions: (context: IReportEditorOptionContext, overrides?: ReportEditorOptionRuleOverrides) => Array<IReportEditorOption>;
+    /** The panel registered under the id; undefined for an id never registered. */
+    getPanel: (id: string) => IReportEditorPanel | undefined;
     /** Whether the identified option is offered: its rules, the host's over them, then its `canShow`. False for an id never registered. */
     isOptionShown: (id: string, context: IReportEditorOptionContext, overrides?: ReportEditorOptionRuleOverrides) => boolean;
-    /** Registers an option to render in the report editor's options bar: the built-ins by `ReportEditorModule`, then a host's own. Registering the same id twice throws. */
-    registerOption: (option: IReportEditorOption) => void;
+    /** Whether the identified panel is offered: where its own feature's option of the same id is shown, and always when the feature has none. False for an id never registered. */
+    isPanelOffered: (id: string, context: IReportEditorOptionContext, overrides?: ReportEditorOptionRuleOverrides) => boolean;
+    /** Registers a feature: the built-ins by `ReportEditorModule`, then a host's own. A feature, option or panel id registered twice throws, and nothing of that feature is kept. */
+    registerFeature: (feature: IReportEditorFeature) => void;
+}
+
+/** A feature of the report editor: what it adds, under one id. A host registers its own the same way. */
+export interface IReportEditorFeature {
+    /** Identifies the feature; registering the same id twice throws. */
+    readonly id: string;
+    /** The buttons it adds to the options bar, in the order the bar renders them. */
+    readonly options?: ReadonlyArray<IReportEditorOption>;
+    /** The panels it shows in the workbench's side panel, each opened by its id. */
+    readonly panels?: ReadonlyArray<IReportEditorPanel>;
 }
 
 /** When an option is offered. Each list narrows it; a list left out does not. */
@@ -70,32 +84,56 @@ export interface IReportEditorOption {
     readonly canShow?: (context: IReportEditorOptionContext) => boolean;
 }
 
-/** Defines the props handed to every panel mounted at the report editor's root. */
-export interface IReportEditorPanelProps {
+/** Describes a panel a feature shows in the workbench's side panel, where one is open at a time. */
+export interface IReportEditorPanel {
+    /** Identifies the panel, which opens it; registering the same id twice throws. */
+    readonly id: string;
+    /** What the spinner says while contents loaded lazily arrive. */
+    readonly loadingMessage?: string;
+
+    /** The panel's contents: its header, body and footer. */
+    readonly Component: ComponentType<IReportEditorPanelProps>;
+}
+
+/** Defines the props handed to every part of a feature: its options and its panels. */
+export interface IReportEditorFeatureProps {
     /** The catalog item the form was loaded from, which carries its identity. */
     readonly catalogItem: IResolvedFormCatalogItem;
+    /** The data manager the form was rendered with, if any. */
+    readonly dataManager?: IReportEditorDataManager<any>;
+
     /** Reports a failure to the user through the report editor's own notifications. */
     readonly onError: (message: string) => void;
+    /** Opens a modal at the report editor's root -- never inside the toolbar or the side panel, which are stacking contexts. */
+    readonly showModal: (options: IModalOptions) => void;
 }
 
 /** Defines the props handed to every option rendered in the report editor's options bar. */
-export interface IReportEditorOptionProps extends IReportEditorPanelProps {
+export interface IReportEditorOptionProps extends IReportEditorFeatureProps {
     /** The name the option is offered under, which it shows as its tooltip. */
     readonly title: string;
     /** Where its tooltip opens, as the toolbar lays it out. */
     readonly tooltipPlacement: TooltipPlacement;
-    /** The data manager the form was rendered with, if any. Save writes through it. */
-    readonly dataManager?: IReportEditorDataManager<any>;
     /** Who is using the report, which a change to it is attributed to. Without one a transition cannot be made. */
     readonly user?: IActor;
-
-    /** Opens a modal at the report editor's root -- never inside the toolbar, which is a stacking context. */
-    readonly showModal: (options: IModalOptions) => void;
 }
+
+/** Defines the props handed to every panel shown in the workbench's side panel. */
+export interface IReportEditorPanelProps extends IReportEditorFeatureProps {
+    /** Whether the identified panel is offered, for a link to it. */
+    readonly isPanelOffered: (id: string) => boolean;
+    /** Closes the panel. */
+    readonly onClose: () => void;
+    /** Opens the identified panel in this one's place, where it is offered. */
+    readonly showPanel: (id: string) => void;
+}
+
+/** What an id registered with the report editor names. */
+type RegistrationKind = "feature" | "option" | "panel";
 
 @Singleton
 export class FeatureService implements IFeatureService {
-    private readonly options = new Map<string, IReportEditorOption>();
+    private readonly features = new Map<string, IReportEditorFeature>();
 
     getOptionContext(controllers: IControllerManager, dataManager?: IReportEditorDataManager<any>): IReportEditorOptionContext {
         return { controllers, dataManager, form: controllers.getFormController().form, role: controllers.role };
@@ -104,7 +142,7 @@ export class FeatureService implements IFeatureService {
     getOptionDependencies(): ReadonlyArray<IControllerToken<IController>> {
         const tokens = new Map<string, IControllerToken<IController>>([[IFormController.key, IFormController]]);
 
-        for (const option of this.options.values()) {
+        for (const option of this.options) {
             for (const token of option.dependencies ?? []) {
                 tokens.set(token.key, token);
             }
@@ -114,20 +152,52 @@ export class FeatureService implements IFeatureService {
     }
 
     getOptions(context: IReportEditorOptionContext, overrides?: ReportEditorOptionRuleOverrides): Array<IReportEditorOption> {
-        return Array.from(this.options.values()).filter(option => this.shows(option, context, overrides?.[option.id]));
+        return this.options.filter(option => this.shows(option, context, overrides?.[option.id]));
+    }
+
+    getPanel(id: string): IReportEditorPanel | undefined {
+        return this.panels.find(panel => panel.id === id);
     }
 
     isOptionShown(id: string, context: IReportEditorOptionContext, overrides?: ReportEditorOptionRuleOverrides): boolean {
-        const option = this.options.get(id);
+        const option = this.options.find(candidate => candidate.id === id);
         return !!option && this.shows(option, context, overrides?.[id]);
     }
 
-    registerOption(option: IReportEditorOption): void {
-        if (this.options.has(option.id)) {
-            throw new Error(`An option with the id of ${option.id} has already been registered with the report editor.`);
-        }
+    isPanelOffered(id: string, context: IReportEditorOptionContext, overrides?: ReportEditorOptionRuleOverrides): boolean {
+        const feature = [...this.features.values()].find(candidate => candidate.panels?.some(panel => panel.id === id));
+        // only the panel's own feature decides it, through its option of the same id
+        const option = feature?.options?.find(candidate => candidate.id === id);
 
-        this.options.set(option.id, option);
+        return !!feature && (!option || this.shows(option, context, overrides?.[id]));
+    }
+
+    registerFeature(feature: IReportEditorFeature): void {
+        // checked before anything is kept, so a feature that repeats an id leaves nothing of itself behind
+        this.assertUnused("feature", [feature.id], [...this.features.keys()]);
+        this.assertUnused("option", feature.options?.map(option => option.id) ?? [], this.options.map(option => option.id));
+        this.assertUnused("panel", feature.panels?.map(panel => panel.id) ?? [], this.panels.map(panel => panel.id));
+
+        this.features.set(feature.id, feature);
+    }
+
+    /** Every feature's options, feature by feature in the order they were registered. */
+    private get options(): Array<IReportEditorOption> {
+        return [...this.features.values()].flatMap(feature => feature.options ?? []);
+    }
+
+    /** Every feature's panels, feature by feature in the order they were registered. */
+    private get panels(): Array<IReportEditorPanel> {
+        return [...this.features.values()].flatMap(feature => feature.panels ?? []);
+    }
+
+    /** Throws for an id already registered, or given twice by the one feature. */
+    private assertUnused(kind: RegistrationKind, ids: ReadonlyArray<string>, registered: ReadonlyArray<string>): void {
+        const repeated = ids.find((id, index) => registered.includes(id) || ids.indexOf(id) !== index);
+
+        if (repeated !== undefined) {
+            throw new Error(`The ${kind} id "${repeated}" has already been registered with the report editor.`);
+        }
     }
 
     /** Applies an option's rules, the host's over its own one key at a time, then its canShow. */

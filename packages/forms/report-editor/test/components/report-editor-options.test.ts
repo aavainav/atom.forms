@@ -18,10 +18,10 @@ function formIn(mode: FormMode = "editable"): FormModel<any> {
     return fakeForm({ mode, type: "none", extractData: () => ({ name: "Fake Form", status: "draft", type: "none", version: "1.0" }) });
 }
 
-/** The real service, holding the given options as the module registers them; with no rules or canShow, each is offered. */
+/** The real service, holding the given options as the module registers them, each as a feature of its own; with no rules or canShow, each is offered. */
 function serviceOffering(options: ReadonlyArray<IReportEditorOption>): FeatureService {
     const service = new FeatureService();
-    options.forEach(option => service.registerOption(option));
+    options.forEach(option => service.registerFeature({ id: option.id, options: [option] }));
 
     return service;
 }

@@ -1,35 +1,16 @@
-import React, { lazy, Suspense, useCallback, useEffect, useRef } from "react";
+import React, { Suspense, useCallback, useEffect, useRef } from "react";
 import { useService } from "@common/react";
 import { IResolvedFormCatalogItem } from "@forms/catalog";
 import { useControllerManager, useControllerState, FLoadingIndicator } from "@forms/core";
-import { AuditContents } from "@forms/feature-audit";
-import { ReviewContents } from "@forms/feature-review";
 import { IViolationSelectorService } from "@forms/feature-violations";
 import { IModalService, IPanelController } from "@forms/workbench";
 
-import { ValidationContents } from "../validation";
-import { DictationContents } from "../dictation";
-import { AssistantNotice } from "../review/assistant-notice";
-import { CreateReportContents } from "./create-report-contents";
-import { DetailsContents } from "./details-contents";
 import { IFeatureService, IPresetSelectorService, IReportEditorDataManager, IReviewService, IValidationService, ReportEditorOptionRuleOverrides } from "../../services";
 
-/** The violations selector, loaded the first time its panel opens. */
-const ViolationsContents = lazy(() => import("@forms/feature-violations").then(module => ({ default: module.ViolationsContents })));
-
-/** The presets panel's contents, loaded only once its panel is first opened. */
-const PresetsContents = lazy(() => import("./presets-contents").then(module => ({ default: module.PresetsContents })));
-
-/** What the spinner says while a lazily loaded panel arrives. */
-const loadingMessages: Partial<Record<string, string>> = {
-    presets: "Loading presets...",
-    violations: "Loading violations..."
-};
-
 interface IPanelManagerProps {
-    /** The catalog item the form was loaded from; violations resolve against it. */
+    /** The catalog item the form was loaded from, handed to the open panel. */
     readonly catalogItem: IResolvedFormCatalogItem;
-    /** Where the presets come from. */
+    /** The host's data manager, handed to the open panel. */
     readonly dataManager?: IReportEditorDataManager<any>;
     /** Reports a panel's failure through the report editor's notifications. */
     readonly onError: (message: string) => void;
@@ -52,29 +33,29 @@ export default function PanelManager({ catalogItem, dataManager, onError, option
     const panel = controllers.getController<IPanelController>(IPanelController);
     const openPanel = useControllerState<IPanelController, string | undefined>(IPanelController, current => current.open);
 
-    // a panel is offered exactly where its option is; validation has none and opens only on issues
-    const canOffer = (panel: string): boolean =>
-        panel === "validation" || featureService.isOptionShown(panel, featureService.getOptionContext(controllers, dataManager), optionRules);
+    // a panel is offered where its feature's option of the same id is; validation's feature has none, so its panel always is
+    const isPanelOffered = (id: string): boolean => featureService.isPanelOffered(id, featureService.getOptionContext(controllers, dataManager), optionRules);
 
     // read through a ref, so the listeners below see the form and host as they are now without subscribing again
-    const canOfferRef = useRef(canOffer);
-    canOfferRef.current = canOffer;
+    const isPanelOfferedRef = useRef(isPanelOffered);
+    isPanelOfferedRef.current = isPanelOffered;
+
+    // opens a panel only where it is offered
+    const showPanel = useCallback((id: string): void => {
+        if (isPanelOfferedRef.current(id)) {
+            panel.show(id);
+        }
+    }, [panel]);
 
     useEffect(() => {
-        const open = (sidePanel: string): void => {
-            if (canOfferRef.current(sidePanel)) {
-                panel.show(sidePanel);
-            }
-        };
-
         const listeners = [
-            presetSelectorService.onOpenSelector(() => open("presets")),
+            presetSelectorService.onOpenSelector(() => showPanel("presets")),
             reviewService.onTogglePanel(() => {
-                if (panel.open === "review" || canOfferRef.current("review")) {
+                if (panel.open === "review" || isPanelOfferedRef.current("review")) {
                     panel.toggle("review");
                 }
             }),
-            violationSelectorService.onOpenSelector(() => open("violations")),
+            violationSelectorService.onOpenSelector(() => showPanel("violations")),
             validationService.onShowIssues(result => {
                 // only new issues open the panel; a clean validation never does
                 if (result.length > 0) {
@@ -84,35 +65,27 @@ export default function PanelManager({ catalogItem, dataManager, onError, option
         ];
 
         return () => listeners.forEach(listener => listener.remove());
-    }, [panel, presetSelectorService, reviewService, validationService, violationSelectorService]);
+    }, [panel, presetSelectorService, reviewService, showPanel, validationService, violationSelectorService]);
 
     const close = useCallback(() => panel.close(), [panel]);
 
-    const contents = (): React.ReactNode => {
-        switch (openPanel) {
-            case "audit":
-                return <AuditContents onClose={close} />;
-            case "create-report":
-                return dataManager && <CreateReportContents dataManager={dataManager} onClose={close} onError={onError} />;
-            case "details":
-                return <DetailsContents onClose={close} onShowHistory={canOffer("audit") ? () => panel.show("audit") : undefined} />;
-            case "dictation":
-                return <DictationContents onClose={close} />;
-            case "presets":
-                return dataManager && <PresetsContents dataManager={dataManager} onClose={close} onError={onError} />;
-            case "review":
-                return <ReviewContents notice={<AssistantNotice />} onClose={close} showModal={options => modalService.showModal(options)} />;
-            case "validation":
-                return <ValidationContents onClose={close} />;
-            case "violations":
-                return <ViolationsContents catalogItem={catalogItem} onClose={close} onError={onError} />;
-            default:
-                return null;
-        }
-    };
+    // only the open panel's contents are mounted, so one closed or replaced starts afresh
+    const shown = openPanel === undefined ? undefined : featureService.getPanel(openPanel);
 
     return (
-        // the violations and presets contents load the first time their panel opens; the spinner holds their place meanwhile
-        <Suspense fallback={<FLoadingIndicator message={openPanel && loadingMessages[openPanel]} />}>{contents()}</Suspense>
+        // contents loaded lazily, as violations' and presets' are, show the spinner until they arrive
+        <Suspense fallback={<FLoadingIndicator message={shown?.loadingMessage} />}>
+            {shown && (
+                <shown.Component
+                    catalogItem={catalogItem}
+                    dataManager={dataManager}
+                    isPanelOffered={isPanelOffered}
+                    onClose={close}
+                    onError={onError}
+                    showModal={options => modalService.showModal(options)}
+                    showPanel={showPanel}
+                />
+            )}
+        </Suspense>
     );
 }

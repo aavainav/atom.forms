@@ -5,7 +5,7 @@ import { IPrintingOptions } from "@forms/feature-printing";
 import { IModule, IOptionsService } from "@shrub/core";
 
 import { setupReportEditor, IReportEditorSetup } from "../src/setup";
-import { IAssistantService, IDictationService, IExternalEditor, IExternalEditorService, IFeatureService, IReportEditorOption, IReportEditorService } from "../src/services";
+import { IAssistantService, IDictationService, IExternalEditor, IExternalEditorService, IFeatureService, IReportEditorFeature, IReportEditorService } from "../src/services";
 import { fakeAssistant } from "./fixtures/fake-assistant";
 import { fakeForm } from "./fixtures/fake-form";
 import { fakeRecognizer } from "./fixtures/fake-recognizer";
@@ -27,9 +27,9 @@ class FakeFormModule implements IModule {
 
 const form: IFormPackage = { load: () => Promise.resolve(FakeFormModule) };
 
-/** A host's own option. */
-function optionOf(id: string): IReportEditorOption {
-    return { id, title: id, group: "report", Component: () => null };
+/** A host's own feature, adding the one option. */
+function featureOf(id: string, optionId = id): IReportEditorFeature {
+    return { id, options: [{ id: optionId, title: optionId, group: "report", Component: () => null }] };
 }
 
 /** A host's editor, for the vendor named. */
@@ -60,16 +60,16 @@ describe("setupReportEditor", () => {
         expect(setup.get<IReportEditorService>(IReportEditorService)).toBeDefined();
     });
 
-    it("registers the host's options after the built-ins", async () => {
-        const setup = await setupReportEditor({ forms: [form], options: [optionOf("host-option")] });
+    it("registers the host's features after the built-ins", async () => {
+        const setup = await setupReportEditor({ features: [featureOf("host-feature")], forms: [form] });
         const ids = shown(setup);
 
         expect(ids).toContain("validate");
-        expect(ids.at(-1)).toBe("host-option");
+        expect(ids.at(-1)).toBe("host-feature");
     });
 
-    it("rejects an option that repeats a built-in's id, leaving nothing loaded", async () => {
-        await expect(setupReportEditor({ forms: [form], options: [optionOf("validate")] })).rejects.toThrow("validate");
+    it("rejects a feature that repeats a built-in's option id, leaving nothing loaded", async () => {
+        await expect(setupReportEditor({ features: [featureOf("host-feature", "validate")], forms: [form] })).rejects.toThrow("validate");
 
         expect(FakeFormModule.disposed).toBe(1);
     });

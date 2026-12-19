@@ -12,22 +12,23 @@ import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
 const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
 
-/** The details over a form in a real controller manager, started as a new report so the audit records it. */
-function mount(form: FormModel<any> = fakeForm(), onShowHistory?: () => void) {
+/** The details over a form in a real controller manager, started as a new report so the audit records it, where the panels given are offered. */
+function mount(form: FormModel<any> = fakeForm(), offered: ReadonlyArray<string> = []) {
     const controllers = new ControllerManager();
     controllers.setUser({ id: "fry", name: "Philip J. Fry" });
     controllers.setArrival({ kind: "started", formId: form.id ?? "", reason: "new" });
     controllers.loadForm(form);
 
     const onClose = vi.fn();
-    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(DetailsContents, { onClose, onShowHistory })));
+    const showPanel = vi.fn();
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(DetailsContents, { isPanelOffered: (id: string) => offered.includes(id), onClose, showPanel })));
 
     /** A row's value, by its label. */
     const row = (label: string): string | undefined => Array.from(container.querySelectorAll(".f-list-group-detail"))
         .find(candidate => candidate.querySelector(".f-list-group-detail__label")?.textContent === label)
         ?.querySelector(".f-list-group-detail__value")?.textContent ?? undefined;
 
-    return { container, controllers, onClose, row, text: () => container.textContent ?? "" };
+    return { container, controllers, onClose, row, showPanel, text: () => container.textContent ?? "" };
 }
 
 describe("DetailsContents", () => {
@@ -74,18 +75,18 @@ describe("DetailsContents", () => {
     });
 
     describe("the full history", () => {
-        it("is offered only where whoever mounts the details can open it", () => {
-            expect(mount(fakeForm(), vi.fn()).container.querySelector("#details-full-history")).not.toBeNull();
+        it("is linked only where the History panel is offered", () => {
+            expect(mount(fakeForm(), ["audit"]).container.querySelector("#details-full-history")).not.toBeNull();
             expect(mount().container.querySelector("#details-full-history")).toBeNull();
         });
 
-        it("opens when its link is pressed", () => {
-            const onShowHistory = vi.fn();
-            const { container } = mount(fakeForm(), onShowHistory);
+        it("opens the History panel when its link is pressed", () => {
+            const { container, showPanel } = mount(fakeForm(), ["audit"]);
 
             act(() => container.querySelector<HTMLButtonElement>("#details-full-history")!.click());
 
-            expect(onShowHistory).toHaveBeenCalledOnce();
+            expect(showPanel).toHaveBeenCalledOnce();
+            expect(showPanel).toHaveBeenCalledWith("audit");
         });
     });
 

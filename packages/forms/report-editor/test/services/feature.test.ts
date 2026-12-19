@@ -2,10 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import { IFormController, ControllerManager, FormModel } from "@forms/core";
 import { IReviewController } from "@forms/feature-review";
 
-import { IReportEditorOption, IReportEditorOptionContext, FeatureService } from "../../src/services/feature";
+import { IReportEditorFeature, IReportEditorOption, IReportEditorOptionContext, IReportEditorPanel, FeatureService } from "../../src/services/feature";
 import { fakeForm } from "../fixtures/fake-form";
 
 const noopOption: Pick<IReportEditorOption, "group" | "title" | "Component"> = { group: "report", title: "Fake option", Component: () => null };
+const noopPanel: Pick<IReportEditorPanel, "Component"> = { Component: () => null };
 
 /** A controller manager over a fake form. */
 function fakeControllers(): ControllerManager {
@@ -20,12 +21,17 @@ function context(overrides: Partial<IReportEditorOptionContext> = {}, form: Part
     return { controllers: fakeControllers(), form: fakeForm(form), role: "author", ...overrides };
 }
 
+/** A feature adding the one option, under the option's id. */
+function featureWith(option: IReportEditorOption): IReportEditorFeature {
+    return { id: option.id, options: [option] };
+}
+
 describe("FeatureService", () => {
-    describe("registerOption / getOptions", () => {
+    describe("registerFeature / getOptions", () => {
         it("offers an option with no rules and no canShow unconditionally", () => {
             const service = new FeatureService();
 
-            service.registerOption({ id: "always", ...noopOption });
+            service.registerFeature(featureWith({ id: "always", ...noopOption }));
 
             expect(service.getOptions(context()).map(option => option.id)).toEqual(["always"]);
         });
@@ -33,14 +39,23 @@ describe("FeatureService", () => {
         it("filters an option by its canShow, in registration order, handing it the context", () => {
             const service = new FeatureService();
 
-            service.registerOption({ id: "editable", ...noopOption, canShow: ({ form }) => form.mode === "editable" });
-            service.registerOption({ id: "writes", ...noopOption, canShow: ({ dataManager }) => !!dataManager?.write });
+            service.registerFeature(featureWith({ id: "editable", ...noopOption, canShow: ({ form }) => form.mode === "editable" }));
+            service.registerFeature(featureWith({ id: "writes", ...noopOption, canShow: ({ dataManager }) => !!dataManager?.write }));
 
             const withoutManager = service.getOptions(context()).map(option => option.id);
             const withManager = service.getOptions(context({ dataManager: { read: async () => undefined, write: async () => { } } })).map(option => option.id);
 
             expect(withoutManager).toEqual(["editable"]);
             expect(withManager).toEqual(["editable", "writes"]);
+        });
+
+        it("offers the options feature by feature, each feature's in its own order", () => {
+            const service = new FeatureService();
+
+            service.registerFeature({ id: "first", options: [{ id: "a", ...noopOption }, { id: "b", ...noopOption }] });
+            service.registerFeature({ id: "second", options: [{ id: "c", ...noopOption }] });
+
+            expect(service.getOptions(context()).map(option => option.id)).toEqual(["a", "b", "c"]);
         });
 
         describe("rules", () => {
@@ -51,7 +66,7 @@ describe("FeatureService", () => {
             ])("withholds the option from %s", (_, given) => {
                 const service = new FeatureService();
 
-                service.registerOption({ id: "narrowed", ...noopOption, rules: { formTypes: ["crash"], roles: ["author"], statuses: ["draft"] } });
+                service.registerFeature(featureWith({ id: "narrowed", ...noopOption, rules: { formTypes: ["crash"], roles: ["author"], statuses: ["draft"] } }));
 
                 expect(service.getOptions(given)).toEqual([]);
                 expect(service.getOptions(context()).map(option => option.id)).toEqual(["narrowed"]);
@@ -60,7 +75,7 @@ describe("FeatureService", () => {
             it("withholds an option that is off until a host turns it on", () => {
                 const service = new FeatureService();
 
-                service.registerOption({ id: "off", ...noopOption, rules: { enabled: false } });
+                service.registerFeature(featureWith({ id: "off", ...noopOption, rules: { enabled: false } }));
 
                 expect(service.getOptions(context())).toEqual([]);
                 expect(service.getOptions(context(), { off: { enabled: true } }).map(option => option.id)).toEqual(["off"]);
@@ -69,7 +84,7 @@ describe("FeatureService", () => {
             it("lays a host's rules over the option's own one key at a time, keeping the rest", () => {
                 const service = new FeatureService();
 
-                service.registerOption({ id: "presets", ...noopOption, rules: { roles: ["author"], statuses: ["draft"] } });
+                service.registerFeature(featureWith({ id: "presets", ...noopOption, rules: { roles: ["author"], statuses: ["draft"] } }));
                 const widened = { presets: { roles: ["author", "reviewer"] as const } };
 
                 expect(service.isOptionShown("presets", context({ role: "reviewer" }), widened)).toBe(true);
@@ -80,7 +95,7 @@ describe("FeatureService", () => {
                 const service = new FeatureService();
                 const canShow = vi.fn(() => true);
 
-                service.registerOption({ id: "asked", ...noopOption, rules: { roles: ["author"] }, canShow });
+                service.registerFeature(featureWith({ id: "asked", ...noopOption, rules: { roles: ["author"] }, canShow }));
 
                 service.getOptions(context({ role: "viewer" }));
                 expect(canShow).not.toHaveBeenCalled();
@@ -106,12 +121,32 @@ describe("FeatureService", () => {
             expect(given.role).toBe("reviewer");
         });
 
-        it("throws when the same id is registered twice", () => {
+        it("throws when the same feature id is registered twice", () => {
             const service = new FeatureService();
 
-            service.registerOption({ id: "dup", ...noopOption });
+            service.registerFeature({ id: "dup", options: [{ id: "first", ...noopOption }] });
 
-            expect(() => service.registerOption({ id: "dup", ...noopOption })).toThrow();
+            expect(() => service.registerFeature({ id: "dup", options: [{ id: "second", ...noopOption }] })).toThrow("dup");
+        });
+
+        it("throws when an option id is registered twice, by another feature or by the same one", () => {
+            const service = new FeatureService();
+
+            service.registerFeature(featureWith({ id: "taken", ...noopOption }));
+
+            expect(() => service.registerFeature({ id: "other", options: [{ id: "taken", ...noopOption }] })).toThrow("taken");
+            expect(() => service.registerFeature({ id: "twice", options: [{ id: "same", ...noopOption }, { id: "same", ...noopOption }] })).toThrow("same");
+        });
+
+        it("keeps nothing of a feature that repeats an id", () => {
+            const service = new FeatureService();
+
+            service.registerFeature(featureWith({ id: "taken", ...noopOption }));
+            expect(() => service.registerFeature({ id: "partly", options: [{ id: "fresh", ...noopOption }, { id: "taken", ...noopOption }] })).toThrow();
+
+            expect(service.getOptions(context()).map(option => option.id)).toEqual(["taken"]);
+            // its id is still free
+            expect(() => service.registerFeature({ id: "partly", options: [{ id: "fresh", ...noopOption }] })).not.toThrow();
         });
     });
 
@@ -119,7 +154,7 @@ describe("FeatureService", () => {
         it("depends on the form alone when no option names anything else, since the rules read it", () => {
             const service = new FeatureService();
 
-            service.registerOption({ id: "always", ...noopOption });
+            service.registerFeature(featureWith({ id: "always", ...noopOption }));
 
             expect(service.getOptionDependencies().map(token => token.key)).toEqual([IFormController.key]);
         });
@@ -127,10 +162,62 @@ describe("FeatureService", () => {
         it("adds what each option depends on, each once", () => {
             const service = new FeatureService();
 
-            service.registerOption({ id: "review", ...noopOption, dependencies: [IReviewController] });
-            service.registerOption({ id: "comments", ...noopOption, dependencies: [IReviewController, IFormController] });
+            service.registerFeature(featureWith({ id: "review", ...noopOption, dependencies: [IReviewController] }));
+            service.registerFeature(featureWith({ id: "comments", ...noopOption, dependencies: [IReviewController, IFormController] }));
 
             expect(service.getOptionDependencies().map(token => token.key)).toEqual([IFormController.key, IReviewController.key]);
+        });
+    });
+
+    describe("getPanel / isPanelOffered", () => {
+        it("answers the panel registered under an id, and nothing for one never registered", () => {
+            const service = new FeatureService();
+            const notes: IReportEditorPanel = { id: "notes", ...noopPanel };
+
+            service.registerFeature({ id: "notes", panels: [notes] });
+
+            expect(service.getPanel("notes")).toBe(notes);
+            expect(service.getPanel("missing")).toBeUndefined();
+        });
+
+        it("offers a panel where its feature's option of the same id is shown", () => {
+            const service = new FeatureService();
+
+            service.registerFeature({ id: "presets", options: [{ id: "presets", ...noopOption, rules: { roles: ["author"] } }], panels: [{ id: "presets", ...noopPanel }] });
+
+            expect(service.isPanelOffered("presets", context())).toBe(true);
+            expect(service.isPanelOffered("presets", context({ role: "viewer" }))).toBe(false);
+            expect(service.isPanelOffered("presets", context(), { presets: { enabled: false } })).toBe(false);
+        });
+
+        it("always offers a panel whose feature has no option of its id, as validation's", () => {
+            const service = new FeatureService();
+
+            service.registerFeature({ id: "validation", options: [{ id: "validate", ...noopOption, rules: { enabled: false } }], panels: [{ id: "validation", ...noopPanel }] });
+
+            expect(service.isPanelOffered("validation", context({ role: "viewer" }))).toBe(true);
+        });
+
+        it("leaves a panel to its own feature, whatever another feature's option of its id says", () => {
+            const service = new FeatureService();
+
+            service.registerFeature({ id: "notes", panels: [{ id: "notes", ...noopPanel }] });
+            service.registerFeature({ id: "other", options: [{ id: "notes", ...noopOption, rules: { enabled: false } }] });
+
+            expect(service.isPanelOffered("notes", context())).toBe(true);
+        });
+
+        it("does not offer a panel never registered", () => {
+            expect(new FeatureService().isPanelOffered("missing", context())).toBe(false);
+        });
+
+        it("throws when a panel id is registered twice, by another feature or by the same one", () => {
+            const service = new FeatureService();
+
+            service.registerFeature({ id: "first", panels: [{ id: "taken", ...noopPanel }] });
+
+            expect(() => service.registerFeature({ id: "other", panels: [{ id: "taken", ...noopPanel }] })).toThrow("taken");
+            expect(() => service.registerFeature({ id: "twice", panels: [{ id: "same", ...noopPanel }, { id: "same", ...noopPanel }] })).toThrow("same");
         });
     });
 });

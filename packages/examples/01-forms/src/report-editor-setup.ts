@@ -18,20 +18,23 @@ import { createWebSpeechRecognizer } from "./forms/web-speech-recognizer";
 /** The host's assistant: the fake, unless .env.development.local asks for Claude (which needs Console credits). The assistant demo switches it while open. */
 export const assistant = new SandboxReportAssistant(import.meta.env.VITE_SANDBOX_ASSISTANT === "claude" ? "claude" : "fake");
 
-/** The report editor, set up once for the whole sandbox: every form it ships, and the host's own assistant, option, editors and recognizer. */
+/** The report editor, set up once for the whole sandbox: every form it ships, and the host's own assistant, feature, editors and recognizer. */
 export const setup = await setupReportEditor({
     assistant,
     // stand-ins for Easy Street Draw and Crash Designer; two, so a new drawing asks which
     editors: [createSketchPad("sandbox-pencil", "Sketch pad (pencil)", "#212529"), createSketchPad("sandbox-marker", "Sketch pad (marker)", "#0d6efd")],
+    features: [{
+        id: "load-test-data",
+        options: [{
+            id: "load-test-data",
+            title: "Load test data",
+            group: "entry",
+            Component: lazy(() => import("./forms/load-test-data-option").then(module => ({ default: module.LoadTestDataOption }))),
+            canShow: ({ form }) => hasExampleHeldReport({ name: form.name, version: form.version })
+        }]
+    }],
     // kept alphabetical
     forms: [DemoCitation, DemoCrash, DemoWarning, GAUTC, OKParking, OKTraffic, PublicContactOrWarning, S438Citation, TR310Crash],
-    options: [{
-        id: "load-test-data",
-        title: "Load test data",
-        group: "entry",
-        Component: lazy(() => import("./forms/load-test-data-option").then(module => ({ default: module.LoadTestDataOption }))),
-        canShow: ({ form }) => hasExampleHeldReport({ name: form.name, version: form.version })
-    }],
     // a stand-in for whatever engine an agency chooses: the browser's own, where it has one
     recognizer: createWebSpeechRecognizer()
 });

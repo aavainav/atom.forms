@@ -10,8 +10,8 @@ import { emptySaveRequest, getSaveBlocker, PresetSaveForm } from "./preset-save-
 import { IPresetService, IReportEditorDataManager, IReportPreset, ISaveRequest } from "../../services";
 
 interface IPresetsContentsProps {
-    /** Where the presets come from, and where a saved one goes. */
-    readonly dataManager: IReportEditorDataManager<any>;
+    /** Where the presets come from, and where a saved one goes; without one there are none. */
+    readonly dataManager?: IReportEditorDataManager<any>;
     /** Closes the panel the contents are in. */
     readonly onClose: () => void;
     /** Invoked when the presets cannot be loaded, or one cannot be applied, saved or deleted. */
@@ -47,7 +47,7 @@ export function PresetsContents({ dataManager, onClose, onError }: IPresetsConte
 
     const loadPresets = useCallback(async (): Promise<void> => {
         try {
-            setPresets(await dataManager.readPresets?.() ?? []);
+            setPresets(await dataManager?.readPresets?.() ?? []);
         }
         catch {
             onError("The presets could not be loaded.");
@@ -100,7 +100,7 @@ export function PresetsContents({ dataManager, onClose, onError }: IPresetsConte
     };
 
     const save = async ({ pageCounts, selected, title }: ISaveRequest): Promise<void> => {
-        if (!dataManager.writePreset) {
+        if (!dataManager?.writePreset) {
             return;
         }
 
@@ -122,7 +122,7 @@ export function PresetsContents({ dataManager, onClose, onError }: IPresetsConte
     };
 
     const remove = (): void => {
-        const { deletePreset } = dataManager;
+        const deletePreset = dataManager?.deletePreset;
 
         if (!preset || !deletePreset) {
             return;
@@ -171,8 +171,8 @@ export function PresetsContents({ dataManager, onClose, onError }: IPresetsConte
                     </FListGroup>
                     <div className="d-flex justify-content-between mt-2">
                         <div>
-                            {dataManager.writePreset && <FButton id="presets-save-button" variant="light" type="button" text="Save as preset" onClick={startSaving} />}
-                            {preset?.isPersonal && dataManager.deletePreset && <FButton id="presets-delete-button" variant="light" type="button" text="Delete" onClick={remove} />}
+                            {dataManager?.writePreset && <FButton id="presets-save-button" variant="light" type="button" text="Save as preset" onClick={startSaving} />}
+                            {preset?.isPersonal && dataManager?.deletePreset && <FButton id="presets-delete-button" variant="light" type="button" text="Delete" onClick={remove} />}
                         </div>
                         <FButton id="presets-apply-button" variant="primary" type="button" disabled={!canApply} text="Apply" onClick={apply} />
                     </div>

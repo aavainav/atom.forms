@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createServices, fake, fakeConfigurator, mount as mountElement, settle, waitFor } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
-import { IRuleIssue, ControllerManager, ControllerManagerContext, FormMode, FormModel, FormType, PageModel, ReportRole } from "@forms/core";
+import { IRuleIssue, ControllerManager, ControllerManagerContext, FOffCanvas, FormMode, FormModel, FormType, PageModel, ReportRole } from "@forms/core";
 import { AuditDescriptionService, IAuditDescriptionService } from "@forms/feature-audit";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
 import { IViolationSelectorService, IViolationService, ViolationSelectorService, ViolationService } from "@forms/feature-violations";
@@ -14,7 +14,7 @@ import { WorkflowService } from "@forms/workflow";
 import PanelManager from "../../src/components/panel/manager";
 import { ReportEditorModule } from "../../src/module";
 import { AssistantService, IAssistantService } from "../../src/services/assistant";
-import { IFeatureService, FeatureService } from "../../src/services/feature";
+import { IFeatureService, IReportEditorFeature, IReportEditorPanelProps, FeatureService, ReportEditorOptionRuleOverrides } from "../../src/services/feature";
 import { IPresetService, PresetService } from "../../src/services/preset";
 import { IPresetSelectorService, PresetSelectorService } from "../../src/services/preset-selector";
 import { IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
@@ -55,6 +55,10 @@ interface IMountOptions extends IFakeFormOptions {
     /** The review comments the form holds: one, unless said otherwise, so an author is offered review. */
     readonly comments?: ReadonlyArray<IReviewComment>;
     readonly dataManager?: Partial<IReportEditorDataManager<any>>;
+    /** The host's own features, registered after the report editor's as setup registers them. */
+    readonly features?: ReadonlyArray<IReportEditorFeature>;
+    /** The host's changes to the report editor's own rules. */
+    readonly optionRules?: ReportEditorOptionRuleOverrides;
     /** How the user stands to the report: an author unless said otherwise. */
     readonly role?: ReportRole;
 }
@@ -62,13 +66,20 @@ interface IMountOptions extends IFakeFormOptions {
 /** The host every test gets unless it says otherwise: one with presets, and one that keeps comments. */
 const host: Partial<IReportEditorDataManager<any>> = { read: async () => undefined, readPresets: async () => [], writeComments: async () => undefined };
 
+/** A host's feature with a panel of its own, which closes from its header as the report editor's do. */
+const notes: IReportEditorFeature = {
+    id: "notes",
+    panels: [{ id: "notes", Component: ({ onClose }: IReportEditorPanelProps) => createElement(FOffCanvas.Header, { onClose }, createElement("h5", null, "Notes")) }]
+};
+
 /** Mounts the manager over a form and a host, against the real services the option buttons raise and the report editor's own options. */
-function mount({ comments = [comment], dataManager = host, role = "author", ...form }: IMountOptions = {}) {
+function mount({ comments = [comment], dataManager = host, features = [], optionRules, role = "author", ...form }: IMountOptions = {}) {
     const controllers = new ControllerManager();
     controllers.setRole(role);
     controllers.loadForm(panelForm(form));
     controllers.getController<IReviewController>(IReviewController).load(comments);
 
+    const featureService = new FeatureService();
     const presetSelector = new PresetSelectorService();
     const reviewService = new ReviewService();
     const validationService = new ValidationService();
@@ -79,7 +90,7 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
     const services = createServices(registration => {
         registration.registerInstance(IAssistantService, new AssistantService(validationService));
         registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
-        registration.registerInstance(IFeatureService, new FeatureService());
+        registration.registerInstance(IFeatureService, featureService);
         registration.registerInstance(IModalService, new ModalService());
         registration.registerInstance(IPresetSelectorService, presetSelector);
         registration.registerInstance(IPresetService, new PresetService());
@@ -91,9 +102,10 @@ function mount({ comments = [comment], dataManager = host, role = "author", ...f
     });
     // the options register before configure awaits the host, so they are in place without waiting on it
     void new ReportEditorModule().configure(fakeConfigurator({ services }));
+    features.forEach(feature => featureService.registerFeature(feature));
     const manager = dataManager && dataManagerWith({ ...dataManager, readPresets: dataManager.readPresets && readPresets });
 
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PanelManager, { catalogItem: fakeCatalogItem(), dataManager: manager, onError: vi.fn() }))));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PanelManager, { catalogItem: fakeCatalogItem(), dataManager: manager, onError: vi.fn(), optionRules }))));
 
     /** The heading of the panel drawn, or undefined while none is. */
     const showing = (): string | undefined => container.querySelector("h5")?.textContent ?? undefined;
@@ -152,6 +164,15 @@ describe("PanelManager", () => {
         await opened("History");
 
         expect(showing()).toBe("History");
+    });
+
+    it("leaves the full history out of the details where the host turns History off", async () => {
+        const { container, controllers, opened } = mount({ optionRules: { audit: { enabled: false } } });
+
+        act(() => controllers.getController<IPanelController>(IPanelController).show("details"));
+        await opened("Report details");
+
+        expect(container.querySelector("#details-full-history")).toBeNull();
     });
 
     it("opens the presets panel when its option asks", async () => {
@@ -239,6 +260,16 @@ describe("PanelManager", () => {
         act(() => reviewService.togglePanel());
         act(() => container.querySelector<HTMLElement>(".btn-close")!.click());
 
+        expect(showing()).toBeUndefined();
+    });
+
+    it("draws a host feature's panel as it draws its own, closing it from its header", () => {
+        const { container, controllers, showing } = mount({ features: [notes] });
+
+        act(() => controllers.getController<IPanelController>(IPanelController).show("notes"));
+        expect(showing()).toBe("Notes");
+
+        act(() => container.querySelector<HTMLElement>(".btn-close")!.click());
         expect(showing()).toBeUndefined();
     });
 

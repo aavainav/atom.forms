@@ -9,7 +9,7 @@ import { ValueListService } from "@forms/value-lists";
 import { WorkflowService } from "@forms/workflow";
 
 import { ReportEditorModule } from "../src/module";
-import { IFeatureService, FeatureService, ReportEditorOptionRuleOverrides } from "../src/services/feature";
+import { IFeatureService, IReportEditorFeature, FeatureService, ReportEditorOptionRuleOverrides } from "../src/services/feature";
 import { IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../src/services/report-editor";
 import { fakeCrashForm, fakeForm } from "./fixtures/fake-form";
 import { fakeRecognizer } from "./fixtures/fake-recognizer";
@@ -52,18 +52,42 @@ function shown({ comments = [], mode = "editable", optionRules, recognizer, role
     return featureService.getOptions(featureService.getOptionContext(controllers, host), optionRules).map(option => option.id);
 }
 
+/** The features the report editor's module registers, in the order it registers them. */
+function registeredFeatures(): Array<IReportEditorFeature> {
+    const featureService = new FeatureService();
+    const service = new ReportEditorService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
+    const registerFeature = vi.spyOn(featureService, "registerFeature");
+    const services = createServices(registration => {
+        registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
+        registration.registerInstance(IFeatureService, featureService);
+        registration.registerInstance(IReportEditorService, service);
+    });
+    void new ReportEditorModule().configure(fakeConfigurator({ services }));
+
+    return registerFeature.mock.calls.map(([feature]) => feature);
+}
+
 describe("the report editor's own options", () => {
-    it("files each option under its toolbar group, a report for a person right after a new report", () => {
-        const featureService = new FeatureService();
-        const service = new ReportEditorService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
-        const registerOption = vi.spyOn(featureService, "registerOption");
-        const services = createServices(registration => {
-            registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
-            registration.registerInstance(IFeatureService, featureService);
-            registration.registerInstance(IReportEditorService, service);
+    it("registers each built-in as a feature holding its options", () => {
+        expect(Object.fromEntries(registeredFeatures().map(feature => [feature.id, feature.options?.map(option => option.id)]))).toEqual({
+            audit: ["audit"],
+            "create-report": ["create-report"],
+            "day-night-mode": ["day-night-mode"],
+            details: ["details"],
+            dictation: ["dictation"],
+            layout: ["layout"],
+            "new-form": ["new-form"],
+            presets: ["presets"],
+            printing: ["print"],
+            "report-data": ["report-data"],
+            review: ["review"],
+            validation: ["validate"],
+            violations: ["violations"]
         });
-        void new ReportEditorModule().configure(fakeConfigurator({ services }));
-        const registered = registerOption.mock.calls.map(([option]) => option);
+    });
+
+    it("files each option under its toolbar group, a report for a person right after a new report", () => {
+        const registered = registeredFeatures().flatMap(feature => feature.options ?? []);
 
         expect(Object.fromEntries(registered.map(option => [option.id, option.group]))).toEqual({
             audit: "report",
@@ -130,6 +154,23 @@ describe("the report editor's own options", () => {
 
     it("offers the report data only once a host turns it on", () => {
         expect(shown({ optionRules: { "report-data": { enabled: true } } })).toContain("report-data");
+    });
+});
+
+describe("the report editor's own panels", () => {
+    it("registers each panel with the feature it belongs to", () => {
+        const withPanels = registeredFeatures().filter(feature => feature.panels);
+
+        expect(Object.fromEntries(withPanels.map(feature => [feature.id, feature.panels?.map(panel => panel.id)]))).toEqual({
+            audit: ["audit"],
+            "create-report": ["create-report"],
+            details: ["details"],
+            dictation: ["dictation"],
+            presets: ["presets"],
+            review: ["review"],
+            validation: ["validation"],
+            violations: ["violations"]
+        });
     });
 });
 

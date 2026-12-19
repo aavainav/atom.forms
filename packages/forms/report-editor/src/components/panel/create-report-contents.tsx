@@ -21,8 +21,8 @@ import { IModalService, INotificationService } from "@forms/workbench";
 import { IReportEditorDataManager, IReportEditorService } from "../../services";
 
 interface ICreateReportContentsProps {
-    /** Where the forms a report can be started on come from, and where the new report is kept. */
-    readonly dataManager: IReportEditorDataManager<any>;
+    /** Where the forms a report can be started on come from, and where the new report is kept; without one there are none. */
+    readonly dataManager?: IReportEditorDataManager<any>;
     /** Closes the panel the contents are in. */
     readonly onClose: () => void;
     /** Reports a failure through the report editor's notifications. */
@@ -98,7 +98,7 @@ export function CreateReportContents({ dataManager, onClose, onError }: ICreateR
 
     const form = useForm<FormModel<any>>(controllers.getFormController());
     const candidates = form.getPrefillCandidates();
-    const childForms = dataManager.childForms ?? [];
+    const childForms = dataManager?.childForms ?? [];
 
     // starts on the person whose page is showing, else the first
     const activePageId = useActivePageId(controllers.getController<INavigationController>(INavigationController));
@@ -118,7 +118,7 @@ export function CreateReportContents({ dataManager, onClose, onError }: ICreateR
     const blocker = form.getIsNew() ? "Save the report first, so the new report can link to it." : undefined;
 
     const create = async (): Promise<void> => {
-        if (!person || !child) {
+        if (!person || !child || !dataManager) {
             return;
         }
 

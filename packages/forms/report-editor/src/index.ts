@@ -4,7 +4,7 @@ export * from "./controllers";
 export * from "./components";
 export * from "./setup";
 
-// so a host can set the report editor up, and its own options reach the report editor's services, without depending on the packages beneath
+// so a host can set the report editor up, and its own features reach the report editor's services, without depending on the packages beneath
 export { useService } from "@common/react";
 export type { IFormPackage } from "@forms/catalog";
 export type { ISpeechRecognizer } from "@forms/core";
