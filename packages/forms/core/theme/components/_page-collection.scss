@@ -17,3 +17,20 @@
 .page-collection > .nav-tabs .nav-link {
     white-space: nowrap;
 }
+
+// a page coming into view fades in, so a change of tab reads as a change of page. nothing is held once it ends, so the
+// pane is no stacking context after it
+.page-collection > .tab-content > .tab-pane.active {
+    animation: f-page-fade-in .15s ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+// to the page's own opacity
+@keyframes f-page-fade-in {
+    from {
+        opacity: 0;
+    }
+}
