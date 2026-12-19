@@ -16,6 +16,8 @@ export interface IFakeFormOptions {
 /** Stands in for a form: the audit reads only its identity, its status, its history, its mode and what its mapper extracts. */
 export function fakeForm(data: object = {}, options: IFakeFormOptions = {}): FormModel<any> {
     const { hasMapper = true, history = [], id = "form-1", isDirty = false, mode = "editable", name = "Fake Form", revision = 0, status = "draft", version = "1.0" } = options;
+    // the one page, which every issue is on
+    const page = fake<PageModel>(PageModel, { id: "page-1" });
 
     return fake(FormModel<any>, {
         history,
@@ -28,7 +30,9 @@ export function fakeForm(data: object = {}, options: IFakeFormOptions = {}): For
         mapper: hasMapper ? fake(FormMapper<FormModel<any>, object>, { extract: () => data }) : undefined,
         getIsDirty: () => isDirty,
         getRuleCollection: () => new RuleCollection([]),
-        getPagesFor: () => [fake(PageModel)],
+        getPageIdForIssue: () => page.id,
+        getPages: () => [page],
+        getPagesFor: () => [page],
         // a fake holds no behaviors, so running them leaves it as it is
         applyBehaviors(this: FormModel<any>) {
             return this;

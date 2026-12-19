@@ -257,12 +257,19 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
 
     const entries: Array<IPageEntry> = toEntries(groups, view.pages);
 
-    // a paired group adds through the group it pairs with, so only the group leading the pair offers to add; the
-    // links are the form's definitions, fixed for its life, so they are read as it stands
-    const followers = new Set(groups.flatMap((_, index) => {
-        const pairing = findPairing(controller.form, groups, index);
-        return pairing ? [groups[pairing.partner].pageDefinition] : [];
-    }));
+    // the pair each group leads, if any; the links are the form's definitions, fixed for its life, so they are read as it stands
+    const pairings = groups.map((_, index) => findPairing(controller.form, groups, index));
+
+    // a paired group adds through the group it pairs with, so only the group leading the pair offers to add
+    const followers = new Set(pairings.flatMap(pairing => pairing ? [groups[pairing.partner].pageDefinition] : []));
+
+    // adding to a pair adds both, so its add names the two
+    const addText = (groupIndex: number): string => {
+        const pairing = pairings[groupIndex];
+        const title = groups[groupIndex].pageDefinition.title;
+
+        return pairing ? `Add ${title} and ${groups[pairing.partner].pageDefinition.title}` : `Add ${title}`;
+    };
 
     const reason = (blocker?: PageChangeBlocker) => blocker && pageChangeReasons[blocker];
 
@@ -468,13 +475,17 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
                 ))}
             </ul>
             <div className="tab-content">
-                {entries.map((entry) => (
+                {entries.map((entry, index) => (
                     <FNavTab.Pane key={entry.view.pageId} id={entry.view.pageId} activeTab={resolvedActiveTab}>
                         <FPage
                             formType={view.type}
                             watermark={pageWatermark}
                             addPageDisabledReason={reason(entry.view.addBlocker)}
+                            addPageText={addText(entry.view.groupIndex)}
                             deletePageDisabledReason={reason(entry.view.removeBlocker)}
+                            deletePageText={`Remove ${entry.view.title}`}
+                            // where it falls, for once the strip has scrolled out of sight; a lone page needs no saying
+                            positionText={entries.length > 1 ? `${entry.view.title} · Page ${index + 1} of ${entries.length}` : undefined}
                             // a page that couldn't be added or removed says why, to whoever shows the user
                             onAddPage={isEditable && entry.group.pageDefinition.isRepeating && !followers.has(entry.group.pageDefinition)
                                 ? () => addPage(entry.group.pageDefinition)

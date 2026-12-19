@@ -63,40 +63,46 @@ describe("FPage", () => {
     });
 
     describe("adding and deleting pages", () => {
-        it("offers neither without a handler for each", () => {
-            const markup = render({ formType: "citation" });
-
-            expect(markup).not.toContain("Add Page");
-            expect(markup).not.toContain("btn-danger");
+        it("draws no bar beneath it with nothing to put in it", () => {
+            expect(render({ formType: "citation" })).not.toContain("f-page-bar");
         });
 
-        it("offers a delete button above the content when it can delete", () => {
-            const markup = render({ formType: "citation", onDeletePage: () => undefined });
+        /** Neither button is part of the form, so they sit off the paper, as a print leaves them off. */
+        it("puts its buttons in a bar beneath the paper, not on it", () => {
+            const container = mount({ formType: "citation", onAddPage: () => undefined, onDeletePage: () => undefined });
 
-            expect(markup).toContain("btn-danger");
-            expect(markup).toContain("bi-x");
-            expect(markup.indexOf("btn-danger")).toBeLessThan(markup.indexOf("Fields"));
+            expect(container.querySelector(".f-page .f-page-bar")).toBeNull();
+            expect(container.querySelector(".f-page + .f-page-bar")).not.toBeNull();
         });
 
-        it("offers an add page button below the content when it can add", () => {
-            const markup = render({ formType: "citation", onAddPage: () => undefined });
+        /** A page is seldom removed, so its button is quiet until reached. */
+        it("offers a quiet remove button, then an add button", () => {
+            const container = mount({ formType: "citation", onAddPage: () => undefined, onDeletePage: () => undefined });
+            const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>(".f-page-bar button"));
 
-            expect(markup).toContain("Add Page");
-            expect(markup.indexOf("Fields")).toBeLessThan(markup.indexOf("Add Page"));
+            expect(buttons.map(button => button.textContent)).toEqual(["Remove Page", "Add Page"]);
+            expect(buttons[0].className).not.toContain("btn-danger");
+            expect(buttons[0].querySelector(".bi-trash")).not.toBeNull();
+        });
+
+        it("says what it is told on each button", () => {
+            const container = mount({ addPageText: "Add Unit", deletePageText: "Remove Unit 2", formType: "crash", onAddPage: () => undefined, onDeletePage: () => undefined });
+
+            expect(Array.from(container.querySelectorAll(".f-page-bar button")).map(button => button.textContent)).toEqual(["Remove Unit 2", "Add Unit"]);
         });
 
         it("calls the handler when the delete button is clicked", () => {
             const onDeletePage = vi.fn();
             const container = mount({ formType: "citation", onDeletePage });
 
-            act(() => container.querySelector<HTMLElement>(".btn-danger")!.click());
+            act(() => container.querySelector<HTMLElement>(".f-page-bar__delete")!.click());
 
             expect(onDeletePage).toHaveBeenCalledTimes(1);
         });
 
         it("closes either button it is given a reason for, showing the reason", () => {
             const container = mount({ addPageDisabledReason: "No more of these pages can be added", deletePageDisabledReason: "The first page can't be removed", formType: "citation", onAddPage: () => undefined, onDeletePage: () => undefined });
-            const [remove, add] = [container.querySelector<HTMLButtonElement>(".btn-danger")!, container.querySelector<HTMLButtonElement>(".btn-light")!];
+            const [remove, add] = [container.querySelector<HTMLButtonElement>(".f-page-bar__delete")!, container.querySelector<HTMLButtonElement>(".f-page-bar__add")!];
             const reason = (button: HTMLElement) => button.closest("[data-bs-toggle='tooltip']")!.getAttribute("data-bs-original-title");
 
             expect([remove.disabled, add.disabled]).toEqual([true, true]);
@@ -106,8 +112,8 @@ describe("FPage", () => {
         it("leaves both open with no reason given", () => {
             const container = mount({ formType: "citation", onAddPage: () => undefined, onDeletePage: () => undefined });
 
-            expect(container.querySelector<HTMLButtonElement>(".btn-danger")!.disabled).toBe(false);
-            expect(container.querySelector<HTMLButtonElement>(".btn-light")!.disabled).toBe(false);
+            expect(container.querySelector<HTMLButtonElement>(".f-page-bar__delete")!.disabled).toBe(false);
+            expect(container.querySelector<HTMLButtonElement>(".f-page-bar__add")!.disabled).toBe(false);
             expect(container.querySelector("[data-bs-toggle='tooltip']")).toBeNull();
         });
 
@@ -115,9 +121,25 @@ describe("FPage", () => {
             const onAddPage = vi.fn();
             const container = mount({ formType: "citation", onAddPage });
 
-            act(() => container.querySelector<HTMLElement>(".btn-light")!.click());
+            act(() => container.querySelector<HTMLElement>(".f-page-bar__add")!.click());
 
             expect(onAddPage).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe("where the page falls", () => {
+        it("says so at the start of the bar, before its buttons", () => {
+            const container = mount({ formType: "crash", positionText: "Unit 2 · Page 4 of 7", onDeletePage: () => undefined });
+
+            expect(Array.from(container.querySelector(".f-page-bar")!.children).map(child => child.textContent)).toEqual(["Unit 2 · Page 4 of 7", "Remove Page"]);
+        });
+
+        /** A report that can't be edited offers no buttons, but where the page falls is still worth saying. */
+        it("draws the bar for it alone, with no buttons", () => {
+            const markup = render({ formType: "crash", positionText: "Unit 2 · Page 4 of 7" });
+
+            expect(markup).toContain("f-page-bar__position");
+            expect(markup).not.toContain("<button");
         });
     });
 

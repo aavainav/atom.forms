@@ -14,6 +14,9 @@ const shared = {
     type: "crash",
     version: "1.0",
     getIsDirty: () => false,
+    // a fake has no pages, so an issue is on none and a check counts none
+    getPageIdForIssue: () => undefined,
+    getPages: () => [],
     // a fake has no pages, so no box waits for the host's number
     getUnassignedNumbers: () => []
 } satisfies Partial<FormModel<any>>;

@@ -35,13 +35,17 @@ interface IFakeFormOptions {
 
 /** The form the panels read: its mode, its violation list, what extracting it gives, and where an issue is. */
 function panelForm({ mode = "editable", type = "crash", violationListId }: IFakeFormOptions = {}): FormModel<any> {
+    // the one page, which every issue is on
+    const page = fake<PageModel>(PageModel, { id: "record-1" });
+
     return fakeForm({
         mode,
         type,
         violationListId,
         extractData: () => ({ name: "Fake Form", status: "draft", type, version: "1.0" }),
-        getPageIdForIssue: () => "record-1",
-        getPagesFor: () => [fake<PageModel>(PageModel, { id: "record-1" })],
+        getPageIdForIssue: () => page.id,
+        getPages: () => [page],
+        getPagesFor: () => [page],
         // a fake holds no fields, so marking the issues on them leaves it as it is
         validate(this: FormModel<any>) {
             return this;

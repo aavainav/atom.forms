@@ -18,7 +18,7 @@ import { createWebSpeechRecognizer } from "./forms/web-speech-recognizer";
 /** The host's assistant: the fake, unless .env.development.local asks for Claude (which needs Console credits). The assistant demo switches it while open. */
 export const assistant = new SandboxReportAssistant(import.meta.env.VITE_SANDBOX_ASSISTANT === "claude" ? "claude" : "fake");
 
-/** The report editor, set up once for the whole sandbox: every form it ships, and the host's own assistant, feature, editors and recognizer. */
+/** The report editor, set up once for the whole sandbox: every form it ships, and the host's own assistant, features, editors and recognizer. */
 export const setup = await setupReportEditor({
     assistant,
     // stand-ins for Easy Street Draw and Crash Designer; two, so a new drawing asks which
@@ -31,6 +31,21 @@ export const setup = await setupReportEditor({
             group: "entry",
             Component: lazy(() => import("./forms/load-test-data-option").then(module => ({ default: module.LoadTestDataOption }))),
             canShow: ({ form }) => hasExampleHeldReport({ name: form.name, version: form.version })
+        }]
+    }, {
+        // the dropzone demo's mock records, off unless a page turns them on, as that demo does
+        id: "records",
+        options: [{
+            id: "records",
+            title: "Records",
+            group: "entry",
+            Component: lazy(() => import("./demos/dropzone/records-option").then(module => ({ default: module.RecordsOption }))),
+            rules: { enabled: false }
+        }],
+        panels: [{
+            id: "records",
+            loadingMessage: "Loading records...",
+            Component: lazy(() => import("./demos/dropzone/records-contents").then(module => ({ default: module.RecordsContents })))
         }]
     }],
     // kept alphabetical

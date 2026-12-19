@@ -6,19 +6,25 @@ import { FormType, PageChangeBlocker } from "../../models/form";
 import { buildClasses } from "../../utils/class-names";
 
 import { FButton } from "../button";
-import { FIcon } from "../icon";
 import { FTooltip } from "../tooltip";
 import { FWatermark } from "../watermark";
 
 interface IFPageProps {
     /** Why a page can't be added, which closes the add button and shows on it; it is open when left out. */
     readonly addPageDisabledReason?: string;
+    /** What the add button says ("Add Unit"); "Add Page" when left out. */
+    readonly addPageText?: string;
     /** Why the page can't be deleted, which closes the delete button and shows on it; it is open when left out. */
     readonly deletePageDisabledReason?: string;
+    /** What the delete button says ("Remove Unit 2"); "Remove Page" when left out. */
+    readonly deletePageText?: string;
     /** The type of form that is being rendered. */
     readonly formType: FormType;
+    /** Where the page falls among the tabs ("Unit 2 · Page 4 of 7"), at the start of the bar beneath it; nothing when left out. */
+    readonly positionText?: string;
     /** The content stamped diagonally across the page, from its top left corner to its bottom right; when omitted the page carries no watermark. */
     readonly watermark?: React.ReactNode;
+    
      /** Invoked when adding a new page to the form. */
     onAddPage?: () => void;
     /** Invoked when deleting a page from the form. */
@@ -57,38 +63,34 @@ export function withReason(button: React.JSX.Element, reason?: string): React.JS
     return reason ? <FTooltip title={reason} placement="top"><span className="d-inline-block">{button}</span></FTooltip> : button;
 }
 
-/** Defines the page component. This component wraps the actual page of a form, allowing for functionality to modify pages. */
-export const FPage = ({ addPageDisabledReason, deletePageDisabledReason, formType, watermark, children, onAddPage, onDeletePage }: React.PropsWithChildren<IFPageProps>): React.JSX.Element => {
+/** A page of the form, on paper; beneath it, off the paper, a bar saying where it falls and holding the buttons that add and remove pages, when given them. */
+export const FPage = ({ addPageDisabledReason, addPageText = "Add Page", deletePageDisabledReason, deletePageText = "Remove Page", formType, positionText, watermark, children, onAddPage, onDeletePage }: React.PropsWithChildren<IFPageProps>): React.JSX.Element => {
     const pageRef = useRef<HTMLDivElement>(null);
     const scale = usePageScale(pageRef);
 
     return (
-        // follows the report editor's theme, so a page at night is not a block of white; a print is pinned light where it is laid out
-        <div
-            ref={pageRef}
-            className={buildClasses(...getPageClassNames(formType))}
-            style={{ "--f-page-scale": scale } as React.CSSProperties}
-        >
-            {onDeletePage && (
-                <div className="d-flex justify-content-end mb-2">
-                    {withReason(
-                        <FButton type="button" className="btn btn-danger" disabled={!!deletePageDisabledReason} onClick={onDeletePage}>
-                            <FIcon icon="x" />
-                        </FButton>,
+        <>
+            {/* follows the report editor's theme, so a page at night is not a block of white; a print is pinned light where it is laid out */}
+            <div
+                ref={pageRef}
+                className={buildClasses(...getPageClassNames(formType))}
+                style={{ "--f-page-scale": scale } as React.CSSProperties}
+            >
+                {children}
+                {watermark && <FWatermark>{watermark}</FWatermark>}
+            </div>
+            {/* where the page falls, and adding and removing pages, aren't part of the form, so the bar sits off the paper */}
+            {(positionText || onDeletePage || onAddPage) && (
+                <div className="f-page-bar">
+                    {positionText && <span className="f-page-bar__position">{positionText}</span>}
+                    {onDeletePage && withReason(
+                        <FButton className="f-page-bar__delete" disabled={!!deletePageDisabledReason} icon="trash" text={deletePageText} variant="none" onClick={onDeletePage} />,
                         deletePageDisabledReason)}
-                </div>
-            )}
-            {children}
-            {onAddPage && (
-                <div className="d-flex justify-content-end mt-2">
-                    {withReason(
-                        <FButton type="button" className="btn btn-light" disabled={!!addPageDisabledReason} onClick={onAddPage}>
-                            <FIcon icon="plus" /> Add Page
-                        </FButton>,
+                    {onAddPage && withReason(
+                        <FButton className="f-page-bar__add" disabled={!!addPageDisabledReason} icon="plus" text={addPageText} variant="light" onClick={onAddPage} />,
                         addPageDisabledReason)}
                 </div>
             )}
-            {watermark && <FWatermark>{watermark}</FWatermark>}
-        </div>
+        </>
     );
 };

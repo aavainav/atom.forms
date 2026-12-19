@@ -22,3 +22,35 @@
     // shrinks the whole page, fields included, to fit whatever width is available; computed in `usePageScale`
     zoom: var(--f-page-scale, 1);
 }
+
+// beneath the paper: where the page falls, and the buttons that add and remove pages
+.f-page-bar {
+    align-items: center;
+    // the page alone sets the width, as with the tab strip
+    contain: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    margin-block-end: 1rem;
+}
+
+// where the page falls, at the start; the buttons keep to the end
+.f-page-bar__position {
+    color: var(--bs-secondary-color);
+    font-size: 0.875rem;
+    margin-inline-end: auto;
+}
+
+// quiet until reached: grey, red only under the pointer or keyboard
+.f-page-bar__delete {
+    --bs-btn-color: var(--bs-secondary-color);
+    --bs-btn-hover-color: var(--bs-danger);
+    --bs-btn-hover-bg: rgba(var(--bs-danger-rgb), 0.1);
+    --bs-btn-active-color: var(--bs-danger);
+    --bs-btn-active-bg: rgba(var(--bs-danger-rgb), 0.15);
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-disabled-color: var(--bs-secondary-color);
+    --bs-btn-disabled-border-color: transparent;
+    --bs-btn-focus-shadow-rgb: var(--bs-danger-rgb);
+}

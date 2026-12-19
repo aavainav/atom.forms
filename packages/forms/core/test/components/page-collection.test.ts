@@ -27,6 +27,16 @@ import { createLinkedForm, personFields, personPage, personSection, unitFields, 
 /** A print the page collection is asked to render: any copy will do, printed at a known time for its copy line. */
 const printState: IPrintState = { copyId: "fake-copy", copyName: "Fake copy", layout: "top-down", printedAt: new Date(2026, 11, 12, 14, 5), redacts: [] };
 
+/** The add button beneath the page showing, if it offers one. */
+function addButton(container: HTMLElement): HTMLButtonElement | null {
+    return container.querySelector<HTMLButtonElement>(".f-page-bar__add");
+}
+
+/** The delete button beneath the page showing, if it offers one. */
+function deleteButton(container: HTMLElement): HTMLButtonElement | null {
+    return container.querySelector<HTMLButtonElement>(".f-page-bar__delete");
+}
+
 interface IMountOptions {
     readonly form?: TestCitationForm;
     readonly mode?: FormMode;
@@ -104,8 +114,8 @@ describe("FPageCollection", () => {
 
             act(() => controllers.getFormController().update({ update: form => form.setMode("viewable") }));
 
-            expect(container.querySelector(".btn-danger")).toBeNull();
-            expect(container.textContent).not.toContain("Add Page");
+            expect(deleteButton(container)).toBeNull();
+            expect(addButton(container)).toBeNull();
         });
     });
 
@@ -182,7 +192,7 @@ describe("FPageCollection", () => {
             const { container, controllers } = await mount();
 
             check(controllers);
-            act(() => Array.from(container.querySelectorAll<HTMLElement>(".btn-light")).find(candidate => candidate.textContent?.includes("Add Page"))!.click());
+            act(() => addButton(container)!.click());
             await settle();
 
             expect(marks(container)).toEqual(["success: no issues", ""]);
@@ -211,7 +221,7 @@ describe("FPageCollection", () => {
         it("adds a page, and shows a tab for it, when the add page button is clicked", async () => {
             const { container, tabs } = await mount();
 
-            act(() => Array.from(container.querySelectorAll<HTMLElement>(".btn-light")).find(candidate => candidate.textContent?.includes("Add Page"))!.click());
+            act(() => addButton(container)!.click());
             await settle();
 
             expect(tabs()).toEqual(["Citation 1", "Citation 2"]);
@@ -221,7 +231,7 @@ describe("FPageCollection", () => {
         it("shows the page added, gliding the tab strip into view", async () => {
             const { container, pageIds, showing } = await mount();
 
-            act(() => Array.from(container.querySelectorAll<HTMLElement>(".btn-light")).find(candidate => candidate.textContent?.includes("Add Page"))!.click());
+            act(() => addButton(container)!.click());
             await settle();
 
             expect(showing()).toBe(pageIds()[1]);
@@ -238,10 +248,10 @@ describe("FPageCollection", () => {
             vi.spyOn(formController, "addPage").mockRejectedValue(new Error("The host is unreachable."));
             vi.spyOn(formController, "removePage").mockRejectedValue(new Error());
 
-            act(() => Array.from(container.querySelectorAll<HTMLElement>(".btn-light")).find(candidate => candidate.textContent?.includes("Add Page"))!.click());
+            act(() => addButton(container)!.click());
             // the first page is never removed, so the second is shown to remove it
             act(() => container.querySelectorAll<HTMLElement>(".nav-link")[1].click());
-            act(() => container.querySelector<HTMLElement>(".btn-danger")!.click());
+            act(() => deleteButton(container)!.click());
             await settle();
 
             expect(reported).toEqual(["The host is unreachable.", "The page could not be removed."]);
@@ -253,7 +263,7 @@ describe("FPageCollection", () => {
             controllers.getFormController().setConfirmDeletePage(async () => true);
 
             act(() => container.querySelectorAll<HTMLElement>(".nav-link")[1].click());
-            act(() => container.querySelector<HTMLElement>(".btn-danger")!.click());
+            act(() => deleteButton(container)!.click());
             await settle();
 
             expect(pageIds()).toEqual([first]);
@@ -269,7 +279,7 @@ describe("FPageCollection", () => {
             controllers.getFormController().setConfirmDeletePage(async () => true);
 
             act(() => container.querySelectorAll<HTMLElement>(".nav-link")[2].click());
-            act(() => container.querySelector<HTMLElement>(".btn-danger")!.click());
+            act(() => deleteButton(container)!.click());
             await settle();
 
             expect(showing()).toBe(second);
@@ -281,7 +291,7 @@ describe("FPageCollection", () => {
             controllers.getFormController().setConfirmDeletePage(async () => false);
 
             act(() => container.querySelectorAll<HTMLElement>(".nav-link")[2].click());
-            act(() => container.querySelector<HTMLElement>(".btn-danger")!.click());
+            act(() => deleteButton(container)!.click());
             await settle();
 
             expect(showing()).toBe(third);
@@ -289,7 +299,7 @@ describe("FPageCollection", () => {
 
         it("closes the first page's delete, saying why, since a form always keeps one", async () => {
             const { container } = await mount();
-            const remove = container.querySelector<HTMLButtonElement>(".btn-danger")!;
+            const remove = deleteButton(container)!;
 
             expect(remove.disabled).toBe(true);
             expect(remove.closest("[data-bs-toggle='tooltip']")!.getAttribute("data-bs-original-title")).toBe("The first page can't be removed");
@@ -298,15 +308,15 @@ describe("FPageCollection", () => {
         it("offers neither once the form is no longer editable", async () => {
             const { container } = await mount({ mode: "viewable" });
 
-            expect(container.querySelector(".btn-danger")).toBeNull();
-            expect(container.textContent).not.toContain("Add Page");
+            expect(deleteButton(container)).toBeNull();
+            expect(addButton(container)).toBeNull();
         });
 
         it("closes both while the form has locked its set of pages, saying why, though it is still editable", async () => {
             const { container } = await mount({ form: (await createTestForm()).lockPageSet(citationPage) });
-            const add = Array.from(container.querySelectorAll<HTMLButtonElement>(".btn-light")).find(button => button.textContent?.includes("Add Page"))!;
+            const add = addButton(container)!;
 
-            expect(container.querySelector<HTMLButtonElement>(".btn-danger")!.disabled).toBe(true);
+            expect(deleteButton(container)!.disabled).toBe(true);
             expect(add.disabled).toBe(true);
             expect(add.closest("[data-bs-toggle='tooltip']")!.getAttribute("data-bs-original-title")).toBe("These pages are locked");
         });
@@ -314,8 +324,46 @@ describe("FPageCollection", () => {
         it("offers both while the form is editable", async () => {
             const { container } = await mount();
 
-            expect(container.querySelector(".btn-danger")).not.toBeNull();
-            expect(container.textContent).toContain("Add Page");
+            expect(deleteButton(container)).not.toBeNull();
+            expect(addButton(container)).not.toBeNull();
+        });
+
+        /** The tab strip may be scrolled out of sight, so each button says which page it means. */
+        it("names its buttons by the page: the one showing to remove, its kind to add", async () => {
+            const { container } = await mount({ form: await addCitationPage(await createTestForm()) });
+
+            act(() => container.querySelectorAll<HTMLElement>(".nav-link")[1].click());
+
+            expect([deleteButton(container)!.textContent, addButton(container)!.textContent]).toEqual(["Remove Citation 2", "Add Citation"]);
+        });
+    });
+
+    describe("where each page falls", () => {
+        /** What the bar beneath the page showing says of where it falls, if anything. */
+        function position(container: HTMLElement): string | undefined {
+            return container.querySelector(".f-page-bar__position")?.textContent ?? undefined;
+        }
+
+        it("says it beneath the page showing, by its name and place among the tabs", async () => {
+            const { container } = await mount({ form: await addCitationPage(await createTestForm()) });
+
+            act(() => container.querySelectorAll<HTMLElement>(".nav-link")[1].click());
+
+            expect(position(container)).toBe("Citation 2 · Page 2 of 2");
+        });
+
+        it("says nothing of a page that is the form's only one", async () => {
+            const { container } = await mount();
+
+            expect(position(container)).toBeUndefined();
+        });
+
+        /** The buttons go with editing; where the page falls does not. */
+        it("still says it once the form can't be edited", async () => {
+            const { container } = await mount({ form: await addCitationPage(await createTestForm()), mode: "viewable" });
+
+            expect(position(container)).toBe("Citation 1 · Page 1 of 2");
+            expect(container.querySelector(".f-page-bar button")).toBeNull();
         });
     });
 
@@ -445,7 +493,7 @@ describe("FPageCollection", () => {
 
             expect(controllers.getController<INavigationController>(INavigationController).pageIds).toEqual(pageIds());
 
-            act(() => Array.from(container.querySelectorAll<HTMLElement>(".btn-light")).find(candidate => candidate.textContent?.includes("Add Page"))!.click());
+            act(() => addButton(container)!.click());
             await settle();
 
             expect(controllers.getController<INavigationController>(INavigationController).pageIds).toEqual(pageIds());
@@ -545,7 +593,7 @@ describe("FPageCollection", () => {
             return Array.from(container.querySelectorAll(".f-print__page > .f-print__copy-line")).map(line => Array.from(line.children).map(part => part.textContent ?? ""));
         }
 
-        it("lays every page out flat, without tabs or the buttons that add and delete pages", async () => {
+        it("lays every page out flat, without tabs or the bar beneath each page", async () => {
             const { container, controllers } = await mount({ form: await addCitationPage(await createTestForm()) });
 
             act(() => controllers.getController<IPrintController>(IPrintController).begin(printState));
@@ -553,8 +601,9 @@ describe("FPageCollection", () => {
             expect(container.querySelector(".f-print.f-print--top-down")).not.toBeNull();
             expect(container.querySelectorAll(".page-body")).toHaveLength(2);
             expect(container.querySelector(".nav-tabs")).toBeNull();
-            expect(container.querySelector(".btn-danger")).toBeNull();
-            expect(container.textContent).not.toContain("Add Page");
+            expect(deleteButton(container)).toBeNull();
+            expect(addButton(container)).toBeNull();
+            expect(container.querySelector(".f-page-bar")).toBeNull();
         });
 
         /** A sheet that comes loose still says which copy it is from, where it falls in it and when it was printed. */
@@ -707,7 +756,7 @@ describe("FPageCollection", () => {
         it("shows the person added, the first page of the link, rather than their unit", async () => {
             const { container, controllers } = mountGroups(await crash(), [personPage, unitPage]);
 
-            act(() => Array.from(container.querySelectorAll<HTMLElement>(".btn-light")).find(candidate => candidate.textContent?.includes("Add Page"))!.click());
+            act(() => addButton(container)!.click());
             await settle();
 
             const added = controllers.getFormController().form.getPagesFor(personPage).at(-1)!;
@@ -726,7 +775,7 @@ describe("FPageCollection", () => {
             const showing = () => container.querySelector(".page-body")!.textContent;
             const deleteTab = async (title: string): Promise<void> => {
                 act(() => Array.from(container.querySelectorAll<HTMLElement>(".nav-link")).find(tab => tab.textContent === title)!.click());
-                act(() => container.querySelector<HTMLElement>(".btn-danger")!.click());
+                act(() => deleteButton(container)!.click());
                 await settle();
             };
 
@@ -758,8 +807,8 @@ describe("FPageCollection", () => {
         function offered(container: HTMLElement): Array<string> {
             return Array.from(container.querySelectorAll<HTMLElement>(".nav-link")).map(tab => {
                 act(() => tab.click());
-                const add = Array.from(container.querySelectorAll<HTMLButtonElement>(".btn-light")).find(button => button.textContent?.includes("Add Page"));
-                const remove = container.querySelector<HTMLButtonElement>(".btn-danger");
+                const add = addButton(container);
+                const remove = deleteButton(container);
                 const state = (button: HTMLButtonElement | null | undefined, name: string) => button ? (button.disabled ? `${name} (closed)` : name) : "";
 
                 return [state(add, "add"), state(remove, "delete")].filter(Boolean).join(" ");
@@ -784,10 +833,28 @@ describe("FPageCollection", () => {
             expect(offered(container)).toEqual(["add (closed) delete (closed)", "delete (closed)", "add (closed) delete (closed)", "delete (closed)", "add (closed) delete (closed)"]);
         });
 
+        /** The place is the strip's, so a unit woven after its person counts from there. */
+        it("counts a page's place along the woven strip", async () => {
+            const { container } = mountGroups(await crash(), [personPage, unitPage]);
+
+            act(() => Array.from(container.querySelectorAll<HTMLElement>(".nav-link")).find(tab => tab.textContent === "Unit 1")!.click());
+
+            expect(container.querySelector(".f-page-bar__position")!.textContent).toBe("Unit 1 · Page 4 of 5");
+        });
+
+        /** Adding either end of a pair adds both, so its add says so. */
+        it("names both of a pair on its add, and the page showing on its delete", async () => {
+            const { container } = mountGroups(await crash(), [personPage, unitPage]);
+
+            act(() => Array.from(container.querySelectorAll<HTMLElement>(".nav-link")).find(tab => tab.textContent === "Person 2")!.click());
+
+            expect([deleteButton(container)!.textContent, addButton(container)!.textContent]).toEqual(["Remove Person 2", "Add Person and Unit"]);
+        });
+
         it("adds a person and their unit together from the leading page", async () => {
             const { container } = mountGroups(await crash(), [personPage, unitPage]);
 
-            act(() => Array.from(container.querySelectorAll<HTMLElement>(".btn-light")).find(candidate => candidate.textContent?.includes("Add Page"))!.click());
+            act(() => addButton(container)!.click());
             await settle();
 
             expect(container.querySelectorAll(".nav-link")).toHaveLength(7);

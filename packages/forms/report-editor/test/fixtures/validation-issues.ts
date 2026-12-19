@@ -52,6 +52,7 @@ export function controllersFor(pages: ReadonlyArray<IFakePage>): ControllerManag
         status: "draft",
         version: "1.0",
         getPageIdForIssue: (raised: IRuleIssue) => issuePages.get(raised),
+        getPages: () => pages.flatMap(page => page.ids.map(id => ({ id }))),
         getPagesFor: (definition: IFakePage) => (pages.find(page => page === definition)?.ids ?? []).map(id => ({ id }))
     });
 

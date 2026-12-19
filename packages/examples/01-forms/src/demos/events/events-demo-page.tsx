@@ -25,6 +25,7 @@ const maxEntries = 500;
 /** What to do on the form, and the events each brings. */
 const suggestions: ReadonlyArray<string> = [
     "Type in a field: the audit's records",
+    "Open Records and drag a person onto the violator: the drop's audit record",
     "Add a violation, or apply a preset: their audit records",
     "Save: the data manager's write calls",
     "Start a new report from a template: read, templates, and a modal",
@@ -32,7 +33,7 @@ const suggestions: ReadonlyArray<string> = [
     "Toggle night mode, add a comment"
 ];
 
-/** Demonstrates the hooks and events the report editor offers a host, logging each. The controllers' own events wait for host features, which can reach them. */
+/** Demonstrates every hook and event the report editor offers a host, logging each. */
 export default function EventsDemoPage(): React.JSX.Element {
     const auditService = setup.get<IAuditService>(IAuditService);
     const modalService = setup.get<IModalService>(IModalService);
@@ -100,7 +101,7 @@ export default function EventsDemoPage(): React.JSX.Element {
                     identity={identity}
                     dataManager={dataManager}
                     role="author"
-                    settings={{ optionRules: { "report-data": { enabled: true } }, showOptions: true, user: officer }}
+                    settings={{ optionRules: { records: { enabled: true }, "report-data": { enabled: true } }, showOptions: true, user: officer }}
                 />
             </div>
             <div className="position-sticky" style={{ top: "1rem", width: 420, flexShrink: 0 }}>

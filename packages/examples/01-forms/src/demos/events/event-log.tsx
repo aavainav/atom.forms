@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { FBadge, FBadgeVariant, FButton, FCode, FListGroup, FListGroupItem } from "@forms/core";
 
 /** Where an event comes from: what the host hooks into to hear it. */
-export type EventSource = "Data manager" | "Component" | "Controller" | "Service";
+export type EventSource = "Data manager" | "Component" | "Service";
 
 /** One thing the report editor told the host, as the log shows it. */
 export interface ILoggedEvent {
@@ -24,11 +24,10 @@ interface IEventLogProps {
     onTogglePause: () => void;
 }
 
-const sources: ReadonlyArray<EventSource> = ["Data manager", "Component", "Controller", "Service"];
+const sources: ReadonlyArray<EventSource> = ["Data manager", "Component", "Service"];
 
 const variants: Record<EventSource, FBadgeVariant> = {
     "Component": "info",
-    "Controller": "success",
     "Data manager": "primary",
     "Service": "warning"
 };
