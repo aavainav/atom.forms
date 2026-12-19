@@ -23,6 +23,24 @@
     zoom: var(--f-page-scale, 1);
 }
 
+// above a locked page: where its shared sections are changed
+.f-page-note {
+    // the page alone sets the width, as with the tab strip
+    contain: inline-size;
+    color: var(--bs-secondary-color);
+    font-size: 0.875rem;
+    margin-block: 0.5rem;
+}
+
+// a link within the sentence, set as its words
+.f-page-note__link {
+    --bs-btn-border-width: 0;
+    --bs-btn-font-size: inherit;
+    --bs-btn-padding-x: 0;
+    --bs-btn-padding-y: 0;
+    vertical-align: baseline;
+}
+
 // beneath the paper: where the page falls, and the buttons that add and remove pages
 .f-page-bar {
     align-items: center;

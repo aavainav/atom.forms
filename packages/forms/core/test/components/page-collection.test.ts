@@ -11,7 +11,8 @@ import { ILayoutController } from "../../src/controllers/layout-controller";
 import { INavigationController } from "../../src/controllers/navigation-controller";
 import { IPrintController, IPrintState } from "../../src/controllers/print-controller";
 import { ControllerManagerContext } from "../../src/hooks/use-controller-manager";
-import { FormMode, FormStatus } from "../../src/models/form";
+import { DefinitionFactory } from "../../src/models/definition-factory";
+import { FormMode, FormModel, FormStatus } from "../../src/models/form";
 import { FieldModel, TValueType } from "../../src/models/field";
 import { PageModel } from "../../src/models/page";
 import { SectionModel } from "../../src/models/section";
@@ -23,6 +24,12 @@ import { RuleIssueSeverity } from "../../src/validation/rule-issue";
 import { RequiredFieldRule } from "../../src/validation/rules/required-field-rule";
 import { addCitationPage, chargeFields, chargeSection, citationPage, createTestForm, setFieldValue, TestCitationForm } from "../fixtures/citation-form";
 import { createLinkedForm, personFields, personPage, personSection, unitFields, unitPage, LinkedTestForm } from "../fixtures/linked-form";
+import { createLockingForm, lockingPage, LockingCitationForm, LockingPage, OwnChargeSection } from "../fixtures/locking-form";
+
+/** A citation whose repeating page shares no section, so locking its later pages closes nothing there. */
+class UnsharedCitationForm extends LockingCitationForm { }
+const unsharedPage = DefinitionFactory.page("charge", DefinitionFactory.form("test-unshared-citation", UnsharedCitationForm, {}), LockingPage, { isRepeating: true });
+DefinitionFactory.section("charge", unsharedPage, OwnChargeSection);
 
 /** A print the page collection is asked to render: any copy will do, printed at a known time for its copy line. */
 const printState: IPrintState = { copyId: "fake-copy", copyName: "Fake copy", layout: "top-down", printedAt: new Date(2026, 11, 12, 14, 5), redacts: [] };
@@ -364,6 +371,53 @@ describe("FPageCollection", () => {
 
             expect(position(container)).toBe("Citation 1 · Page 1 of 2");
             expect(container.querySelector(".f-page-bar button")).toBeNull();
+        });
+    });
+
+    describe("a locked page's note", () => {
+        /** Mounts the form with a second page of the kind added, and shows that page. */
+        async function mountSecondPage(form: FormModel<any>, pageDefinition: PageDefinition): Promise<HTMLElement> {
+            const controllers: IControllerManager = new ControllerManager();
+            controllers.loadForm(form.addPage(await pageDefinition.createPage().initialize(), pageDefinition));
+
+            const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(FPageCollection, {
+                groups: [{ pageDefinition, children: (binding: IPageBinding<PageModel>) => createElement("div", { className: "page-body", "data-page": binding.pageId }) }]
+            })));
+
+            act(() => container.querySelectorAll<HTMLElement>(".nav-link")[1].click());
+            return container;
+        }
+
+        /** What the note above the page showing says, if there is one. */
+        function note(container: HTMLElement): string | undefined {
+            return container.querySelector(".f-page-note")?.textContent?.trim();
+        }
+
+        it("says on a citation's later page where its shared sections are changed", async () => {
+            const container = await mountSecondPage(await createLockingForm(), lockingPage);
+
+            expect(note(container)).toBe("Shared sections can only be changed on Charge 1.");
+        });
+
+        it("goes to that page from the note, which says nothing there", async () => {
+            const container = await mountSecondPage(await createLockingForm(), lockingPage);
+
+            act(() => container.querySelector<HTMLElement>(".f-page-note__link")!.click());
+
+            expect(container.querySelector(".nav-link.active")!.textContent).toBe("Charge 1");
+            expect(note(container)).toBeUndefined();
+        });
+
+        it("says nothing once the form can't be edited, as every box is closed then", async () => {
+            expect(note(await mountSecondPage((await createLockingForm()).setMode("viewable"), lockingPage))).toBeUndefined();
+        });
+
+        it("says nothing where the host keeps a citation's later pages open", async () => {
+            expect(note(await mountSecondPage((await createLockingForm()).applySettings({ lockAdditionalPages: false }).form, lockingPage))).toBeUndefined();
+        });
+
+        it("says nothing on a locked page that shares no section, as nothing is closed there", async () => {
+            expect(note(await mountSecondPage(await new UnsharedCitationForm().initialize(), unsharedPage))).toBeUndefined();
         });
     });
 

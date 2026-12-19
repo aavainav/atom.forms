@@ -45,6 +45,8 @@ $texts: (
     --f-watermark: #{v.$watermark-color};
     // a wash over something on the page that can be clicked, as the pointer reaches it
     --f-page-hover: rgba(0, 0, 0, 0.03);
+    // the section being typed in: a faint wash of the focus colour, so the officer keeps their place
+    --f-section-focus-bg: #{color.change(v.$primary, $alpha: 0.04)};
     // a comment marker once every comment on its field is resolved
     --f-comment-resolved: #{v.$secondary};
     // the ring around a field: where the officer is, and what is wrong with it
@@ -75,6 +77,8 @@ $texts: (
     --f-border-color: #dee2e6;
     --f-watermark: rgba(255, 255, 255, 0.12);
     --f-page-hover: rgba(255, 255, 255, 0.05);
+    // the night focus teal, as faint
+    --f-section-focus-bg: rgba(95, 211, 196, 0.06);
     // navy barely shows on the dark page
     --f-comment-resolved: #{color.mix(#fff, v.$secondary, 40%)};
     // a soft teal, easy on the eyes and unlike the warning's amber; the issues a little stronger, as a faint tint barely

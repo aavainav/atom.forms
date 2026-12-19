@@ -1,0 +1,15 @@
+// the section being typed in takes a faint wash. only while the report is edited, and not in the wizard, which shows
+// one section at a time
+.f-form--editable .f-section:not(.f-wizard *) {
+    transition: background-color .12s;
+
+    // an open select's search sits at the end of the document, outside the section, so its open toggle keeps the wash
+    &:focus-within,
+    &:has(.f-field-select__toggle[aria-expanded="true"]) {
+        background-color: var(--f-section-focus-bg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}

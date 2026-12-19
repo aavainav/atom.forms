@@ -14,6 +14,8 @@ import { PageModel } from "../../models/page";
 import { PageCollection } from "../../models/page-collection";
 import { PageDefinition } from "../../models/page-definition";
 import { IPageLink } from "../../models/page-link";
+import { SectionCollectionDefinition } from "../../models/section-collection-definition";
+import { SectionDefinition } from "../../models/section-definition";
 import { buildClasses } from "../../utils/class-names";
 import { formatMilitaryTime, formatUsDate } from "../../utils/date-time-format";
 
@@ -58,6 +60,8 @@ interface IPageView {
     readonly addBlocker?: PageChangeBlocker;
     /** Which of the groups it belongs to, by position. */
     readonly groupIndex: number;
+    /** Whether its shared sections are closed, changed only on the first page of its kind; false for a page sharing none. */
+    readonly isLocked: boolean;
     /** The page instance's id, which its tab and pane are keyed by and its binding addresses it with. */
     readonly pageId: string;
     /** Where it sits among its definition's pages, counting from zero. */
@@ -112,6 +116,7 @@ function selectView(form: FormModel<any>, groups: ReadonlyArray<IPageCollectionG
             return {
                 addBlocker: form.getAddPageBlocker(pageDefinition),
                 groupIndex,
+                isLocked: page.isLocked && hasSharedSection(pageDefinition),
                 pageId,
                 pageOrdinal,
                 removeBlocker: form.getRemovePageBlocker(pageDefinition, pageId),
@@ -136,10 +141,16 @@ function sameView(previous: IPageCollectionView, next: IPageCollectionView): boo
 function samePage(previous: IPageView, next: IPageView): boolean {
     return previous.pageId === next.pageId
         && previous.groupIndex === next.groupIndex
+        && previous.isLocked === next.isLocked
         && previous.pageOrdinal === next.pageOrdinal
         && previous.addBlocker === next.addBlocker
         && previous.removeBlocker === next.removeBlocker
         && previous.title === next.title;
+}
+
+/** Whether a kind of page holds a section every page of it shares, which locking its later pages closes there. */
+function hasSharedSection(pageDefinition: PageDefinition): boolean {
+    return pageDefinition.children.some(child => (child instanceof SectionDefinition || child instanceof SectionCollectionDefinition) && child.isShared);
 }
 
 /** Lays the groups' pages out in order, except that the two groups of a paired link are woven into pairs, led by whichever comes first. */
@@ -272,6 +283,11 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
     };
 
     const reason = (blocker?: PageChangeBlocker) => blocker && pageChangeReasons[blocker];
+
+    /** The first page of a locked page's kind, where its shared sections are changed; none for an unlocked page, or while the form can't be edited. */
+    const sharedPageOf = (entry: IPageEntry): IPageEntry | undefined => isEditable && entry.view.isLocked
+        ? entries.find(other => other.view.groupIndex === entry.view.groupIndex && other.view.pageOrdinal === 0)
+        : undefined;
 
     const [activeId, setActiveId] = useState<string | undefined>(entries[0]?.view.pageId);
     // the page shown in place of one being deleted, held while its deletion is confirmed
@@ -486,6 +502,8 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
                             deletePageText={`Remove ${entry.view.title}`}
                             // where it falls, for once the strip has scrolled out of sight; a lone page needs no saying
                             positionText={entries.length > 1 ? `${entry.view.title} · Page ${index + 1} of ${entries.length}` : undefined}
+                            // a locked page's shared sections are changed on the first of its kind, which its note names and goes to
+                            sharedPageTitle={sharedPageOf(entry)?.view.title}
                             // a page that couldn't be added or removed says why, to whoever shows the user
                             onAddPage={isEditable && entry.group.pageDefinition.isRepeating && !followers.has(entry.group.pageDefinition)
                                 ? () => addPage(entry.group.pageDefinition)
@@ -494,6 +512,7 @@ export default function FPageCollection({ groups, watermark }: IFPageCollectionP
                             onDeletePage={isEditable && entry.group.pageDefinition.isRepeating
                                 ? () => removePage(entry.group.pageDefinition, entry.view.pageId)
                                 : undefined}
+                            onShowSharedPage={() => setActiveId(sharedPageOf(entry)?.view.pageId)}
                         >
                             {entry.group.children(entry.binding)}
                         </FPage>

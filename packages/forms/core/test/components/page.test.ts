@@ -127,6 +127,35 @@ describe("FPage", () => {
         });
     });
 
+    describe("a locked page's note", () => {
+        it("says above the paper where its shared sections are changed", () => {
+            const container = mount({ formType: "citation", sharedPageTitle: "Citation 1", onShowSharedPage: () => undefined });
+
+            expect(container.querySelector(".f-page-note + .f-page")).not.toBeNull();
+            expect(container.querySelector(".f-page-note")!.textContent!.trim()).toBe("Shared sections can only be changed on Citation 1.");
+        });
+
+        it("shows that page when its name is clicked", () => {
+            const onShowSharedPage = vi.fn();
+            const container = mount({ formType: "citation", sharedPageTitle: "Citation 1", onShowSharedPage });
+
+            act(() => container.querySelector<HTMLElement>(".f-page-note__link")!.click());
+
+            expect(onShowSharedPage).toHaveBeenCalledTimes(1);
+        });
+
+        it("names the page without a link when it can't show it", () => {
+            const markup = render({ formType: "citation", sharedPageTitle: "Citation 1" });
+
+            expect(markup).toContain("Citation 1");
+            expect(markup).not.toContain("f-page-note__link");
+        });
+
+        it("carries no note when told of no page", () => {
+            expect(render({ formType: "citation" })).not.toContain("f-page-note");
+        });
+    });
+
     describe("where the page falls", () => {
         it("says so at the start of the bar, before its buttons", () => {
             const container = mount({ formType: "crash", positionText: "Unit 2 · Page 4 of 7", onDeletePage: () => undefined });

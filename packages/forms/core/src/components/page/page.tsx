@@ -6,6 +6,7 @@ import { FormType, PageChangeBlocker } from "../../models/form";
 import { buildClasses } from "../../utils/class-names";
 
 import { FButton } from "../button";
+import { FIcon } from "../icon";
 import { FTooltip } from "../tooltip";
 import { FWatermark } from "../watermark";
 
@@ -22,6 +23,8 @@ interface IFPageProps {
     readonly formType: FormType;
     /** Where the page falls among the tabs ("Unit 2 · Page 4 of 7"), at the start of the bar beneath it; nothing when left out. */
     readonly positionText?: string;
+    /** The page its shared sections are changed on ("Citation 1"), named in a note above it; no note when left out. */
+    readonly sharedPageTitle?: string;
     /** The content stamped diagonally across the page, from its top left corner to its bottom right; when omitted the page carries no watermark. */
     readonly watermark?: React.ReactNode;
     
@@ -29,6 +32,8 @@ interface IFPageProps {
     onAddPage?: () => void;
     /** Invoked when deleting a page from the form. */
     onDeletePage?: () => void;
+    /** Invoked to show the page its shared sections are changed on, from the note naming it. */
+    onShowSharedPage?: () => void;
 }
 
 function getPageClassNames(formType: FormType): Array<string> {
@@ -63,13 +68,22 @@ export function withReason(button: React.JSX.Element, reason?: string): React.JS
     return reason ? <FTooltip title={reason} placement="top"><span className="d-inline-block">{button}</span></FTooltip> : button;
 }
 
-/** A page of the form, on paper; beneath it, off the paper, a bar saying where it falls and holding the buttons that add and remove pages, when given them. */
-export const FPage = ({ addPageDisabledReason, addPageText = "Add Page", deletePageDisabledReason, deletePageText = "Remove Page", formType, positionText, watermark, children, onAddPage, onDeletePage }: React.PropsWithChildren<IFPageProps>): React.JSX.Element => {
+/** A page of the form, on paper, with what isn't part of the form off it: a locked page's note above, and a bar beneath saying where it falls and holding the buttons that add and remove pages. */
+export const FPage = ({ addPageDisabledReason, addPageText = "Add Page", deletePageDisabledReason, deletePageText = "Remove Page", formType, positionText, sharedPageTitle, watermark, children, onAddPage, onDeletePage, onShowSharedPage }: React.PropsWithChildren<IFPageProps>): React.JSX.Element => {
     const pageRef = useRef<HTMLDivElement>(null);
     const scale = usePageScale(pageRef);
 
     return (
         <>
+            {/* a locked page's shared sections are closed, so it says where they are changed */}
+            {sharedPageTitle && (
+                <p className="f-page-note">
+                    <FIcon icon="lock" size="inherit" variant="none" />
+                    {" Shared sections can only be changed on "}
+                    {onShowSharedPage ? <FButton className="f-page-note__link" text={sharedPageTitle} variant="link" onClick={onShowSharedPage} /> : sharedPageTitle}
+                    .
+                </p>
+            )}
             {/* follows the report editor's theme, so a page at night is not a block of white; a print is pinned light where it is laid out */}
             <div
                 ref={pageRef}
