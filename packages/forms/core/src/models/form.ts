@@ -17,9 +17,9 @@ import { PageDefinition } from "./page-definition";
 import { IPageLink } from "./page-link";
 import { IPrintCopy } from "./print-copy";
 import { SectionCollection } from "./section-collection";
-import { SectionCollectionDefinition } from "./section-collection-definition";
+import { ISectionCollectionDefinition, SectionCollectionDefinition } from "./section-collection-definition";
 import { SectionModel } from "./section";
-import { AnySectionDefinition, SectionDefinition } from "./section-definition";
+import { ISectionDefinition, AnySectionDefinition, SectionDefinition } from "./section-definition";
 import { ISchema } from "./schema";
 import { BehaviorCollection } from "../behaviors/behavior-collection";
 import { FieldBehavior } from "../behaviors/field-behavior";
@@ -196,6 +196,8 @@ export interface IFormModel<TData extends object> extends IEntity<PageDefinition
     copyAssignedNumbers(from: FormModel<any>): this;
     /** Returns the page given holding the first page of its set's shared sections, field by field, so it keeps its own field ids; the page as it was when it is the first or the set shares none. */
     copySharedSections<TPage extends PageModel>(pageDefinition: PageDefinition<TPage>, page: TPage): TPage;
+    /** Words where a section sits on the form: "Unit 2 · Vehicle", "Person 1 · Passengers, Row 2"; a page is numbered only when it repeats and the section isn't shared. */
+    describePlace(section: ISectionDefinition | ISectionCollectionDefinition, pageOrdinal?: number, sectionOrdinal?: number): string;
     /** Returns a form carrying at least `count` pages of the definition, creating and initializing any that are missing, as a mapper adding pages from a record does. */
     ensurePageCount(pageDefinition: PageDefinition, count: number): Promise<this>;
     /** Extracts this form's data through its own mapper, stamped with the identity it carries. A form without a mapper returns just the identity. */
@@ -509,6 +511,14 @@ export class FormModel<TData extends object> extends Entity<PageDefinition> impl
 
             return result.set(sectionDefinition, section);
         }, page);
+    }
+
+    public describePlace(section: ISectionDefinition | ISectionCollectionDefinition, pageOrdinal?: number, sectionOrdinal?: number): string {
+        const page = section.getPageDefinition();
+        const pageTitle = pageOrdinal !== undefined && this.getPagesFor(page).length > 1 && !section.isShared ? `${page.title} ${pageOrdinal + 1}` : page.title;
+        const sectionTitle = sectionOrdinal === undefined ? section.title : `${section.title}, Row ${sectionOrdinal + 1}`;
+
+        return `${pageTitle} · ${sectionTitle}`;
     }
 
     public async ensurePageCount(pageDefinition: PageDefinition, count: number): Promise<this> {

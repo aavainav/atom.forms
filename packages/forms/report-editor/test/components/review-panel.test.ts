@@ -7,7 +7,6 @@ import { ControllerManager, ControllerManagerContext } from "@forms/core";
 import { ReviewPanel } from "../../src/components/review/review-panel";
 import { IAssistantController } from "../../src/controllers/assistant-controller";
 import { AssistantService, IAssistantService } from "../../src/services/assistant";
-import { ValidationService } from "../../src/services/validation";
 import { fakeForm } from "../fixtures/fake-form";
 
 /** Mounts the panel over a report in review, with a user to comment as. */
@@ -16,7 +15,7 @@ function mount() {
     controllers.setUser({ id: "osei", name: "Lt. Osei" });
     controllers.loadForm(fakeForm({ mode: "reviewable", status: "inReview" }));
 
-    const services = createServices(registration => registration.registerInstance(IAssistantService, new AssistantService(new ValidationService())));
+    const services = createServices(registration => registration.registerInstance(IAssistantService, new AssistantService()));
     const onClose = vi.fn();
     const showModal = vi.fn();
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReviewPanel, { onClose, showModal }))));

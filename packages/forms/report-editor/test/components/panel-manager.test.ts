@@ -87,7 +87,7 @@ function mount({ comments = [comment], dataManager = host, features = [], option
     const readPresets = vi.fn(async () => []);
     const reportEditorService = new ReportEditorService(new FormCatalogService(), new ValueListService(), violationService, new WorkflowService());
     const services = createServices(registration => {
-        registration.registerInstance(IAssistantService, new AssistantService(validationService));
+        registration.registerInstance(IAssistantService, new AssistantService());
         registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
         registration.registerInstance(IFeatureService, featureService);
         registration.registerInstance(IModalService, new ModalService());

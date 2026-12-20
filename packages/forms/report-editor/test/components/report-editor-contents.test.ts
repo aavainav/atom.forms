@@ -97,7 +97,7 @@ function mount(options: IMountOptions = {}) {
 
     const validationService = new ValidationService();
     const services = createServices(registration => {
-        registration.registerInstance(IAssistantService, new AssistantService(validationService));
+        registration.registerInstance(IAssistantService, new AssistantService());
         registration.registerInstance(IAuditDescriptionService, new AuditDescriptionService());
         registration.registerInstance(IAuditService, new AuditService());
         registration.registerInstance(IDictationService, dictationService);

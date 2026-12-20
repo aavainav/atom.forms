@@ -548,7 +548,7 @@ export class S438FormSchema extends Schema implements IS438FormSchema {
     });
 
     // declared after the front and trial pages, so whichever of them the citation is on comes before it
-    readonly noticePage: PageDefinition<NoticePageModel> = DefinitionFactory.page<NoticePageModel>("notice-page", this.formDefinition, NoticePageModel);
+    readonly noticePage: PageDefinition<NoticePageModel> = DefinitionFactory.page<NoticePageModel>("notice-page", this.formDefinition, NoticePageModel, { title: "Notice" });
 
     readonly ruleCollection: RuleCollection = createRuleCollection(this);
 }

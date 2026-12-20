@@ -5,16 +5,15 @@ import { IReviewController } from "@forms/feature-review";
 
 import { IAssistantController } from "../../src/controllers/assistant-controller";
 import { assistantActor, AssistantService, ICrossCheckFinding } from "../../src/services/assistant";
-import { ValidationService } from "../../src/services/validation";
 import { fakeAssistant } from "../fixtures/fake-assistant";
 import { crashFields, crashSection, passengerFields, passengersSection, reviewingControllers, transcriptControllers, unitPage, unitPageId, vehicleFields, vehicleSection } from "../fixtures/transcript-form";
 
-const service = new AssistantService(new ValidationService());
+const service = new AssistantService();
 
 /** A service holding a fake assistant that answers the findings given. */
 function withAssistant(findings: ReadonlyArray<ICrossCheckFinding> = []) {
     const fake = fakeAssistant(findings);
-    const assisted = new AssistantService(new ValidationService());
+    const assisted = new AssistantService();
     assisted.registerAssistant(fake.assistant);
 
     return { ...fake, service: assisted };

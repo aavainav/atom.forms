@@ -7,7 +7,6 @@ import { ControllerManager, ControllerManagerContext } from "@forms/core";
 import { AssistantNotice } from "../../src/components/review/assistant-notice";
 import { IAssistantController } from "../../src/controllers/assistant-controller";
 import { AssistantService, IAssistantService } from "../../src/services/assistant";
-import { ValidationService } from "../../src/services/validation";
 import { fakeForm } from "../fixtures/fake-form";
 
 /** Mounts the notice over a report whose assistant controller the test moves along. */
@@ -15,7 +14,7 @@ function mount() {
     const controllers = new ControllerManager();
     controllers.loadForm(fakeForm({ mode: "reviewable", status: "inReview" }));
 
-    const assistantService = new AssistantService(new ValidationService());
+    const assistantService = new AssistantService();
     const crossCheck = vi.spyOn(assistantService, "crossCheck").mockResolvedValue(undefined);
     const services = createServices(registration => registration.registerInstance(IAssistantService, assistantService));
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(AssistantNotice))));

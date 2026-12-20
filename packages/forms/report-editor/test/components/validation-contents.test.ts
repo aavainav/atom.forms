@@ -1,11 +1,9 @@
 import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { createServices, mount as mountElement } from "@common/testing";
-import { ServicesContext } from "@common/react";
+import { mount as mountElement } from "@common/testing";
 import { IRuleIssue, ControllerManager, ControllerManagerContext, RuleIssueSeverity } from "@forms/core";
 
 import { ValidationContents } from "../../src/components/validation/validation-contents";
-import { IValidationService, ValidationService } from "../../src/services/validation";
 import { controllersFor, issue, rulesFinding, IFakePage } from "../fixtures/validation-issues";
 
 const record: IFakePage = { ids: ["record-1"], title: "Record Page" };
@@ -18,8 +16,7 @@ const unusual = issue({ field: { id: "f4", label: "RT. # / Name", name: "route-n
 
 /** Draws the contents over the report the controllers hold. */
 function draw(controllers: ControllerManager, onClose = vi.fn()) {
-    const services = createServices(registration => registration.registerInstance(IValidationService, new ValidationService()));
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ValidationContents, { onClose }))));
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ValidationContents, { onClose })));
 
     return container;
 }

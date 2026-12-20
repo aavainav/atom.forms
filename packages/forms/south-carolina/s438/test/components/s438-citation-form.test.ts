@@ -72,7 +72,7 @@ describe("S438Form", () => {
         const form = await createForm();
         const { tabs } = mount(form);
 
-        expect(tabs()).toEqual(["Violation", "Notice Page"]);
+        expect(tabs()).toEqual(["Violation", "Notice"]);
         expect(isDrawn(form.getFrontPageCollection())).toBe(true);
     });
 
@@ -80,7 +80,7 @@ describe("S438Form", () => {
         const form = await createTrialForm();
         const { tabs } = mount(form);
 
-        expect(tabs()).toEqual(["Violation", "Notice Page"]);
+        expect(tabs()).toEqual(["Violation", "Notice"]);
         expect(isDrawn(form.getTrialPageCollection())).toBe(true);
     });
 
@@ -110,7 +110,7 @@ describe("S438Form", () => {
 
         expect(container.textContent).not.toContain("NOTICE");
 
-        act(() => tab("Notice Page").click());
+        act(() => tab("Notice").click());
 
         expect(container.querySelector("h6")?.textContent).toBe("NOTICE");
         expect(isDrawn(form.getFrontPageCollection())).toBe(false);

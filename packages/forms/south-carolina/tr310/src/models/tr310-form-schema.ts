@@ -508,7 +508,7 @@ export interface ITR310FormSchema extends ISchema {
 export class TR310FormSchema extends Schema implements ITR310FormSchema {
     readonly formDefinition: FormDefinition<TR310FormModel> = DefinitionFactory.form<TR310FormModel>("tr310-form", TR310FormModel, this);
 
-    readonly collisionPage: PageDefinition<CollisionPageModel> = DefinitionFactory.page<CollisionPageModel>("collision-page", this.formDefinition, CollisionPageModel);
+    readonly collisionPage: PageDefinition<CollisionPageModel> = DefinitionFactory.page<CollisionPageModel>("collision-page", this.formDefinition, CollisionPageModel, { title: "Collision" });
 
     readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.collisionPage, HeaderSectionModel);
     readonly headerFields = defineFields(this.headerSection, {
@@ -647,7 +647,7 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
         collisionOfficerInternalAgency: { label: "Internal Agency", ctor: StringFieldModel }
     });
 
-    readonly personPage: PageDefinition<PersonPageModel> = DefinitionFactory.page<PersonPageModel>("person-page", this.formDefinition, PersonPageModel, { isRepeating: true });
+    readonly personPage: PageDefinition<PersonPageModel> = DefinitionFactory.page<PersonPageModel>("person-page", this.formDefinition, PersonPageModel, { isRepeating: true, title: "Person" });
 
     readonly personHeaderSection: SectionDefinition<PersonHeaderSectionModel> = DefinitionFactory.section<PersonHeaderSectionModel>("person-header-section", this.personPage, PersonHeaderSectionModel);
     readonly personHeaderFields = defineFields(this.personHeaderSection, {
@@ -773,7 +773,7 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
         personOfficerInternalAgency: { label: "Internal Agency", ctor: StringFieldModel }
     });
 
-    readonly unitPage: PageDefinition<UnitPageModel> = DefinitionFactory.page<UnitPageModel>("unit-page", this.formDefinition, UnitPageModel, { isRepeating: true });
+    readonly unitPage: PageDefinition<UnitPageModel> = DefinitionFactory.page<UnitPageModel>("unit-page", this.formDefinition, UnitPageModel, { isRepeating: true, title: "Unit" });
 
     readonly unitHeaderSection: SectionDefinition<UnitHeaderSectionModel> = DefinitionFactory.section<UnitHeaderSectionModel>("unit-header-section", this.unitPage, UnitHeaderSectionModel);
     readonly unitHeaderFields = defineFields(this.unitHeaderSection, {
@@ -894,7 +894,7 @@ export class TR310FormSchema extends Schema implements ITR310FormSchema {
         unitOfficerInternalAgency: { label: "Internal Agency", ctor: StringFieldModel }
     });
 
-    readonly narrativePage: PageDefinition<NarrativePageModel> = DefinitionFactory.page<NarrativePageModel>("narrative-page", this.formDefinition, NarrativePageModel);
+    readonly narrativePage: PageDefinition<NarrativePageModel> = DefinitionFactory.page<NarrativePageModel>("narrative-page", this.formDefinition, NarrativePageModel, { title: "Narrative" });
 
     readonly narrativeHeaderSection: SectionDefinition<NarrativeHeaderSectionModel> = DefinitionFactory.section<NarrativeHeaderSectionModel>("narrative-header-section", this.narrativePage, NarrativeHeaderSectionModel);
     readonly narrativeHeaderFields = defineFields(this.narrativeHeaderSection, {

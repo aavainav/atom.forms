@@ -150,7 +150,7 @@ export interface IPublicContactOrWarningFormSchema extends ISchema {
 export class PublicContactOrWarningFormSchema extends Schema implements IPublicContactOrWarningFormSchema {
     readonly formDefinition: FormDefinition<PublicContactOrWarningFormModel> = DefinitionFactory.form<PublicContactOrWarningFormModel>("public-contact-or-warning-form", PublicContactOrWarningFormModel, this);
 
-    readonly recordPage: PageDefinition<RecordPageModel> = DefinitionFactory.page<RecordPageModel>("record-page", this.formDefinition, RecordPageModel);
+    readonly recordPage: PageDefinition<RecordPageModel> = DefinitionFactory.page<RecordPageModel>("record-page", this.formDefinition, RecordPageModel, { title: "Record" });
 
     readonly agencySection: SectionDefinition<AgencySectionModel> = DefinitionFactory.section<AgencySectionModel>("agency-section", this.recordPage, AgencySectionModel, { title: "Agency" });
     readonly agencyFields = defineFields(this.agencySection, {

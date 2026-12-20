@@ -4,7 +4,6 @@ import { IAuditController } from "@forms/feature-audit";
 import { IReviewController, ISuggestion } from "@forms/feature-review";
 
 import { IAssistantController } from "../controllers/assistant-controller";
-import { IValidationService } from "./validation";
 
 export const IAssistantService = createService<IAssistantService>("report-editor-assistant-service");
 
@@ -72,9 +71,6 @@ export interface IAssistantService {
 export class AssistantService implements IAssistantService {
     private _assistant?: IReportAssistant;
 
-    constructor(@IValidationService private readonly validationService: IValidationService) {
-    }
-
     get assistant(): IReportAssistant | undefined {
         return this._assistant;
     }
@@ -135,7 +131,7 @@ export class AssistantService implements IAssistantService {
             }
 
             const key = `f${fields.length + 1}`;
-            const location = this.validationService.describePlace(form, section, placement.pageOrdinal, section instanceof SectionCollectionDefinition ? placement.sectionOrdinal : undefined);
+            const location = form.describePlace(section, placement.pageOrdinal, section instanceof SectionCollectionDefinition ? placement.sectionOrdinal : undefined);
 
             fields.push({ key, label: placement.definition.label, location, value: this.getField(page, placement).describeValue() ?? "" });
             fieldIds.set(key, fieldId);

@@ -9,7 +9,6 @@ import { IModalService, ModalService } from "@forms/workbench";
 import ReviewManager from "../../src/components/review/manager";
 import { AssistantService, IAssistantService, IReportAssistant } from "../../src/services/assistant";
 import { IReportEditorDataManager } from "../../src/services/report-editor";
-import { ValidationService } from "../../src/services/validation";
 import { dataManagerWith } from "../fixtures/data-manager";
 import { fakeAssistant } from "../fixtures/fake-assistant";
 import { fakeForm } from "../fixtures/fake-form";
@@ -38,7 +37,7 @@ function mount(options: IMountOptions = {}) {
     const review = controllers.getController<IReviewController>(IReviewController);
     review.load(options.comments ?? []);
 
-    const assistantService = new AssistantService(new ValidationService());
+    const assistantService = new AssistantService();
     const onError = vi.fn();
 
     if (options.assistant) {

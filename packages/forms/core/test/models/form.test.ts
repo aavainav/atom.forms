@@ -34,7 +34,7 @@ import { pageDefinition as foreignPageDefinition, foreignField } from "../fixtur
 import { savedOn, TestEditionForm } from "../fixtures/edition-form";
 import { createLinkedForm, personPage, unitFields, unitPage, LinkedTestForm } from "../fixtures/linked-form";
 import { chargePage, createDealer, createNumberedForm, getTicketNumbers } from "../fixtures/numbered-form";
-import { rowsPage } from "../fixtures/rows-form";
+import { createRowsForm, rowsDefinition, rowsPage } from "../fixtures/rows-form";
 
 /** A page that repeats up to two pages, for the limit. */
 class CappedTestForm extends FormModel<any> { }
@@ -269,6 +269,29 @@ describe("FormModel", () => {
 
         it("answers the pages of a definition the form does own", () => {
             expect(form.getPagesFor(citationPage)).toHaveLength(1);
+        });
+    });
+
+    describe("describePlace", () => {
+        it("names the page and the section", () => {
+            expect(form.describePlace(chargeSection, 0)).toBe("Citation · Charge");
+        });
+
+        it("numbers a page the form holds more than one of", async () => {
+            expect((await addCitationPage(form)).describePlace(chargeSection, 1)).toBe("Citation 2 · Charge");
+        });
+
+        /** A shared section reads the same on every page, so it is the one place. */
+        it("leaves a shared section's page unnumbered", async () => {
+            expect((await addCitationPage(form)).describePlace(violatorSection, 1)).toBe("Citation · Violator");
+        });
+
+        it("leaves the page unnumbered without an ordinal", async () => {
+            expect((await addCitationPage(form)).describePlace(chargeSection)).toBe("Citation · Charge");
+        });
+
+        it("names a row of a section collection by its number", async () => {
+            expect((await createRowsForm()).describePlace(rowsDefinition, 0, 1)).toBe("Rows Page · Rows, Row 2");
         });
     });
 
