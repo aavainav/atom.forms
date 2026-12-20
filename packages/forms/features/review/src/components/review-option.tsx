@@ -1,11 +1,19 @@
 import React from "react";
-import { useControllerManager, IPanelController, FBadge, FButton, FIcon, FTooltip } from "@forms/core";
-import { useReviewComments, IReviewController } from "@forms/feature-review";
+import { useControllerManager, IPanelController, FBadge, FButton, FIcon, FTooltip, TooltipPlacement } from "@forms/core";
 
-import { IReportEditorOptionProps } from "../../services";
+import { IReviewController } from "../controllers";
+import { useReviewComments } from "../hooks";
+
+/** The option's props, declared here so this package doesn't depend on whoever renders it. */
+export interface IReviewOptionProps {
+    /** The name the option is offered under, shown as its tooltip. */
+    readonly title: string;
+    /** Where its tooltip opens, as whoever renders it lays it out. */
+    readonly tooltipPlacement: TooltipPlacement;
+}
 
 /** Defines the option for opening the review panel, which lists the comments made on the current report. */
-export const ReviewOption = ({ title, tooltipPlacement }: IReportEditorOptionProps): React.JSX.Element => {
+export const ReviewOption = ({ title, tooltipPlacement }: IReviewOptionProps): React.JSX.Element => {
     const controllers = useControllerManager();
 
     const panel = controllers.getController<IPanelController>(IPanelController);

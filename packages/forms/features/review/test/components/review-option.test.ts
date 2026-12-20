@@ -1,24 +1,21 @@
 import { act, createElement } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mount as mountElement } from "@common/testing";
-import { IPanelController, ControllerManager, ControllerManagerContext, ReportRole } from "@forms/core";
-import { IReviewComment, IReviewController } from "@forms/feature-review";
+import { IPanelController, ControllerManagerContext, ReportRole } from "@forms/core";
 
-import { ReviewOption } from "../../src/components/options/review-option";
-import { fakeCatalogItem } from "../fixtures/catalog-item";
-import { fakeForm } from "../fixtures/fake-form";
+import { ReviewOption } from "../../src/components/review-option";
+import { IReviewComment } from "../../src/models/review-comment";
+import { assistant, osei, report, review } from "../fixtures/review-form";
 
-const held: IReviewComment = { at: 1, author: { id: "9", name: "Lt. Osei" }, id: "held-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
-const suggested: IReviewComment = { ...held, author: { id: "assistant", name: "Report assistant" }, id: "suggested-1", source: "assistant", text: "No narrative." };
+const held: IReviewComment = { at: 1, author: osei, id: "held-1", isResolved: false, source: "reviewer", target: report, text: "Needs a narrative." };
+const suggested: IReviewComment = { ...held, author: assistant, id: "suggested-1", source: "assistant", text: "No narrative." };
 
+/** Mounts the option over the package's review fixture: a reviewable form in review, with Sgt. Rivera as the user. */
 function mount(role: ReportRole = "author") {
-    const controllers = new ControllerManager();
-    controllers.setRole(role);
-    controllers.loadForm(fakeForm({ mode: "reviewable" }));
+    const reviewed = review({ role });
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: reviewed.controllers }, createElement(ReviewOption, { title: "Review comments", tooltipPlacement: "bottom" })));
 
-    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReviewOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "Review comments" })));
-
-    return { container, controllers, review: controllers.getController<IReviewController>(IReviewController) };
+    return { ...reviewed, container };
 }
 
 /** What the tooltip will say: bootstrap moves a title into this attribute when it builds the tooltip. */
@@ -45,10 +42,10 @@ describe("ReviewOption", () => {
     });
 
     it("is named for what it opens, however many comments are open", () => {
-        const { container, review } = mount();
+        const { container, controller } = mount();
         expect(tooltipTitle(container)).toBe("Review comments");
 
-        act(() => review.load([held]));
+        act(() => controller.load([held]));
         expect(tooltipTitle(container)).toBe("Review comments");
     });
 
@@ -57,32 +54,32 @@ describe("ReviewOption", () => {
     });
 
     it("badges the button with how many comments are open, following them as they are added and resolved", () => {
-        const { container, review } = mount();
+        const { container, controller } = mount();
 
-        act(() => review.load([held, { ...held, id: "held-2" }]));
+        act(() => controller.load([held, { ...held, id: "held-2" }]));
         expect(badge(container)!.textContent).toBe("2 open");
 
-        act(() => review.setResolved("held-1", true));
+        act(() => controller.setResolved("held-1", true));
         expect(badge(container)!.textContent).toBe("1 open");
 
-        act(() => review.setResolved("held-2", true));
+        act(() => controller.setResolved("held-2", true));
         expect(badge(container)).toBeNull();
     });
 
     it("counts the assistant's open suggestions for a reviewer", () => {
-        const { container, review } = mount("reviewer");
+        const { container, controller } = mount("reviewer");
 
-        act(() => review.load([held, suggested]));
+        act(() => controller.load([held, suggested]));
         expect(badge(container)!.textContent).toBe("2 open");
 
-        act(() => review.setResolved("suggested-1", true));
+        act(() => controller.setResolved("suggested-1", true));
         expect(badge(container)!.textContent).toBe("1 open");
     });
 
     it("leaves the assistant's suggestions out of the count for the author", () => {
-        const { container, review } = mount("author");
+        const { container, controller } = mount("author");
 
-        act(() => review.load([held, suggested]));
+        act(() => controller.load([held, suggested]));
 
         expect(badge(container)!.textContent).toBe("1 open");
     });

@@ -73,7 +73,7 @@ export class ReportEditorModule implements IModule {
                 id: "review",
                 title: "Review comments",
                 group: "checks",
-                Component: lazy(() => import("./components/options").then(module => ({ default: module.ReviewOption }))),
+                Component: lazy(() => import("@forms/feature-review").then(module => ({ default: module.ReviewOption }))),
                 rules: { formTypes: ["crash"], roles: ["author", "reviewer"] },
                 dependencies: [IReviewController],
                 // a reviewer is offered it wherever review can be done, to make the first comment; an author only once there is one to read
@@ -178,7 +178,7 @@ export class ReportEditorModule implements IModule {
         });
         features.registerFeature({
             id: "audit",
-            options: [{ id: "audit", title: "History", group: "report", Component: lazy(() => import("./components/options").then(module => ({ default: module.AuditOption }))) }],
+            options: [{ id: "audit", title: "History", group: "report", Component: lazy(() => import("@forms/feature-audit").then(module => ({ default: module.AuditOption }))) }],
             panels: [{ id: "audit", Component: AuditContents }]
         });
         features.registerFeature({ id: "printing", options: [{ id: "print", title: "Print", group: "report", Component: lazy(() => import("@forms/feature-printing").then(module => ({ default: module.PrintOption }))) }] });

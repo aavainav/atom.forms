@@ -55,7 +55,7 @@ export interface IDemoCrashFormSchema extends Omit<IBaseFormSchema, "vehicleFiel
 export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema {
     readonly formDefinition: FormDefinition<DemoCrashFormModel> = DefinitionFactory.form<DemoCrashFormModel>("demo-crash-form", DemoCrashFormModel, this);
 
-    readonly collisionPage: PageDefinition<CollisionPageModel> = DefinitionFactory.page<CollisionPageModel>("collision-page", this.formDefinition, CollisionPageModel);
+    readonly collisionPage: PageDefinition<CollisionPageModel> = DefinitionFactory.page<CollisionPageModel>("collision-page", this.formDefinition, CollisionPageModel, { title: "Collision" });
 
     readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.collisionPage, HeaderSectionModel, { title: "Report" });
     readonly headerFields = defineFields(this.headerSection, {
@@ -143,7 +143,7 @@ export class DemoCrashFormSchema extends Schema implements IDemoCrashFormSchema 
         charge: { label: "Charge", ctor: StringFieldModel }
     });
 
-    readonly narrativePage: PageDefinition<NarrativePageModel> = DefinitionFactory.page<NarrativePageModel>("narrative-page", this.formDefinition, NarrativePageModel);
+    readonly narrativePage: PageDefinition<NarrativePageModel> = DefinitionFactory.page<NarrativePageModel>("narrative-page", this.formDefinition, NarrativePageModel, { title: "Narrative" });
 
     readonly narrativeSection: SectionDefinition<NarrativeSectionModel> = DefinitionFactory.section<NarrativeSectionModel>("narrative-section", this.narrativePage, NarrativeSectionModel, { title: "Narrative" });
     readonly narrativeFields = defineFields(this.narrativeSection, {

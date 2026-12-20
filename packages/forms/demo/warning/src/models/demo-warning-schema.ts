@@ -90,7 +90,7 @@ export interface IDemoWarningFormSchema extends ISchema {
 export class DemoWarningFormSchema extends Schema implements IDemoWarningFormSchema {
     readonly formDefinition: FormDefinition<DemoWarningFormModel> = DefinitionFactory.form<DemoWarningFormModel>("demo-warning-form", DemoWarningFormModel, this);
 
-    readonly warningPage: PageDefinition<WarningPageModel> = DefinitionFactory.page<WarningPageModel>("warning-page", this.formDefinition, WarningPageModel);
+    readonly warningPage: PageDefinition<WarningPageModel> = DefinitionFactory.page<WarningPageModel>("warning-page", this.formDefinition, WarningPageModel, { title: "Warning" });
 
     readonly headerSection: SectionDefinition<HeaderSectionModel> = DefinitionFactory.section<HeaderSectionModel>("header-section", this.warningPage, HeaderSectionModel, { title: "Warning" });
     readonly headerFields = defineFields(this.headerSection, {

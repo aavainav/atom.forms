@@ -82,11 +82,11 @@ describe("DemoCrashForm, Rev. 10/2026", () => {
         const { controller, show, tabs } = await mount();
         const form = controller.form;
 
-        expect(tabs()).toEqual(["Collision Page", "Person", "Unit", "Narrative Page"]);
-        expect(await show("Collision Page", allPages(form))).toBe(form.getCollisionPage());
+        expect(tabs()).toEqual(["Collision", "Person", "Unit", "Narrative"]);
+        expect(await show("Collision", allPages(form))).toBe(form.getCollisionPage());
         expect(await show("Person", allPages(form))).toBe(form.getPersonPages()[0]);
         expect(await show("Unit", allPages(form))).toBe(form.getUnitPages()[0]);
-        expect(await show("Narrative Page", allPages(form))).toBe(form.getNarrativePage());
+        expect(await show("Narrative", allPages(form))).toBe(form.getNarrativePage());
     });
 });
 

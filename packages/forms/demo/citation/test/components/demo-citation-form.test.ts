@@ -111,9 +111,9 @@ describe("DemoCitationForm", () => {
         const { controller, show, tabs } = await mount();
         const form = controller.form;
 
-        expect(tabs()).toEqual(["Citation Page", "Notice Page"]);
-        expect(await show("Citation Page", allPages(form))).toBe(form.getCitationPages()[0]);
-        expect(await show("Notice Page", allPages(form))).toBe(form.getNoticePage());
+        expect(tabs()).toEqual(["Violation", "Notice"]);
+        expect(await show("Violation", allPages(form))).toBe(form.getCitationPages()[0]);
+        expect(await show("Notice", allPages(form))).toBe(form.getNoticePage());
     });
 
     /** Each violation is a citation page of its own, ahead of the notice. */
@@ -123,9 +123,9 @@ describe("DemoCitationForm", () => {
         await act(() => controller.addPage(controller.form.citationPage));
         const form = controller.form;
 
-        expect(tabs()).toEqual(["Citation Page 1", "Citation Page 2", "Notice Page"]);
-        expect(await show("Citation Page 2", allPages(form))).toBe(form.getCitationPages()[1]);
-        expect(await show("Notice Page", allPages(form))).toBe(form.getNoticePage());
+        expect(tabs()).toEqual(["Violation 1", "Violation 2", "Notice"]);
+        expect(await show("Violation 2", allPages(form))).toBe(form.getCitationPages()[1]);
+        expect(await show("Notice", allPages(form))).toBe(form.getNoticePage());
     });
 });
 

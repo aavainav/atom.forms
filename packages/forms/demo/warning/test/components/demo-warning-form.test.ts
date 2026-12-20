@@ -97,7 +97,7 @@ describe("DemoWarningForm", () => {
     it("draws its one page", async () => {
         const { container, controller } = await mount();
 
-        expect(Array.from(container.querySelectorAll(".nav-link")).map(tab => tab.textContent)).toEqual(["Warning Page"]);
+        expect(Array.from(container.querySelectorAll(".nav-link")).map(tab => tab.textContent)).toEqual(["Warning"]);
         expect(getPageFieldIds(controller.form.getWarningPage()).filter(id => !document.getElementById(id))).toEqual([]);
     });
 });

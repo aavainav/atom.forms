@@ -85,7 +85,7 @@ export interface IDemoCitationFormSchema extends ISchema {
 export class DemoCitationFormSchema extends Schema implements IDemoCitationFormSchema {
     readonly formDefinition: FormDefinition<DemoCitationFormModel> = DefinitionFactory.form<DemoCitationFormModel>("demo-citation-form", DemoCitationFormModel, this);
 
-    readonly citationPage: PageDefinition<CitationPageModel> = DefinitionFactory.page<CitationPageModel>("citation-page", this.formDefinition, CitationPageModel, { isRepeating: true });
+    readonly citationPage: PageDefinition<CitationPageModel> = DefinitionFactory.page<CitationPageModel>("citation-page", this.formDefinition, CitationPageModel, { isRepeating: true, title: "Violation" });
 
     readonly violatorSection: SectionDefinition<ViolatorSectionModel> = DefinitionFactory.section<ViolatorSectionModel>("violator-section", this.citationPage, ViolatorSectionModel, { isShared: true, title: "Violator" });
     readonly violatorFields = defineFields(this.violatorSection, {
@@ -126,7 +126,7 @@ export class DemoCitationFormSchema extends Schema implements IDemoCitationFormS
         officerBadgeNumber: { label: "Badge #", ctor: StringFieldModel, dictationNames: ["badge"] }
     });
 
-    readonly noticePage: PageDefinition<NoticePageModel> = DefinitionFactory.page<NoticePageModel>("notice-page", this.formDefinition, NoticePageModel);
+    readonly noticePage: PageDefinition<NoticePageModel> = DefinitionFactory.page<NoticePageModel>("notice-page", this.formDefinition, NoticePageModel, { title: "Notice" });
 
     readonly courtSection: SectionDefinition<CourtSectionModel> = DefinitionFactory.section<CourtSectionModel>("court-section", this.noticePage, CourtSectionModel, { title: "Court" });
     readonly courtFields = defineFields(this.courtSection, {
