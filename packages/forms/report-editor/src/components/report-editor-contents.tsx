@@ -21,10 +21,10 @@ import {
     PageDefinition
 } from "@forms/core";
 import { useAuditRecorder, IAuditController } from "@forms/feature-audit";
+import { ReviewManager } from "@forms/feature-review";
 import { IModalService, INotificationService } from "@forms/workbench";
 
 import { NumbersBanner } from "./numbers-banner";
-import { ReviewManager } from "./review";
 import { useAuditWriter, useSessionSnapshots } from "../hooks";
 import { IDictationService, IExternalEditorService, IInitialForm, IReportBundle, IReportEditorDataManager, IReportEditorService } from "../services";
 
@@ -276,11 +276,18 @@ export function ReportEditorContents({ dataManager, initialForm, layout, mode, r
         };
     }, [dictationService, formControllers]);
 
+    // a method of the host's, so it is called on its data manager
+    const writeComments = dataManager?.writeComments;
+
     return (
         // drawn straight into the workbench's column, so the form takes what the toolbar and the status bar leave
         <>
             {reportEditorService.canReview(initialState, dataManager) && (
-                <ReviewManager dataManager={dataManager} onError={onError} />
+                <ReviewManager
+                    onError={onError}
+                    showModal={options => modalService.showModal(options)}
+                    writeComments={writeComments && (comments => writeComments.call(dataManager, comments))}
+                />
             )}
             <NumbersBanner dataManager={dataManager} onError={onError} />
             <initialForm.Component />

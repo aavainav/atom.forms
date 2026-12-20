@@ -96,6 +96,8 @@ export function review(options: IReviewOptions = {}) {
     const formPlacements = options.placements ?? placements;
     const page = fakePage(formPlacements, lockedFields);
     const form = fake<FormModel<any>>(FormModel, {
+        // the audit, which the assistant's package brings in, reads it on every change
+        history: [],
         id: "form-1",
         mode,
         status,

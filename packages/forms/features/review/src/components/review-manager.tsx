@@ -1,25 +1,26 @@
 import React, { useEffect, useRef } from "react";
 import { useService } from "@common/react";
-import { useControllerManager, useControllerState, IFormController } from "@forms/core";
-import { IAssistantService, IReviewController, ReviewLayer } from "@forms/feature-review";
-import { IModalService } from "@forms/workbench";
+import { useControllerManager, useControllerState, IFormController, IModalOptions } from "@forms/core";
 
-import { IReportEditorDataManager } from "../../services";
+import { IReviewController } from "../controllers";
+import { IReviewComment } from "../models";
+import { IAssistantService } from "../services";
+import { ReviewLayer } from "./review-layer";
 
-interface IReviewManagerProps {
-    /** Where the comments are written back to. Without one, or one with no `writeComments`, they last only as long as the form is on screen. */
-    readonly dataManager?: IReportEditorDataManager<any>;
-
+/** The manager's props, declared here so this package doesn't depend on whoever renders it. */
+export interface IReviewManagerProps {
     /** Invoked when the comments cannot be saved. */
-    onError: (message: string) => void;
+    readonly onError: (message: string) => void;
+    /** Opens a modal at the root of whatever is hosting the report, for a field's thread. */
+    readonly showModal: (options: IModalOptions) => void;
+    /** Writes every comment back after each change. Without one they last only as long as the form is on screen. */
+    readonly writeComments?: (comments: ReadonlyArray<IReviewComment>) => Promise<void>;
 }
 
-/** Mounts the review markers, writes the comments back through the host after every change, and has the assistant read a submitted report. */
-export default function ReviewManager({ dataManager, onError }: IReviewManagerProps): React.JSX.Element {
+/** Mounts the review markers, writes the comments back after every change, and has the assistant read a submitted report. */
+export const ReviewManager = ({ onError, showModal, writeComments }: IReviewManagerProps): React.JSX.Element => {
     const controllers = useControllerManager();
-
     const assistantService = useService<IAssistantService>(IAssistantService);
-    const modalService = useService<IModalService>(IModalService);
 
     const review = controllers.getController<IReviewController>(IReviewController);
     const formId = useControllerState<IFormController, string | undefined>(IFormController, formController => formController.form.id);
@@ -29,9 +30,9 @@ export default function ReviewManager({ dataManager, onError }: IReviewManagerPr
         void assistantService.crossCheck(controllers);
     }, [assistantService, controllers, formId]);
 
-    // read through a ref, so a data manager the host rebuilds on every render does not restart the writer
-    const dataManagerRef = useRef(dataManager);
-    dataManagerRef.current = dataManager;
+    // read through a ref, so a writer the host rebuilds on every render does not restart the effect
+    const writeCommentsRef = useRef<IReviewManagerProps["writeComments"]>(writeComments);
+    writeCommentsRef.current = writeComments;
 
     useEffect(() => {
         let isStale = false;
@@ -49,7 +50,7 @@ export default function ReviewManager({ dataManager, onError }: IReviewManagerPr
             try {
                 do {
                     isStale = false;
-                    await dataManagerRef.current?.writeComments?.(review.comments);
+                    await writeCommentsRef.current?.(review.comments);
                 } while (isStale);
             } catch {
                 onError("The review comments could not be saved.");
@@ -63,5 +64,5 @@ export default function ReviewManager({ dataManager, onError }: IReviewManagerPr
         return () => listener.remove();
     }, [onError, review]);
 
-    return <ReviewLayer showModal={options => modalService.showModal(options)} />;
-}
+    return <ReviewLayer showModal={showModal} />;
+};

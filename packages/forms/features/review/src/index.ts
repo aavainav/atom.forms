@@ -1,5 +1,5 @@
-export { AssistantNotice, ReviewContents, ReviewLayer, ReviewOption, ReviewThread, getThreadModal } from "./components";
-export type { IReviewOptionProps } from "./components";
+export { AssistantNotice, ReviewContents, ReviewLayer, ReviewManager, ReviewOption, ReviewThread, getThreadModal } from "./components";
+export type { IReviewManagerProps, IReviewOptionProps } from "./components";
 
 // importing the controllers is what registers them with core
 export { IAssistantController, IReviewController, AssistantController, ReviewController } from "./controllers";

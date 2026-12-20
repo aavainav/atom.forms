@@ -1,25 +1,29 @@
-import { act, createElement, ReactNode } from "react";
+import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { mount } from "@common/testing";
+import { createServices, mount } from "@common/testing";
+import { ServicesContext } from "@common/react";
 import { INavigationController, ControllerManagerContext } from "@forms/core";
 
 import { ReviewContents } from "../../src/components/review-contents";
 import { ReviewThread } from "../../src/components/review-thread";
+import { IAssistantController } from "../../src/controllers/assistant-controller";
 import { IReviewComment } from "../../src/models/review-comment";
+import { IAssistantService, AssistantService } from "../../src/services/assistant";
 import { assistant, firstName, osei, report, review, IReviewOptions } from "../fixtures/review-form";
 import { click, findButton } from "../fixtures/mount";
 
 const held: IReviewComment = { at: 1_700_000_000_000, author: osei, id: "held-1", isResolved: false, source: "reviewer", target: firstName, text: "Wrong date." };
 const suggested: IReviewComment = { ...held, author: assistant, id: "suggested-1", source: "assistant", text: "The date reads after the crash." };
 
-/** Mounts the contents, as the panel does when it opens, with the comments already held. */
-function panel(options: IReviewOptions = {}, comments: ReadonlyArray<IReviewComment> = [], notice?: ReactNode) {
+/** Mounts the contents, as the panel does when it opens, with the comments already held and a real assistant service for its notice. */
+function panel(options: IReviewOptions = {}, comments: ReadonlyArray<IReviewComment> = []) {
     const reviewed = review(options);
     const onClose = vi.fn();
     const showModal = vi.fn();
+    const services = createServices(registration => registration.registerInstance(IAssistantService, new AssistantService()));
     reviewed.controller.load(comments);
 
-    return { ...reviewed, container: mount(createElement(ControllerManagerContext.Provider, { value: reviewed.controllers }, createElement(ReviewContents, { notice, onClose, showModal }))).container, onClose, showModal };
+    return { ...reviewed, container: mount(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: reviewed.controllers }, createElement(ReviewContents, { onClose, showModal })))).container, onClose, showModal };
 }
 
 describe("ReviewContents", () => {
@@ -84,10 +88,15 @@ describe("ReviewContents", () => {
         expect(container.textContent).toContain("Wrong date.");
     });
 
-    it("shows the notice it is given at the top of the panel", () => {
-        const { container } = panel({}, [], createElement("p", { className: "notice" }, "The assistant is reading the report..."));
+    it("says how the assistant's reading stands, at the top of the panel", () => {
+        const { container, controllers } = panel();
 
-        expect(container.querySelector(".notice")!.textContent).toBe("The assistant is reading the report...");
+        act(() => controllers.getController<IAssistantController>(IAssistantController).begin());
+
+        const text = container.textContent!;
+
+        expect(text).toContain("The assistant is reading the report...");
+        expect(text.indexOf("The assistant is reading the report...")).toBeLessThan(text.indexOf("Comment on the report"));
     });
 
     it("offers nowhere to go for a comment on the whole report", () => {

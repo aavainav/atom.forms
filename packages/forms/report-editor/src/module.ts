@@ -3,7 +3,7 @@ import { IDictationController } from "@forms/core";
 import { FormCatalogModule } from "@forms/catalog";
 import { IAuditDescriptionService, AuditContents, AuditModule } from "@forms/feature-audit";
 import { PrintingModule } from "@forms/feature-printing";
-import { IReviewController, ReviewModule } from "@forms/feature-review";
+import { IReviewController, ReviewContents, ReviewModule } from "@forms/feature-review";
 import { ViolationsModule } from "@forms/feature-violations";
 import { ValueListsModule } from "@forms/value-lists";
 import { WorkbenchModule } from "@forms/workbench";
@@ -12,7 +12,6 @@ import { IModule, IModuleConfigurator, IServiceRegistration } from "@shrub/core"
 
 import { DictationContents } from "./components/dictation";
 import { CreateReportContents, DetailsContents } from "./components/panel";
-import { ReviewPanel } from "./components/review";
 import { ValidationContents } from "./components/validation";
 import {
     IDictationService,
@@ -77,7 +76,7 @@ export class ReportEditorModule implements IModule {
                 canShow: ({ controllers, dataManager, form, role }) => reportEditorService.canReview(form, dataManager)
                     && (role === "reviewer" || controllers.getController<IReviewController>(IReviewController).comments.length > 0)
             }],
-            panels: [{ id: "review", Component: ReviewPanel }]
+            panels: [{ id: "review", Component: ReviewContents }]
         });
 
         features.registerFeature({
