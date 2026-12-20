@@ -5,7 +5,7 @@ import { ServicesContext } from "@common/react";
 import { FormCatalogService } from "@forms/catalog";
 import { IPanelController, IRuleIssue, ControllerManager, ControllerManagerContext, FOffCanvas, FormMode, FormModel, FormType, PageModel, ReportRole } from "@forms/core";
 import { AuditDescriptionService, IAuditDescriptionService } from "@forms/feature-audit";
-import { IReviewComment, IReviewController } from "@forms/feature-review";
+import { IAssistantService, IReviewComment, IReviewController, AssistantService } from "@forms/feature-review";
 import { IViolationService, ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
 import { IModalService, ModalService } from "@forms/workbench";
@@ -13,7 +13,6 @@ import { WorkflowService } from "@forms/workflow";
 
 import PanelManager from "../../src/components/panel/manager";
 import { ReportEditorModule } from "../../src/module";
-import { AssistantService, IAssistantService } from "../../src/services/assistant";
 import { IFeatureService, IReportEditorFeature, IReportEditorPanelProps, FeatureService, ReportEditorOptionRuleOverrides } from "../../src/services/feature";
 import { IPresetService, PresetService } from "../../src/services/preset";
 import { IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";

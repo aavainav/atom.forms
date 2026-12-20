@@ -3,7 +3,7 @@ import { IDictationController } from "@forms/core";
 import { FormCatalogModule } from "@forms/catalog";
 import { IAuditDescriptionService, AuditContents, AuditModule } from "@forms/feature-audit";
 import { PrintingModule } from "@forms/feature-printing";
-import { IReviewController } from "@forms/feature-review";
+import { IReviewController, ReviewModule } from "@forms/feature-review";
 import { ViolationsModule } from "@forms/feature-violations";
 import { ValueListsModule } from "@forms/value-lists";
 import { WorkbenchModule } from "@forms/workbench";
@@ -15,7 +15,6 @@ import { CreateReportContents, DetailsContents } from "./components/panel";
 import { ReviewPanel } from "./components/review";
 import { ValidationContents } from "./components/validation";
 import {
-    IAssistantService,
     IDictationService,
     IExternalEditorService,
     IFeatureService,
@@ -23,7 +22,6 @@ import {
     IReportEditorService,
     IThemeService,
     IValidationService,
-    AssistantService,
     DictationService,
     ExternalEditorService,
     FeatureService,
@@ -36,10 +34,9 @@ import {
 /** The report editor module: the top of the stack, depending on every package whose capability it offers. */
 export class ReportEditorModule implements IModule {
     readonly name = "report-editor";
-    readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, WorkflowModule, WorkbenchModule];
+    readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, ReviewModule, WorkflowModule, WorkbenchModule];
 
     configureServices(registration: IServiceRegistration): void {
-        registration.register<IAssistantService, AssistantService>(IAssistantService, AssistantService);
         registration.register<IDictationService, DictationService>(IDictationService, DictationService);
         registration.register<IExternalEditorService, ExternalEditorService>(IExternalEditorService, ExternalEditorService);
         registration.register<IFeatureService, FeatureService>(IFeatureService, FeatureService);
@@ -199,10 +196,6 @@ export class ReportEditorModule implements IModule {
 
         // the kinds the packages beneath the report editor add, which the audit cannot see
         const descriptions = services.get<IAuditDescriptionService>(IAuditDescriptionService);
-        descriptions.register("comment-added", ({ target }) => ({ category: "review", title: "Commented", detail: target }));
-        descriptions.register("comment-resolved", ({ target }) => ({ category: "review", title: "Resolved a comment", detail: target }));
-        descriptions.register("comment-reopened", ({ target }) => ({ category: "review", title: "Reopened a comment", detail: target }));
-        descriptions.register("cross-check-run", ({ suggestionCount }) => ({ category: "review", title: "The assistant read the report", detail: suggestionCount === 1 ? "1 suggestion" : `${suggestionCount} suggestions` }));
         descriptions.register("preset-applied", ({ fields, preset }) => ({ category: "changes", title: `Applied preset ${preset}`, fields }));
         descriptions.register("session-restored", ({ fields }) => ({ category: "changes", title: "Restored unsaved work", fields }));
         descriptions.register("violations-added", ({ codes, fields }) => ({ category: "changes", title: codes.length === 1 ? "Added a violation" : `Added ${codes.length} violations`, detail: codes.join(", "), fields }));

@@ -2,18 +2,16 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { ControllerManager, ControllerManagerContext } from "@forms/core";
+import { ControllerManagerContext } from "@forms/core";
 
-import { AssistantNotice } from "../../src/components/review/assistant-notice";
+import { AssistantNotice } from "../../src/components/assistant-notice";
 import { IAssistantController } from "../../src/controllers/assistant-controller";
 import { AssistantService, IAssistantService } from "../../src/services/assistant";
-import { fakeForm } from "../fixtures/fake-form";
+import { review } from "../fixtures/review-form";
 
-/** Mounts the notice over a report whose assistant controller the test moves along. */
+/** Mounts the notice over the package's review fixture, whose assistant controller the test moves along. */
 function mount() {
-    const controllers = new ControllerManager();
-    controllers.loadForm(fakeForm({ mode: "reviewable", status: "inReview" }));
-
+    const { controllers } = review();
     const assistantService = new AssistantService();
     const crossCheck = vi.spyOn(assistantService, "crossCheck").mockResolvedValue(undefined);
     const services = createServices(registration => registration.registerInstance(IAssistantService, assistantService));

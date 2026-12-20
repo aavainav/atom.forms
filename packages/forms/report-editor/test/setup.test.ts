@@ -2,10 +2,11 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { IFormPackage } from "@forms/catalog";
 import { ControllerManager } from "@forms/core";
 import { IPrintingOptions } from "@forms/feature-printing";
+import { IAssistantService } from "@forms/feature-review";
 import { IModule, IOptionsService } from "@shrub/core";
 
 import { setupReportEditor, IReportEditorSetup } from "../src/setup";
-import { IAssistantService, IDictationService, IExternalEditor, IExternalEditorService, IFeatureService, IReportEditorFeature, IReportEditorService } from "../src/services";
+import { IDictationService, IExternalEditor, IExternalEditorService, IFeatureService, IReportEditorFeature, IReportEditorService } from "../src/services";
 import { fakeAssistant } from "./fixtures/fake-assistant";
 import { fakeForm } from "./fixtures/fake-form";
 import { fakeRecognizer } from "./fixtures/fake-recognizer";

@@ -14,8 +14,8 @@ export type { IPrintingOptions } from "@forms/feature-printing";
 export { IAuditDescriptionService, IAuditService } from "@forms/feature-audit";
 export type { AuditCategory, AuditRecord, AuditTone, IAuditFormIdentity } from "@forms/feature-audit";
 
-// so a host can keep comments beside a record without depending on @forms/feature-review
-export type { IReviewComment, ReviewTarget } from "@forms/feature-review";
+// so a host can keep comments beside a record, and write its assistant, without depending on @forms/feature-review
+export type { ICrossCheckFinding, IReportAssistant, IReportTranscript, IReviewComment, ITranscriptField, ReviewTarget } from "@forms/feature-review";
 
 // so a host can say who is using a report, or read what onPreferencesChanged raises, without reaching into core
 export type { IActor, IUserPreferences } from "@forms/core";

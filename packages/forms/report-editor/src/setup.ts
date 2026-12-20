@@ -1,10 +1,11 @@
 import { IFormPackage } from "@forms/catalog";
 import { ISpeechRecognizer } from "@forms/core";
 import { IPrintingOptions } from "@forms/feature-printing";
+import { IAssistantService, IReportAssistant } from "@forms/feature-review";
 import { IService, IServiceCollection, ModuleLoader } from "@shrub/core";
 
 import { ReportEditorModule } from "./module";
-import { IAssistantService, IDictationService, IExternalEditor, IExternalEditorService, IFeatureService, IReportAssistant, IReportEditorFeature } from "./services";
+import { IDictationService, IExternalEditor, IExternalEditorService, IFeatureService, IReportEditorFeature } from "./services";
 
 /** What a host sets the report editor up with, once, before it renders one. */
 export interface IReportEditorSetupOptions {

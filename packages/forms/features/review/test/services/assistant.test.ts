@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { ControllerManager, FieldModel, TValueType } from "@forms/core";
 import { IAuditController } from "@forms/feature-audit";
-import { IReviewController } from "@forms/feature-review";
 
 import { IAssistantController } from "../../src/controllers/assistant-controller";
+import { IReviewController } from "../../src/controllers/review-controller";
 import { assistantActor, AssistantService, ICrossCheckFinding } from "../../src/services/assistant";
 import { fakeAssistant } from "../fixtures/fake-assistant";
 import { crashFields, crashSection, passengerFields, passengersSection, reviewingControllers, transcriptControllers, unitPage, unitPageId, vehicleFields, vehicleSection } from "../fixtures/transcript-form";

@@ -1,8 +1,6 @@
 import React from "react";
 import { IModalOptions } from "@forms/core";
-import { ReviewContents } from "@forms/feature-review";
-
-import { AssistantNotice } from "./assistant-notice";
+import { AssistantNotice, ReviewContents } from "@forms/feature-review";
 
 interface IReviewPanelProps {
     /** Closes the panel the contents are in. */

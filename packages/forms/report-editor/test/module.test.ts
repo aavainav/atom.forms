@@ -234,11 +234,6 @@ describe("the descriptions the report editor adds", () => {
         void new ReportEditorModule().configure(fakeConfigurator({ services }));
         const base: IAuditRecordBase = { at: 1, form: { id: "form-1", name: "Fake", revision: 0, version: "1.0" }, id: "record-1", isDiagnostic: false, role: "author" };
 
-        expect(descriptions.describe({ ...base, kind: "comment-added", commentId: "c-1", target: "Plate Number" })).toEqual({ category: "review", title: "Commented", detail: "Plate Number" });
-        expect(descriptions.describe({ ...base, kind: "comment-resolved", commentId: "c-1", target: "Plate Number" })?.title).toBe("Resolved a comment");
-        expect(descriptions.describe({ ...base, kind: "comment-reopened", commentId: "c-1", target: "Plate Number" })?.title).toBe("Reopened a comment");
-        expect(descriptions.describe({ ...base, kind: "cross-check-run", suggestionCount: 1 })).toEqual({ category: "review", title: "The assistant read the report", detail: "1 suggestion" });
-        expect(descriptions.describe({ ...base, kind: "cross-check-run", suggestionCount: 3 })?.detail).toBe("3 suggestions");
         expect(descriptions.describe({ ...base, kind: "preset-applied", fields: ["courtName"], preset: "speeding" })).toEqual({ category: "changes", title: "Applied preset speeding", fields: ["courtName"] });
         expect(descriptions.describe({ ...base, kind: "session-restored", fields: ["plate"], takenAt: 1 })?.title).toBe("Restored unsaved work");
         expect(descriptions.describe({ ...base, kind: "violations-added", codes: ["56-5-1520", "56-5-2920"], fields: [] })).toMatchObject({ title: "Added 2 violations", detail: "56-5-1520, 56-5-2920" });

@@ -1,10 +1,10 @@
 import React, { useEffect, useRef } from "react";
 import { useService } from "@common/react";
 import { useControllerManager, useControllerState, IFormController } from "@forms/core";
-import { IReviewController, ReviewLayer } from "@forms/feature-review";
+import { IAssistantService, IReviewController, ReviewLayer } from "@forms/feature-review";
 import { IModalService } from "@forms/workbench";
 
-import { IAssistantService, IReportEditorDataManager } from "../../services";
+import { IReportEditorDataManager } from "../../services";
 
 interface IReviewManagerProps {
     /** Where the comments are written back to. Without one, or one with no `writeComments`, they last only as long as the form is on screen. */

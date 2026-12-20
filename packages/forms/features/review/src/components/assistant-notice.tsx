@@ -2,8 +2,8 @@ import React from "react";
 import { useService } from "@common/react";
 import { useControllerManager, useControllerState, FButton, FLoadingIndicator } from "@forms/core";
 
-import { IAssistantController, CrossCheckStatus } from "../../controllers/assistant-controller";
-import { IAssistantService } from "../../services/assistant";
+import { IAssistantController, CrossCheckStatus } from "../controllers";
+import { IAssistantService } from "../services";
 
 /** Says how the assistant's reading of the report stands, at the top of the review panel; nothing once it made suggestions, which speak for themselves. */
 export function AssistantNotice(): React.JSX.Element | null {

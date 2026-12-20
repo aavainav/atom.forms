@@ -3,10 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext } from "@forms/core";
+import { IAssistantController, IAssistantService, AssistantService } from "@forms/feature-review";
 
 import { ReviewPanel } from "../../src/components/review/review-panel";
-import { IAssistantController } from "../../src/controllers/assistant-controller";
-import { AssistantService, IAssistantService } from "../../src/services/assistant";
 import { fakeForm } from "../fixtures/fake-form";
 
 /** Mounts the panel over a report in review, with a user to comment as. */

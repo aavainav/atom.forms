@@ -1,11 +1,11 @@
 import { createService, Singleton } from "@shrub/core";
 import { IActor, IControllerManager, IFieldPlacement, IFormIdentity, FieldModel, FormModel, HiddenFieldModel, PageModel, SectionCollection, SectionCollectionDefinition, SectionModel, TValueType } from "@forms/core";
 import { IAuditController } from "@forms/feature-audit";
-import { IReviewController, ISuggestion } from "@forms/feature-review";
 
-import { IAssistantController } from "../controllers/assistant-controller";
+import { IAssistantController, IReviewController } from "../controllers";
+import { ISuggestion } from "../models";
 
-export const IAssistantService = createService<IAssistantService>("report-editor-assistant-service");
+export const IAssistantService = createService<IAssistantService>("forms-review-assistant-service");
 
 /** Who the assistant's suggestions are by. */
 export const assistantActor: IActor = { id: "assistant", name: "Report assistant" };
@@ -44,7 +44,7 @@ export interface IReportAssistant {
     crossCheck(transcript: IReportTranscript): Promise<ReadonlyArray<ICrossCheckFinding>>;
 }
 
-/** A transcript, and the field each of its keys names, which stays with the report editor. */
+/** A transcript, and the field each of its keys names; only the transcript is sent. */
 export interface ITranscribedReport {
     /** The id of the field each key names. */
     readonly fieldIds: ReadonlyMap<string, string>;
