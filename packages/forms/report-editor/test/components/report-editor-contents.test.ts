@@ -16,12 +16,12 @@ import { ReportProvider } from "../../src/components/report-provider";
 import { ReportEditorModule } from "../../src/module";
 import { ExternalEditorService, IExternalEditor, IExternalEditorService } from "../../src/services/external-editor";
 import { IFeatureService, FeatureService } from "../../src/services/feature";
-import { IInitialForm, IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
+import { IInitialForm, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
 import { DictationService, IDictationService } from "../../src/services/dictation";
 import { IValidationService, ValidationService } from "../../src/services/validation";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { cryptoKey } from "../fixtures/crypto-key";
-import { dataManagerWith } from "../fixtures/data-manager";
+import { IDataManagerMembers, dataManagerWith } from "../fixtures/data-manager";
 import { PlateNumberMigration } from "../fixtures/edition-forms";
 import { fakeForm } from "../fixtures/fake-form";
 import { fakeRecognizer } from "../fixtures/fake-recognizer";
@@ -49,7 +49,7 @@ function reportEditorForm(mode: FormMode = "editable", status: FormStatus = "dra
 interface IMountOptions {
     readonly audit?: ReadonlyArray<AuditRecord>;
     readonly comments?: ReadonlyArray<IReviewComment>;
-    readonly dataManager?: Partial<IReportEditorDataManager<any>>;
+    readonly dataManager?: IDataManagerMembers;
     /** Third-party editors the host registered, for the form's external fields. */
     readonly editors?: ReadonlyArray<IExternalEditor>;
     /** Registers the report editor's own options, whose rules decide which panels open. */
@@ -534,7 +534,7 @@ describe("ReportEditorContents", () => {
     describe("saving through the handle", () => {
         it("saves as the Save button does, through the service, with the form's controllers and data manager", async () => {
             const save = vi.spyOn(ReportEditorService.prototype, "save").mockResolvedValue(undefined);
-            const dataManager = dataManagerWith({ write: vi.fn(async () => undefined) });
+            const dataManager = dataManagerWith({ record: { write: vi.fn(async () => undefined) } });
             const { controllers, ref } = mount({ dataManager });
 
             await act(async () => { await ref.current!.save(); });
@@ -583,11 +583,11 @@ describe("ReportEditorContents", () => {
         const page = { page: "charge", pageOrdinal: 1 };
 
         /** Mounts the report editor over the host's numbering, answering with what it installs on the form controller. */
-        function policies(dataManager: Partial<IReportEditorDataManager<any>>) {
+        function policies(dataManager: IDataManagerMembers) {
             const setAssignNumber = vi.spyOn(FormController.prototype, "setAssignNumber");
             const setReleaseNumber = vi.spyOn(FormController.prototype, "setReleaseNumber");
             const showNotification = vi.spyOn(NotificationService.prototype, "showNotification");
-            mount({ dataManager: { read: async () => undefined, ...dataManager } });
+            mount({ dataManager });
 
             return {
                 assign: setAssignNumber.mock.calls.find(call => call[0])?.[0],
@@ -755,7 +755,7 @@ describe("ReportEditorContents", () => {
         });
 
         it("stays when the report editor renders again with a different data manager, as a host that re-reads its url does", () => {
-            const mounted = mount({ dataManager: { read: async () => undefined } });
+            const mounted = mount({ dataManager: { record: { read: async () => undefined } } });
             const original = mounted.initialForm();
             const started = startedForm();
             mounted.render(original);

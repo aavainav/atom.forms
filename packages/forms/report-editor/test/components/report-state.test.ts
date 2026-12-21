@@ -13,20 +13,20 @@ import { WorkflowService } from "@forms/workflow";
 import ReportState from "../../src/components/status-bar/report-state";
 import { ReportEditorModule } from "../../src/module";
 import { IFeatureService, FeatureService, ReportEditorOptionRuleOverrides } from "../../src/services/feature";
-import { IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
+import { IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
 import { IValidationService, ValidationService } from "../../src/services/validation";
-import { dataManagerWith } from "../fixtures/data-manager";
+import { IDataManagerMembers, dataManagerWith } from "../fixtures/data-manager";
 import { fakeForm } from "../fixtures/fake-form";
 import { fakeRecognizer } from "../fixtures/fake-recognizer";
 
 const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
 
 /** A host that keeps the comments, which an editable report needs before it offers review. */
-const keepsComments: Partial<IReportEditorDataManager<any>> = { writeComments: async () => undefined };
+const keepsComments: IDataManagerMembers = { writeComments: async () => undefined };
 
 interface IMountOptions {
     /** Where the report is kept: nowhere unless said otherwise. */
-    readonly dataManager?: Partial<IReportEditorDataManager<any>>;
+    readonly dataManager?: IDataManagerMembers;
     /** The report: a fake crash report, an editable draft, unless said otherwise. */
     readonly form?: FormModel<any>;
     /** The host's changes to the options' rules. */

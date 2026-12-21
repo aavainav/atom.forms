@@ -25,10 +25,15 @@ export function logDataManager<TData extends object>(manager: IReportEditorDataM
     const optional = <TKey extends keyof IReportEditorDataManager<TData>>(key: TKey, call: ((...args: Array<any>) => Promise<unknown>) | undefined) =>
         call ? { [key]: wrap(key, call.bind(manager), log) } : {};
 
-    const { preferences, snapshots } = manager;
+    const { preferences, record, snapshots } = manager;
 
     return {
         ...(preferences ? { preferences: { read: wrap("preferences.read", preferences.read.bind(preferences), log), write: wrap("preferences.write", preferences.write.bind(preferences), log) } } : {}),
+        record: {
+            read: wrap("record.read", record.read.bind(record), log),
+            ...(record.write ? { write: wrap("record.write", record.write.bind(record), log) } : {}),
+            ...(record.writeBundle ? { writeBundle: wrap("record.writeBundle", record.writeBundle.bind(record), log) } : {})
+        },
         ...(snapshots ? {
             snapshots: {
                 maxAge: snapshots.maxAge,
@@ -42,13 +47,10 @@ export function logDataManager<TData extends object>(manager: IReportEditorDataM
                 write: wrap("snapshots.write", snapshots.write.bind(snapshots), log)
             }
         } : {}),
-        read: wrap("read", manager.read.bind(manager), log),
         ...optional("deletePreset", manager.deletePreset),
         ...optional("readPresets", manager.readPresets),
         ...optional("readTemplates", manager.readTemplates),
-        ...optional("write", manager.write),
         ...optional("writeAudit", manager.writeAudit),
-        ...optional("writeBundle", manager.writeBundle),
         ...optional("writeComments", manager.writeComments),
         ...optional("writePreset", manager.writePreset)
     };

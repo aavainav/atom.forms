@@ -5,6 +5,7 @@ import { ControllerManager, ControllerManagerContext, FormModel } from "@forms/c
 
 import NumbersBanner from "../../src/components/numbers-banner/numbers-banner";
 import { IReportEditorDataManager } from "../../src/services/report-editor";
+import { dataManagerWith } from "../fixtures/data-manager";
 import { fakeForm } from "../fixtures/fake-form";
 
 interface IMountOptions {
@@ -25,7 +26,7 @@ function mount(options: IMountOptions = {}) {
     controllers.loadForm(form);
 
     const onError = vi.fn();
-    const dataManager: IReportEditorDataManager<any> = { assignNumber: assignNumber ?? undefined, read: async () => undefined };
+    const dataManager = dataManagerWith({ assignNumber: assignNumber ?? undefined });
     const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(NumbersBanner, { dataManager, onError })));
 
     return { container, controllers, onError, retry: () => container.querySelector<HTMLButtonElement>("#numbers-banner-retry") };

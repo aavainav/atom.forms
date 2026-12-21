@@ -73,15 +73,18 @@ export default function ReviewDemoPage(): React.JSX.Element {
     const comments = useRef<ReadonlyArray<IReviewComment>>([]);
 
     const dataManager = useMemo((): IReportEditorDataManager => {
-        const record = createExampleDataManager(catalogIdentity, searchParams, setSearchParams);
+        const host = createExampleDataManager(catalogIdentity, searchParams, setSearchParams);
 
         return {
-            ...record,
-            // the comments and audit come back with the record, which is in review so the reviewer can comment
-            read: async reason => {
-                const result = await record?.read(reason);
+            ...host,
+            record: {
+                ...host?.record,
+                // the comments and audit come back with the record, which is in review so the reviewer can comment
+                read: async reason => {
+                    const result = await host?.record.read(reason);
 
-                return result && { ...result, audit: audit.current, comments: comments.current, status: "inReview" };
+                    return result && { ...result, audit: audit.current, comments: comments.current, status: "inReview" };
+                }
             },
             // append-only: the records are new to the host, matched by id, so a record handed over twice is kept once
             writeAudit: async records => {

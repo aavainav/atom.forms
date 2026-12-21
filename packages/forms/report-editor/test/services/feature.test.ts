@@ -3,6 +3,7 @@ import { IFormController, ControllerManager, FormModel } from "@forms/core";
 import { IReviewController } from "@forms/feature-review";
 
 import { IReportEditorFeature, IReportEditorOption, IReportEditorOptionContext, IReportEditorPanel, FeatureService } from "../../src/services/feature";
+import { dataManagerWith } from "../fixtures/data-manager";
 import { fakeForm } from "../fixtures/fake-form";
 
 const noopOption: Pick<IReportEditorOption, "group" | "title" | "Component"> = { group: "report", title: "Fake option", Component: () => null };
@@ -40,10 +41,10 @@ describe("FeatureService", () => {
             const service = new FeatureService();
 
             service.registerFeature(featureWith({ id: "editable", ...noopOption, canShow: ({ form }) => form.mode === "editable" }));
-            service.registerFeature(featureWith({ id: "writes", ...noopOption, canShow: ({ dataManager }) => !!dataManager?.write }));
+            service.registerFeature(featureWith({ id: "writes", ...noopOption, canShow: ({ dataManager }) => !!dataManager?.record.write }));
 
             const withoutManager = service.getOptions(context()).map(option => option.id);
-            const withManager = service.getOptions(context({ dataManager: { read: async () => undefined, write: async () => { } } })).map(option => option.id);
+            const withManager = service.getOptions(context({ dataManager: dataManagerWith({ record: { write: async () => { } } }) })).map(option => option.id);
 
             expect(withoutManager).toEqual(["editable"]);
             expect(withManager).toEqual(["editable", "writes"]);

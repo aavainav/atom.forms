@@ -11,6 +11,7 @@ import { WorkflowService } from "@forms/workflow";
 import { CreateReportContents } from "../../src/components/panel/create-report-contents";
 import { IChildForm, IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
 import { createChildFormCatalog, numberedCitation, plainWarning } from "../fixtures/child-forms";
+import { dataManagerWith } from "../fixtures/data-manager";
 import { fakeCrashForm } from "../fixtures/fake-form";
 
 const candidates: ReadonlyArray<IPrefillCandidate> = [
@@ -71,7 +72,7 @@ function mount({ childForms = [citation], form = crash(), host, showing }: IMoun
 
     const onClose = vi.fn();
     const onError = vi.fn();
-    const dataManager: IReportEditorDataManager<any> = { assignNumber: vi.fn(async () => "T-41"), childForms, createReport: vi.fn(async () => undefined), read: async () => undefined, ...host };
+    const dataManager = dataManagerWith({ assignNumber: vi.fn(async () => "T-41"), childForms, createReport: vi.fn(async () => undefined), ...host });
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(CreateReportContents, { dataManager, onClose, onError }))));
 
     /** A row's value, by its label. */

@@ -15,10 +15,10 @@ import PanelManager from "../../src/components/panel/manager";
 import { ReportEditorModule } from "../../src/module";
 import { IFeatureService, IReportEditorFeature, IReportEditorPanelProps, FeatureService, ReportEditorOptionRuleOverrides } from "../../src/services/feature";
 import { IPresetService, PresetService } from "../../src/services/preset";
-import { IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
+import { IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
 import { IValidationService, ValidationService } from "../../src/services/validation";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
-import { dataManagerWith } from "../fixtures/data-manager";
+import { IDataManagerMembers, dataManagerWith } from "../fixtures/data-manager";
 import { issue, rulesFinding, IFakePage } from "../fixtures/validation-issues";
 import { fakeForm } from "../fixtures/fake-form";
 
@@ -55,7 +55,7 @@ function panelForm({ mode = "editable", type = "crash", violationListId }: IFake
 interface IMountOptions extends IFakeFormOptions {
     /** The review comments the form holds: one, unless said otherwise, so an author is offered review. */
     readonly comments?: ReadonlyArray<IReviewComment>;
-    readonly dataManager?: Partial<IReportEditorDataManager<any>>;
+    readonly dataManager?: IDataManagerMembers;
     /** The host's own features, registered after the report editor's as setup registers them. */
     readonly features?: ReadonlyArray<IReportEditorFeature>;
     /** The host's changes to the report editor's own rules. */
@@ -65,7 +65,7 @@ interface IMountOptions extends IFakeFormOptions {
 }
 
 /** The host every test gets unless it says otherwise: one with presets, and one that keeps comments. */
-const host: Partial<IReportEditorDataManager<any>> = { read: async () => undefined, readPresets: async () => [], writeComments: async () => undefined };
+const host: IDataManagerMembers = { readPresets: async () => [], writeComments: async () => undefined };
 
 /** A host's feature with a panel of its own, which closes from its header as the report editor's do. */
 const notes: IReportEditorFeature = {

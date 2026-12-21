@@ -262,75 +262,78 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
             read: async () => sessionStorage.getItem(getSnapshotKey(form.identity)) ?? undefined,
             write: async text => sessionStorage.setItem(getSnapshotKey(form.identity), text)
         },
-        read: async (reason, template) => {
-            if (searchParams.has("reset")) {
-                clearExampleData(form.identity);
-            }
-
-            const scenario = searchParams.get("record") ?? searchParams.get("citation");
-
-            if (reason === "new" || scenario === "new") {
-                if (reason === "new") {
-                    // stamps the url with what is on screen, so a refresh reads the same new form back
-                    const stamped = new URLSearchParams(searchParams);
-                    stamped.set("record", "new");
-
-                    if (template) {
-                        stamped.set("template", template);
-                    }
-                    else {
-                        stamped.delete("template");
-                    }
-
-                    if (stamped.toString() !== searchParams.toString()) {
-                        setSearchParams(stamped, { replace: true });
-                    }
+        record: {
+            read: async (reason, template) => {
+                if (searchParams.has("reset")) {
+                    clearExampleData(form.identity);
                 }
 
-                // a new report has no history, and what was kept belonged to the one it replaces
-                if (keepsHistory) {
-                    setKept(form.identity, "audit", []);
-                    setKept(form.identity, "comments", []);
+                const scenario = searchParams.get("record") ?? searchParams.get("citation");
+
+                if (reason === "new" || scenario === "new") {
+                    if (reason === "new") {
+                        // stamps the url with what is on screen, so a refresh reads the same new form back
+                        const stamped = new URLSearchParams(searchParams);
+                        stamped.set("record", "new");
+
+                        if (template) {
+                            stamped.set("template", template);
+                        }
+                        else {
+                            stamped.delete("template");
+                        }
+
+                        if (stamped.toString() !== searchParams.toString()) {
+                            setSearchParams(stamped, { replace: true });
+                        }
+                    }
+
+                    // a new report has no history, and what was kept belonged to the one it replaces
+                    if (keepsHistory) {
+                        setKept(form.identity, "audit", []);
+                        setKept(form.identity, "comments", []);
+                    }
+
+                    // a new record starts from the asked or default template, never a stale saved record
+                    return resolveTemplate(form, template ?? templates?.find(entry => entry.isDefault)?.id);
                 }
 
-                // a new record starts from the asked or default template, never a stale saved record
-                return resolveTemplate(form, template ?? templates?.find(entry => entry.isDefault)?.id);
-            }
-
-            const saved = getSavedData(form.identity);
-            if (saved) {
-                // the status, workflow history, audit and comments are kept beside the record
-                return {
-                    ...(keepsHistory ? { audit: getKept<AuditRecord>(form.identity, "audit"), comments: getKept<IReviewComment>(form.identity, "comments") } : {}),
-                    data: saved,
-                    status: saved.status,
-                    workflow: saved.workflow
-                };
-            }
-
-            if (!scenario) {
-                return undefined;
-            }
-
-            const held = scenario === "held" ? form.held?.(Date.now()) : undefined;
-
-            if (held) {
-                // what the host keeps starts as what the report's people left, and grows as it is worked on
-                if (keepsHistory) {
-                    setKept(form.identity, "audit", held.audit);
-                    setKept(form.identity, "comments", held.comments);
+                const saved = getSavedData(form.identity);
+                if (saved) {
+                    // the status, workflow history, audit and comments are kept beside the record
+                    return {
+                        ...(keepsHistory ? { audit: getKept<AuditRecord>(form.identity, "audit"), comments: getKept<IReviewComment>(form.identity, "comments") } : {}),
+                        data: saved,
+                        status: saved.status,
+                        workflow: saved.workflow
+                    };
                 }
 
-                return {
-                    audit: held.audit,
-                    comments: held.comments,
-                    data: { ...stamp(form, form.records.full), id: held.id, revision: held.revision, status: held.status },
-                    status: held.status,
-                    workflow: held.workflow
-                };
-            }
+                if (!scenario) {
+                    return undefined;
+                }
 
-            return { data: stamp(form, form.records[scenario] ?? form.records.full) };
+                const held = scenario === "held" ? form.held?.(Date.now()) : undefined;
+
+                if (held) {
+                    // what the host keeps starts as what the report's people left, and grows as it is worked on
+                    if (keepsHistory) {
+                        setKept(form.identity, "audit", held.audit);
+                        setKept(form.identity, "comments", held.comments);
+                    }
+
+                    return {
+                        audit: held.audit,
+                        comments: held.comments,
+                        data: { ...stamp(form, form.records.full), id: held.id, revision: held.revision, status: held.status },
+                        status: held.status,
+                        workflow: held.workflow
+                    };
+                }
+
+                return { data: stamp(form, form.records[scenario] ?? form.records.full) };
+            },
+            write: async data => sessionStorage.setItem(getStorageKey(form.identity), JSON.stringify(data))
         },
         // deals the next number from the sequence kept for the form, for each box it numbers: a new report's first charge, and each one added;
         // the number may be for a report another starts, so the format is that form's own
@@ -357,7 +360,6 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
         // what the picker lists, without the data each is built from -- that comes with `read`, when one is chosen
         ...(templates ? { readTemplates: async (): Promise<ReadonlyArray<IReportTemplate>> => templates.map(({ description, group, id, isDefault, title }) => ({ description, group, id, isDefault, title })) } : {}),
         writePreset: async preset => setPersonalPresets(form.identity, [...getPersonalPresets(form.identity).filter(kept => kept.id !== preset.id), preset]),
-        write: async data => sessionStorage.setItem(getStorageKey(form.identity), JSON.stringify(data)),
         ...(keepsHistory ? {
             // append-only: the records are new to the host, matched by id, so a record handed over twice is kept once
             writeAudit: async (records: ReadonlyArray<AuditRecord>): Promise<void> => {

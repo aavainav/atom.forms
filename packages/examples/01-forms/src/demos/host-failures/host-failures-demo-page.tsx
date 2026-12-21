@@ -91,7 +91,39 @@ export default function HostFailuresDemoPage(): React.JSX.Element {
                 getKey: () => failuresRef.current.has("snapshot-key") ? Promise.reject(new Error("The key is unavailable.")) : snapshots.getKey(),
                 write: text => attempt("snapshot-write", "snapshots.write", `${text.length} characters, encrypted`, () => snapshots.write(text))
             },
-            read: (reason, template) => attempt("read", "read", reason, () => manager.read(reason, template), result => result ? "a record" : "nothing"),
+            record: {
+                read: (reason, template) => attempt("read", "record.read", reason, () => manager.record.read(reason, template), result => result ? "a record" : "nothing"),
+                write: async data => {
+                    const held = getTicketNumbers(data as IDemoCitationData);
+                    const answer = nextSaveRef.current;
+                    // each failure is for one save, so the next shows the recovery
+                    setNextSave("keep");
+
+                    // a slow connection: whatever the host answers, it takes a while to say it
+                    if (isSlowSaveRef.current) {
+                        logCall("record.write", held.join(", "), `waiting ${slowSaveSeconds}s`);
+                        await new Promise<void>(resolve => setTimeout(resolve, slowSaveSeconds * 1000));
+                    }
+
+                    switch (answer) {
+                        case "in-use":
+                            logCall("record.write", held.join(", "), "numbers in use", true);
+                            mark(held, "in use");
+                            return { errors: [{ kind: "numbers-in-use", message: `Ticket number ${held.join(", ")} has already been used.`, numbers: held }] };
+                        case "host":
+                            logCall("record.write", held.join(", "), "host error", true);
+                            return { errors: [{ kind: "host", message: hostMessageRef.current }] };
+                        case "fail":
+                            logCall("record.write", held.join(", "), "rejected: unreachable", true);
+                            throw new Error("The report could not be saved: the host is unreachable.");
+                        default:
+                            await manager.record.write!(data);
+                            logCall("record.write", held.join(", "), "kept");
+                            mark(held, "saved");
+                            return undefined;
+                    }
+                }
+            },
             assignNumber: async (formIdentity, page) => {
                 const number = await attempt("numbers", "assignNumber", `${page.page} ${page.pageOrdinal + 1}`, () => manager.assignNumber!(formIdentity, page), dealt => dealt);
                 mark([number], "dealt");
@@ -105,37 +137,7 @@ export default function HostFailuresDemoPage(): React.JSX.Element {
             writeAudit: records => attempt("audit-write", "writeAudit", `${records.length} record(s)`, () => manager.writeAudit!(records)),
             readPresets: () => attempt("presets-read", "readPresets", "the list", () => manager.readPresets!(), presets => `${presets.length} preset(s)`),
             writePreset: preset => attempt("preset-write", "writePreset", preset.title, () => manager.writePreset!(preset)),
-            deletePreset: id => attempt("preset-delete", "deletePreset", id, () => manager.deletePreset!(id)),
-            write: async data => {
-                const held = getTicketNumbers(data as IDemoCitationData);
-                const answer = nextSaveRef.current;
-                // each failure is for one save, so the next shows the recovery
-                setNextSave("keep");
-
-                // a slow connection: whatever the host answers, it takes a while to say it
-                if (isSlowSaveRef.current) {
-                    logCall("write", held.join(", "), `waiting ${slowSaveSeconds}s`);
-                    await new Promise<void>(resolve => setTimeout(resolve, slowSaveSeconds * 1000));
-                }
-
-                switch (answer) {
-                    case "in-use":
-                        logCall("write", held.join(", "), "numbers in use", true);
-                        mark(held, "in use");
-                        return { errors: [{ kind: "numbers-in-use", message: `Ticket number ${held.join(", ")} has already been used.`, numbers: held }] };
-                    case "host":
-                        logCall("write", held.join(", "), "host error", true);
-                        return { errors: [{ kind: "host", message: hostMessageRef.current }] };
-                    case "fail":
-                        logCall("write", held.join(", "), "rejected: unreachable", true);
-                        throw new Error("The report could not be saved: the host is unreachable.");
-                    default:
-                        await manager.write!(data);
-                        logCall("write", held.join(", "), "kept");
-                        mark(held, "saved");
-                        return undefined;
-                }
-            }
+            deletePreset: id => attempt("preset-delete", "deletePreset", id, () => manager.deletePreset!(id))
         };
     }, [logCall, mark, setSearchParams]);
 

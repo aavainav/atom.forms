@@ -41,11 +41,13 @@ export default function MigrationDemoPage(): React.JSX.Element {
         };
 
         return {
-            read: async () => {
-                const { comments, data, status } = store.scenarios[scenario].report;
-                return { comments, data, status };
+            record: {
+                read: async () => {
+                    const { comments, data, status } = store.scenarios[scenario].report;
+                    return { comments, data, status };
+                },
+                write: async (data: IReportData) => update(report => ({ ...report, data, status: data.status }))
             },
-            write: async (data: IReportData) => update(report => ({ ...report, data, status: data.status })),
             writeComments: async (comments: ReadonlyArray<IReviewComment>) => update(report => ({ ...report, comments }))
         };
     }, [scenario, store]);

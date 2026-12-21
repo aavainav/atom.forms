@@ -108,30 +108,33 @@ export default function WorkflowDemoPage(): React.JSX.Element {
 
     const dataManager = useMemo((): IReportEditorDataManager | undefined => {
         // always the full fixture, so there is a valid report to move -- a blank one has errors that stop every move
-        const record = createExampleDataManager(demoForm.identity, new URLSearchParams({ record: "full" }), () => undefined);
+        const host = createExampleDataManager(demoForm.identity, new URLSearchParams({ record: "full" }), () => undefined);
 
-        if (!record) {
+        if (!host) {
             return undefined;
         }
 
         return {
-            ...record,
-            read: async reason => {
-                const result = await record.read(reason);
+            ...host,
+            record: {
+                ...host.record,
+                read: async reason => {
+                    const result = await host.record.read(reason);
 
-                if (!result) {
-                    return undefined;
+                    if (!result) {
+                        return undefined;
+                    }
+
+                    // a report the host has kept carries its own status; one it has not arrives as the one chosen here
+                    const status = result.status ?? arrival;
+                    setHeld({ history: result.workflow?.history ?? [], status });
+
+                    return { ...result, audit: audit.current, comments: comments.current, status };
+                },
+                write: async data => {
+                    await host.record.write!(data);
+                    setHeld({ history: data.workflow?.history ?? [], status: data.status });
                 }
-
-                // a report the host has kept carries its own status; one it has not arrives as the one chosen here
-                const status = result.status ?? arrival;
-                setHeld({ history: result.workflow?.history ?? [], status });
-
-                return { ...result, audit: audit.current, comments: comments.current, status };
-            },
-            write: async data => {
-                await record.write!(data);
-                setHeld({ history: data.workflow?.history ?? [], status: data.status });
             },
             // append-only: the records are new to the host, matched by id, so a record handed over twice is kept once
             writeAudit: async records => {

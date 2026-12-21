@@ -34,18 +34,19 @@ export default function AssistantDemoPage(): React.JSX.Element {
     }, []);
 
     const dataManager = useMemo((): IReportEditorDataManager | undefined => {
-        const record = createExampleDataManager(identity, new URLSearchParams({ record: "full" }), () => undefined);
+        const host = createExampleDataManager(identity, new URLSearchParams({ record: "full" }), () => undefined);
 
-        return record && {
-            ...record,
-            // submitted, so the reviewer opens it in review, which is when the assistant reads it
-            read: async reason => {
-                const result = await record.read(reason);
-
-                return result && { ...result, audit: audit.current, comments: comments.current, status: "inReview" };
-            },
+        return host && {
+            ...host,
             // nothing is saved: approving or rejecting here leaves the demo crash's own route alone
-            write: undefined,
+            record: {
+                // submitted, so the reviewer opens it in review, which is when the assistant reads it
+                read: async reason => {
+                    const result = await host.record.read(reason);
+
+                    return result && { ...result, audit: audit.current, comments: comments.current, status: "inReview" };
+                }
+            },
             // append-only: the records are new to the host, matched by id
             writeAudit: async records => {
                 const known = new Set(audit.current.map(kept => kept.id));

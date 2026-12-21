@@ -97,10 +97,10 @@ export default function SnapshotsDemoPage(): React.JSX.Element {
 
     /** Saves the report from somewhere else -- another device, a reviewer -- so it moves on a revision under the open one. */
     const saveElsewhere = async (): Promise<void> => {
-        const result = await dataManager?.read("open");
+        const result = await dataManager?.record.read("open");
 
         if (result) {
-            await dataManager?.write?.({ ...result.data, revision: (result.data.revision ?? 0) + 1 });
+            await dataManager?.record.write?.({ ...result.data, revision: (result.data.revision ?? 0) + 1 });
         }
     };
 

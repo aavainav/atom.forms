@@ -62,12 +62,14 @@ export interface IChildForm {
     read?(): Promise<IPopulateData<IReportData> | undefined>;
 }
 
-/** The host's side of a record: where it is read from and written back to, one per record. */
+/** The host's side of a report, one per record: the record itself, and what the host keeps beside it. */
 export interface IReportEditorDataManager<TData extends object = IReportData> {
     /** The forms a report can be started on for one of this report's people. Without any, "Start a report for a person" is not offered. */
     readonly childForms?: ReadonlyArray<IChildForm>;
     /** Where the user's preferences are kept. Without it they start empty and last as long as the report is open. */
     readonly preferences?: IUserPreferencesStore;
+    /** Where the report itself is read from and written back to. */
+    readonly record: IRecordStore<TData>;
     /** Where the report is kept as the user left it, to resume after a crash or a closed tab. Without it nothing is kept. */
     readonly snapshots?: ISessionSnapshotStore;
 
@@ -77,8 +79,6 @@ export interface IReportEditorDataManager<TData extends object = IReportData> {
     createReport?(report: IReportData, link: IReportReference): Promise<void>;
     /** Deletes a preset the user saved. Without it a personal preset cannot be deleted. */
     deletePreset?(id: string): Promise<void>;
-    /** Reads the host's record in the form's own contract: `"open"` on first load, `"new"` (from `template`, if picked) for a blank form. */
-    read(reason: ReadReason, template?: string): Promise<IReadDataResult<TData> | undefined>;
     /** The form's settings for the user's agency and state, laid over the form's defaults as each report is built: opened, started new, or started for a person. A rejection fails the load, as `read`'s does. Without it the form keeps its defaults. */
     readFormSettings?(form: IForm): Promise<IFormSettingsOverrides>;
     /** Lists the presets a user can apply to the report they are writing, data and all. Without it the presets option is not offered. */
@@ -87,16 +87,22 @@ export interface IReportEditorDataManager<TData extends object = IReportData> {
     readTemplates?(): Promise<ReadonlyArray<IReportTemplate>>;
     /** A number the host gave a page the user removed, and the page it was on, for the host to void or return as its rules say. */
     releaseNumber?(identity: Required<IFormIdentity>, number: string, page: IPagePosition): Promise<void>;
-    /** Hands the form's extracted data back to the host when the report is saved, unless the host has a `writeBundle`. Answers `errors` for a report it didn't keep, such as one holding a number already in use, and rejects only when the write itself failed. A manager with neither leaves the form unsaveable. */
-    write?(data: IReportData): Promise<IWriteResult | void>;
     /** Hands the audit records raised since the last write back to the host, after each settled batch of them. Append-only: the host adds them to what it holds, matching by id, and is never handed a record twice once it has taken it. */
     writeAudit?(records: ReadonlyArray<AuditRecord>): Promise<void>;
-    /** Hands the whole report back to the host in one call when it is saved, in place of `write`, answering as `write` does. For a host that keeps a report as one document. */
-    writeBundle?(bundle: IReportBundle): Promise<IWriteResult | void>;
     /** Hands the review comments back to the host each time one is added, resolved or reopened, all of them each time. They are review metadata, never part of what `write` receives. */
     writeComments?(comments: ReadonlyArray<IReviewComment>): Promise<void>;
     /** Keeps a preset the user saved from the report, and may refuse by throwing. Without it the panel offers no way to save one. */
     writePreset?(preset: IReportPreset<TData>): Promise<void>;
+}
+
+/** Where the report itself is kept: read as it opens, written as it is saved. */
+export interface IRecordStore<TData extends object = IReportData> {
+    /** Reads the host's record in the form's own contract: `"open"` on first load, `"new"` (from `template`, if picked) for a blank form. */
+    read(reason: ReadReason, template?: string): Promise<IReadDataResult<TData> | undefined>;
+    /** Hands the form's extracted data back to the host when the report is saved, unless the store has a `writeBundle`. Answers `errors` for a report it didn't keep, such as one holding a number already in use, and rejects only when the write itself failed. A store with neither leaves the form unsaveable. */
+    write?(data: IReportData): Promise<IWriteResult | void>;
+    /** Hands the whole report back to the host in one call when it is saved, in place of `write`, answering as `write` does. For a host that keeps a report as one document. */
+    writeBundle?(bundle: IReportBundle): Promise<IWriteResult | void>;
 }
 
 /** Where the host keeps the user's preferences, which follow them across every report they open. */
@@ -259,7 +265,7 @@ export interface IReportEditorService {
     canExtractData: (form: FormModel<any>) => boolean;
     /** Whether the form has review to show: a reviewable form always does, an editable one only when the host can keep comments for its officer to resolve, and a viewable one never. */
     canReview: (form: FormModel<any>, dataManager?: IReportEditorDataManager<any>) => boolean;
-    /** Whether the form can be saved -- true once it carries a mapper and the data manager can write, by `write` or `writeBundle`. */
+    /** Whether the form can be saved -- true once it carries a mapper and its record store can write, by `write` or `writeBundle`. */
     canSaveForm: (form: FormModel<any>, dataManager?: IReportEditorDataManager<any>) => boolean;
     /** Starts a report on the child form for the person, numbered by the host, hands it to the host and links this report to it. Rejects, handing back any numbers it was dealt, when a number couldn't be had or the host refused it. */
     createReport: (controllers: IControllerManager, child: IChildForm, pageId: string, dataManager: IReportEditorDataManager<any>) => Promise<FormModel<any>>;
@@ -301,11 +307,11 @@ export class ReportEditorService implements IReportEditorService {
     }
 
     canReview(form: FormModel<any>, dataManager?: IReportEditorDataManager<any>): boolean {
-        return form.mode === "reviewable" || (form.mode === "editable" && (!!dataManager?.writeComments || !!dataManager?.writeBundle));
+        return form.mode === "reviewable" || (form.mode === "editable" && (!!dataManager?.writeComments || !!dataManager?.record.writeBundle));
     }
 
     canSaveForm(form: FormModel<any>, dataManager?: IReportEditorDataManager<any>): boolean {
-        return !!form.mapper && (!!dataManager?.write || !!dataManager?.writeBundle);
+        return !!form.mapper && (!!dataManager?.record.write || !!dataManager?.record.writeBundle);
     }
 
     async createReport(controllers: IControllerManager, child: IChildForm, pageId: string, dataManager: IReportEditorDataManager<any>): Promise<FormModel<any>> {
@@ -384,7 +390,7 @@ export class ReportEditorService implements IReportEditorService {
 
     async loadForm<TData extends object>(identity: IFormIdentity, dataManager?: IReportEditorDataManager<TData>, reason: ReadReason = "open", template?: string, variant?: string): Promise<IInitialForm> {
         // read first: the record decides which edition a finished report opens on
-        const result = await dataManager?.read(reason, template);
+        const result = await dataManager?.record.read(reason, template);
         const record = result?.data as IReportData | undefined;
         const catalogItem = await this.resolveEdition(identity, record, result?.status);
         // before it is built, so everything after reads the host's settings
@@ -557,7 +563,6 @@ export class ReportEditorService implements IReportEditorService {
         return form.applySettings(await dataManager?.readFormSettings?.(form) ?? {});
     }
 
-    /** Writes the form to the host, telling the audit when it could not; once it is kept, the report as the user left it is cleared. */
     /** Finds another form's coded answer in one of this form's lists: by its name, since forms' lists don't share codes, then by its code. */
     private async findOption(listId: string, option: IOptionValue, parentValue?: string): Promise<IOptionValue | undefined> {
         return (option.description ? await this.valueListService.findByDescription(listId, option.description, parentValue) : undefined)
@@ -577,12 +582,14 @@ export class ReportEditorService implements IReportEditorService {
         };
     }
 
+    /** Writes the form to the host, telling the audit when it could not; once it is kept, the report as the user left it is cleared. */
     private async persist(form: FormModel<any>, controllers: IControllerManager, dataManager?: IReportEditorDataManager<any>): Promise<void> {
         try {
             const data = this.extractData(form);
-            const result = dataManager?.writeBundle
-                ? await dataManager.writeBundle({ ...this.getBundle(form, controllers), data })
-                : await dataManager?.write?.(data);
+            const record = dataManager?.record;
+            const result = record?.writeBundle
+                ? await record.writeBundle({ ...this.getBundle(form, controllers), data })
+                : await record?.write?.(data);
 
             if (result?.errors?.length) {
                 throw new ReportNotKeptError(result.errors);

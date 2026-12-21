@@ -11,13 +11,14 @@ import { WorkflowService } from "@forms/workflow";
 import { ReportEditorModule } from "../src/module";
 import { IFeatureService, IReportEditorFeature, FeatureService, ReportEditorOptionRuleOverrides } from "../src/services/feature";
 import { IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../src/services/report-editor";
+import { dataManagerWith } from "./fixtures/data-manager";
 import { fakeCrashForm, fakeForm } from "./fixtures/fake-form";
 import { fakeRecognizer } from "./fixtures/fake-recognizer";
 
 const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
 
 /** A host that keeps comments and has presets. */
-const host: IReportEditorDataManager<any> = { read: async () => undefined, readPresets: async () => [], writeComments: async () => undefined };
+const host = dataManagerWith({ readPresets: async () => [], writeComments: async () => undefined });
 
 interface IShownOptions {
     /** What the host registered to hear the officer with, if anything. */
@@ -192,7 +193,7 @@ describe("create report", () => {
         const controllers = new ControllerManager();
         controllers.setRole(role);
         controllers.loadForm(form);
-        const dataManager: IReportEditorDataManager<any> = { read: async () => undefined, ...host };
+        const dataManager = dataManagerWith(host);
 
         return featureService.isOptionShown("create-report", featureService.getOptionContext(controllers, dataManager));
     }

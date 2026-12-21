@@ -12,9 +12,10 @@ import { IModalService, INotificationService, ModalService, NotificationService 
 import { WorkflowService } from "@forms/workflow";
 
 import { NewFormOption } from "../../src/components/options/new-form-option";
-import { IInitialForm, IReportEditorDataManager, IReportEditorService, IReportTemplate, ReportEditorService } from "../../src/services/report-editor";
+import { IInitialForm, IReportEditorService, IReportTemplate, ReportEditorService } from "../../src/services/report-editor";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { cryptoKey } from "../fixtures/crypto-key";
+import { dataManagerWith } from "../fixtures/data-manager";
 import { fakeForm } from "../fixtures/fake-form";
 
 /** What lets a report be saved at all, with somewhere to write it; the service's own save is not run here. */
@@ -71,7 +72,7 @@ function mount(options: IMountOptions = {}) {
         registration.registerInstance(INotificationService, notificationService);
         registration.registerInstance(IReportEditorService, reportEditorService);
     });
-    const dataManager: IReportEditorDataManager<any> = { read: async () => undefined, ...(canSave ? { write: async () => undefined } : {}), ...(readTemplates ? { readTemplates } : {}) };
+    const dataManager = dataManagerWith({ ...(canSave ? { record: { write: async () => undefined } } : {}), ...(readTemplates ? { readTemplates } : {}) });
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(NewFormOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), dataManager, onError: vi.fn(), showModal: vi.fn(), title: "Start a new report" }))));
 
     const click = async (): Promise<void> => { await act(async () => { container.querySelector<HTMLElement>("#new-form-button")!.click(); }); };

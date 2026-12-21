@@ -6,6 +6,7 @@ import { ValueListService } from "@forms/value-lists";
 import { WorkflowService } from "@forms/workflow";
 
 import { IInitialForm, ReportEditorService } from "../../src/services/report-editor";
+import { dataManagerWith } from "../fixtures/data-manager";
 import { editionCatalog, savedOnFirstEdition } from "../fixtures/edition-forms";
 
 const service = new ReportEditorService(editionCatalog, new ValueListService(), new ViolationService(), new WorkflowService());
@@ -37,7 +38,7 @@ function open(initialForm: IInitialForm) {
 describe("ReportEditorService, opening a report saved on an earlier edition", () => {
     describe("loadForm", () => {
         it("opens an unfinished report on the latest edition, brought forward", async () => {
-            const initialForm = await service.loadForm({ name: "Edition" }, { read: async () => ({ data: savedOnFirstEdition() }) });
+            const initialForm = await service.loadForm({ name: "Edition" }, dataManagerWith({ record: { read: async () => ({ data: savedOnFirstEdition() }) } }));
 
             expect(initialForm.form.version).toBe("2026-10");
             expect(initialForm.migration?.from).toBe("2024-07");
@@ -45,14 +46,14 @@ describe("ReportEditorService, opening a report saved on an earlier edition", ()
         });
 
         it("keeps a finished report on the edition it was saved on, unmigrated", async () => {
-            const initialForm = await service.loadForm({ name: "Edition" }, { read: async () => ({ data: savedOnFirstEdition(), status: "approved" }) });
+            const initialForm = await service.loadForm({ name: "Edition" }, dataManagerWith({ record: { read: async () => ({ data: savedOnFirstEdition(), status: "approved" }) } }));
 
             expect(initialForm.form.version).toBe("2024-07");
             expect(initialForm.migration?.steps).toEqual([]);
         });
 
         it("runs no step for a report already on the edition it opens on", async () => {
-            const initialForm = await service.loadForm({ name: "Edition" }, { read: async () => ({ data: { ...savedOnFirstEdition(), version: "2026-10" } }) });
+            const initialForm = await service.loadForm({ name: "Edition" }, dataManagerWith({ record: { read: async () => ({ data: { ...savedOnFirstEdition(), version: "2026-10" } }) } }));
 
             expect(initialForm.migration?.steps).toEqual([]);
         });
@@ -64,7 +65,7 @@ describe("ReportEditorService, opening a report saved on an earlier edition", ()
 
     describe("restoreHistory", () => {
         it("moves a comment on a field that moved, and keeps one on a field that went where it was made", async () => {
-            const initialForm = await service.loadForm({ name: "Edition" }, { read: async () => ({ data: savedOnFirstEdition(), comments: [onPlate, onPlateState, onSection] }) });
+            const initialForm = await service.loadForm({ name: "Edition" }, dataManagerWith({ record: { read: async () => ({ data: savedOnFirstEdition(), comments: [onPlate, onPlateState, onSection] }) } }));
 
             const { comments } = open(initialForm);
 
@@ -72,7 +73,7 @@ describe("ReportEditorService, opening a report saved on an earlier edition", ()
         });
 
         it("reports each step that ran, for the audit, and tells what changed", async () => {
-            const initialForm = await service.loadForm({ name: "Edition" }, { read: async () => ({ data: savedOnFirstEdition() }) });
+            const initialForm = await service.loadForm({ name: "Edition" }, dataManagerWith({ record: { read: async () => ({ data: savedOnFirstEdition() }) } }));
 
             const { activity, migration } = open(initialForm);
 
@@ -82,7 +83,7 @@ describe("ReportEditorService, opening a report saved on an earlier edition", ()
 
         it("hands review the comments as they were when the report was not migrated", async () => {
             const comments = [onPlate, onPlateState];
-            const initialForm = await service.loadForm({ name: "Edition" }, { read: async () => ({ data: savedOnFirstEdition(), status: "approved", comments }) });
+            const initialForm = await service.loadForm({ name: "Edition" }, dataManagerWith({ record: { read: async () => ({ data: savedOnFirstEdition(), status: "approved", comments }) } }));
 
             expect(open(initialForm).comments).toBe(comments);
         });

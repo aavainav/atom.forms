@@ -14,6 +14,7 @@ import { WorkflowActions } from "../../src/components/workflow/workflow-actions"
 import { ISaveController } from "../../src/controllers/save-controller";
 import { IReportEditorDataManager, IReportEditorService, ReportEditorService, ReportNotKeptError } from "../../src/services/report-editor";
 import { IValidationService, ValidationService } from "../../src/services/validation";
+import { dataManagerWith } from "../fixtures/data-manager";
 import { issueSaying } from "../fixtures/validation-issues";
 import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
@@ -48,7 +49,7 @@ async function mount(options: IMountOptions = {}) {
         : { kind: "started", formId: form.id ?? "", reason: "new" });
     controllers.loadForm(form);
 
-    const dataManager: IReportEditorDataManager<any> = { assignNumber, read: async () => undefined };
+    const dataManager = dataManagerWith({ assignNumber });
     const modalService = new ModalService();
     const showConfirmModal = vi.spyOn(modalService, "showConfirmModal");
     const notificationService = new NotificationService();

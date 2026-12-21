@@ -16,8 +16,9 @@ import { ReportEditorOptions } from "../../src/components/report-editor-options"
 import { ReportIdentity, ReportState } from "../../src/components/status-bar";
 import { WorkflowActions } from "../../src/components/workflow";
 import { ReportEditorOptionRuleOverrides } from "../../src/services/feature";
-import { IInitialForm, IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
+import { IInitialForm, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
+import { dataManagerWith } from "../fixtures/data-manager";
 import { fakeForm } from "../fixtures/fake-form";
 import { fakeSetup } from "../fixtures/setup";
 
@@ -79,7 +80,7 @@ vi.mock("../../src/components/report-provider", () => ({ ReportProvider: reportP
 vi.mock("@forms/workbench", async importOriginal => ({ ...await importOriginal<typeof import("@forms/workbench")>(), Workbench: workbench }));
 
 const identity = { name: "Fake Form", version: "1.0" };
-const dataManager: IReportEditorDataManager = { read: async () => undefined };
+const dataManager = dataManagerWith({});
 
 /** Mounts the report editor over the real service, its load answering a fake form or as it is told, and gives back what it was asked to load. */
 async function mount({ load = async () => ({ catalogItem: fakeCatalogItem(), form: fakeForm(), reason: "open", skippedSettings: [], Component: () => null }), ref, settings, template }: IMountOptions = {}) {

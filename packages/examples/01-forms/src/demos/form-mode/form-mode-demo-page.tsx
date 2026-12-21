@@ -59,19 +59,22 @@ export default function FormModeDemoPage(): React.JSX.Element {
 
     const dataManager = useMemo((): IReportEditorDataManager | undefined => {
         // the minimal record leaves the make and model empty, so their placeholders show
-        const record = createExampleDataManager(catalogIdentity, new URLSearchParams({ record: "minimal" }), () => undefined);
+        const host = createExampleDataManager(catalogIdentity, new URLSearchParams({ record: "minimal" }), () => undefined);
 
-        if (!record) {
+        if (!host) {
             return undefined;
         }
 
         // the record comes back in the status picked, as a host's carries its own
         return {
-            ...record,
-            read: async (reason, template) => {
-                const result = await record.read(reason, template);
+            ...host,
+            record: {
+                ...host.record,
+                read: async (reason, template) => {
+                    const result = await host.record.read(reason, template);
 
-                return result && { ...result, status };
+                    return result && { ...result, status };
+                }
             }
         };
     }, [status]);

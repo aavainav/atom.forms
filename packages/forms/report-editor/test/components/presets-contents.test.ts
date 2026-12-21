@@ -9,6 +9,7 @@ import { IModalService, ModalService } from "@forms/workbench";
 import { PresetsContents } from "../../src/components/panel/presets-contents";
 import { IPresetService, PresetService } from "../../src/services/preset";
 import { IReportEditorDataManager, IReportPreset } from "../../src/services/report-editor";
+import { dataManagerWith } from "../fixtures/data-manager";
 import { identity, populated, presetForm, variantForm } from "../fixtures/preset-form";
 
 const columbia: IReportPreset<any> = { data: { agencyCity: "Columbia", agencyName: "Columbia PD" }, id: "columbia-pd", readOnlyFields: { agencyName: true }, title: "Columbia PD" };
@@ -46,7 +47,7 @@ function mount({ answers, dataManager, form = presetForm(answers), presets = [co
     const showConfirmModal = vi.spyOn(modalService, "showConfirmModal");
     const onError = vi.fn();
     const readPresets = vi.fn(async () => presets);
-    const manager: IReportEditorDataManager<any> = { deletePreset: vi.fn(async () => undefined), read: async () => undefined, readPresets, writePreset: vi.fn(async () => undefined), ...dataManager };
+    const manager = dataManagerWith({ deletePreset: vi.fn(async () => undefined), readPresets, writePreset: vi.fn(async () => undefined), ...dataManager });
     const services = createServices(registration => {
         registration.registerInstance(IModalService, modalService);
         registration.registerInstance(IPresetService, new PresetService());

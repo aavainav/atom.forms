@@ -1,6 +1,12 @@
-import { IReportEditorDataManager } from "../../src/services/report-editor";
+import { IRecordStore, IReportEditorDataManager } from "../../src/services/report-editor";
 
-/** A data manager holding only what a test gives it, and a `read` that finds no record unless given one. */
-export function dataManagerWith(members: Partial<IReportEditorDataManager<any>>): IReportEditorDataManager<any> {
-    return { read: async () => undefined, ...members };
+/** What a test gives a data manager: any of its members, and any of its record store's. */
+export interface IDataManagerMembers extends Omit<Partial<IReportEditorDataManager<any>>, "record"> {
+    /** The record store's members; its `read` finds no record unless given one. */
+    readonly record?: Partial<IRecordStore<any>>;
+}
+
+/** A data manager holding only what a test gives it, and a record store that finds no record unless given a `read`. */
+export function dataManagerWith(members: IDataManagerMembers): IReportEditorDataManager<any> {
+    return { ...members, record: { read: async () => undefined, ...members.record } };
 }
