@@ -1,0 +1,4 @@
+// the page is the host's: bootstrap's reboot paints the body, which would hide what the host draws behind the editor
+body {
+    background-color: transparent;
+}

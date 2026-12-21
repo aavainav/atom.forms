@@ -5,6 +5,7 @@ import { IThemeService, ReportEditor, setupReportEditor } from "@forms/report-ed
 
 import { createDemoDataManager, officer } from "./demo-data";
 import { followParentTheme } from "./parent-theme";
+import "./preview-theme.scss";
 
 const container = document.getElementById("root");
 if (!container) {

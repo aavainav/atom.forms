@@ -1,0 +1,113 @@
+@use "sass:color";
+
+// the report editor dressed as vainavicz.dev, which frames this page, through the custom properties it reads. the page
+// itself is left clear, so the site's own shows through the frame. every rule starts at html, so it outranks
+// bootstrap's and the editor's own, whichever loads first
+
+$accent: #C7B8FF;
+
+// vainavicz.dev's colours by day, and what bootstrap and the editor draw from them
+html:root {
+    --preview-background: #FFFFFF;
+    --preview-ink: #16161D;
+    --preview-keyword: #6A4FE0;
+    --preview-line: #E3E3EA;
+    --preview-muted: #62626F;
+    --preview-on-accent: #16161D;
+    --preview-tab: #FAFAFC;
+
+    // bootstrap's, which the toolbar, status bar, panels, modals and menus are drawn from
+    --bs-body-bg: var(--preview-background);
+    --bs-body-bg-rgb: 255, 255, 255;
+    --bs-body-color: var(--preview-ink);
+    --bs-body-color-rgb: 22, 22, 29;
+    --bs-body-font-family: Inter, system-ui, sans-serif;
+    --bs-body-font-weight: 400;
+    --bs-border-color: var(--preview-line);
+    --bs-font-monospace: "JetBrains Mono", ui-monospace, monospace;
+    --bs-link-color: var(--preview-ink);
+    --bs-link-color-rgb: 22, 22, 29;
+    --bs-link-hover-color: var(--preview-keyword);
+    --bs-link-hover-color-rgb: 106, 79, 224;
+    --bs-secondary-color: var(--preview-muted);
+    --bs-tertiary-bg: var(--preview-tab);
+    --bs-tertiary-bg-rgb: 250, 250, 252;
+
+    // square edges
+    --bs-border-radius: 0;
+    --bs-border-radius-sm: 0;
+    --bs-border-radius-lg: 0;
+    --bs-border-radius-xl: 0;
+    --bs-border-radius-xxl: 0;
+
+    // the editor's: the page, its text and lines, and the officer's place
+    --f-border-color: var(--preview-ink);
+    --f-glow-focus: rgba(106, 79, 224, 0.25);
+    --f-line-focus: var(--preview-keyword);
+    --f-page-bg: var(--preview-background);
+    --f-page-text: var(--preview-ink);
+    --f-section-focus-bg: rgba(106, 79, 224, 0.04);
+}
+
+// deep space; what bootstrap reads as rgb, or a colour with its own alpha, is given again
+html[data-bs-theme="dark"] {
+    --preview-background: #07070D;
+    --preview-ink: #E9E6F5;
+    --preview-keyword: #C7B8FF;
+    --preview-line: rgba(233, 230, 245, 0.16);
+    --preview-muted: #9A96B0;
+    --preview-on-accent: #07070D;
+    // the site's wash, rgba(255, 255, 255, 0.03), laid on the background, since bootstrap takes it as rgb
+    --preview-tab: #0E0E14;
+
+    --bs-body-bg-rgb: 7, 7, 13;
+    --bs-body-color-rgb: 233, 230, 245;
+    --bs-link-color-rgb: 233, 230, 245;
+    --bs-link-hover-color-rgb: 199, 184, 255;
+    --bs-tertiary-bg-rgb: 14, 14, 20;
+
+    --f-glow-focus: rgba(199, 184, 255, 0.45);
+    --f-section-focus-bg: rgba(199, 184, 255, 0.06);
+}
+
+// a primary button filled with the accent, as the site fills what is on
+html .btn-primary {
+    --bs-btn-active-bg: #{color.adjust($accent, $lightness: -10%)};
+    --bs-btn-active-border-color: #{color.adjust($accent, $lightness: -10%)};
+    --bs-btn-active-color: var(--preview-on-accent);
+    --bs-btn-bg: #{$accent};
+    --bs-btn-border-color: #{$accent};
+    --bs-btn-color: var(--preview-on-accent);
+    --bs-btn-disabled-bg: #{$accent};
+    --bs-btn-disabled-border-color: #{$accent};
+    --bs-btn-disabled-color: var(--preview-on-accent);
+    --bs-btn-hover-bg: #{color.adjust($accent, $lightness: -6%)};
+    --bs-btn-hover-border-color: #{color.adjust($accent, $lightness: -6%)};
+    --bs-btn-hover-color: var(--preview-on-accent);
+}
+
+// a quiet button, the toolbar's and the status bar's: nothing until the pointer is on it, as the site's tabs
+html .btn-light,
+html[data-bs-theme="dark"] .btn-light {
+    --bs-btn-active-bg: var(--preview-line);
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-active-color: var(--preview-ink);
+    --bs-btn-bg: transparent;
+    --bs-btn-border-color: transparent;
+    --bs-btn-color: var(--preview-ink);
+    --bs-btn-disabled-bg: transparent;
+    --bs-btn-disabled-border-color: transparent;
+    --bs-btn-disabled-color: var(--preview-muted);
+    --bs-btn-hover-bg: var(--preview-line);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-hover-color: var(--preview-ink);
+}
+
+// the icons and the form header's title, which the editor draws in bootstrap's secondary: the site's ink
+html .text-secondary {
+    --bs-secondary-rgb: 22, 22, 29;
+}
+
+html[data-bs-theme="dark"] .text-secondary {
+    --bs-secondary-rgb: 233, 230, 245;
+}
