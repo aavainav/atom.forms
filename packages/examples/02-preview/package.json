@@ -1,0 +1,29 @@
+{
+    "name": "@examples/02-preview",
+    "private": true,
+    "version": "1.0.0",
+    "type": "module",
+    "scripts": {
+        "build-preview": "tsc -b && vite build",
+        "clean": "rimraf ./dist && rimraf tsconfig.tsbuildinfo",
+        "dev": "vite",
+        "preview": "vite preview",
+        "test": "vitest run",
+        "test-types": "tsc -p test/tsconfig.json",
+        "test-watch": "vitest"
+    },
+    "dependencies": {
+        "@forms/core": "1.0.0",
+        "@forms/demo-citation": "1.0.0",
+        "@forms/report-editor": "1.0.0",
+        "@popperjs/core": "^2.11.8",
+        "bootstrap": "5.3.8",
+        "sass-embedded": "1.100.0",
+        "zod": "4.3.6"
+    },
+    "devDependencies": {
+        "@common/testing": "1.0.0",
+        "@vitejs/plugin-react": "^6.0.2",
+        "vite": "^8.1.0"
+    }
+}

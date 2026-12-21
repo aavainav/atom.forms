@@ -14,8 +14,10 @@
         "bootstrap": "yarn install",
         "build": "lerna run build --stream",
         "build-forms": "lerna run build-forms --stream",
+        "build-preview": "cd ./packages/examples/02-preview && yarn run build-preview",
         "clean": "lerna run clean --stream --parallel",
         "dev-forms": "cd ./packages/examples/01-forms && yarn run dev",
+        "dev-preview": "cd ./packages/examples/02-preview && yarn run dev",
         "preview": "cd ./packages/examples/01-forms && yarn run preview",
         "test": "lerna run test --stream --concurrency 2",
         "test-types": "lerna run test-types --stream"
