@@ -303,7 +303,7 @@ describe("ReportEditorContents", () => {
             const writeAudit = vi.fn(async (_records: ReadonlyArray<AuditRecord>) => undefined);
             const writeComments = vi.fn(async () => undefined);
 
-            mount({ audit: [loadedRecord], comments: [heldComment], dataManager: { writeAudit, writeComments }, mode: "reviewable", status: "inReview", user: rivera });
+            mount({ audit: [loadedRecord], comments: [heldComment], dataManager: { audit: { write: writeAudit }, comments: { write: writeComments } }, mode: "reviewable", status: "inReview", user: rivera });
             await settle();
 
             expect(writeComments).not.toHaveBeenCalled();
@@ -312,7 +312,7 @@ describe("ReportEditorContents", () => {
 
         it("hands the host the close when the report editor goes, which is raised as it goes", async () => {
             const writeAudit = vi.fn(async (_records: ReadonlyArray<AuditRecord>) => undefined);
-            mount({ dataManager: { writeAudit } });
+            mount({ dataManager: { audit: { write: writeAudit } } });
             await settle();
 
             unmountAll();
@@ -323,7 +323,7 @@ describe("ReportEditorContents", () => {
 
         it("hands the host the close when the page is put away", async () => {
             const writeAudit = vi.fn(async (_records: ReadonlyArray<AuditRecord>) => undefined);
-            mount({ dataManager: { writeAudit } });
+            mount({ dataManager: { audit: { write: writeAudit } } });
             await settle();
 
             window.dispatchEvent(new Event("pagehide"));
@@ -334,7 +334,7 @@ describe("ReportEditorContents", () => {
 
         it("hands the host the opening again when the browser restores the page from its cache, and what happens after", async () => {
             const writeAudit = vi.fn(async (_records: ReadonlyArray<AuditRecord>) => undefined);
-            const { audit } = mount({ dataManager: { writeAudit } });
+            const { audit } = mount({ dataManager: { audit: { write: writeAudit } } });
             await settle();
 
             window.dispatchEvent(new Event("pagehide"));
@@ -349,7 +349,7 @@ describe("ReportEditorContents", () => {
         /** The sandbox renders under StrictMode, where the report editor is set up, cleaned up and set up again at once. */
         it("hands the host no close for the remount React's StrictMode does in development, and each record once", async () => {
             const writeAudit = vi.fn(async (_records: ReadonlyArray<AuditRecord>) => undefined);
-            const { audit } = mount({ dataManager: { writeAudit }, isStrict: true });
+            const { audit } = mount({ dataManager: { audit: { write: writeAudit } }, isStrict: true });
             await settle();
 
             await act(async () => { audit.recordSaved(); });
@@ -359,7 +359,7 @@ describe("ReportEditorContents", () => {
 
         it("hands the host the close under StrictMode when the report editor really goes", async () => {
             const writeAudit = vi.fn(async (_records: ReadonlyArray<AuditRecord>) => undefined);
-            mount({ dataManager: { writeAudit }, isStrict: true });
+            mount({ dataManager: { audit: { write: writeAudit } }, isStrict: true });
             await settle();
 
             unmountAll();
@@ -401,7 +401,7 @@ describe("ReportEditorContents", () => {
         });
 
         it("attributes the comments a reviewer makes to the whole of them", () => {
-            const { review } = mount({ mode: "reviewable", status: "inReview", user: rivera });
+            const { review } = mount({ dataManager: { comments: { write: async () => undefined } }, mode: "reviewable", status: "inReview", user: rivera });
             let comment!: IReviewComment;
 
             // the layer draws the comments, so adding one updates it
@@ -550,18 +550,18 @@ describe("ReportEditorContents", () => {
     });
 
     describe("saving what is raised", () => {
-        it("hands the audit records to the data manager as they are raised", async () => {
+        it("hands the audit records to the audit store as they are raised", async () => {
             const writeAudit = vi.fn(async (_records: ReadonlyArray<AuditRecord>) => undefined);
-            const { audit } = mount({ dataManager: { writeAudit } });
+            const { audit } = mount({ dataManager: { audit: { write: writeAudit } } });
 
             await act(async () => { audit.recordSaved(); });
 
             expect(writeAudit.mock.calls.flatMap(call => call[0].map(record => record.kind))).toEqual(["form-started", "saved"]);
         });
 
-        it("hands the comments to the data manager as they change", async () => {
+        it("hands the comments to the comment store as they change", async () => {
             const writeComments = vi.fn(async () => undefined);
-            const { review } = mount({ dataManager: { writeComments }, mode: "reviewable", status: "inReview", user: rivera });
+            const { review } = mount({ dataManager: { comments: { write: writeComments } }, mode: "reviewable", status: "inReview", user: rivera });
 
             await act(async () => { review.add({ level: "form" }, "Wrong date."); });
 

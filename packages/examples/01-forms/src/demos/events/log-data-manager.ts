@@ -25,9 +25,11 @@ export function logDataManager<TData extends object>(manager: IReportEditorDataM
     const optional = <TKey extends keyof IReportEditorDataManager<TData>>(key: TKey, call: ((...args: Array<any>) => Promise<unknown>) | undefined) =>
         call ? { [key]: wrap(key, call.bind(manager), log) } : {};
 
-    const { formSettings, numbers, preferences, record, snapshots } = manager;
+    const { audit, comments, formSettings, numbers, preferences, record, snapshots } = manager;
 
     return {
+        audit: audit ? { write: wrap("audit.write", audit.write.bind(audit), log) } : audit,
+        comments: comments ? { write: wrap("comments.write", comments.write.bind(comments), log) } : comments,
         formSettings: formSettings ? { read: wrap("formSettings.read", formSettings.read.bind(formSettings), log) } : formSettings,
         numbers: numbers ? {
             assign: wrap("numbers.assign", numbers.assign.bind(numbers), log),
@@ -53,8 +55,6 @@ export function logDataManager<TData extends object>(manager: IReportEditorDataM
         ...optional("deletePreset", manager.deletePreset),
         ...optional("readPresets", manager.readPresets),
         ...optional("readTemplates", manager.readTemplates),
-        ...optional("writeAudit", manager.writeAudit),
-        ...optional("writeComments", manager.writeComments),
         ...optional("writePreset", manager.writePreset)
     };
 }

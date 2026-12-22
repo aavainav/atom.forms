@@ -23,3 +23,4 @@ export type {
     AuditRecordDetailKind,
     SessionDiscardReason
 } from "./audit-record";
+export type { IAuditStore } from "./audit-store";

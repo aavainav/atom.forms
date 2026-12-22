@@ -4,8 +4,9 @@ import { createServices, mount as mountElement, unmountAll } from "@common/testi
 import { ServicesContext } from "@common/react";
 import { ControllerManager, ControllerManagerContext } from "@forms/core";
 
-import { IReviewManagerProps, ReviewManager } from "../../src/components/review-manager";
+import { ReviewManager } from "../../src/components/review-manager";
 import { IReviewController } from "../../src/controllers/review-controller";
+import { ICommentStore } from "../../src/models/comment-store";
 import { IReviewComment } from "../../src/models/review-comment";
 import { IAssistantService, IReportAssistant, AssistantService } from "../../src/services/assistant";
 import { fakeAssistant } from "../fixtures/fake-assistant";
@@ -21,8 +22,8 @@ interface IMountOptions {
     readonly comments?: ReadonlyArray<IReviewComment>;
     /** The controllers holding the report; the package's review fixture's when omitted. */
     readonly controllers?: ControllerManager;
-    /** Where the comments are written; nowhere when omitted. */
-    readonly writeComments?: IReviewManagerProps["writeComments"];
+    /** The comment store's write; one that keeps nothing when omitted. */
+    readonly writeComments?: ICommentStore["write"];
 }
 
 /** Mounts the real manager, and the layer it renders, against a real assistant service. */
@@ -42,10 +43,11 @@ function mount(options: IMountOptions = {}) {
     }
 
     const services = createServices(registration => registration.registerInstance(IAssistantService, assistantService));
-    const manager = (writeComments = options.writeComments) => createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReviewManager, { onError, showModal, writeComments })));
+    const keepNothing: ICommentStore["write"] = async () => undefined;
+    const manager = (write = options.writeComments ?? keepNothing) => createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReviewManager, { onError, showModal, store: { write } })));
     const mounted = mountElement(manager());
     const { container } = mounted;
-    const render = (writeComments = options.writeComments): void => mounted.render(manager(writeComments));
+    const render = (write = options.writeComments ?? keepNothing): void => mounted.render(manager(write));
 
     return { container, controller, onError, render };
 }
@@ -71,14 +73,6 @@ describe("ReviewManager", () => {
             await act(async () => { controller.setResolved("held-1", true); });
             expect(writeComments).toHaveBeenCalledTimes(2);
             expect(writeComments).toHaveBeenLastCalledWith(controller.comments);
-        });
-
-        it("works with no writer, the comments lasting as long as the form is on screen", async () => {
-            const { controller } = mount();
-
-            await act(async () => { controller.add(report, "Needs a narrative."); });
-
-            expect(controller.comments).toHaveLength(1);
         });
 
         it("writes one at a time, following a change that lands mid-write with one write of the latest comments", async () => {
@@ -113,7 +107,7 @@ describe("ReviewManager", () => {
             expect(writeComments).toHaveBeenCalledTimes(2);
         });
 
-        it("writes through the writer it is given now, not the one it mounted with", async () => {
+        it("writes to the store it is given now, not the one it mounted with", async () => {
             const first = vi.fn(async () => undefined);
             const second = vi.fn(async () => undefined);
             const { controller, render } = mount({ writeComments: first });

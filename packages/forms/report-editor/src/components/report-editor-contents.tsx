@@ -121,7 +121,7 @@ export function ReportEditorContents({ dataManager, initialForm, layout, mode, r
     // components from below report failures by callback, since notifications belong to the host
     const onError = useCallback((message: string) => notificationService.showNotification({ type: "danger", message }), [notificationService]);
 
-    useAuditWriter(formControllers, dataManager, onError);
+    useAuditWriter(formControllers, dataManager?.audit, onError);
     const discardChanges = useSessionSnapshots(formControllers, initialForm, dataManager, onError);
 
     useImperativeHandle(ref, () => ({
@@ -276,17 +276,16 @@ export function ReportEditorContents({ dataManager, initialForm, layout, mode, r
         };
     }, [dictationService, formControllers]);
 
-    // a method of the host's, so it is called on its data manager
-    const writeComments = dataManager?.writeComments;
+    const comments = dataManager?.comments;
 
     return (
         // drawn straight into the workbench's column, so the form takes what the toolbar and the status bar leave
         <>
-            {reportEditorService.canReview(initialState, dataManager) && (
+            {comments && reportEditorService.canReview(initialState, dataManager) && (
                 <ReviewManager
                     onError={onError}
                     showModal={options => modalService.showModal(options)}
-                    writeComments={writeComments && (comments => writeComments.call(dataManager, comments))}
+                    store={comments}
                 />
             )}
             <NumbersBanner dataManager={dataManager} onError={onError} />

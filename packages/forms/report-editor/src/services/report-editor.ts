@@ -29,8 +29,8 @@ import {
     ReadOnlyFields,
     RuleIssueCollection
 } from "@forms/core";
-import { IAuditController, IPresetActivity, ISessionActivity, AuditRecord } from "@forms/feature-audit";
-import { IReviewComment, IReviewController } from "@forms/feature-review";
+import { IAuditController, IAuditStore, IPresetActivity, ISessionActivity, AuditRecord } from "@forms/feature-audit";
+import { ICommentStore, IReviewComment, IReviewController } from "@forms/feature-review";
 import { IViolationService } from "@forms/feature-violations";
 import { IValueListService } from "@forms/value-lists";
 import { IWorkflowService } from "@forms/workflow";
@@ -64,8 +64,12 @@ export interface IChildForm {
 
 /** The host's side of a report, one per record: the record itself, and what the host keeps beside it. A store the host has none of is `null`. */
 export interface IReportEditorDataManager<TData extends object = IReportData> {
+    /** Where the report's audit history is kept as it grows; `null` for none, and this session's records last only as long as the report is open. */
+    readonly audit: IAuditStore | null;
     /** The forms a report can be started on for one of this report's people. Without any, "Start a report for a person" is not offered. */
     readonly childForms?: ReadonlyArray<IChildForm>;
+    /** Where the review comments are kept as they change; `null` for none, and review is not offered. */
+    readonly comments: ICommentStore | null;
     /** Where the form's settings for the user's agency and state come from; `null` for none, and the form keeps its defaults. */
     readonly formSettings: IFormSettingsStore | null;
     /** Where the numbers for the boxes the host numbers come from, such as a charge's ticket number; `null` for none, and those boxes stay empty. */
@@ -85,10 +89,6 @@ export interface IReportEditorDataManager<TData extends object = IReportData> {
     readPresets?(): Promise<ReadonlyArray<IReportPreset<TData>>>;
     /** Lists the templates a new report can start from. Without it, only the form's own default is offered. */
     readTemplates?(): Promise<ReadonlyArray<IReportTemplate>>;
-    /** Hands the audit records raised since the last write back to the host, after each settled batch of them. Append-only: the host adds them to what it holds, matching by id, and is never handed a record twice once it has taken it. */
-    writeAudit?(records: ReadonlyArray<AuditRecord>): Promise<void>;
-    /** Hands the review comments back to the host each time one is added, resolved or reopened, all of them each time. They are review metadata, never part of what `write` receives. */
-    writeComments?(comments: ReadonlyArray<IReviewComment>): Promise<void>;
     /** Keeps a preset the user saved from the report, and may refuse by throwing. Without it the panel offers no way to save one. */
     writePreset?(preset: IReportPreset<TData>): Promise<void>;
 }
@@ -275,7 +275,7 @@ export interface IInitialForm {
 export interface IReportEditorService {
     /** Whether the form's data can be extracted -- true once it carries a mapper. */
     canExtractData: (form: FormModel<any>) => boolean;
-    /** Whether the form has review to show: a reviewable form always does, an editable one only when the host can keep comments for its officer to resolve, and a viewable one never. */
+    /** Whether the form has review to show: one that isn't viewable, when the host keeps the comments. */
     canReview: (form: FormModel<any>, dataManager?: IReportEditorDataManager<any>) => boolean;
     /** Whether the form can be saved -- true once it carries a mapper and its record store can write, by `write` or `writeBundle`. */
     canSaveForm: (form: FormModel<any>, dataManager?: IReportEditorDataManager<any>) => boolean;
@@ -319,7 +319,8 @@ export class ReportEditorService implements IReportEditorService {
     }
 
     canReview(form: FormModel<any>, dataManager?: IReportEditorDataManager<any>): boolean {
-        return form.mode === "reviewable" || (form.mode === "editable" && (!!dataManager?.writeComments || !!dataManager?.record.writeBundle));
+        // a reviewer's comments are kept as they're made: a report left without approving or rejecting is never saved
+        return form.mode !== "viewable" && !!dataManager?.comments;
     }
 
     canSaveForm(form: FormModel<any>, dataManager?: IReportEditorDataManager<any>): boolean {

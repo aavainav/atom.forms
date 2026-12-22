@@ -1,14 +1,12 @@
 import { useEffect, useRef } from "react";
 import { IControllerManager } from "@forms/core";
-import { IAuditController } from "@forms/feature-audit";
+import { IAuditController, IAuditStore } from "@forms/feature-audit";
 
-import { IReportEditorDataManager } from "../services";
-
-/** Hands the audit records not yet sent to `writeAudit`, one write at a time, the form-closed record included. */
-export function useAuditWriter(controllers: IControllerManager, dataManager: IReportEditorDataManager<any> | undefined, onError: (message: string) => void): void {
-    // read through refs, so a data manager or handler the host rebuilds on every render does not restart the writer
-    const dataManagerRef = useRef(dataManager);
-    dataManagerRef.current = dataManager;
+/** Hands the audit records not yet sent to the host's audit store, one write at a time, the form-closed record included. */
+export function useAuditWriter(controllers: IControllerManager, store: IAuditStore | null | undefined, onError: (message: string) => void): void {
+    // read through refs, so a store or handler the host rebuilds on every render does not restart the writer
+    const storeRef = useRef(store);
+    storeRef.current = store;
     const onErrorRef = useRef(onError);
     onErrorRef.current = onError;
 
@@ -32,11 +30,11 @@ export function useAuditWriter(controllers: IControllerManager, dataManager: IRe
                     do {
                         isStale = false;
 
-                        const writeAudit = dataManagerRef.current?.writeAudit;
+                        const current = storeRef.current;
                         const pending = audit.session.slice(written);
 
-                        if (writeAudit && pending.length) {
-                            await writeAudit(pending);
+                        if (current && pending.length) {
+                            await current.write(pending);
                             written += pending.length;
                         }
                     } while (isStale);

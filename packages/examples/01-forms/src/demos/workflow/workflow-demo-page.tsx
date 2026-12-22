@@ -136,16 +136,20 @@ export default function WorkflowDemoPage(): React.JSX.Element {
                     setHeld({ history: data.workflow?.history ?? [], status: data.status });
                 }
             },
-            // append-only: the records are new to the host, matched by id, so a record handed over twice is kept once
-            writeAudit: async records => {
-                const known = new Set(audit.current.map(kept => kept.id));
+            audit: {
+                // append-only: the records are new to the host, matched by id, so a record handed over twice is kept once
+                write: async records => {
+                    const known = new Set(audit.current.map(kept => kept.id));
 
-                audit.current = [...audit.current, ...records.filter(added => !known.has(added.id))];
-                setSavedAudit(audit.current.length);
+                    audit.current = [...audit.current, ...records.filter(added => !known.has(added.id))];
+                    setSavedAudit(audit.current.length);
+                }
             },
-            writeComments: async next => {
-                comments.current = next;
-                setSavedComments(next.length);
+            comments: {
+                write: async next => {
+                    comments.current = next;
+                    setSavedComments(next.length);
+                }
             }
         };
     }, [arrival, demoForm, session]);

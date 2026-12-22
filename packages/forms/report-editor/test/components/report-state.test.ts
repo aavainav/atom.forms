@@ -21,8 +21,8 @@ import { fakeRecognizer } from "../fixtures/fake-recognizer";
 
 const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
 
-/** A host that keeps the comments, which an editable report needs before it offers review. */
-const keepsComments: IDataManagerMembers = { writeComments: async () => undefined };
+/** A host that keeps the comments, which a report needs before it offers review. */
+const keepsComments: IDataManagerMembers = { comments: { write: async () => undefined } };
 
 interface IMountOptions {
     /** Where the report is kept: nowhere unless said otherwise. */
@@ -219,7 +219,7 @@ describe("ReportState", () => {
         const inReview = (members: Partial<FormModel<any>> = {}) => fakeForm({ mode: "reviewable", status: "inReview", ...members });
 
         it("counts a reviewer's open comments, from the first", () => {
-            const { controllers, text } = mount({ form: inReview(), role: "reviewer" });
+            const { controllers, text } = mount({ dataManager: keepsComments, form: inReview(), role: "reviewer" });
             expect(text()).toContain("0 open");
 
             act(() => controllers.getController<IReviewController>(IReviewController).load([comment]));
@@ -238,11 +238,11 @@ describe("ReportState", () => {
 
         /** A citation never has comments, and the count opens the review panel, which only a crash report offers. */
         it("counts none on a citation, even for a reviewer", () => {
-            expect(mount({ form: inReview({ type: "citation" }), role: "reviewer" }).container.querySelector("#status-bar-review")).toBeNull();
+            expect(mount({ dataManager: keepsComments, form: inReview({ type: "citation" }), role: "reviewer" }).container.querySelector("#status-bar-review")).toBeNull();
         });
 
         it("toggles the review panel when the count is clicked", () => {
-            const { container, controllers } = mount({ form: inReview(), role: "reviewer" });
+            const { container, controllers } = mount({ dataManager: keepsComments, form: inReview(), role: "reviewer" });
             const click = () => act(() => container.querySelector<HTMLButtonElement>("#status-bar-review")!.click());
             const open = () => controllers.getController<IPanelController>(IPanelController).open;
 

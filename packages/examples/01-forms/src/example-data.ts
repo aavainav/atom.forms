@@ -364,17 +364,19 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
         // what the picker lists, without the data each is built from -- that comes with `read`, when one is chosen
         ...(templates ? { readTemplates: async (): Promise<ReadonlyArray<IReportTemplate>> => templates.map(({ description, group, id, isDefault, title }) => ({ description, group, id, isDefault, title })) } : {}),
         writePreset: async preset => setPersonalPresets(form.identity, [...getPersonalPresets(form.identity).filter(kept => kept.id !== preset.id), preset]),
-        ...(keepsHistory ? {
+        audit: keepsHistory ? {
             // append-only: the records are new to the host, matched by id, so a record handed over twice is kept once
-            writeAudit: async (records: ReadonlyArray<AuditRecord>): Promise<void> => {
+            write: async (records: ReadonlyArray<AuditRecord>): Promise<void> => {
                 const kept = getKept<AuditRecord>(form.identity, "audit");
                 const known = new Set(kept.map(record => record.id));
 
                 setKept(form.identity, "audit", [...kept, ...records.filter(record => !known.has(record.id))]);
-            },
+            }
+        } : null,
+        comments: keepsHistory ? {
             // all of them each time, since a comment can be resolved as well as added
-            writeComments: async (comments: ReadonlyArray<IReviewComment>): Promise<void> => setKept(form.identity, "comments", comments)
-        } : {})
+            write: async (comments: ReadonlyArray<IReviewComment>): Promise<void> => setKept(form.identity, "comments", comments)
+        } : null
     };
 }
 

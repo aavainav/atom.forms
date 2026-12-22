@@ -47,14 +47,18 @@ export default function AssistantDemoPage(): React.JSX.Element {
                     return result && { ...result, audit: audit.current, comments: comments.current, status: "inReview" };
                 }
             },
-            // append-only: the records are new to the host, matched by id
-            writeAudit: async records => {
-                const known = new Set(audit.current.map(kept => kept.id));
+            audit: {
+                // append-only: the records are new to the host, matched by id
+                write: async records => {
+                    const known = new Set(audit.current.map(kept => kept.id));
 
-                audit.current = [...audit.current, ...records.filter(added => !known.has(added.id))];
+                    audit.current = [...audit.current, ...records.filter(added => !known.has(added.id))];
+                }
             },
-            writeComments: async next => {
-                comments.current = next;
+            comments: {
+                write: async next => {
+                    comments.current = next;
+                }
             }
         };
     }, [session]);

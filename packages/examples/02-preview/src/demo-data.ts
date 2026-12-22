@@ -129,6 +129,8 @@ export function createDemoDataManager(form: DemoForm): IReportEditorDataManager<
     let dealt = 0;
 
     return {
+        audit: null,
+        comments: null,
         formSettings: null,
         numbers: {
             // one for each box the host numbers as the report opens, and one for each page added

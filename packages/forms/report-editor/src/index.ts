@@ -10,12 +10,12 @@ export type { IFormPackage } from "@forms/catalog";
 export type { ISpeechRecognizer } from "@forms/core";
 export type { IPrintingOptions } from "@forms/feature-printing";
 
-// so a host can subscribe, and put records into words, without depending on @forms/feature-audit
+// so a host can subscribe, keep the history, and put records into words, without depending on @forms/feature-audit
 export { IAuditDescriptionService, IAuditService } from "@forms/feature-audit";
-export type { AuditCategory, AuditRecord, AuditTone, IAuditFormIdentity } from "@forms/feature-audit";
+export type { AuditCategory, AuditRecord, AuditTone, IAuditFormIdentity, IAuditStore } from "@forms/feature-audit";
 
 // so a host can keep comments beside a record, and write its assistant, without depending on @forms/feature-review
-export type { ICrossCheckFinding, IReportAssistant, IReportTranscript, IReviewComment, ITranscriptField, ReviewTarget } from "@forms/feature-review";
+export type { ICommentStore, ICrossCheckFinding, IReportAssistant, IReportTranscript, IReviewComment, ITranscriptField, ReviewTarget } from "@forms/feature-review";
 
 // so a host can say who is using a report, or read what onPreferencesChanged raises, without reaching into core
 export type { IActor, IUserPreferences } from "@forms/core";

@@ -65,7 +65,7 @@ interface IMountOptions extends IFakeFormOptions {
 }
 
 /** The host every test gets unless it says otherwise: one with presets, and one that keeps comments. */
-const host: IDataManagerMembers = { readPresets: async () => [], writeComments: async () => undefined };
+const host: IDataManagerMembers = { comments: { write: async () => undefined }, readPresets: async () => [] };
 
 /** A host's feature with a panel of its own, which closes from its header as the report editor's do. */
 const notes: IReportEditorFeature = {

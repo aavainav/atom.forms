@@ -11,6 +11,7 @@ export type {
     IAuditFormIdentity,
     IAuditRecordBase,
     IAuditRecordDescription,
+    IAuditStore,
     IChangedFields,
     IFormClosed,
     IFormLoaded,

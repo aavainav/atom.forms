@@ -77,6 +77,7 @@ export default function HostFailuresDemoPage(): React.JSX.Element {
             return result;
         };
 
+        const audit = manager.audit!;
         const numbers = manager.numbers!;
         const preferences = manager.preferences!;
         const snapshots = manager.snapshots!;
@@ -137,7 +138,9 @@ export default function HostFailuresDemoPage(): React.JSX.Element {
                     mark([number], "released");
                 }
             },
-            writeAudit: records => attempt("audit-write", "writeAudit", `${records.length} record(s)`, () => manager.writeAudit!(records)),
+            audit: {
+                write: records => attempt("audit-write", "audit.write", `${records.length} record(s)`, () => audit.write(records))
+            },
             readPresets: () => attempt("presets-read", "readPresets", "the list", () => manager.readPresets!(), presets => `${presets.length} preset(s)`),
             writePreset: preset => attempt("preset-write", "writePreset", preset.title, () => manager.writePreset!(preset)),
             deletePreset: id => attempt("preset-delete", "deletePreset", id, () => manager.deletePreset!(id))

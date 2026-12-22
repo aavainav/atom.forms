@@ -17,6 +17,8 @@ export interface IHostWarningService {
 export class HostWarningService implements IHostWarningService {
     /** What each store is for, as the warning words it. */
     private readonly features: Readonly<Record<DataManagerStore, string>> = {
+        audit: "the report's audit history",
+        comments: "review comments; review is offered only with them",
         formSettings: "the agency's settings for each form",
         numbers: "numbers the host deals, such as a ticket number",
         preferences: "the user's preferences",

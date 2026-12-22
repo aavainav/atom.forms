@@ -90,16 +90,20 @@ export default function ReviewDemoPage(): React.JSX.Element {
                     return result && { ...result, audit: audit.current, comments: comments.current, status: "inReview" };
                 }
             },
-            // append-only: the records are new to the host, matched by id, so a record handed over twice is kept once
-            writeAudit: async records => {
-                const known = new Set(audit.current.map(held => held.id));
+            audit: {
+                // append-only: the records are new to the host, matched by id, so a record handed over twice is kept once
+                write: async records => {
+                    const known = new Set(audit.current.map(held => held.id));
 
-                audit.current = [...audit.current, ...records.filter(added => !known.has(added.id))];
-                setSavedAudit(audit.current.length);
+                    audit.current = [...audit.current, ...records.filter(added => !known.has(added.id))];
+                    setSavedAudit(audit.current.length);
+                }
             },
-            writeComments: async next => {
-                comments.current = next;
-                setSavedComments(next.length);
+            comments: {
+                write: async next => {
+                    comments.current = next;
+                    setSavedComments(next.length);
+                }
             }
         };
     }, [searchParams]);

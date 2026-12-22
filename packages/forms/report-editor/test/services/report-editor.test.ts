@@ -1264,22 +1264,21 @@ describe("ReportEditorService", () => {
     });
 
     describe("canReview", () => {
-        const withComments = dataManagerWith({ writeComments: async () => { } });
+        const withComments = dataManagerWith({ comments: { write: async () => { } } });
 
-        it("is true for a reviewable form, whether or not the host can keep comments", () => {
+        it("is true for a reviewable or editable form when the host keeps the comments", () => {
             const service = createService(catalogItem);
 
-            expect(service.canReview(new FakeFormModel().setMode("reviewable"))).toBe(true);
             expect(service.canReview(new FakeFormModel().setMode("reviewable"), withComments)).toBe(true);
+            expect(service.canReview(new FakeFormModel(), withComments)).toBe(true);
         });
 
-        it("is true for an editable form only when the host can keep comments for the officer to resolve", () => {
+        it("is false without a comment store, even for a reviewable form or a host that saves the whole report", () => {
             const service = createService(catalogItem);
 
-            expect(service.canReview(new FakeFormModel())).toBe(false);
-            expect(service.canReview(new FakeFormModel(), dataManagerWith({}))).toBe(false);
-            expect(service.canReview(new FakeFormModel(), withComments)).toBe(true);
-            expect(service.canReview(new FakeFormModel(), dataManagerWith({ record: { writeBundle: async () => { } } }))).toBe(true);
+            expect(service.canReview(new FakeFormModel().setMode("reviewable"))).toBe(false);
+            expect(service.canReview(new FakeFormModel().setMode("reviewable"), dataManagerWith({}))).toBe(false);
+            expect(service.canReview(new FakeFormModel(), dataManagerWith({ record: { writeBundle: async () => { } } }))).toBe(false);
         });
 
         it("is never true for a viewable form", () => {

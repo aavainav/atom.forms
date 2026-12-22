@@ -7,7 +7,7 @@ export type { ICommentActivity, CrossCheckStatus } from "./controllers";
 
 export { useReviewComments } from "./hooks";
 
-export type { IReviewComment, IReviewFieldTarget, IReviewFormTarget, IReviewPageTarget, IReviewSectionTarget, ISuggestion, CommentSource, ReviewTarget } from "./models";
+export type { ICommentStore, IReviewComment, IReviewFieldTarget, IReviewFormTarget, IReviewPageTarget, IReviewSectionTarget, ISuggestion, CommentSource, ReviewTarget } from "./models";
 
 export { ReviewModule } from "./module";
 

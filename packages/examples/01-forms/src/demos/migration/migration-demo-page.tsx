@@ -41,6 +41,10 @@ export default function MigrationDemoPage(): React.JSX.Element {
         };
 
         return {
+            audit: null,
+            comments: {
+                write: async (comments: ReadonlyArray<IReviewComment>) => update(report => ({ ...report, comments }))
+            },
             formSettings: null,
             numbers: null,
             preferences: null,
@@ -51,8 +55,7 @@ export default function MigrationDemoPage(): React.JSX.Element {
                     return { comments, data, status };
                 },
                 write: async (data: IReportData) => update(report => ({ ...report, data, status: data.status }))
-            },
-            writeComments: async (comments: ReadonlyArray<IReviewComment>) => update(report => ({ ...report, comments }))
+            }
         };
     }, [scenario, store]);
 
