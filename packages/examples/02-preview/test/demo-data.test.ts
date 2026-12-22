@@ -41,6 +41,14 @@ describe("createDemoDataManager", () => {
         expect(await createDemoDataManager(form).numbers?.assign(identity, firstPage)).toBe(first);
     });
 
+    it("hands its audit records to the framing page", async () => {
+        const post = vi.spyOn(window.parent, "postMessage").mockImplementation(() => undefined);
+
+        await createDemoDataManager("Demo Crash Report").audit?.write([]);
+
+        expect(post).toHaveBeenCalledWith({ records: [], type: "audit" }, window.location.origin);
+    });
+
     it("refuses a form the page doesn't set up, naming those it does", () => {
         expect(() => createDemoDataManager("Demo Crash" as DemoForm)).toThrow("\"Demo Crash\" isn't a form the preview can open: try \"Demo Citation\", \"Demo Crash Report\", \"Demo Warning\".");
     });

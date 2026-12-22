@@ -4,6 +4,8 @@ import { IDemoCrash202610Data } from "@forms/demo-crash";
 import { IDemoWarningData } from "@forms/demo-warning";
 import { IActor, IReportEditorDataManager } from "@forms/report-editor";
 
+import { createParentAuditStore } from "./parent-audit";
+
 /** The forms the preview can open, by the name each is registered under. */
 export type DemoForm = "Demo Citation" | "Demo Crash Report" | "Demo Warning";
 /** A record the preview opens on, in its form's own contract. */
@@ -118,7 +120,7 @@ export function createDemoWarning(today: Date): IDemoWarningData {
     };
 }
 
-/** A host that keeps nothing past the page, for the form named: it opens on that form's record written today, starts a new one blank, deals its numbers, and takes a save without keeping it. Throws for a form the page doesn't set up, naming those it does. */
+/** A host that keeps nothing past the page, for the form named: it opens on that form's record written today, starts a new one blank, deals its numbers, takes a save without keeping it, and hands its audit records to the page framing it. Throws for a form the page doesn't set up, naming those it does. */
 export function createDemoDataManager(form: DemoForm): IReportEditorDataManager<DemoRecord> {
     // the name comes from code a visitor may have edited, so one the page doesn't hold is said plainly
     if (!Object.hasOwn(demoForms, form)) {
@@ -129,7 +131,8 @@ export function createDemoDataManager(form: DemoForm): IReportEditorDataManager<
     let dealt = 0;
 
     return {
-        audit: null,
+        // the page framing this one keeps them, as a host's server would: vainavicz.dev's records bot reads them there
+        audit: createParentAuditStore(),
         comments: null,
         formSettings: null,
         numbers: {

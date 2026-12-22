@@ -27,7 +27,8 @@ The page loads every `@forms/*` package from its `dist/`, so build them first (`
 | [src/main.tsx](src/main.tsx) | The app's startup: `setupReportEditor` with the three demo forms, the theme followed from the framing page, and one `ReportEditor` as the author. `form` names the form it opens (`"Demo Citation"`, which a comment says can be `"Demo Crash Report"` or `"Demo Warning"`), and `settings` spells out every one of `IReportEditorSettings` and every built-in option's `optionRules` entry, in the options bar's order, each with a comment, so a visitor can turn any of them on or off; the day/night option is off. **vainavicz.dev shows this file beside the preview, and visitors can edit it there**, so keep it readable, its comments short enough not to wrap in half a screen; a change here is a change to what the portfolio shows. **An import added here needs a line in `modules.ts`**, so an edit of it can import it too; a test checks they match. **An option the report editor adds needs a line in `optionRules`**, or the list stops being every one. |
 | [src/modules.ts](src/modules.ts) | `modules`: what code run in `main.tsx`'s place may import, by the name it is imported under, each a loader of the module the page bundles. Exactly `main.tsx`'s imports, and `react/jsx-runtime`, which its JSX compiles to. |
 | [src/sandbox.ts](src/sandbox.ts) | `isSandbox()` and `runSandbox(modules)`: see *The sandbox* below. |
-| [src/demo-data.ts](src/demo-data.ts) | `createDemoDataManager(form)`, a host keeping nothing past the page, for the `DemoForm` named: its `record` store's `read("open")` answers that form's record written today (`createDemoCitation`, `createDemoCrash` or `createDemoWarning`), `read("new")` nothing (a blank report), and `write` takes a save without keeping it, which is what offers Save; `assignNumber` deals the form's numbers from one on: `DC-<year>-0001`, `<yy>00001` or `W<yy>00001`. A name it doesn't hold throws, naming the three, since it comes from code a visitor may have edited. `officer` is who is writing. |
+| [src/demo-data.ts](src/demo-data.ts) | `createDemoDataManager(form)`, a host keeping nothing past the page, for the `DemoForm` named: its `record` store's `read("open")` answers that form's record written today (`createDemoCitation`, `createDemoCrash` or `createDemoWarning`), `read("new")` nothing (a blank report), and `write` takes a save without keeping it, which is what offers Save; `assignNumber` deals the form's numbers from one on: `DC-<year>-0001`, `<yy>00001` or `W<yy>00001`. A name it doesn't hold throws, naming the three, since it comes from code a visitor may have edited. Its `audit` store hands the report's audit records to the framing page (see *The audit history* below). `officer` is who is writing. |
+| [src/parent-audit.ts](src/parent-audit.ts) | `createParentAuditStore()` and `IAuditMessage`: see *The audit history* below. |
 | [src/parent-theme.ts](src/parent-theme.ts) | `followParentTheme(themeService)`: see *The theme* below. |
 
 ## The records
@@ -66,6 +67,21 @@ Day or night is the framing page's to choose, so the report editor's own day/nig
 
 Both are checked with zod, since they come from outside the page. It answers a function that stops listening.
 
+## The audit history
+
+A host keeps a report's audit records on its server; the preview has none, so **the page framing it keeps them**.
+`createDemoDataManager`'s `audit` store is `createParentAuditStore()`, which keeps nothing itself:
+
+- **Each batch the report editor hands over** goes to the framing page as `{ type: "audit", records }`
+  (`IAuditMessage`), the records in the order they were raised, each once. They carry field paths and identity --
+  the form's name and version, the report's id, revision and number -- never a field's value.
+- **Only to the page's own origin**, as the sandbox's messages are: records go to vainavicz.dev, which serves the
+  page, and to no site elsewhere framing it.
+- **Unframed, nothing hears them**: the page is its own parent, and nothing on it listens for them.
+
+On vainavicz.dev, the records bot reads them, as a host's server would, and posts what a workflow transition says to
+a pretend channel. A visitor's edit of `main.tsx` that still calls `createDemoDataManager` sends them too.
+
 ## The sandbox
 
 vainavicz.dev lets a visitor edit `main.tsx` beside the preview, and runs their edit here. **Opened as
@@ -95,8 +111,10 @@ last run drew or listened to is left behind. `runSandbox` answers a function tha
 against the packages' source.
 
 - `demo-data.test.ts`, with the clock pinned, for each form: the record it opens on, a new one blank, and its numbers
-  dealt in turn, each manager counting from one; a form it doesn't hold refused by name; and each record's dates, with
-  no numbers in it.
+  dealt in turn, each manager counting from one; its audit records handed to the framing page; a form it doesn't hold
+  refused by name; and each record's dates, with no numbers in it.
+- `parent-audit.test.ts`: a batch of records handed to the framing page as `{ type: "audit", records }`, on the
+  page's own origin only.
 - `parent-theme.test.ts`, over a real `ThemeService`: the theme the address names, an address naming no theme there
   is, each theme the framing page sends, messages that aren't a theme or come from another page, telling the framing
   page it is ready, and stopping.
