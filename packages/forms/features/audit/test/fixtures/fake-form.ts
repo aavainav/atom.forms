@@ -1,5 +1,5 @@
 import { fake } from "@common/testing";
-import { IWorkflowEntry, FormMapper, FormMode, FormModel, FormStatus, PageDefinition, PageModel, Rule, RuleCollection, RuleIssueSeverity, SectionDefinition } from "@forms/core";
+import { IWorkflow, IWorkflowEntry, FormMapper, FormMode, FormModel, FormStatus, PageDefinition, PageModel, Rule, RuleCollection, RuleIssueSeverity, SectionDefinition } from "@forms/core";
 
 export interface IFakeFormOptions {
     readonly hasMapper?: boolean;
@@ -8,14 +8,16 @@ export interface IFakeFormOptions {
     readonly isDirty?: boolean;
     readonly mode?: FormMode;
     readonly name?: string;
+    readonly reportNumber?: string;
     readonly revision?: number;
     readonly status?: FormStatus;
     readonly version?: string;
+    readonly workflow?: IWorkflow;
 }
 
 /** Stands in for a form: the audit reads only its identity, its status, its history, its mode and what its mapper extracts. */
 export function fakeForm(data: object = {}, options: IFakeFormOptions = {}): FormModel<any> {
-    const { hasMapper = true, history = [], id = "form-1", isDirty = false, mode = "editable", name = "Fake Form", revision = 0, status = "draft", version = "1.0" } = options;
+    const { hasMapper = true, history = [], id = "form-1", isDirty = false, mode = "editable", name = "Fake Form", reportNumber, revision = 0, status = "draft", version = "1.0", workflow } = options;
     // the one page, which every issue is on
     const page = fake<PageModel>(PageModel, { id: "page-1" });
 
@@ -27,8 +29,10 @@ export function fakeForm(data: object = {}, options: IFakeFormOptions = {}): For
         revision,
         status,
         version,
+        workflow,
         mapper: hasMapper ? fake(FormMapper<FormModel<any>, object>, { extract: () => data }) : undefined,
         getIsDirty: () => isDirty,
+        getReportNumber: () => reportNumber,
         getRuleCollection: () => new RuleCollection([]),
         getPageIdForIssue: () => page.id,
         getPages: () => [page],

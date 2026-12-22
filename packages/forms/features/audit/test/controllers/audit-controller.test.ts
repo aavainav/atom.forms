@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createController, INavigationController, IPrintController, IPrintState, IWorkflowEntry, Controller, ControllerManager, FormActivity, FormArrival, RegisterController, RuleCollection } from "@forms/core";
+import { createController, defineWorkflow, INavigationController, IPrintController, IPrintState, IWorkflowEntry, Controller, ControllerManager, FormActivity, FormArrival, RegisterController, RuleCollection } from "@forms/core";
 
 import { editQuietPeriod, maxPendingRecords, IAuditController, AuditController } from "../../src/controllers/audit-controller";
 
@@ -429,6 +429,16 @@ describe("AuditController", () => {
 
             expect(records[1]).not.toHaveProperty("note");
             expect(records[2]).toMatchObject({ note: "Looks right.", transition: "approve" });
+        });
+
+        it("carries what the form's workflow calls the transition, and leaves the key out when it names none", () => {
+            const workflow = defineWorkflow({ id: "test", transitions: { submit: { from: ["draft"], icon: "send", mode: "editable", title: "Submit for review", to: "inReview" } }, version: "1" });
+            const { manager, records } = watch({ name: "Dana" }, { workflow });
+
+            edit(manager, { name: "Dana" }, { history: [submit, approve], status: "approved", workflow });
+
+            expect(records[1]).toMatchObject({ title: "Submit for review", transition: "submit" });
+            expect(records[2]).not.toHaveProperty("title");
         });
 
         it("records each of several the one change made, in the order they were made", () => {
@@ -958,6 +968,22 @@ describe("AuditController", () => {
             audit.recordSaved();
 
             expect(new Set(records.map(record => record.id)).size).toBe(3);
+        });
+    });
+
+    describe("the report's number", () => {
+        it("names the report by its number, and leaves the key out while it has none", () => {
+            expect(watch({ name: "Dana" }, { reportNumber: "2600001" }).records[0].form).toEqual({ id: "form-1", name: "Fake Form", reportNumber: "2600001", revision: 0, version: "1.0" });
+            expect(watch({ name: "Dana" }).records[0].form).not.toHaveProperty("reportNumber");
+        });
+
+        it("names it on the records after a number is dealt", () => {
+            const { audit, manager, records } = watch({ name: "Dana" });
+
+            edit(manager, { name: "Dana" }, { reportNumber: "2600001" });
+            audit.recordSaved();
+
+            expect(records[1].form.reportNumber).toBe("2600001");
         });
     });
 

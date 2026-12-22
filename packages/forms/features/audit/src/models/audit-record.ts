@@ -51,6 +51,8 @@ export interface IFormStarted extends IFormShown {
 export interface IAuditFormIdentity {
     /** The form instance's id, stable while it is worked on. */
     readonly id: string;
+    /** The number the report goes by, such as its crash report or citation number (`getReportNumber()`); left out until it has one. Kept, unlike a field's value, since it names the report rather than describing anyone. */
+    readonly reportNumber?: string;
     /** How many times the report had been saved when this happened. */
     readonly revision: number;
     /** The name the form is registered under. */
@@ -123,6 +125,8 @@ export interface ISessionDiscard extends ISessionActivity {
 export interface ITransitionTaken extends IChange<FormStatus> {
     /** What was kept with it. */
     readonly note?: string;
+    /** What the form's workflow calls the transition, such as "Submit for review"; left out when the workflow names no such transition. */
+    readonly title?: string;
     /** The id of the transition it was made by. */
     readonly transition: string;
 }

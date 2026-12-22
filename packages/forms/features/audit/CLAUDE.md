@@ -12,7 +12,9 @@ gets auditing by rendering a report. A form package never depends on it.
 
 **Records name fields, never values.** A form is full of names, dates of birth and licence numbers. A record carries
 the form's identity, the time, and the *paths* of what changed, so a host that wants a value has the form to read it
-from. Carrying values would mean changing `getChangedPaths` and the record types, deliberately.
+from. Carrying values would mean changing `getChangedPaths` and the record types, deliberately. The one exception is
+the report's own number (`form.reportNumber`), which names the report rather than describing anyone, as
+`number-released`'s number does.
 
 ## What it records
 
@@ -34,7 +36,7 @@ from. Carrying values would mean changing `getChangedPaths` and the record types
 | `number-released` | A number the host gave a page was released as the page was removed: `{ number, page, pageOrdinal }`. The number is kept, unlike a field's value, since it names the report rather than describing anyone | Reported by core's `FormController.removePage` through the manager's `onActivity` |
 | `violations-added` | Violations were added from the panel, as `{ codes, fields }` | Same as `dropped`. Declared by `@forms/violations` |
 | `status-changed` | The form's `status` changes while it is open, as `{ from, to }`, **and no transition accounts for it** | Form controller changes, comparing `status` |
-| `workflow-transition` | The form makes a transition of its workflow: `{ transition, from, to, note? }` | Form controller changes, comparing `form.history` |
+| `workflow-transition` | The form makes a transition of its workflow: `{ transition, title?, from, to, note? }`, `title` being what the form's workflow calls it ("Submit for review"), which the History panel shows; left out when the workflow names no such transition | Form controller changes, comparing `form.history` |
 | `validated` | The form is validated: `{ issueCount, fields }`, the failing fields each once | Reported by core's `RulesController` through the manager's `onActivity`; setting the rules changes the controller but is not a validation |
 | `print-started` / `print-ended` | The form enters and leaves its print layout; `print-ended` is **diagnostic** | Print controller's `state` |
 | `saved` / `save-failed` | A save finishes | **Pushed** by the caller; see below |
@@ -50,7 +52,10 @@ from. Carrying values would mean changing `getChangedPaths` and the record types
 | `cross-check-run` | The host's assistant read a submitted report for the supervisor: `{ suggestionCount }`, never what it suggested. Its `form.revision` is what keeps the report from being read again at that revision | Reported by `@forms/report-viewer`'s assistant controller, through the manager's `onActivity` |
 | Whatever a package reports | A controller calls `emitActivity({ kind, ... })` | The manager's `onActivity`; the package declares the kind by merging into core's `IControllerActivityMap` |
 
-Every record is `{ at, by?, form: { id, name, revision, version }, id, isDiagnostic, kind, role, … }` (`AuditRecord`). `id` is a uuid stamped
+Every record is `{ at, by?, form: { id, name, reportNumber?, revision, version }, id, isDiagnostic, kind, role, … }` (`AuditRecord`). `form.reportNumber`
+is the number the report goes by (`getReportNumber()`: a crash report's number, a citation's first), refreshed with
+`revision` and left out until the report has one, so a host can name the report in what it sends on (a team's channel,
+say) without a lookup of its own. `id` is a uuid stamped
 when the record is raised, so a host handed one twice can tell. **`isDiagnostic`** marks a record kept for
 troubleshooting a session -- where the officer was, how the report was laid out -- rather than read as the report's
 history: `layout-changed`, `page-focused`, `print-ended`, `setting-skipped` and `step-focused`, listed once in the controller's
@@ -189,8 +194,10 @@ the bundle the viewer can hand over (`getBundle`, `writeBundle`). None of this c
 A form's `history` only grows, so on each change to the form the controller takes what is past the length it had and
 raises a `workflow-transition` for each entry -- in order, after the edits that came before them. That is inferred
 rather than pushed like a save, because the model itself says a transition happened; nothing about it is ambiguous.
-The record names the transition by its id and carries both statuses and the `note`, and is attributed to the
-controller's user like every other record.
+The record names the transition by its id and, when the form's workflow names it, its `title`, carries both statuses
+and the `note`, and is attributed to the controller's user like every other record. It carries the form's identity as
+it stood before the move, as it does the revision; the report viewer fills any blank numbers in an update of its own
+before a move, so the report's number is there by then.
 
 **One happening is one record.** A transition changes the status, so the controller works out the status the entries
 account for -- the last one's `to` -- and raises `status-changed` only if the form's status is something else. A status

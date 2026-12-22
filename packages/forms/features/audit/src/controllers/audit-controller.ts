@@ -255,6 +255,13 @@ export class AuditController extends Controller<IAuditControllerState> implement
             : { kind: "form-started", ...shown, reason: arrival.reason, ...(arrival.template ? { template: arrival.template } : {}) };
     }
 
+    /** Names the form as its records do: the report's id and revision, the form's name and version, and the report's number once it has one. */
+    private identify(form: FormModel<any>): IAuditFormIdentity {
+        const reportNumber = form.getReportNumber();
+
+        return { id: form.id ?? "", name: form.name, revision: form.revision ?? 0, version: form.version, ...(reportNumber ? { reportNumber } : {}) };
+    }
+
     private observe(event: IControllerChangedEventArgs): void {
         switch (event.key) {
             case IFormController.key:
@@ -299,15 +306,16 @@ export class AuditController extends Controller<IAuditControllerState> implement
         }
 
         for (const { from, note, to, transition } of transitions) {
-            this.raise({ kind: "workflow-transition", from, to, transition, ...(note ? { note } : {}) });
+            const title = form.workflow?.transitions[transition]?.title;
+            this.raise({ kind: "workflow-transition", from, to, transition, ...(note ? { note } : {}), ...(title ? { title } : {}) });
         }
 
         if (form.status !== explained) {
             this.raise({ kind: "status-changed", from: explained, to: form.status });
         }
 
-        // revision moves independently of id -- a save between two observations must not leave it stale
-        this.watched = { ...this.watched, form, identity: { ...this.watched.identity, revision: form.revision ?? 0 } };
+        // revision and the report's number move independently of id -- a save or a number dealt between two observations must not leave either stale
+        this.watched = { ...this.watched, form, identity: this.identify(form) };
 
         if (form.mapper) {
             this.scheduleEdit();
@@ -360,7 +368,7 @@ export class AuditController extends Controller<IAuditControllerState> implement
 
     private open(form: FormModel<any>): void {
         this.isClosed = false;
-        this.watched = { form, identity: { id: form.id ?? "", revision: form.revision ?? 0, name: form.name, version: form.version } };
+        this.watched = { form, identity: this.identify(form) };
         // what was loaded is the history of the report the last form was, which this one is not
         this.refresh({ loaded: [] });
         this.baseline = form.mapper?.extract(form);

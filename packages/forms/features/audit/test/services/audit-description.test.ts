@@ -45,6 +45,12 @@ describe("AuditDescriptionService", () => {
             expect(new AuditDescriptionService().describe(record)).toEqual({ category: "workflow", title: "Submit", detail: "Draft → In review", note: "Plate checked." });
         });
 
+        it("names a transition by what its workflow calls it, when the record carries that", () => {
+            const record = { ...base, kind: "workflow-transition", from: "draft", title: "Submit for review", to: "inReview", transition: "submit" } as const;
+
+            expect(new AuditDescriptionService().describe(record)?.title).toBe("Submit for review");
+        });
+
         it("says which template a report was started from, when it was", () => {
             const service = new AuditDescriptionService();
 

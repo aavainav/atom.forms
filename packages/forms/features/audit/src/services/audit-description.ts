@@ -35,7 +35,7 @@ export class AuditDescriptionService implements IAuditDescriptionService {
         this.register("saved", () => ({ category: "workflow", title: "Saved" }));
         this.register("save-failed", () => ({ category: "workflow", title: "Save failed", tone: "negative" }));
         this.register("status-changed", ({ from, to }) => ({ category: "workflow", title: "Status changed", detail: this.describeMove(from, to), tone: this.toneOf(to) }));
-        this.register("workflow-transition", ({ from, note, to, transition }) => ({ category: "workflow", title: this.capitalize(this.toWords(transition)), detail: this.describeMove(from, to), note, tone: this.toneOf(to) }));
+        this.register("workflow-transition", ({ from, note, title, to, transition }) => ({ category: "workflow", title: title ?? this.capitalize(this.toWords(transition)), detail: this.describeMove(from, to), note, tone: this.toneOf(to) }));
 
         this.register("validated", ({ fields, issueCount }) => ({ category: "checks", title: issueCount ? `Checked: ${this.count(issueCount, "issue")}` : "Checked: no issues", fields }));
 
