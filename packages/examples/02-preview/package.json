@@ -15,6 +15,8 @@
     "dependencies": {
         "@forms/core": "1.0.0",
         "@forms/demo-citation": "1.0.0",
+        "@forms/demo-crash": "1.0.0",
+        "@forms/demo-warning": "1.0.0",
         "@forms/report-editor": "1.0.0",
         "@popperjs/core": "^2.11.8",
         "bootstrap": "5.3.8",

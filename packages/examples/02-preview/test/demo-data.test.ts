@@ -1,11 +1,18 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createDemoCitation, createDemoDataManager } from "../src/demo-data";
+import { createDemoCitation, createDemoCrash, createDemoDataManager, createDemoWarning, DemoForm, DemoRecord } from "../src/demo-data";
 
-/** The citation's identity, as the report editor asks for a number. */
+/** Each form, the record it opens on, and the first two numbers it deals in 2026. */
+const forms: ReadonlyArray<[DemoForm, (today: Date) => DemoRecord, string, string]> = [
+    ["Demo Citation", createDemoCitation, "DC-2026-0001", "DC-2026-0002"],
+    ["Demo Crash Report", createDemoCrash, "2600001", "2600002"],
+    ["Demo Warning", createDemoWarning, "W2600001", "W2600002"]
+];
+
+/** A form's identity, as the report editor asks for a number. */
 const identity = { name: "Demo Citation", version: "1.0" };
 
-/** The first citation page, as the report editor asks for its number. */
+/** A form's first page, as the report editor asks for its number. */
 const firstPage = { page: "citation-page", pageOrdinal: 0 };
 
 describe("createDemoDataManager", () => {
@@ -13,25 +20,29 @@ describe("createDemoDataManager", () => {
         vi.useRealTimers();
     });
 
-    it("opens on the demo citation, written today", async () => {
+    it.each(forms)("opens the %s on its record, written today", async (form, createRecord) => {
         vi.setSystemTime(new Date(2026, 11, 20, 9, 30));
 
-        const result = await createDemoDataManager().record.read("open");
+        const result = await createDemoDataManager(form).record.read("open");
 
-        expect(result?.data).toEqual(createDemoCitation(new Date(2026, 11, 20)));
+        expect(result?.data).toEqual(createRecord(new Date(2026, 11, 20)));
     });
 
-    it("starts a new citation blank", async () => {
-        expect(await createDemoDataManager().record.read("new")).toBeUndefined();
+    it.each(forms)("starts a new %s blank", async form => {
+        expect(await createDemoDataManager(form).record.read("new")).toBeUndefined();
     });
 
-    it("deals citation numbers in turn, each manager counting from one", async () => {
+    it.each(forms)("deals the %s's numbers in turn, each manager counting from one", async (form, _, first, second) => {
         vi.setSystemTime(new Date(2026, 11, 20));
-        const manager = createDemoDataManager();
+        const manager = createDemoDataManager(form);
 
-        expect(await manager.assignNumber!(identity, firstPage)).toBe("DC-2026-0001");
-        expect(await manager.assignNumber!(identity, { ...firstPage, pageOrdinal: 1 })).toBe("DC-2026-0002");
-        expect(await createDemoDataManager().assignNumber!(identity, firstPage)).toBe("DC-2026-0001");
+        expect(await manager.assignNumber!(identity, firstPage)).toBe(first);
+        expect(await manager.assignNumber!(identity, { ...firstPage, pageOrdinal: 1 })).toBe(second);
+        expect(await createDemoDataManager(form).assignNumber!(identity, firstPage)).toBe(first);
+    });
+
+    it("refuses a form the page doesn't set up, naming those it does", () => {
+        expect(() => createDemoDataManager("Demo Crash" as DemoForm)).toThrow("\"Demo Crash\" isn't a form the preview can open: try \"Demo Citation\", \"Demo Crash Report\", \"Demo Warning\".");
     });
 });
 
@@ -49,5 +60,25 @@ describe("createDemoCitation", () => {
         const charges = [citation, ...citation.additionalCharges ?? []];
 
         expect(charges.map(charge => charge.chargeCitationNumber)).toEqual([undefined, undefined]);
+    });
+});
+
+describe("createDemoCrash", () => {
+    it("dates the collision the day given", () => {
+        expect(createDemoCrash(new Date(2026, 11, 20)).collisionDate).toBe("2026-12-20");
+    });
+
+    it("leaves the report number to the host's sequence", () => {
+        expect(createDemoCrash(new Date(2026, 11, 20)).headerReportNumber).toBeUndefined();
+    });
+});
+
+describe("createDemoWarning", () => {
+    it("dates the stop the day given", () => {
+        expect(createDemoWarning(new Date(2026, 11, 20)).stopDate).toBe("2026-12-20");
+    });
+
+    it("leaves the warning number to the host's sequence", () => {
+        expect(createDemoWarning(new Date(2026, 11, 20)).headerWarningNumber).toBeUndefined();
     });
 });
