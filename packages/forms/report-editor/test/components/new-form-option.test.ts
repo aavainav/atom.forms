@@ -43,7 +43,7 @@ const standard: IReportTemplate = { id: "standard", isDefault: true, title: "Sta
 interface IMountOptions {
     readonly canSave?: boolean;
     readonly isDirty?: boolean;
-    /** What the host lists as its templates; a host that lists none has no `readTemplates` at all. */
+    /** What the host lists as its templates; a host that lists none has no template store at all. */
     readonly readTemplates?: () => Promise<ReadonlyArray<IReportTemplate>>;
     /** The blank forms the form declares. */
     readonly variants?: ReadonlyArray<IFormVariant>;
@@ -72,7 +72,7 @@ function mount(options: IMountOptions = {}) {
         registration.registerInstance(INotificationService, notificationService);
         registration.registerInstance(IReportEditorService, reportEditorService);
     });
-    const dataManager = dataManagerWith({ ...(canSave ? { record: { write: async () => undefined } } : {}), ...(readTemplates ? { readTemplates } : {}) });
+    const dataManager = dataManagerWith({ ...(canSave ? { record: { write: async () => undefined } } : {}), ...(readTemplates ? { templates: { read: readTemplates } } : {}) });
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(NewFormOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), dataManager, onError: vi.fn(), showModal: vi.fn(), title: "Start a new report" }))));
 
     const click = async (): Promise<void> => { await act(async () => { container.querySelector<HTMLElement>("#new-form-button")!.click(); }); };

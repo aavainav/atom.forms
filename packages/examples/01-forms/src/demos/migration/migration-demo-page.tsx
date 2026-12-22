@@ -42,13 +42,16 @@ export default function MigrationDemoPage(): React.JSX.Element {
 
         return {
             audit: null,
+            childReports: null,
             comments: {
                 write: async (comments: ReadonlyArray<IReviewComment>) => update(report => ({ ...report, comments }))
             },
             formSettings: null,
             numbers: null,
             preferences: null,
+            presets: null,
             snapshots: null,
+            templates: null,
             record: {
                 read: async () => {
                     const { comments, data, status } = store.scenarios[scenario].report;

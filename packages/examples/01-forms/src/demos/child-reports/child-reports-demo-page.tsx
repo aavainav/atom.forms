@@ -19,12 +19,20 @@ export default function ChildReportsDemoPage(): React.JSX.Element {
     // the sandbox's own host, with each report it is handed logged beside the form
     const dataManager = useMemo((): IReportEditorDataManager | undefined => {
         const host = createExampleDataManager(identity, searchParams, setSearchParams);
+        const children = host?.childReports;
 
-        return host && {
+        if (!host || !children) {
+            return undefined;
+        }
+
+        return {
             ...host,
-            createReport: async (report: IReportData, link: IReportReference): Promise<void> => {
-                await host.createReport?.(report, link);
-                setCreated(current => [{ id: nextId.current++, link, report }, ...current]);
+            childReports: {
+                ...children,
+                create: async (report: IReportData, link: IReportReference): Promise<void> => {
+                    await children.create(report, link);
+                    setCreated(current => [{ id: nextId.current++, link, report }, ...current]);
+                }
             }
         };
     }, [searchParams]);

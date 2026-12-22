@@ -16,7 +16,7 @@ interface ICreatedReportsLogProps {
     onClear: () => void;
 }
 
-/** Lists every report the report editor handed the host's `createReport`, newest first: the link back, then the report's data. */
+/** Lists every report the report editor handed the host's `childReports.create`, newest first: the link back, then the report's data. */
 export default function CreatedReportsLog({ created, onClear }: ICreatedReportsLogProps): React.JSX.Element {
     return (
         <div className="position-sticky" style={{ top: "1rem" }}>

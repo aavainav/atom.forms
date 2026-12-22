@@ -72,7 +72,7 @@ function mount({ childForms = [citation], form = crash(), host, showing }: IMoun
 
     const onClose = vi.fn();
     const onError = vi.fn();
-    const dataManager = dataManagerWith({ childForms, createReport: vi.fn(async () => undefined), numbers: { assign: vi.fn(async () => "T-41") }, ...host });
+    const dataManager = dataManagerWith({ childReports: { create: vi.fn(async () => undefined), forms: childForms }, numbers: { assign: vi.fn(async () => "T-41") }, ...host });
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(CreateReportContents, { dataManager, onClose, onError }))));
 
     /** A row's value, by its label. */
@@ -147,7 +147,7 @@ describe("CreateReportContents", () => {
             act(() => container.querySelector<HTMLElement>("#create-report-form-1")!.click());
             await createAndConfirm();
 
-            expect(dataManager.createReport).toHaveBeenCalledWith(expect.objectContaining({ name: "Plain Warning" }), expect.objectContaining({ identity: plainWarning }));
+            expect(dataManager.childReports?.create).toHaveBeenCalledWith(expect.objectContaining({ name: "Plain Warning" }), expect.objectContaining({ identity: plainWarning }));
         });
     });
 
@@ -157,7 +157,7 @@ describe("CreateReportContents", () => {
         act(() => create().click());
 
         expect(showConfirmModal.mock.calls[0][0]).toMatchObject({ confirmText: "Create", message: "Create a Numbered Citation for DANA WHITFIELD?", title: "Report for a person" });
-        expect(dataManager.createReport).not.toHaveBeenCalled();
+        expect(dataManager.childReports?.create).not.toHaveBeenCalled();
     });
 
     it("once confirmed, creates it, says so with its number, and closes", async () => {
@@ -165,7 +165,7 @@ describe("CreateReportContents", () => {
 
         await createAndConfirm();
 
-        expect(dataManager.createReport).toHaveBeenCalled();
+        expect(dataManager.childReports?.create).toHaveBeenCalled();
         expect(showNotification).toHaveBeenCalledWith({ type: "success", message: "A Numbered Citation for DANA WHITFIELD was created with ticket number #T-41." });
         expect(onClose).toHaveBeenCalled();
     });
@@ -179,7 +179,7 @@ describe("CreateReportContents", () => {
     });
 
     it("shows the host's refusal and stays open", async () => {
-        const { create, createAndConfirm, onClose, onError } = mount({ host: { createReport: vi.fn(async () => { throw new Error("The citation service is down."); }) } });
+        const { create, createAndConfirm, onClose, onError } = mount({ host: { childReports: { create: vi.fn(async () => { throw new Error("The citation service is down."); }), forms: [citation] } } });
 
         await createAndConfirm();
 

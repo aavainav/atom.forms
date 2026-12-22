@@ -344,11 +344,9 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
             // a real host voids or returns it as its rules say; the sandbox only says so
             release: async (identity, number, page) => console.info(`${identity.name}: number ${number} released from ${page.page} ${page.pageOrdinal + 1}`)
         },
-        ...(childForms ? {
-            // each starts from its own default template, as a new report on it would
-            childForms: childForms.map(child => ({ identity: child, read: async () => readChildStart(child) })),
+        childReports: childForms ? {
             // kept as the child form's saved record, replacing any before it; the link goes into this report's record too
-            createReport: async (report: IReportData, link: IReportReference): Promise<void> => {
+            create: async (report: IReportData, link: IReportReference): Promise<void> => {
                 sessionStorage.setItem(getStorageKey(report), JSON.stringify(report));
 
                 // into the record as well as the open form, so a report closed to editing keeps it too
@@ -356,14 +354,18 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
                 if (saved && saved.id === report.source?.id) {
                     sessionStorage.setItem(getStorageKey(form.identity), JSON.stringify({ ...saved, linkedReports: [...(saved.linkedReports ?? []), link] }));
                 }
-            }
-        } : {}),
+            },
+            // each starts from its own default template, as a new report on it would
+            forms: childForms.map(child => ({ identity: child, read: async () => readChildStart(child) }))
+        } : null,
         // the presets are the host's own and the officer's, the officer's first; the officer's are kept apart from the record, so a reset does not lose them
-        deletePreset: async id => setPersonalPresets(form.identity, getPersonalPresets(form.identity).filter(preset => preset.id !== id)),
-        readPresets: async () => [...getPersonalPresets(form.identity), ...(form.presets ?? [])],
+        presets: {
+            create: async preset => setPersonalPresets(form.identity, [...getPersonalPresets(form.identity).filter(kept => kept.id !== preset.id), preset]),
+            delete: async id => setPersonalPresets(form.identity, getPersonalPresets(form.identity).filter(preset => preset.id !== id)),
+            read: async () => [...getPersonalPresets(form.identity), ...(form.presets ?? [])]
+        },
         // what the picker lists, without the data each is built from -- that comes with `read`, when one is chosen
-        ...(templates ? { readTemplates: async (): Promise<ReadonlyArray<IReportTemplate>> => templates.map(({ description, group, id, isDefault, title }) => ({ description, group, id, isDefault, title })) } : {}),
-        writePreset: async preset => setPersonalPresets(form.identity, [...getPersonalPresets(form.identity).filter(kept => kept.id !== preset.id), preset]),
+        templates: templates ? { read: async (): Promise<ReadonlyArray<IReportTemplate>> => templates.map(({ description, group, id, isDefault, title }) => ({ description, group, id, isDefault, title })) } : null,
         audit: keepsHistory ? {
             // append-only: the records are new to the host, matched by id, so a record handed over twice is kept once
             write: async (records: ReadonlyArray<AuditRecord>): Promise<void> => {

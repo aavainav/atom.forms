@@ -107,7 +107,7 @@ export class ReportEditorModule implements IModule {
                 group: "entry",
                 Component: lazy(() => import("./components/options").then(module => ({ default: module.PresetsOption }))),
                 rules: { roles: ["author"], statuses: ["draft"] },
-                canShow: ({ dataManager, form }) => form.mode === "editable" && !!dataManager?.readPresets
+                canShow: ({ dataManager, form }) => form.mode === "editable" && !!dataManager?.presets
             }],
             panels: [{
                 id: "presets",
@@ -152,7 +152,7 @@ export class ReportEditorModule implements IModule {
                 Component: lazy(() => import("./components/options").then(module => ({ default: module.CreateReportOption }))),
                 rules: { formTypes: ["crash"], roles: ["author"] },
                 // a form that says who another report can be written for, and a host with a form to write it on that can keep it
-                canShow: ({ dataManager, form }) => !!dataManager?.createReport && !!dataManager.childForms?.length && form.getPrefillCandidates().length > 0
+                canShow: ({ dataManager, form }) => !!dataManager?.childReports?.forms.length && form.getPrefillCandidates().length > 0
             }],
             panels: [{ id: "create-report", Component: CreateReportContents }]
         });

@@ -109,7 +109,7 @@ describe("ReportEditorService", () => {
 
         /** A host that deals T-41 and keeps whatever it is handed. */
         function host(members: IDataManagerMembers = {}): IReportEditorDataManager<any> {
-            return dataManagerWith({ createReport: vi.fn(async () => undefined), numbers: { assign: vi.fn(async () => "T-41"), release: vi.fn(async () => undefined) }, ...members });
+            return dataManagerWith({ childReports: { create: vi.fn(async () => undefined), forms: [citation] }, numbers: { assign: vi.fn(async () => "T-41"), release: vi.fn(async () => undefined) }, ...members });
         }
 
         /** The service over the child forms, with real value list and violation services holding the citation's sex and violation lists. */
@@ -183,7 +183,7 @@ describe("ReportEditorService", () => {
             const manager = host();
             const report = await service().createReport(crash(), citation, "person-a", manager);
 
-            expect(manager.createReport).toHaveBeenCalledWith(
+            expect(manager.childReports?.create).toHaveBeenCalledWith(
                 expect.objectContaining({ id: report.id, name: "Numbered Citation", revision: 1, source }),
                 { identity: numberedCitation, id: report.id, pageId: "person-a", reportNumber: "T-41" }
             );
@@ -202,7 +202,7 @@ describe("ReportEditorService", () => {
             const manager = host();
             const report = await service().createReport(crash(), { identity: plainWarning }, "person-a", manager);
 
-            expect(manager.createReport).toHaveBeenCalled();
+            expect(manager.childReports?.create).toHaveBeenCalled();
             expect(report.getReportNumber()).toBeUndefined();
         });
 
@@ -211,14 +211,14 @@ describe("ReportEditorService", () => {
             const manager = host({ numbers: { assign: vi.fn(async () => { throw new Error("No numbers left."); }) } });
 
             await expect(service().createReport(controllers, citation, "person-a", manager)).rejects.toThrow("A number could not be assigned to the report.");
-            expect(manager.createReport).not.toHaveBeenCalled();
+            expect(manager.childReports?.create).not.toHaveBeenCalled();
             expect(controllers.getFormController().form.linkedReports).toEqual([]);
         });
 
         it("hands the number back quietly when the host refuses the report, linking and recording nothing", async () => {
             const controllers = crash();
             const recordReportCreated = vi.spyOn(controllers.getController<IAuditController>(IAuditController), "recordReportCreated");
-            const manager = host({ createReport: vi.fn(async () => { throw new Error("The citation service is down."); }) });
+            const manager = host({ childReports: { create: vi.fn(async () => { throw new Error("The citation service is down."); }), forms: [citation] } });
 
             await expect(service().createReport(controllers, citation, "person-a", manager)).rejects.toThrow("The citation service is down.");
             expect(manager.numbers?.release).toHaveBeenCalledWith(numberedCitation, "T-41", { page: "charge", pageOrdinal: 0 });

@@ -20,7 +20,7 @@ export const NewFormOption = ({ catalogItem, dataManager, title, tooltipPlacemen
         let templates: ReadonlyArray<IReportTemplate>;
 
         try {
-            templates = await dataManager?.readTemplates?.() ?? [];
+            templates = await dataManager?.templates?.read() ?? [];
         }
         catch {
             notificationService.showNotification({ type: "danger", message: "The templates could not be loaded." });

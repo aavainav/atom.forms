@@ -65,7 +65,7 @@ interface IMountOptions extends IFakeFormOptions {
 }
 
 /** The host every test gets unless it says otherwise: one with presets, and one that keeps comments. */
-const host: IDataManagerMembers = { comments: { write: async () => undefined }, readPresets: async () => [] };
+const host: IDataManagerMembers = { comments: { write: async () => undefined }, presets: { read: async () => [] } };
 
 /** A host's feature with a panel of its own, which closes from its header as the report editor's do. */
 const notes: IReportEditorFeature = {
@@ -98,7 +98,7 @@ function mount({ comments = [comment], dataManager = host, features = [], option
     // the options register before configure awaits the host, so they are in place without waiting on it
     void new ReportEditorModule().configure(fakeConfigurator({ services }));
     features.forEach(feature => featureService.registerFeature(feature));
-    const manager = dataManager && dataManagerWith({ ...dataManager, readPresets: dataManager.readPresets && readPresets });
+    const manager = dataManager && dataManagerWith({ ...dataManager, presets: dataManager.presets && { read: readPresets } });
 
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PanelManager, { catalogItem: fakeCatalogItem(), dataManager: manager, onError: vi.fn(), optionRules }))));
 

@@ -10,7 +10,7 @@ import { WorkflowService } from "@forms/workflow";
 
 import { ReportEditorModule } from "../src/module";
 import { IFeatureService, IReportEditorFeature, FeatureService, ReportEditorOptionRuleOverrides } from "../src/services/feature";
-import { IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../src/services/report-editor";
+import { IChildReportStore, IReportEditorService, ReportEditorService } from "../src/services/report-editor";
 import { dataManagerWith } from "./fixtures/data-manager";
 import { fakeCrashForm, fakeForm } from "./fixtures/fake-form";
 import { fakeRecognizer } from "./fixtures/fake-recognizer";
@@ -18,7 +18,7 @@ import { fakeRecognizer } from "./fixtures/fake-recognizer";
 const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };
 
 /** A host that keeps comments and has presets. */
-const host = dataManagerWith({ comments: { write: async () => undefined }, readPresets: async () => [] });
+const host = dataManagerWith({ comments: { write: async () => undefined }, presets: { read: async () => [] } });
 
 interface IShownOptions {
     /** What the host registered to hear the officer with, if anything. */
@@ -177,10 +177,10 @@ describe("the report editor's own panels", () => {
 
 describe("create report", () => {
     const candidate: IPrefillCandidate = { formPageId: "page-1", pageId: "person-a", title: "Person 1: DANA WHITFIELD" };
-    const keeps: Pick<IReportEditorDataManager<any>, "childForms" | "createReport"> = { childForms: [{ identity: { name: "Demo Citation", version: "1.0" } }], createReport: async () => undefined };
+    const keeps: IChildReportStore = { create: async () => undefined, forms: [{ identity: { name: "Demo Citation", version: "1.0" } }] };
 
-    /** Whether "Start a report for a person" is offered over the form, to the role, by a host with what is given of a form to write on and a way to keep it. */
-    function isOffered(form: FormModel<any>, role: ReportRole = "author", host: Partial<IReportEditorDataManager<any>> = keeps): boolean {
+    /** Whether "Start a report for a person" is offered over the form, to the role, by a host with the child report store given. */
+    function isOffered(form: FormModel<any>, role: ReportRole = "author", childReports: IChildReportStore | null = keeps): boolean {
         const featureService = new FeatureService();
         const service = new ReportEditorService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
         const services = createServices(registration => {
@@ -193,7 +193,7 @@ describe("create report", () => {
         const controllers = new ControllerManager();
         controllers.setRole(role);
         controllers.loadForm(form);
-        const dataManager = dataManagerWith(host);
+        const dataManager = dataManagerWith({ childReports });
 
         return featureService.isOptionShown("create-report", featureService.getOptionContext(controllers, dataManager));
     }
@@ -207,10 +207,9 @@ describe("create report", () => {
         expect(isOffered(fakeCrashForm({ getPrefillCandidates: () => [candidate], status: "inReview" }))).toBe(true);
     });
 
-    it("is not offered by a host that cannot keep the report, or offers no form to write it on", () => {
-        expect(isOffered(fakeCrashForm({ getPrefillCandidates: () => [candidate] }), "author", { childForms: keeps.childForms })).toBe(false);
-        expect(isOffered(fakeCrashForm({ getPrefillCandidates: () => [candidate] }), "author", { createReport: keeps.createReport })).toBe(false);
-        expect(isOffered(fakeCrashForm({ getPrefillCandidates: () => [candidate] }), "author", { ...keeps, childForms: [] })).toBe(false);
+    it("is not offered by a host that keeps no child reports, or offers no form to write one on", () => {
+        expect(isOffered(fakeCrashForm({ getPrefillCandidates: () => [candidate] }), "author", null)).toBe(false);
+        expect(isOffered(fakeCrashForm({ getPrefillCandidates: () => [candidate] }), "author", { ...keeps, forms: [] })).toBe(false);
     });
 
     it("is not offered on a crash form that names no one to cite", () => {

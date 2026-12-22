@@ -20,15 +20,13 @@ function wrap<TArgs extends Array<unknown>, TResult>(name: string, call: (...arg
     };
 }
 
-/** Wraps a data manager so every call is logged; a store or method it lacks stays absent. */
+/** Wraps a data manager so every call is logged; a store it has none of stays null, and a method a store lacks stays absent. */
 export function logDataManager<TData extends object>(manager: IReportEditorDataManager<TData>, log: LogEvent): IReportEditorDataManager<TData> {
-    const optional = <TKey extends keyof IReportEditorDataManager<TData>>(key: TKey, call: ((...args: Array<any>) => Promise<unknown>) | undefined) =>
-        call ? { [key]: wrap(key, call.bind(manager), log) } : {};
-
-    const { audit, comments, formSettings, numbers, preferences, record, snapshots } = manager;
+    const { audit, childReports, comments, formSettings, numbers, preferences, presets, record, snapshots, templates } = manager;
 
     return {
         audit: audit ? { write: wrap("audit.write", audit.write.bind(audit), log) } : audit,
+        childReports: childReports ? { create: wrap("childReports.create", childReports.create.bind(childReports), log), forms: childReports.forms } : childReports,
         comments: comments ? { write: wrap("comments.write", comments.write.bind(comments), log) } : comments,
         formSettings: formSettings ? { read: wrap("formSettings.read", formSettings.read.bind(formSettings), log) } : formSettings,
         numbers: numbers ? {
@@ -36,6 +34,11 @@ export function logDataManager<TData extends object>(manager: IReportEditorDataM
             ...(numbers.release ? { release: wrap("numbers.release", numbers.release.bind(numbers), log) } : {})
         } : numbers,
         preferences: preferences ? { read: wrap("preferences.read", preferences.read.bind(preferences), log), write: wrap("preferences.write", preferences.write.bind(preferences), log) } : preferences,
+        presets: presets ? {
+            ...(presets.create ? { create: wrap("presets.create", presets.create.bind(presets), log) } : {}),
+            ...(presets.delete ? { delete: wrap("presets.delete", presets.delete.bind(presets), log) } : {}),
+            read: wrap("presets.read", presets.read.bind(presets), log)
+        } : presets,
         record: {
             read: wrap("record.read", record.read.bind(record), log),
             ...(record.write ? { write: wrap("record.write", record.write.bind(record), log) } : {}),
@@ -52,9 +55,6 @@ export function logDataManager<TData extends object>(manager: IReportEditorDataM
             read: wrap("snapshots.read", snapshots.read.bind(snapshots), log),
             write: wrap("snapshots.write", snapshots.write.bind(snapshots), log)
         } : snapshots,
-        ...optional("deletePreset", manager.deletePreset),
-        ...optional("readPresets", manager.readPresets),
-        ...optional("readTemplates", manager.readTemplates),
-        ...optional("writePreset", manager.writePreset)
+        templates: templates ? { read: wrap("templates.read", templates.read.bind(templates), log) } : templates
     };
 }

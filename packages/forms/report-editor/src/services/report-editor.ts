@@ -62,12 +62,21 @@ export interface IChildForm {
     read?(): Promise<IPopulateData<IReportData> | undefined>;
 }
 
+/** Where the host keeps the reports started for one of a report's people, and the forms they may be written on. */
+export interface IChildReportStore {
+    /** The forms a report can be started on for one of this report's people. Without any, "Start a report for a person" is not offered. */
+    readonly forms: ReadonlyArray<IChildForm>;
+
+    /** Creates a report the report editor built and numbered for one of this report's people, as a draft to open later, and adds `link` to this report's record (`linkedReports`), since a report closed to editing can't save it. Rejects with what went wrong. */
+    create(report: IReportData, link: IReportReference): Promise<void>;
+}
+
 /** The host's side of a report, one per record: the record itself, and what the host keeps beside it. A store the host has none of is `null`. */
 export interface IReportEditorDataManager<TData extends object = IReportData> {
     /** Where the report's audit history is kept as it grows; `null` for none, and this session's records last only as long as the report is open. */
     readonly audit: IAuditStore | null;
-    /** The forms a report can be started on for one of this report's people. Without any, "Start a report for a person" is not offered. */
-    readonly childForms?: ReadonlyArray<IChildForm>;
+    /** Where reports started for one of this report's people are kept, and the forms they may be on; `null` for none, and "Start a report for a person" is not offered. */
+    readonly childReports: IChildReportStore | null;
     /** Where the review comments are kept as they change; `null` for none, and review is not offered. */
     readonly comments: ICommentStore | null;
     /** Where the form's settings for the user's agency and state come from; `null` for none, and the form keeps its defaults. */
@@ -76,21 +85,14 @@ export interface IReportEditorDataManager<TData extends object = IReportData> {
     readonly numbers: INumberStore | null;
     /** Where the user's preferences are kept; `null` for none, and they start empty and last as long as the report is open. */
     readonly preferences: IUserPreferencesStore | null;
+    /** Where the presets a user can apply are kept; `null` for none, and the presets option is not offered. */
+    readonly presets: IPresetStore<TData> | null;
     /** Where the report itself is read from and written back to. */
     readonly record: IRecordStore<TData>;
     /** Where the report is kept as the user left it, to resume after a crash or a closed tab; `null` for none, and nothing is kept. */
     readonly snapshots: ISessionSnapshotStore | null;
-
-    /** Keeps a report the report editor built and numbered for one of this report's people, as a draft to open later, and adds `link` to this report's record (`linkedReports`), since a report closed to editing can't save it. Rejects with what went wrong. Without it "Start a report for a person" is not offered. */
-    createReport?(report: IReportData, link: IReportReference): Promise<void>;
-    /** Deletes a preset the user saved. Without it a personal preset cannot be deleted. */
-    deletePreset?(id: string): Promise<void>;
-    /** Lists the presets a user can apply to the report they are writing, data and all. Without it the presets option is not offered. */
-    readPresets?(): Promise<ReadonlyArray<IReportPreset<TData>>>;
-    /** Lists the templates a new report can start from. Without it, only the form's own default is offered. */
-    readTemplates?(): Promise<ReadonlyArray<IReportTemplate>>;
-    /** Keeps a preset the user saved from the report, and may refuse by throwing. Without it the panel offers no way to save one. */
-    writePreset?(preset: IReportPreset<TData>): Promise<void>;
+    /** Where the templates a new report can start from are kept; `null` for none, and only the form's own default is offered. */
+    readonly templates: ITemplateStore | null;
 }
 
 /** Where the report itself is kept: read as it opens, written as it is saved. */
@@ -198,6 +200,16 @@ export class ReportNotKeptError extends Error {
     }
 }
 
+/** Where the host keeps the presets a user can apply to the report they are writing. */
+export interface IPresetStore<TData extends object = IReportData> {
+    /** Creates a preset the user saved from the report, and may refuse by throwing. Without it the panel offers no way to save one. */
+    create?(preset: IReportPreset<TData>): Promise<void>;
+    /** Deletes a preset the user saved. Without it a personal preset cannot be deleted. */
+    delete?(id: string): Promise<void>;
+    /** Lists the presets a user can apply to the report they are writing, data and all. */
+    read(): Promise<ReadonlyArray<IReportPreset<TData>>>;
+}
+
 /** Data the user can apply to the report they are writing. */
 export interface IReportPreset<TData extends object = IReportData> {
     /** What the preset sets, in the form's own contract. A list of pages is paired with the report's by position. */
@@ -216,6 +228,12 @@ export interface IReportPreset<TData extends object = IReportData> {
     readonly title: string;
     /** The variants of the form the preset is for, by id. The form's default variant when omitted; ignored for a form with no variants. */
     readonly variants?: ReadonlyArray<string>;
+}
+
+/** Where the host keeps the templates a new report can start from; the data behind each comes from the record's `read`. */
+export interface ITemplateStore {
+    /** Lists the templates a new report can start from, without their data. */
+    read(): Promise<ReadonlyArray<IReportTemplate>>;
 }
 
 /** A starting point the host offers for a new report; the data behind it comes from `read`. */
@@ -330,8 +348,9 @@ export class ReportEditorService implements IReportEditorService {
     async createReport(controllers: IControllerManager, child: IChildForm, pageId: string, dataManager: IReportEditorDataManager<any>): Promise<FormModel<any>> {
         const formController = controllers.getFormController();
         const prefill = formController.form.getPrefill(pageId);
+        const store = dataManager.childReports;
 
-        if (!prefill || !dataManager.createReport) {
+        if (!prefill || !store) {
             throw new Error("The report could not be created.");
         }
 
@@ -345,7 +364,7 @@ export class ReportEditorService implements IReportEditorService {
             }
 
             // kept as saved, so it opens on the numbers it was given rather than being dealt new ones
-            await dataManager.createReport(this.extractData(report.incrementRevision()), link);
+            await store.create(this.extractData(report.incrementRevision()), link);
         }
         catch (error) {
             await this.releaseNumbers(report, child.identity, dataManager);

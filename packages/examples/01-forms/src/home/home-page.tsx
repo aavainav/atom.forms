@@ -107,7 +107,7 @@ async function getFormLinks(catalogItems: Map<string, IFormCatalogItem>): Promis
     for (const catalogItem of Array.from(catalogItems.values()).sort((a, b) => a.name.localeCompare(b.name))) {
         const path = getFormRoutePath(catalogItem.name);
         const disabledReason = getFormDisabledReason(catalogItem.name);
-        const templates = await createExampleDataManager(catalogItem, new URLSearchParams(), () => undefined)?.readTemplates?.() ?? [];
+        const templates = await createExampleDataManager(catalogItem, new URLSearchParams(), () => undefined)?.templates?.read() ?? [];
         const standard = templates.find(entry => entry.isDefault);
 
         links.push({

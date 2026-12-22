@@ -78,15 +78,20 @@ export default function PresetsDemoPage(): React.JSX.Element {
             return undefined;
         }
 
+        const store = record.presets!;
+
         return {
             ...record,
-            deletePreset: async id => {
-                await record.deletePreset!(id);
-                setPresetChanges(current => current + 1);
-            },
-            writePreset: async preset => {
-                await record.writePreset!(preset);
-                setPresetChanges(current => current + 1);
+            presets: {
+                create: async preset => {
+                    await store.create!(preset);
+                    setPresetChanges(current => current + 1);
+                },
+                delete: async id => {
+                    await store.delete!(id);
+                    setPresetChanges(current => current + 1);
+                },
+                read: () => store.read()
             }
         };
     }, [demoForm, session, start]);
@@ -94,7 +99,7 @@ export default function PresetsDemoPage(): React.JSX.Element {
     useEffect(() => {
         let isCurrent = true;
 
-        (dataManager?.readPresets?.() ?? Promise.resolve([])).then(result => {
+        (dataManager?.presets?.read() ?? Promise.resolve([])).then(result => {
             if (isCurrent) {
                 setPresets(result);
             }

@@ -98,7 +98,7 @@ export function CreateReportContents({ dataManager, onClose, onError }: ICreateR
 
     const form = useForm<FormModel<any>>(controllers.getFormController());
     const candidates = form.getPrefillCandidates();
-    const childForms = dataManager?.childForms ?? [];
+    const childForms = dataManager?.childReports?.forms ?? [];
 
     // starts on the person whose page is showing, else the first
     const activePageId = useActivePageId(controllers.getController<INavigationController>(INavigationController));

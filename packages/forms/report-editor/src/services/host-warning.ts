@@ -18,11 +18,14 @@ export class HostWarningService implements IHostWarningService {
     /** What each store is for, as the warning words it. */
     private readonly features: Readonly<Record<DataManagerStore, string>> = {
         audit: "the report's audit history",
+        childReports: "starting a report for one of the report's people",
         comments: "review comments; review is offered only with them",
         formSettings: "the agency's settings for each form",
         numbers: "numbers the host deals, such as a ticket number",
         preferences: "the user's preferences",
-        snapshots: "resuming a report as the user left it"
+        presets: "presets the user applies to a report",
+        snapshots: "resuming a report as the user left it",
+        templates: "templates a new report starts from"
     };
     /** The stores already warned of, so each is said once. */
     private readonly warned = new Set<DataManagerStore>();

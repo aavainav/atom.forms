@@ -133,6 +133,7 @@ export function createDemoDataManager(form: DemoForm): IReportEditorDataManager<
     return {
         // the page framing this one keeps them, as a host's server would: vainavicz.dev's records bot reads them there
         audit: createParentAuditStore(),
+        childReports: null,
         comments: null,
         formSettings: null,
         numbers: {
@@ -143,7 +144,9 @@ export function createDemoDataManager(form: DemoForm): IReportEditorDataManager<
             }
         },
         preferences: null,
+        presets: null,
         snapshots: null,
+        templates: null,
         record: {
             read: async reason => reason === "open" ? { data: createRecord(new Date()) } : undefined,
             // Save is offered only to a store that writes; the preview lasts as long as its page, so there is nothing to keep

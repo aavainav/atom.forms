@@ -44,10 +44,11 @@ export function PresetsContents({ dataManager, onClose, onError }: IPresetsConte
 
     // read through the hook, so the preview follows the form as it is edited and as presets are applied
     const form = useForm<FormModel<any>>(controllers.getFormController());
+    const store = dataManager?.presets;
 
     const loadPresets = useCallback(async (): Promise<void> => {
         try {
-            setPresets(await dataManager?.readPresets?.() ?? []);
+            setPresets(await store?.read() ?? []);
         }
         catch {
             onError("The presets could not be loaded.");
@@ -55,7 +56,7 @@ export function PresetsContents({ dataManager, onClose, onError }: IPresetsConte
         finally {
             setIsLoading(false);
         }
-    }, [dataManager, onError]);
+    }, [store, onError]);
 
     // read each time the panel opens, not when the form loads, so a list the host keeps changing is not stale
     useEffect(() => {
@@ -100,7 +101,7 @@ export function PresetsContents({ dataManager, onClose, onError }: IPresetsConte
     };
 
     const save = async ({ pageCounts, selected, title }: ISaveRequest): Promise<void> => {
-        if (!dataManager?.writePreset) {
+        if (!store?.create) {
             return;
         }
 
@@ -109,7 +110,7 @@ export function PresetsContents({ dataManager, onClose, onError }: IPresetsConte
         const saved: IReportPreset = { data: presetService.toPresetData(form.clearAssignedNumbers().extractData(), selected, pageCounts), id: crypto.randomUUID(), isPersonal: true, title, ...(variant ? { variants: [variant] } : {}) };
 
         try {
-            await dataManager.writePreset(saved);
+            await store.create(saved);
             controllers.getController<IAuditController>(IAuditController).recordPresetSaved(saved.id, [...selected, ...pageCounts]);
 
             setIsSaving(false);
@@ -122,13 +123,13 @@ export function PresetsContents({ dataManager, onClose, onError }: IPresetsConte
     };
 
     const remove = (): void => {
-        const deletePreset = dataManager?.deletePreset;
-
-        if (!preset || !deletePreset) {
+        if (!preset || !store?.delete) {
             return;
         }
 
         const { id, title } = preset;
+        // bound now, since it is called once the user confirms
+        const deletePreset = store.delete.bind(store);
 
         modalService.showConfirmModal({
             title: "Delete this preset?",
@@ -171,8 +172,8 @@ export function PresetsContents({ dataManager, onClose, onError }: IPresetsConte
                     </FListGroup>
                     <div className="d-flex justify-content-between mt-2">
                         <div>
-                            {dataManager?.writePreset && <FButton id="presets-save-button" variant="light" type="button" text="Save as preset" onClick={startSaving} />}
-                            {preset?.isPersonal && dataManager?.deletePreset && <FButton id="presets-delete-button" variant="light" type="button" text="Delete" onClick={remove} />}
+                            {store?.create && <FButton id="presets-save-button" variant="light" type="button" text="Save as preset" onClick={startSaving} />}
+                            {preset?.isPersonal && store?.delete && <FButton id="presets-delete-button" variant="light" type="button" text="Delete" onClick={remove} />}
                         </div>
                         <FButton id="presets-apply-button" variant="primary" type="button" disabled={!canApply} text="Apply" onClick={apply} />
                     </div>

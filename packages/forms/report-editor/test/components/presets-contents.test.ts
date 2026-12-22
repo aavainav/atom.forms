@@ -8,7 +8,7 @@ import { IModalService, ModalService } from "@forms/workbench";
 
 import { PresetsContents } from "../../src/components/panel/presets-contents";
 import { IPresetService, PresetService } from "../../src/services/preset";
-import { IReportEditorDataManager, IReportPreset } from "../../src/services/report-editor";
+import { IPresetStore, IReportEditorDataManager, IReportPreset } from "../../src/services/report-editor";
 import { dataManagerWith } from "../fixtures/data-manager";
 import { identity, populated, presetForm, variantForm } from "../fixtures/preset-form";
 
@@ -19,9 +19,10 @@ const mine: IReportPreset<any> = { data: { agencyCity: "Columbia" }, id: "mine",
 
 interface IMountOptions {
     readonly answers?: Record<string, unknown>;
-    readonly dataManager?: Partial<IReportEditorDataManager<any>>;
     readonly form?: FormModel<any>;
     readonly presets?: ReadonlyArray<IReportPreset<any>>;
+    /** Laid over a store that lists `presets`, and creates and deletes whatever it is handed. */
+    readonly store?: Partial<IPresetStore<any>>;
 }
 
 interface IShellProps {
@@ -39,7 +40,7 @@ function Shell({ dataManager, onError }: IShellProps) {
 }
 
 /** Mounts the real contents, as the panel manager does, over a fake form, against the real panel controller and audit. */
-function mount({ answers, dataManager, form = presetForm(answers), presets = [columbia, twoPersons, twoUnits, mine] }: IMountOptions = {}) {
+function mount({ answers, form = presetForm(answers), presets = [columbia, twoPersons, twoUnits, mine], store }: IMountOptions = {}) {
     const controllers = new ControllerManager();
     controllers.loadForm(form);
 
@@ -47,7 +48,7 @@ function mount({ answers, dataManager, form = presetForm(answers), presets = [co
     const showConfirmModal = vi.spyOn(modalService, "showConfirmModal");
     const onError = vi.fn();
     const readPresets = vi.fn(async () => presets);
-    const manager = dataManagerWith({ deletePreset: vi.fn(async () => undefined), readPresets, writePreset: vi.fn(async () => undefined), ...dataManager });
+    const manager = dataManagerWith({ presets: { create: vi.fn(async () => undefined), delete: vi.fn(async () => undefined), read: readPresets, ...store } });
     const services = createServices(registration => {
         registration.registerInstance(IModalService, modalService);
         registration.registerInstance(IPresetService, new PresetService());
@@ -119,7 +120,7 @@ describe("PresetsContents", () => {
         it("shows a spinner under its title, with no footer, until the presets are read", async () => {
             let answer!: () => void;
             const readPresets = vi.fn(() => new Promise<ReadonlyArray<IReportPreset<any>>>(resolve => { answer = () => resolve([columbia]); }));
-            const { $, open, settle } = mount({ dataManager: { readPresets } });
+            const { $, open, settle } = mount({ store: { read: readPresets } });
 
             await open();
 
@@ -137,7 +138,7 @@ describe("PresetsContents", () => {
         });
 
         it("stops spinning when the presets cannot be read", async () => {
-            const { $, open, settle } = mount({ dataManager: { readPresets: async () => { throw new Error("offline"); } } });
+            const { $, open, settle } = mount({ store: { read: async () => { throw new Error("offline"); } } });
 
             await open();
             await settle();
@@ -151,7 +152,7 @@ describe("PresetsContents", () => {
             const readPresets = vi.fn()
                 .mockResolvedValueOnce([columbia])
                 .mockImplementationOnce(() => new Promise(resolve => { answerAgain = () => resolve([columbia]); }));
-            const { $, byId, open } = mount({ answers: { agencyCity: "Columbia" }, dataManager: { readPresets } });
+            const { $, byId, open } = mount({ answers: { agencyCity: "Columbia" }, store: { read: readPresets } });
             await open();
             act(() => $<HTMLElement>("#presets-save-button")!.click());
             type($<HTMLInputElement>("#preset-title")!, "My stop");
@@ -175,7 +176,7 @@ describe("PresetsContents", () => {
         });
 
         it("says so, and lists nothing, when the presets cannot be read", async () => {
-            const { $, onError, open } = mount({ dataManager: { readPresets: async () => { throw new Error("offline"); } } });
+            const { $, onError, open } = mount({ store: { read: async () => { throw new Error("offline"); } } });
 
             await open();
 
@@ -311,7 +312,7 @@ describe("PresetsContents", () => {
         const answers = { agencyCity: "Columbia", persons: [{ first: "Dana" }, { first: "Riley", type: "3" }] };
 
         it("is offered only when the host can keep one", async () => {
-            const { $, open } = mount({ dataManager: { writePreset: undefined } });
+            const { $, open } = mount({ store: { create: undefined } });
 
             await open();
 
@@ -372,7 +373,7 @@ describe("PresetsContents", () => {
             const kept: Array<IReportPreset<any>> = [];
             const { $, byId, open } = mount({
                 answers,
-                dataManager: { readPresets: async () => [...kept, columbia], writePreset: async preset => { kept.push(preset); } }
+                store: { create: async preset => { kept.push(preset); }, read: async () => [...kept, columbia] }
             });
             await open();
             act(() => $<HTMLElement>("#presets-save-button")!.click());
@@ -397,7 +398,7 @@ describe("PresetsContents", () => {
             act(() => $<HTMLElement>("#preset-save-button")!.click());
             await act(async () => { await Promise.resolve(); await Promise.resolve(); });
 
-            expect(manager.writePreset).toHaveBeenCalledWith(expect.objectContaining({ variants: ["trial"] }));
+            expect(manager.presets?.create).toHaveBeenCalledWith(expect.objectContaining({ variants: ["trial"] }));
         });
 
         it("records that it was saved, naming what it was saved from and never what they held", async () => {
@@ -417,7 +418,7 @@ describe("PresetsContents", () => {
         });
 
         it("says why, stays on the step, and records nothing, when the host refuses", async () => {
-            const { $, byId, controllers, onError, open } = mount({ answers, dataManager: { writePreset: async () => { throw new Error("Presets may not hold a person's name."); } } });
+            const { $, byId, controllers, onError, open } = mount({ answers, store: { create: async () => { throw new Error("Presets may not hold a person's name."); } } });
             await open();
             act(() => $<HTMLElement>("#presets-save-button")!.click());
             type($<HTMLInputElement>("#preset-title")!, "Rileys page");
@@ -508,7 +509,7 @@ describe("PresetsContents", () => {
             act(() => save().click());
             await act(async () => { await Promise.resolve(); await Promise.resolve(); });
 
-            expect(manager.writePreset).toHaveBeenCalledWith({ data: { persons: [{}, { first: "Riley", type: "3" }] }, id: expect.any(String), isPersonal: true, title: "Everything on Rileys page" });
+            expect(manager.presets?.create).toHaveBeenCalledWith({ data: { persons: [{}, { first: "Riley", type: "3" }] }, id: expect.any(String), isPersonal: true, title: "Everything on Rileys page" });
             expect($("#preset-title")).toBeNull();
         });
 
@@ -553,7 +554,7 @@ describe("PresetsContents", () => {
         });
 
         it("is not offered when the host cannot delete one", async () => {
-            const { $, choose, open } = mount({ dataManager: { deletePreset: undefined } });
+            const { $, choose, open } = mount({ store: { delete: undefined } });
             await open();
 
             choose("mine");
@@ -570,7 +571,7 @@ describe("PresetsContents", () => {
 
             expect(showConfirmModal).toHaveBeenCalledTimes(1);
             expect(showConfirmModal.mock.calls[0][0]).toMatchObject({ confirmText: "Delete", title: "Delete this preset?" });
-            expect(manager.deletePreset).not.toHaveBeenCalled();
+            expect(manager.presets?.delete).not.toHaveBeenCalled();
         });
 
         it("deletes it, records that it did, reads the list again, and chooses nothing, once confirmed", async () => {
@@ -581,7 +582,7 @@ describe("PresetsContents", () => {
 
             await act(async () => { await showConfirmModal.mock.calls[0][0].onConfirm(); });
 
-            expect(manager.deletePreset).toHaveBeenCalledWith("mine");
+            expect(manager.presets?.delete).toHaveBeenCalledWith("mine");
             expect(kinds()).toContain("preset-deleted");
             expect(readPresets).toHaveBeenCalledTimes(2);
             expect($("#preset-preview")).toBeNull();
@@ -595,11 +596,11 @@ describe("PresetsContents", () => {
 
             await act(async () => { await showConfirmModal.mock.calls[0][0].onCancel(); });
 
-            expect(manager.deletePreset).not.toHaveBeenCalled();
+            expect(manager.presets?.delete).not.toHaveBeenCalled();
         });
 
         it("says why, and records nothing, when the host cannot delete it", async () => {
-            const { $, choose, kinds, onError, open, showConfirmModal } = mount({ dataManager: { deletePreset: async () => { throw new Error("offline"); } } });
+            const { $, choose, kinds, onError, open, showConfirmModal } = mount({ store: { delete: async () => { throw new Error("offline"); } } });
             await open();
             choose("mine");
             act(() => $<HTMLElement>("#presets-delete-button")!.click());
