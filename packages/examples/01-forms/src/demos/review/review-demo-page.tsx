@@ -72,16 +72,20 @@ export default function ReviewDemoPage(): React.JSX.Element {
     const audit = useRef<ReadonlyArray<AuditRecord>>([]);
     const comments = useRef<ReadonlyArray<IReviewComment>>([]);
 
-    const dataManager = useMemo((): IReportEditorDataManager => {
+    const dataManager = useMemo((): IReportEditorDataManager | undefined => {
         const host = createExampleDataManager(catalogIdentity, searchParams, setSearchParams);
+
+        if (!host) {
+            return undefined;
+        }
 
         return {
             ...host,
             record: {
-                ...host?.record,
+                ...host.record,
                 // the comments and audit come back with the record, which is in review so the reviewer can comment
                 read: async reason => {
-                    const result = await host?.record.read(reason);
+                    const result = await host.record.read(reason);
 
                     return result && { ...result, audit: audit.current, comments: comments.current, status: "inReview" };
                 }

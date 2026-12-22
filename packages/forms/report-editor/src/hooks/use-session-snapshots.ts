@@ -71,7 +71,7 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
                 if (isKept) {
                     // saved, or back to what was loaded: nothing left to resume
                     isKept = false;
-                    store.clear().catch(() => onErrorRef.current("The report as you left it could not be cleared."));
+                    store.delete().catch(() => onErrorRef.current("The report as you left it could not be cleared."));
                 }
             }
         };
@@ -109,12 +109,12 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
             sealed = undefined;
             isKept = false;
 
-            await store.clear();
+            await store.delete();
         };
 
         const discard = async (snapshot: ISessionSnapshot, reason: SessionDiscardReason): Promise<void> => {
             controllers.getController<IAuditController>(IAuditController).recordSessionDiscarded(snapshot.takenAt, reason);
-            await store.clear();
+            await store.delete();
         };
 
         const resume = async (snapshot: ISessionSnapshot): Promise<void> => {
@@ -164,7 +164,7 @@ export function useSessionSnapshots(controllers: IControllerManager, initialForm
             // another report's changes are not this report's history, so nothing is recorded
             if (match === "other") {
                 notificationService.showNotification({ type: "warning", message: "Unsaved changes to another report were discarded." });
-                store.clear()
+                store.delete()
                     .catch(() => onErrorRef.current("The report as you left it could not be cleared."))
                     .finally(() => { isReady = true; });
                 return;

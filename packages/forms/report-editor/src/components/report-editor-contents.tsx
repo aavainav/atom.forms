@@ -193,13 +193,13 @@ export function ReportEditorContents({ dataManager, initialForm, layout, mode, r
     useEffect(() => {
         const { name, version } = initialForm.catalogItem;
         const identity = { name, version };
-        const assignNumber = dataManager?.assignNumber;
-        const releaseNumber = dataManager?.releaseNumber;
+        const numbers = dataManager?.numbers;
+        const release = numbers?.release;
 
-        controller.setAssignNumber(assignNumber && (page => assignNumber.call(dataManager, identity, page)));
+        controller.setAssignNumber(numbers ? page => numbers.assign(identity, page) : undefined);
 
         // the page is already gone; a release the host couldn't take is only said
-        controller.setReleaseNumber(releaseNumber && ((number, page) => releaseNumber.call(dataManager, identity, number, page).catch(() => onError(`Number ${number} could not be released.`))));
+        controller.setReleaseNumber(release && ((number, page) => release.call(numbers, identity, number, page).catch(() => onError(`Number ${number} could not be released.`))));
 
         return () => {
             controller.setAssignNumber(undefined);

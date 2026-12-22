@@ -72,7 +72,7 @@ function mount({ childForms = [citation], form = crash(), host, showing }: IMoun
 
     const onClose = vi.fn();
     const onError = vi.fn();
-    const dataManager = dataManagerWith({ assignNumber: vi.fn(async () => "T-41"), childForms, createReport: vi.fn(async () => undefined), ...host });
+    const dataManager = dataManagerWith({ childForms, createReport: vi.fn(async () => undefined), numbers: { assign: vi.fn(async () => "T-41") }, ...host });
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(CreateReportContents, { dataManager, onClose, onError }))));
 
     /** A row's value, by its label. */
@@ -189,7 +189,7 @@ describe("CreateReportContents", () => {
     });
 
     it("says when no number could be had", async () => {
-        const { createAndConfirm, onError } = mount({ host: { assignNumber: vi.fn(async () => { throw new Error("No numbers left."); }) } });
+        const { createAndConfirm, onError } = mount({ host: { numbers: { assign: vi.fn(async () => { throw new Error("No numbers left."); }) } } });
 
         await createAndConfirm();
 

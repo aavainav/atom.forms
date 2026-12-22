@@ -77,6 +77,7 @@ export default function HostFailuresDemoPage(): React.JSX.Element {
             return result;
         };
 
+        const numbers = manager.numbers!;
         const preferences = manager.preferences!;
         const snapshots = manager.snapshots!;
 
@@ -124,15 +125,17 @@ export default function HostFailuresDemoPage(): React.JSX.Element {
                     }
                 }
             },
-            assignNumber: async (formIdentity, page) => {
-                const number = await attempt("numbers", "assignNumber", `${page.page} ${page.pageOrdinal + 1}`, () => manager.assignNumber!(formIdentity, page), dealt => dealt);
-                mark([number], "dealt");
+            numbers: {
+                assign: async (formIdentity, page) => {
+                    const number = await attempt("numbers", "numbers.assign", `${page.page} ${page.pageOrdinal + 1}`, () => numbers.assign(formIdentity, page), dealt => dealt);
+                    mark([number], "dealt");
 
-                return number;
-            },
-            releaseNumber: async (formIdentity, number, page) => {
-                await attempt("release", "releaseNumber", `${number} from ${page.page} ${page.pageOrdinal + 1}`, () => manager.releaseNumber!(formIdentity, number, page), () => "released");
-                mark([number], "released");
+                    return number;
+                },
+                release: async (formIdentity, number, page) => {
+                    await attempt("release", "numbers.release", `${number} from ${page.page} ${page.pageOrdinal + 1}`, () => numbers.release!(formIdentity, number, page), () => "released");
+                    mark([number], "released");
+                }
             },
             writeAudit: records => attempt("audit-write", "writeAudit", `${records.length} record(s)`, () => manager.writeAudit!(records)),
             readPresets: () => attempt("presets-read", "readPresets", "the list", () => manager.readPresets!(), presets => `${presets.length} preset(s)`),

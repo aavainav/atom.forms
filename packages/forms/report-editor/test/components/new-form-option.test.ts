@@ -109,12 +109,12 @@ describe("NewFormOption", () => {
         /** What was kept of the report on screen would otherwise hold the new report's numbers back, with no prompt to answer. */
         it("forgets what was kept of the report on screen before the new one loads", async () => {
             const { click, dataManager, loadForm } = mount();
-            const clear = vi.fn(async () => undefined);
-            Object.assign(dataManager, { snapshots: { maxAge: Infinity, clear, getKey: async () => cryptoKey, read: async () => undefined, write: async () => undefined } });
+            const deleteSnapshot = vi.fn(async () => undefined);
+            Object.assign(dataManager, { snapshots: { maxAge: Infinity, delete: deleteSnapshot, getKey: async () => cryptoKey, read: async () => undefined, write: async () => undefined } });
 
             await click();
 
-            expect(clear.mock.invocationCallOrder[0]).toBeLessThan(loadForm.mock.invocationCallOrder[0]);
+            expect(deleteSnapshot.mock.invocationCallOrder[0]).toBeLessThan(loadForm.mock.invocationCallOrder[0]);
         });
 
         it("has the service put the new form in place of the old, with what the host held for it", async () => {

@@ -4,7 +4,7 @@ import { useControllerManager, useForm, FBanner, FButton, FormModel } from "@for
 import { IReportEditorDataManager } from "../../services";
 
 interface INumbersBannerProps {
-    /** Where numbers come from; without `assignNumber` the host numbers nothing, and there is nothing to wait for. */
+    /** Where numbers come from; without a numbers store the host numbers nothing, and there is nothing to wait for. */
     readonly dataManager?: IReportEditorDataManager<any>;
     /** Says a retry the host refused. */
     readonly onError: (message: string) => void;
@@ -19,7 +19,7 @@ export default function NumbersBanner({ dataManager, onError }: INumbersBannerPr
     const [isTrying, setIsTrying] = useState(false);
     const unassigned = form.getUnassignedNumbers();
 
-    if (!dataManager?.assignNumber || form.mode !== "editable" || unassigned.length === 0) {
+    if (!dataManager?.numbers || form.mode !== "editable" || unassigned.length === 0) {
         return null;
     }
 

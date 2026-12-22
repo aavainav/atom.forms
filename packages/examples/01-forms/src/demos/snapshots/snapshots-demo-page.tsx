@@ -68,14 +68,18 @@ export default function SnapshotsDemoPage(): React.JSX.Element {
         const manager = createExampleDataManager(identity, heldParams, setSearchParams);
         const store = manager?.snapshots;
 
-        return manager && store && {
+        if (!manager || !store) {
+            return undefined;
+        }
+
+        return {
             ...manager,
             snapshots: {
                 maxAge,
-                clear: async () => {
-                    await store.clear();
+                delete: async () => {
+                    await store.delete();
                     noteWritten(undefined);
-                    logCall("clear");
+                    logCall("delete");
                 },
                 getKey: store.getKey,
                 read: async () => {
@@ -107,7 +111,7 @@ export default function SnapshotsDemoPage(): React.JSX.Element {
     // signing out clears what the host kept, once the report editor has gone and can write nothing more
     useEffect(() => {
         if (isSignedOut) {
-            void dataManager?.snapshots?.clear();
+            void dataManager?.snapshots?.delete();
         }
     }, [dataManager, isSignedOut]);
 

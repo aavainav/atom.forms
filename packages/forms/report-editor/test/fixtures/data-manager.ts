@@ -6,7 +6,7 @@ export interface IDataManagerMembers extends Omit<Partial<IReportEditorDataManag
     readonly record?: Partial<IRecordStore<any>>;
 }
 
-/** A data manager holding only what a test gives it, and a record store that finds no record unless given a `read`. */
+/** A data manager holding only what a test gives it: no store but those given, and a record store that finds no record unless given a `read`. */
 export function dataManagerWith(members: IDataManagerMembers): IReportEditorDataManager<any> {
-    return { ...members, record: { read: async () => undefined, ...members.record } };
+    return { formSettings: null, numbers: null, preferences: null, snapshots: null, ...members, record: { read: async () => undefined, ...members.record } };
 }

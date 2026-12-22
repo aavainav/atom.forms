@@ -78,7 +78,7 @@ export const WorkflowActions = ({ dataManager, user }: IWorkflowActionsProps): R
 
     const handleSelect = async (available: IAvailableTransition, by: IActor): Promise<void> => {
         // a report still waiting for a number asks again first, and can't move without one
-        if (dataManager?.assignNumber && formController.form.getUnassignedNumbers().length > 0 && !await formController.fillNumbers()) {
+        if (dataManager?.numbers && formController.form.getUnassignedNumbers().length > 0 && !await formController.fillNumbers()) {
             notifyFailure("A number could not be assigned to this report.");
             return;
         }

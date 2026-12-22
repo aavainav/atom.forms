@@ -12,7 +12,7 @@ import { IWorkflowService, WorkflowService } from "@forms/workflow";
 
 import { WorkflowActions } from "../../src/components/workflow/workflow-actions";
 import { ISaveController } from "../../src/controllers/save-controller";
-import { IReportEditorDataManager, IReportEditorService, ReportEditorService, ReportNotKeptError } from "../../src/services/report-editor";
+import { INumberStore, IReportEditorService, ReportEditorService, ReportNotKeptError } from "../../src/services/report-editor";
 import { IValidationService, ValidationService } from "../../src/services/validation";
 import { dataManagerWith } from "../fixtures/data-manager";
 import { issueSaying } from "../fixtures/validation-issues";
@@ -27,20 +27,20 @@ function issueOf(severity: RuleIssueSeverity): RuleIssueCollection {
 }
 
 interface IMountOptions {
-    /** The host's numbers; without it the host numbers nothing. */
-    readonly assignNumber?: IReportEditorDataManager<any>["assignNumber"];
     readonly canSave?: boolean;
     readonly form?: FormModel<any>;
     /** Whether the report was read from a record the host kept, rather than started and never saved -- the default. */
     readonly isLoaded?: boolean;
     readonly issues?: RuleIssueCollection;
+    /** The host's numbers; without them the host numbers nothing. */
+    readonly numbers?: INumberStore;
     /** How the user stands to the report: its author unless said otherwise. */
     readonly role?: ReportRole;
     readonly user?: IActor | null;
 }
 
 async function mount(options: IMountOptions = {}) {
-    const { assignNumber, canSave = true, isLoaded = false, issues = new RuleIssueCollection(), role = "author", user = officer } = options;
+    const { canSave = true, isLoaded = false, issues = new RuleIssueCollection(), numbers, role = "author", user = officer } = options;
     const form = options.form ?? await new WorkflowFakeForm().initialize();
     const controllers = new ControllerManager();
     controllers.setRole(role);
@@ -49,7 +49,7 @@ async function mount(options: IMountOptions = {}) {
         : { kind: "started", formId: form.id ?? "", reason: "new" });
     controllers.loadForm(form);
 
-    const dataManager = dataManagerWith({ assignNumber });
+    const dataManager = dataManagerWith({ numbers });
     const modalService = new ModalService();
     const showConfirmModal = vi.spyOn(modalService, "showConfirmModal");
     const notificationService = new NotificationService();
@@ -314,7 +314,7 @@ describe("WorkflowActions", () => {
     describe("a report waiting for a number", () => {
         /** The workflow fake has no box the host numbers, so the form saying it is waiting stands in for one. */
         async function waiting(isGiven: boolean) {
-            const mounted = await mount({ assignNumber: async () => "T-41" });
+            const mounted = await mount({ numbers: { assign: async () => "T-41" } });
             const formController = mounted.controllers.getFormController();
             vi.spyOn(formController.form, "getUnassignedNumbers").mockReturnValue(["Ticket number"]);
             const fillNumbers = vi.spyOn(formController, "fillNumbers").mockResolvedValue(isGiven);
@@ -345,7 +345,7 @@ describe("WorkflowActions", () => {
         });
 
         it("asks for nothing when the report holds its numbers", async () => {
-            const { click, controllers } = await mount({ assignNumber: async () => "T-41" });
+            const { click, controllers } = await mount({ numbers: { assign: async () => "T-41" } });
             const fillNumbers = vi.spyOn(controllers.getFormController(), "fillNumbers");
 
             click("submit");

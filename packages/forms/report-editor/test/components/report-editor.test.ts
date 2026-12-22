@@ -16,7 +16,8 @@ import { ReportEditorOptions } from "../../src/components/report-editor-options"
 import { ReportIdentity, ReportState } from "../../src/components/status-bar";
 import { WorkflowActions } from "../../src/components/workflow";
 import { ReportEditorOptionRuleOverrides } from "../../src/services/feature";
-import { IInitialForm, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
+import { IHostWarningService, HostWarningService } from "../../src/services/host-warning";
+import { IInitialForm, IReportEditorDataManager, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { dataManagerWith } from "../fixtures/data-manager";
 import { fakeForm } from "../fixtures/fake-form";
@@ -60,6 +61,8 @@ interface IWorkbenchProps {
 
 /** What a test mounts the report editor with. */
 interface IMountOptions {
+    /** The host's data manager; one naming every store as null unless given. */
+    readonly dataManager?: IReportEditorDataManager<any>;
     readonly load?: () => Promise<IInitialForm>;
     readonly ref?: Ref<IReportEditorComponent>;
     /** How the host renders the report. */
@@ -83,15 +86,16 @@ const identity = { name: "Fake Form", version: "1.0" };
 const dataManager = dataManagerWith({});
 
 /** Mounts the report editor over the real service, its load answering a fake form or as it is told, and gives back what it was asked to load. */
-async function mount({ load = async () => ({ catalogItem: fakeCatalogItem(), form: fakeForm(), reason: "open", skippedSettings: [], Component: () => null }), ref, settings, template }: IMountOptions = {}) {
+async function mount({ dataManager: manager = dataManager, load = async () => ({ catalogItem: fakeCatalogItem(), form: fakeForm(), reason: "open", skippedSettings: [], Component: () => null }), ref, settings, template }: IMountOptions = {}) {
     const reportEditorService = new ReportEditorService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
     const loadForm = vi.spyOn(reportEditorService, "loadForm").mockImplementation(load);
     const setup = fakeSetup(createServices(registration => {
+        registration.registerInstance(IHostWarningService, new HostWarningService());
         registration.registerInstance(INotificationService, new NotificationService());
         registration.registerInstance(IReportEditorService, reportEditorService);
     }));
 
-    const { container } = mountElement(createElement(ReportEditor, { dataManager, identity, ref, role: "author", settings, setup, template }));
+    const { container } = mountElement(createElement(ReportEditor, { dataManager: manager, identity, ref, role: "author", settings, setup, template }));
     await settle();
 
     return { container, loadForm, setup };
@@ -110,6 +114,16 @@ describe("ReportEditor", () => {
 
         expect(loadForm).toHaveBeenCalledTimes(1);
         expect(loadForm).toHaveBeenCalledWith(identity, dataManager, "new", "speeding");
+    });
+
+    it("tells the host's developer of a store its data manager leaves out, as the report loads", async () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+        // left out, as only plain JavaScript can, rather than given as null
+        await mount({ dataManager: Object.assign(dataManagerWith({}), { numbers: undefined }) });
+
+        expect(warn).toHaveBeenCalledOnce();
+        expect(warn.mock.calls[0][0]).toContain("leaves out \"numbers\"");
     });
 
     it("puts the report it loaded in the provider, for the user in their role, editable unless the host says", async () => {

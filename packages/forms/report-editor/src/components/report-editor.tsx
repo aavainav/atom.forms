@@ -9,7 +9,7 @@ import { ReportEditorOptions } from "./report-editor-options";
 import { ReportProvider } from "./report-provider";
 import { ReportIdentity, ReportState } from "./status-bar";
 import { WorkflowActions } from "./workflow";
-import { IInitialForm, IReportEditorDataManager, IReportEditorService, ReportEditorOptionRuleOverrides } from "../services";
+import { IHostWarningService, IInitialForm, IReportEditorDataManager, IReportEditorService, ReportEditorOptionRuleOverrides } from "../services";
 import { IReportEditorSetup } from "../setup";
 
 import "@forms/core/theme/_main.scss";
@@ -49,6 +49,7 @@ export interface IReportEditorProps<TData extends object = IReportData> {
 
 /** Renders a report: resolves, builds and populates the named form, then mounts it with its options and panels. */
 export function ReportEditor<TData extends object = IReportData>({ dataManager, identity, ref, role, settings, setup, template }: IReportEditorProps<TData>): React.JSX.Element {
+    const hostWarningService = setup.get<IHostWarningService>(IHostWarningService);
     const notificationService = setup.get<INotificationService>(INotificationService);
     const reportEditorService = setup.get<IReportEditorService>(IReportEditorService);
     const mode = settings?.mode ?? "editable";
@@ -65,7 +66,14 @@ export function ReportEditor<TData extends object = IReportData>({ dataManager, 
                 {/* keyed so a changed identity remounts the loader, which runs its op only once */}
                 <FAsyncLoader<IInitialForm>
                     key={`${identity.name}@${identity.version ?? ""}`}
-                    op={() => reportEditorService.loadForm(identity, dataManager, template ? "new" : "open", template)}
+                    op={() => {
+                        // a store the host left out is told to its developer, as the report loads
+                        if (dataManager) {
+                            hostWarningService.checkDataManager(dataManager);
+                        }
+
+                        return reportEditorService.loadForm(identity, dataManager, template ? "new" : "open", template);
+                    }}
                     loading={<FLoadingIndicator message={`Loading ${identity.name} form...`} />}
                     // notifications are mounted with the form, so a report that couldn't be opened says why in its place
                     error={(failure, loader) => (

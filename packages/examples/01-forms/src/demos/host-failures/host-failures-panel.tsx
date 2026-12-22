@@ -32,7 +32,7 @@ export interface IHostCall {
     readonly asked: string;
     /** When it was made, in milliseconds since the epoch. */
     readonly at: number;
-    /** Which of the host's methods was called, such as `assignNumber` or `preferences.write`. */
+    /** Which of the host's methods was called, such as `numbers.assign` or `preferences.write`. */
     readonly call: string;
     /** Tells calls apart in the list. */
     readonly id: number;

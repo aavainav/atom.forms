@@ -4,14 +4,14 @@ import { FButton, FListGroup, FListGroupItem } from "@forms/core";
 /** One call the report editor made on the host's snapshot store. */
 export interface IStoreCall {
     readonly at: number;
-    readonly call: "clear" | "read" | "write";
+    readonly call: "delete" | "read" | "write";
     readonly detail?: string;
     readonly id: number;
 }
 
 /** The badge colour each call is shown in. */
 const callColours: Record<IStoreCall["call"], string> = {
-    clear: "danger",
+    delete: "danger",
     read: "secondary",
     write: "primary"
 };

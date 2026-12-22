@@ -41,6 +41,10 @@ export default function MigrationDemoPage(): React.JSX.Element {
         };
 
         return {
+            formSettings: null,
+            numbers: null,
+            preferences: null,
+            snapshots: null,
             record: {
                 read: async () => {
                     const { comments, data, status } = store.scenarios[scenario].report;

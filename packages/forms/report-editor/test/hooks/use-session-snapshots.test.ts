@@ -52,7 +52,7 @@ const key = cryptoKey;
 function store(maxAge = Infinity) {
     return {
         maxAge,
-        clear: vi.fn(async () => undefined),
+        delete: vi.fn(async () => undefined),
         getKey: vi.fn(async () => key),
         read: vi.fn(async (): Promise<string | undefined> => undefined),
         write: vi.fn(async (_text: string) => undefined)
@@ -155,7 +155,7 @@ describe("useSessionSnapshots", () => {
             await discardChanges();
             await change();
 
-            expect(snapshots.clear).toHaveBeenCalledTimes(1);
+            expect(snapshots.delete).toHaveBeenCalledTimes(1);
             expect(snapshots.write).not.toHaveBeenCalled();
         });
 
@@ -238,7 +238,7 @@ describe("useSessionSnapshots", () => {
             await change(false);
 
             expect(snapshots.write).not.toHaveBeenCalled();
-            expect(snapshots.clear).not.toHaveBeenCalled();
+            expect(snapshots.delete).not.toHaveBeenCalled();
         });
 
         it("keeps what is already sealed straight away when the page is put away, without waiting on anything", async () => {
@@ -262,7 +262,7 @@ describe("useSessionSnapshots", () => {
 
             await change(false);
 
-            expect(snapshots.clear).toHaveBeenCalledTimes(1);
+            expect(snapshots.delete).toHaveBeenCalledTimes(1);
         });
 
         it("seals what it keeps under the host's key before the host sees it", async () => {
@@ -298,7 +298,7 @@ describe("useSessionSnapshots", () => {
             expect(modals[0]).toEqual(expect.objectContaining({ persistent: true, title: "Resume where you left off?" }));
             expect(snapshots.read).not.toHaveBeenCalled();
             expect(snapshots.write).not.toHaveBeenCalled();
-            expect(snapshots.clear).not.toHaveBeenCalled();
+            expect(snapshots.delete).not.toHaveBeenCalled();
         });
 
         /** The development remount sets the effect up twice; the officer is asked once. */
@@ -328,7 +328,7 @@ describe("useSessionSnapshots", () => {
 
             await answer("Discard");
 
-            expect(snapshots.clear).toHaveBeenCalledTimes(1);
+            expect(snapshots.delete).toHaveBeenCalledTimes(1);
             expect(controllers.getController<IAuditController>(IAuditController).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "declined", takenAt: 5 }));
         });
 
@@ -350,7 +350,7 @@ describe("useSessionSnapshots", () => {
             await settle();
 
             expect(modals).toEqual([]);
-            expect(snapshots.clear).toHaveBeenCalledTimes(1);
+            expect(snapshots.delete).toHaveBeenCalledTimes(1);
             expect(notificationService.showNotification).toHaveBeenCalledWith(expect.objectContaining({ message: "Unsaved changes from an earlier session were out of date, and were discarded.", type: "warning" }));
             expect(controllers.getController<IAuditController>(IAuditController).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "stale" }));
         });
@@ -362,7 +362,7 @@ describe("useSessionSnapshots", () => {
             await settle();
 
             expect(modals).toEqual([]);
-            expect(snapshots.clear).toHaveBeenCalledTimes(1);
+            expect(snapshots.delete).toHaveBeenCalledTimes(1);
             expect(notificationService.showNotification).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining("had expired"), type: "warning" }));
             expect(controllers.getController<IAuditController>(IAuditController).session.at(-1)).toEqual(expect.objectContaining({ kind: "session-discarded", reason: "expired", takenAt: 1_000 }));
         });
@@ -374,7 +374,7 @@ describe("useSessionSnapshots", () => {
             await settle();
 
             expect(modals).toEqual([]);
-            expect(snapshots.clear).toHaveBeenCalledTimes(1);
+            expect(snapshots.delete).toHaveBeenCalledTimes(1);
             expect(notificationService.showNotification).toHaveBeenCalledWith(expect.objectContaining({ message: "Unsaved changes to another report were discarded.", type: "warning" }));
             expect(controllers.getController<IAuditController>(IAuditController).session.some(record => record.kind === "session-discarded")).toBe(false);
         });

@@ -36,9 +36,9 @@ describe("createDemoDataManager", () => {
         vi.setSystemTime(new Date(2026, 11, 20));
         const manager = createDemoDataManager(form);
 
-        expect(await manager.assignNumber!(identity, firstPage)).toBe(first);
-        expect(await manager.assignNumber!(identity, { ...firstPage, pageOrdinal: 1 })).toBe(second);
-        expect(await createDemoDataManager(form).assignNumber!(identity, firstPage)).toBe(first);
+        expect(await manager.numbers?.assign(identity, firstPage)).toBe(first);
+        expect(await manager.numbers?.assign(identity, { ...firstPage, pageOrdinal: 1 })).toBe(second);
+        expect(await createDemoDataManager(form).numbers?.assign(identity, firstPage)).toBe(first);
     });
 
     it("refuses a form the page doesn't set up, naming those it does", () => {

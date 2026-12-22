@@ -15,7 +15,7 @@ const demoForms: ReadonlyArray<Required<IFormIdentity>> = [
     { name: "Demo Warning", version: "1.0" }
 ];
 
-/** Demonstrates `readFormSettings`: a switch for each of the form's settings, playing the agency, laid over the form's defaults as the report opens. */
+/** Demonstrates the `formSettings` store:a switch for each of the form's settings, playing the agency, laid over the form's defaults as the report opens. */
 export default function FormSettingsDemoPage(): React.JSX.Element {
     const [, setSearchParams] = useSearchParams();
     const [identity, setIdentity] = useState<Required<IFormIdentity>>(demoForms[0]);
@@ -49,12 +49,14 @@ export default function FormSettingsDemoPage(): React.JSX.Element {
 
         return host && {
             ...host,
-            // only what the agency changed, as JSON from its server, checked by the form
-            readFormSettings: async form => {
-                const answered = JSON.stringify(changes);
+            formSettings: {
+                // only what the agency changed, as JSON from its server, checked by the form
+                read: async form => {
+                    const answered = JSON.stringify(changes);
 
-                setCalls(current => [{ answered, at: Date.now(), form: form.name, id: current.length, type: form.type }, ...current]);
-                return JSON.parse(answered);
+                    setCalls(current => [{ answered, at: Date.now(), form: form.name, id: current.length, type: form.type }, ...current]);
+                    return JSON.parse(answered);
+                }
             }
         };
     }, [identity, changes, loads]);

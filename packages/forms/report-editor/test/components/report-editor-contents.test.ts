@@ -521,13 +521,13 @@ describe("ReportEditorContents", () => {
 
     describe("discarding changes", () => {
         it("has the host forget the report as it was left, through the handle", async () => {
-            const snapshots = { maxAge: Infinity, clear: vi.fn(async () => undefined), getKey: vi.fn(async () => cryptoKey), read: vi.fn(async () => undefined), write: vi.fn(async (_text: string) => undefined) };
+            const snapshots = { maxAge: Infinity, delete: vi.fn(async () => undefined), getKey: vi.fn(async () => cryptoKey), read: vi.fn(async () => undefined), write: vi.fn(async (_text: string) => undefined) };
             const { ref } = mount({ dataManager: { snapshots } });
             await settle();
 
             await act(async () => { await ref.current!.discardChanges(); });
 
-            expect(snapshots.clear).toHaveBeenCalledTimes(1);
+            expect(snapshots.delete).toHaveBeenCalledTimes(1);
         });
     });
 
@@ -599,28 +599,28 @@ describe("ReportEditorContents", () => {
         }
 
         it("asks the host for an added page's number, naming the form", async () => {
-            const assignNumber = vi.fn(async () => "T-42");
-            const { assign } = policies({ assignNumber });
+            const numbers = { assign: vi.fn(async () => "T-42") };
+            const { assign } = policies({ numbers });
 
             await expect(assign!(page)).resolves.toBe("T-42");
-            expect(assignNumber).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, page);
+            expect(numbers.assign).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, page);
         });
 
         /** The form leaves the box blank and says so, so the officer is told once. */
         it("passes the host's refusal through, saying nothing itself", async () => {
-            const { assign, showNotification } = policies({ assignNumber: async () => { throw new Error("offline"); } });
+            const { assign, showNotification } = policies({ numbers: { assign: async () => { throw new Error("offline"); } } });
 
             await expect(act(async () => { await assign!(page); })).rejects.toThrow("offline");
             expect(showNotification).not.toHaveBeenCalled();
         });
 
         it("tells the host a removed page's number, naming the form, and says so when it couldn't", async () => {
-            const releaseNumber = vi.fn(async () => { throw new Error("offline"); });
-            const { release, showNotification } = policies({ releaseNumber });
+            const numbers = { assign: async () => "T-41", release: vi.fn(async () => { throw new Error("offline"); }) };
+            const { release, showNotification } = policies({ numbers });
 
             await act(async () => { await release!("T-42", page); });
 
-            expect(releaseNumber).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, "T-42", page);
+            expect(numbers.release).toHaveBeenCalledWith({ name: "Fake Form", version: "1.0" }, "T-42", page);
             expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "Number T-42 could not be released." });
         });
 
@@ -631,7 +631,7 @@ describe("ReportEditorContents", () => {
         });
 
         it("takes both away when the report editor goes", () => {
-            const { setAssignNumber, setReleaseNumber } = policies({ assignNumber: async () => "T-42", releaseNumber: async () => undefined });
+            const { setAssignNumber, setReleaseNumber } = policies({ numbers: { assign: async () => "T-42", release: async () => undefined } });
 
             act(() => unmountAll());
 

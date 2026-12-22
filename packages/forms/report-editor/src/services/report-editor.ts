@@ -62,31 +62,29 @@ export interface IChildForm {
     read?(): Promise<IPopulateData<IReportData> | undefined>;
 }
 
-/** The host's side of a report, one per record: the record itself, and what the host keeps beside it. */
+/** The host's side of a report, one per record: the record itself, and what the host keeps beside it. A store the host has none of is `null`. */
 export interface IReportEditorDataManager<TData extends object = IReportData> {
     /** The forms a report can be started on for one of this report's people. Without any, "Start a report for a person" is not offered. */
     readonly childForms?: ReadonlyArray<IChildForm>;
-    /** Where the user's preferences are kept. Without it they start empty and last as long as the report is open. */
-    readonly preferences?: IUserPreferencesStore;
+    /** Where the form's settings for the user's agency and state come from; `null` for none, and the form keeps its defaults. */
+    readonly formSettings: IFormSettingsStore | null;
+    /** Where the numbers for the boxes the host numbers come from, such as a charge's ticket number; `null` for none, and those boxes stay empty. */
+    readonly numbers: INumberStore | null;
+    /** Where the user's preferences are kept; `null` for none, and they start empty and last as long as the report is open. */
+    readonly preferences: IUserPreferencesStore | null;
     /** Where the report itself is read from and written back to. */
     readonly record: IRecordStore<TData>;
-    /** Where the report is kept as the user left it, to resume after a crash or a closed tab. Without it nothing is kept. */
-    readonly snapshots?: ISessionSnapshotStore;
+    /** Where the report is kept as the user left it, to resume after a crash or a closed tab; `null` for none, and nothing is kept. */
+    readonly snapshots: ISessionSnapshotStore | null;
 
-    /** The next number from the sequence the host keeps for the form, for a box it numbers, such as a charge's ticket number: a new report's first page, and each page the user adds. Never one dealt before, even one never saved. A number dealt to a report that is never saved (closed, refreshed untouched, or lost to a crash) isn't released; one that never appears in a saved report is the host's to void. Rejects when none can be had, leaving the box blank for a retry. Without it those boxes stay empty. */
-    assignNumber?(identity: Required<IFormIdentity>, page: IPagePosition): Promise<string>;
     /** Keeps a report the report editor built and numbered for one of this report's people, as a draft to open later, and adds `link` to this report's record (`linkedReports`), since a report closed to editing can't save it. Rejects with what went wrong. Without it "Start a report for a person" is not offered. */
     createReport?(report: IReportData, link: IReportReference): Promise<void>;
     /** Deletes a preset the user saved. Without it a personal preset cannot be deleted. */
     deletePreset?(id: string): Promise<void>;
-    /** The form's settings for the user's agency and state, laid over the form's defaults as each report is built: opened, started new, or started for a person. A rejection fails the load, as `read`'s does. Without it the form keeps its defaults. */
-    readFormSettings?(form: IForm): Promise<IFormSettingsOverrides>;
     /** Lists the presets a user can apply to the report they are writing, data and all. Without it the presets option is not offered. */
     readPresets?(): Promise<ReadonlyArray<IReportPreset<TData>>>;
     /** Lists the templates a new report can start from. Without it, only the form's own default is offered. */
     readTemplates?(): Promise<ReadonlyArray<IReportTemplate>>;
-    /** A number the host gave a page the user removed, and the page it was on, for the host to void or return as its rules say. */
-    releaseNumber?(identity: Required<IFormIdentity>, number: string, page: IPagePosition): Promise<void>;
     /** Hands the audit records raised since the last write back to the host, after each settled batch of them. Append-only: the host adds them to what it holds, matching by id, and is never handed a record twice once it has taken it. */
     writeAudit?(records: ReadonlyArray<AuditRecord>): Promise<void>;
     /** Hands the review comments back to the host each time one is added, resolved or reopened, all of them each time. They are review metadata, never part of what `write` receives. */
@@ -103,6 +101,20 @@ export interface IRecordStore<TData extends object = IReportData> {
     write?(data: IReportData): Promise<IWriteResult | void>;
     /** Hands the whole report back to the host in one call when it is saved, in place of `write`, answering as `write` does. For a host that keeps a report as one document. */
     writeBundle?(bundle: IReportBundle): Promise<IWriteResult | void>;
+}
+
+/** Where the host keeps the form's settings for the user's agency and state. */
+export interface IFormSettingsStore {
+    /** The form's settings, laid over its defaults as each report is built: opened, started new, or started for a person. A rejection fails the load, as the record's `read` does. */
+    read(form: IForm): Promise<IFormSettingsOverrides>;
+}
+
+/** Where the host deals the numbers for the boxes it numbers, from the sequence it keeps for each form. */
+export interface INumberStore {
+    /** The next number for a box the host numbers: a new report's first page, and each page the user adds. Never one dealt before, even one never saved. A number dealt to a report that is never saved (closed, refreshed untouched, or lost to a crash) isn't released; one that never appears in a saved report is the host's to void. Rejects when none can be had, leaving the box blank for a retry. */
+    assign(identity: Required<IFormIdentity>, page: IPagePosition): Promise<string>;
+    /** A number the host gave a page the user removed, and the page it was on, for the host to void or return as its rules say. */
+    release?(identity: Required<IFormIdentity>, number: string, page: IPagePosition): Promise<void>;
 }
 
 /** Where the host keeps the user's preferences, which follow them across every report they open. */
@@ -135,7 +147,7 @@ export interface ISessionSnapshotStore {
     readonly maxAge: number;
 
     /** Forgets the snapshot, once the report is saved or the user declines it. */
-    clear(): Promise<void>;
+    delete(): Promise<void>;
     /** The key snapshots are encrypted with: one the agency's server gives the officer, held in memory, never kept beside them. */
     getKey(): Promise<CryptoKey>;
     /** Reads the encrypted snapshot; nothing when there is none. */
@@ -421,11 +433,11 @@ export class ReportEditorService implements IReportEditorService {
         const snapshot = await this.readSnapshot(store);
         // a new report is numbered now, unless the user may resume one that already holds its numbers; a number the host can't give leaves its box blank
         const isResumable = !!store && !!snapshot && snapshot !== "unreadable" && this.getSnapshotMatch(snapshot, form, store.maxAge) === "same";
-        const assignNumber = dataManager?.assignNumber;
+        const numbers = dataManager?.numbers;
 
-        if (form.getIsNew() && !isResumable && assignNumber) {
+        if (form.getIsNew() && !isResumable && numbers) {
             const formIdentity = { name: catalogItem.name, version: catalogItem.version };
-            form = await form.assignNumbers(page => assignNumber.call(dataManager, formIdentity, page));
+            form = await form.assignNumbers(page => numbers.assign(formIdentity, page));
         }
 
         return { audit: result?.audit, catalogItem, comments: result?.comments, form: form.clean(), migration, reason, skippedSettings: configured.skipped, snapshot, template, variant, Component: catalogItem.component };
@@ -554,13 +566,13 @@ export class ReportEditorService implements IReportEditorService {
             (listId, option, parentValue) => this.findOption(listId, option, parentValue),
             (listId, violation) => this.findViolation(listId, violation))).clearAssignedNumbers();
 
-        const assignNumber = dataManager.assignNumber;
-        return assignNumber ? report.assignNumbers(page => assignNumber.call(dataManager, child.identity, page)) : report;
+        const numbers = dataManager.numbers;
+        return numbers ? report.assignNumbers(page => numbers.assign(child.identity, page)) : report;
     }
 
     /** Lays the host's settings over the form's defaults; a form whose host gives none keeps them. */
     private async applySettings<TForm extends FormModel<any>>(form: TForm, dataManager?: IReportEditorDataManager<any>): Promise<IAppliedFormSettings<TForm>> {
-        return form.applySettings(await dataManager?.readFormSettings?.(form) ?? {});
+        return form.applySettings(await dataManager?.formSettings?.read(form) ?? {});
     }
 
     /** Finds another form's coded answer in one of this form's lists: by its name, since forms' lists don't share codes, then by its code. */
@@ -606,11 +618,11 @@ export class ReportEditorService implements IReportEditorService {
         }
 
         // saved, so nothing is left to resume; a clear that fails is tried again as the snapshot hook sees the form clean
-        await dataManager?.snapshots?.clear().catch(() => undefined);
+        await dataManager?.snapshots?.delete().catch(() => undefined);
     }
 
     /** Reads and opens the report as the user left it; one that can't be opened answers "unreadable", not nothing. */
-    private async readSnapshot(store?: ISessionSnapshotStore): Promise<ISessionSnapshot | "unreadable" | undefined> {
+    private async readSnapshot(store?: ISessionSnapshotStore | null): Promise<ISessionSnapshot | "unreadable" | undefined> {
         try {
             const text = await store?.read();
             return store && text ? await openJson<ISessionSnapshot>(text, await store.getKey()) : undefined;
@@ -629,7 +641,7 @@ export class ReportEditorService implements IReportEditorService {
             ordinals.set(name, pageOrdinal + 1);
 
             for (const number of page.getAssignedNumbers()) {
-                await dataManager.releaseNumber?.(identity, number, { page: name, pageOrdinal }).catch(() => undefined);
+                await dataManager.numbers?.release?.(identity, number, { page: name, pageOrdinal }).catch(() => undefined);
             }
         }
     }

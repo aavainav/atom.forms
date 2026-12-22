@@ -8,7 +8,7 @@ import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
 import { WorkflowService } from "@forms/workflow";
 
-import { IChildForm, IInitialForm, IReportEditorDataManager, ISessionSnapshot, ISessionSnapshotStore, IWriteResult, ReportEditorService, ReportNotKeptError, WriteError } from "../../src/services/report-editor";
+import { IChildForm, IInitialForm, INumberStore, IReportEditorDataManager, ISessionSnapshot, ISessionSnapshotStore, IWriteResult, ReportEditorService, ReportNotKeptError, WriteError } from "../../src/services/report-editor";
 import { createChildFormCatalog, numberedCitation, plainWarning, NumberedCitationForm } from "../fixtures/child-forms";
 import { cryptoKey } from "../fixtures/crypto-key";
 import { IDataManagerMembers, dataManagerWith } from "../fixtures/data-manager";
@@ -109,7 +109,7 @@ describe("ReportEditorService", () => {
 
         /** A host that deals T-41 and keeps whatever it is handed. */
         function host(members: IDataManagerMembers = {}): IReportEditorDataManager<any> {
-            return dataManagerWith({ assignNumber: vi.fn(async () => "T-41"), createReport: vi.fn(async () => undefined), releaseNumber: vi.fn(async () => undefined), ...members });
+            return dataManagerWith({ createReport: vi.fn(async () => undefined), numbers: { assign: vi.fn(async () => "T-41"), release: vi.fn(async () => undefined) }, ...members });
         }
 
         /** The service over the child forms, with real value list and violation services holding the citation's sex and violation lists. */
@@ -174,7 +174,7 @@ describe("ReportEditorService", () => {
             const manager = host();
             const report = await service().createReport(crash(), citation, "person-a", manager);
 
-            expect(manager.assignNumber).toHaveBeenCalledWith(numberedCitation, { page: "charge", pageOrdinal: 0 });
+            expect(manager.numbers?.assign).toHaveBeenCalledWith(numberedCitation, { page: "charge", pageOrdinal: 0 });
             expect(report.getReportNumber()).toBe("T-41");
         });
 
@@ -208,7 +208,7 @@ describe("ReportEditorService", () => {
 
         it("refuses one the host couldn't number, keeping nothing", async () => {
             const controllers = crash();
-            const manager = host({ assignNumber: vi.fn(async () => { throw new Error("No numbers left."); }) });
+            const manager = host({ numbers: { assign: vi.fn(async () => { throw new Error("No numbers left."); }) } });
 
             await expect(service().createReport(controllers, citation, "person-a", manager)).rejects.toThrow("A number could not be assigned to the report.");
             expect(manager.createReport).not.toHaveBeenCalled();
@@ -221,7 +221,7 @@ describe("ReportEditorService", () => {
             const manager = host({ createReport: vi.fn(async () => { throw new Error("The citation service is down."); }) });
 
             await expect(service().createReport(controllers, citation, "person-a", manager)).rejects.toThrow("The citation service is down.");
-            expect(manager.releaseNumber).toHaveBeenCalledWith(numberedCitation, "T-41", { page: "charge", pageOrdinal: 0 });
+            expect(manager.numbers?.release).toHaveBeenCalledWith(numberedCitation, "T-41", { page: "charge", pageOrdinal: 0 });
             expect(controllers.getFormController().form.linkedReports).toEqual([]);
             expect(recordReportCreated).not.toHaveBeenCalled();
         });
@@ -231,10 +231,10 @@ describe("ReportEditorService", () => {
         });
 
         it("starts it on the host's settings for its own form", async () => {
-            const readFormSettings = vi.fn(async (_form: IForm) => ({ lockAdditionalPages: false }));
-            const report = await service().createReport(crash(), citation, "person-a", host({ readFormSettings }));
+            const formSettings = { read: vi.fn(async (_form: IForm) => ({ lockAdditionalPages: false })) };
+            const report = await service().createReport(crash(), citation, "person-a", host({ formSettings }));
 
-            expect(readFormSettings).toHaveBeenCalledWith(expect.objectContaining({ name: "Numbered Citation", type: "citation" }));
+            expect(formSettings.read).toHaveBeenCalledWith(expect.objectContaining({ name: "Numbered Citation", type: "citation" }));
             expect(report.settings).toEqual({ lockAdditionalPages: false });
         });
     });
@@ -247,7 +247,7 @@ describe("ReportEditorService", () => {
             }
 
             function hostWith(readFormSettings?: (form: IForm) => Promise<IFormSettingsOverrides>): IReportEditorDataManager<any> {
-                return dataManagerWith(readFormSettings ? { readFormSettings } : {});
+                return dataManagerWith(readFormSettings ? { formSettings: { read: readFormSettings } } : {});
             }
 
             it("lays them over the form's defaults, asking for the form being built", async () => {
@@ -293,13 +293,13 @@ describe("ReportEditorService", () => {
 
         describe("the numbers the host gives", () => {
             /** The fake form has no pages, so the form's own `assignNumbers` stands in for one with a box the host numbers. */
-            function numbering(assignNumber: IReportEditorDataManager<any>["assignNumber"]) {
+            function numbering(assign: INumberStore["assign"]) {
                 const spy = vi.spyOn(FormModel.prototype, "assignNumbers").mockImplementation(async function (this: FormModel<any>, assign) {
                     await assign({ page: "charge", pageOrdinal: 0 });
                     return this;
                 });
 
-                return { dataManager: dataManagerWith({ assignNumber }), spy };
+                return { dataManager: dataManagerWith({ numbers: { assign } }), spy };
             }
 
             it("asks the host for a new report's first numbers, naming the form and the page", async () => {
@@ -349,7 +349,7 @@ describe("ReportEditorService", () => {
                         ? "not a sealed snapshot"
                         : JSON.stringify({ controllers: {}, data: { ...record("Fake"), revision: 0 }, takenAt: Date.now(), version: 1, ...snapshot });
 
-                    return { maxAge, clear: async () => undefined, getKey: async () => cryptoKey, read: async () => text, write: async () => undefined };
+                    return { maxAge, delete: async () => undefined, getKey: async () => cryptoKey, read: async () => text, write: async () => undefined };
                 }
 
                 /** The user is asked first, and Discard asks for the numbers held back. */
@@ -822,13 +822,13 @@ describe("ReportEditorService", () => {
             return { manager, write: spy };
         }
 
-        /** A host that keeps snapshots too, and the spy that says when the one it kept was cleared. */
-        function keeping(write?: (data: IReportData) => Promise<IWriteResult | void>, clear: () => Promise<void> = async () => undefined) {
+        /** A host that keeps snapshots too, and the spy that says when the one it kept was deleted. */
+        function keeping(write?: (data: IReportData) => Promise<IWriteResult | void>, deleteSnapshot: () => Promise<void> = async () => undefined) {
             const { manager, write: written } = host(write);
-            const spy = vi.fn(clear);
-            const snapshots: ISessionSnapshotStore = { maxAge: Infinity, clear: spy, getKey: async () => cryptoKey, read: async () => undefined, write: async () => undefined };
+            const spy = vi.fn(deleteSnapshot);
+            const snapshots: ISessionSnapshotStore = { maxAge: Infinity, delete: spy, getKey: async () => cryptoKey, read: async () => undefined, write: async () => undefined };
 
-            return { clear: spy, manager: { ...manager, snapshots }, write: written };
+            return { deleteSnapshot: spy, manager: { ...manager, snapshots }, write: written };
         }
 
         describe("a report the host didn't keep", () => {
@@ -837,14 +837,14 @@ describe("ReportEditorService", () => {
 
             it("rejects with every error the host gave, keeping the revision and what the user left, and records the failure", async () => {
                 const { controllers, form, kinds } = await open();
-                const { clear, manager } = keeping(async () => ({ errors: [courtClosed] }));
+                const { deleteSnapshot, manager } = keeping(async () => ({ errors: [courtClosed] }));
 
                 const failure = await createService(catalogItem).save(controllers, manager).catch((error: unknown) => error);
 
                 expect(failure).toBeInstanceOf(ReportNotKeptError);
                 expect(failure).toMatchObject({ errors: [courtClosed], message: "The court is closed that day." });
                 expect(form().revision ?? 0).toBe(0);
-                expect(clear).not.toHaveBeenCalled();
+                expect(deleteSnapshot).not.toHaveBeenCalled();
                 expect(kinds()).toContain("save-failed");
             });
 
@@ -911,21 +911,21 @@ describe("ReportEditorService", () => {
 
             it("clears the report as the user left it, once it is written", async () => {
                 const { controllers } = await open();
-                const { clear, manager, write } = keeping();
+                const { deleteSnapshot, manager, write } = keeping();
 
                 await createService(catalogItem).save(controllers, manager);
 
-                expect(clear).toHaveBeenCalledTimes(1);
-                expect(write.mock.invocationCallOrder[0]).toBeLessThan(clear.mock.invocationCallOrder[0]);
+                expect(deleteSnapshot).toHaveBeenCalledTimes(1);
+                expect(write.mock.invocationCallOrder[0]).toBeLessThan(deleteSnapshot.mock.invocationCallOrder[0]);
             });
 
             it("keeps the report as the user left it when the write fails", async () => {
                 const { controllers } = await open();
-                const { clear, manager } = keeping(async () => { throw new Error("The server is down."); });
+                const { deleteSnapshot, manager } = keeping(async () => { throw new Error("The server is down."); });
 
                 await expect(createService(catalogItem).save(controllers, manager)).rejects.toThrow("The server is down.");
 
-                expect(clear).not.toHaveBeenCalled();
+                expect(deleteSnapshot).not.toHaveBeenCalled();
             });
 
             it("is still saved when what the user left cannot be cleared", async () => {
@@ -1072,11 +1072,11 @@ describe("ReportEditorService", () => {
 
             it("clears the report as the user left it when it saves", async () => {
                 const { controllers } = await open();
-                const { clear, manager } = keeping();
+                const { deleteSnapshot, manager } = keeping();
 
                 await createService(catalogItem).transition(controllers, "submit", officer, noIssues, manager);
 
-                expect(clear).toHaveBeenCalledTimes(1);
+                expect(deleteSnapshot).toHaveBeenCalledTimes(1);
             });
 
             it("gives a host that takes the whole bundle the report as the transition leaves it as its data", async () => {

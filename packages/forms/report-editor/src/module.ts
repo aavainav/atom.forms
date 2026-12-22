@@ -17,6 +17,7 @@ import {
     IDictationService,
     IExternalEditorService,
     IFeatureService,
+    IHostWarningService,
     IPresetService,
     IReportEditorService,
     IThemeService,
@@ -24,6 +25,7 @@ import {
     DictationService,
     ExternalEditorService,
     FeatureService,
+    HostWarningService,
     PresetService,
     ReportEditorService,
     ThemeService,
@@ -39,6 +41,7 @@ export class ReportEditorModule implements IModule {
         registration.register<IDictationService, DictationService>(IDictationService, DictationService);
         registration.register<IExternalEditorService, ExternalEditorService>(IExternalEditorService, ExternalEditorService);
         registration.register<IFeatureService, FeatureService>(IFeatureService, FeatureService);
+        registration.register<IHostWarningService, HostWarningService>(IHostWarningService, HostWarningService);
         registration.register<IPresetService, PresetService>(IPresetService, PresetService);
         registration.register<IReportEditorService, ReportEditorService>(IReportEditorService, ReportEditorService);
         registration.register<IThemeService, ThemeService>(IThemeService, ThemeService);

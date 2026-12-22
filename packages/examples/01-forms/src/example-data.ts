@@ -67,7 +67,7 @@ const forms: ReadonlyArray<IExampleForm<any>> = [
         templates: [
             { id: "standard", title: "Citation", description: "A blank demo citation, sent to the demo court.", isDefault: true, data: { courtName: "Demo Municipal Court" } }
         ]
-        // its citation numbers come through the data manager's assignNumber, one for each charge
+        // its citation numbers come through the data manager's numbers store, one for each charge
     }),
     defineForm<IDemoCrash202610Data>({
         identity: { name: "Demo Crash Report", version: "2026-10" },
@@ -250,6 +250,8 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
     const { childForms, templates } = form;
 
     return {
+        // the sandbox plays no agency; /demo/form-settings does
+        formSettings: null,
         preferences: {
             read: async () => readPreferences(),
             write: async preferences => sessionStorage.setItem(preferencesKey, JSON.stringify(preferences))
@@ -257,7 +259,7 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
         // the report as the officer left it, kept encrypted beside the record so a reload offers to resume it
         snapshots: {
             maxAge: snapshotMaxAge,
-            clear: async () => sessionStorage.removeItem(getSnapshotKey(form.identity)),
+            delete: async () => sessionStorage.removeItem(getSnapshotKey(form.identity)),
             getKey: getSandboxKey,
             read: async () => sessionStorage.getItem(getSnapshotKey(form.identity)) ?? undefined,
             write: async text => sessionStorage.setItem(getSnapshotKey(form.identity), text)
@@ -335,9 +337,13 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
             },
             write: async data => sessionStorage.setItem(getStorageKey(form.identity), JSON.stringify(data))
         },
-        // deals the next number from the sequence kept for the form, for each box it numbers: a new report's first charge, and each one added;
-        // the number may be for a report another starts, so the format is that form's own
-        assignNumber: async (identity, page) => nextNumber(identity, page.page, findForm(identity)?.numberFormats?.[page.page]),
+        numbers: {
+            // deals the next number from the sequence kept for the form, for each box it numbers: a new report's first charge, and each one added;
+            // the number may be for a report another starts, so the format is that form's own
+            assign: async (identity, page) => nextNumber(identity, page.page, findForm(identity)?.numberFormats?.[page.page]),
+            // a real host voids or returns it as its rules say; the sandbox only says so
+            release: async (identity, number, page) => console.info(`${identity.name}: number ${number} released from ${page.page} ${page.pageOrdinal + 1}`)
+        },
         ...(childForms ? {
             // each starts from its own default template, as a new report on it would
             childForms: childForms.map(child => ({ identity: child, read: async () => readChildStart(child) })),
@@ -352,8 +358,6 @@ export function createExampleDataManager(identity: IFormIdentity, searchParams: 
                 }
             }
         } : {}),
-        // a real host voids or returns it as its rules say; the sandbox only says so
-        releaseNumber: async (identity, number, page) => console.info(`${identity.name}: number ${number} released from ${page.page} ${page.pageOrdinal + 1}`),
         // the presets are the host's own and the officer's, the officer's first; the officer's are kept apart from the record, so a reset does not lose them
         deletePreset: async id => setPersonalPresets(form.identity, getPersonalPresets(form.identity).filter(preset => preset.id !== id)),
         readPresets: async () => [...getPersonalPresets(form.identity), ...(form.presets ?? [])],

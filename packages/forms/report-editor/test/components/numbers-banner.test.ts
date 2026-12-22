@@ -4,13 +4,13 @@ import { mount as mountElement } from "@common/testing";
 import { ControllerManager, ControllerManagerContext, FormModel } from "@forms/core";
 
 import NumbersBanner from "../../src/components/numbers-banner/numbers-banner";
-import { IReportEditorDataManager } from "../../src/services/report-editor";
+import { INumberStore } from "../../src/services/report-editor";
 import { dataManagerWith } from "../fixtures/data-manager";
 import { fakeForm } from "../fixtures/fake-form";
 
 interface IMountOptions {
     /** The host's numbers; given unless said otherwise. */
-    readonly assignNumber?: IReportEditorDataManager<any>["assignNumber"] | null;
+    readonly numbers?: INumberStore | null;
     readonly form?: FormModel<any>;
     /** The labels the form says are waiting for a number. */
     readonly unassigned?: ReadonlyArray<string>;
@@ -18,7 +18,7 @@ interface IMountOptions {
 
 /** Mounts the banner over a fake form in a real controller manager, the form saying which numbers it is waiting for. */
 function mount(options: IMountOptions = {}) {
-    const { assignNumber = async () => "T-41", unassigned = ["Ticket Number"] } = options;
+    const { numbers = { assign: async () => "T-41" }, unassigned = ["Ticket Number"] } = options;
     const form = options.form ?? fakeForm();
     vi.spyOn(form, "getUnassignedNumbers").mockReturnValue([...unassigned]);
 
@@ -26,7 +26,7 @@ function mount(options: IMountOptions = {}) {
     controllers.loadForm(form);
 
     const onError = vi.fn();
-    const dataManager = dataManagerWith({ assignNumber: assignNumber ?? undefined });
+    const dataManager = dataManagerWith({ numbers });
     const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(NumbersBanner, { dataManager, onError })));
 
     return { container, controllers, onError, retry: () => container.querySelector<HTMLButtonElement>("#numbers-banner-retry") };
@@ -46,7 +46,7 @@ describe("NumbersBanner", () => {
     });
 
     it("shows nothing for a host that numbers nothing", () => {
-        expect(mount({ assignNumber: null }).container.innerHTML).toBe("");
+        expect(mount({ numbers: null }).container.innerHTML).toBe("");
     });
 
     /** Only the officer writing it can do anything about it. */

@@ -30,7 +30,7 @@ const demoForms: Readonly<Record<DemoForm, IDemoForm>> = {
     "Demo Warning": { createRecord: createDemoWarning, formatNumber: (year, sequence) => `W${String(year).slice(-2)}${String(sequence).padStart(5, "0")}` }
 };
 
-/** The citation the preview opens on, written on the day given: a driver stopped for speeding without a seat belt, due in court six weeks later. Its citation numbers are left to the host's `assignNumber`. */
+/** The citation the preview opens on, written on the day given: a driver stopped for speeding without a seat belt, due in court six weeks later. Its citation numbers are left to the host's `numbers` store. */
 export function createDemoCitation(today: Date): IDemoCitationData {
     const charge = { chargeLocation: "Main St at 1st Ave", chargeViolationDate: formatIsoDate(today), chargeViolationTime: "1342" };
 
@@ -59,7 +59,7 @@ export function createDemoCitation(today: Date): IDemoCitationData {
     };
 }
 
-/** The crash report the preview opens on, written on the day given: two cars at a light in the rain, a passenger in the first, and a charge against the second's driver. Its report number is left to the host's `assignNumber`. */
+/** The crash report the preview opens on, written on the day given: two cars at a light in the rain, a passenger in the first, and a charge against the second's driver. Its report number is left to the host's `numbers` store. */
 export function createDemoCrash(today: Date): IDemoCrash202610Data {
     return {
         collisionCity: "Columbia",
@@ -93,7 +93,7 @@ export function createDemoCrash(today: Date): IDemoCrash202610Data {
     };
 }
 
-/** The warning the preview opens on, written on the day given: a driver stopped for speeding, with an expired tag. Its warning number is left to the host's `assignNumber`. */
+/** The warning the preview opens on, written on the day given: a driver stopped for speeding, with an expired tag. Its warning number is left to the host's `numbers` store. */
 export function createDemoWarning(today: Date): IDemoWarningData {
     return {
         officerBadgeNumber: "4471",
@@ -129,11 +129,16 @@ export function createDemoDataManager(form: DemoForm): IReportEditorDataManager<
     let dealt = 0;
 
     return {
-        // one for each box the host numbers as the report opens, and one for each page added
-        assignNumber: async () => {
-            dealt += 1;
-            return formatNumber(new Date().getFullYear(), dealt);
+        formSettings: null,
+        numbers: {
+            // one for each box the host numbers as the report opens, and one for each page added
+            assign: async () => {
+                dealt += 1;
+                return formatNumber(new Date().getFullYear(), dealt);
+            }
         },
+        preferences: null,
+        snapshots: null,
         record: {
             read: async reason => reason === "open" ? { data: createRecord(new Date()) } : undefined,
             // Save is offered only to a store that writes; the preview lasts as long as its page, so there is nothing to keep
