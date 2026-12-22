@@ -1,11 +1,11 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { IFormPackage } from "@forms/catalog";
 import { ControllerManager } from "@forms/core";
 import { IPrintingOptions } from "@forms/feature-printing";
 import { IAssistantService } from "@forms/feature-review";
 import { IModule, IOptionsService } from "@shrub/core";
 
-import { setupReportEditor, IReportEditorSetup } from "../src/setup";
+import { IReportEditorSetup, IReportEditorSetupOptions, setupReportEditor } from "../src/setup";
 import { IDictationService, IExternalEditor, IExternalEditorService, IFeatureService, IReportEditorFeature, IReportEditorService } from "../src/services";
 import { fakeAssistant } from "./fixtures/fake-assistant";
 import { fakeForm } from "./fixtures/fake-form";
@@ -27,6 +27,11 @@ class FakeFormModule implements IModule {
 }
 
 const form: IFormPackage = { load: () => Promise.resolve(FakeFormModule) };
+
+/** The setup's options: the one form and none of what the host adds, laid over with `options`. */
+function optionsWith(options: Partial<IReportEditorSetupOptions> = {}): IReportEditorSetupOptions {
+    return { assistant: null, editors: [], forms: [form], recognizer: null, ...options };
+}
 
 /** A host's own feature, adding the one option. */
 function featureOf(id: string, optionId = id): IReportEditorFeature {
@@ -55,14 +60,14 @@ describe("setupReportEditor", () => {
     });
 
     it("loads each form's module beside the report editor", async () => {
-        const setup = await setupReportEditor({ forms: [form] });
+        const setup = await setupReportEditor(optionsWith());
 
         expect(FakeFormModule.configured).toBe(1);
         expect(setup.get<IReportEditorService>(IReportEditorService)).toBeDefined();
     });
 
     it("registers the host's features after the built-ins", async () => {
-        const setup = await setupReportEditor({ features: [featureOf("host-feature")], forms: [form] });
+        const setup = await setupReportEditor(optionsWith({ features: [featureOf("host-feature")] }));
         const ids = shown(setup);
 
         expect(ids).toContain("validate");
@@ -70,13 +75,13 @@ describe("setupReportEditor", () => {
     });
 
     it("rejects a feature that repeats a built-in's option id, leaving nothing loaded", async () => {
-        await expect(setupReportEditor({ features: [featureOf("host-feature", "validate")], forms: [form] })).rejects.toThrow("validate");
+        await expect(setupReportEditor(optionsWith({ features: [featureOf("host-feature", "validate")] }))).rejects.toThrow("validate");
 
         expect(FakeFormModule.disposed).toBe(1);
     });
 
     it("registers the host's editors, in order", async () => {
-        const setup = await setupReportEditor({ editors: [editorOf("easy-street-draw"), editorOf("crash-designer")], forms: [form] });
+        const setup = await setupReportEditor(optionsWith({ editors: [editorOf("easy-street-draw"), editorOf("crash-designer")] }));
 
         expect(setup.get<IExternalEditorService>(IExternalEditorService).editors.map(editor => editor.vendor)).toEqual(["easy-street-draw", "crash-designer"]);
     });
@@ -84,25 +89,34 @@ describe("setupReportEditor", () => {
     it("registers the recognizer the host gives, and none when it gives none", async () => {
         const { recognizer } = fakeRecognizer();
 
-        expect((await setupReportEditor({ forms: [form], recognizer })).get<IDictationService>(IDictationService).recognizer).toBe(recognizer);
-        expect((await setupReportEditor({ forms: [form] })).get<IDictationService>(IDictationService).recognizer).toBeUndefined();
+        expect((await setupReportEditor(optionsWith({ recognizer }))).get<IDictationService>(IDictationService).recognizer).toBe(recognizer);
+        expect((await setupReportEditor(optionsWith())).get<IDictationService>(IDictationService).recognizer).toBeUndefined();
     });
 
     it("registers the assistant the host gives, and none when it gives none", async () => {
         const { assistant } = fakeAssistant();
 
-        expect((await setupReportEditor({ assistant, forms: [form] })).get<IAssistantService>(IAssistantService).assistant).toBe(assistant);
-        expect((await setupReportEditor({ forms: [form] })).get<IAssistantService>(IAssistantService).assistant).toBeUndefined();
+        expect((await setupReportEditor(optionsWith({ assistant }))).get<IAssistantService>(IAssistantService).assistant).toBe(assistant);
+        expect((await setupReportEditor(optionsWith())).get<IAssistantService>(IAssistantService).assistant).toBeUndefined();
+    });
+
+    it("warns of an option the host left out, and sets up as though it had none", async () => {
+        const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+        // as only plain JavaScript can leave it out
+        const setup = await setupReportEditor(Object.assign(optionsWith(), { recognizer: undefined }));
+
+        expect(warn).toHaveBeenCalledWith("@forms/report-editor: the setup leaves out \"recognizer\" (dictation). Pass null if the host has none.");
+        expect(setup.get<IDictationService>(IDictationService).recognizer).toBeUndefined();
     });
 
     it("hands the printing defaults to printing", async () => {
-        const setup = await setupReportEditor({ forms: [form], printing: { margin: 0.5 } });
+        const setup = await setupReportEditor(optionsWith({ printing: { margin: 0.5 } }));
 
         expect(setup.get<IOptionsService>(IOptionsService).getOptions<IPrintingOptions>(IPrintingOptions).margin).toBe(0.5);
     });
 
     it("unloads the forms' modules with its own on dispose", async () => {
-        const setup = await setupReportEditor({ forms: [form] });
+        const setup = await setupReportEditor(optionsWith());
 
         await setup.dispose();
 

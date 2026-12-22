@@ -25,12 +25,12 @@ declare global {
     }
 }
 
-/** The browser's own speech recognition, standing in for the engine an agency would choose; nothing where the browser has none. It sends audio to the browser maker's cloud. */
-export function createWebSpeechRecognizer(): ISpeechRecognizer | undefined {
+/** The browser's own speech recognition, standing in for the engine an agency would choose; `null` where the browser has none. It sends audio to the browser maker's cloud. */
+export function createWebSpeechRecognizer(): ISpeechRecognizer | null {
     const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 
     if (!Recognition) {
-        return undefined;
+        return null;
     }
 
     const interim = new EventEmitter<string>("web-speech-interim");
