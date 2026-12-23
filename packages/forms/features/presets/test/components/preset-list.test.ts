@@ -2,8 +2,8 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 
-import { PresetList } from "../../src/components/panel/preset-list";
-import { IReportPreset } from "../../src/services/report-editor";
+import { PresetList } from "../../src/components/preset-list";
+import { IReportPreset } from "../../src/models";
 
 const mine: IReportPreset<any> = { data: {}, id: "mine", isPersonal: true, title: "My usual stop" };
 const plain: IReportPreset<any> = { data: {}, id: "plain", title: "Plain" };
@@ -12,13 +12,15 @@ const court: IReportPreset<any> = { data: {}, group: "Agency", id: "court", titl
 const dry: IReportPreset<any> = { data: {}, group: "Conditions", id: "dry", title: "Dry road" };
 
 interface IMountOptions {
+    /** Whether the host can keep a preset the user saves; it can unless told otherwise. */
+    readonly canSave?: boolean;
     readonly onSelect?: (id: string) => void;
     readonly presets?: ReadonlyArray<IReportPreset<any>>;
     readonly selected?: string;
 }
 
-function mount({ onSelect = () => undefined, presets = [mine, plain, wet, court, dry], selected }: IMountOptions = {}): HTMLElement {
-    const { container } = mountElement(createElement(PresetList, { onSelect, presets, selected }));
+function mount({ canSave = true, onSelect = () => undefined, presets = [mine, plain, wet, court, dry], selected }: IMountOptions = {}): HTMLElement {
+    const { container } = mountElement(createElement(PresetList, { canSave, onSelect, presets, selected }));
 
     return container;
 }
@@ -122,7 +124,13 @@ describe("PresetList", () => {
     it("says there are none yet, rather than that nothing matches, when there are no presets", () => {
         const container = mount({ presets: [] });
 
-        expect(container.querySelector("#preset-list-empty")!.textContent).toContain("No presets yet");
+        expect(container.querySelector("#preset-list-empty")!.textContent).toBe("No presets yet. Save one from the report.");
         expect(container.querySelector("#preset-list-no-match")).toBeNull();
+    });
+
+    it("says only that there are none when the host can't keep one", () => {
+        const container = mount({ canSave: false, presets: [] });
+
+        expect(container.querySelector("#preset-list-empty")!.textContent).toBe("No presets yet.");
     });
 });

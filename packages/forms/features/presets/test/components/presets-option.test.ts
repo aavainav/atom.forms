@@ -1,16 +1,15 @@
 import { act, createElement } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { mount as mountElement } from "@common/testing";
 import { IPanelController, ControllerManager, ControllerManagerContext } from "@forms/core";
 
-import { PresetsOption } from "../../src/components/options/presets-option";
-import { fakeCatalogItem } from "../fixtures/catalog-item";
-import { fakeForm } from "../fixtures/fake-form";
+import { PresetsOption } from "../../src/components/presets-option";
+import { presetForm } from "../fixtures/preset-form";
 
 function mount() {
     const controllers = new ControllerManager();
-    controllers.loadForm(fakeForm());
-    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PresetsOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), getBundle: vi.fn(), onError: vi.fn(), onSuccess: vi.fn(), showModal: vi.fn(), title: "Apply a preset" })));
+    controllers.loadForm(presetForm());
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PresetsOption, { title: "Apply a preset", tooltipPlacement: "bottom" })));
 
     return { button: container.querySelector<HTMLElement>("#presets-button")!, open: () => controllers.getController<IPanelController>(IPanelController).open };
 }

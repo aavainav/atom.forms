@@ -1,8 +1,15 @@
 import { isExternalContent, isFieldGroup, FormModel, IControllerManager, IReportData, ReadOnlyFields } from "@forms/core";
-import { IAuditController, IPresetSkip } from "@forms/feature-audit";
+import { IAuditController, IPresetActivity, IPresetSkip } from "@forms/feature-audit";
 import { createService, Singleton } from "@shrub/core";
 
-import { IReportPreset } from "./report-editor";
+import { IReportPreset } from "../models";
+
+declare module "@forms/core" {
+    interface IFormActivityMap {
+        /** A preset was applied to the report; the fields it changed are worked out from the form. */
+        "preset-applied": IPresetActivity;
+    }
+}
 
 export const IPresetService = createService<IPresetService>("report-editor-preset-service");
 

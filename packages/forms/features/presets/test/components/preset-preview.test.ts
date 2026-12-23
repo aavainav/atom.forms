@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { mount as mountElement } from "@common/testing";
 
-import { PresetPreview } from "../../src/components/panel/preset-preview";
+import { PresetPreview } from "../../src/components/preset-preview";
 import { IPresetPlan } from "../../src/services/preset";
 
 /** A plan as the service hands it over, whose fields are the ones its groups hold. */

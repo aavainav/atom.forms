@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { IReportData, ControllerManager, FormModel, ReadOnlyFields } from "@forms/core";
 import { IAuditController } from "@forms/feature-audit";
 
-import { IReportPreset } from "../../src/services/report-editor";
+import { IReportPreset } from "../../src/models";
 import { PresetService } from "../../src/services/preset";
 import { blankFields, identity, populated, presetForm, variantForm } from "../fixtures/preset-form";
 

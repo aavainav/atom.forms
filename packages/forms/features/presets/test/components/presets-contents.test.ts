@@ -2,14 +2,12 @@ import { act, createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement, settle } from "@common/testing";
 import { ServicesContext } from "@common/react";
-import { useController, useControllerState, IPanelController, ControllerManager, ControllerManagerContext, FOffCanvas, FormModel } from "@forms/core";
+import { useController, useControllerState, IModalOptions, IModalResult, IPanelController, ControllerManager, ControllerManagerContext, FOffCanvas, FormModel } from "@forms/core";
 import { IAuditController } from "@forms/feature-audit";
-import { IModalService, ModalService } from "@forms/workbench";
 
-import { PresetsContents } from "../../src/components/panel/presets-contents";
+import { IPresetsDataManager, PresetsContents } from "../../src/components/presets-contents";
+import { IPresetStore, IReportPreset } from "../../src/models";
 import { IPresetService, PresetService } from "../../src/services/preset";
-import { IPresetStore, IReportEditorDataManager, IReportPreset } from "../../src/services/report-editor";
-import { dataManagerWith } from "../fixtures/data-manager";
 import { identity, populated, presetForm, variantForm } from "../fixtures/preset-form";
 
 const columbia: IReportPreset<any> = { data: { agencyCity: "Columbia", agencyName: "Columbia PD" }, id: "columbia-pd", readOnlyFields: { agencyName: true }, title: "Columbia PD" };
@@ -26,17 +24,18 @@ interface IMountOptions {
 }
 
 interface IShellProps {
-    readonly dataManager: IReportEditorDataManager<any>;
+    readonly dataManager: IPresetsDataManager;
 
     onError: (message: string) => void;
+    showModal: (options: IModalOptions) => void;
 }
 
 /** Stands in for the panel manager: mounts the contents only while the panel controller holds the presets open, and closes it when they ask. */
-function Shell({ dataManager, onError }: IShellProps) {
+function Shell({ dataManager, onError, showModal }: IShellProps) {
     const panel = useController<IPanelController>(IPanelController);
     const isOpen = useControllerState<IPanelController, boolean>(IPanelController, current => current.open === "presets");
 
-    return createElement(FOffCanvas, { id: "presets", isOpen, placement: "end" }, isOpen && createElement(PresetsContents, { dataManager, onClose: () => panel.close(), onError }));
+    return createElement(FOffCanvas, { id: "presets", isOpen, placement: "end" }, isOpen && createElement(PresetsContents, { dataManager, onClose: () => panel.close(), onError, showModal }));
 }
 
 /** Mounts the real contents, as the panel manager does, over a fake form, against the real panel controller and audit. */
@@ -44,16 +43,12 @@ function mount({ answers, form = presetForm(answers), presets = [columbia, twoPe
     const controllers = new ControllerManager();
     controllers.loadForm(form);
 
-    const modalService = new ModalService();
-    const showConfirmModal = vi.spyOn(modalService, "showConfirmModal");
     const onError = vi.fn();
+    const showModal = vi.fn<(options: IModalOptions) => void>();
     const readPresets = vi.fn(async () => presets);
-    const manager = dataManagerWith({ presets: { create: vi.fn(async () => undefined), delete: vi.fn(async () => undefined), read: readPresets, ...store } });
-    const services = createServices(registration => {
-        registration.registerInstance(IModalService, modalService);
-        registration.registerInstance(IPresetService, new PresetService());
-    });
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(Shell, { dataManager: manager, onError }))));
+    const manager: IPresetsDataManager = { presets: { create: vi.fn(async () => undefined), delete: vi.fn(async () => undefined), read: readPresets, ...store } };
+    const services = createServices(registration => registration.registerInstance(IPresetService, new PresetService()));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(Shell, { dataManager: manager, onError, showModal }))));
 
     const $ = <T extends HTMLElement>(selectors: string): T | null => container.querySelector<T>(selectors);
     const byId = (id: string): HTMLElement | null => container.querySelector<HTMLElement>(`[id="${id}"]`);
@@ -62,8 +57,16 @@ function mount({ answers, form = presetForm(answers), presets = [columbia, twoPe
     const apply = async (): Promise<void> => { await act(async () => { $("#presets-apply-button")!.click(); }); await settle(); };
     const form$ = (): FormModel<any> => controllers.getFormController().form;
     const kinds = (): Array<string> => controllers.getController<IAuditController>(IAuditController).session.map(record => record.kind);
+    /** Runs one of the actions of the modal Delete asked with, by its title. */
+    const answer = async (title: string): Promise<IModalResult> => {
+        let result: IModalResult = { result: false };
+        await act(async () => { result = await showModal.mock.calls[0][0].actions!.find(action => action.title === title)!.invoke(); });
+        await settle();
 
-    return { $, apply, byId, choose, controllers, form$, kinds, manager, onError, open, readPresets, settle, showConfirmModal };
+        return result;
+    };
+
+    return { $, answer, apply, byId, choose, controllers, form$, kinds, manager, onError, open, readPresets, settle, showModal };
 }
 
 /** Types into an input the way a user would; React ignores a value set straight on the element. */
@@ -319,6 +322,14 @@ describe("PresetsContents", () => {
             expect($("#presets-save-button")).toBeNull();
         });
 
+        it("isn't suggested by an empty list when the host can't keep one", async () => {
+            const { $, open } = mount({ presets: [], store: { create: undefined } });
+
+            await open();
+
+            expect($("#preset-list-empty")!.textContent).toBe("No presets yet.");
+        });
+
         it("opens a step to name it and choose what to keep, in place of the list", async () => {
             const { $, open } = mount({ answers });
             await open();
@@ -562,25 +573,28 @@ describe("PresetsContents", () => {
             expect($("#presets-delete-button")).toBeNull();
         });
 
-        it("asks first, and deletes nothing until it is confirmed", async () => {
-            const { $, choose, manager, open, showConfirmModal } = mount();
+        it("asks first, naming the preset, and deletes nothing until it is confirmed", async () => {
+            const { $, choose, manager, open, showModal } = mount();
             await open();
             choose("mine");
 
             act(() => $<HTMLElement>("#presets-delete-button")!.click());
 
-            expect(showConfirmModal).toHaveBeenCalledTimes(1);
-            expect(showConfirmModal.mock.calls[0][0]).toMatchObject({ confirmText: "Delete", title: "Delete this preset?" });
+            const options = showModal.mock.calls[0][0];
+
+            expect(showModal).toHaveBeenCalledTimes(1);
+            expect(options).toMatchObject({ content: "\"My usual stop\" will be deleted, and cannot be applied again.", persistent: true, title: "Delete this preset?" });
+            expect(options.actions!.map(action => action.title)).toEqual(["Cancel", "Delete"]);
             expect(manager.presets?.delete).not.toHaveBeenCalled();
         });
 
         it("deletes it, records that it did, reads the list again, and chooses nothing, once confirmed", async () => {
-            const { $, choose, kinds, manager, open, readPresets, showConfirmModal } = mount();
+            const { $, answer, choose, kinds, manager, open, readPresets } = mount();
             await open();
             choose("mine");
             act(() => $<HTMLElement>("#presets-delete-button")!.click());
 
-            await act(async () => { await showConfirmModal.mock.calls[0][0].onConfirm(); });
+            expect(await answer("Delete")).toEqual({ result: true });
 
             expect(manager.presets?.delete).toHaveBeenCalledWith("mine");
             expect(kinds()).toContain("preset-deleted");
@@ -588,24 +602,24 @@ describe("PresetsContents", () => {
             expect($("#preset-preview")).toBeNull();
         });
 
-        it("deletes nothing when it is cancelled", async () => {
-            const { $, choose, manager, open, showConfirmModal } = mount();
+        it("deletes nothing when it is cancelled, and closes the modal", async () => {
+            const { $, answer, choose, manager, open } = mount();
             await open();
             choose("mine");
             act(() => $<HTMLElement>("#presets-delete-button")!.click());
 
-            await act(async () => { await showConfirmModal.mock.calls[0][0].onCancel(); });
+            expect(await answer("Cancel")).toEqual({ result: true });
 
             expect(manager.presets?.delete).not.toHaveBeenCalled();
         });
 
-        it("says why, and records nothing, when the host cannot delete it", async () => {
-            const { $, choose, kinds, onError, open, showConfirmModal } = mount({ store: { delete: async () => { throw new Error("offline"); } } });
+        it("says why, records nothing, and closes the modal, when the host cannot delete it", async () => {
+            const { $, answer, choose, kinds, onError, open } = mount({ store: { delete: async () => { throw new Error("offline"); } } });
             await open();
             choose("mine");
             act(() => $<HTMLElement>("#presets-delete-button")!.click());
 
-            await act(async () => { await showConfirmModal.mock.calls[0][0].onConfirm(); });
+            expect(await answer("Delete")).toEqual({ result: true });
 
             expect(onError).toHaveBeenCalledWith("offline");
             expect(kinds()).not.toContain("preset-deleted");

@@ -6,6 +6,7 @@ import { DayNightModeModule } from "@forms/feature-day-night-mode";
 import { DetailsContents } from "@forms/feature-details";
 import { DictationContents, DictationModule } from "@forms/feature-dictation";
 import { ExternalEditorsModule } from "@forms/feature-external-editors";
+import { PresetsModule } from "@forms/feature-presets";
 import { PrintingModule } from "@forms/feature-printing";
 import { IReviewController, ReviewContents, ReviewModule } from "@forms/feature-review";
 import { ValidationContents, ValidationModule } from "@forms/feature-validation";
@@ -16,26 +17,16 @@ import { WorkflowModule } from "@forms/workflow";
 import { IModule, IModuleConfigurator, IServiceRegistration } from "@shrub/core";
 
 import { CreateReportPanel } from "./components/panel";
-import {
-    IFeatureService,
-    IHostWarningService,
-    IPresetService,
-    IReportEditorService,
-    FeatureService,
-    HostWarningService,
-    PresetService,
-    ReportEditorService
-} from "./services";
+import { IFeatureService, IHostWarningService, IReportEditorService, FeatureService, HostWarningService, ReportEditorService } from "./services";
 
 /** The report editor module: the top of the stack, depending on every package whose capability it offers. */
 export class ReportEditorModule implements IModule {
     readonly name = "report-editor";
-    readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, ReviewModule, DictationModule, DayNightModeModule, ValidationModule, ExternalEditorsModule, WorkflowModule, WorkbenchModule];
+    readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, ReviewModule, DictationModule, DayNightModeModule, ValidationModule, ExternalEditorsModule, PresetsModule, WorkflowModule, WorkbenchModule];
 
     configureServices(registration: IServiceRegistration): void {
         registration.register<IFeatureService, FeatureService>(IFeatureService, FeatureService);
         registration.register<IHostWarningService, HostWarningService>(IHostWarningService, HostWarningService);
-        registration.register<IPresetService, PresetService>(IPresetService, PresetService);
         registration.register<IReportEditorService, ReportEditorService>(IReportEditorService, ReportEditorService);
     }
 
@@ -96,14 +87,14 @@ export class ReportEditorModule implements IModule {
                 id: "presets",
                 title: "Apply a preset",
                 group: "entry",
-                Component: lazy(() => import("./components/options").then(module => ({ default: module.PresetsOption }))),
+                Component: lazy(() => import("@forms/feature-presets").then(module => ({ default: module.PresetsOption }))),
                 rules: { roles: ["author"], statuses: ["draft"] },
                 canShow: ({ dataManager, form }) => form.mode === "editable" && !!dataManager?.presets
             }],
             panels: [{
                 id: "presets",
                 loadingMessage: "Loading presets...",
-                Component: lazy(() => import("./components/panel/presets-contents").then(module => ({ default: module.PresetsContents })))
+                Component: lazy(() => import("@forms/feature-presets").then(module => ({ default: module.PresetsContents })))
             }]
         });
 
@@ -189,7 +180,6 @@ export class ReportEditorModule implements IModule {
 
         // the kinds the packages beneath the report editor add, which the audit cannot see
         const descriptions = services.get<IAuditDescriptionService>(IAuditDescriptionService);
-        descriptions.register("preset-applied", ({ fields, preset }) => ({ category: "changes", title: `Applied preset ${preset}`, fields }));
         descriptions.register("session-restored", ({ fields }) => ({ category: "changes", title: "Restored unsaved work", fields }));
         descriptions.register("violations-added", ({ codes, fields }) => ({ category: "changes", title: codes.length === 1 ? "Added a violation" : `Added ${codes.length} violations`, detail: codes.join(", "), fields }));
 

@@ -1,21 +1,31 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useService } from "@common/react";
-import { useControllerManager, useForm, FormModel, FButton, FListGroup, FListGroupCheckbox, FLoadingIndicator, FOffCanvas } from "@forms/core";
+import { useControllerManager, useForm, IModalOptions, FormModel, FButton, FListGroup, FListGroupCheckbox, FLoadingIndicator, FOffCanvas } from "@forms/core";
 import { IAuditController } from "@forms/feature-audit";
-import { IModalService } from "@forms/workbench";
 
 import { PresetList } from "./preset-list";
 import { PresetPreview } from "./preset-preview";
 import { emptySaveRequest, getSaveBlocker, PresetSaveForm } from "./preset-save-form";
-import { IPresetService, IReportEditorDataManager, IReportPreset, ISaveRequest } from "../../services";
+import { IPresetStore, IReportPreset } from "../models";
+import { IPresetService, ISaveRequest } from "../services";
 
-interface IPresetsContentsProps {
+/** The part of the report editor's data manager the panel reads. */
+export interface IPresetsDataManager {
+    /** Where the presets come from, and where a saved one goes; `null` for none. */
+    readonly presets: IPresetStore<any> | null;
+}
+
+/** What whoever renders the panel hands it. */
+export interface IPresetsContentsProps {
     /** Where the presets come from, and where a saved one goes; without one there are none. */
-    readonly dataManager?: IReportEditorDataManager<any>;
+    readonly dataManager?: IPresetsDataManager;
+
     /** Closes the panel the contents are in. */
     readonly onClose: () => void;
     /** Invoked when the presets cannot be loaded, or one cannot be applied, saved or deleted. */
     readonly onError: (message: string) => void;
+    /** Opens a modal at the report editor's root. */
+    readonly showModal: (options: IModalOptions) => void;
 }
 
 /** Names the variants a preset is for, by their titles, as the list says it: "For the Trial form". */
@@ -27,10 +37,9 @@ function describeVariants(preset: IReportPreset<any>, form: FormModel<any>): str
 }
 
 /** What the presets panel shows: the presets, what one would do, and the step saving one. */
-export function PresetsContents({ dataManager, onClose, onError }: IPresetsContentsProps): React.JSX.Element {
+export function PresetsContents({ dataManager, onClose, onError, showModal }: IPresetsContentsProps): React.JSX.Element {
     const controllers = useControllerManager();
 
-    const modalService = useService<IModalService>(IModalService);
     const presetService = useService<IPresetService>(IPresetService);
 
     const [draft, setDraft] = useState<ISaveRequest>(emptySaveRequest);
@@ -131,22 +140,27 @@ export function PresetsContents({ dataManager, onClose, onError }: IPresetsConte
         // bound now, since it is called once the user confirms
         const deletePreset = store.delete.bind(store);
 
-        modalService.showConfirmModal({
-            title: "Delete this preset?",
-            message: `"${title}" will be deleted, and cannot be applied again.`,
-            confirmText: "Delete",
-            onCancel: async () => {},
-            onConfirm: async () => {
-                try {
-                    await deletePreset(id);
-                    controllers.getController<IAuditController>(IAuditController).recordPresetDeleted(id);
-                    setSelected(undefined);
-                    await loadPresets();
-                }
-                catch (error) {
-                    onError(error instanceof Error ? error.message : "The preset could not be deleted.");
-                }
+        const confirmDelete = async (): Promise<void> => {
+            try {
+                await deletePreset(id);
+                controllers.getController<IAuditController>(IAuditController).recordPresetDeleted(id);
+                setSelected(undefined);
+                await loadPresets();
             }
+            catch (error) {
+                onError(error instanceof Error ? error.message : "The preset could not be deleted.");
+            }
+        };
+
+        // the confirm modal the workbench builds, asked for through showModal
+        showModal({
+            title: "Delete this preset?",
+            content: `"${title}" will be deleted, and cannot be applied again.`,
+            actions: [
+                { title: "Cancel", invoke: async () => ({ result: true }) },
+                { title: "Delete", primary: true, invoke: async () => { await confirmDelete(); return { result: true }; } }
+            ],
+            persistent: true
         });
     };
 
@@ -160,7 +174,7 @@ export function PresetsContents({ dataManager, onClose, onError }: IPresetsConte
                         ? <PresetSaveForm groups={groups} lists={lists} value={draft} onChange={setDraft} />
                         : (
                             <>
-                                <PresetList presets={presets} selected={selected} unavailable={unavailable} onSelect={setSelected} />
+                                <PresetList canSave={!!store?.create} presets={presets} selected={selected} unavailable={unavailable} onSelect={setSelected} />
                                 {plan && <PresetPreview plan={plan} />}
                             </>
                         )}

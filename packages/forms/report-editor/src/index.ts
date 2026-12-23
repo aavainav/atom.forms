@@ -17,6 +17,10 @@ export type { AuditCategory, AuditRecord, AuditTone, IAuditFormIdentity, IAuditS
 // so a host can keep the reports started for a report's people without depending on @forms/feature-create-report
 export type { IChildForm, IChildReportStore } from "@forms/feature-create-report";
 
+// so a host can keep presets, and apply one from its own launcher, without depending on @forms/feature-presets
+export { IPresetService } from "@forms/feature-presets";
+export type { IPresetPlan, IPresetStore, IReportPreset } from "@forms/feature-presets";
+
 // so a host can keep comments beside a record, and write its assistant, without depending on @forms/feature-review
 export type { ICommentStore, ICrossCheckFinding, IReportAssistant, IReportTranscript, IReviewComment, ITranscriptField, ReviewTarget } from "@forms/feature-review";
 

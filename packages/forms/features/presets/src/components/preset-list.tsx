@@ -1,12 +1,14 @@
 import React, { Fragment, useMemo, useState } from "react";
 import { FFieldControl, FFieldInput, FListGroup, FListGroupHeading, FListGroupItem } from "@forms/core";
 
-import { IReportPreset } from "../../services";
+import { IReportPreset } from "../models";
 
 /** The heading the user's own presets are listed under, ahead of the rest. */
 const personalHeading = "My presets";
 
 interface IPresetListProps {
+    /** Whether the host can keep a preset the user saves, so the empty list can say how to make one. */
+    readonly canSave: boolean;
     /** The presets to offer, the host's and the user's. */
     readonly presets: ReadonlyArray<IReportPreset<any>>;
     /** The id of the preset chosen, if one is. */
@@ -46,7 +48,7 @@ function toSections(presets: ReadonlyArray<IReportPreset<any>>): ReadonlyArray<I
 }
 
 /** Renders the searchable list of presets, grouped, one of which is chosen. */
-export const PresetList = ({ presets, selected, unavailable, onSelect }: IPresetListProps): React.JSX.Element => {
+export const PresetList = ({ canSave, presets, selected, unavailable, onSelect }: IPresetListProps): React.JSX.Element => {
     const [term, setTerm] = useState("");
 
     const sections = useMemo(() => toSections(filter(presets, term)), [presets, term]);
@@ -57,7 +59,7 @@ export const PresetList = ({ presets, selected, unavailable, onSelect }: IPreset
                 <FFieldInput id="preset-search" autocomplete="off" enableClear placeholder="Search presets..." value={term} onChange={value => setTerm((value as string | undefined) ?? "")} />
             </FFieldControl>
 
-            {presets.length === 0 && <p id="preset-list-empty">No presets yet. Save one from the report.</p>}
+            {presets.length === 0 && <p id="preset-list-empty">{canSave ? "No presets yet. Save one from the report." : "No presets yet."}</p>}
             {presets.length > 0 && sections.length === 0 && <p id="preset-list-no-match">No presets match that search.</p>}
 
             {sections.length > 0 && (

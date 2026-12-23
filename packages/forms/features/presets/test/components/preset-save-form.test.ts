@@ -4,7 +4,7 @@ import { mount as mountElement } from "@common/testing";
 
 import { IReportData, ReadOnlyFields } from "@forms/core";
 
-import { emptySaveRequest, getSaveBlocker, PresetSaveForm } from "../../src/components/panel/preset-save-form";
+import { emptySaveRequest, getSaveBlocker, PresetSaveForm } from "../../src/components/preset-save-form";
 import { ISaveRequest, PresetService } from "../../src/services/preset";
 
 /** A report as it stands: its identity, and whatever else has been answered. */

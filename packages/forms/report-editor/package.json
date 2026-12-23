@@ -29,6 +29,7 @@
         "@forms/feature-dictation": "1.0.0",
         "@forms/feature-external-editors": "1.0.0",
         "@forms/feature-layout": "1.0.0",
+        "@forms/feature-presets": "1.0.0",
         "@forms/feature-printing": "1.0.0",
         "@forms/feature-report-data": "1.0.0",
         "@forms/feature-review": "1.0.0",

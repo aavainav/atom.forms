@@ -1,7 +1,7 @@
 import React from "react";
 import { FBadge, FListGroup, FListGroupHeading, FListGroupItem } from "@forms/core";
 
-import { IPresetPlan } from "../../services";
+import { IPresetPlan } from "../services";
 
 interface IPresetPreviewProps {
     /** What applying the preset would do. */

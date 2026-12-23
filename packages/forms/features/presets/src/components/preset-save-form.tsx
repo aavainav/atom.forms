@@ -1,7 +1,7 @@
 import React from "react";
 import { FFieldControl, FFieldInput, FListGroup, FListGroupCheckbox, FListGroupHeading } from "@forms/core";
 
-import { IPageList, ISavableGroup, ISaveRequest } from "../../services";
+import { IPageList, ISavableGroup, ISaveRequest } from "../services";
 
 /** What the user has chosen before they have chosen anything. Nothing is ticked to begin with. */
 export const emptySaveRequest: ISaveRequest = { pageCounts: new Set(), selected: new Set(), title: "" };
