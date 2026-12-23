@@ -5,9 +5,9 @@ import { withChanges, IMigrationController, IPrefillCandidate, IReportReference,
 import { IAuditController } from "@forms/feature-audit";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
 
-import { DetailsContents } from "../../src/components/panel/details-contents";
-import { PlateNumberMigration } from "../fixtures/edition-forms";
+import { DetailsContents } from "../../src/components/details-contents";
 import { fakeCrashForm, fakeForm } from "../fixtures/fake-form";
+import { PlateNumberMigration } from "../fixtures/plate-number-migration";
 import { WorkflowFakeForm } from "../fixtures/workflow-form";
 
 const comment: IReviewComment = { at: 1, author: { id: "reviewer-1", name: "Reviewer One" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." };

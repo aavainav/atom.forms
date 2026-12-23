@@ -3,6 +3,7 @@ import { IDictationController } from "@forms/core";
 import { FormCatalogModule } from "@forms/catalog";
 import { IAuditDescriptionService, AuditContents, AuditModule } from "@forms/feature-audit";
 import { DayNightModeModule } from "@forms/feature-day-night-mode";
+import { DetailsContents } from "@forms/feature-details";
 import { DictationContents, DictationModule } from "@forms/feature-dictation";
 import { PrintingModule } from "@forms/feature-printing";
 import { IReviewController, ReviewContents, ReviewModule } from "@forms/feature-review";
@@ -12,7 +13,7 @@ import { WorkbenchModule } from "@forms/workbench";
 import { WorkflowModule } from "@forms/workflow";
 import { IModule, IModuleConfigurator, IServiceRegistration } from "@shrub/core";
 
-import { CreateReportContents, DetailsContents } from "./components/panel";
+import { CreateReportContents } from "./components/panel";
 import { ValidationContents } from "./components/validation";
 import {
     IExternalEditorService,
@@ -167,7 +168,7 @@ export class ReportEditorModule implements IModule {
 
         features.registerFeature({
             id: "details",
-            options: [{ id: "details", title: "Report details", group: "report", Component: lazy(() => import("./components/options").then(module => ({ default: module.DetailsOption }))) }],
+            options: [{ id: "details", title: "Report details", group: "report", Component: lazy(() => import("@forms/feature-details").then(module => ({ default: module.DetailsOption }))) }],
             panels: [{ id: "details", Component: DetailsContents }]
         });
         features.registerFeature({

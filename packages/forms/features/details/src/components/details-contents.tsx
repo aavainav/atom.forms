@@ -3,9 +3,10 @@ import { describeRole, useControllerManager, useControllerState, useForm, IMigra
 import { IAuditController, AuditRecord } from "@forms/feature-audit";
 import { useReviewComments, IReviewController } from "@forms/feature-review";
 
-import { formatWhen, statusVariants } from "../status-bar/report-status";
+import { formatWhen, statusVariants } from "./report-status";
 
-interface IDetailsContentsProps {
+/** What whoever renders the contents hands them. */
+export interface IDetailsContentsProps {
     /** Whether the identified panel is offered, so the details link only to one that is. */
     readonly isPanelOffered: (id: string) => boolean;
     /** Closes the panel the contents are in. */
