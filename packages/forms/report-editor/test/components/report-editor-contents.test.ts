@@ -6,6 +6,7 @@ import { FormCatalogService } from "@forms/catalog";
 import { useControllerManager, IActor, IControllerManager, IDictationController, IDragAndDropController, IExternalEditorController, ILayoutController, IMigrationResult, IPanelController, ISkippedFormSetting, ISpeechRecognizer, IUserPreferences, FormLayout, FormController, FormMode, FormModel, FormStatus, FormType, PageDefinition, PageModel, ReportRole } from "@forms/core";
 import { IAuditController, IAuditDescriptionService, IAuditService, AuditDescriptionService, AuditRecord, AuditService } from "@forms/feature-audit";
 import { IDictationService, DictationService } from "@forms/feature-dictation";
+import { ExternalEditorService, IExternalEditor, IExternalEditorService } from "@forms/feature-external-editors";
 import { IAssistantService, IReviewComment, IReviewController, AssistantService } from "@forms/feature-review";
 import { IValidationService, ValidationService } from "@forms/feature-validation";
 import { ViolationService } from "@forms/feature-violations";
@@ -16,7 +17,6 @@ import { IWorkflowService, WorkflowService } from "@forms/workflow";
 import { IReportEditorComponent, ReportEditorContents } from "../../src/components/report-editor-contents";
 import { ReportProvider } from "../../src/components/report-provider";
 import { ReportEditorModule } from "../../src/module";
-import { ExternalEditorService, IExternalEditor, IExternalEditorService } from "../../src/services/external-editor";
 import { IFeatureService, FeatureService } from "../../src/services/feature";
 import { IInitialForm, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
@@ -86,7 +86,7 @@ function mount(options: IMountOptions = {}) {
 
     const modalService = new ModalService();
     const notificationService = new NotificationService();
-    const externalEditorService = new ExternalEditorService(modalService, notificationService);
+    const externalEditorService = new ExternalEditorService();
     options.editors?.forEach(editor => externalEditorService.registerEditor(editor));
 
     const dictationService = new DictationService();

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 import { IExternalContent } from "@forms/core";
 
-import { ExternalEditorSurface } from "../../src/components/external-editor/external-editor-surface";
+import { ExternalEditorSurface } from "../../src/components/external-editor-surface";
 import { IExternalEditor, IExternalEditorSession } from "../../src/services/external-editor";
 
 const drawing: IExternalContent = { image: "data:image/svg+xml,<svg/>", vendor: "easy-street-draw" };

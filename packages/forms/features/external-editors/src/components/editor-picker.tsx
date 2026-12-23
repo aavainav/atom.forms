@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { FListGroup, FListGroupItem } from "@forms/core";
 
-import { IExternalEditor } from "../../services/external-editor";
+import { IExternalEditor } from "../services/external-editor";
 
 interface IEditorPickerProps {
     /** The editors that could start the drawing, in the order they are listed. */

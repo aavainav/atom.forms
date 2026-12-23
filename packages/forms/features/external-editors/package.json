@@ -1,0 +1,26 @@
+{
+    "name": "@forms/feature-external-editors",
+    "description": "The external editors package opens the host's third-party editors, such as a crash diagram vendor's, for a form's external fields: the service holding them, the pick of one, and the surface each mounts into.",
+    "version": "1.0.0",
+    "private": true,
+    "main": "dist/index.js",
+    "module": "dist/index.js",
+    "typings": "dist/index.d.ts",
+    "type": "module",
+    "scripts": {
+        "build": "yarn run build-ts",
+        "build-ts": "tsc -b .",
+        "clean": "rimraf ./dist && rimraf tsconfig.tsbuildinfo",
+        "test": "vitest run",
+        "test-types": "tsc -p test/tsconfig.json",
+        "test-watch": "vitest"
+    },
+    "dependencies": {
+        "@common/react": "1.0.0",
+        "@forms/core": "1.0.0",
+        "@shrub/core": "0.5.91"
+    },
+    "devDependencies": {
+        "@common/testing": "1.0.0"
+    }
+}

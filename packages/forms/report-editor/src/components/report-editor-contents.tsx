@@ -5,9 +5,9 @@ import {
     emptyPreferences,
     useControllerManager,
     IDragAndDropController,
-    IExternalEditorController,
     ILayoutController,
     IMigrationController,
+    IModalOptions,
     IPanelController,
     IReplaceRecord,
     IReportData,
@@ -21,12 +21,13 @@ import {
 } from "@forms/core";
 import { useAuditRecorder, IAuditController } from "@forms/feature-audit";
 import { DictationManager } from "@forms/feature-dictation";
+import { ExternalEditorManager } from "@forms/feature-external-editors";
 import { ReviewManager } from "@forms/feature-review";
 import { IModalService, INotificationService } from "@forms/workbench";
 
 import { NumbersBanner } from "./numbers-banner";
 import { useAuditWriter, useSessionSnapshots } from "../hooks";
-import { IExternalEditorService, IInitialForm, IReportBundle, IReportEditorDataManager, IReportEditorService } from "../services";
+import { IInitialForm, IReportBundle, IReportEditorDataManager, IReportEditorService } from "../services";
 
 /** What a host can reach through a ref on `ReportEditor`; every member but `discardChanges` and `save` is a pure read. */
 export interface IReportEditorComponent {
@@ -66,7 +67,6 @@ interface IReportEditorContentsProps {
 export function ReportEditorContents({ dataManager, initialForm, layout, mode, ref }: IReportEditorContentsProps): React.JSX.Element {
     const formControllers = useControllerManager();
 
-    const externalEditorService = useService<IExternalEditorService>(IExternalEditorService);
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
     const reportEditorService = useService<IReportEditorService>(IReportEditorService);
@@ -119,6 +119,8 @@ export function ReportEditorContents({ dataManager, initialForm, layout, mode, r
 
     // components from below report failures by callback, since notifications belong to the host
     const onError = useCallback((message: string) => notificationService.showNotification({ type: "danger", message }), [notificationService]);
+    // the same function each render, so the editors' opener is set once for each report
+    const showModal = useCallback((options: IModalOptions) => modalService.showModal(options), [modalService]);
 
     useAuditWriter(formControllers, dataManager?.audit, onError);
     const discardChanges = useSessionSnapshots(formControllers, initialForm, dataManager, onError);
@@ -250,20 +252,13 @@ export function ReportEditorContents({ dataManager, initialForm, layout, mode, r
         return () => layoutController.setAddEntry(undefined);
     }, [formControllers, initialState]);
 
-    // the host's third-party editors open for the form's external fields; with none, those fields show their picture only
-    useEffect(() => {
-        const externalEditor = formControllers.getController<IExternalEditorController>(IExternalEditorController);
-
-        externalEditor.setOpener(request => externalEditorService.open(request), externalEditorService.editors);
-        return () => externalEditor.setOpener(undefined);
-    }, [externalEditorService, formControllers]);
-
     const comments = dataManager?.comments;
 
     return (
         // drawn straight into the workbench's column, so the form takes what the toolbar and the status bar leave
         <>
             <DictationManager />
+            <ExternalEditorManager showModal={showModal} />
             {comments && reportEditorService.canReview(initialState, dataManager) && (
                 <ReviewManager
                     onError={onError}

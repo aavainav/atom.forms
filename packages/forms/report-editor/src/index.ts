@@ -24,8 +24,9 @@ export type { Theme } from "@forms/feature-day-night-mode";
 // so a host can say who is using a report, or read what onPreferencesChanged raises, without reaching into core
 export type { IActor, IUserPreferences } from "@forms/core";
 
-// so a host can write an editor adapter without reaching into core
+// so a host can write an editor adapter without reaching into core or depending on @forms/feature-external-editors
 export type { IExternalContent } from "@forms/core";
+export type { IExternalEditor, IExternalEditorSession } from "@forms/feature-external-editors";
 
 // so a host can raise its own modals and notifications without depending on @forms/workbench
 export { IModalService, INotificationService } from "@forms/workbench";

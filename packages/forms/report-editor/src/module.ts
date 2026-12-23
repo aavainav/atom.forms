@@ -5,6 +5,7 @@ import { IAuditDescriptionService, AuditContents, AuditModule } from "@forms/fea
 import { DayNightModeModule } from "@forms/feature-day-night-mode";
 import { DetailsContents } from "@forms/feature-details";
 import { DictationContents, DictationModule } from "@forms/feature-dictation";
+import { ExternalEditorsModule } from "@forms/feature-external-editors";
 import { PrintingModule } from "@forms/feature-printing";
 import { IReviewController, ReviewContents, ReviewModule } from "@forms/feature-review";
 import { ValidationContents, ValidationModule } from "@forms/feature-validation";
@@ -16,12 +17,10 @@ import { IModule, IModuleConfigurator, IServiceRegistration } from "@shrub/core"
 
 import { CreateReportContents } from "./components/panel";
 import {
-    IExternalEditorService,
     IFeatureService,
     IHostWarningService,
     IPresetService,
     IReportEditorService,
-    ExternalEditorService,
     FeatureService,
     HostWarningService,
     PresetService,
@@ -31,10 +30,9 @@ import {
 /** The report editor module: the top of the stack, depending on every package whose capability it offers. */
 export class ReportEditorModule implements IModule {
     readonly name = "report-editor";
-    readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, ReviewModule, DictationModule, DayNightModeModule, ValidationModule, WorkflowModule, WorkbenchModule];
+    readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, ReviewModule, DictationModule, DayNightModeModule, ValidationModule, ExternalEditorsModule, WorkflowModule, WorkbenchModule];
 
     configureServices(registration: IServiceRegistration): void {
-        registration.register<IExternalEditorService, ExternalEditorService>(IExternalEditorService, ExternalEditorService);
         registration.register<IFeatureService, FeatureService>(IFeatureService, FeatureService);
         registration.register<IHostWarningService, HostWarningService>(IHostWarningService, HostWarningService);
         registration.register<IPresetService, PresetService>(IPresetService, PresetService);

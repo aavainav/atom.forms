@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { settle } from "@common/testing";
-import { IExternalContent, IModalOptions } from "@forms/core";
-import { ModalService, NotificationService } from "@forms/workbench";
+import { IExternalContent, IExternalEditRequest, IModalOptions } from "@forms/core";
 
 import { ExternalEditorService, IExternalEditor, IExternalEditorSession } from "../../src/services/external-editor";
 
@@ -23,15 +22,13 @@ function callContent(options: IModalOptions, name: string, value: IExternalEdito
     callback(value);
 }
 
-/** The service over the real modal and notification services, keeping each modal's options to act on as the officer would. */
+/** The service, keeping each modal it opens through the opener it is handed, to act on as the officer would. */
 function create() {
     const shown: Array<IModalOptions> = [];
-    const modalService = new ModalService();
-    // the modals it opens, as the modal manager hears them
-    modalService.onShowModal(modal => { shown.push(modal.options); });
-    const notificationService = new NotificationService();
-    const showNotification = vi.spyOn(notificationService, "showNotification");
-    const service = new ExternalEditorService(modalService, notificationService);
+    const service = new ExternalEditorService();
+
+    /** Opens an editor for the request, its modals kept in `shown`. */
+    const open = (request: IExternalEditRequest): Promise<IExternalContent | undefined> => service.open(request, options => { shown.push(options); });
 
     /** Invokes a modal action by its title, answering whether the modal closes. */
     const act = async (index: number, title: string): Promise<boolean> => (await shown[index].actions!.find(action => action.title === title)!.invoke()).result;
@@ -41,7 +38,7 @@ function create() {
     /** Picks an editor in the picker modal. */
     const pick = (index: number, editor: IExternalEditor): void => callContent(shown[index], "onChange", editor);
 
-    return { act, pick, ready, service, shown, showNotification };
+    return { act, open, pick, ready, service, shown };
 }
 
 describe("ExternalEditorService", () => {
@@ -58,18 +55,18 @@ describe("ExternalEditorService", () => {
     });
 
     it("opens nothing when no editor can open the request", async () => {
-        const { service, shown } = create();
+        const { open, shown } = create();
 
-        await expect(service.open({ kind: "diagram", title: "Diagram" })).resolves.toBeUndefined();
+        await expect(open({ kind: "diagram", title: "Diagram" })).resolves.toBeUndefined();
         expect(shown).toEqual([]);
     });
 
     it("opens the only editor straight away, full screen, and answers with what it saved", async () => {
-        const { act, ready, service, shown } = create();
+        const { act, open, ready, service, shown } = create();
         const editor = editorOf("easy-street-draw", "Easy Street Draw");
         service.registerEditor(editor);
 
-        const opened = service.open({ kind: "diagram", title: "Diagram" });
+        const opened = open({ kind: "diagram", title: "Diagram" });
         await settle();
         ready(0, editor.session);
 
@@ -81,11 +78,11 @@ describe("ExternalEditorService", () => {
 
     /** A vendor's own document reopens nowhere else, so there's nothing to ask. */
     it("reopens a drawing in the vendor that made it, without asking", async () => {
-        const { service, shown } = create();
+        const { open, service, shown } = create();
         service.registerEditor(editorOf("crash-designer", "Crash Designer"));
         service.registerEditor(editorOf("easy-street-draw", "Easy Street Draw"));
 
-        void service.open({ current: drawing, kind: "diagram", title: "Diagram" });
+        void open({ current: drawing, kind: "diagram", title: "Diagram" });
         await settle();
 
         expect(shown).toHaveLength(1);
@@ -93,12 +90,12 @@ describe("ExternalEditorService", () => {
     });
 
     it("asks which editor to start a new drawing in when more than one could", async () => {
-        const { act, pick, service, shown } = create();
+        const { act, open, pick, service, shown } = create();
         const crashDesigner = editorOf("crash-designer", "Crash Designer");
         service.registerEditor(editorOf("easy-street-draw", "Easy Street Draw"));
         service.registerEditor(crashDesigner);
 
-        void service.open({ kind: "diagram", title: "Diagram" });
+        void open({ kind: "diagram", title: "Diagram" });
         await settle();
         pick(0, crashDesigner);
         await act(0, "Open");
@@ -109,11 +106,11 @@ describe("ExternalEditorService", () => {
     });
 
     it("opens nothing when the pick is cancelled", async () => {
-        const { act, service, shown } = create();
+        const { act, open, service, shown } = create();
         service.registerEditor(editorOf("easy-street-draw", "Easy Street Draw"));
         service.registerEditor(editorOf("crash-designer", "Crash Designer"));
 
-        const opened = service.open({ kind: "diagram", title: "Diagram" });
+        const opened = open({ kind: "diagram", title: "Diagram" });
         await settle();
         await act(0, "Cancel");
 
@@ -122,10 +119,10 @@ describe("ExternalEditorService", () => {
     });
 
     it("answers nothing when the editor is cancelled", async () => {
-        const { act, service } = create();
+        const { act, open, service } = create();
         service.registerEditor(editorOf("easy-street-draw", "Easy Street Draw"));
 
-        const opened = service.open({ kind: "diagram", title: "Diagram" });
+        const opened = open({ kind: "diagram", title: "Diagram" });
         await settle();
         await act(0, "Cancel");
 
@@ -133,26 +130,25 @@ describe("ExternalEditorService", () => {
     });
 
     it("stays open on Done until the editor has mounted", async () => {
-        const { act, service } = create();
+        const { act, open, service } = create();
         service.registerEditor(editorOf("easy-street-draw", "Easy Street Draw"));
 
-        void service.open({ kind: "diagram", title: "Diagram" });
+        void open({ kind: "diagram", title: "Diagram" });
         await settle();
 
         await expect(act(0, "Done")).resolves.toBe(false);
     });
 
-    /** Closing would throw away what was drawn. */
-    it("stays open, and says so, when the editor fails to save", async () => {
-        const { act, ready, service, showNotification } = create();
+    /** Closing would throw away what was drawn; a failed action leaves the modal open, saying why. */
+    it("fails Done with the reason when the editor cannot save", async () => {
+        const { act, open, ready, service } = create();
         const editor = editorOf("easy-street-draw", "Easy Street Draw", async () => { throw new Error("export failed"); });
         service.registerEditor(editor);
 
-        void service.open({ kind: "diagram", title: "Diagram" });
+        void open({ kind: "diagram", title: "Diagram" });
         await settle();
         ready(0, editor.session);
 
-        await expect(act(0, "Done")).resolves.toBe(false);
-        expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "Easy Street Draw could not save the drawing." });
+        await expect(act(0, "Done")).rejects.toThrow("Easy Street Draw could not save the drawing.");
     });
 });

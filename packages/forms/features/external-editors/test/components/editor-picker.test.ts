@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 
-import { EditorPicker } from "../../src/components/external-editor/editor-picker";
+import { EditorPicker } from "../../src/components/editor-picker";
 import { IExternalEditor } from "../../src/services/external-editor";
 
 const editorOf = (vendor: string, title: string): IExternalEditor => ({ kind: "diagram", title, vendor, mount: vi.fn() });

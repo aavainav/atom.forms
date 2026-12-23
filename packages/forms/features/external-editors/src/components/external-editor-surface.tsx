@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { IExternalContent } from "@forms/core";
 
-import { IExternalEditor, IExternalEditorSession } from "../../services/external-editor";
+import { IExternalEditor, IExternalEditorSession } from "../services/external-editor";
 
 interface IExternalEditorSurfaceProps {
     /** What the field holds now, for the editor to open. */

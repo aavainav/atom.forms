@@ -1,11 +1,10 @@
 import { createService, Singleton } from "@shrub/core";
-import { IExternalContent, IExternalEditorInfo, IExternalEditRequest } from "@forms/core";
-import { IModalService, INotificationService } from "@forms/workbench";
+import { IExternalContent, IExternalEditorInfo, IExternalEditRequest, IModalOptions } from "@forms/core";
 
-import { EditorPicker } from "../components/external-editor/editor-picker";
-import { ExternalEditorSurface } from "../components/external-editor/external-editor-surface";
+import { EditorPicker } from "../components/editor-picker";
+import { ExternalEditorSurface } from "../components/external-editor-surface";
 
-export const IExternalEditorService = createService<IExternalEditorService>("forms-report-editor-external-editor-service");
+export const IExternalEditorService = createService<IExternalEditorService>("forms-external-editor-service");
 
 /** A third-party editor the host offers, as the report editor opens it. */
 export interface IExternalEditor extends IExternalEditorInfo {
@@ -26,8 +25,8 @@ export interface IExternalEditorService {
     /** The editors the host registered, in the order it registered them. */
     readonly editors: ReadonlyArray<IExternalEditor>;
 
-    /** Opens an editor for the request: the vendor that made what's there, or the one picked when more than one could start it. */
-    open(request: IExternalEditRequest): Promise<IExternalContent | undefined>;
+    /** Opens an editor for the request, in the modals given: the vendor that made what's there, or the one picked when more than one could start it. */
+    open(request: IExternalEditRequest, showModal: (options: IModalOptions) => void): Promise<IExternalContent | undefined>;
     /** Registers an editor; one already registered for the same kind and vendor is replaced. */
     registerEditor(editor: IExternalEditor): void;
 }
@@ -36,18 +35,13 @@ export interface IExternalEditorService {
 export class ExternalEditorService implements IExternalEditorService {
     private _editors: ReadonlyArray<IExternalEditor> = [];
 
-    constructor(
-        @IModalService private readonly modalService: IModalService,
-        @INotificationService private readonly notificationService: INotificationService) {
-    }
-
     get editors(): ReadonlyArray<IExternalEditor> {
         return this._editors;
     }
 
-    async open(request: IExternalEditRequest): Promise<IExternalContent | undefined> {
-        const editor = await this.chooseEditor(request);
-        return editor && this.showEditor(editor, request);
+    async open(request: IExternalEditRequest, showModal: (options: IModalOptions) => void): Promise<IExternalContent | undefined> {
+        const editor = await this.chooseEditor(request, showModal);
+        return editor && this.showEditor(editor, request, showModal);
     }
 
     registerEditor(editor: IExternalEditor): void {
@@ -55,7 +49,7 @@ export class ExternalEditorService implements IExternalEditorService {
     }
 
     /** The vendor that made what's there; otherwise the only one, or the one picked. */
-    private chooseEditor({ current, kind }: IExternalEditRequest): Promise<IExternalEditor | undefined> {
+    private chooseEditor({ current, kind }: IExternalEditRequest, showModal: (options: IModalOptions) => void): Promise<IExternalEditor | undefined> {
         const candidates = this._editors.filter(editor => editor.kind === kind && (!current || editor.vendor === current.vendor));
 
         if (candidates.length < 2) {
@@ -65,7 +59,7 @@ export class ExternalEditorService implements IExternalEditorService {
         // the actions are fixed as the modal opens, so the pick is read from here
         let picked = candidates[0];
 
-        return new Promise(resolve => this.modalService.showModal({
+        return new Promise(resolve => showModal({
             title: "Draw with",
             content: EditorPicker,
             contentProps: { editors: candidates, selected: picked, onChange: (editor: IExternalEditor) => { picked = editor; } },
@@ -79,11 +73,11 @@ export class ExternalEditorService implements IExternalEditorService {
     }
 
     /** Opens the editor full screen; Done saves, and closing either way disposes it. */
-    private showEditor(editor: IExternalEditor, { current, title }: IExternalEditRequest): Promise<IExternalContent | undefined> {
+    private showEditor(editor: IExternalEditor, { current, title }: IExternalEditRequest, showModal: (options: IModalOptions) => void): Promise<IExternalContent | undefined> {
         // mounting is async, so Done does nothing until the editor is ready
         let session: IExternalEditorSession | undefined;
 
-        return new Promise(resolve => this.modalService.showModal({
+        return new Promise(resolve => showModal({
             title: `${title} · ${editor.title}`,
             content: ExternalEditorSurface,
             contentProps: { current, editor, onReady: (ready: IExternalEditorSession) => { session = ready; } },
@@ -101,9 +95,8 @@ export class ExternalEditorService implements IExternalEditorService {
                             resolve(await session.save());
                             return { result: true };
                         } catch {
-                            // left open, so what was drawn is not lost
-                            this.notificationService.showNotification({ type: "danger", message: `${editor.title} could not save the drawing.` });
-                            return { result: false };
+                            // the modal says why and stays open, so what was drawn is not lost
+                            throw new Error(`${editor.title} could not save the drawing.`);
                         }
                     }
                 }
