@@ -1,0 +1,24 @@
+{
+    "name": "@forms/feature-create-report",
+    "description": "The create report package starts a report for one of a report's people -- a citation or a warning for a crash's driver -- showing what it would start with before it is created.",
+    "version": "1.0.0",
+    "private": true,
+    "main": "dist/index.js",
+    "module": "dist/index.js",
+    "typings": "dist/index.d.ts",
+    "type": "module",
+    "scripts": {
+        "build": "yarn run build-ts",
+        "build-ts": "tsc -b .",
+        "clean": "rimraf ./dist && rimraf tsconfig.tsbuildinfo",
+        "test": "vitest run",
+        "test-types": "tsc -p test/tsconfig.json",
+        "test-watch": "vitest"
+    },
+    "dependencies": {
+        "@forms/core": "1.0.0"
+    },
+    "devDependencies": {
+        "@common/testing": "1.0.0"
+    }
+}

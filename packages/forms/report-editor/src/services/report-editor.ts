@@ -30,6 +30,7 @@ import {
     RuleIssueCollection
 } from "@forms/core";
 import { IAuditController, IAuditStore, IPresetActivity, ISessionActivity, AuditRecord } from "@forms/feature-audit";
+import { IChildForm, IChildReportStore } from "@forms/feature-create-report";
 import { ICommentStore, IReviewComment, IReviewController } from "@forms/feature-review";
 import { IViolationService } from "@forms/feature-violations";
 import { IValueListService } from "@forms/value-lists";
@@ -52,24 +53,6 @@ export type ReadReason = "open" | "new";
 export type SnapshotMatch = "expired" | "other" | "same" | "stale";
 
 export const IReportEditorService = createService<IReportEditorService>("forms-report-editor-service");
-
-/** A form the host lets a report start another on, for one of its people, such as a citation or a warning for a crash's driver. */
-export interface IChildForm {
-    /** The form the new report is written on. */
-    readonly identity: Required<IFormIdentity>;
-
-    /** What a new report on it starts from before the person's answers go over it, such as the agency's default template; without it, it starts as the form makes itself. */
-    read?(): Promise<IPopulateData<IReportData> | undefined>;
-}
-
-/** Where the host keeps the reports started for one of a report's people, and the forms they may be written on. */
-export interface IChildReportStore {
-    /** The forms a report can be started on for one of this report's people. Without any, "Start a report for a person" is not offered. */
-    readonly forms: ReadonlyArray<IChildForm>;
-
-    /** Creates a report the report editor built and numbered for one of this report's people, as a draft to open later, and adds `link` to this report's record (`linkedReports`), since a report closed to editing can't save it. Rejects with what went wrong. */
-    create(report: IReportData, link: IReportReference): Promise<void>;
-}
 
 /** The host's side of a report, one per record: the record itself, and what the host keeps beside it. A store the host has none of is `null`. */
 export interface IReportEditorDataManager<TData extends object = IReportData> {
@@ -298,7 +281,7 @@ export interface IReportEditorService {
     /** Whether the form can be saved -- true once it carries a mapper and its record store can write, by `write` or `writeBundle`. */
     canSaveForm: (form: FormModel<any>, dataManager?: IReportEditorDataManager<any>) => boolean;
     /** Starts a report on the child form for the person, numbered by the host, hands it to the host and links this report to it. Rejects, handing back any numbers it was dealt, when a number couldn't be had or the host refused it. */
-    createReport: (controllers: IControllerManager, child: IChildForm, pageId: string, dataManager: IReportEditorDataManager<any>) => Promise<FormModel<any>>;
+    createReport: (controllers: IControllerManager, child: IChildForm, pageId: string, dataManager?: IReportEditorDataManager<any>) => Promise<FormModel<any>>;
     /** Extracts the form's published data, unpersisted -- what `save` sends to the data manager. */
     extractData: (form: FormModel<any>) => IReportData;
     /** How a loaded form arrived, for the audit to say of it: loaded when it was saved before, or started when it never was, from the template and as the variant the user picked if they did. A new form is started even when the host gave it defaults to start from. */
@@ -345,12 +328,12 @@ export class ReportEditorService implements IReportEditorService {
         return !!form.mapper && (!!dataManager?.record.write || !!dataManager?.record.writeBundle);
     }
 
-    async createReport(controllers: IControllerManager, child: IChildForm, pageId: string, dataManager: IReportEditorDataManager<any>): Promise<FormModel<any>> {
+    async createReport(controllers: IControllerManager, child: IChildForm, pageId: string, dataManager?: IReportEditorDataManager<any>): Promise<FormModel<any>> {
         const formController = controllers.getFormController();
         const prefill = formController.form.getPrefill(pageId);
-        const store = dataManager.childReports;
+        const store = dataManager?.childReports;
 
-        if (!prefill || !store) {
+        if (!prefill || !dataManager || !store) {
             throw new Error("The report could not be created.");
         }
 

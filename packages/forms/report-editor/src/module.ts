@@ -15,7 +15,7 @@ import { WorkbenchModule } from "@forms/workbench";
 import { WorkflowModule } from "@forms/workflow";
 import { IModule, IModuleConfigurator, IServiceRegistration } from "@shrub/core";
 
-import { CreateReportContents } from "./components/panel";
+import { CreateReportPanel } from "./components/panel";
 import {
     IFeatureService,
     IHostWarningService,
@@ -140,12 +140,12 @@ export class ReportEditorModule implements IModule {
                 id: "create-report",
                 title: "Start a report for a person",
                 group: "report",
-                Component: lazy(() => import("./components/options").then(module => ({ default: module.CreateReportOption }))),
+                Component: lazy(() => import("@forms/feature-create-report").then(module => ({ default: module.CreateReportOption }))),
                 rules: { formTypes: ["crash"], roles: ["author"] },
                 // a form that says who another report can be written for, and a host with a form to write it on that can keep it
                 canShow: ({ dataManager, form }) => !!dataManager?.childReports?.forms.length && form.getPrefillCandidates().length > 0
             }],
-            panels: [{ id: "create-report", Component: CreateReportContents }]
+            panels: [{ id: "create-report", Component: CreateReportPanel }]
         });
 
         features.registerFeature({

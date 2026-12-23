@@ -15,6 +15,7 @@ const packageSources: Readonly<Record<string, string>> = {
     "@forms/demo-crash": "demo/crash/src/index.ts",
     "@forms/demo-warning": "demo/warning/src/index.ts",
     "@forms/feature-audit": "features/audit/src/index.ts",
+    "@forms/feature-create-report": "features/create-report/src/index.ts",
     "@forms/feature-day-night-mode": "features/day-night-mode/src/index.ts",
     "@forms/feature-details": "features/details/src/index.ts",
     "@forms/feature-dictation": "features/dictation/src/index.ts",

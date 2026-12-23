@@ -3,12 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { IFormCatalogItem, IFormCatalogService } from "@forms/catalog";
 import { withChanges, IActor, IForm, IFormMapper, IFormSettingsOverrides, ILayoutController, INavigationController, IOptionValue, IReportData, IReportPrefill, IReportPrefillViolation, IReportReference, IWorkflowEntry, IWorkflowStamp, ControllerManager, FormDefinition, FormModel, RuleIssueCollection, Schema } from "@forms/core";
 import { IAuditController, AuditRecord } from "@forms/feature-audit";
+import { IChildForm } from "@forms/feature-create-report";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
 import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
 import { WorkflowService } from "@forms/workflow";
 
-import { IChildForm, IInitialForm, INumberStore, IReportEditorDataManager, ISessionSnapshot, ISessionSnapshotStore, IWriteResult, ReportEditorService, ReportNotKeptError, WriteError } from "../../src/services/report-editor";
+import { IInitialForm, INumberStore, IReportEditorDataManager, ISessionSnapshot, ISessionSnapshotStore, IWriteResult, ReportEditorService, ReportNotKeptError, WriteError } from "../../src/services/report-editor";
 import { createChildFormCatalog, numberedCitation, plainWarning, NumberedCitationForm } from "../fixtures/child-forms";
 import { cryptoKey } from "../fixtures/crypto-key";
 import { IDataManagerMembers, dataManagerWith } from "../fixtures/data-manager";

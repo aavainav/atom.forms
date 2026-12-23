@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { useService } from "@common/react";
 import {
     useActivePageId,
     useControllerManager,
     useForm,
+    IModalOptions,
     IReportPrefill,
     IReportPrefillPerson,
     INavigationController,
@@ -16,17 +16,24 @@ import {
     FOffCanvas,
     FormModel
 } from "@forms/core";
-import { IModalService, INotificationService } from "@forms/workbench";
 
-import { IReportEditorDataManager, IReportEditorService } from "../../services";
+import { IChildForm } from "../models";
 
-interface ICreateReportContentsProps {
-    /** Where the forms a report can be started on come from, and where the new report is kept; without one there are none. */
-    readonly dataManager?: IReportEditorDataManager<any>;
+/** What whoever renders the panel hands it. */
+export interface ICreateReportContentsProps {
+    /** The forms a report can be started on for one of this report's people; the first is chosen to begin with. */
+    readonly forms: ReadonlyArray<IChildForm>;
+
+    /** Builds a report on the form for the person on the identified page and hands it to the host, answering with it. Rejects with what went wrong. */
+    readonly createReport: (child: IChildForm, pageId: string) => Promise<FormModel<any>>;
     /** Closes the panel the contents are in. */
     readonly onClose: () => void;
     /** Reports a failure through the report editor's notifications. */
     readonly onError: (message: string) => void;
+    /** Tells the user the report was created, through the report editor's notifications. */
+    readonly onSuccess: (message: string) => void;
+    /** Opens a modal at the report editor's root. */
+    readonly showModal: (options: IModalOptions) => void;
 }
 
 /** One line of what the new report will start with. */
@@ -89,16 +96,11 @@ function groupsOf(prefill: IReportPrefill): ReadonlyArray<IPrefillGroup> {
 }
 
 /** What a report written for one of this report's people would start with, to review before it is created; the report editor builds and numbers it, and the host keeps it. Whoever mounts it supplies the off-canvas around it. */
-export function CreateReportContents({ dataManager, onClose, onError }: ICreateReportContentsProps): React.JSX.Element {
+export function CreateReportContents({ createReport, forms, onClose, onError, onSuccess, showModal }: ICreateReportContentsProps): React.JSX.Element {
     const controllers = useControllerManager();
-
-    const modalService = useService<IModalService>(IModalService);
-    const notificationService = useService<INotificationService>(INotificationService);
-    const reportEditorService = useService<IReportEditorService>(IReportEditorService);
 
     const form = useForm<FormModel<any>>(controllers.getFormController());
     const candidates = form.getPrefillCandidates();
-    const childForms = dataManager?.childReports?.forms ?? [];
 
     // starts on the person whose page is showing, else the first
     const activePageId = useActivePageId(controllers.getController<INavigationController>(INavigationController));
@@ -109,7 +111,7 @@ export function CreateReportContents({ dataManager, onClose, onError }: ICreateR
     // a person removed while the panel is open falls back to the first
     const person = candidates.find(candidate => candidate.pageId === chosen) ?? candidates[0];
     const prefill = person && form.getPrefill(person.pageId);
-    const child = childForms[chosenForm] ?? childForms[0];
+    const child = forms[chosenForm] ?? forms[0];
 
     // the name as the person was written, else how the panel lists them
     const name = (prefill && join([prefill.person.firstName, prefill.person.lastName])) ?? person?.title;
@@ -118,17 +120,17 @@ export function CreateReportContents({ dataManager, onClose, onError }: ICreateR
     const blocker = form.getIsNew() ? "Save the report first, so the new report can link to it." : undefined;
 
     const create = async (): Promise<void> => {
-        if (!person || !child || !dataManager) {
+        if (!person || !child) {
             return;
         }
 
         setIsCreating(true);
 
         try {
-            const report = await reportEditorService.createReport(controllers, child, person.pageId, dataManager);
+            const report = await createReport(child, person.pageId);
             const number = report.getReportNumber();
 
-            notificationService.showNotification({ type: "success", message: `A ${report.name} for ${name} was created${number ? ` with ${report.getReportNumberTerm()} #${number}` : ""}.` });
+            onSuccess(`A ${report.name} for ${name} was created${number ? ` with ${report.getReportNumberTerm()} #${number}` : ""}.`);
             onClose();
         } catch (error) {
             onError(error instanceof Error ? error.message : "The report could not be created.");
@@ -141,12 +143,15 @@ export function CreateReportContents({ dataManager, onClose, onError }: ICreateR
             return;
         }
 
-        modalService.showConfirmModal({
+        // the confirm modal the workbench builds, asked for through showModal
+        showModal({
             title: "Report for a person",
-            message: `Create a ${child.identity.name} for ${name}?`,
-            confirmText: "Create",
-            onCancel: async () => {},
-            onConfirm: create
+            content: `Create a ${child.identity.name} for ${name}?`,
+            actions: [
+                { title: "Cancel", invoke: async () => ({ result: true }) },
+                { title: "Create", primary: true, invoke: async () => { await create(); return { result: true }; } }
+            ],
+            persistent: true
         });
     };
 
@@ -155,10 +160,10 @@ export function CreateReportContents({ dataManager, onClose, onError }: ICreateR
             <FOffCanvas.Header borderVisibility="visible" onClose={onClose}><h5>Report for a person</h5></FOffCanvas.Header>
             <FOffCanvas.Body>
                 <FListGroup>
-                    {childForms.length > 1 && (
+                    {forms.length > 1 && (
                         <>
                             <FListGroupHeading>Form</FListGroupHeading>
-                            {childForms.map((entry, index) => (
+                            {forms.map((entry, index) => (
                                 <FListGroupItem key={`${entry.identity.name}@${entry.identity.version}`} id={`create-report-form-${index}`} active={entry === child} onClick={() => setChosenForm(index)}>
                                     {entry.identity.name}
                                 </FListGroupItem>

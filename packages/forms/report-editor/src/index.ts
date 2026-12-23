@@ -14,6 +14,9 @@ export type { IPrintingOptions } from "@forms/feature-printing";
 export { IAuditDescriptionService, IAuditService } from "@forms/feature-audit";
 export type { AuditCategory, AuditRecord, AuditTone, IAuditFormIdentity, IAuditStore } from "@forms/feature-audit";
 
+// so a host can keep the reports started for a report's people without depending on @forms/feature-create-report
+export type { IChildForm, IChildReportStore } from "@forms/feature-create-report";
+
 // so a host can keep comments beside a record, and write its assistant, without depending on @forms/feature-review
 export type { ICommentStore, ICrossCheckFinding, IReportAssistant, IReportTranscript, IReviewComment, ITranscriptField, ReviewTarget } from "@forms/feature-review";
 

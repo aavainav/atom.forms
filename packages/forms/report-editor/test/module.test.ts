@@ -3,6 +3,7 @@ import { createServices, fake, fakeConfigurator } from "@common/testing";
 import { FormCatalogService } from "@forms/catalog";
 import { IDictationController, IPrefillCandidate, ISpeechRecognizer, ControllerManager, FormMapper, FormMode, FormModel, FormStatus, FormType, ReportRole } from "@forms/core";
 import { AuditDescriptionService, IAuditDescriptionService, IAuditRecordBase } from "@forms/feature-audit";
+import { IChildReportStore } from "@forms/feature-create-report";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
 import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
@@ -10,7 +11,7 @@ import { WorkflowService } from "@forms/workflow";
 
 import { ReportEditorModule } from "../src/module";
 import { IFeatureService, IReportEditorFeature, FeatureService, ReportEditorOptionRuleOverrides } from "../src/services/feature";
-import { IChildReportStore, IReportEditorService, ReportEditorService } from "../src/services/report-editor";
+import { IReportEditorService, ReportEditorService } from "../src/services/report-editor";
 import { dataManagerWith } from "./fixtures/data-manager";
 import { fakeCrashForm, fakeForm } from "./fixtures/fake-form";
 import { fakeRecognizer } from "./fixtures/fake-recognizer";

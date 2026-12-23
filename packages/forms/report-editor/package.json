@@ -23,6 +23,7 @@
         "@forms/catalog": "1.0.0",
         "@forms/core": "1.0.0",
         "@forms/feature-audit": "1.0.0",
+        "@forms/feature-create-report": "1.0.0",
         "@forms/feature-day-night-mode": "1.0.0",
         "@forms/feature-details": "1.0.0",
         "@forms/feature-dictation": "1.0.0",
