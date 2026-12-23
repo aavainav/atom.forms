@@ -3,9 +3,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 
-import { DayNightModeOption } from "../../src/components/options/day-night-mode-option";
+import { DayNightModeOption } from "../../src/components/day-night-mode-option";
 import { IThemeService, Theme, ThemeService } from "../../src/services/theme";
-import { fakeCatalogItem } from "../fixtures/catalog-item";
 
 /** Mounts the option over a real theme service, starting in the theme given. */
 function mount(theme: Theme = "light") {
@@ -14,7 +13,7 @@ function mount(theme: Theme = "light") {
 
     const services = createServices(registration => registration.registerInstance(IThemeService, themeService));
     const { container } = mountElement(createElement(ServicesContext.Provider, { value: services },
-        createElement(DayNightModeOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: () => undefined, showModal: () => undefined, title: "Day/night mode" })));
+        createElement(DayNightModeOption, { title: "Day/night mode", tooltipPlacement: "bottom" })));
 
     return {
         button: () => container.querySelector<HTMLElement>("#day-night-mode-button")!,

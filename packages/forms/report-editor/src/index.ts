@@ -17,6 +17,10 @@ export type { AuditCategory, AuditRecord, AuditTone, IAuditFormIdentity, IAuditS
 // so a host can keep comments beside a record, and write its assistant, without depending on @forms/feature-review
 export type { ICommentStore, ICrossCheckFinding, IReportAssistant, IReportTranscript, IReviewComment, ITranscriptField, ReviewTarget } from "@forms/feature-review";
 
+// so a host can follow its own theme, or set the report editor's, without depending on @forms/feature-day-night-mode
+export { IThemeService } from "@forms/feature-day-night-mode";
+export type { Theme } from "@forms/feature-day-night-mode";
+
 // so a host can say who is using a report, or read what onPreferencesChanged raises, without reaching into core
 export type { IActor, IUserPreferences } from "@forms/core";
 

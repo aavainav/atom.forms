@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ThemeService } from "@forms/report-editor";
+import { ThemeService } from "@forms/feature-day-night-mode";
 
 import { followParentTheme } from "../src/parent-theme";
 

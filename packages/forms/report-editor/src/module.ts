@@ -2,6 +2,7 @@ import { lazy } from "react";
 import { IDictationController } from "@forms/core";
 import { FormCatalogModule } from "@forms/catalog";
 import { IAuditDescriptionService, AuditContents, AuditModule } from "@forms/feature-audit";
+import { DayNightModeModule } from "@forms/feature-day-night-mode";
 import { DictationContents, DictationModule } from "@forms/feature-dictation";
 import { PrintingModule } from "@forms/feature-printing";
 import { IReviewController, ReviewContents, ReviewModule } from "@forms/feature-review";
@@ -19,21 +20,19 @@ import {
     IHostWarningService,
     IPresetService,
     IReportEditorService,
-    IThemeService,
     IValidationService,
     ExternalEditorService,
     FeatureService,
     HostWarningService,
     PresetService,
     ReportEditorService,
-    ThemeService,
     ValidationService
 } from "./services";
 
 /** The report editor module: the top of the stack, depending on every package whose capability it offers. */
 export class ReportEditorModule implements IModule {
     readonly name = "report-editor";
-    readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, ReviewModule, DictationModule, WorkflowModule, WorkbenchModule];
+    readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, ReviewModule, DictationModule, DayNightModeModule, WorkflowModule, WorkbenchModule];
 
     configureServices(registration: IServiceRegistration): void {
         registration.register<IExternalEditorService, ExternalEditorService>(IExternalEditorService, ExternalEditorService);
@@ -41,7 +40,6 @@ export class ReportEditorModule implements IModule {
         registration.register<IHostWarningService, HostWarningService>(IHostWarningService, HostWarningService);
         registration.register<IPresetService, PresetService>(IPresetService, PresetService);
         registration.register<IReportEditorService, ReportEditorService>(IReportEditorService, ReportEditorService);
-        registration.register<IThemeService, ThemeService>(IThemeService, ThemeService);
         registration.register<IValidationService, ValidationService>(IValidationService, ValidationService);
     }
 
@@ -191,7 +189,7 @@ export class ReportEditorModule implements IModule {
                 canShow: ({ form }) => form.mode !== "reviewable"
             }]
         });
-        features.registerFeature({ id: "day-night-mode", options: [{ id: "day-night-mode", title: "Toggle day/night mode", group: "display", Component: lazy(() => import("./components/options").then(module => ({ default: module.DayNightModeOption }))) }] });
+        features.registerFeature({ id: "day-night-mode", options: [{ id: "day-night-mode", title: "Toggle day/night mode", group: "display", Component: lazy(() => import("@forms/feature-day-night-mode").then(module => ({ default: module.DayNightModeOption }))) }] });
 
         // the kinds the packages beneath the report editor add, which the audit cannot see
         const descriptions = services.get<IAuditDescriptionService>(IAuditDescriptionService);

@@ -1,7 +1,7 @@
 import { EventEmitter, IEvent } from "@common/event-emitter";
 import { createService, Singleton } from "@shrub/core";
 
-export const IThemeService = createService<IThemeService>("report-editor-theme-service");
+export const IThemeService = createService<IThemeService>("forms-theme-service");
 
 /** The theme, or color mode, the application is rendered in. */
 export type Theme = "dark" | "light";

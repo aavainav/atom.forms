@@ -25,6 +25,7 @@
     },
     "devDependencies": {
         "@common/testing": "1.0.0",
+        "@forms/feature-day-night-mode": "1.0.0",
         "@vitejs/plugin-react": "^6.0.2",
         "vite": "^8.1.0"
     }
