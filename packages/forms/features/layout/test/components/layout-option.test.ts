@@ -3,8 +3,7 @@ import { describe, expect, it } from "vitest";
 import { mount as mountElement } from "@common/testing";
 import { ILayoutController, ControllerManager, ControllerManagerContext } from "@forms/core";
 
-import { LayoutOption } from "../../src/components/options/layout-option";
-import { fakeCatalogItem } from "../fixtures/catalog-item";
+import { LayoutOption } from "../../src/components/layout-option";
 import { fakeForm } from "../fixtures/fake-form";
 
 /** Mounts the option over a report's own controllers, laid out on paper as a report starts. */
@@ -12,7 +11,7 @@ function mount() {
     const controllers = new ControllerManager();
     controllers.loadForm(fakeForm({ getPages: () => [], getPagesFor: () => [] }));
 
-    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(LayoutOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: () => undefined, showModal: () => undefined, title: "Switch between paper and the wizard" })));
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(LayoutOption, { tooltipPlacement: "bottom" })));
 
     return {
         button: () => container.querySelector<HTMLElement>("#layout-button")!,

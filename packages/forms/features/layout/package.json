@@ -1,0 +1,24 @@
+{
+    "name": "@forms/feature-layout",
+    "description": "The layout package switches a report between the paper form and the wizard, a section at a time.",
+    "version": "1.0.0",
+    "private": true,
+    "main": "dist/index.js",
+    "module": "dist/index.js",
+    "typings": "dist/index.d.ts",
+    "type": "module",
+    "scripts": {
+        "build": "yarn run build-ts",
+        "build-ts": "tsc -b .",
+        "clean": "rimraf ./dist && rimraf tsconfig.tsbuildinfo",
+        "test": "vitest run",
+        "test-types": "tsc -p test/tsconfig.json",
+        "test-watch": "vitest"
+    },
+    "dependencies": {
+        "@forms/core": "1.0.0"
+    },
+    "devDependencies": {
+        "@common/testing": "1.0.0"
+    }
+}

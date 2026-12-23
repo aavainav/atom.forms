@@ -184,7 +184,7 @@ export class ReportEditorModule implements IModule {
                 id: "layout",
                 title: "Switch between paper and the wizard",
                 group: "display",
-                Component: lazy(() => import("./components/options").then(module => ({ default: module.LayoutOption }))),
+                Component: lazy(() => import("@forms/feature-layout").then(module => ({ default: module.LayoutOption }))),
                 // crash reports have no wizard yet
                 rules: { formTypes: ["citation", "warning"] },
                 // a reviewer reads the whole report, so review is always on paper

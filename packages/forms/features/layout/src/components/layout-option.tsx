@@ -1,10 +1,14 @@
 import React from "react";
-import { useControllerManager, useControllerState, ILayoutController, FButton, FIcon, FormLayout, FTooltip } from "@forms/core";
+import { useControllerManager, useControllerState, ILayoutController, FButton, FIcon, FormLayout, FTooltip, TooltipPlacement } from "@forms/core";
 
-import { IReportEditorOptionProps } from "../../services";
+/** What whoever renders the option hands it. */
+export interface ILayoutOptionProps {
+    /** Where its tooltip opens, as whoever renders it lays it out. */
+    readonly tooltipPlacement: TooltipPlacement;
+}
 
 /** Switches the form between the paper layout and the wizard, a section at a time. */
-export const LayoutOption = ({ tooltipPlacement }: IReportEditorOptionProps): React.JSX.Element => {
+export const LayoutOption = ({ tooltipPlacement }: ILayoutOptionProps): React.JSX.Element => {
     const controllers = useControllerManager();
 
     const layout = useControllerState<ILayoutController, FormLayout>(ILayoutController, current => current.layout);
