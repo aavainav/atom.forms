@@ -1,0 +1,27 @@
+{
+    "name": "@forms/feature-dictation",
+    "description": "The dictation package lets an officer fill a report in by voice: the button that listens, the help on what to say, and the host's recognizer for each report.",
+    "version": "1.0.0",
+    "private": true,
+    "main": "dist/index.js",
+    "module": "dist/index.js",
+    "typings": "dist/index.d.ts",
+    "type": "module",
+    "scripts": {
+        "build": "yarn run build-ts",
+        "build-ts": "tsc -b .",
+        "clean": "rimraf ./dist && rimraf tsconfig.tsbuildinfo",
+        "test": "vitest run",
+        "test-types": "tsc -p test/tsconfig.json",
+        "test-watch": "vitest"
+    },
+    "dependencies": {
+        "@common/react": "1.0.0",
+        "@forms/core": "1.0.0",
+        "@shrub/core": "0.5.91"
+    },
+    "devDependencies": {
+        "@common/event-emitter": "1.0.0",
+        "@common/testing": "1.0.0"
+    }
+}

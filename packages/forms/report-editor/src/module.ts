@@ -2,6 +2,7 @@ import { lazy } from "react";
 import { IDictationController } from "@forms/core";
 import { FormCatalogModule } from "@forms/catalog";
 import { IAuditDescriptionService, AuditContents, AuditModule } from "@forms/feature-audit";
+import { DictationContents, DictationModule } from "@forms/feature-dictation";
 import { PrintingModule } from "@forms/feature-printing";
 import { IReviewController, ReviewContents, ReviewModule } from "@forms/feature-review";
 import { ViolationsModule } from "@forms/feature-violations";
@@ -10,11 +11,9 @@ import { WorkbenchModule } from "@forms/workbench";
 import { WorkflowModule } from "@forms/workflow";
 import { IModule, IModuleConfigurator, IServiceRegistration } from "@shrub/core";
 
-import { DictationContents } from "./components/dictation";
 import { CreateReportContents, DetailsContents } from "./components/panel";
 import { ValidationContents } from "./components/validation";
 import {
-    IDictationService,
     IExternalEditorService,
     IFeatureService,
     IHostWarningService,
@@ -22,7 +21,6 @@ import {
     IReportEditorService,
     IThemeService,
     IValidationService,
-    DictationService,
     ExternalEditorService,
     FeatureService,
     HostWarningService,
@@ -35,10 +33,9 @@ import {
 /** The report editor module: the top of the stack, depending on every package whose capability it offers. */
 export class ReportEditorModule implements IModule {
     readonly name = "report-editor";
-    readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, ReviewModule, WorkflowModule, WorkbenchModule];
+    readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, ReviewModule, DictationModule, WorkflowModule, WorkbenchModule];
 
     configureServices(registration: IServiceRegistration): void {
-        registration.register<IDictationService, DictationService>(IDictationService, DictationService);
         registration.register<IExternalEditorService, ExternalEditorService>(IExternalEditorService, ExternalEditorService);
         registration.register<IFeatureService, FeatureService>(IFeatureService, FeatureService);
         registration.register<IHostWarningService, HostWarningService>(IHostWarningService, HostWarningService);
@@ -122,7 +119,7 @@ export class ReportEditorModule implements IModule {
                 id: "dictation",
                 title: "Dictate",
                 group: "entry",
-                Component: lazy(() => import("./components/options").then(module => ({ default: module.DictationOption }))),
+                Component: lazy(() => import("@forms/feature-dictation").then(module => ({ default: module.DictationOption }))),
                 rules: { statuses: ["draft"] },
                 dependencies: [IDictationController],
                 // offered only where the host gave something to hear the officer with

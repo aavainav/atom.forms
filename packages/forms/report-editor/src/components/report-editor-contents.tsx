@@ -4,7 +4,6 @@ import { EventEmitter, IEvent } from "@common/event-emitter";
 import {
     emptyPreferences,
     useControllerManager,
-    IDictationController,
     IDragAndDropController,
     IExternalEditorController,
     ILayoutController,
@@ -21,12 +20,13 @@ import {
     PageDefinition
 } from "@forms/core";
 import { useAuditRecorder, IAuditController } from "@forms/feature-audit";
+import { DictationManager } from "@forms/feature-dictation";
 import { ReviewManager } from "@forms/feature-review";
 import { IModalService, INotificationService } from "@forms/workbench";
 
 import { NumbersBanner } from "./numbers-banner";
 import { useAuditWriter, useSessionSnapshots } from "../hooks";
-import { IDictationService, IExternalEditorService, IInitialForm, IReportBundle, IReportEditorDataManager, IReportEditorService } from "../services";
+import { IExternalEditorService, IInitialForm, IReportBundle, IReportEditorDataManager, IReportEditorService } from "../services";
 
 /** What a host can reach through a ref on `ReportEditor`; every member but `discardChanges` and `save` is a pure read. */
 export interface IReportEditorComponent {
@@ -66,7 +66,6 @@ interface IReportEditorContentsProps {
 export function ReportEditorContents({ dataManager, initialForm, layout, mode, ref }: IReportEditorContentsProps): React.JSX.Element {
     const formControllers = useControllerManager();
 
-    const dictationService = useService<IDictationService>(IDictationService);
     const externalEditorService = useService<IExternalEditorService>(IExternalEditorService);
     const modalService = useService<IModalService>(IModalService);
     const notificationService = useService<INotificationService>(INotificationService);
@@ -259,28 +258,12 @@ export function ReportEditorContents({ dataManager, initialForm, layout, mode, r
         return () => externalEditor.setOpener(undefined);
     }, [externalEditorService, formControllers]);
 
-    // the host's recognizer hears the officer for this report; the last box focused in it is where dictation goes
-    useEffect(() => {
-        const dictation = formControllers.getController<IDictationController>(IDictationController);
-        const onFocusIn = (event: FocusEvent): void => dictation.focusIn(event.target);
-
-        dictation.setRecognizer(dictationService.recognizer);
-        // "dictation help" opens the panel the ? button does
-        dictation.setHelpOpener(() => formControllers.getController<IPanelController>(IPanelController).show("dictation"));
-        document.addEventListener("focusin", onFocusIn);
-
-        return () => {
-            document.removeEventListener("focusin", onFocusIn);
-            dictation.setHelpOpener(undefined);
-            dictation.setRecognizer(undefined);
-        };
-    }, [dictationService, formControllers]);
-
     const comments = dataManager?.comments;
 
     return (
         // drawn straight into the workbench's column, so the form takes what the toolbar and the status bar leave
         <>
+            <DictationManager />
             {comments && reportEditorService.canReview(initialState, dataManager) && (
                 <ReviewManager
                     onError={onError}

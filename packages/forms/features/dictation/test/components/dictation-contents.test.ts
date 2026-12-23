@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 import { IDictationController, ControllerManager, IDictationName, ControllerManagerContext } from "@forms/core";
 
-import { DictationContents } from "../../src/components/dictation/dictation-contents";
+import { DictationContents } from "../../src/components/dictation-contents";
 import { fakeForm } from "../fixtures/fake-form";
 
 /** Mounts the help over a report, its page's box names as given. */

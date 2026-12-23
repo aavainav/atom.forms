@@ -1,9 +1,9 @@
 import { ISpeechRecognizer } from "@forms/core";
 import { createService, Singleton } from "@shrub/core";
 
-export const IDictationService = createService<IDictationService>("forms-report-editor-dictation-service");
+export const IDictationService = createService<IDictationService>("forms-dictation-service");
 
-/** Defines a service that holds what the host hears its officers with, for the report editor to hand each report. */
+/** Defines a service that holds what the host hears its officers with, for each report's dictation. */
 export interface IDictationService {
     /** What the host registered; none when it registered none, and then there is no dictation. */
     readonly recognizer?: ISpeechRecognizer;
