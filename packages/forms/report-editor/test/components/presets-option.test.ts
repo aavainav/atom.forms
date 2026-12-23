@@ -10,7 +10,7 @@ import { fakeForm } from "../fixtures/fake-form";
 function mount() {
     const controllers = new ControllerManager();
     controllers.loadForm(fakeForm());
-    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PresetsOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), onSuccess: vi.fn(), showModal: vi.fn(), title: "Apply a preset" })));
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PresetsOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), getBundle: vi.fn(), onError: vi.fn(), onSuccess: vi.fn(), showModal: vi.fn(), title: "Apply a preset" })));
 
     return { button: container.querySelector<HTMLElement>("#presets-button")!, open: () => controllers.getController<IPanelController>(IPanelController).open };
 }

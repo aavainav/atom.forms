@@ -3,7 +3,7 @@ import { IResolvedFormCatalogItem } from "@forms/catalog";
 import { IActor, IController, IControllerManager, IControllerToken, IFormController, IModalOptions, FormModel, FormStatus, FormType, ReportRole, TooltipPlacement } from "@forms/core";
 import { createService, Singleton } from "@shrub/core";
 
-import { IReportEditorDataManager } from "./report-editor";
+import { IReportBundle, IReportEditorDataManager } from "./report-editor";
 
 export const IFeatureService = createService<IFeatureService>("forms-report-editor-feature-service");
 
@@ -102,6 +102,8 @@ export interface IReportEditorFeatureProps {
     /** The data manager the form was rendered with, if any. */
     readonly dataManager?: IReportEditorDataManager<any>;
 
+    /** Everything held about the report as it stands when called -- its data, audit history and comments -- as `writeBundle` would be handed it. */
+    readonly getBundle: () => IReportBundle;
     /** Reports a failure to the user through the report editor's own notifications. */
     readonly onError: (message: string) => void;
     /** Tells the user something went as asked, through the report editor's own notifications. */

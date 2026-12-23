@@ -1,10 +1,10 @@
 import React, { Fragment, Suspense } from "react";
 import { useService } from "@common/react";
 import { IResolvedFormCatalogItem } from "@forms/catalog";
-import { useControllers, IActor, FToolbarDivider, FToolbarGroup } from "@forms/core";
+import { useControllerManager, useControllers, IActor, FToolbarDivider, FToolbarGroup } from "@forms/core";
 import { IModalService } from "@forms/workbench";
 
-import { IFeatureService, IReportEditorDataManager, IReportEditorOption, ReportEditorOptionGroup, ReportEditorOptionRuleOverrides } from "../services";
+import { IFeatureService, IReportBundle, IReportEditorDataManager, IReportEditorOption, IReportEditorService, ReportEditorOptionGroup, ReportEditorOptionRuleOverrides } from "../services";
 
 interface IReportEditorOptionsProps {
     /** The catalog item the form was loaded from; the violations option resolves against it. */
@@ -35,8 +35,14 @@ const groupOptions = (options: ReadonlyArray<IReportEditorOption>): ReadonlyArra
 
 /** The functionality options on the left of the toolbar, a divider between each group. */
 export const ReportEditorOptions = ({ catalogItem, dataManager, onError, onSuccess, optionRules, user }: IReportEditorOptionsProps): React.JSX.Element => {
+    const controllers = useControllerManager();
+
     const featureService = useService<IFeatureService>(IFeatureService);
     const modalService = useService<IModalService>(IModalService);
+    const reportEditorService = useService<IReportEditorService>(IReportEditorService);
+
+    // the form controller replaces the model on every edit, so the bundle is gathered when asked for
+    const getBundle = (): IReportBundle => reportEditorService.getBundle(controllers.getFormController().form, controllers);
 
     // redrawn only when the options showing change, whichever controller's change decided it
     const options = useControllers<Array<IReportEditorOption>>(featureService.getOptionDependencies(),
@@ -54,6 +60,7 @@ export const ReportEditorOptions = ({ catalogItem, dataManager, onError, onSucce
                             <Component
                                 catalogItem={catalogItem}
                                 dataManager={dataManager}
+                                getBundle={getBundle}
                                 title={title}
                                 tooltipPlacement="bottom"
                                 showModal={options => modalService.showModal(options)}

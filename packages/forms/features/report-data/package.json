@@ -1,0 +1,26 @@
+{
+    "name": "@forms/feature-report-data",
+    "description": "The report data package shows a report's data as a host would be handed it -- the record, its audit history, its comments and its workflow, each as JSON -- for developers and administrators to read and copy.",
+    "version": "1.0.0",
+    "private": true,
+    "main": "dist/index.js",
+    "module": "dist/index.js",
+    "typings": "dist/index.d.ts",
+    "type": "module",
+    "scripts": {
+        "build": "yarn run build-ts",
+        "build-ts": "tsc -b .",
+        "clean": "rimraf ./dist && rimraf tsconfig.tsbuildinfo",
+        "test": "vitest run",
+        "test-types": "tsc -p test/tsconfig.json",
+        "test-watch": "vitest"
+    },
+    "dependencies": {
+        "@forms/core": "1.0.0",
+        "@forms/feature-audit": "1.0.0",
+        "@forms/feature-review": "1.0.0"
+    },
+    "devDependencies": {
+        "@common/testing": "1.0.0"
+    }
+}

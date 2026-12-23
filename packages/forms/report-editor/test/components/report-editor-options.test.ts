@@ -2,12 +2,16 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
+import { FormCatalogService } from "@forms/catalog";
 import { IActor, IPrintController, ControllerManager, ControllerManagerContext, FormMode, FormModel } from "@forms/core";
 import { IReviewComment, IReviewController } from "@forms/feature-review";
+import { ViolationService } from "@forms/feature-violations";
+import { ValueListService } from "@forms/value-lists";
 import { IModalService, ModalService } from "@forms/workbench";
+import { WorkflowService } from "@forms/workflow";
 
 import { ReportEditorOptions } from "../../src/components/report-editor-options";
-import { IFeatureService, IReportEditorOption, IReportEditorOptionProps, FeatureService, ReportEditorOptionGroup } from "../../src/services";
+import { IFeatureService, IReportEditorOption, IReportEditorOptionProps, IReportEditorService, FeatureService, ReportEditorOptionGroup, ReportEditorService } from "../../src/services";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
 
@@ -44,6 +48,7 @@ function mount(options: ReadonlyArray<IReportEditorOption>, user?: IActor) {
     const services = createServices(registration => {
         registration.registerInstance(IFeatureService, serviceOffering(options));
         registration.registerInstance(IModalService, new ModalService());
+        registration.registerInstance(IReportEditorService, new ReportEditorService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService()));
     });
 
     const { container } = mountElement(createElement(
@@ -114,6 +119,13 @@ describe("ReportEditorOptions", () => {
         mount([{ ...fakeOption("a"), Component: props => { seen.push(props); return null; } }]);
 
         expect(seen.at(-1)!.user).toBeUndefined();
+    });
+
+    it("hands each option the report's bundle, gathered from the form when asked", () => {
+        const seen: Array<IReportEditorOptionProps> = [];
+        mount([{ ...fakeOption("a"), Component: props => { seen.push(props); return null; } }]);
+
+        expect(seen.at(-1)!.getBundle()).toMatchObject({ comments: [], data: { name: "Fake Form", status: "draft" }, version: 1 });
     });
 
     it("draws itself again when a controller an option depends on changes, so an option waiting on one shows once it has", () => {

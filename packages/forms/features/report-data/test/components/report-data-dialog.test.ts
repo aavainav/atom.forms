@@ -2,7 +2,7 @@ import { act, createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 
-import { IReportDataTab, ReportDataDialog } from "../../src/components/options/report-data-dialog";
+import { IReportDataTab, ReportDataDialog } from "../../src/components/report-data-dialog";
 
 const tabs: ReadonlyArray<IReportDataTab> = [
     { id: "data", title: "Report data", json: "{ \"name\": \"Dana\" }" },

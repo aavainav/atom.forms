@@ -1,22 +1,14 @@
 import { act, createElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createServices, mount as mountElement } from "@common/testing";
-import { ServicesContext } from "@common/react";
-import { FormCatalogService } from "@forms/catalog";
+import { mount as mountElement } from "@common/testing";
 import { IModalOptions, IWorkflowStamp, ControllerManager, ControllerManagerContext } from "@forms/core";
 import { IAuditController } from "@forms/feature-audit";
-import { ViolationService } from "@forms/feature-violations";
-import { ValueListService } from "@forms/value-lists";
-import { IModalService, INotificationService, ModalService, NotificationService } from "@forms/workbench";
-import { WorkflowService } from "@forms/workflow";
 
-import { ReportDataOption } from "../../src/components/options/report-data-option";
-import { IReportDataTab } from "../../src/components/options/report-data-dialog";
-import { IReportBundle, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
-import { fakeCatalogItem } from "../fixtures/catalog-item";
+import { IReportDataTab } from "../../src/components/report-data-dialog";
+import { IReportDataBundle, ReportDataOption } from "../../src/components/report-data-option";
 import { fakeForm } from "../fixtures/fake-form";
 
-const bundle: IReportBundle = {
+const bundle: IReportDataBundle = {
     audit: [{ at: 1, form: { id: "form-1", name: "Fake Form", revision: 0, version: "1.0" }, id: "a-1", isDiagnostic: false, kind: "saved", role: "author" }],
     comments: [{ at: 1, author: { id: "9", name: "Lt. Osei" }, id: "c-1", isResolved: false, source: "reviewer", target: { level: "form" }, text: "Needs a narrative." }],
     data: { name: "Fake Form", status: "draft", type: "none", version: "1.0" },
@@ -24,30 +16,22 @@ const bundle: IReportBundle = {
     version: 1
 };
 
-function mount(held: IReportBundle = bundle) {
+/** Mounts the option over a report, clicks it, and answers with the dialog it opened; whoever renders it gathers the bundle, and the dialog shows whatever it is handed. */
+function mount(held: IReportDataBundle = bundle) {
     const controllers = new ControllerManager();
-    const form = fakeForm();
-    controllers.loadForm(form);
+    controllers.loadForm(fakeForm());
 
-    const reportEditorService = new ReportEditorService(new FormCatalogService(), new ValueListService(), new ViolationService(), new WorkflowService());
-    // the bundle is gathered by the service, and tested there; the dialog shows whatever it gathers
-    const getBundle = vi.spyOn(reportEditorService, "getBundle").mockReturnValue(held);
-    const modalService = new ModalService();
-    const showModal = vi.spyOn(modalService, "showModal");
-    const notificationService = new NotificationService();
-    const showNotification = vi.spyOn(notificationService, "showNotification");
-    const services = createServices(registration => {
-        registration.registerInstance(IModalService, modalService);
-        registration.registerInstance(INotificationService, notificationService);
-        registration.registerInstance(IReportEditorService, reportEditorService);
-    });
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReportDataOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), onSuccess: vi.fn(), showModal: vi.fn(), title: "View report data" }))));
+    const getBundle = vi.fn(() => held);
+    const onError = vi.fn();
+    const onSuccess = vi.fn();
+    const showModal = vi.fn<(options: IModalOptions) => void>();
+    const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReportDataOption, { getBundle, onError, onSuccess, showModal, title: "View report data", tooltipPlacement: "bottom" })));
 
     act(() => container.querySelector<HTMLElement>("#report-data-button")!.click());
 
     const options = showModal.mock.calls[0][0];
 
-    return { form, getBundle, options, showNotification, tabs: options.contentProps!.tabs as ReadonlyArray<IReportDataTab>, controllers };
+    return { controllers, getBundle, onError, onSuccess, options, tabs: options.contentProps!.tabs as ReadonlyArray<IReportDataTab> };
 }
 
 const writeText = vi.fn();
@@ -58,10 +42,8 @@ beforeEach(() => {
 });
 
 describe("ReportDataOption", () => {
-    it("gathers the bundle for the form as it is when the option is clicked", () => {
-        const { controllers, form, getBundle } = mount();
-
-        expect(getBundle).toHaveBeenCalledWith(form, controllers);
+    it("gathers the bundle once, when the option is clicked, so the dialog shows the report as it stands", () => {
+        expect(mount().getBundle).toHaveBeenCalledOnce();
     });
 
     it("opens a dialog with a tab for the report data, the audit history, the comments and all of it together", () => {
@@ -78,7 +60,7 @@ describe("ReportDataOption", () => {
             id: "citation",
             version: "1"
         };
-        const withWorkflow: IReportBundle = { ...bundle, data: { ...bundle.data, workflow } };
+        const withWorkflow: IReportDataBundle = { ...bundle, data: { ...bundle.data, workflow } };
 
         it("is offered after the comments when the report has a workflow, with its id, version and history", () => {
             const { tabs } = mount(withWorkflow);
@@ -128,33 +110,33 @@ describe("ReportDataOption", () => {
         const copyAction = (options: IModalOptions) => options.actions!.find(action => action.title === "Copy")!;
 
         it("copies the tab the dialog opened on, and leaves the dialog open", async () => {
-            const { options, showNotification, tabs } = mount();
+            const { onSuccess, options, tabs } = mount();
 
             const result = await copyAction(options).invoke();
 
             expect(writeText).toHaveBeenCalledWith(tabs[0].json);
-            expect(showNotification).toHaveBeenCalledWith({ type: "success", message: "Report data copied." });
+            expect(onSuccess).toHaveBeenCalledWith("Report data copied.");
             expect(result).toEqual({ result: false });
         });
 
         it("copies whichever tab the dialog last reported", async () => {
-            const { options, showNotification, tabs } = mount();
+            const { onSuccess, options, tabs } = mount();
 
             (options.contentProps!.onChange as (tab: IReportDataTab) => void)(tabs[2]);
             await copyAction(options).invoke();
 
             expect(writeText).toHaveBeenCalledWith(tabs[2].json);
-            expect(showNotification).toHaveBeenCalledWith({ type: "success", message: "Comments copied." });
+            expect(onSuccess).toHaveBeenCalledWith("Comments copied.");
         });
 
         it("copies the all data tab like any other", async () => {
-            const { options, showNotification, tabs } = mount();
+            const { onSuccess, options, tabs } = mount();
 
             (options.contentProps!.onChange as (tab: IReportDataTab) => void)(tabs.at(-1)!);
             await copyAction(options).invoke();
 
             expect(writeText).toHaveBeenCalledWith(tabs.at(-1)!.json);
-            expect(showNotification).toHaveBeenCalledWith({ type: "success", message: "All data copied." });
+            expect(onSuccess).toHaveBeenCalledWith("All data copied.");
         });
 
         it("records the tab copied, once the copy has succeeded", async () => {
@@ -176,11 +158,11 @@ describe("ReportDataOption", () => {
 
         it("says so when the browser refuses the copy", async () => {
             writeText.mockRejectedValue(new Error("Denied."));
-            const { options, showNotification } = mount();
+            const { onError, options } = mount();
 
             await copyAction(options).invoke();
 
-            expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "Denied." });
+            expect(onError).toHaveBeenCalledWith("Denied.");
         });
     });
 

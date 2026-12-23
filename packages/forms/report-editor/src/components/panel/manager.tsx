@@ -4,7 +4,7 @@ import { IResolvedFormCatalogItem } from "@forms/catalog";
 import { useControllerManager, useControllerState, IPanelController, FLoadingIndicator } from "@forms/core";
 import { IModalService } from "@forms/workbench";
 
-import { IFeatureService, IReportEditorDataManager, ReportEditorOptionRuleOverrides } from "../../services";
+import { IFeatureService, IReportBundle, IReportEditorDataManager, IReportEditorService, ReportEditorOptionRuleOverrides } from "../../services";
 
 interface IPanelManagerProps {
     /** The catalog item the form was loaded from, handed to the open panel. */
@@ -25,6 +25,10 @@ export default function PanelManager({ catalogItem, dataManager, onError, onSucc
 
     const featureService = useService<IFeatureService>(IFeatureService);
     const modalService = useService<IModalService>(IModalService);
+    const reportEditorService = useService<IReportEditorService>(IReportEditorService);
+
+    // the form controller replaces the model on every edit, so the bundle is gathered when asked for
+    const getBundle = (): IReportBundle => reportEditorService.getBundle(controllers.getFormController().form, controllers);
 
     // which panel is open is the form's, so a session snapshot can keep it
     const panel = controllers.getController<IPanelController>(IPanelController);
@@ -52,6 +56,7 @@ export default function PanelManager({ catalogItem, dataManager, onError, onSucc
                 <shown.Component
                     catalogItem={catalogItem}
                     dataManager={dataManager}
+                    getBundle={getBundle}
                     isPanelOffered={isPanelOffered}
                     onClose={close}
                     onError={onError}

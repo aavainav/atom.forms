@@ -154,7 +154,7 @@ export class ReportEditorModule implements IModule {
                 id: "report-data",
                 title: "View report data",
                 group: "report",
-                Component: lazy(() => import("./components/options").then(module => ({ default: module.ReportDataOption }))),
+                Component: lazy(() => import("@forms/feature-report-data").then(module => ({ default: module.ReportDataOption }))),
                 // off unless a host turns it on, for its developers and administrators
                 rules: { enabled: false },
                 canShow: ({ form }) => reportEditorService.canExtractData(form)

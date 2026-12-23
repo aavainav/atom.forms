@@ -121,6 +121,16 @@ describe("PanelManager", () => {
         expect(mount().container.childElementCount).toBe(0);
     });
 
+    it("hands the open panel the report's bundle, gathered from the form when asked", () => {
+        const seen: Array<IReportEditorPanelProps> = [];
+        const exporter: IReportEditorFeature = { id: "export", panels: [{ id: "export", Component: props => { seen.push(props); return null; } }] };
+        const { controllers } = mount({ features: [exporter] });
+
+        act(() => controllers.getController<IPanelController>(IPanelController).show("export"));
+
+        expect(seen.at(-1)!.getBundle()).toMatchObject({ comments: [comment], data: { name: "Fake Form", type: "crash" }, version: 1 });
+    });
+
     it("shows the report's details when their panel is opened", async () => {
         const { controllers, opened, showing } = mount();
 
