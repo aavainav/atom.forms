@@ -3,9 +3,10 @@ import { useService } from "@common/react";
 import { useControllerManager, useControllers, useControllerState, IDictationController, IFormController, IPanelController, IRulesController, FButton, FIcon, FStatusBarGroup, FTooltip, TooltipPlacement } from "@forms/core";
 import { IAuditController } from "@forms/feature-audit";
 import { useReviewComments, IReviewController } from "@forms/feature-review";
+import { IValidationService } from "@forms/feature-validation";
 
 import { formatWhen } from "./report-status";
-import { IFeatureService, IReportEditorDataManager, IValidationService, ReportEditorOptionRuleOverrides } from "../../services";
+import { IFeatureService, IReportEditorDataManager, ReportEditorOptionRuleOverrides } from "../../services";
 
 interface IReportStateProps {
     /** Where the report is kept, which decides whether review is offered. */

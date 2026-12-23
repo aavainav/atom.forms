@@ -49,7 +49,7 @@ function mount(options: ReadonlyArray<IReportEditorOption>, user?: IActor) {
     const { container } = mountElement(createElement(
         ServicesContext.Provider,
         { value: services },
-        createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReportEditorOptions, { catalogItem: fakeCatalogItem(), onError: vi.fn(), user }))
+        createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReportEditorOptions, { catalogItem: fakeCatalogItem(), onError: vi.fn(), onSuccess: vi.fn(), user }))
     ));
 
     return { container, controllers };

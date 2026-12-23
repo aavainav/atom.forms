@@ -7,6 +7,7 @@ import { DetailsContents } from "@forms/feature-details";
 import { DictationContents, DictationModule } from "@forms/feature-dictation";
 import { PrintingModule } from "@forms/feature-printing";
 import { IReviewController, ReviewContents, ReviewModule } from "@forms/feature-review";
+import { ValidationContents, ValidationModule } from "@forms/feature-validation";
 import { ViolationsModule } from "@forms/feature-violations";
 import { ValueListsModule } from "@forms/value-lists";
 import { WorkbenchModule } from "@forms/workbench";
@@ -14,26 +15,23 @@ import { WorkflowModule } from "@forms/workflow";
 import { IModule, IModuleConfigurator, IServiceRegistration } from "@shrub/core";
 
 import { CreateReportContents } from "./components/panel";
-import { ValidationContents } from "./components/validation";
 import {
     IExternalEditorService,
     IFeatureService,
     IHostWarningService,
     IPresetService,
     IReportEditorService,
-    IValidationService,
     ExternalEditorService,
     FeatureService,
     HostWarningService,
     PresetService,
-    ReportEditorService,
-    ValidationService
+    ReportEditorService
 } from "./services";
 
 /** The report editor module: the top of the stack, depending on every package whose capability it offers. */
 export class ReportEditorModule implements IModule {
     readonly name = "report-editor";
-    readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, ReviewModule, DictationModule, DayNightModeModule, WorkflowModule, WorkbenchModule];
+    readonly dependencies = [AuditModule, FormCatalogModule, ValueListsModule, ViolationsModule, PrintingModule, ReviewModule, DictationModule, DayNightModeModule, ValidationModule, WorkflowModule, WorkbenchModule];
 
     configureServices(registration: IServiceRegistration): void {
         registration.register<IExternalEditorService, ExternalEditorService>(IExternalEditorService, ExternalEditorService);
@@ -41,7 +39,6 @@ export class ReportEditorModule implements IModule {
         registration.register<IHostWarningService, HostWarningService>(IHostWarningService, HostWarningService);
         registration.register<IPresetService, PresetService>(IPresetService, PresetService);
         registration.register<IReportEditorService, ReportEditorService>(IReportEditorService, ReportEditorService);
-        registration.register<IValidationService, ValidationService>(IValidationService, ValidationService);
     }
 
     async configure({ services, next }: IModuleConfigurator): Promise<void> {
@@ -55,7 +52,7 @@ export class ReportEditorModule implements IModule {
                 id: "validate",
                 title: "Validate",
                 group: "checks",
-                Component: lazy(() => import("./components/options").then(module => ({ default: module.ValidateOption }))),
+                Component: lazy(() => import("@forms/feature-validation").then(module => ({ default: module.ValidateOption }))),
                 rules: { statuses: ["draft"] }
             }],
             // no option shares its id, so it is always offered; a check that finds issues opens it

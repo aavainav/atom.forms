@@ -21,6 +21,7 @@ const packageSources: Readonly<Record<string, string>> = {
     "@forms/feature-layout": "features/layout/src/index.ts",
     "@forms/feature-printing": "features/printing/src/index.ts",
     "@forms/feature-review": "features/review/src/index.ts",
+    "@forms/feature-validation": "features/validation/src/index.ts",
     "@forms/feature-violations": "features/violations/src/index.ts",
     "@forms/ga-utc": "georgia/utc/src/index.ts",
     "@forms/ok-parking": "oklahoma/parking/src/index.ts",

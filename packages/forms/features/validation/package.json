@@ -1,0 +1,26 @@
+{
+    "name": "@forms/feature-validation",
+    "description": "The validation package checks a report against its rules: the option that runs the check, the panel listing what it found, and the service the report editor's own buttons check through.",
+    "version": "1.0.0",
+    "private": true,
+    "main": "dist/index.js",
+    "module": "dist/index.js",
+    "typings": "dist/index.d.ts",
+    "type": "module",
+    "scripts": {
+        "build": "yarn run build-ts",
+        "build-ts": "tsc -b .",
+        "clean": "rimraf ./dist && rimraf tsconfig.tsbuildinfo",
+        "test": "vitest run",
+        "test-types": "tsc -p test/tsconfig.json",
+        "test-watch": "vitest"
+    },
+    "dependencies": {
+        "@common/react": "1.0.0",
+        "@forms/core": "1.0.0",
+        "@shrub/core": "0.5.91"
+    },
+    "devDependencies": {
+        "@common/testing": "1.0.0"
+    }
+}

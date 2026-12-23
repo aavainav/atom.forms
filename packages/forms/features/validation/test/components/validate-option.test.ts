@@ -3,17 +3,15 @@ import { describe, expect, it, vi } from "vitest";
 import { createServices, mount as mountElement } from "@common/testing";
 import { ServicesContext } from "@common/react";
 import { ILayoutController, ControllerManager, ControllerManagerContext, FormLayout, RuleIssueCollection } from "@forms/core";
-import { INotificationService, NotificationService } from "@forms/workbench";
 
-import { ValidateOption } from "../../src/components/options/validate-option";
+import { ValidateOption } from "../../src/components/validate-option";
 import { IValidationService, ValidationService } from "../../src/services/validation";
-import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { fakeForm } from "../fixtures/fake-form";
 import { issueSaying } from "../fixtures/validation-issues";
 
 const issue = issueSaying("Required.");
 
-/** The option over a report laid out as given, its validation and notifications spied on, clicked once. */
+/** The option over a report laid out as given, its validation and what it says spied on, clicked once. */
 function mount(issues: RuleIssueCollection, layout: FormLayout = "paper") {
     const controllers = new ControllerManager();
     controllers.loadForm(fakeForm({ getPages: () => [], getPagesFor: () => [] }));
@@ -22,17 +20,14 @@ function mount(issues: RuleIssueCollection, layout: FormLayout = "paper") {
     const validationService = new ValidationService();
     // what the rules find is the service's own business, tested there; the option says what it was told
     const validate = vi.spyOn(validationService, "validate").mockReturnValue(issues);
-    const notificationService = new NotificationService();
-    const showNotification = vi.spyOn(notificationService, "showNotification");
-    const services = createServices(registration => {
-        registration.registerInstance(INotificationService, notificationService);
-        registration.registerInstance(IValidationService, validationService);
-    });
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ValidateOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "Validate" }))));
+    const onError = vi.fn();
+    const onSuccess = vi.fn();
+    const services = createServices(registration => registration.registerInstance(IValidationService, validationService));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ValidateOption, { tooltipPlacement: "bottom", onError, onSuccess, title: "Validate" }))));
 
     act(() => container.querySelector<HTMLElement>("#validate-button")!.click());
 
-    return { controllers, showNotification, validate };
+    return { controllers, onError, onSuccess, validate };
 }
 
 describe("ValidateOption", () => {
@@ -43,23 +38,25 @@ describe("ValidateOption", () => {
     });
 
     it("says nothing was found when the report is clean", () => {
-        const { showNotification } = mount(new RuleIssueCollection());
+        const { onError, onSuccess } = mount(new RuleIssueCollection());
 
-        expect(showNotification).toHaveBeenCalledWith({ type: "success", message: "No validation issues found." });
+        expect(onSuccess).toHaveBeenCalledWith("No validation issues found.");
+        expect(onError).not.toHaveBeenCalled();
     });
 
     it("says how many issues were found when it is not", () => {
-        const { showNotification } = mount(new RuleIssueCollection([issue, issue]));
+        const { onError, onSuccess } = mount(new RuleIssueCollection([issue, issue]));
 
-        expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "2 validation issue(s) found." });
+        expect(onError).toHaveBeenCalledWith("2 validation issue(s) found.");
+        expect(onSuccess).not.toHaveBeenCalled();
     });
 
     /** Whether the panel opens is the service's to say, from the layout, so it is asked the same way in both. */
     it("validates the same way in the wizard layout, still saying what was found, and stays on the step", () => {
-        const { controllers, showNotification, validate } = mount(new RuleIssueCollection([issue]), "wizard");
+        const { controllers, onError, validate } = mount(new RuleIssueCollection([issue]), "wizard");
 
         expect(validate).toHaveBeenCalledWith(controllers);
-        expect(showNotification).toHaveBeenCalledWith({ type: "danger", message: "1 validation issue(s) found." });
+        expect(onError).toHaveBeenCalledWith("1 validation issue(s) found.");
         expect(controllers.getController<ILayoutController>(ILayoutController).stepIndex).toBe(0);
     });
 });

@@ -57,6 +57,8 @@ export function ReportEditor<TData extends object = IReportData>({ dataManager, 
 
     // what an option or a panel couldn't do is said in the notifications, as the report's own failures are
     const onError = useCallback((message: string) => notificationService.showNotification({ type: "danger", message }), [notificationService]);
+    // what an option or a panel did as asked is said there too
+    const onSuccess = useCallback((message: string) => notificationService.showNotification({ type: "success", message }), [notificationService]);
 
     return (
         // what's inside reaches the report editor's services: its options, panels and modals, and the host's own options
@@ -90,6 +92,7 @@ export function ReportEditor<TData extends object = IReportData>({ dataManager, 
                                         catalogItem={initialForm.catalogItem}
                                         dataManager={dataManager}
                                         onError={onError}
+                                        onSuccess={onSuccess}
                                         optionRules={settings?.optionRules}
                                         user={settings?.user}
                                     />
@@ -102,6 +105,7 @@ export function ReportEditor<TData extends object = IReportData>({ dataManager, 
                                         catalogItem={initialForm.catalogItem}
                                         dataManager={dataManager}
                                         onError={onError}
+                                        onSuccess={onSuccess}
                                         optionRules={settings?.optionRules}
                                     />
                                 )}

@@ -73,7 +73,7 @@ function mount(options: IMountOptions = {}) {
         registration.registerInstance(IReportEditorService, reportEditorService);
     });
     const dataManager = dataManagerWith({ ...(canSave ? { record: { write: async () => undefined } } : {}), ...(readTemplates ? { templates: { read: readTemplates } } : {}) });
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(NewFormOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), dataManager, onError: vi.fn(), showModal: vi.fn(), title: "Start a new report" }))));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(NewFormOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), dataManager, onError: vi.fn(), onSuccess: vi.fn(), showModal: vi.fn(), title: "Start a new report" }))));
 
     const click = async (): Promise<void> => { await act(async () => { container.querySelector<HTMLElement>("#new-form-button")!.click(); }); };
 

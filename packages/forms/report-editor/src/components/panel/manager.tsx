@@ -13,12 +13,14 @@ interface IPanelManagerProps {
     readonly dataManager?: IReportEditorDataManager<any>;
     /** Reports a panel's failure through the report editor's notifications. */
     readonly onError: (message: string) => void;
+    /** Tells the user a panel did as asked, through the report editor's notifications. */
+    readonly onSuccess: (message: string) => void;
     /** The host's changes to the report editor's own rules for its options, which decide its panels too. */
     readonly optionRules?: ReportEditorOptionRuleOverrides;
 }
 
 /** What the workbench's side panel holds for the report editor: only the open panel's contents. */
-export default function PanelManager({ catalogItem, dataManager, onError, optionRules }: IPanelManagerProps): React.JSX.Element {
+export default function PanelManager({ catalogItem, dataManager, onError, onSuccess, optionRules }: IPanelManagerProps): React.JSX.Element {
     const controllers = useControllerManager();
 
     const featureService = useService<IFeatureService>(IFeatureService);
@@ -53,6 +55,7 @@ export default function PanelManager({ catalogItem, dataManager, onError, option
                     isPanelOffered={isPanelOffered}
                     onClose={close}
                     onError={onError}
+                    onSuccess={onSuccess}
                     showModal={options => modalService.showModal(options)}
                     showPanel={showPanel}
                 />

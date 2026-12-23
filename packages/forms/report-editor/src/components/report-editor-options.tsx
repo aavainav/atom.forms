@@ -18,6 +18,8 @@ interface IReportEditorOptionsProps {
 
     /** Reports an option's failure through the report editor's notifications. */
     readonly onError: (message: string) => void;
+    /** Tells the user an option did as asked, through the report editor's notifications. */
+    readonly onSuccess: (message: string) => void;
 }
 
 /** The toolbar's groups, left to right. */
@@ -32,7 +34,7 @@ const groupOptions = (options: ReadonlyArray<IReportEditorOption>): ReadonlyArra
     groupOrder.map(group => options.filter(option => option.group === group)).filter(group => group.length > 0);
 
 /** The functionality options on the left of the toolbar, a divider between each group. */
-export const ReportEditorOptions = ({ catalogItem, dataManager, onError, optionRules, user }: IReportEditorOptionsProps): React.JSX.Element => {
+export const ReportEditorOptions = ({ catalogItem, dataManager, onError, onSuccess, optionRules, user }: IReportEditorOptionsProps): React.JSX.Element => {
     const featureService = useService<IFeatureService>(IFeatureService);
     const modalService = useService<IModalService>(IModalService);
 
@@ -56,6 +58,7 @@ export const ReportEditorOptions = ({ catalogItem, dataManager, onError, optionR
                                 tooltipPlacement="bottom"
                                 showModal={options => modalService.showModal(options)}
                                 onError={onError}
+                                onSuccess={onSuccess}
                                 user={user}
                             />
                         </Suspense>

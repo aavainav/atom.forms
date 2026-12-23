@@ -11,7 +11,7 @@ describe("CreateReportOption", () => {
     it("opens the citation panel, and closes it again", () => {
         const controllers = new ControllerManager();
         controllers.loadForm(fakeCrashForm());
-        const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(CreateReportOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "Start a report for a person" })));
+        const { container } = mountElement(createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(CreateReportOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), onSuccess: vi.fn(), showModal: vi.fn(), title: "Start a report for a person" })));
         const button = () => container.querySelector<HTMLButtonElement>("#create-report-button")!;
 
         act(() => button().click());

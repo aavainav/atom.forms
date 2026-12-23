@@ -7,6 +7,7 @@ import { useControllerManager, IActor, IControllerManager, IDictationController,
 import { IAuditController, IAuditDescriptionService, IAuditService, AuditDescriptionService, AuditRecord, AuditService } from "@forms/feature-audit";
 import { IDictationService, DictationService } from "@forms/feature-dictation";
 import { IAssistantService, IReviewComment, IReviewController, AssistantService } from "@forms/feature-review";
+import { IValidationService, ValidationService } from "@forms/feature-validation";
 import { ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
 import { IModalService, INotificationService, ModalService, NotificationService, Workbench } from "@forms/workbench";
@@ -18,7 +19,6 @@ import { ReportEditorModule } from "../../src/module";
 import { ExternalEditorService, IExternalEditor, IExternalEditorService } from "../../src/services/external-editor";
 import { IFeatureService, FeatureService } from "../../src/services/feature";
 import { IInitialForm, IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
-import { IValidationService, ValidationService } from "../../src/services/validation";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { cryptoKey } from "../fixtures/crypto-key";
 import { IDataManagerMembers, dataManagerWith } from "../fixtures/data-manager";

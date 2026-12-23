@@ -104,6 +104,8 @@ export interface IReportEditorFeatureProps {
 
     /** Reports a failure to the user through the report editor's own notifications. */
     readonly onError: (message: string) => void;
+    /** Tells the user something went as asked, through the report editor's own notifications. */
+    readonly onSuccess: (message: string) => void;
     /** Opens a modal at the report editor's root -- never inside the toolbar or the side panel, which are stacking contexts. */
     readonly showModal: (options: IModalOptions) => void;
 }

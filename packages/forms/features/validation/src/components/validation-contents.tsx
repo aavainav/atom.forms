@@ -3,7 +3,8 @@ import { useControllerManager, useControllerState, IRuleIssue, IRulesController,
 
 import { ValidationErrorEntry } from "./validation-entry";
 
-interface IValidationContentsProps {
+/** What whoever renders the contents hands them. */
+export interface IValidationContentsProps {
     /** Closes the panel the contents are in. */
     readonly onClose: () => void;
 }

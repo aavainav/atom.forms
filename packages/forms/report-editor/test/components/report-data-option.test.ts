@@ -41,7 +41,7 @@ function mount(held: IReportBundle = bundle) {
         registration.registerInstance(INotificationService, notificationService);
         registration.registerInstance(IReportEditorService, reportEditorService);
     });
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReportDataOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), showModal: vi.fn(), title: "View report data" }))));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(ReportDataOption, { tooltipPlacement: "bottom", catalogItem: fakeCatalogItem(), onError: vi.fn(), onSuccess: vi.fn(), showModal: vi.fn(), title: "View report data" }))));
 
     act(() => container.querySelector<HTMLElement>("#report-data-button")!.click());
 

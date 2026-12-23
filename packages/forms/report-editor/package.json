@@ -29,6 +29,7 @@
         "@forms/feature-layout": "1.0.0",
         "@forms/feature-printing": "1.0.0",
         "@forms/feature-review": "1.0.0",
+        "@forms/feature-validation": "1.0.0",
         "@forms/feature-violations": "1.0.0",
         "@forms/value-lists": "1.0.0",
         "@forms/workbench": "1.0.0",

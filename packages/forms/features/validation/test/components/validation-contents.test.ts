@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mount as mountElement } from "@common/testing";
 import { IRuleIssue, ControllerManager, ControllerManagerContext, RuleIssueSeverity } from "@forms/core";
 
-import { ValidationContents } from "../../src/components/validation/validation-contents";
+import { ValidationContents } from "../../src/components/validation-contents";
 import { controllersFor, issue, rulesFinding, IFakePage } from "../fixtures/validation-issues";
 
 const record: IFakePage = { ids: ["record-1"], title: "Record Page" };

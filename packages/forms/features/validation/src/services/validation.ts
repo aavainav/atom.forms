@@ -1,7 +1,7 @@
 import { createService, Singleton } from "@shrub/core";
 import { IControllerManager, ILayoutController, IPanelController, RuleIssueCollection } from "@forms/core";
 
-export const IValidationService = createService<IValidationService>("report-editor-validation-service");
+export const IValidationService = createService<IValidationService>("forms-validation-service");
 
 /** Defines a service for validating a report and showing what it found. */
 export interface IValidationService {

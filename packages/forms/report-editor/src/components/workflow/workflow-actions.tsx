@@ -2,12 +2,12 @@ import React from "react";
 import { useService } from "@common/react";
 import { useControllerManager, useControllerState, useForm, IActor, IAvailableTransition, ILayoutController, FButton, FIcon, FormModel, FToolbarGroup, FTooltip, FWorkflowActions, RuleIssueCollection, RuleIssueSeverity } from "@forms/core";
 import { useReviewComments, IReviewController } from "@forms/feature-review";
+import { IValidationService } from "@forms/feature-validation";
 import { IModalService, INotificationService } from "@forms/workbench";
 import { IWorkflowService } from "@forms/workflow";
 
 import { ISaveController } from "../../controllers";
 import { IReportEditorDataManager, IReportEditorService, ReportNotKeptError } from "../../services";
-import { IValidationService } from "../../services/validation";
 
 interface IWorkflowActionsProps {
     /** Where the form's data goes when it is saved; the save option is offered only with one. */

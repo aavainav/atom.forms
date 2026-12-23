@@ -6,6 +6,7 @@ import { FormCatalogService } from "@forms/catalog";
 import { IPanelController, IRuleIssue, ControllerManager, ControllerManagerContext, FOffCanvas, FormMode, FormModel, FormType, PageModel, ReportRole } from "@forms/core";
 import { AuditDescriptionService, IAuditDescriptionService } from "@forms/feature-audit";
 import { IAssistantService, IReviewComment, IReviewController, AssistantService } from "@forms/feature-review";
+import { IValidationService, ValidationService } from "@forms/feature-validation";
 import { IViolationService, ViolationService } from "@forms/feature-violations";
 import { ValueListService } from "@forms/value-lists";
 import { IModalService, ModalService } from "@forms/workbench";
@@ -16,7 +17,6 @@ import { ReportEditorModule } from "../../src/module";
 import { IFeatureService, IReportEditorFeature, IReportEditorPanelProps, FeatureService, ReportEditorOptionRuleOverrides } from "../../src/services/feature";
 import { IPresetService, PresetService } from "../../src/services/preset";
 import { IReportEditorService, ReportEditorService } from "../../src/services/report-editor";
-import { IValidationService, ValidationService } from "../../src/services/validation";
 import { fakeCatalogItem } from "../fixtures/catalog-item";
 import { IDataManagerMembers, dataManagerWith } from "../fixtures/data-manager";
 import { issue, rulesFinding, IFakePage } from "../fixtures/validation-issues";
@@ -100,7 +100,7 @@ function mount({ comments = [comment], dataManager = host, features = [], option
     features.forEach(feature => featureService.registerFeature(feature));
     const manager = dataManager && dataManagerWith({ ...dataManager, presets: dataManager.presets && { read: readPresets } });
 
-    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PanelManager, { catalogItem: fakeCatalogItem(), dataManager: manager, onError: vi.fn(), optionRules }))));
+    const { container } = mountElement(createElement(ServicesContext.Provider, { value: services }, createElement(ControllerManagerContext.Provider, { value: controllers }, createElement(PanelManager, { catalogItem: fakeCatalogItem(), dataManager: manager, onError: vi.fn(), onSuccess: vi.fn(), optionRules }))));
 
     /** The heading of the panel drawn, or undefined while none is. */
     const showing = (): string | undefined => container.querySelector("h5")?.textContent ?? undefined;
